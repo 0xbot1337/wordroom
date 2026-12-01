@@ -1,0 +1,70 @@
+name: Import Wordroom
+
+on:
+  push:
+    branches: [main]
+    paths: ['wordroom-import-*.part']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: wordroom-pages
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify and unpack the import
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import io
+          from zipfile import ZipFile
+          
+          root = Path.cwd().resolve()
+          parts = ['wordroom-import-001.part', 'wordroom-import-002.part', 'wordroom-import-003.part', 'wordroom-import-004.part']
+          payload = b''.join((root / name).read_bytes() for name in parts)
+          assert hashlib.sha256(payload).hexdigest() == 'a69ee53be4b1e4040530b9a1e6fad8166141e3a801e3683db89d9f9f874d419e', 'Archive checksum mismatch'
+          with ZipFile(io.BytesIO(payload)) as archive:
+              assert archive.testzip() is None, 'Corrupt archive'
+              for entry in archive.infolist():
+                  target = (root / entry.filename).resolve()
+                  assert target.is_relative_to(root), 'Unsafe archive path'
+                  assert entry.filename.startswith(('docs/', 'scripts/')) or entry.filename in ['.gitignore', 'README-Wordroom.md'], 'Unexpected archive entry'
+                  if entry.filename == 'README-Wordroom.md':
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(archive.read(entry))
+          print('Verified and extracted Wordroom source and media')
+          PY
+      - name: Check learning flow and review dates
+        run: node scripts/check-daily-plan.cjs
+      - name: Save editable source files
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add docs scripts .gitignore
+          git rm -- wordroom-import-*.part
+          git commit -m 'Import Wordroom classic with dictionaries, media and checks'
+          git push origin HEAD:main
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: docs
+          retention-days: 1
+      - name: Publish site
+        id: deployment
+        uses: actions/deploy-pages@v4
