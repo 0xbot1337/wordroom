@@ -1,0 +1,500 @@
+// Full entry for any word, phrasal verb, image material or custom word: dictionary data plus
+// the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
+// (views/word) and by WordSheet («Подробнее» in exercises).
+import { useEffect, useId, useState } from 'preact/hooks';
+import { Star, Flag, ExternalLink, Plus, X as XIcon } from 'lucide-preact';
+import { progress, defaultItem, updateItem } from '../lib/store.js';
+import { setStatus, toggleFavorite, toggleHard } from '../lib/study.js';
+import { findLemma, DataError, MESSAGES } from '../lib/data.js';
+import { useAsync } from '../lib/hooks.js';
+import { normalize } from '../lib/normalize.js';
+import { STATUS, REGISTERS, posLabel, plural, formatNumber } from '../lib/labels.js';
+import { formatDay, relativeDay, dayKey } from '../lib/date.js';
+import { href } from '../lib/router.js';
+import { State } from '../lib/srs.js';
+import { AudioButton, Button, Chip, ErrorState, Field, Select, Skeleton, Textarea, TextInput, cx } from '../components/index.js';
+import { resolveItem, keyOf } from './adapters.js';
+import { loadDetails } from './details.js';
+import { Ipa, ItemMeta, WordAudio } from './parts.jsx';
+
+const NOTE_FIELDS = [
+  ['association', 'Моя ассоциация', 'ru'],
+  ['memory', 'Как запомнить', 'ru'],
+  ['personalExample', 'Мой пример из жизни', 'en'],
+  ['source', 'Где встретил', 'ru'],
+];
+const LIST_FIELDS = [
+  ['collocations', 'Сочетания'],
+  ['synonyms', 'Синонимы'],
+  ['antonyms', 'Антонимы'],
+  ['family', 'Однокоренные слова'],
+];
+const MAX_LIST = 8;
+const MAX_TAGS = 12;
+
+/** Learner's list + dictionary list, learner's first, deduplicated by normalize(). */
+export function mergeLists(own = [], data = [], max = 12) {
+  const seen = new Set();
+  const out = [];
+  for (const [v, mine] of [...own.map((x) => [x, true]), ...data.map((x) => [x, false])]) {
+    const k = normalize(v);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ text: String(v).trim(), mine });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** «a, b; c» → ['a', 'b', 'c'] (≤ 12 tags, ≤ 35 chars, deduplicated). */
+export function parseTags(text) {
+  const out = [];
+  const seen = new Set();
+  for (const raw of String(text ?? '').split(/[,;]/)) {
+    const t = raw.replace(/\s+/g, ' ').trim().slice(0, 35);
+    const k = normalize(t);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push(t);
+    if (out.length >= MAX_TAGS) break;
+  }
+  return out;
+}
+
+const fmt1 = typeof Intl !== 'undefined' ? new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }) : null;
+
+/** «2,3 дня», «1 день», «15 дней». */
+export function formatDays(n) {
+  const v = Math.round((Number(n) || 0) * 10) / 10;
+  const text = fmt1 ? fmt1.format(v) : String(v);
+  return `${text} ${Number.isInteger(v) ? plural(v, ['день', 'дня', 'дней']) : 'дня'}`;
+}
+
+/** FSRS summary lines for a progress item. */
+export function srsSummary(p, now = new Date()) {
+  if (!p || p.status === 'new' || (!p.card && p.status !== 'known' && p.status !== 'paused')) {
+    return p?.status === 'learning' ? ['Слово в изучении: первое повторение будет после занятия.'] : ['Слово ещё не в повторении.'];
+  }
+  if (p.status === 'known') return ['Отмечено как известное: в повторение не попадает.'];
+  if (p.status === 'paused') return ['Отложено: в повторение не попадает, пока не вернёшь.'];
+  const lines = [];
+  const due = p.card.due ? new Date(p.card.due) : null;
+  if (due) {
+    const key = dayKey(due);
+    const today = dayKey(now);
+    const rel = relativeDay(key, today);
+    lines.push(key <= today ? `Повторить: ${rel === 'сегодня' ? 'сегодня' : `${rel}, пора`}` : `Следующее повторение: ${rel}, ${formatDay(due, now)}`);
+  }
+  if (Number(p.card.state) !== State.New) lines.push(`Стабильность памяти: ${formatDays(p.card.stability)}`);
+  const reps = Number(p.card.reps) || 0;
+  const lapses = Number(p.card.lapses) || 0;
+  lines.push(`Повторений: ${formatNumber(reps)}, забываний: ${formatNumber(lapses)}`);
+  return lines;
+}
+
+/** Link to a dictionary word by its headword: resolved via search.json; plain text when unknown. */
+export function LemmaLink({ lemma, onOpenWord, mine = false }) {
+  const [id, setId] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    setId(null);
+    findLemma(lemma).then((row) => { if (alive) setId(row?.id ?? null); }, () => {});
+    return () => { alive = false; };
+  }, [lemma]);
+  const cls = cx('wd-chip', mine && 'wd-chip--mine');
+  if (!id) return <span class={cls} lang="en">{lemma}</span>;
+  const to = href(`/word/${encodeURIComponent(id)}`);
+  const onClick = onOpenWord
+    ? (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+        e.preventDefault();
+        onOpenWord(id);
+      }
+    : undefined;
+  return <a class={cx(cls, 'wd-chip--link')} href={to} lang="en" onClick={onClick}>{lemma}</a>;
+}
+
+/** Attribution under an example (Tatoeba authors and sentence links, Wiktionary). */
+export function ExampleSource({ ex, headword }) {
+  if (!ex) return null;
+  if (ex.src === 'tatoeba' && ex.sid) {
+    const link = (sid, text) => <a href={`https://tatoeba.org/ru/sentences/show/${sid}`} target="_blank" rel="noopener noreferrer">{text}</a>;
+    return (
+      <p class="wd-src">
+        Tatoeba: {link(ex.sid, ex.author || `предложение ${ex.sid}`)}
+        {ex.ruSid ? <>, перевод: {link(ex.ruSid, ex.ruAuthor || `предложение ${ex.ruSid}`)}</> : null}
+      </p>
+    );
+  }
+  const wiki = { ruwiktionary: ['ru.wiktionary.org', 'Викисловарь'], wiktionary: ['en.wiktionary.org', 'Wiktionary'], simplewiktionary: ['simple.wiktionary.org', 'Simple Wiktionary'] }[ex.src];
+  if (wiki && headword) {
+    return (
+      <p class="wd-src">
+        Пример: <a href={`https://${wiki[0]}/wiki/${encodeURIComponent(headword)}`} target="_blank" rel="noopener noreferrer">{wiki[1]}</a>
+      </p>
+    );
+  }
+  return null;
+}
+
+function Section({ title, level, children, class: className }) {
+  const id = `wd-${useId()}`;
+  const H = level === 1 ? 'h2' : 'h3';
+  return (
+    <section class={cx('wd-sec', className)} aria-labelledby={id}>
+      <H id={id} class="wd-sec__title">{title}</H>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * Props:
+ *   collection: 'words' | 'phrasal' | 'images' | 'custom' (default 'words') and id — or item (StudyItem)
+ *   variant: 'page' (headword is the h1) | 'sheet' (headword is a paragraph, sections are h3)
+ *   onOpenWord?(id) — open a related dictionary word in place (sheet); default: link to #/word/<id>
+ *   onOpenItem?(key) — open a related image material / phrasal entry in place
+ *   pageLink: show «Открыть страницу слова» (sheet, words only; default true)
+ */
+export function WordDetails({ collection = 'words', id, item: given = null, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
+  const key = given?.key ?? keyOf(collection, id);
+  const { data, error, loading, slow, reload } = useAsync(async () => {
+    const item = given ?? (await resolveItem(key));
+    if (!item) throw new DataError('not-found', MESSAGES['not-found']);
+    const details = await loadDetails(item);
+    return { item, details };
+  }, [key]);
+
+  if (error) return <ErrorState error={error} onRetry={error.code === 'not-found' ? undefined : reload} title={error.code === 'not-found' ? 'Слово не найдено' : undefined} />;
+  if (loading || !data) return <div class="wd wd--loading" aria-busy="true">{slow && <Skeleton lines={6} />}</div>;
+  return <WordDetailsView item={data.item} details={data.details} variant={variant} onOpenWord={onOpenWord} onOpenItem={onOpenItem} pageLink={pageLink} />;
+}
+
+/** Rendering part of WordDetails (item and details already loaded). */
+export function WordDetailsView({ item, details, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
+  const page = variant === 'page';
+  const lvl = page ? 1 : 2;
+  const p = progress.value.get(item.key) ?? defaultItem(item.collection, item.id);
+  const d = details ?? {};
+  const c = item.collection;
+  const lists = p.lists ?? {};
+  const senseGroups = groupSenses(d.senses ?? []);
+  const examples = d.examples?.length ? d.examples : item.examples ?? (item.ex ? [{ en: item.ex, ru: item.exRu }] : []);
+  const relations = [
+    ['Синонимы', mergeLists(lists.synonyms, d.synonyms)],
+    ['Антонимы', mergeLists(lists.antonyms, d.antonyms)],
+    ['Однокоренные', mergeLists(lists.family, d.family)],
+    ['Связанные слова', mergeLists([], d.related)],
+  ].filter(([, v]) => v.length);
+  const collocations = mergeLists(lists.collocations, [...(d.phrasal?.usage ?? []), ...(d.collocations ?? [])], 10);
+  const linkable = c !== 'images' && c !== 'phrasal';
+  const Head = page ? 'h1' : 'p';
+
+  return (
+    <article class={cx('wd', `wd--${variant}`)} lang="ru">
+      <header class="wd-head">
+        <ItemMeta item={item} />
+        <div class="wd-head__word">
+          <Head class="headword wd-head__headword" lang="en">{item.en}</Head>
+          <WordAudio item={item} />
+        </div>
+        <Ipa item={item} details={details} />
+        {d.symbol && <p class="wd-symbol" aria-label={`Символ ${d.symbol}`}>{d.symbol}</p>}
+        <p class="wd-head__ru">{item.ru}</p>
+        <div class="wd-head__actions">
+          <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
+            {p.fav ? 'В избранном' : 'В избранное'}
+          </Button>
+          <Button variant={p.hard ? 'soft' : 'secondary'} icon={Flag} aria-pressed={Boolean(p.hard)} onClick={() => toggleHard(c, item.id)}>
+            {p.hard ? 'Трудное' : 'Отметить трудным'}
+          </Button>
+          <div class="wd-status">
+            <Field label="Статус">
+              <Select value={p.status ?? 'new'} onChange={(v) => setStatus(c, item.id, v)} options={Object.entries(STATUS).map(([value, label]) => ({ value, label }))} />
+            </Field>
+          </div>
+        </div>
+        <ul class="wd-srs" role="list" aria-label="Интервальное повторение">
+          {srsSummary(p).map((line) => <li key={line}>{line}</li>)}
+        </ul>
+        {!page && pageLink && c === 'words' && (
+          <a class="wd-pagelink" href={href(`/word/${encodeURIComponent(item.id)}`)}>
+            Открыть страницу слова <ExternalLink aria-hidden="true" />
+          </a>
+        )}
+      </header>
+
+      {d.studyNote && (
+        <Section title="Как употреблять" level={lvl}>
+          <p>{d.studyNote}</p>
+        </Section>
+      )}
+
+      {senseGroups.length > 0 && (
+        <Section title="Значения" level={lvl}>
+          {senseGroups.map(([pos, senses]) => (
+            <div key={pos || 'x'} class="wd-senses">
+              {pos && senseGroups.length > 1 && <p class="wd-senses__pos">{posLabel(pos)}</p>}
+              <ol class="wd-senses__list">
+                {senses.map((s, i) => (
+                  <li key={i} class="wd-sense">
+                    {s.ru && <p class="wd-sense__ru">{s.ru}</p>}
+                    {s.def && <p class="wd-sense__def" lang="en">{s.def}</p>}
+                    {s.ex.map((x) => (
+                      <p key={x.en} class="wd-sense__ex example" lang="en">{x.en}{x.ru && <span class="wd-sense__ex-ru" lang="ru"> {x.ru}</span>}</p>
+                    ))}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ))}
+        </Section>
+      )}
+
+      {examples.length > 0 && (
+        <Section title="Примеры" level={lvl}>
+          <ul class="wd-examples" role="list">
+            {examples.slice(0, 6).map((e) => (
+              <li key={e.en} class="wd-example">
+                <div class="ex-examples__row">
+                  <p class="example" lang="en">{e.en}</p>
+                  <AudioButton kind="sentence" text={e.en} size="s" />
+                </div>
+                {e.ru && <p class="wd-example__ru">{e.ru}</p>}
+                <ExampleSource ex={e} headword={item.en} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {d.phrasal && (d.phrasal.structure || d.phrasal.particle || d.phrasal.senses?.length > 0) && (
+        <Section title="Порядок слов и значение частицы" level={lvl}>
+          <dl class="wd-dl">
+            {d.phrasal.structure && <div><dt>Разделяемость</dt><dd>{d.phrasal.structure}</dd></div>}
+            {d.phrasal.particle && <div><dt>Что даёт частица</dt><dd>{d.phrasal.particle}</dd></div>}
+          </dl>
+          {d.phrasal.senses?.length > 0 && (
+            <ul class="wd-plain" role="list">
+              {d.phrasal.senses.slice(0, 6).map(([ru, en, ruEx], i) => (
+                <li key={i}><strong>{ru}</strong>{en && <> <span class="example" lang="en">{en}</span></>}{ruEx && <span class="muted"> {ruEx}</span>}</li>
+              ))}
+            </ul>
+          )}
+        </Section>
+      )}
+
+      {d.forms?.length > 0 && (
+        <Section title="Формы слова" level={lvl}>
+          <dl class="wd-dl wd-dl--grid">
+            {d.forms.map((f) => <div key={f.label}><dt>{f.label}</dt><dd lang="en" class="word">{f.value}</dd></div>)}
+          </dl>
+        </Section>
+      )}
+
+      {relations.length > 0 && (
+        <Section title="Похожие и связанные слова" level={lvl}>
+          <dl class="wd-dl">
+            {relations.map(([label, values]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd class="wd-chips">
+                  {values.map((v) => (linkable
+                    ? <LemmaLink key={v.text} lemma={v.text} onOpenWord={onOpenWord} mine={v.mine} />
+                    : <span key={v.text} class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</span>))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+          {relations.some(([, v]) => v.some((x) => x.mine)) && <p class="wd-note">Слова из твоих списков выделены рамкой.</p>}
+        </Section>
+      )}
+
+      {collocations.length > 0 && (
+        <Section title="Сочетания" level={lvl}>
+          <ul class="wd-chips" role="list">
+            {collocations.map((v) => <li key={v.text} class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</li>)}
+          </ul>
+        </Section>
+      )}
+
+      {d.confusing && (
+        <Section title="Не путать" level={lvl}>
+          <p>{d.confusing}</p>
+        </Section>
+      )}
+
+      {d.comparisons?.length > 0 && (
+        <Section title="Сравни с похожими" level={lvl}>
+          {d.comparisons.slice(0, 4).map((cmp, i) => (
+            <div key={i} class="wd-compare">
+              <p class="wd-compare__title">{cmp.kind === 'antonyms' ? 'Противоположности' : cmp.kind === 'synonyms' ? 'Синонимы' : 'Различия'}{cmp.title ? `: ${cmp.title}` : ''}</p>
+              <ul class="wd-plain" role="list">
+                {cmp.members.map((m) => (
+                  <li key={m.key}>
+                    {onOpenItem
+                      ? <button type="button" class="wd-inline-link" lang="en" onClick={() => onOpenItem(m.key)}>{m.en}</button>
+                      : <span class="word" lang="en">{m.en}</span>}
+                    <span class="muted"> {m.ru}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </Section>
+      )}
+
+      {d.register?.length > 0 && (
+        <Section title="Стиль" level={lvl}>
+          <div class="wd-chips">{d.register.map((r) => <Chip key={r} size="s">{REGISTERS[r] ?? r}</Chip>)}</div>
+        </Section>
+      )}
+
+      <Section title="Мои заметки" level={lvl} class="wd-sec--mine">
+        <NotesEditor c={c} id={item.id} notes={p.notes} />
+      </Section>
+
+      <Section title="Мои списки" level={lvl} class="wd-sec--mine">
+        <div class="wd-lists">
+          {LIST_FIELDS.map(([k, label]) => (
+            <ListEditor
+              key={k}
+              label={label}
+              values={lists[k] ?? []}
+              onChange={(values) => updateItem(c, item.id, (prev) => ({ lists: { ...(prev.lists ?? {}), [k]: values } }))}
+            />
+          ))}
+        </div>
+      </Section>
+
+      <Section title="Пометки и теги" level={lvl} class="wd-sec--mine">
+        <RegistersEditor c={c} id={item.id} value={p.registers ?? []} />
+        <TagsEditor c={c} id={item.id} value={p.tags ?? []} />
+      </Section>
+    </article>
+  );
+}
+
+function groupSenses(senses) {
+  const map = new Map();
+  for (const s of senses) {
+    const k = s.pos || '';
+    if (!map.has(k)) map.set(k, []);
+    if (map.get(k).length < 5) map.get(k).push(s);
+  }
+  return [...map.entries()];
+}
+
+/** The four note fields with one «Сохранить». */
+export function NotesEditor({ c, id, notes }) {
+  const base = { association: '', memory: '', personalExample: '', source: '', ...(notes ?? {}) };
+  const [draft, setDraft] = useState(base);
+  const [dirty, setDirty] = useState(false);
+  const [saved, setSaved] = useState(false);
+  // Pick up changes from sync while the form is untouched.
+  useEffect(() => { if (!dirty) setDraft(base); }, [JSON.stringify(notes ?? {})]);
+  const save = (e) => {
+    e.preventDefault();
+    const clean = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, String(v ?? '').slice(0, 1000)]));
+    updateItem(c, id, (prev) => ({ notes: { ...(prev.notes ?? {}), ...clean } }));
+    setDirty(false);
+    setSaved(true);
+  };
+  return (
+    <form class="wd-notes" onSubmit={save}>
+      {NOTE_FIELDS.map(([k, label, lang]) => (
+        <Field key={k} label={label}>
+          <Textarea
+            rows={2}
+            maxLength={1000}
+            lang={lang}
+            value={draft[k]}
+            onInput={(e) => { setDraft({ ...draft, [k]: e.currentTarget.value }); setDirty(true); setSaved(false); }}
+          />
+        </Field>
+      ))}
+      <div class="row">
+        <Button type="submit" variant="secondary" disabled={!dirty}>Сохранить заметки</Button>
+        <span class="wd-saved" role="status">{saved ? 'Заметки сохранены' : ''}</span>
+      </div>
+    </form>
+  );
+}
+
+/** Editable list of short strings (the learner's own collocations, synonyms…). */
+export function ListEditor({ label, values = [], onChange, max = MAX_LIST }) {
+  const inputId = `le-${useId()}`;
+  const [text, setText] = useState('');
+  const [error, setError] = useState('');
+  const add = (e) => {
+    e?.preventDefault();
+    const v = text.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!v) return;
+    if (values.some((x) => normalize(x) === normalize(v))) { setError('Такое уже есть в списке.'); return; }
+    if (values.length >= max) { setError(`В списке не больше ${max} элементов.`); return; }
+    onChange([...values, v]);
+    setText('');
+    setError('');
+  };
+  return (
+    <div class="wd-list">
+      <label class="field__label" for={inputId}>{label}</label>
+      {values.length > 0 && (
+        <ul class="wd-chips" role="list">
+          {values.map((v) => (
+            <li key={v} class="wd-chip wd-chip--mine wd-chip--removable" lang="en">
+              {v}
+              <button type="button" class="wd-chip__remove" aria-label={`Удалить «${v}»`} onClick={() => onChange(values.filter((x) => x !== v))}>
+                <XIcon aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form class="wd-list__add" onSubmit={add}>
+        <TextInput id={inputId} lang="en" value={text} maxLength={80} placeholder="Добавить" aria-invalid={error ? 'true' : undefined}
+          onInput={(e) => { setText(e.currentTarget.value); setError(''); }} />
+        <Button type="submit" variant="secondary" icon={Plus} disabled={!text.trim()} aria-label={`Добавить в список «${label}»`}>Добавить</Button>
+      </form>
+      {error && <p class="field__error" role="alert">{error}</p>}
+    </div>
+  );
+}
+
+function RegistersEditor({ c, id, value }) {
+  const toggle = (r) => updateItem(c, id, (prev) => {
+    const cur = prev.registers ?? [];
+    return { registers: cur.includes(r) ? cur.filter((x) => x !== r) : [...cur, r] };
+  });
+  return (
+    <div class="wd-list">
+      <p class="field__label" id={`reg-${c}-${id}`}>Мои пометки</p>
+      <div class="wd-chips" role="group" aria-labelledby={`reg-${c}-${id}`}>
+        {Object.entries(REGISTERS).map(([k, label]) => (
+          <Chip key={k} selected={value.includes(k)} onClick={() => toggle(k)}>{label}</Chip>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TagsEditor({ c, id, value }) {
+  const [text, setText] = useState(value.join(', '));
+  const [saved, setSaved] = useState(false);
+  useEffect(() => { setText(value.join(', ')); }, [value.join('|')]);
+  const save = (e) => {
+    e?.preventDefault();
+    const tags = parseTags(text);
+    if (tags.join('|') === value.join('|')) return;
+    updateItem(c, id, { tags });
+    setSaved(true);
+  };
+  return (
+    <form class="wd-tags" onSubmit={save}>
+      <Field label="Теги через запятую" hint="Например: работа, сериал, поездка.">
+        <TextInput value={text} maxLength={400} onInput={(e) => { setText(e.currentTarget.value); setSaved(false); }} onBlur={save} />
+      </Field>
+      <span class="wd-saved" role="status">{saved ? 'Теги сохранены' : ''}</span>
+    </form>
+  );
+}

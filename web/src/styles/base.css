@@ -1,0 +1,240 @@
+/* Reset, typography, focus, motion and safe-area basics. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-gutter: stable;
+}
+
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-3);
+  line-height: var(--lh-body);
+  font-weight: var(--fw-body);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-wrap: break-word;
+}
+
+img,
+picture,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  touch-action: manipulation;
+}
+
+button:disabled,
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  touch-action: manipulation;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--ls-heading);
+  line-height: var(--lh-tight);
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--fs-6); }
+h2 { font-size: var(--fs-5); }
+h3 { font-size: var(--fs-4); }
+h4 { font-size: var(--fs-3); }
+
+p,
+li,
+dd {
+  max-width: var(--measure);
+  text-wrap: pretty;
+}
+
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+  padding: 0;
+}
+
+small {
+  font-size: var(--fs-2);
+}
+
+kbd {
+  font-family: var(--font-ui);
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Focus: visible ring on every interactive element (DESIGN.md §9). */
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--r-s);
+}
+
+/* Words and examples are set in the serif. */
+.word,
+.serif {
+  font-family: var(--font-word);
+}
+
+.headword {
+  font-family: var(--font-word);
+  font-weight: var(--fw-headword);
+  font-size: var(--fs-headword);
+  line-height: var(--lh-word);
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+.ipa {
+  font-family: var(--font-word);
+  font-weight: 400;
+  font-style: normal;
+  color: var(--ink-2);
+}
+
+.example {
+  font-family: var(--font-word);
+  font-size: var(--fs-4);
+  line-height: 1.55;
+}
+
+.muted {
+  color: var(--ink-2);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: calc(var(--safe-top) + var(--s-2));
+  left: calc(var(--safe-left) + var(--s-2));
+  z-index: var(--z-toast);
+  padding: var(--s-2) var(--s-4);
+  border-radius: var(--r-m);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: var(--fw-strong);
+  text-decoration: none;
+  transform: translateY(-200%);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Boot placeholder in index.html until the app mounts. */
+.boot {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+}
+
+.boot__mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent);
+  opacity: 0.85;
+}
+
+.noscript {
+  padding: var(--s-5);
+  text-align: center;
+}
+
+/* Reduced motion: no animation beyond quick fades (DESIGN.md §7). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 80ms !important;
+  }
+}

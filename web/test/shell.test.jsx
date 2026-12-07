@@ -1,0 +1,68 @@
+// Smoke test: the shell mounts, lazy views load, session routes drop the chrome.
+import { describe, it, expect, afterAll } from 'vitest';
+import { render } from 'preact';
+import { createStorage } from '../src/lib/storage.js';
+import * as store from '../src/lib/store.js';
+import { startRouter, navigate, __resetRouter } from '../src/lib/router.js';
+import { routes } from '../src/routes.js';
+import { startShellEffects, stopShellEffects, runGuard } from '../src/shell/effects.js';
+import { App } from '../src/app.jsx';
+
+const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+async function until(fn, timeout = 3000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < timeout) {
+    if (fn()) return;
+    await tick(10);
+  }
+  throw new Error(`condition not met: ${fn}`);
+}
+
+describe('app shell', () => {
+  const root = document.createElement('div');
+  document.body.appendChild(root);
+  const h1 = () => root.querySelector('h1')?.textContent;
+
+  afterAll(() => {
+    render(null, root);
+    stopShellEffects();
+  });
+
+  it('renders the shell and lazy views', async () => {
+    store.__resetStore({ storage: createStorage({ memory: true }) });
+    await store.load();
+    __resetRouter();
+    window.history.replaceState(null, '', '#/');
+    startRouter(routes);
+    expect(await runGuard(undefined, true)).toBe(false); // placeholder guard never redirects
+    startShellEffects();
+    render(<App />, root);
+
+    await until(() => h1() === 'Сегодня');
+    expect(root.querySelector('.rail')).not.toBeNull();
+    expect(root.querySelector('.tabbar')).not.toBeNull();
+    expect(root.querySelector('.rail__item[aria-current="page"]').textContent).toContain('Сегодня');
+    expect(root.querySelector('main#main')).not.toBeNull();
+    expect(document.title).toBe('Wordroom — английские слова');
+  });
+
+  it('drops the chrome on session routes', async () => {
+    navigate('/learn');
+    await until(() => h1() === 'Новые слова');
+    expect(root.querySelector('.app--session')).not.toBeNull();
+    expect(root.querySelector('.rail')).toBeNull();
+    expect(root.querySelector('.tabbar')).toBeNull();
+    expect(document.title).toBe('Новые слова — Wordroom');
+  });
+
+  it('opens parameterised and unknown routes', async () => {
+    navigate('/word/A1%3Ayou');
+    await until(() => h1() === 'Слово');
+    expect(root.textContent).toContain('A1:you');
+    expect(root.querySelector('.rail__item[aria-current="page"]').textContent).toContain('Словарь');
+
+    navigate('/no/such/page');
+    await until(() => root.textContent.includes('Такой страницы нет'));
+    expect(document.title).toBe('Страница не найдена — Wordroom');
+  });
+});

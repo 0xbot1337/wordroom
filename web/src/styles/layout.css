@@ -1,0 +1,468 @@
+/* App shell (DESIGN.md §5).
+   Phone < 768: top bar + page + tab bar.  Tablet 768–1023: icon rail.  Desktop ≥ 1024: rail.
+   ≥ 1280: Focus panel column on the right.  Session mode: no chrome. */
+
+.app {
+  min-height: 100dvh;
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+
+.app__body {
+  min-width: 0;
+}
+
+/* ---------------------------------------------------------------- main + page */
+.main {
+  min-width: 0;
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--s-5));
+}
+
+.main:focus {
+  outline: none;
+}
+
+.page {
+  width: 100%;
+  max-width: calc(var(--page-max) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: var(--s-5) var(--gutter) var(--s-6);
+}
+
+.page--wide {
+  max-width: none;
+}
+
+.page--flush {
+  padding: 0;
+  max-width: none;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-3) var(--s-4);
+  margin-bottom: var(--s-5);
+}
+
+.page-head h1 {
+  font-size: var(--fs-6);
+}
+
+.page-head__text {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.page-head__lead {
+  color: var(--ink-2);
+}
+
+.page-head__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.stack {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.stack--s { gap: var(--s-2); }
+.stack--l { gap: var(--s-6); }
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.row--between { justify-content: space-between; }
+
+.grid-cards {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+}
+
+.section {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-6);
+}
+
+.section__title {
+  font-size: var(--fs-5);
+}
+
+/* ---------------------------------------------------------------- top bar (phone) */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: calc(var(--topbar-h) + var(--safe-top));
+  padding: var(--safe-top) var(--s-2) 0 var(--gutter);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar__title {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--fs-4);
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--ls-heading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar__logo {
+  display: inline-flex;
+  flex: none;
+  border-radius: var(--r-s);
+}
+
+/* ---------------------------------------------------------------- tab bar (phone) */
+.tabbar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: var(--z-bar);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+
+.tabbar__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: var(--tabbar-h);
+  padding: var(--s-1) 2px;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  line-height: 1.2;
+  text-decoration: none;
+  border-radius: 0;
+  transition: color var(--t-fast) var(--ease);
+}
+
+.tabbar__item svg {
+  width: var(--icon-l);
+  height: var(--icon-l);
+}
+
+.tabbar__icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 30px;
+  border-radius: var(--r-full);
+  transition: background-color var(--t-fast) var(--ease);
+}
+
+.tabbar__item[aria-current='page'],
+.tabbar__item.is-active,
+.tabbar__item[aria-expanded='true'] {
+  color: var(--accent);
+}
+
+.tabbar__item[aria-current='page'] .tabbar__icon,
+.tabbar__item.is-active .tabbar__icon,
+.tabbar__item[aria-expanded='true'] .tabbar__icon {
+  background: var(--accent-soft);
+}
+
+.tabbar__item:focus-visible {
+  outline-offset: -4px;
+}
+
+/* ---------------------------------------------------------------- rail (tablet/desktop) */
+.rail {
+  display: none;
+}
+
+.rail__inner {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  height: 100dvh;
+  padding: calc(var(--safe-top) + var(--s-4)) var(--s-3) calc(var(--safe-bottom) + var(--s-4));
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.rail__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: 0 var(--s-2);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: var(--fs-4);
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--ls-heading);
+  border-radius: var(--r-m);
+}
+
+.rail__nav {
+  display: grid;
+  gap: 2px;
+}
+
+.rail__nav--bottom {
+  margin-top: auto;
+}
+
+.rail__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--touch);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-m);
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-label);
+  line-height: var(--lh-label);
+  text-decoration: none;
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.rail__item svg {
+  flex: none;
+  width: var(--icon-m);
+  height: var(--icon-m);
+}
+
+.rail__item:hover {
+  background: var(--hover);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.rail__item[aria-current='page'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rail__item[aria-current='page']:hover {
+  color: var(--accent);
+}
+
+.rail__status {
+  display: grid;
+  gap: var(--s-2);
+  padding: 0 var(--s-2);
+}
+
+/* ---------------------------------------------------------------- focus column */
+.focus-col {
+  display: none;
+}
+
+.focus-col__inner {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  padding: calc(var(--safe-top) + var(--s-5)) var(--s-4) var(--s-5);
+  border-left: 1px solid var(--line);
+}
+
+/* ---------------------------------------------------------------- breakpoints */
+@media (min-width: 768px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--rail-w-compact) minmax(0, 1fr);
+  }
+
+  .topbar,
+  .tabbar,
+  .app__more {
+    display: none;
+  }
+
+  .main {
+    padding-bottom: var(--safe-bottom);
+  }
+
+  .rail {
+    display: block;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .rail__brand-text,
+  .rail__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .rail__brand,
+  .rail__item {
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  .rail__status {
+    justify-items: center;
+    padding: 0;
+  }
+
+  .page {
+    padding-top: var(--s-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  }
+
+  .rail__brand-text,
+  .rail__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+
+  .rail__brand,
+  .rail__item {
+    justify-content: flex-start;
+    padding-inline: var(--s-3);
+  }
+
+  .rail__status {
+    justify-items: start;
+    padding: 0 var(--s-2);
+  }
+}
+
+@media (min-width: 1280px) {
+  .app--focus {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--focus-w);
+  }
+
+  .app--focus .focus-col {
+    display: block;
+  }
+
+  .app--focus .focus-open {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- session mode */
+.app--session {
+  display: block;
+}
+
+.app--session .main {
+  padding-bottom: 0;
+}
+
+/* Views build session screens with these: bar on top, card centred, answers in the thumb zone. */
+.session {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100dvh;
+}
+
+.session__bar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-bar);
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: calc(var(--sessionbar-h) + var(--safe-top));
+  padding: var(--safe-top) var(--gutter) 0 calc(var(--gutter) - var(--s-2));
+  background: var(--bg);
+}
+
+.session__progress {
+  flex: 1;
+}
+
+.session__counter {
+  min-width: 4ch;
+  text-align: right;
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.session__body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--s-5);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--s-4) var(--gutter);
+}
+
+.session__body > * {
+  width: 100%;
+}
+
+.session__actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding: var(--s-3) var(--gutter) calc(var(--safe-bottom) + var(--s-4));
+  background: linear-gradient(to bottom, transparent, var(--bg) 24%);
+}
+
+@media (min-width: 768px) {
+  .session__actions {
+    position: static;
+    background: none;
+    padding-bottom: var(--s-6);
+  }
+}
+
+/* Route loading / error states */
+.route-state {
+  display: grid;
+  place-items: center;
+  min-height: 50dvh;
+  padding: var(--s-6) var(--gutter);
+}
+
+/* Routes with meta.wide (map) use the whole width next to the rail. */
+.app--wide .page {
+  max-width: none;
+}

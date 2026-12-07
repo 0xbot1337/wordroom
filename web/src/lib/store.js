@@ -1,0 +1,495 @@
+// Client state (ARCHITECTURE §3): signals mirrored to IndexedDB.
+// - progress: Map '<collection>:<id>' → progress item (storage key 'p:<collection>:<id>')
+// - settings, daily, focus: synced objects with updatedAt (last-writer-wins)
+// - reviews: append-only log (last 20 000 kept locally)
+// - auth, sync, offline: device-local
+// Writes are debounced (300 ms) and flushed on visibilitychange(hidden) / pagehide.
+// Never mutate a signal's value in place: always assign a new object.
+import { signal, computed, batch } from '@preact/signals';
+import { storage as defaultStorage } from './storage.js';
+import { dayKey, addDays } from './date.js';
+
+export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom'];
+export const SYNCED_KEYS = ['settings', 'daily', 'focus'];
+export const REVIEWS_LIMIT = 20_000;
+export const FLUSH_DELAY = 300;
+
+export const DEFAULT_SETTINGS = Object.freeze({
+  name: '',
+  theme: 'system',
+  level: 'A1',
+  dailyNew: 10,
+  dailyReviewMax: 150,
+  retention: 0.9,
+  direction: 'en-ru',
+  voice: 'heart',
+  rate: 1,
+  autoplay: true,
+  music: { track: 'quiet', volume: 0.45 },
+  onboardingDone: false,
+  placement: null,
+  updatedAt: 0,
+});
+
+export const defaultDaily = (today = dayKey()) => ({
+  date: today,
+  newDone: 0,
+  reviewsDone: 0,
+  minutes: 0,
+  goalMet: false,
+  streak: 0,
+  lastActiveDate: null,
+  updatedAt: 0,
+});
+
+export const defaultFocus = () => ({
+  goal: '',
+  duration: 25,
+  quickNote: '',
+  notes: [],
+  days: {},
+  seenIntro: false,
+  updatedAt: 0,
+});
+
+export const defaultSync = () => ({ cursor: 0, lastSync: 0, pending: [], tombstones: {}, reviewsPushed: 0 });
+
+export function defaultItem(c, id) {
+  return {
+    c,
+    id,
+    status: 'new',
+    card: null,
+    fav: false,
+    hard: false,
+    notes: { association: '', memory: '', personalExample: '', source: '' },
+    lists: { collocations: [], synonyms: [], antonyms: [], family: [] },
+    registers: [],
+    tags: [],
+    firstSeen: null,
+    updatedAt: 0,
+  };
+}
+
+// ---------------------------------------------------------------- signals
+export const progress = signal(new Map());
+export const settings = signal({ ...DEFAULT_SETTINGS });
+export const daily = signal(defaultDaily());
+export const reviews = signal([]);
+export const focus = signal(defaultFocus());
+export const auth = signal(null);
+export const syncMeta = signal(defaultSync());
+export const offlineMeta = signal({ levels: {} });
+export const online = signal(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
+export const loaded = signal(false);
+
+export const user = computed(() => auth.value?.user ?? null);
+export const isSignedIn = computed(() => Boolean(auth.value?.user));
+
+// ---------------------------------------------------------------- keys
+export const itemKey = (c, id) => `p:${c}:${id}`;
+export const progressKey = (c, id) => `${c}:${id}`;
+
+/** 'p:words:A1:you' → {c:'words', id:'A1:you'}; also accepts 'words:A1:you'. */
+export function parseItemKey(key) {
+  const k = key.startsWith('p:') ? key.slice(2) : key;
+  const i = k.indexOf(':');
+  return i < 0 ? null : { c: k.slice(0, i), id: k.slice(i + 1) };
+}
+
+export const isSyncedKey = (key) => key.startsWith('p:') || SYNCED_KEYS.includes(key);
+
+// ---------------------------------------------------------------- internals
+let storage = defaultStorage;
+const dirty = new Set();
+let flushTimer = null;
+let flushing = Promise.resolve();
+const listeners = new Set();
+let lifecycleAttached = false;
+
+const stamp = (prev = 0) => Math.max(Date.now(), (prev || 0) + 1);
+
+function emit(change) {
+  for (const fn of listeners) {
+    try { fn(change); } catch (err) { console.error('[wordroom] store listener failed', err); }
+  }
+}
+
+function scheduleFlush() {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => { flushTimer = null; flush(); }, FLUSH_DELAY);
+}
+
+function touch(key, { pending = false } = {}) {
+  dirty.add(key);
+  if (pending) addPending(key);
+  scheduleFlush();
+}
+
+function addPending(key) {
+  const meta = syncMeta.value;
+  const exists = !key.startsWith('p:') || progress.value.has(key.slice(2));
+  const hasTombstone = Boolean(meta.tombstones && key in meta.tombstones);
+  const inPending = meta.pending.includes(key);
+  if (inPending && !(exists && hasTombstone)) return;
+  const tombstones = { ...(meta.tombstones || {}) };
+  if (exists) delete tombstones[key];
+  syncMeta.value = { ...meta, pending: inPending ? meta.pending : [...meta.pending, key], tombstones };
+  dirty.add('sync');
+}
+
+function valueOf(key) {
+  switch (key) {
+    case 'settings': return settings.value;
+    case 'daily': return daily.value;
+    case 'focus': return focus.value;
+    case 'reviews': return reviews.value;
+    case 'auth': return auth.value ?? undefined;
+    case 'sync': return syncMeta.value;
+    case 'offline': return offlineMeta.value;
+    default:
+      if (key.startsWith('p:')) return progress.value.get(key.slice(2));
+      return undefined;
+  }
+}
+
+/** Writes every dirty key now. Safe to call often. */
+export function flush() {
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+  if (!dirty.size) return flushing;
+  const keys = [...dirty];
+  dirty.clear();
+  const sets = [];
+  const dels = [];
+  for (const k of keys) {
+    const v = valueOf(k);
+    if (v === undefined || v === null) dels.push(k);
+    else sets.push([k, v]);
+  }
+  flushing = flushing
+    .then(async () => {
+      if (sets.length) await storage.setMany(sets);
+      if (dels.length) await storage.delMany(dels);
+    })
+    .catch((err) => {
+      console.warn('[wordroom] could not save progress', err);
+      for (const k of keys) dirty.add(k);
+    });
+  return flushing;
+}
+
+function attachLifecycle() {
+  if (lifecycleAttached || typeof window === 'undefined') return;
+  lifecycleAttached = true;
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  window.addEventListener('pagehide', () => flush());
+  window.addEventListener('online', () => { online.value = true; });
+  window.addEventListener('offline', () => { online.value = false; });
+}
+
+// ---------------------------------------------------------------- load
+/**
+ * Reads everything from storage into the signals. Call once at startup (main.jsx).
+ * Safe to call again (re-reads).
+ */
+export async function load() {
+  const all = await storage.entries();
+  const map = new Map();
+  const found = {};
+  for (const [k, v] of all) {
+    if (typeof k !== 'string' || v == null) continue;
+    if (k.startsWith('p:')) {
+      const parsed = parseItemKey(k);
+      if (!parsed) continue;
+      const item = { ...defaultItem(parsed.c, parsed.id), ...v, c: parsed.c, id: parsed.id };
+      map.set(`${parsed.c}:${parsed.id}`, item);
+    } else {
+      found[k] = v;
+    }
+  }
+  batch(() => {
+    progress.value = map;
+    settings.value = { ...DEFAULT_SETTINGS, ...(found.settings || {}) };
+    daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
+    focus.value = { ...defaultFocus(), ...(found.focus || {}) };
+    reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
+    auth.value = found.auth && found.auth.user ? found.auth : null;
+    syncMeta.value = { ...defaultSync(), ...(found.sync || {}) };
+    offlineMeta.value = { levels: {}, ...(found.offline || {}) };
+    loaded.value = true;
+  });
+  attachLifecycle();
+  return { items: map.size, storage: await storage.ready() };
+}
+
+// ---------------------------------------------------------------- progress items
+/** Progress item or null. */
+export function getItem(c, id) {
+  return progress.value.get(`${c}:${id}`) ?? null;
+}
+
+/** Status with default 'new'. */
+export const getStatus = (c, id) => getItem(c, id)?.status ?? 'new';
+
+/** All items, optionally of one collection. */
+export function itemsOf(c) {
+  const out = [];
+  for (const item of progress.value.values()) if (!c || item.c === c) out.push(item);
+  return out;
+}
+
+function commitItems(nextItems, source) {
+  const map = new Map(progress.value);
+  for (const item of nextItems) map.set(`${item.c}:${item.id}`, item);
+  progress.value = map;
+  for (const item of nextItems) {
+    const key = itemKey(item.c, item.id);
+    touch(key, { pending: source === 'local' });
+    emit({ key, value: item, deleted: false, source });
+  }
+}
+
+/**
+ * Updates (or creates) a progress item. `patch` is an object or (prev) => object.
+ * Sets updatedAt. Returns the new item.
+ */
+export function updateItem(c, id, patch) {
+  return updateItems([[c, id, patch]])[0];
+}
+
+/** Batch version: updateItems([[c, id, patch], ...]). One map copy, one notification per item. */
+export function updateItems(list) {
+  const out = [];
+  const changed = new Map();
+  for (const [c, id, patch] of list) {
+    const k = `${c}:${id}`;
+    const existing = changed.get(k) ?? getItem(c, id);
+    const prev = existing ?? defaultItem(c, id);
+    const p = typeof patch === 'function' ? patch(prev) : patch;
+    if (!p) { out.push(prev); continue; }
+    const next = { ...prev, ...p, c, id, updatedAt: stamp(prev.updatedAt) };
+    changed.set(k, next);
+    out.push(next);
+  }
+  if (changed.size) commitItems([...changed.values()], 'local');
+  return out;
+}
+
+/** Removes an item (custom words). Synced as a deletion. */
+export function removeItem(c, id) {
+  const k = `${c}:${id}`;
+  if (!progress.value.has(k)) return;
+  const map = new Map(progress.value);
+  map.delete(k);
+  progress.value = map;
+  const key = itemKey(c, id);
+  const meta = syncMeta.value;
+  syncMeta.value = { ...meta, tombstones: { ...(meta.tombstones || {}), [key]: stamp() } };
+  touch(key, { pending: true });
+  emit({ key, value: null, deleted: true, source: 'local' });
+}
+
+// ---------------------------------------------------------------- objects
+function setSynced(key, sig, patch) {
+  const prev = sig.value;
+  const p = typeof patch === 'function' ? patch(prev) : patch;
+  if (!p) return prev;
+  const next = { ...prev, ...p, updatedAt: stamp(prev.updatedAt) };
+  sig.value = next;
+  touch(key, { pending: true });
+  emit({ key, value: next, deleted: false, source: 'local' });
+  return next;
+}
+
+export const updateSettings = (patch) => setSynced('settings', settings, patch);
+export const updateFocus = (patch) => setSynced('focus', focus, patch);
+export const updateDaily = (patch) => setSynced('daily', daily, patch);
+
+/** Local-only keys. */
+export function setAuth(value) {
+  auth.value = value && value.user ? value : null;
+  touch('auth');
+}
+
+export function updateSyncMeta(patch) {
+  syncMeta.value = { ...syncMeta.value, ...(typeof patch === 'function' ? patch(syncMeta.value) : patch) };
+  touch('sync');
+}
+
+export function updateOfflineMeta(patch) {
+  offlineMeta.value = { ...offlineMeta.value, ...(typeof patch === 'function' ? patch(offlineMeta.value) : patch) };
+  touch('offline');
+}
+
+// ---------------------------------------------------------------- reviews
+/** Appends a review record {k, r, t, mode, ms}. */
+export function addReview(review) {
+  const r = { k: review.k, r: review.r, t: review.t ?? Date.now(), mode: review.mode ?? 'card', ms: Math.max(0, Math.round(review.ms ?? 0)) };
+  const list = reviews.value;
+  reviews.value = list.length >= REVIEWS_LIMIT ? [...list.slice(list.length - REVIEWS_LIMIT + 1), r] : [...list, r];
+  touch('reviews');
+  emit({ key: 'reviews', value: r, deleted: false, source: 'local' });
+  return r;
+}
+
+/** Merges reviews from the server (dedupe by k+t). Not echoed back. */
+export function mergeReviews(incoming) {
+  if (!incoming?.length) return 0;
+  const seen = new Set(reviews.value.map((r) => `${r.k}|${r.t}`));
+  const add = incoming.filter((r) => r && r.k && !seen.has(`${r.k}|${r.t}`));
+  if (!add.length) return 0;
+  const merged = [...reviews.value, ...add].sort((a, b) => a.t - b.t).slice(-REVIEWS_LIMIT);
+  reviews.value = merged;
+  touch('reviews');
+  emit({ key: 'reviews', value: null, deleted: false, source: 'remote' });
+  return add.length;
+}
+
+// ---------------------------------------------------------------- remote merge (sync)
+function localStamp(key) {
+  if (key.startsWith('p:')) {
+    const item = progress.value.get(key.slice(2));
+    if (item) return item.updatedAt || 0;
+    return syncMeta.value.tombstones?.[key] ?? 0;
+  }
+  return valueOf(key)?.updatedAt ?? 0;
+}
+
+/**
+ * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.
+ * Does not mark the key as pending, so nothing is echoed back. Returns true if applied.
+ */
+export function applyRemote(entry) {
+  const { key, value, deleted } = entry || {};
+  const updatedAt = Number(entry?.updatedAt) || 0;
+  if (typeof key !== 'string' || !isSyncedKey(key)) return false;
+  if (updatedAt <= localStamp(key)) return false;
+  const meta = syncMeta.value;
+  if (meta.pending.includes(key)) {
+    syncMeta.value = { ...meta, pending: meta.pending.filter((k) => k !== key) };
+    dirty.add('sync');
+  }
+  if (key.startsWith('p:')) {
+    const parsed = parseItemKey(key);
+    const map = new Map(progress.value);
+    if (deleted || value == null) {
+      map.delete(`${parsed.c}:${parsed.id}`);
+      progress.value = map;
+      syncMeta.value = { ...syncMeta.value, tombstones: { ...(syncMeta.value.tombstones || {}), [key]: updatedAt } };
+      dirty.add('sync');
+    } else {
+      map.set(`${parsed.c}:${parsed.id}`, { ...defaultItem(parsed.c, parsed.id), ...value, c: parsed.c, id: parsed.id, updatedAt });
+      progress.value = map;
+    }
+  } else if (!deleted && value) {
+    const sig = key === 'settings' ? settings : key === 'daily' ? daily : focus;
+    const base = key === 'settings' ? DEFAULT_SETTINGS : key === 'daily' ? defaultDaily() : defaultFocus();
+    sig.value = { ...base, ...value, updatedAt };
+    if (key === 'daily') daily.value = rollDaily(daily.value, dayKey());
+  }
+  touch(key);
+  emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
+  return true;
+}
+
+/** Entries to push: [{key, value, updatedAt, deleted}] for every pending key. */
+export function pendingEntries() {
+  const meta = syncMeta.value;
+  return meta.pending.map((key) => {
+    const value = valueOf(key);
+    if (value === undefined || value === null) {
+      return { key, value: null, updatedAt: meta.tombstones?.[key] ?? Date.now(), deleted: true };
+    }
+    return { key, value, updatedAt: value.updatedAt || 0, deleted: false };
+  });
+}
+
+/** After a successful push: drop keys that did not change since they were sent. */
+export function clearPending(sent) {
+  const meta = syncMeta.value;
+  const done = new Set(sent.filter((e) => localStamp(e.key) <= e.updatedAt).map((e) => e.key));
+  const tombstones = { ...(meta.tombstones || {}) };
+  for (const k of done) delete tombstones[k];
+  syncMeta.value = { ...meta, pending: meta.pending.filter((k) => !done.has(k)), tombstones };
+  touch('sync');
+}
+
+// ---------------------------------------------------------------- change listeners
+/**
+ * Subscribes to changes: fn({key, value, deleted, source: 'local'|'remote'}).
+ * Returns an unsubscribe function.
+ */
+export function onChange(fn) {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+}
+
+// ---------------------------------------------------------------- daily
+/** Rolls `daily` over to `today`, keeping the streak if yesterday (or today) counted. */
+export function rollDaily(d, today = dayKey()) {
+  if (d && d.date === today) return d;
+  const last = d?.lastActiveDate ?? null;
+  const alive = last === today || last === addDays(today, -1);
+  return {
+    ...defaultDaily(today),
+    streak: alive ? d?.streak ?? 0 : 0,
+    lastActiveDate: last,
+    updatedAt: d?.updatedAt ?? 0,
+  };
+}
+
+/** Streak to show today (0 when the chain is broken). */
+export function currentStreak(d, today = dayKey()) {
+  if (!d?.lastActiveDate) return 0;
+  return d.lastActiveDate === today || d.lastActiveDate === addDays(today, -1) ? d.streak || 0 : 0;
+}
+
+/**
+ * Pure: adds activity to a daily object. A day counts for the streak when `goalMet`
+ * is passed (session finished) or reviewsDone reaches 10.
+ */
+export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMet = false } = {}, today = dayKey()) {
+  const cur = rollDaily(d, today);
+  const next = {
+    ...cur,
+    newDone: cur.newDone + newDone,
+    reviewsDone: cur.reviewsDone + reviewsDone,
+    minutes: Math.round((cur.minutes + minutes) * 10) / 10,
+  };
+  const counts = goalMet || next.reviewsDone >= 10;
+  if (counts && !cur.goalMet) {
+    const prevAlive = cur.lastActiveDate === addDays(today, -1);
+    next.goalMet = true;
+    next.streak = cur.lastActiveDate === today ? cur.streak : prevAlive ? (cur.streak || 0) + 1 : 1;
+    next.lastActiveDate = today;
+  }
+  return next;
+}
+
+/** Records activity in today's daily object. */
+export function recordDaily(delta) {
+  const next = bumpDaily(daily.value, delta, dayKey());
+  return updateDaily(next);
+}
+
+// ---------------------------------------------------------------- testing
+/** Test helper: swap the storage backend and reset all signals. */
+export function __resetStore({ storage: s } = {}) {
+  if (s) storage = s;
+  if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
+  dirty.clear();
+  listeners.clear();
+  batch(() => {
+    progress.value = new Map();
+    settings.value = { ...DEFAULT_SETTINGS };
+    daily.value = defaultDaily();
+    focus.value = defaultFocus();
+    reviews.value = [];
+    auth.value = null;
+    syncMeta.value = defaultSync();
+    offlineMeta.value = { levels: {} };
+    loaded.value = false;
+  });
+}
+
+export const __storage = () => storage;

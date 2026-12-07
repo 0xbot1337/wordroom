@@ -1,0 +1,66 @@
+# Wordroom 2: PostgreSQL + server (API and web app in one container).
+#   cp .env.example .env      # set POSTGRES_PASSWORD, PUBLIC_URL, ...
+#   docker compose up -d --build
+#   docker compose exec server node scripts/seed-words.js      # load the dictionary (pipeline/out/words.ndjson)
+# HTTPS with automatic certificates (needed for Telegram): set DOMAIN in .env and
+#   docker compose --profile https up -d --build
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: wordroom
+      POSTGRES_USER: wordroom
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      # postgres:18 images keep data in /var/lib/postgresql/18/docker; mount the parent directory.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wordroom -d wordroom"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  server:
+    build: .
+    restart: unless-stopped
+    init: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # POSTGRES_PASSWORD must be URL-safe (letters, digits, - _ .) because it is placed in this URL.
+      DATABASE_URL: postgres://wordroom:${POSTGRES_PASSWORD}@db:5432/wordroom
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: 8787
+      # The port is meant to sit behind one reverse proxy (Caddy below, or nginx on the host), so the
+      # client IP for rate limits comes from X-Forwarded-For. Set TRUST_PROXY=false if you publish the
+      # port directly to the internet (HTTP_BIND=0.0.0.0) without a proxy.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
+    ports:
+      # Published on localhost only; put a reverse proxy (the `https` profile below, nginx, ...) in front.
+      - "${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8787}:8787"
+    volumes:
+      - ./pipeline/out:/app/pipeline/out:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Optional: Caddy terminates HTTPS for DOMAIN with Let's Encrypt and proxies to the server.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["https"]
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to server:8787
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+    depends_on:
+      - server
+
+volumes:
+  pgdata:
+  caddy_data:

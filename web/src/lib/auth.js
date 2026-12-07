@@ -1,0 +1,79 @@
+// Account actions (ARCHITECTURE §5). Progress always stays on the device; signing in adds
+// cloud sync. The token is kept for Bearer auth (Telegram, cross-origin API); same-origin
+// deployments also get the httpOnly cookie.
+import { api, requireServer } from './api.js';
+import { auth, setAuth, user, isSignedIn, updateSettings, settings } from './store.js';
+import { startSync, stopSync, resetSyncCursor, syncNow } from './sync.js';
+
+export { user, isSignedIn };
+
+function accept(res) {
+  if (!res?.user) return null;
+  const prevUserId = auth.value?.user?.id ?? null;
+  if (prevUserId !== null && prevUserId !== res.user.id) resetSyncCursor();
+  setAuth({ token: res.token ?? auth.value?.token ?? null, user: res.user });
+  if (res.user.name && !settings.value.name) updateSettings({ name: res.user.name });
+  startSync();
+  return res.user;
+}
+
+export async function register({ email, password, name = '' }) {
+  await requireServer();
+  return accept(await api.post('/api/auth/register', { email, password, name }));
+}
+
+export async function login({ email, password }) {
+  await requireServer();
+  return accept(await api.post('/api/auth/login', { email, password }));
+}
+
+/** Telegram Mini App sign-in with WebApp.initData. */
+export async function loginTelegram(initData) {
+  await requireServer();
+  return accept(await api.post('/api/auth/telegram', { initData }));
+}
+
+/** Signs out on the server (best effort) and forgets the session. Local progress stays. */
+export async function logout() {
+  try { await api.post('/api/auth/logout', {}); } catch { /* offline: still sign out locally */ }
+  stopSync();
+  setAuth(null);
+  resetSyncCursor();
+}
+
+/** Refreshes the user from /api/auth/me; clears auth on 401. Returns the user or null. */
+export async function refreshUser() {
+  if (!auth.value) return null;
+  try {
+    const res = await api.get('/api/auth/me');
+    if (res?.user) setAuth({ ...auth.value, user: res.user });
+    return res?.user ?? null;
+  } catch (err) {
+    if (err?.code === 'unauthorized') { stopSync(); setAuth(null); }
+    return auth.value?.user ?? null;
+  }
+}
+
+export const changePassword = ({ currentPassword, newPassword }) =>
+  api.post('/api/auth/password', { currentPassword, newPassword });
+
+export const requestPasswordReset = (email) => api.post('/api/auth/reset/request', { email });
+
+export const confirmPasswordReset = ({ token, newPassword }) =>
+  api.post('/api/auth/reset/confirm', { token, newPassword });
+
+export async function updateProfile({ name }) {
+  const res = await api.patch('/api/me', { name });
+  if (res?.user) setAuth({ ...auth.value, user: res.user });
+  return res?.user ?? null;
+}
+
+/** Deletes the account and all server data. Local progress stays on this device. */
+export async function deleteAccount({ password } = {}) {
+  await api.del('/api/me', password ? { password } : {});
+  stopSync();
+  setAuth(null);
+  resetSyncCursor();
+}
+
+export { syncNow };

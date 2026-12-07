@@ -1,0 +1,79 @@
+// Side effects that follow global state (started once by main.jsx after the store is loaded):
+// theme, document title, focus after navigation, Telegram Back button, first-visit guard.
+import { effect } from '@preact/signals';
+import { route, navigate } from '../lib/router.js';
+import { settings, progress } from '../lib/store.js';
+import { applyTheme, watchSystemTheme } from '../lib/theme.js';
+import { isTelegram, setTelegramBack } from '../lib/telegram.js';
+import { moreSheetOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
+import guard from '../views/onboarding/guard.js';
+
+let disposers = [];
+
+/**
+ * Asks views/onboarding/guard.js where to go; redirects (replace) when it returns another path.
+ * main.jsx awaits it once before the first render so a first visit never flashes the home page.
+ */
+export async function runGuard(r = route.peek(), firstRun = false) {
+  try {
+    const to = await guard({ route: r, settings: settings.peek(), progress: progress.peek(), firstRun });
+    if (typeof to !== 'string' || !to) return false;
+    const target = to.replace(/^#/, '');
+    if (target === r.path || route.peek().path !== r.path) return false;
+    navigate(target, { replace: true });
+    return true;
+  } catch (err) {
+    console.warn('[wordroom] onboarding guard failed', err);
+    return false;
+  }
+}
+
+export function startShellEffects() {
+  stopShellEffects();
+  watchSystemTheme();
+
+  // Theme (Telegram supplies its own colours).
+  disposers.push(effect(() => {
+    const theme = settings.value.theme;
+    if (!isTelegram.value) applyTheme(theme);
+  }));
+
+  // Route changes: title, overlays, focus, Telegram Back, guard.
+  let lastPath = null;
+  disposers.push(effect(() => {
+    const r = route.value;
+    if (!r.def) return;
+    const pathChanged = r.path !== lastPath;
+    const first = lastPath === null;
+    lastPath = r.path;
+    if (!pathChanged) return;
+
+    document.title = r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`;
+    pageTitle.value = null;
+    moreSheetOpen.value = false;
+    focusSheetOpen.value = false;
+    setTelegramBack(r.path !== '/' && !r.meta?.hideBack);
+
+    if (!first) moveFocusToMain();
+
+    // The first route was already checked by main.jsx (runGuard before render).
+    if (!first) runGuard(r, false);
+  }));
+}
+
+export function stopShellEffects() {
+  disposers.forEach((d) => d());
+  disposers = [];
+}
+
+/** After navigation, move focus to <main> unless the new view already focused something in it. */
+function moveFocusToMain() {
+  if (typeof requestAnimationFrame !== 'function') return;
+  requestAnimationFrame(() => {
+    const main = document.getElementById('main');
+    const active = document.activeElement;
+    if (!main || (active && active !== main && main.contains(active))) return;
+    if (active && active.closest?.('[role="dialog"]')) return;
+    main.focus({ preventScroll: true });
+  });
+}

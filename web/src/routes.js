@@ -1,0 +1,69 @@
+// Route table. Every view is code-split (ARCHITECTURE.md §9): `load` returns a module whose
+// default export is the view component. The view receives { params, query, route }.
+//
+// meta.session — full-screen session mode: no rail, tab bar or focus panel (DESIGN.md §5).
+// Views that switch into session mode for a sub-state (listening run, placement test run)
+// call useSessionMode(true) from lib/router.js instead.
+// meta.wide    — the page wants the full width (map); the shell drops the 960 px limit.
+// meta.hideBack — no Telegram Back button on this route.
+
+const Today = () => import('./views/today/Today.jsx');
+const Learn = () => import('./views/learn/Learn.jsx');
+const Practice = () => import('./views/practice/Practice.jsx');
+const PracticeRun = () => import('./views/practice/PracticeRun.jsx');
+const Listening = () => import('./views/listening/Listening.jsx');
+const Library = () => import('./views/library/Library.jsx');
+const Word = () => import('./views/word/Word.jsx');
+const WordMap = () => import('./views/map/Map.jsx');
+const Phrasal = () => import('./views/phrasal/Phrasal.jsx');
+const Images = () => import('./views/images/Images.jsx');
+const Placement = () => import('./views/placement/Placement.jsx');
+const Onboarding = () => import('./views/onboarding/Onboarding.jsx');
+const Account = () => import('./views/account/Account.jsx');
+const Settings = () => import('./views/settings/Settings.jsx');
+const OfflineSettings = () => import('./views/settings/OfflineSettings.jsx');
+const Sources = () => import('./views/sources/Sources.jsx');
+const Stats = () => import('./views/stats/Stats.jsx');
+const NotFound = () => import('./views/NotFound.jsx');
+
+export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences'];
+export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
+
+/** Order matters: the first match wins; the catch-all stays last. */
+export const routes = [
+  { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },
+  { path: '/learn', name: 'learn', title: 'Новые слова', load: Learn, meta: { session: true } },
+  { path: '/review', name: 'review', title: 'Повторение', load: Learn, meta: { session: true } },
+  { path: '/practice', name: 'practice', title: 'Упражнения', load: Practice },
+  {
+    path: `/practice/:mode(${PRACTICE_MODES.join('|')})`,
+    name: 'practice-run',
+    title: 'Упражнение',
+    load: PracticeRun,
+    meta: { session: true },
+  },
+  { path: '/listening', name: 'listening', title: 'Аудирование', load: Listening },
+  { path: '/library', name: 'library', title: 'Словарь', load: Library },
+  { path: `/library/:list(${LIBRARY_LISTS.join('|')})`, name: 'library-list', title: 'Словарь', load: Library },
+  { path: '/word/:id', name: 'word', title: 'Слово', load: Word },
+  { path: '/map', name: 'map', title: 'Карта слов', load: WordMap, meta: { wide: true } },
+  { path: '/map/:id', name: 'map-word', title: 'Карта слов', load: WordMap, meta: { wide: true } },
+  { path: '/phrasal', name: 'phrasal', title: 'Фразовые глаголы', load: Phrasal },
+  { path: '/phrasal/:group', name: 'phrasal-group', title: 'Фразовые глаголы', load: Phrasal },
+  { path: '/images', name: 'images', title: 'С картинок', load: Images },
+  { path: '/images/:deck', name: 'images-deck', title: 'С картинок', load: Images },
+  { path: '/placement', name: 'placement', title: 'Тест уровня', load: Placement },
+  { path: '/onboarding', name: 'onboarding', title: 'Знакомство', load: Onboarding, meta: { hideBack: true } },
+  { path: '/account', name: 'account', title: 'Профиль', load: Account },
+  { path: '/settings', name: 'settings', title: 'Настройки', load: Settings },
+  { path: '/settings/offline', name: 'settings-offline', title: 'Офлайн-режим', load: OfflineSettings },
+  { path: '/sources', name: 'sources', title: 'Источники', load: Sources },
+  { path: '/stats', name: 'stats', title: 'Статистика', load: Stats },
+  { path: '/:rest(.*)', name: 'not-found', title: 'Страница не найдена', load: NotFound },
+];
+
+/** Warms the code-split chunk of a route (e.g. on hover over a nav link). */
+export function preloadRoute(name) {
+  const def = routes.find((r) => r.name === name);
+  return def?.load().catch(() => null);
+}

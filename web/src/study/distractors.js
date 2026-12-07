@@ -1,0 +1,92 @@
+// Distractors for multiple-choice exercises.
+// Rules:
+//   - preference tiers: same band (level / deck / particle group) and same part of speech →
+//     same part of speech → same band → anything else;
+//   - never a synonym of the answer (dictionary synonyms + the learner's own list, both ways when known);
+//   - never an option whose meaning overlaps the answer's (any shared Russian gloss), so the prompt
+//     has exactly one right answer — the old app's rule;
+//   - never two options that look the same after normalize() (homographs like may / May, same text);
+//   - never the same headword as the answer.
+import { normalize } from '../lib/normalize.js';
+import { glosses, shuffle, mainRu } from './text.js';
+
+/** The text an option shows for a field: 'ru' → main translation, 'en' → headword, 'exRu' → example translation. */
+export function optionText(item, field = 'ru') {
+  if (!item) return '';
+  if (field === 'en') return item.en ?? '';
+  if (field === 'exRu') return item.exRu ?? '';
+  return mainRu(item.ru);
+}
+
+/**
+ * Picks up to `count` distractors for `answer` from `pool` (StudyItems).
+ *   pickDistractors(item, collection.items, { field: 'ru', synonyms: details.synonyms, rng })
+ */
+export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', synonyms = [], rng = Math.random } = {}) {
+  if (!answer) return [];
+  const answerEn = normalize(answer.en);
+  const syn = new Set([...(synonyms || [])].map(normalize).filter(Boolean));
+  const answerGlosses = new Set(glosses(answer.ru));
+  const taken = new Set([normalize(optionText(answer, field))]);
+  const takenEn = new Set([answerEn]);
+  const takenGlosses = new Set(answerGlosses);
+
+  const tiers = [[], [], [], []];
+  for (const it of pool) {
+    if (!it || it.key === answer.key || !it.en) continue;
+    const t = (it.band != null && it.band === answer.band ? 0 : 2) + (it.pos && it.pos === answer.pos ? 0 : 1);
+    tiers[t === 0 ? 0 : t === 2 ? 1 : t === 1 ? 2 : 3].push(it);
+  }
+  // tier indexes above: 0 same band+pos, 1 same pos, 2 same band, 3 rest
+  const out = [];
+  for (const tier of tiers) {
+    for (const it of shuffle(tier, rng)) {
+      if (out.length >= count) return out;
+      const en = normalize(it.en);
+      if (takenEn.has(en) || syn.has(en)) continue;
+      if (Array.isArray(it.synonyms) && it.synonyms.map(normalize).includes(answerEn)) continue;
+      const text = normalize(optionText(it, field));
+      if (!text || taken.has(text)) continue;
+      const g = glosses(it.ru);
+      if (g.some((x) => takenGlosses.has(x))) continue;
+      out.push(it);
+      taken.add(text);
+      takenEn.add(en);
+      g.forEach((x) => takenGlosses.add(x));
+    }
+    if (out.length >= count) break;
+  }
+  return out;
+}
+
+/**
+ * Options for a choice exercise: [{ key, text, correct, item }] in random order (answer included).
+ * Fewer than 4 when the pool is small.
+ */
+export function buildOptions(answer, pool, { field = 'ru', synonyms = [], rng = Math.random, count = 3 } = {}) {
+  const distractors = pickDistractors(answer, pool, { field, synonyms, rng, count });
+  const opts = [answer, ...distractors].map((it) => ({ key: it.key, text: optionText(it, field), correct: it.key === answer.key, item: it }));
+  return shuffle(opts, rng);
+}
+
+/**
+ * Options for «hear a sentence → choose its translation»: the answer's example translation and
+ * translations of other items' examples (different text, other words).
+ */
+export function buildSentenceOptions(answer, pool, { translation, rng = Math.random, count = 3 } = {}) {
+  const right = translation ?? answer.exRu;
+  if (!right) return [];
+  const taken = new Set([normalize(right)]);
+  const out = [];
+  const candidates = shuffle(pool.filter((it) => it && it.key !== answer.key && it.exRu), rng);
+  // same band first: sentences of the same level read alike
+  candidates.sort((a, b) => Number(b.band === answer.band) - Number(a.band === answer.band));
+  for (const it of candidates) {
+    if (out.length >= count) break;
+    const t = normalize(it.exRu);
+    if (taken.has(t)) continue;
+    taken.add(t);
+    out.push({ key: it.key, text: it.exRu, correct: false, item: it });
+  }
+  return shuffle([{ key: answer.key, text: right, correct: true, item: answer }, ...out], rng);
+}

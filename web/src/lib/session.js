@@ -1,0 +1,281 @@
+// Daily session model (ARCHITECTURE §4). Pure: no store, no DOM. The session runner view
+// calls buildDailyQueue → createSession → answer(...) and persists the returned events
+// (see lib/study.js: applySessionEvents).
+//
+// New word steps: intro → recognition → listening → recall. A failed step comes back
+// 3–5 cards later; a passed step's next step comes back 2–4 cards later (interleaving).
+// "Уже знаю" on the intro marks the word known (no scheduling). When all steps pass the
+// word gets its first FSRS review = Good.
+// Reviews get one exercise chosen by stability; a failed review is rated Again once and
+// comes back 3–5 cards later as an unrated relearning card.
+// Never two consecutive cards of the same word (unless nothing else is left).
+import { isDue, retrievability, mapAnswer } from './srs.js';
+
+export const NEW_STEPS = ['intro', 'recognition', 'listening', 'recall'];
+export const REQUEUE_GAP = [3, 5];
+export const STEP_GAP = [2, 4];
+export const MAX_RELEARN = 2;
+
+/** Review-log mode for an exercise/step. */
+export const MODE_OF = {
+  intro: 'card',
+  card: 'card',
+  recognition: 'choice',
+  listening: 'listen',
+  recall: 'type',
+  sentence: 'sentence',
+  dictation: 'listen',
+};
+
+/** Small deterministic RNG for tests and reproducible shuffles. */
+export function seededRng(seed = 1) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const randInt = (rng, [min, max]) => min + Math.floor(rng() * (max - min + 1));
+const dueTime = (it) => (it?.card?.due ? new Date(it.card.due).getTime() : 0);
+
+/** Minutes estimate: ~12 s per review, ~75 s per new word (4 steps). */
+export function estimateMinutes(reviews, fresh) {
+  const total = reviews * 12 + fresh * 75;
+  return total === 0 ? 0 : Math.max(1, Math.round(total / 60));
+}
+
+/**
+ * Builds today's queue.
+ * - items: Map or iterable of progress items
+ * - levelWords: level-file rows in level order (the learner's level first; may span levels).
+ *   Rows may carry `c` (default 'words').
+ * - settings: { dailyNew, dailyReviewMax, retention }
+ * - done: { newDone, reviewsDone } already done today (caps are reduced by these)
+ * Returns { reviews:[{c,id,item,r}], fresh:[{c,id,word}], counts:{reviews,fresh,due}, minutes }.
+ */
+export function buildDailyQueue({ items, levelWords = [], settings = {}, now = new Date(), done = {} } = {}) {
+  const retention = settings.retention ?? 0.9;
+  const reviewCap = Math.max(0, (settings.dailyReviewMax ?? 150) - (done.reviewsDone ?? 0));
+  const newCap = Math.max(0, (settings.dailyNew ?? 10) - (done.newDone ?? 0));
+  const list = items instanceof Map ? [...items.values()] : Array.from(items || []);
+
+  const due = [];
+  for (const it of list) {
+    if (isDue(it, now)) due.push({ c: it.c, id: it.id, item: it, r: retrievability(it.card, now, { retention }) });
+  }
+  due.sort((a, b) => a.r - b.r || dueTime(a.item) - dueTime(b.item) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  const reviews = due.slice(0, reviewCap);
+
+  const byKey = new Map(list.map((it) => [`${it.c}:${it.id}`, it]));
+  const fresh = [];
+  const seen = new Set();
+  for (const w of levelWords) {
+    if (fresh.length >= newCap) break;
+    if (!w?.id) continue;
+    const c = w.c ?? 'words';
+    const key = `${c}:${w.id}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const it = byKey.get(key);
+    // known, paused and scheduled words are skipped. A word that was introduced (status
+    // learning) but whose session ended before its first FSRS review has no card: it would
+    // never be due, so it comes back as a new word.
+    const unscheduled = it && !it.card && (it.status === 'learning' || it.status === 'review');
+    if (it && it.status && it.status !== 'new' && !unscheduled) continue;
+    fresh.push({ c, id: w.id, word: w });
+  }
+  return {
+    reviews,
+    fresh,
+    counts: { reviews: reviews.length, fresh: fresh.length, due: due.length },
+    minutes: estimateMinutes(reviews.length, fresh.length),
+  };
+}
+
+/**
+ * Exercise for a review card by stability (§4):
+ *   < 3 d → recognition | listening;  3–21 d → recall | sentence;  > 21 d → any incl. dictation.
+ * Avoids repeating `prev` when another option exists.
+ */
+export function chooseExercise({ card, hasSentence = false, hasAudio = true, prev = null, rng = Math.random } = {}) {
+  const s = Number(card?.stability) || 0;
+  let options;
+  if (s < 3) options = ['recognition', 'listening'];
+  else if (s <= 21) options = ['recall', 'sentence'];
+  else options = ['recognition', 'listening', 'recall', 'sentence', 'dictation'];
+  if (!hasSentence) options = options.filter((o) => o !== 'sentence');
+  if (!hasAudio) options = options.filter((o) => o !== 'listening' && o !== 'dictation');
+  if (!options.length) options = ['recall'];
+  const varied = options.filter((o) => o !== prev);
+  const pool = varied.length ? varied : options;
+  return pool[Math.floor(rng() * pool.length) % pool.length];
+}
+
+/** Inserts `entry` so it becomes the gap-th card from now (1 = next). */
+export function insertAt(queue, entry, gap) {
+  const out = queue.slice();
+  out.splice(Math.min(Math.max(0, gap - 1), out.length), 0, entry);
+  return out;
+}
+
+/**
+ * Reorders so the next card is not `lastKey` and no two neighbours share a word,
+ * whenever another card makes that possible.
+ */
+export function spaceOut(queue, lastKey = null) {
+  const out = queue.slice();
+  for (let i = 0; i < out.length; i++) {
+    const before = i === 0 ? lastKey : out[i - 1].key;
+    if (before == null || out[i].key !== before) continue;
+    const j = out.findIndex((e, k) => k > i && e.key !== before);
+    if (j < 0) continue;
+    const [moved] = out.splice(j, 1);
+    out.splice(i, 0, moved);
+  }
+  return out;
+}
+
+const stepsAfter = (entry) => (entry.kind === 'new' ? NEW_STEPS.length - 1 - NEW_STEPS.indexOf(entry.step) : 0);
+
+/**
+ * Creates a session from buildDailyQueue's output.
+ * info(c, id) → { hasSentence, hasAudio } lets the exercise choice know what the word supports.
+ */
+export function createSession({ reviews = [], fresh = [], rng = Math.random, info = () => ({}) } = {}) {
+  let seq = 0;
+  const queue = [];
+  const words = {};
+  let prev = null;
+  for (const r of reviews) {
+    const key = `${r.c}:${r.id}`;
+    const meta = info(r.c, r.id) || {};
+    const step = chooseExercise({ card: r.item?.card, hasSentence: meta.hasSentence, hasAudio: meta.hasAudio !== false, prev, rng });
+    prev = step;
+    words[key] = { c: r.c, id: r.id, kind: 'review', card: r.item?.card ?? null, failures: 0, rated: false, done: false };
+    queue.push({ uid: ++seq, key, c: r.c, id: r.id, kind: 'review', step, relearn: false });
+  }
+  for (const f of fresh) {
+    const key = `${f.c}:${f.id}`;
+    words[key] = { c: f.c, id: f.id, kind: 'new', failures: 0, rated: false, done: false };
+    queue.push({ uid: ++seq, key, c: f.c, id: f.id, kind: 'new', step: 'intro', relearn: false });
+  }
+  return { queue: spaceOut(queue), words, done: 0, seq, log: [], lastKey: null };
+}
+
+export const current = (session) => session?.queue[0] ?? null;
+export const isFinished = (session) => !session || session.queue.length === 0;
+
+/** { done, total, ratio } — total grows when a card is re-queued. */
+export function progressOf(session) {
+  const remaining = session.queue.reduce((n, e) => n + 1 + stepsAfter(e), 0);
+  const total = session.done + remaining;
+  return { done: session.done, total, ratio: total ? session.done / total : 1 };
+}
+
+/**
+ * Applies the learner's answer to the current card. Pure: returns { session, events }.
+ * result:
+ *   intro: { known: true } ("Уже знаю") or { correct: true } (learn it)
+ *   exercises: { correct, hinted?, retried?, ms? } or { rating } (self-graded flashcard)
+ * events (persist them in order):
+ *   { type: 'known', c, id }                       — mark known, no scheduling
+ *   { type: 'introduced', c, id }                  — status learning, firstSeen today
+ *   { type: 'learned', c, id, rating: 3, mode, ms }— all steps passed: first FSRS review
+ *   { type: 'review', c, id, rating, mode, ms }    — FSRS review of a due card
+ *   { type: 'step', c, id, step, correct }         — any answered step (stats / haptics)
+ */
+export function answer(session, result = {}, { rng = Math.random } = {}) {
+  const entry = current(session);
+  if (!entry) return { session, events: [] };
+  const words = { ...session.words };
+  const w = { ...words[entry.key] };
+  words[entry.key] = w;
+  let rest = session.queue.slice(1);
+  let seq = session.seq;
+  const events = [];
+  const ms = Math.max(0, Math.round(result.ms ?? 0));
+  const correct = Boolean(result.correct) || (result.rating != null && Number(result.rating) > 1);
+  const logRow = { uid: entry.uid, key: entry.key, step: entry.step, kind: entry.kind, correct, ms };
+
+  if (entry.kind === 'new') {
+    if (entry.step === 'intro') {
+      if (result.known) {
+        events.push({ type: 'known', c: entry.c, id: entry.id });
+        w.done = true;
+        rest = rest.filter((e) => e.key !== entry.key);
+        logRow.known = true;
+      } else {
+        events.push({ type: 'introduced', c: entry.c, id: entry.id });
+        rest = insertAt(rest, { ...entry, uid: ++seq, step: 'recognition' }, randInt(rng, STEP_GAP));
+      }
+    } else {
+      events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct });
+      if (correct) {
+        const idx = NEW_STEPS.indexOf(entry.step);
+        if (idx >= NEW_STEPS.length - 1) {
+          events.push({ type: 'learned', c: entry.c, id: entry.id, rating: 3, mode: MODE_OF[entry.step], ms });
+          w.done = true;
+          w.rated = true;
+        } else {
+          rest = insertAt(rest, { ...entry, uid: ++seq, step: NEW_STEPS[idx + 1] }, randInt(rng, STEP_GAP));
+        }
+      } else {
+        w.failures += 1;
+        rest = insertAt(rest, { ...entry, uid: ++seq }, randInt(rng, REQUEUE_GAP));
+      }
+    }
+  } else if (entry.relearn) {
+    events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct });
+    if (!correct && (w.relearns ?? 0) < MAX_RELEARN) {
+      w.relearns = (w.relearns ?? 0) + 1;
+      rest = insertAt(rest, { ...entry, uid: ++seq }, randInt(rng, REQUEUE_GAP));
+    } else {
+      w.done = true;
+    }
+  } else {
+    const rating = result.rating != null
+      ? Number(result.rating)
+      : mapAnswer({ correct, hinted: result.hinted, retried: result.retried, ms, card: w.card });
+    events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct: rating > 1 });
+    events.push({ type: 'review', c: entry.c, id: entry.id, rating, mode: MODE_OF[entry.step] ?? 'card', ms });
+    w.rated = true;
+    logRow.rating = rating;
+    if (rating === 1) {
+      w.failures += 1;
+      w.relearns = 0;
+      rest = insertAt(rest, { ...entry, uid: ++seq, step: 'recognition', relearn: true }, randInt(rng, REQUEUE_GAP));
+    } else {
+      w.done = true;
+    }
+  }
+
+  return {
+    session: {
+      ...session,
+      queue: spaceOut(rest, entry.key),
+      words,
+      seq,
+      done: session.done + 1,
+      log: [...session.log, logRow],
+      lastKey: entry.key,
+    },
+    events,
+  };
+}
+
+/** Totals for the end screen. */
+export function summaryOf(session) {
+  const ws = Object.values(session.words);
+  return {
+    reviewed: ws.filter((w) => w.kind === 'review' && w.rated).length,
+    learned: ws.filter((w) => w.kind === 'new' && w.rated).length,
+    known: session.log.filter((r) => r.known).length,
+    mistakes: session.log.filter((r) => r.step !== 'intro' && !r.correct).length,
+    answers: session.log.length,
+    ms: session.log.reduce((n, r) => n + (r.ms || 0), 0),
+  };
+}

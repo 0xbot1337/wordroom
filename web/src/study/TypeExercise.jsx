@@ -1,0 +1,292 @@
+// Typed recall: write the English word from the Russian translation, the definition or audio.
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { Lightbulb, Check, X, Volume2, Snail } from 'lucide-preact';
+import { useHotkeys } from '../lib/hotkeys.js';
+import { play } from '../lib/speech.js';
+import { settings } from '../lib/store.js';
+import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
+import { Kbd, cx } from '../components/index.js';
+import { ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
+import { hintPattern, letterCount, mainRu, otherRu } from './text.js';
+import { definitionOf } from './IntroCard.jsx';
+import { formsPattern, sentenceForms } from './cloze.js';
+
+/** True when a wrong answer is close enough (a typo) to deserve one more try. */
+export function isNearMiss(value, expected) {
+  const parts = diffChars(normalize(value), normalize(expected));
+  const same = parts.filter((p) => p.type === 'same').reduce((n, p) => n + p.text.length, 0);
+  const off = parts.filter((p) => p.type !== 'same').reduce((n, p) => n + p.text.length, 0);
+  const len = normalize(expected).length;
+  return same > 0 && off <= Math.max(1, Math.floor(len / 3));
+}
+
+/** Diff that shows where the mistakes are without giving the missing letters away. */
+export function maskedDiff(value, expected) {
+  return diffChars(value, expected).map((p) => (p.type === 'missing' ? { type: 'missing', text: '_'.repeat(p.text.length) } : p));
+}
+
+/** Expected-answer checker for English: the headword (never split on commas) or a spelling variant. */
+export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], item.variants || []);
+
+/**
+ * Input + «Проверить» with the retry rules (shared by Type, Sentence and Listen exercises):
+ *   1. right → result { correct: true, hinted }
+ *   2. a near miss (typo) → letter diff with the wrong letters marked and the missing ones as «_»,
+ *      one more try; right then → { correct: true, retried: true }
+ *   3. otherwise → the answer and a full diff are shown; result { correct: false } is reported and
+ *      the learner retypes the answer once before «Дальше» (or skips).
+ * Hints («Подсказка») reveal one more letter each time and make the result `hinted`.
+ *
+ * Props: expected (shown answer), accept(value) → bool, onResult(result), onNext, onDetails,
+ *   label (visible), placeholder, lang, allowHint, hintText (extra line, e.g. split gaps), resetKey,
+ *   onDone (called when «Дальше» becomes available), after (node shown when done).
+ */
+export function TypedAnswer({
+  expected, accept, onResult, onNext, onDetails, label = 'Напиши по-английски', placeholder = 'Ответ',
+  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true,
+}) {
+  const inputId = `ta-${useId()}`;
+  const [value, setValue] = useState('');
+  const [phase, setPhase] = useState('input'); // input | retry | reveal | done
+  const [hints, setHints] = useState(0);
+  const [attempt, setAttempt] = useState(''); // last wrong attempt
+  const [result, setResult] = useState(null);
+  const [mismatch, setMismatch] = useState(false);
+  const ref = useRef(null);
+  const keyRef = useRef(resetKey);
+
+  // Reset only when the task changes; effects run after paint, so resetting on mount could wipe
+  // an answer typed (or a hint taken) in the first frame.
+  useEffect(() => {
+    if (keyRef.current === resetKey) return;
+    keyRef.current = resetKey;
+    setValue('');
+    setPhase('input');
+    setHints(0);
+    setAttempt('');
+    setResult(null);
+    setMismatch(false);
+  }, [resetKey]);
+
+  const focusInput = () => raf(() => ref.current?.focus({ preventScroll: true }));
+  const maxHints = Math.max(0, letterCount(expected) - 1);
+
+  const finish = (r) => {
+    setResult(r);
+    feedbackHaptic(r.correct);
+    onResult?.({ ...r, ms: elapsed?.() ?? 0 });
+  };
+
+  const submit = (e) => {
+    e?.preventDefault();
+    if (phase === 'done') { onNext?.(); return; }
+    const v = value.trim();
+    if (!v) return;
+    if (phase === 'reveal') {
+      if (accept(v)) { setPhase('done'); setMismatch(false); }
+      else { setMismatch(true); focusInput(); }
+      return;
+    }
+    if (accept(v)) {
+      finish({ correct: true, hinted: hints > 0, retried: phase === 'retry', value: v });
+      setPhase('done');
+      if (settings.peek().autoplay && lang === 'en') play({ text: expected });
+      return;
+    }
+    setAttempt(v);
+    if (phase === 'input' && isNearMiss(v, expected)) {
+      setPhase('retry');
+      focusInput();
+      return;
+    }
+    finish({ correct: false, hinted: hints > 0, retried: phase === 'retry', value: v });
+    setPhase('reveal');
+    setValue('');
+    focusInput();
+  };
+
+  const giveUp = () => {
+    if (phase !== 'input' && phase !== 'retry') return;
+    setAttempt(value.trim());
+    finish({ correct: false, hinted: hints > 0, retried: phase === 'retry', value: value.trim(), revealed: true });
+    setPhase('reveal');
+    setValue('');
+    focusInput();
+  };
+
+  const hint = () => {
+    if (hints >= maxHints || phase === 'reveal' || phase === 'done') return;
+    setHints((h) => h + 1);
+    focusInput();
+  };
+
+  useHotkeys({ Enter: () => { if (phase === 'done') onNext?.(); else return false; } });
+
+  const done = phase === 'done';
+  const labelText = phase === 'reveal' ? 'Напиши правильный ответ, чтобы запомнить' : phase === 'retry' ? 'Почти. Исправь ошибку и проверь ещё раз' : label;
+  const pattern = hints > 0 ? hintPattern(expected, hints) : '';
+
+  return (
+    <div class={cx('typed', `typed--${phase}`, result && (result.correct ? 'is-correct' : 'is-wrong'))}>
+      <form class="typed__form" onSubmit={submit} autoComplete="off">
+        <label class="typed__label" for={inputId}>{labelText}</label>
+        {hintText && phase !== 'done' && <p class="typed__note">{hintText}</p>}
+        {pattern && phase !== 'done' && phase !== 'reveal' && (
+          <p class="typed__pattern" lang={lang} aria-label={`Подсказка: ${pattern.replace(/_/g, ' пропуск ')}`}>{pattern}</p>
+        )}
+        <div class="typed__row">
+          <input
+            ref={ref}
+            id={inputId}
+            class={cx('input', 'input--l', 'typed__input', done && result?.correct && 'is-good', mismatch && 'is-bad')}
+            lang={lang}
+            value={done && result?.correct ? result.value : value}
+            placeholder={placeholder}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellcheck={false}
+            enterKeyHint={done ? 'next' : 'done'}
+            readOnly={done}
+            aria-invalid={mismatch ? 'true' : undefined}
+            data-step-focus={autoFocus || undefined}
+            onInput={(e) => { setValue(e.currentTarget.value); if (mismatch) setMismatch(false); }}
+          />
+          {!done && (
+            <button type="submit" class="btn btn--primary btn--l typed__check" disabled={!value.trim()}>
+              <span class="btn__label">{phase === 'reveal' ? 'Готово' : 'Проверить'}</span>
+            </button>
+          )}
+        </div>
+        {!done && (
+          <div class="typed__tools">
+            {allowHint && (phase === 'input' || phase === 'retry') && (
+              <button type="button" class="btn btn--ghost btn--m" onClick={hint} disabled={hints >= maxHints}>
+                <Lightbulb class="btn__icon" aria-hidden="true" />
+                <span class="btn__label">{hints ? 'Ещё буква' : 'Подсказка'}</span>
+              </button>
+            )}
+            {(phase === 'input' || phase === 'retry') && (
+              <button type="button" class="btn btn--ghost btn--m" onClick={giveUp}>
+                <span class="btn__label">Не знаю</span>
+              </button>
+            )}
+            {phase === 'reveal' && (
+              <button type="button" class="btn btn--ghost btn--m" onClick={() => { setPhase('done'); setMismatch(false); }}>
+                <span class="btn__label">Пропустить</span>
+              </button>
+            )}
+          </div>
+        )}
+      </form>
+
+      <div class="ex-feedback" role="status" aria-live="polite" aria-atomic="true">
+        {phase === 'retry' && (
+          <div class="typed__diff-wrap">
+            <p class="typed__diff" lang={lang} aria-label={`Ты написал: ${attempt}. Есть ошибка.`}>
+              {maskedDiff(attempt, expected).map((p, i) => <span key={i} class={`diff diff--${p.type}`}>{p.text}</span>)}
+            </p>
+            <p class="ex-feedback__note">Зачёркнутые буквы лишние, «_» — пропущенные.</p>
+          </div>
+        )}
+        {(phase === 'reveal' || (done && result && !result.correct)) && (
+          <div class="ex-feedback__line ex-feedback__line--bad typed__reveal">
+            <X aria-hidden="true" />
+            <div>
+              <p>Правильно: <span class="word ex-feedback__answer" lang={lang}>{expected}</span></p>
+              {attempt && (
+                <p class="typed__diff" lang={lang} aria-label={`Ты написал: ${attempt}`}>
+                  {diffChars(attempt, expected).map((p, i) => <span key={i} class={`diff diff--${p.type}`}>{p.text}</span>)}
+                </p>
+              )}
+              {mismatch && <p class="typed__mismatch">Не совпадает с ответом. Посмотри на него ещё раз.</p>}
+            </div>
+          </div>
+        )}
+        {done && result?.correct && (
+          <p class="ex-feedback__line ex-feedback__line--good">
+            <Check aria-hidden="true" />
+            <span>{result.retried ? 'Верно со второй попытки' : result.hinted ? 'Верно, с подсказкой' : 'Верно'}</span>
+          </p>
+        )}
+      </div>
+      {done && after}
+      {done && <div class="typed__next"><NextBar onNext={onNext} onDetails={onDetails} /></div>}
+    </div>
+  );
+}
+
+/** Definition with the headword (any form) blanked, so it does not give the answer away. */
+export function maskedDefinition(item, details) {
+  const def = definitionOf(item, details);
+  if (!def) return '';
+  const re = formsPattern(sentenceForms(item, details));
+  if (!re) return def;
+  return def.replace(new RegExp(re.source, 'giu'), '___');
+}
+
+/**
+ * Props:
+ *   item, details
+ *   prompt: 'ru' (translation; definition as a clue) | 'def' (definition only) | 'audio' (dictation)
+ *   allowHint: letter hints (default true; Spelling practice turns them off)
+ *   onAnswer({ correct, hinted, retried, ms, value }) · onNext() · onDetails?()
+ * Keys: Enter checks / continues; Space replays audio when focus is outside the input.
+ */
+export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails }) {
+  const frame = useRef(null);
+  const elapsed = useStepClock(item?.key);
+  useStepFocus(frame, item?.key);
+  const audio = prompt === 'audio';
+  const say = (rate) => play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio, rate });
+  useEffect(() => { if (audio) say(); }, [item?.key]);
+  useHotkeys({ Space: () => { if (audio) say(); else return false; } });
+
+  const def = maskedDefinition(item, details);
+  const template = item.en.includes('...') || item.en.includes('…');
+  const label = audio ? 'Напиши, что услышал' : 'Напиши по-английски';
+  return (
+    <ExerciseFrame frameRef={frame} label={audio ? 'Диктант' : 'Напиши слово по-английски'} class={`ex--type ex--type-${prompt}`}>
+      <div class="ex-card ex-card--prompt">
+        {!audio && <ItemMeta item={item} />}
+        {prompt === 'ru' && (
+          <>
+            <h2 class="ex-card__prompt-ru">{mainRu(item.ru)}</h2>
+            {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 2).join('; ')}</p>}
+            {def && <p class="ex-card__def" lang="en">{def}</p>}
+          </>
+        )}
+        {prompt === 'def' && <h2 class="ex-card__prompt-def" lang="en">{def || mainRu(item.ru)}</h2>}
+        {audio && (
+          <>
+            <h2 class="visually-hidden">Диктант: послушай слово</h2>
+            <div class="ex-listen">
+              <button type="button" class="ex-listen__play" onClick={() => say()} aria-label="Прослушать ещё раз">
+                <Volume2 aria-hidden="true" />
+              </button>
+              <button type="button" class="btn btn--ghost btn--m ex-listen__slow" onClick={() => say(0.75)}>
+                <Snail class="btn__icon" aria-hidden="true" />
+                <span class="btn__label">Медленнее</span>
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+      <TypedAnswer
+        resetKey={item.key}
+        expected={item.en}
+        accept={checkEnglish(item)}
+        onResult={onAnswer}
+        onNext={onNext}
+        onDetails={onDetails}
+        label={label}
+        placeholder={audio ? 'Слово по-английски' : 'Слово'}
+        allowHint={allowHint}
+        hintText={template ? 'Напиши английский шаблон; на месте переменных частей оставь многоточие (...).' : null}
+        elapsed={elapsed}
+        after={<p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {mainRu(item.ru)}</p>}
+      />
+      {audio && <p class="ex__task ex__task--keys"><Kbd>Space</Kbd> повторить, когда курсор не в поле ввода</p>}
+    </ExerciseFrame>
+  );
+}

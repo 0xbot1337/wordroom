@@ -1,0 +1,120 @@
+// First look at a new word (ARCHITECTURE §4: introduce → «Уже знаю» or learn).
+import { useEffect, useRef } from 'preact/hooks';
+import { useHotkeys } from '../lib/hotkeys.js';
+import { settings } from '../lib/store.js';
+import { play } from '../lib/speech.js';
+import { AudioButton, Kbd } from '../components/index.js';
+import { ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus } from './parts.jsx';
+import { mainRu, otherRu } from './text.js';
+
+/** First sense definition in English (≤ 160 chars by the data contract). */
+export function definitionOf(item, details) {
+  const senses = details?.senses ?? [];
+  const same = senses.find((s) => s.def && (!item?.pos || s.pos === item.pos));
+  return (same ?? senses.find((s) => s.def))?.def ?? '';
+}
+
+/** Up to `n` examples: the item's own first, then the dictionary's (deduplicated). */
+export function examplesFor(item, details, n = 2) {
+  const out = [];
+  const seen = new Set();
+  const push = (en, ru) => {
+    if (!en || seen.has(en) || out.length >= n) return;
+    seen.add(en);
+    out.push({ en, ru: ru ?? '' });
+  };
+  push(item?.ex, item?.exRu);
+  for (const e of details?.examples ?? item?.examples ?? []) push(e.en, e.ru);
+  return out;
+}
+
+/** Plays the word once when the card appears, if the learner keeps autoplay on. */
+export function useAutoplay(item, enabled = true) {
+  useEffect(() => {
+    if (!enabled || !item?.en || !settings.peek().autoplay) return;
+    play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio }).catch?.(() => {});
+  }, [item?.key]);
+}
+
+/**
+ * Props:
+ *   item: StudyItem · details: Details | null
+ *   onAnswer({ known: true } | { correct: true, ms }) · onNext() — called right after onAnswer
+ *   onDetails?: () => void  — opens the full entry (WordSheet)
+ *   autoplay: boolean (default: settings.autoplay)
+ * Keys: Space replays the word, Enter = «Учить», K = «Уже знаю».
+ */
+export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay = true }) {
+  const frame = useRef(null);
+  const elapsed = useStepClock(item?.key);
+  useStepFocus(frame, item?.key);
+  useAutoplay(item, autoplay);
+  const answer = (result) => {
+    onAnswer?.({ ...result, ms: elapsed() });
+    onNext?.();
+  };
+  const learn = () => answer({ correct: true });
+  const known = () => answer({ known: true });
+  const replay = () => play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio });
+  useHotkeys({ Space: replay, Enter: learn, k: known, 'л': known });
+
+  const def = definitionOf(item, details);
+  const examples = examplesFor(item, details, 2);
+  const synonyms = (details?.synonyms ?? []).slice(0, 4);
+  const others = otherRu(item.ru).slice(0, 3);
+  const titleId = `intro-${item.key.replace(/[^\w-]/g, '_')}`;
+
+  return (
+    <ExerciseFrame
+      frameRef={frame}
+      label="Новое слово"
+      class="ex--intro"
+      actions={
+        <div class="ex-pair">
+          <button type="button" class="btn btn--secondary btn--l" onClick={known}>
+            <span class="btn__label">Уже знаю</span>
+            <Kbd class="btn__kbd">K</Kbd>
+          </button>
+          <button type="button" class="btn btn--primary btn--l" onClick={learn}>
+            <span class="btn__label">Учить</span>
+            <Kbd class="btn__kbd">Enter</Kbd>
+          </button>
+        </div>
+      }
+    >
+      <article class="ex-card ex-card--intro" aria-labelledby={titleId}>
+        <ItemMeta item={item} />
+        <div class="ex-card__word">
+          <Headword item={item} as="h2" id={titleId} focus />
+          <WordAudio item={item} />
+        </div>
+        <Ipa item={item} details={details} />
+        <p class="ex-card__ru">{mainRu(item.ru)}</p>
+        {others.length > 0 && <p class="ex-card__more">{others.join('; ')}</p>}
+        {def && <p class="ex-card__def" lang="en">{def}</p>}
+        {examples.length > 0 && (
+          <ul class="ex-examples" role="list">
+            {examples.map((e) => (
+              <li key={e.en} class="ex-examples__item">
+                <div class="ex-examples__row">
+                  <p class="example" lang="en">{e.en}</p>
+                  <AudioButton kind="sentence" text={e.en} size="s" />
+                </div>
+                {e.ru && <p class="ex-examples__ru">{e.ru}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {synonyms.length > 0 && (
+          <p class="ex-card__syn">
+            <span class="muted">Синонимы: </span>
+            <span lang="en">{synonyms.join(', ')}</span>
+          </p>
+        )}
+        {onDetails && (
+          <button type="button" class="ex-link" onClick={onDetails}>Подробнее о слове</button>
+        )}
+      </article>
+    </ExerciseFrame>
+  );
+}

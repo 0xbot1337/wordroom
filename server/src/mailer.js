@@ -1,0 +1,52 @@
+// Outgoing mail. With SMTP_URL set, sends via src/smtp.js. Without it, in development the message
+// (including the reset link) is written to the log; in production only a warning without the link.
+import { sendMail } from './smtp.js';
+
+/**
+ * @param {{config: object, log: import('fastify').FastifyBaseLogger, onSend?: (msg: object) => void}} options
+ */
+export function createMailer({ config, log, onSend }) {
+  const from = config.mailFrom || `Wordroom <noreply@${config.publicUrl ? new URL(config.publicUrl).hostname : 'localhost'}>`;
+  const heloName = config.publicUrl ? new URL(config.publicUrl).hostname : 'localhost';
+
+  async function send(msg) {
+    const message = { from, ...msg };
+    onSend?.(message);
+    if (config.smtpUrl) {
+      await sendMail(config.smtpUrl, message, { heloName });
+      log.info({ kind: msg.kind }, 'mail sent');
+      return;
+    }
+    if (!config.production) {
+      // Development only: the link is needed to test the reset flow without a mail server.
+      log.info({ to: msg.to, link: msg.link }, `mail (SMTP_URL not set, not sent): ${msg.subject}`);
+    } else {
+      log.warn({ kind: msg.kind }, 'SMTP_URL is not set: mail was not sent');
+    }
+  }
+
+  return {
+    send,
+    /** @param {string} to @param {string} link */
+    sendPasswordReset(to, link) {
+      return send({
+        kind: 'password_reset',
+        to,
+        link,
+        subject: 'Сброс пароля Wordroom',
+        text: [
+          'Привет.',
+          '',
+          'Для твоего аккаунта Wordroom запросили сброс пароля.',
+          'Чтобы задать новый пароль, открой ссылку в течение часа:',
+          '',
+          link,
+          '',
+          'Если это был не ты, просто удали письмо: пароль останется прежним.',
+          '',
+          '— Wordroom',
+        ].join('\n'),
+      });
+    },
+  };
+}
