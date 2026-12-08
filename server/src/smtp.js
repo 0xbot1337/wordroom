@@ -148,7 +148,9 @@ export async function sendMail(smtpUrl, msg, { timeoutMs = 20_000, heloName = 'l
     if (greeting.code !== 220) throw new Error(`SMTP greeting ${greeting.code}`);
     let ehlo = await conn.command(`EHLO ${heloName}`, [250]);
     const offers = (name) => ehlo.lines.some((l) => l.toUpperCase().startsWith(name));
-    if (!secure && offers('STARTTLS')) {
+    // On this machine the mail never crosses a network, and the local MTA's certificate names the host
+    // (e.g. a cPanel server's own name), not "localhost": skip STARTTLS there.
+    if (!secure && !loopback && offers('STARTTLS')) {
       await conn.command('STARTTLS', [220]);
       const plain = conn.socket;
       plain.removeAllListeners();
