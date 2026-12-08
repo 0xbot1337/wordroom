@@ -61,6 +61,13 @@ export async function withTransaction(pool, fn) {
  * ignored and Russian fuzzy search degrades to prefix matching. Returns false in that case.
  */
 export async function trigramsSeeCyrillic(db) {
+  if (!(await hasTrigrams(db))) return true; // no pg_trgm at all: search uses plain prefix matching
   const { rows } = await db.query('SELECT cardinality(show_trgm($1)) > 0 AS ok', ['кот']);
+  return rows[0].ok;
+}
+
+/** True when the pg_trgm extension is installed in the current database. */
+export async function hasTrigrams(db) {
+  const { rows } = await db.query("SELECT EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm') AS ok");
   return rows[0].ok;
 }

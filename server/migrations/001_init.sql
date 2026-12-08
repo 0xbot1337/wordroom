@@ -1,14 +1,18 @@
 -- Wordroom 2 — initial schema (ARCHITECTURE.md §6).
 -- Applied inside one transaction by scripts/migrate.js.
 
--- pg_trgm and citext are "trusted" extensions: a database owner can create them on managed
--- PostgreSQL too. IF NOT EXISTS makes this a no-op where an admin already created them.
-CREATE EXTENSION IF NOT EXISTS pg_trgm;
-CREATE EXTENSION IF NOT EXISTS citext;
+-- pg_trgm (fuzzy word search) is optional: shared hosting often has no contrib extensions installed.
+-- Without it the trigram indexes are skipped and /api/words/search falls back to prefix/substring matching.
+DO $$
+BEGIN
+  CREATE EXTENSION IF NOT EXISTS pg_trgm;
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'pg_trgm is not available (%): fuzzy word search is disabled', SQLERRM;
+END $$;
 
 CREATE TABLE users (
   id                bigserial PRIMARY KEY,
-  email             citext UNIQUE,
+  email             text UNIQUE, -- stored lower-cased by the API (normalizeEmail)
   password_hash     text,
   name              text NOT NULL DEFAULT '',
   telegram_id       bigint UNIQUE,
@@ -79,6 +83,11 @@ CREATE TABLE words (
   ex      text,
   details jsonb
 );
-CREATE INDEX words_en_trgm_idx ON words USING gin (en gin_trgm_ops);
-CREATE INDEX words_ru_trgm_idx ON words USING gin (ru gin_trgm_ops);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm') THEN
+    CREATE INDEX words_en_trgm_idx ON words USING gin (en gin_trgm_ops);
+    CREATE INDEX words_ru_trgm_idx ON words USING gin (ru gin_trgm_ops);
+  END IF;
+END $$;
 CREATE INDEX words_en_lower_idx ON words (lower(en) text_pattern_ops);
