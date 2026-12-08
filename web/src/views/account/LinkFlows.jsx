@@ -118,7 +118,7 @@ export function TelegramCodeFlow({ mode = 'login', onDone, onCancel }) {
   }
   return (
     <form class="stack acc-tgflow" method="post" action="#" noValidate onSubmit={submit}>
-      <ol class="acc-steps">
+      <ol class="acc-tgsteps">
         <li>
           <span>Открой бота и нажми «Старт» — он пришлёт код.</span>
           <Button variant={opened ? 'secondary' : 'primary'} icon={Send} iconRight={ExternalLink} href={req.url} target="_blank" rel="noopener" onClick={() => setOpened(true)}>
