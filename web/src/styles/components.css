@@ -304,14 +304,17 @@
 .chip--bad { background: var(--bad-soft); border-color: transparent; color: var(--bad); }
 
 .chip--interactive {
+  position: relative;
   min-height: 36px;
   cursor: pointer;
   transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
 
 .chip--interactive::after {
+  /* keep a 44px hit area (36px chip + 4px above and below) */
   content: '';
   position: absolute;
+  inset: -4px 0;
 }
 
 .chip--interactive:hover {
@@ -417,7 +420,7 @@
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  min-height: 38px;
+  min-height: var(--touch);
   padding: 0 var(--s-3);
   border-radius: calc(var(--r-m) - 3px);
   color: var(--ink-2);
@@ -752,8 +755,10 @@
   padding: 0 var(--s-3);
 }
 
+/* In a session the thumb zone holds the answer bar: toasts sit at the top, under the session bar. */
 .app--session .toasts {
-  bottom: calc(var(--safe-bottom) + var(--s-4));
+  top: calc(var(--sessionbar-h) + var(--safe-top) + var(--s-2));
+  bottom: auto;
 }
 
 @media (min-width: 768px) {
@@ -795,7 +800,8 @@
 }
 
 .toast__action {
-  min-height: 36px;
+  min-height: var(--touch);
+  min-width: var(--touch);
   padding: 0 var(--s-3);
   border-radius: var(--r-s);
   color: var(--bg);
@@ -812,8 +818,8 @@
 .toast__close {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: var(--touch);
+  height: var(--touch);
   border-radius: var(--r-s);
   color: var(--bg);
   opacity: 0.8;
@@ -1022,6 +1028,10 @@
 .field__hint {
   font-size: var(--fs-2);
   color: var(--ink-2);
+}
+
+.field__error:empty {
+  display: none;
 }
 
 .field__error {
@@ -1432,8 +1442,10 @@
   border-radius: var(--r-l);
 }
 
+/* Both faces share one grid cell, so the card grows to the taller face (no clipped backs). */
 .study-card__inner {
   position: relative;
+  display: grid;
   min-height: inherit;
   transform-style: preserve-3d;
   transition: transform var(--t-flip) var(--ease);
@@ -1444,8 +1456,9 @@
 }
 
 .study-card__face {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
   display: grid;
   place-content: center;
   justify-items: center;

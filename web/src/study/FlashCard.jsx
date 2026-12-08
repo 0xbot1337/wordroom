@@ -109,7 +109,7 @@ export function FlashCard({ item, details, direction = 'en-ru', card = null, onA
         ) : (
           <button type="button" class="btn btn--primary btn--l btn--block" onClick={flip}>
             <span class="btn__label">{ruFirst ? 'Показать слово' : 'Показать перевод'}</span>
-            <Kbd class="btn__kbd">Space</Kbd>
+            <Kbd class="btn__kbd">Пробел</Kbd>
           </button>
         )
       }

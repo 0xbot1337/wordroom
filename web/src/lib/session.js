@@ -25,6 +25,8 @@ export const MODE_OF = {
   recall: 'type',
   sentence: 'sentence',
   dictation: 'listen',
+  'listen-sentence': 'listen',
+  'listen-gap': 'listen',
 };
 
 /** Small deterministic RNG for tests and reproducible shuffles. */

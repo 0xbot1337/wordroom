@@ -34,7 +34,7 @@ web/
     styles/             tokens.css (все цвета/размеры/движение), base.css, layout.css, components.css
     components/         общие компоненты (index.js — все экспорты)
     lib/                логика без UI (ниже)
-    views/<раздел>/     экраны; сейчас это заглушки, их заменяют владельцы разделов
+    views/<раздел>/     экраны разделов (по папке на раздел, каждый грузится отдельным чанком)
   test/                 Vitest: normalize, srs, session, migrate-v1, data, router, smoke-тест оболочки
 ```
 

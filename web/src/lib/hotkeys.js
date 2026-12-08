@@ -7,6 +7,7 @@
 // Key names: KeyboardEvent.key, with ' ' → 'Space'. Modifiers: 'Mod+k' (Ctrl or ⌘),
 // 'Alt+…', 'Shift+…' (only for named keys like Enter; printable keys already include Shift).
 // Handlers do not fire while typing in a field unless the binding is { handler, allowInInput: true }.
+// Key auto-repeat is ignored unless the binding is { handler, repeat: true }.
 // Returning false from a handler lets the event through (no preventDefault).
 import { useEffect, useRef } from 'preact/hooks';
 
@@ -64,6 +65,8 @@ function onKeyDown(e) {
     const handler = typeof entry === 'function' ? entry : entry.handler;
     const allowInInput = typeof entry === 'object' && entry.allowInInput;
     if (typing && !allowInInput) continue;
+    // A held key must not answer card after card (e.g. «Уже знаю» on every new word).
+    if (e.repeat && !(typeof entry === 'object' && entry.repeat)) { e.preventDefault(); return; }
     // Space/Enter on a focused button keep their native meaning.
     if ((combo === 'Space' || combo === 'Enter') && e.target?.closest?.('button, a[href], [role="button"], summary')) continue;
     const out = handler(e);

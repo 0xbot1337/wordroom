@@ -28,6 +28,8 @@ const DEV_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 export function cspDirectives(config, inlineHashes = []) {
   const connectSrc = ["'self'"];
   if (config.publicOrigin) connectSrc.push(config.publicOrigin);
+  // The service worker keeps a copy of the Telegram SDK (web/vite.config.js): its fetch needs connect-src.
+  connectSrc.push('https://telegram.org');
   const directives = {
     defaultSrc: ["'self'"],
     baseUri: ["'self'"],

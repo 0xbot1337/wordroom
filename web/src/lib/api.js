@@ -19,6 +19,11 @@ export const ERROR_MESSAGES = {
   server: 'На сервере что-то сломалось. Прогресс сохранён на устройстве, попробуй позже.',
   no_server: 'Вход и синхронизация недоступны: у этой версии сайта нет сервера. Прогресс хранится на этом устройстве.',
   bad_response: 'Сервер ответил непонятно. Попробуй ещё раз.',
+  too_many_attempts: 'Слишком много неудачных попыток входа. Подожди 15 минут или восстанови пароль.',
+  sync_busy: 'Синхронизация уже идёт с другого устройства. Повторим автоматически.',
+  busy: 'Сервер занят. Попробуй через минуту.',
+  unavailable: 'Сервер временно недоступен. Прогресс сохранён на устройстве, повторим позже.',
+  clock_skew: 'Часы на устройстве спешат. Проверь дату и время, и синхронизация продолжится.',
 };
 
 export class ApiError extends Error {
@@ -39,6 +44,7 @@ function codeForStatus(status) {
   if (status === 403) return 'forbidden';
   if (status === 404) return 'not_found';
   if (status === 429) return 'rate_limited';
+  if (status === 503) return 'unavailable';
   if (status >= 500) return 'server';
   return 'bad_request';
 }

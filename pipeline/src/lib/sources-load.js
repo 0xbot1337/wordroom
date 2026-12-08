@@ -1,7 +1,7 @@
 // Loaders for the parsed open sources used by the full build.
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
-import { readLines, sourcePath } from './util.js';
+import { readLines, sourcePath, cleanMarkup } from './util.js';
 import { EN_COMPACT } from '../extract-en.js';
 
 export const WIKT_POS = {
@@ -88,8 +88,9 @@ export async function loadSimple() {
     if (!m) byWord.set(o.word, (m = new Map()));
     const list = m.get(P) || [];
     for (const s of o.senses || []) {
-      const g = s.glosses?.[s.glosses.length - 1];
+      const g = cleanMarkup(s.glosses?.[s.glosses.length - 1]);
       if (!g || s.form_of || (s.tags || []).includes('form-of')) continue;
+      if (/^(The |An? )?(plural|past tense|past participle|present participle|third[- ]person|comparative|superlative) (form )?of\b/i.test(g)) continue;
       list.push({ g, ex: (s.examples || []).map((e) => e.text).filter((t) => t && t.length <= 140), syn: (s.synonyms || []).map((x) => x.word).filter(Boolean), ant: (s.antonyms || []).map((x) => x.word).filter(Boolean) });
     }
     m.set(P, list);

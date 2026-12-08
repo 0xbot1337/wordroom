@@ -50,7 +50,7 @@ export function ListenButtons({ onPlay, onSlow, big = true }) {
         <Snail class="btn__icon" aria-hidden="true" />
         <span class="btn__label">Медленнее</span>
       </button>
-      <span class="ex-listen__hint"><Kbd>Space</Kbd> повторить</span>
+      <span class="ex-listen__hint"><Kbd>Пробел</Kbd> повторить</span>
     </div>
   );
 }
@@ -63,23 +63,24 @@ const fieldOf = (direction) => (direction === 'en-ru' ? 'ru' : 'en');
  *   direction: 'en-ru' | 'ru-en' | 'audio-en'
  *   options?: [{ key, text, correct }] — ready options; otherwise built from `pool`
  *   pool?: StudyItem[] — distractor pool (same level & part of speech preferred)
+ *   autoplay: the audio prompt plays when the card opens (default true)
  *   onAnswer({ correct, ms, value }) · onNext() · onDetails?() · rng?
  * Falls back to TypeExercise when the pool gives fewer than 2 options.
  * Keys: 1–4 choose, Enter continues, Space replays the word (en→ru, audio→en).
  */
-export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [] }) {
+export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], autoplay = true }) {
   const field = fieldOf(direction);
   const options = useMemo(
     () => given ?? buildOptions(item, pool, { field, synonyms: [...(details?.synonyms ?? []), ...extraSyn], rng }),
     [item?.key, direction, given],
   );
   if (options.length < 2) {
-    return <TypeExercise item={item} details={details} prompt="ru" onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
+    return <TypeExercise item={item} details={details} prompt={direction === 'audio-en' ? 'audio' : 'ru'} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
   }
-  return <ChoiceInner item={item} details={details} direction={direction} options={options} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
+  return <ChoiceInner item={item} details={details} direction={direction} options={options} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
 }
 
-function ChoiceInner({ item, details, direction, options, onAnswer, onNext, onDetails }) {
+function ChoiceInner({ item, details, direction, options, autoplay = true, onAnswer, onNext, onDetails }) {
   const [picked, setPicked] = useState(null);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
@@ -89,7 +90,7 @@ function ChoiceInner({ item, details, direction, options, onAnswer, onNext, onDe
 
   // audio prompt always plays; en→ru plays when autoplay is on
   useEffect(() => {
-    if (audio || (direction === 'en-ru' && settings.peek().autoplay)) say();
+    if ((audio && autoplay) || (direction === 'en-ru' && settings.peek().autoplay)) say();
   }, [item?.key]);
 
   const answered = picked != null;

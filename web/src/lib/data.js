@@ -160,6 +160,15 @@ export function rowObject(row, fields = searchIndex?.fields ?? ['id', 'en', 'ru'
   return o;
 }
 
+/**
+ * Synchronous lookup when search.json is already loaded: row object, null (unknown lemma), or
+ * undefined (index not loaded yet — call findLemma on demand instead of loading 400 KB up front).
+ */
+export function peekLemma(lemma) {
+  if (!searchIndex) return undefined;
+  return rowObject(searchIndex.byLemma.get(normalize(lemma)) ?? null, searchIndex.fields);
+}
+
 /** Search row object for a headword (lemma), or null. Used to link relation lemmas. */
 export async function findLemma(lemma) {
   const s = await getSearch();
@@ -182,19 +191,27 @@ export async function locate(id) {
   for (const [level, idx] of levelIndexes) {
     if (idx.has(id)) return { level, ix: idx.get(id) };
   }
+  let searchError = null;
   try {
     const s = await getSearch();
     const row = s.byId.get(id);
     if (row) return { level: row[s.col.level], ix: row[s.col.ix] };
   } catch (err) {
-    if (err?.code === 'network') throw err;
+    // Offline without search.json: the id prefix is the level the word had at its first build,
+    // which is right for almost every word (ARCHITECTURE §2.2), and that level file may be cached.
+    searchError = err;
   }
   const prefix = String(id).split(':')[0];
   const m = await getManifest();
   if (m.files?.levels?.[prefix]) {
-    const idx = await getLevelIndex(prefix);
-    if (idx.has(id)) return { level: prefix, ix: idx.get(id) };
+    try {
+      const idx = await getLevelIndex(prefix);
+      if (idx.has(id)) return { level: prefix, ix: idx.get(id) };
+    } catch (err) {
+      throw searchError?.code === 'network' ? searchError : err;
+    }
   }
+  if (searchError?.code === 'network') throw searchError;
   return null;
 }
 

@@ -1,7 +1,7 @@
 # Wordroom 2 — rules for agents and contributors
 
 Read `ARCHITECTURE.md` (contracts) and `DESIGN.md` (design system) before changing anything.
-The functional spec of the old site is in `spec/legacy-*.md`; the old code is in `legacy-site/` (reference only, will be removed).
+The functional spec of the old site is in `spec/legacy-*.md`; the old code is in git history (commit 3ea2584).
 
 - Workspaces: `web/` (Vite + Preact PWA), `server/` (Fastify + PostgreSQL), `pipeline/` (dictionary build).
 - Node is not on PATH on the dev machine: use `C:/Users/PC/tools/node/node.exe`; in bash prepend `PATH=/c/Users/PC/tools/node:$PATH`.
@@ -12,5 +12,5 @@ The functional spec of the old site is in `spec/legacy-*.md`; the old code is in
 - Every colour/size comes from tokens in `web/src/styles/tokens.css`.
 - Keep attribution: the Sources page (`web/src/views/sources/`) and `web/public/licenses/` must list every data source and its license. The merged dictionary is CC BY-SA 4.0.
 - Do not claim features that do not exist (no automatic grammar correction; cloud sync only when signed in).
-- Tests: `npm test -w web`, `npm test -w server` (needs local Postgres: `powershell tools/start-db.ps1`), `npm run validate -w pipeline`.
+- Tests: `npm test -w web`, `npm test -w server` (needs local Postgres: `powershell -ExecutionPolicy Bypass -File tools/start-db.ps1`), `npm run validate -w pipeline`.
 - Design skills available in `.claude/skills/`: frontend-design, ui-ux-pro-max (search: `C:/Users/PC/tools/python/python.exe .claude/skills/ui-ux-pro-max/scripts/search.py "<query>" --domain ux`), design-taste-frontend, webapp-testing.

@@ -52,13 +52,20 @@ export const stripStress = (s) => s.normalize('NFD').replace(/\u0301|\u0300/g, '
 export const normKey = (s) => s.replace(/[’‘]/g, "'").trim().toLowerCase().replace(/\s+/g, ' ');
 
 // Sentences we do not show to learners unless the headword itself is about the topic.
-const SENSITIVE = /\b(kill(s|ed|er|ers|ing)?|murder(s|ed|er|ers|ing)?|guns?|shoot(s|ing)?|shot (him|her|them|me|you|dead)|stab(s|bed|bing)?|suicide|corpses?|bombs?|bombing|rape[sd]?|raping|rapist|strangl\w*|kidnap\w*|hostages?|tortur\w*|sex|sexy|sexual\w*|naked|nude|hang(ed)? (him|her|them)sel(f|ves)|hanged|poison(ed)?|drugs?|cocaine|heroin|marijuana|stoned|drunk(en)?|beer|vodka|whisk(e)?y|booze|cigarettes?|smok(e|es|ed|ing)|massacre|terroris\w*|bloody|slaughter\w*|penis|vagina|condoms?|prostitut\w*|whores?|fuck\w*|shit\w*|bitch\w*|damn(ed)?|hell|nazis?|hitler)\b/i;
+const SENSITIVE = /\b(kill(s|ed|er|ers|ing)?|murder(s|ed|er|ers|ing)?|guns?|shoot(s|ing)?|shot (him|her|them|me|you|dead)|stab(s|bed|bing)?|suicide|corpses?|bombs?|bombing|rape[sd]?|raping|rapist|strangl\w*|kidnap\w*|hostages?|tortur\w*|sex|sexy|pimps?|hookers?|sluts?|porn\w*|sexual\w*|naked|nude|hang(ed)? (him|her|them)sel(f|ves)|hanged|poison(ed)?|drugs?|cocaine|heroin|marijuana|stoned|drunk(en)?|beer|vodka|whisk(e)?y|booze|cigarettes?|smok(e|es|ed|ing)|massacre|terroris\w*|bloody|slaughter\w*|penis|vagina|condoms?|prostitut\w*|whores?|fuck\w*|shit\w*|bitch\w*|damn(ed)?|hell|nazis?|hitler)\b/i;
 const TOPIC_HEAD = /^(alcohol\w*|wine|champagne|whisk(e)?y|beer|vodka|cigarette|tobacco|smok\w*|drug\w*|drunk\w*|kill\w*|murder\w*|gun|weapon|shoot|bomb\w*|war|crime|criminal|prison|police|violen\w*|suicide|naked|nude|rape|torture|stab|strangle|kidnap\w*|hostage|terror\w*|sex\w*|blood\w*|poison\w*|corpse|dead|death|die|hell|damn)$/i;
 export function isSensitive(text, headword = '') {
   if (!SENSITIVE.test(text)) return false;
   const h = headword.toLowerCase();
   if (h && (SENSITIVE.test(h) || TOPIC_HEAD.test(h))) return false;
   return true;
+}
+// Wiki markup left in glosses/examples: [[link|text]], {{template}}, "{[ant|parent}}", "{{nautical (US) ..."
+export function cleanMarkup(s) {
+  if (!s) return s;
+  return String(s).replace(/\[\[(?:[^\]|]*\|)?([^\]]*)\]\]/g, '$1').replace(/\{[{[][^{}]*\}\}/g, ' ')
+    .replace(/^\{\{[\w-]+\s*(?:\([^)]*\))?\s*/, '').replace(/<[^>]{1,40}>/g, ' ').replace(/[{}]|\[\[|\]\]/g, '')
+    .replace(/\s+([,.;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
 }
 export const mentionsTomMary = (t) => /\b(Tom|Mary|Sami|Layla)('s)?\b/.test(t);
 

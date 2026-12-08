@@ -4,7 +4,7 @@ import { route, href } from '../lib/router.js';
 import { focusSheetOpen, moreSheetOpen, pageTitle } from '../lib/ui.js';
 import { preloadRoute } from '../routes.js';
 import { Logo, Sheet, IconButton, cx } from '../components/index.js';
-import { MAIN_NAV, BOTTOM_NAV, TAB_NAV, MORE_NAV, MORE_ICON, itemActive } from './nav.js';
+import { RAIL_NAV, BOTTOM_NAV, TAB_NAV, MORE_NAV, MORE_ICON, itemActive } from './nav.js';
 import { StatusBadge } from './Status.jsx';
 
 const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
@@ -51,7 +51,7 @@ export function Rail() {
           <span class="rail__brand-text">Wordroom</span>
         </a>
         <div class="rail__nav">
-          {MAIN_NAV.map((item) => (
+          {RAIL_NAV.map((item) => (
             <NavLink key={item.path} item={item} path={path} class="rail__item" labelClass="rail__label" />
           ))}
         </div>

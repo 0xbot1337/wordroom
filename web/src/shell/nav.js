@@ -8,7 +8,7 @@ import {
 export const MAIN_NAV = [
   { path: '/', label: 'Сегодня', icon: House, name: 'today' },
   { path: '/learn', label: 'Учить', icon: GraduationCap, name: 'learn', match: ['/learn', '/review'] },
-  { path: '/practice', label: 'Упражнения', icon: Dumbbell, name: 'practice', match: ['/practice', '/listening'] },
+  { path: '/practice', label: 'Упражнения', icon: Dumbbell, name: 'practice' },
   { path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', match: ['/library', '/word'] },
   { path: '/map', label: 'Карта слов', icon: Waypoints, name: 'map' },
   { path: '/phrasal', label: 'Фразовые глаголы', icon: Blocks, name: 'phrasal' },
@@ -16,11 +16,17 @@ export const MAIN_NAV = [
   { path: '/placement', label: 'Тест уровня', icon: Gauge, name: 'placement' },
 ];
 
-/** Rail, bottom group. */
-export const BOTTOM_NAV = [
-  { path: '/account', label: 'Профиль', icon: CircleUser, name: 'account' },
-  { path: '/settings', label: 'Настройки', icon: Settings, name: 'settings' },
-];
+const LISTENING = { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening' };
+const STATS = { path: '/stats', label: 'Статистика', icon: ChartColumn, name: 'stats' };
+const SOURCES = { path: '/sources', label: 'Источники и лицензии', icon: ScrollText, name: 'sources' };
+const ACCOUNT = { path: '/account', label: 'Профиль', icon: CircleUser, name: 'account' };
+const SETTINGS = { path: '/settings', label: 'Настройки', icon: Settings, name: 'settings' };
+
+/** Rail, top group: the main sections plus Аудирование next to Упражнения. */
+export const RAIL_NAV = [...MAIN_NAV.slice(0, 3), LISTENING, ...MAIN_NAV.slice(3)];
+
+/** Rail, bottom group. Sources stay reachable on every layout (licence attribution). */
+export const BOTTOM_NAV = [STATS, ACCOUNT, SETTINGS, SOURCES];
 
 /** Phone tab bar: four links + «Ещё». */
 export const TAB_NAV = [
@@ -35,13 +41,14 @@ export const MORE_ICON = Ellipsis;
 /** Phone «Ещё» sheet: everything not in the tab bar. */
 export const MORE_NAV = [
   MAIN_NAV[2],
-  { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening' },
+  LISTENING,
   MAIN_NAV[5],
   MAIN_NAV[6],
   MAIN_NAV[7],
-  { path: '/stats', label: 'Статистика', icon: ChartColumn, name: 'stats' },
-  ...BOTTOM_NAV,
-  { path: '/sources', label: 'Источники', icon: ScrollText, name: 'sources' },
+  STATS,
+  ACCOUNT,
+  SETTINGS,
+  SOURCES,
 ];
 
 /** Is a nav item active for the current path? */

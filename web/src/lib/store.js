@@ -52,7 +52,12 @@ export const defaultFocus = () => ({
   updatedAt: 0,
 });
 
-export const defaultSync = () => ({ cursor: 0, lastSync: 0, pending: [], tombstones: {}, reviewsPushed: 0 });
+// reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
+// server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
+// and the queue belong to (null until the first successful sync).
+export const defaultSync = () => ({ cursor: 0, lastSync: 0, pending: [], tombstones: {}, reviewQueue: [], syncedUser: null });
+
+export const reviewId = (r) => `${r.k}|${r.t}`;
 
 export function defaultItem(c, id) {
   return {
@@ -214,12 +219,23 @@ export async function load() {
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
     reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
     auth.value = found.auth && found.auth.user ? found.auth : null;
-    syncMeta.value = { ...defaultSync(), ...(found.sync || {}) };
+    syncMeta.value = upgradeSyncMeta(found.sync, Array.isArray(found.reviews) ? found.reviews : []);
     offlineMeta.value = { levels: {}, ...(found.offline || {}) };
     loaded.value = true;
   });
   attachLifecycle();
   return { items: map.size, storage: await storage.ready() };
+}
+
+/** Older builds tracked pushed reviews by a timestamp cursor (reviewsPushed); turn it into a queue. */
+function upgradeSyncMeta(saved, log) {
+  const meta = { ...defaultSync(), ...(saved || {}) };
+  if (!Array.isArray(saved?.reviewQueue)) {
+    const pushed = Number(saved?.reviewsPushed) || 0;
+    meta.reviewQueue = log.filter((r) => r.t > pushed).map(reviewId);
+  }
+  delete meta.reviewsPushed;
+  return meta;
 }
 
 // ---------------------------------------------------------------- progress items
@@ -277,16 +293,29 @@ export function updateItems(list) {
 
 /** Removes an item (custom words). Synced as a deletion. */
 export function removeItem(c, id) {
-  const k = `${c}:${id}`;
-  if (!progress.value.has(k)) return;
+  removeItems([[c, id]]);
+}
+
+/** Batch version: removeItems([[c, id], ...]). One map copy and one tombstone update. */
+export function removeItems(list) {
   const map = new Map(progress.value);
-  map.delete(k);
+  const keys = [];
+  for (const [c, id] of list) {
+    if (map.delete(`${c}:${id}`)) keys.push(itemKey(c, id));
+  }
+  if (!keys.length) return 0;
   progress.value = map;
-  const key = itemKey(c, id);
   const meta = syncMeta.value;
-  syncMeta.value = { ...meta, tombstones: { ...(meta.tombstones || {}), [key]: stamp() } };
-  touch(key, { pending: true });
-  emit({ key, value: null, deleted: true, source: 'local' });
+  const now = stamp();
+  const tombstones = { ...(meta.tombstones || {}) };
+  for (const key of keys) tombstones[key] = now;
+  const inPending = new Set(meta.pending);
+  syncMeta.value = { ...meta, tombstones, pending: [...meta.pending, ...keys.filter((k) => !inPending.has(k))] };
+  dirty.add('sync');
+  for (const key of keys) touch(key);
+  scheduleFlush();
+  for (const key of keys) emit({ key, value: null, deleted: true, source: 'local' });
+  return keys.length;
 }
 
 // ---------------------------------------------------------------- objects
@@ -327,9 +356,47 @@ export function addReview(review) {
   const r = { k: review.k, r: review.r, t: review.t ?? Date.now(), mode: review.mode ?? 'card', ms: Math.max(0, Math.round(review.ms ?? 0)) };
   const list = reviews.value;
   reviews.value = list.length >= REVIEWS_LIMIT ? [...list.slice(list.length - REVIEWS_LIMIT + 1), r] : [...list, r];
+  const queue = syncMeta.value.reviewQueue || [];
+  syncMeta.value = { ...syncMeta.value, reviewQueue: [...(queue.length >= REVIEWS_LIMIT ? queue.slice(1) : queue), reviewId(r)] };
+  dirty.add('sync');
   touch('reviews');
   emit({ key: 'reviews', value: r, deleted: false, source: 'local' });
   return r;
+}
+
+/** Clears the local review log (Settings → «Сбросить прогресс»). The server copy is append-only. */
+export function clearReviews() {
+  reviews.value = [];
+  touch('reviews');
+}
+
+/** Up to `limit` reviews recorded here and not yet accepted by the server, oldest first. */
+export function pendingReviews(limit = Infinity) {
+  const queue = syncMeta.value.reviewQueue || [];
+  if (!queue.length) return [];
+  const want = new Set(queue);
+  const out = [];
+  for (const r of reviews.value) {
+    if (want.has(reviewId(r))) {
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+  }
+  // Ids whose review left the local log (trimmed, reset) can never be sent: drop them.
+  if (out.length < limit && out.length < queue.length) {
+    const found = new Set(out.map(reviewId));
+    syncMeta.value = { ...syncMeta.value, reviewQueue: queue.filter((id) => found.has(id)) };
+    touch('sync');
+  }
+  return out;
+}
+
+/** After the server accepted these reviews. */
+export function markReviewsPushed(sent) {
+  if (!sent?.length) return;
+  const done = new Set(sent.map(reviewId));
+  syncMeta.value = { ...syncMeta.value, reviewQueue: (syncMeta.value.reviewQueue || []).filter((id) => !done.has(id)) };
+  touch('sync');
 }
 
 /** Merges reviews from the server (dedupe by k+t). Not echoed back. */
@@ -359,11 +426,15 @@ function localStamp(key) {
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.
  * Does not mark the key as pending, so nothing is echoed back. Returns true if applied.
  */
-export function applyRemote(entry) {
-  const { key, value, deleted } = entry || {};
+export function applyRemote(entry, { force = false } = {}) {
+  const { key, deleted } = entry || {};
+  let value = entry?.value;
   const updatedAt = Number(entry?.updatedAt) || 0;
   if (typeof key !== 'string' || !isSyncedKey(key)) return false;
-  if (updatedAt <= localStamp(key)) return false;
+  // Ties go to the server (it keeps the first value it accepted), so every device converges.
+  // force: the first sync of an account keeps the server's settings/daily/focus (see sync.js).
+  if (!force && updatedAt < localStamp(key)) return false;
+  if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
   const meta = syncMeta.value;
   if (meta.pending.includes(key)) {
     syncMeta.value = { ...meta, pending: meta.pending.filter((k) => k !== key) };
@@ -390,6 +461,26 @@ export function applyRemote(entry) {
   touch(key);
   emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
   return true;
+}
+
+/** First sync of an account: the server's object wins, keeping what this device already did. */
+function mergeFirstSync(key, remote) {
+  if (key === 'settings') {
+    return { ...remote, onboardingDone: Boolean(remote.onboardingDone || settings.value.onboardingDone) };
+  }
+  if (key === 'daily') {
+    const local = daily.value;
+    if (!local || local.date !== remote.date) return remote;
+    return {
+      ...remote,
+      newDone: Math.max(remote.newDone || 0, local.newDone || 0),
+      reviewsDone: Math.max(remote.reviewsDone || 0, local.reviewsDone || 0),
+      minutes: Math.max(remote.minutes || 0, local.minutes || 0),
+      goalMet: Boolean(remote.goalMet || local.goalMet),
+      streak: Math.max(remote.streak || 0, local.streak || 0),
+    };
+  }
+  return remote;
 }
 
 /** Entries to push: [{key, value, updatedAt, deleted}] for every pending key. */

@@ -103,7 +103,15 @@ export function NextBar({ onNext, onDetails, label = 'Дальше', focus = tru
   return (
     <div class="ex-next">
       {onDetails && (
-        <button type="button" class="btn btn--ghost btn--l ex-next__details" onClick={onDetails}>
+        <button
+          type="button"
+          class="btn btn--ghost btn--l ex-next__details"
+          onClick={() => {
+            // The sheet returns focus to «Дальше», so Enter continues after closing it.
+            ref.current?.focus({ preventScroll: true });
+            onDetails();
+          }}
+        >
           <BookOpen class="btn__icon" aria-hidden="true" />
           <span class="btn__label">Подробнее</span>
         </button>

@@ -32,7 +32,7 @@ export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 /** Order matters: the first match wins; the catch-all stays last. */
 export const routes = [
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },
-  { path: '/learn', name: 'learn', title: 'Новые слова', load: Learn, meta: { session: true } },
+  { path: '/learn', name: 'learn', title: 'Занятие', load: Learn, meta: { session: true } },
   { path: '/review', name: 'review', title: 'Повторение', load: Learn, meta: { session: true } },
   { path: '/practice', name: 'practice', title: 'Упражнения', load: Practice },
   {
@@ -55,6 +55,7 @@ export const routes = [
   { path: '/placement', name: 'placement', title: 'Тест уровня', load: Placement },
   { path: '/onboarding', name: 'onboarding', title: 'Знакомство', load: Onboarding, meta: { hideBack: true } },
   { path: '/account', name: 'account', title: 'Профиль', load: Account },
+  { path: '/reset', name: 'reset', title: 'Новый пароль', load: Account, meta: { hideBack: true } },
   { path: '/settings', name: 'settings', title: 'Настройки', load: Settings },
   { path: '/settings/offline', name: 'settings-offline', title: 'Офлайн-режим', load: OfflineSettings },
   { path: '/sources', name: 'sources', title: 'Источники', load: Sources },

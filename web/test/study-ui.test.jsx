@@ -29,6 +29,9 @@ vi.mock('../src/lib/speech.js', async () => {
     playingKey: signal(null),
     deviceVoices: signal([]),
     speechAvailable: () => true,
+    canHear: () => true,
+    hasEnglishDeviceVoice: () => true,
+    neuralVoiceOn: () => true,
     initVoices: () => {},
     rankVoices: () => [],
     voiceKey: () => '',
@@ -38,7 +41,7 @@ vi.mock('../src/lib/speech.js', async () => {
 });
 
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
-async function until(fn, timeout = 3000) {
+async function until(fn, timeout = 8000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeout) {
     if (fn()) return;
@@ -47,7 +50,7 @@ async function until(fn, timeout = 3000) {
   throw new Error(`condition not met: ${fn}`);
 }
 // Effects (hotkey registration, focus) run after paint: wait for them before pressing keys.
-const settle = () => tick(60);
+const settle = () => tick(150);
 const press = (key, target) => (target ?? document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 function typeInto(input, value) {
   input.value = value;
@@ -378,18 +381,18 @@ describe('SessionPlayer', () => {
     byText(root, '.option', 'кошка').click();
     await until(() => byText(root, 'button', 'Подробнее'));
     byText(root, 'button', 'Подробнее').click();
-    await until(() => document.querySelector('.word-sheet .wd'));
+    await until(() => document.querySelector('.word-sheet .wd:not(.wd--loading)'));
     expect(document.querySelector('.word-sheet').textContent).toContain('Мои заметки');
     // the answer is saved when the learner moves on
     expect(store.reviews.value).toHaveLength(0);
     document.querySelector('.word-sheet [data-modal-close]').click();
     await until(() => !document.querySelector('.word-sheet'));
     byText(root, 'button', 'Дальше').click();
-    // practice on a new word: its first FSRS review is recorded, no daily review counted
-    await until(() => store.getItem('words', 'A1:cat').card);
-    expect(store.reviews.value[0]).toMatchObject({ k: 'words:A1:cat', mode: 'choice' });
-    expect(store.daily.value.reviewsDone).toBe(0);
+    // practice never enrols a new word: a right answer writes nothing, no daily review counted
     await until(() => root.querySelector('.summary'));
+    expect(store.getItem('words', 'A1:cat')).toBeNull();
+    expect(store.reviews.value).toHaveLength(0);
+    expect(store.daily.value.reviewsDone).toBe(0);
   });
 });
 

@@ -19,6 +19,8 @@ export const PRACTICE_STEPS = {
   listening: 'listening',
   listen: 'listening',
   dictation: 'dictation',
+  'listen-sentence': 'listen-sentence',
+  'listen-gap': 'listen-gap',
   mixed: null,
 };
 
@@ -116,6 +118,10 @@ export function stepView(entry, { direction = 'en-ru', hasAudio = true, rng = Ma
       return hasAudio ? { kind: 'listen', listen: 'choose', log: 'listen' } : { kind: 'choice', direction: 'ru-en', log: 'choice' };
     case 'dictation':
       return hasAudio ? { kind: 'listen', listen: 'dictation', log: 'listen', allowHint } : { kind: 'type', prompt: 'ru', log: 'type', allowHint };
+    case 'listen-sentence':
+      return hasAudio ? { kind: 'listen', listen: 'sentence', task: 'translate', log: 'listen', allowHint } : { kind: 'sentence', log: 'sentence', allowHint };
+    case 'listen-gap':
+      return hasAudio ? { kind: 'listen', listen: 'sentence', task: 'gap', log: 'listen', allowHint } : { kind: 'sentence', log: 'sentence', allowHint };
     case 'sentence': return { kind: 'sentence', log: 'sentence', allowHint };
     case 'recall':
     default:
@@ -129,11 +135,13 @@ export const modeOf = (step) => MODE_OF[step] ?? 'card';
 /**
  * Persistence policy for practice runs (pure): which session events become store writes.
  *   - known / paused items: nothing (the learner's explicit status wins);
- *   - due card: a full FSRS review (counts as a review today);
- *   - never-scheduled item (new, or learning without a card): its first FSRS review;
- *   - scheduled but not due: only a wrong answer (Again) is recorded, so a failed word comes back
- *     today; right answers do not move the schedule (no early-review inflation).
- * Returns [{ ...event, daily: 'reviewsDone' | null }].
+ *   - due card: a full FSRS review (counts as a review today) → write 'review';
+ *   - learning item without a card (introduced, not finished): its first FSRS review → 'review';
+ *   - never-studied item (status new): practice never enrols it (spec/legacy-app.md «Free tests
+ *     silently enrol words»): a wrong answer only goes to the review log → 'log';
+ *   - scheduled but not due: a wrong answer is logged and the card is brought forward to now,
+ *     without an FSRS lapse → 'due'; right answers do not move the schedule.
+ * The log rows feed «Повторить ошибки» and «Трудные». Returns [{ ...event, write, daily }].
  */
 export function practiceWrites(events, getProgress, now = new Date()) {
   const out = [];
@@ -141,10 +149,12 @@ export function practiceWrites(events, getProgress, now = new Date()) {
     if (e.type !== 'review') continue;
     const it = getProgress(e.c, e.id);
     const status = it?.status ?? 'new';
+    const wrong = Number(e.rating) === 1;
     if (status === 'known' || status === 'paused') continue;
-    if (it?.card && isDue(it, now)) out.push({ ...e, daily: 'reviewsDone' });
-    else if (!it?.card) out.push({ ...e, daily: null });
-    else if (Number(e.rating) === 1) out.push({ ...e, daily: null });
+    if (it?.card && isDue(it, now)) out.push({ ...e, write: 'review', daily: 'reviewsDone' });
+    else if (!it?.card && status !== 'new') out.push({ ...e, write: 'review', daily: null });
+    else if (!it?.card) { if (wrong) out.push({ ...e, write: 'log', daily: null }); }
+    else if (wrong) out.push({ ...e, write: 'due', daily: null });
   }
   return out;
 }

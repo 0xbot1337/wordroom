@@ -1,9 +1,23 @@
 // First-visit guard, called by the shell (src/shell/effects.js) once before the first render
-// (firstRun: true) and after every path change. Return a path to redirect to (replace), or null.
-//   guard({ route, settings, progress, firstRun }) → string | null | Promise<string | null>
-// route: lib/router.js route value; settings: store settings; progress: Map of progress items.
-// Placeholder: never redirects. The onboarding view decides the real rule, e.g.
-//   if (firstRun && !settings.onboardingDone && route.name === 'today') return '/onboarding';
-export default function guard() {
-  return null;
+// (firstRun: true) and after every path change. Returns a path to redirect to (replace), or null.
+//   guard({ route, settings, progress, firstRun }) → string | null
+// Sends a new learner to /onboarding until onboarding is finished. Learners who already have
+// progress (migrated from the old site or synced from the account) are never redirected.
+// The level test, the sources page and sign-in stay reachable before onboarding.
+
+export const OPEN_PATHS = ['/onboarding', '/placement', '/sources', '/account', '/reset'];
+
+const isOpen = (path) => OPEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+
+export function hasProgress(progress) {
+  if (!progress) return false;
+  if (typeof progress.size === 'number') return progress.size > 0;
+  return Object.keys(progress).length > 0;
+}
+
+export default function guard({ route, settings, progress } = {}) {
+  if (!route || settings?.onboardingDone) return null;
+  if (hasProgress(progress)) return null;
+  if (isOpen(route.path || '/')) return null;
+  return '/onboarding';
 }

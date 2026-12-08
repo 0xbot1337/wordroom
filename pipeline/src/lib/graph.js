@@ -1,6 +1,7 @@
 // Word map: nodes = entries, edges = relations between entries, precomputed ForceAtlas2 layout.
 import Graph from 'graphology';
 import forceAtlas2 from 'graphology-layout-forceatlas2';
+import louvain from 'graphology-communities-louvain';
 import { LEVELS, rng, round1 } from './util.js';
 
 export const EDGE_TYPES = ['synonym', 'antonym', 'family', 'hypernym', 'related'];
@@ -48,15 +49,79 @@ export function buildGraph(nodesIn, edgesIn, { seed = 7, iterations, maxEdges = 
   });
   for (const [a, b, t] of edges) g.addEdge(a, b, { weight: t === 'family' ? 1.5 : t === 'antonym' ? 0.6 : 1 });
 
-  const settings = forceAtlas2.inferSettings(g);
-  Object.assign(settings, {
-    barnesHutOptimize: n > 1500, barnesHutTheta: 0.8, gravity: 1.2, scalingRatio: n > 5000 ? 12 : 6,
-    strongGravityMode: true, linLogMode: false, slowDown: 2, edgeWeightInfluence: 1,
-  });
-  const iters = iterations ?? (n > 15000 ? 350 : n > 5000 ? 500 : 800);
+  // Obsidian-like layout: isolated words float on an outer ring; connected words are split into
+  // communities (Louvain), each community is laid out as its own island, and the islands are
+  // placed by a ForceAtlas2 run on the community graph. One big FA2 run on ~20k nodes only yields
+  // an even disc, so this two-level layout is what makes the clusters visible.
+  const orphans = [];
+  g.forEachNode((node) => { if (g.degree(node) === 0) orphans.push(node); });
+  const core = g.copy();
+  for (const node of orphans) core.dropNode(node);
   const t = Date.now();
-  forceAtlas2.assign(g, { iterations: iters, settings, getEdgeWeight: 'weight' });
-  log(`  ForceAtlas2: ${n} nodes, ${edges.length} edges, ${iters} iterations in ${((Date.now() - t) / 1000).toFixed(1)} s`);
+  const comm = louvain(core, { resolution: 1.4, getEdgeWeight: 'weight', rng: rand });
+  const members = new Map();
+  core.forEachNode((node) => { const c = comm[node]; if (!members.has(c)) members.set(c, []); members.get(c).push(node); });
+  // community graph
+  const cg = new Graph({ type: 'undirected' });
+  for (const [c, list] of members) cg.addNode(c, { x: (rand() - 0.5) * 100, y: (rand() - 0.5) * 100, size: Math.sqrt(list.length) * 6 * 1.45 });
+  core.forEachEdge((e, attr, s1, s2) => {
+    const a1 = comm[s1], a2 = comm[s2];
+    if (a1 === a2) return;
+    if (cg.hasEdge(a1, a2)) cg.updateEdgeAttribute(a1, a2, 'weight', (w) => w + 1);
+    else cg.addEdge(a1, a2, { weight: 1 });
+  });
+  const cs = forceAtlas2.inferSettings(cg);
+  Object.assign(cs, { gravity: 0.6, scalingRatio: 120, adjustSizes: true, linLogMode: true, barnesHutOptimize: false, slowDown: 5 });
+  forceAtlas2.assign(cg, { iterations: 1500, settings: cs, getEdgeWeight: 'weight' });
+  // lay out each island locally, then place it at its community position
+  for (const [c, list] of members) {
+    const centre = cg.getNodeAttributes(c);
+    const radius = Math.sqrt(list.length) * 6;
+    if (list.length === 1) { g.mergeNodeAttributes(list[0], { x: centre.x, y: centre.y }); continue; }
+    const sub = new Graph({ type: 'undirected' });
+    for (const node of list) sub.addNode(node, { x: (rand() - 0.5) * 10, y: (rand() - 0.5) * 10 });
+    for (const node of list) core.forEachNeighbor(node, (nb) => {
+      if (comm[nb] === c && node < nb && !sub.hasEdge(node, nb)) sub.addEdge(node, nb, { weight: core.getEdgeAttribute(node, nb, 'weight') });
+    });
+    const ss = forceAtlas2.inferSettings(sub);
+    Object.assign(ss, { gravity: 1, scalingRatio: 2, barnesHutOptimize: list.length > 800, strongGravityMode: true, slowDown: 2 });
+    forceAtlas2.assign(sub, { iterations: list.length > 2000 ? 300 : 500, settings: ss, getEdgeWeight: 'weight' });
+    let mx = 0, my = 0;
+    sub.forEachNode((_, p) => { mx += p.x; my += p.y; });
+    mx /= list.length; my /= list.length;
+    let far = 1e-9;
+    sub.forEachNode((_, p) => { far = Math.max(far, Math.hypot(p.x - mx, p.y - my)); });
+    sub.forEachNode((node, p) => {
+      g.mergeNodeAttributes(node, { x: centre.x + ((p.x - mx) / far) * radius, y: centre.y + ((p.y - my) / far) * radius });
+    });
+  }
+  log(`  layout: ${core.order} connected nodes in ${members.size} communities, ${edges.length} edges, ${orphans.length} isolated, ${((Date.now() - t) / 1000).toFixed(1)} s`);
+
+  // centre the body and find its radius
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  core.forEachNode((node) => { const p = g.getNodeAttributes(node); x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); });
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  let body = 1;
+  core.forEachNode((node) => { const p = g.getNodeAttributes(node); body = Math.max(body, Math.hypot(p.x - mx, p.y - my)); });
+  core.forEachNode((node) => { const p = g.getNodeAttributes(node); g.mergeNodeAttributes(node, { x: p.x - mx, y: p.y - my }); });
+  // orphans: a ring band outside the body, each topic in its own sector
+  const byCluster = new Map();
+  for (const node of orphans) {
+    const c = cix(nodesIn[node].cluster || 'Разное');
+    if (!byCluster.has(c)) byCluster.set(c, []);
+    byCluster.get(c).push(node);
+  }
+  const total = orphans.length || 1;
+  let start = 0;
+  for (const [, list] of [...byCluster.entries()].sort((p, q) => p[0] - q[0])) {
+    const span = (list.length / total) * 2 * Math.PI;
+    list.forEach((node) => {
+      const ang = start + rand() * span;
+      const rad = body * (1.04 + 0.14 * Math.sqrt(rand()));
+      g.mergeNodeAttributes(node, { x: Math.cos(ang) * rad, y: Math.sin(ang) * rad });
+    });
+    start += span;
+  }
 
   let maxAbs = 1;
   g.forEachNode((_, a) => { maxAbs = Math.max(maxAbs, Math.abs(a.x), Math.abs(a.y)); });

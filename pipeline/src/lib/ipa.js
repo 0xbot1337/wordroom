@@ -18,7 +18,11 @@ function place(phones, stress) {
     // maximal onset of at most two consonants
     if (j - 1 >= 0 && !VOWELS.test(phones[j - 1])) {
       j--;
-      if (j - 1 >= 0 && !VOWELS.test(phones[j - 1]) && ONSET2.has(phones[j - 1] + phones[j])) j--;
+      if (j - 1 >= 0 && !VOWELS.test(phones[j - 1]) && ONSET2.has(phones[j - 1] + phones[j])) {
+        j--;
+        // s + stop + liquid/glide: str, spr, skr, spl, skw, stj (strangler, spring, square)
+        if (j - 1 >= 0 && phones[j - 1] === 's' && /^[ptk]$/.test(phones[j])) j--;
+      }
     }
     marks.push([j, mark]);
   }

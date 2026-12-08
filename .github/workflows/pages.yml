@@ -1,11 +1,12 @@
-name: Publish Wordroom
+# Static build of the web app → GitHub Pages.
+# The Pages version has no server: the app detects that (/api/health fails) and works fully
+# offline-first — progress lives in the browser, sign-in and sync are hidden.
+# Settings → Pages → Source: GitHub Actions.
+name: Pages
 
 on:
   push:
     branches: [main]
-    paths:
-      - 'docs/**'
-      - 'scripts/**'
   workflow_dispatch:
 
 permissions:
@@ -18,23 +19,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Test
+        run: npm test -w web
+      - name: Build
+        run: npm run build -w web
+      - name: Pages SPA fallback and no Jekyll
+        run: |
+          cp web/dist/index.html web/dist/404.html
+          touch web/dist/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-      - name: Check learning flow and review dates
-        run: node scripts/check-daily-plan.cjs
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-      - name: Upload site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: docs
-          retention-days: 1
-      - name: Publish site
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4

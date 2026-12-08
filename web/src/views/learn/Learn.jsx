@@ -1,12 +1,157 @@
-// Placeholder: daily session. /learn = new words, /review = reviews only (route.name tells which).
-import { PlaceholderSession } from '../_placeholder.jsx';
+// «Учить» (/learn) and «Повторение» (/review) — session mode (meta.session).
+//   /learn                         full daily session: due reviews + new words of the learner's level
+//   /review                        due reviews only
+//   ?level=B1&n=20                 new words of one level (plus its due reviews on /learn)
+//   ?collection=phrasal|images|custom&scope=<group|deck|list>   one collection / group / deck / list
+//   ?n=10 (no scope)               «Ещё 10 слов» after the daily plan
+// The queue is built here (plan.js → lib/session.js) and run by study/SessionPlayer.
+import { CalendarCheck, Plus } from 'lucide-preact';
+import { progress, settings, daily } from '../../lib/store.js';
+import { useAsync } from '../../lib/hooks.js';
+import { back, navigate } from '../../lib/router.js';
+import { useHotkeys } from '../../lib/hotkeys.js';
+import { toast } from '../../lib/toast.js';
+import { COLLECTIONS } from '../../lib/labels.js';
+import { SessionBar, Skeleton, EmptyState, ErrorState, Button } from '../../components/index.js';
+import { SessionPlayer } from '../../study/index.js';
+import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N } from './plan.js';
 
-export default function Learn({ route }) {
+/** Session heading: «Занятие на сегодня», «Повторение», «Новые слова: B1», «Фразовые глаголы: UP». */
+export function sessionTitle(review, q) {
+  const base = review ? 'Повторение' : q.scoped || q.n ? 'Новые слова' : 'Занятие на сегодня';
+  if (q.level) return `${base}: ${q.level}`;
+  if (q.collection !== 'words') {
+    const name = COLLECTIONS[q.collection] ?? q.collection;
+    return review ? `${base}: ${name.toLowerCase()}` : name;
+  }
+  return base;
+}
+
+export default function Learn({ route, query = {} }) {
   const review = route?.name === 'review';
+  const q = parseLearnQuery(query);
+  const sig = `${review ? 'r' : 'l'}|${learnQuery(q)}`;
+  const title = sessionTitle(review, q);
+
+  const plan = useAsync(
+    () => buildLearnPlan({
+      mode: review ? 'review' : 'learn',
+      query: q,
+      items: progress.peek(),
+      settings: settings.peek(),
+      daily: daily.peek(),
+    }),
+    [sig],
+  );
+
+  const onMore = async () => {
+    try {
+      const next = await buildLearnPlan({
+        mode: 'learn',
+        query: { ...q, n: MORE_N },
+        items: progress.peek(),
+        settings: settings.peek(),
+        daily: daily.peek(),
+        extra: true,
+      });
+      if (next.empty) {
+        toast(q.scoped ? 'Новых слов в этом наборе больше нет.' : 'Новых слов больше нет. Выбери следующий уровень в настройках.');
+        return null;
+      }
+      return next.queue;
+    } catch (err) {
+      toast(err?.message || 'Не получилось подобрать слова. Попробуй ещё раз.', { tone: 'error' });
+      return null;
+    }
+  };
+
+  if (plan.loading || plan.error || plan.data?.empty) {
+    return (
+      <SessionShell title={title}>
+        {plan.loading && (
+          <div class="study-stage__wait" aria-busy="true">
+            <Skeleton variant="card" height={320} label="Готовим занятие…" />
+          </div>
+        )}
+        {plan.error && <ErrorState error={plan.error} onRetry={plan.reload} />}
+        {!plan.loading && !plan.error && plan.data?.empty && <Nothing review={review} q={q} />}
+      </SessionShell>
+    );
+  }
+
+  const { queue, collection, sessionMode, goal } = plan.data;
   return (
-    <PlaceholderSession
-      title={review ? 'Повторение' : 'Новые слова'}
-      lead={review ? 'Здесь будут слова, которые пора повторить.' : 'Здесь будет занятие с новыми словами.'}
+    <SessionPlayer
+      key={sig}
+      queue={queue}
+      collection={collection}
+      title={title}
+      mode={sessionMode}
+      goal={goal}
+      onMore={onMore}
+      moreLabel={`Ещё ${MORE_N} слов`}
+      onExit={() => back('/')}
+    />
+  );
+}
+
+/** Session-mode frame for the waiting / empty / error states (same bar as the player). */
+function SessionShell({ title, children }) {
+  useHotkeys({ Escape: () => back('/') });
+  return (
+    <div class="session study-session">
+      <SessionBar done={0} total={0} onClose={() => back('/')} closeLabel="Закрыть" />
+      <div class="study-stage">
+        <h1 class="visually-hidden">{title}</h1>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Nothing({ review, q }) {
+  const more = `/learn?${learnQuery({ ...q, n: MORE_N })}`;
+  if (review) {
+    return (
+      <EmptyState
+        icon={CalendarCheck}
+        title="Повторять пока нечего"
+        text="Все слова повторены вовремя. Следующие повторения появятся на странице «Сегодня»."
+        action={(
+          <div class="row">
+            <Button icon={Plus} onClick={() => navigate(more, { replace: true })}>Учить новые слова</Button>
+            <Button variant="secondary" onClick={() => back('/')}>К плану на сегодня</Button>
+          </div>
+        )}
+      />
+    );
+  }
+  if (q.scoped || q.n) {
+    return (
+      <EmptyState
+        icon={CalendarCheck}
+        title="В этом наборе новых слов нет"
+        text="Все слова отсюда уже изучены или отмечены как знакомые. Выбери другой набор или повтори изученное."
+        action={(
+          <div class="row">
+            <Button onClick={() => back('/')}>К плану на сегодня</Button>
+            <Button variant="secondary" onClick={() => navigate('/library', { replace: true })}>Открыть словарь</Button>
+          </div>
+        )}
+      />
+    );
+  }
+  return (
+    <EmptyState
+      icon={CalendarCheck}
+      title="План на сегодня выполнен"
+      text="Повторений больше нет, новые слова на сегодня изучены. Можно взять ещё несколько слов."
+      action={(
+        <div class="row">
+          <Button icon={Plus} onClick={() => navigate(more, { replace: true })}>Ещё {MORE_N} слов</Button>
+          <Button variant="secondary" onClick={() => back('/')}>К плану на сегодня</Button>
+        </div>
+      )}
     />
   );
 }

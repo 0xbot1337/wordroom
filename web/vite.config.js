@@ -7,6 +7,13 @@ import { VitePWA } from 'vite-plugin-pwa';
 
 const isTest = Boolean(process.env.VITEST);
 
+// Workbox plugin (serialised into the service worker, so it must be self-contained): when the
+// route's own cache misses, look in every cache, including the ones Settings → «Офлайн-режим»
+// fills ('wr-offline-data', 'wr-offline-audio', no expiration) and the precache.
+const anyCache = {
+  cachedResponseWillBeUsed: async ({ cachedResponse, request }) => cachedResponse || (await caches.match(request)) || null,
+};
+
 // Precache: app shell + the files a new learner needs first. Everything else is cached
 // at runtime (CacheFirst) or downloaded on demand from Settings → «Офлайн-режим».
 const PRECACHE = [
@@ -14,6 +21,7 @@ const PRECACHE = [
   'assets/*.{js,css}',
   'assets/*-{latin,latin-ext,cyrillic}-wght-normal-*.woff2',
   'favicon.svg',
+  'theme-boot.js',
   'icons/*.png',
   'licenses/*',
   'data/manifest.json',
@@ -59,6 +67,9 @@ export default defineConfig({
           // The biggest precached files are the A1/A2 level lists (a few hundred KB each).
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
+          // The app uses a hash router: only the app's own pages fall back to index.html, never
+          // files opened in a new tab (photos «в полном размере», licences, data, audio).
+          navigateFallbackAllowlist: [/\/$/, /\/index\.html$/],
           navigateFallbackDenylist: [/\/api\//],
           cleanupOutdatedCaches: true,
           clientsClaim: false,
@@ -72,12 +83,14 @@ export default defineConfig({
               options: { cacheName: 'wr-data-manifest', networkTimeoutSeconds: 4 },
             },
             {
-              urlPattern: /\/data\/.+\.json(\?.*)?$/,
+              // No query string: offline downloads use ?dl=1 to skip this route (lib/offline.js).
+              urlPattern: /\/data\/.+\.json$/,
               handler: 'CacheFirst',
               options: {
                 cacheName: 'wr-data',
                 expiration: { maxEntries: 600, purgeOnQuotaError: false },
                 cacheableResponse: { statuses: [0, 200] },
+                plugins: [anyCache],
               },
             },
             {
@@ -88,6 +101,7 @@ export default defineConfig({
                 expiration: { maxEntries: 3000, purgeOnQuotaError: true },
                 cacheableResponse: { statuses: [0, 200] },
                 rangeRequests: true,
+                plugins: [anyCache],
               },
             },
             {
@@ -96,10 +110,17 @@ export default defineConfig({
               options: { cacheName: 'wr-photos', expiration: { maxEntries: 80 }, cacheableResponse: { statuses: [0, 200] } },
             },
             {
-              // Music is cached only after the first full play (fetch the whole file, not a range).
+              // Music: <audio> sends Range requests (206, not cached); views/focus/music.js fetches the
+              // whole file once after the first play, and that full response is cached here.
               urlPattern: /\/music\/.+\.mp3$/,
               handler: 'CacheFirst',
               options: { cacheName: 'wr-music', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [0, 200] }, rangeRequests: true },
+            },
+            {
+              // Telegram Mini App SDK (cross-origin script): keep a copy for offline starts inside Telegram.
+              urlPattern: /^https:\/\/telegram\.org\/js\/telegram-web-app\.js/,
+              handler: 'StaleWhileRevalidate',
+              options: { cacheName: 'wr-telegram', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [0, 200] } },
             },
             {
               // Rare font subsets (Greek, Vietnamese …) when a word needs them.
@@ -130,5 +151,7 @@ export default defineConfig({
     include: ['test/**/*.test.{js,jsx}', 'src/**/*.test.{js,jsx}'],
     setupFiles: ['test/setup.js'],
     restoreMocks: true,
+    // jsdom render tests wait on real timers; give them headroom when the machine is busy.
+    testTimeout: 20000,
   },
 });

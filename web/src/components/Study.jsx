@@ -146,9 +146,23 @@ export function StudyCard({ flipped = false, onFlip, front, back, label = 'Пе�
  *   <LevelPicker value={settings.level} onChange={(l) => updateSettings({ level: l })} />
  */
 export function LevelPicker({ value, onChange, levels = LEVELS, names = LEVEL_NAMES, label = 'Уровень', class: className }) {
+  // Radiogroup pattern (like Segmented): one tab stop, arrows move and select, wrapping.
+  const ref = useRef(null);
+  const hasChecked = levels.includes(value);
+  const move = (delta) => {
+    if (!levels.length) return;
+    const i = levels.indexOf(value);
+    const next = levels[((i < 0 ? (delta > 0 ? -1 : 0) : i) + delta + levels.length) % levels.length];
+    onChange?.(next);
+    requestAnimationFrame(() => ref.current?.querySelector(`[data-value="${next}"]`)?.focus());
+  };
+  const onKeyDown = (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+  };
   return (
-    <div role="radiogroup" aria-label={label} class={cx('level-picker', className)}>
-      {levels.map((l) => {
+    <div ref={ref} role="radiogroup" aria-label={label} class={cx('level-picker', className)} onKeyDown={onKeyDown}>
+      {levels.map((l, i) => {
         const checked = l === value;
         return (
           <button
@@ -156,6 +170,8 @@ export function LevelPicker({ value, onChange, levels = LEVELS, names = LEVEL_NA
             type="button"
             role="radio"
             aria-checked={checked}
+            tabIndex={checked || (!hasChecked && i === 0) ? 0 : -1}
+            data-value={l}
             class={cx('level-picker__item', checked && 'is-checked')}
             style={{ '--chip-level': `var(--level-${l.toLowerCase()})` }}
             onClick={() => onChange?.(l)}

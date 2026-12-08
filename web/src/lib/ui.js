@@ -14,3 +14,24 @@ export const moreSheetOpen = signal(false);
 
 /** Page title override for the phone top bar (views may set it; reset on route change). */
 export const pageTitle = signal(null);
+
+// Close requests from outside a running session (Telegram Back button): the innermost session
+// registers a handler that asks «Закончить занятие?» instead of leaving straight away.
+const closeHandlers = [];
+
+/** Registers a close-request handler; returns the unregister function. */
+export function registerCloseRequest(fn) {
+  closeHandlers.push(fn);
+  return () => {
+    const i = closeHandlers.lastIndexOf(fn);
+    if (i >= 0) closeHandlers.splice(i, 1);
+  };
+}
+
+/** Asks the innermost session to close. Returns true when a session handled it. */
+export function requestSessionClose() {
+  const fn = closeHandlers[closeHandlers.length - 1];
+  if (!fn) return false;
+  fn();
+  return true;
+}

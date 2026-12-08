@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CalendarCheck } from 'lucide-preact';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { back } from '../lib/router.js';
+import { registerCloseRequest } from '../lib/ui.js';
 import { progress, settings, getItem } from '../lib/store.js';
-import { speechAvailable, stop as stopSpeech } from '../lib/speech.js';
+import { canHear, hasEnglishDeviceVoice, neuralVoiceOn, stop as stopSpeech } from '../lib/speech.js';
+import { getAudio } from '../lib/data.js';
 import { current, isFinished, progressOf } from '../lib/session.js';
 import { dayKey } from '../lib/date.js';
-import { countLabel } from '../lib/labels.js';
 import { SessionBar, ConfirmDialog, EmptyState, ErrorState, Button, Skeleton } from '../components/index.js';
 import { resolveItems, loadCollection, mergeCollections } from './adapters.js';
 import { loadDetails, prefetchDetails, useDetails } from './details.js';
@@ -25,6 +26,7 @@ import { SessionSummary } from './SessionSummary.jsx';
 import { WordSheet } from './WordSheet.jsx';
 
 const DETAILS_WAIT = 800;
+const SENTENCE_STEPS = new Set(['listen-sentence', 'listen-gap']);
 const MIN_POOL = 24;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -57,13 +59,19 @@ async function poolFor(items, collection) {
  *     pool (optional; missing items and pools are loaded from the data files)
  *   title — heading for screen readers and the summary («Новые слова», «Повторение»…)
  *   mode — 'daily' | 'learn' | 'review' | 'practice' (practice: see engine.practiceWrites)
- *   exercise — practice kind: 'cards' | 'quiz' | 'spelling' | 'sentences' | 'listening' | 'dictation' | 'mixed'
+ *   exercise — practice kind: 'cards' | 'quiz' | 'spelling' | 'sentences' | 'listening' | 'dictation' |
+ *     'listen-sentence' | 'listen-gap' | 'mixed'
+ *   direction — card/choice direction for this run (default: settings.direction)
+ *   autoplay — listening cards play on open (default true)
+ *   homeLabel — label of the summary's and the empty state's main button (default «К плану на сегодня»)
+ *   emptyTitle, emptyText — empty-state copy when the queue has nothing to show
  *   goal — finishing counts as the daily goal (default: daily and learn modes)
  *   onExit(stats) — leave the session (default: back to '/')
- *   onMore?() — «Ещё 10 слов»: return a new queue (or a promise of one) to continue here
+ *   onMore?(stats) — «Ещё 10 слов»: return a new queue (or a promise of one) to continue here;
+ *     receives this run's sessionStats (mistakeKeys …)
  *   rng?, now? — tests
  */
-export function SessionPlayer({ queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, goal, onExit, onMore, moreLabel, rng = Math.random, now: nowProp }) {
+export function SessionPlayer({ queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
   const [source, setSource] = useState(queue);
   const [run, setRun] = useState({ phase: 'loading', session: null, items: null, pool: [], error: null });
   const [sheet, setSheet] = useState(null);
@@ -88,7 +96,12 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
     (async () => {
       const keys = queueKeys(source);
       const items = keys.length ? await resolveItems(keys, collection) : new Map();
-      const hasAudio = speechAvailable();
+      // Without an English device voice, only words with a neural clip can be heard. audio.json is
+      // loaded only then, and only for items whose rows carry no clip (phrasal, images).
+      const needIndex = !hasEnglishDeviceVoice() && neuralVoiceOn() && [...items.values()].some((it) => !it.audio && it.collection !== 'custom' && it.collection !== 'words');
+      const audioIndex = needIndex ? await getAudio().catch(() => null) : null;
+      const hearable = new Set([...items].filter(([, it]) => canHear(it, audioIndex)).map(([k]) => k));
+      const hasAudio = (key) => hearable.has(key);
       const session = toSession(source, {
         exercise,
         rng,
@@ -96,7 +109,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
         cardOf: (c, id) => getItem(c, id)?.card ?? null,
         info: (c, id) => {
           const it = items.get(`${c}:${id}`);
-          return { hasSentence: it ? hasSentence(it, { notes: getItem(c, id)?.notes }) : false, hasAudio };
+          return { hasSentence: it ? hasSentence(it, { notes: getItem(c, id)?.notes }) : false, hasAudio: hasAudio(`${c}:${id}`) };
         },
       });
       const first = current(session);
@@ -105,7 +118,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
         first ? Promise.race([loadDetails(items.get(first.key)), wait(DETAILS_WAIT)]) : null,
       ]);
       if (!alive) return;
-      setRun({ phase: isFinished(session) ? 'empty' : 'ready', session, items, pool, error: null });
+      setRun({ phase: isFinished(session) ? 'empty' : 'ready', session, items, pool, error: null, hearable });
     })().catch((error) => {
       if (alive) setRun({ phase: 'error', session: null, items: null, pool: [], error });
     });
@@ -115,6 +128,8 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
   useEffect(() => () => stopSpeech(), []);
 
   const { session, items, phase } = run;
+  // Sentences have no clips: they need a device voice. Words need a clip or a device voice.
+  const audioFor = (e) => (SENTENCE_STEPS.has(e.step) ? hasEnglishDeviceVoice() : Boolean(run.hearable?.has(e.key)));
   const entry = phase === 'ready' ? current(session) : null;
   const item = entry ? items.get(entry.key) : null;
 
@@ -133,7 +148,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 
   // ------------------------------------------------------------ answering
   const view = useMemo(
-    () => (entry ? stepView(entry, { direction: settings.peek().direction, hasAudio: speechAvailable(), rng, allowHint: exercise !== 'spelling' }) : null),
+    () => (entry ? stepView(entry, { direction: direction ?? settings.peek().direction, hasAudio: audioFor(entry), rng, allowHint: exercise !== 'spelling' }) : null),
     [entry?.uid],
   );
 
@@ -184,11 +199,27 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 
   useHotkeys({ Escape: { handler: () => { if (!sheet && !confirm) requestClose(); }, allowInInput: true } });
 
+  // Telegram Back goes through the same confirmation as Esc and the close button.
+  const closeRef = useRef(null);
+  closeRef.current = () => { if (sheet) setSheet(null); else if (!confirm) requestClose(); };
+  useEffect(() => registerCloseRequest(() => closeRef.current()), []);
+
+  // Leaving by browser Back / a link: keep the last answer and the time spent.
+  const commitRef = useRef(null);
+  commitRef.current = commit;
+  useEffect(() => () => {
+    commitRef.current?.();
+    if (!timeSaved.current) {
+      timeSaved.current = true;
+      persistTime(activeMs.current, { goal: false });
+    }
+  }, []);
+
   const more = onMore
     ? async () => {
         setMoreBusy(true);
         try {
-          const q = await onMore();
+          const q = await onMore(sessionRef.current ? sessionStats(sessionRef.current, { activeMs: activeMs.current }) : null);
           if (q) setSource(q);
         } finally {
           setMoreBusy(false);
@@ -198,7 +229,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 
   // ------------------------------------------------------------ render
   const prog = session ? progressOf(session) : { done: 0, total: 0 };
-  const left = session ? session.queue.length : 0;
+  const left = session ? Math.max(0, prog.total - prog.done) : 0;
   return (
     <div class="session study-session">
       <SessionBar done={prog.done} total={prog.total} onClose={requestClose} closeLabel={phase === 'done' ? 'Закрыть' : 'Закончить занятие'} />
@@ -213,9 +244,11 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
         {phase === 'empty' && (
           <EmptyState
             icon={CalendarCheck}
-            title="Здесь пока нечего повторять"
-            text="Слов для этого занятия нет. Выбери другой уровень или подборку, или возвращайся завтра."
-            action={<Button onClick={exit}>К плану на сегодня</Button>}
+            title={emptyTitle ?? (mode === 'practice' ? 'В этой подборке нет слов для упражнения' : 'Здесь пока нечего повторять')}
+            text={emptyText ?? (mode === 'practice'
+              ? 'Выбери другой уровень, подборку или упражнение.'
+              : 'Слов для этого занятия нет. Выбери другой уровень или подборку, или возвращайся завтра.')}
+            action={<Button onClick={exit}>{homeLabel ?? 'К плану на сегодня'}</Button>}
           />
         )}
         {phase === 'ready' && item && (
@@ -230,6 +263,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
             onNext={onNext}
             onDetails={() => setSheet(item)}
             rng={rng}
+            autoplay={autoplay}
             now={nowFn()}
           />
         )}
@@ -243,6 +277,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
             onHome={exit}
             onMore={more}
             moreLabel={moreLabel}
+            homeLabel={homeLabel}
             busy={moreBusy}
           />
         )}
@@ -262,7 +297,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 }
 
 /** One step: waits briefly for the item's details, then renders the right exercise. */
-function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetails, rng, now }) {
+function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetails, rng, autoplay, now }) {
   const { details, ready } = useDetails(item, { timeout: DETAILS_WAIT });
   if (!ready) {
     return (
@@ -280,7 +315,7 @@ function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetai
     case 'choice':
       return <ChoiceExercise {...common} direction={view.direction} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} rng={rng} />;
     case 'listen':
-      return <ListenExercise {...common} mode={view.listen} pool={pool} rng={rng} allowHint={view.allowHint !== false} />;
+      return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
     case 'sentence':
       return <SentenceExercise {...common} notes={progressItem?.notes ?? null} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
     default:
@@ -288,11 +323,4 @@ function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetai
   }
 }
 
-/** «12 повторений и 10 новых слов» for a queue summary line (handy for views). */
-export function queueLabel({ counts } = {}) {
-  if (!counts) return '';
-  const parts = [];
-  if (counts.reviews) parts.push(countLabel(counts.reviews, ['повторение', 'повторения', 'повторений']));
-  if (counts.fresh) parts.push(countLabel(counts.fresh, ['новое слово', 'новых слова', 'новых слов']));
-  return parts.join(' и ');
-}
+export { queueLabel } from './text.js';

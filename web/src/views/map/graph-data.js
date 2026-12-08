@@ -1,0 +1,304 @@
+// Pure logic of the word map: parse graph.json (ARCHITECTURE §2.7) into compact typed arrays,
+// adjacency, status groups, filters, search and neighbourhoods. No DOM, no sigma.
+import { normalize } from '../../lib/normalize.js';
+import { LEVELS } from '../../lib/labels.js';
+
+export const EDGE_TYPE_LABELS = {
+  synonym: { one: 'синоним', group: 'Синонимы' },
+  antonym: { one: 'антоним', group: 'Антонимы' },
+  family: { one: 'однокоренное', group: 'Однокоренные' },
+  hypernym: { one: 'общее или частное понятие', group: 'Общее и частное' },
+  related: { one: 'связанное слово', group: 'Связанные' },
+};
+
+/** Order of connection groups in the panel and legend. */
+export const EDGE_TYPE_ORDER = ['synonym', 'antonym', 'family', 'hypernym', 'related'];
+
+export const edgeTypeLabel = (type) => EDGE_TYPE_LABELS[type]?.group ?? type;
+
+/** Learner status groups shown on the map (colour mode «Статус»). */
+export const STATUS_GROUPS = [
+  { key: 'known', label: 'Знаю' },
+  { key: 'review', label: 'Повторяю' },
+  { key: 'learning', label: 'Учу' },
+  { key: 'new', label: 'Новое' },
+  { key: 'none', label: 'Не начато' },
+];
+export const STATUS_KEYS = STATUS_GROUPS.map((g) => g.key);
+
+/**
+ * Status group of a progress item:
+ * known → «Знаю», review → «Повторяю», learning with an FSRS card → «Учу»,
+ * introduced but unscheduled (or status new with firstSeen) → «Новое», nothing / paused → «Не начато».
+ */
+export function statusGroup(item) {
+  if (!item) return 'none';
+  switch (item.status) {
+    case 'known': return 'known';
+    case 'review': return item.card ? 'review' : 'new';
+    case 'learning': return item.card ? 'learning' : 'new';
+    case 'new': return item.firstSeen ? 'new' : 'none';
+    default: return 'none';
+  }
+}
+
+/** «Мои слова» = learning, review or known. */
+export const isMine = (group) => group === 'known' || group === 'review' || group === 'learning';
+
+/** Headword of a word id: 'A1:you' → 'you'. */
+export function headwordOf(id) {
+  const s = String(id ?? '');
+  const i = s.indexOf(':');
+  return i >= 0 ? s.slice(i + 1) : s;
+}
+
+/** Level code of a level index from graph.json (index into A1..C2; anything else → 'X'). */
+export const levelCode = (ix, levels = LEVELS) => levels[ix] ?? 'X';
+
+/**
+ * Parses raw graph.json into typed arrays + CSR adjacency. Invalid edges (unknown index,
+ * self loops) are dropped. Keeps every edge (also parallel ones of different types).
+ */
+export function parseGraph(raw) {
+  const nodesIn = Array.isArray(raw?.nodes) ? raw.nodes : [];
+  const edgesIn = Array.isArray(raw?.edges) ? raw.edges : [];
+  const n = nodesIn.length;
+  const ids = new Array(n);
+  const index = new Map();
+  const x = new Float32Array(n);
+  const y = new Float32Array(n);
+  const size = new Float32Array(n);
+  const level = new Uint8Array(n);
+  const cluster = new Int16Array(n);
+  for (let i = 0; i < n; i++) {
+    const row = nodesIn[i] || [];
+    ids[i] = String(row[0]);
+    index.set(ids[i], i);
+    x[i] = Number(row[1]) || 0;
+    y[i] = Number(row[2]) || 0;
+    size[i] = Number(row[3]) || 1;
+    level[i] = Number.isInteger(row[4]) && row[4] >= 0 && row[4] < 255 ? row[4] : 255;
+    cluster[i] = Number.isInteger(row[5]) ? row[5] : -1;
+  }
+  const src = [];
+  const tgt = [];
+  const typ = [];
+  for (const e of edgesIn) {
+    const s = e?.[0];
+    const t = e?.[1];
+    if (!Number.isInteger(s) || !Number.isInteger(t) || s === t || s < 0 || t < 0 || s >= n || t >= n) continue;
+    src.push(s);
+    tgt.push(t);
+    typ.push(Number.isInteger(e[2]) ? e[2] : 0);
+  }
+  const m = src.length;
+  const edgeSrc = Int32Array.from(src);
+  const edgeTgt = Int32Array.from(tgt);
+  const edgeType = Uint8Array.from(typ);
+  // CSR adjacency (both directions).
+  const degree = new Int32Array(n + 1);
+  for (let k = 0; k < m; k++) { degree[edgeSrc[k] + 1]++; degree[edgeTgt[k] + 1]++; }
+  for (let i = 0; i < n; i++) degree[i + 1] += degree[i];
+  const adjStart = degree;
+  const fill = adjStart.slice(0, n);
+  const adjNode = new Int32Array(2 * m);
+  const adjEdge = new Int32Array(2 * m);
+  for (let k = 0; k < m; k++) {
+    const a = edgeSrc[k];
+    const b = edgeTgt[k];
+    adjNode[fill[a]] = b; adjEdge[fill[a]++] = k;
+    adjNode[fill[b]] = a; adjEdge[fill[b]++] = k;
+  }
+  const edgeTypes = Array.isArray(raw?.edgeTypes) && raw.edgeTypes.length ? raw.edgeTypes.map(String) : [...EDGE_TYPE_ORDER];
+  const clusters = Array.isArray(raw?.clusters) ? raw.clusters.map(String) : [];
+  return { n, m, ids, index, x, y, size, level, cluster, edgeSrc, edgeTgt, edgeType, adjStart, adjNode, adjEdge, edgeTypes, clusters };
+}
+
+/** Degree of node i. */
+export const degreeOf = (g, i) => g.adjStart[i + 1] - g.adjStart[i];
+
+/** Set of neighbour indices of node i (optionally only through allowed edge types). */
+export function neighbours(g, i, allowedTypes = null) {
+  const out = new Set();
+  if (i == null || i < 0) return out;
+  for (let p = g.adjStart[i]; p < g.adjStart[i + 1]; p++) {
+    if (allowedTypes && !allowedTypes.has(g.edgeTypes[g.edgeType[g.adjEdge[p]]])) continue;
+    out.add(g.adjNode[p]);
+  }
+  return out;
+}
+
+/**
+ * Connections of node i grouped by edge type, in EDGE_TYPE_ORDER (unknown types last).
+ * Each group: { type, label, items: [{ i, id, en }] } sorted by node size (frequency) desc.
+ * A neighbour appears once per type.
+ */
+export function connectionsOf(g, i) {
+  if (i == null || i < 0) return [];
+  const byType = new Map();
+  for (let p = g.adjStart[i]; p < g.adjStart[i + 1]; p++) {
+    const type = g.edgeTypes[g.edgeType[g.adjEdge[p]]] ?? 'related';
+    const j = g.adjNode[p];
+    if (!byType.has(type)) byType.set(type, new Map());
+    byType.get(type).set(j, { i: j, id: g.ids[j], en: headwordOf(g.ids[j]) });
+  }
+  const order = [...EDGE_TYPE_ORDER, ...[...byType.keys()].filter((t) => !EDGE_TYPE_ORDER.includes(t))];
+  return order
+    .filter((t) => byType.has(t))
+    .map((type) => ({
+      type,
+      label: edgeTypeLabel(type),
+      items: [...byType.get(type).values()].sort((a, b) => g.size[b.i] - g.size[a.i] || a.en.localeCompare(b.en)),
+    }));
+}
+
+/**
+ * Neighbourhood of node i up to `depth` (1 or 2) for the local graph.
+ * Second ring is capped by `maxSecond` (most frequent first) so the picture stays readable.
+ * Returns { center, ring1: [i…], ring2: [i…], edges: [{ a, b, type }] } (edges only among kept nodes).
+ */
+export function neighbourhood(g, i, { depth = 1, maxFirst = 24, maxSecond = 24, allowedTypes = null } = {}) {
+  if (i == null || i < 0 || i >= g.n) return { center: -1, ring1: [], ring2: [], edges: [] };
+  const bySize = (a, b) => g.size[b] - g.size[a];
+  const ring1 = [...neighbours(g, i, allowedTypes)].sort(bySize).slice(0, maxFirst);
+  const kept = new Set([i, ...ring1]);
+  let ring2 = [];
+  if (depth >= 2) {
+    const cand = new Map();
+    for (const j of ring1) {
+      for (const k of neighbours(g, j, allowedTypes)) {
+        if (!kept.has(k)) cand.set(k, (cand.get(k) || 0) + 1);
+      }
+    }
+    ring2 = [...cand.keys()].sort((a, b) => cand.get(b) - cand.get(a) || bySize(a, b)).slice(0, maxSecond);
+    ring2.forEach((k) => kept.add(k));
+  }
+  const edges = [];
+  const seen = new Set();
+  for (const a of kept) {
+    for (let p = g.adjStart[a]; p < g.adjStart[a + 1]; p++) {
+      const b = g.adjNode[p];
+      if (!kept.has(b)) continue;
+      const type = g.edgeTypes[g.edgeType[g.adjEdge[p]]] ?? 'related';
+      if (allowedTypes && !allowedTypes.has(type)) continue;
+      const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      edges.push({ a, b, type });
+    }
+  }
+  return { center: i, ring1, ring2, edges };
+}
+
+// ---------------------------------------------------------------- filters
+/** Default filter state. levels/edgeTypes: null = all. cluster: -1 = all. */
+export const defaultFilters = () => ({ levels: null, edgeTypes: null, mine: false, cluster: -1 });
+
+export function filtersActive(f) {
+  return Boolean((f.levels && f.levels.size) || (f.edgeTypes && f.edgeTypes.size) || f.mine || f.cluster >= 0);
+}
+
+/**
+ * Pure predicate builder: returns { nodeVisible(i), edgeVisible(k) } for the filters.
+ * statusOf(i) → status group key (only used when f.mine).
+ */
+export function makeVisibility(g, f, statusOf = () => 'none', levels = LEVELS) {
+  const lv = f.levels && f.levels.size ? f.levels : null;
+  const et = f.edgeTypes && f.edgeTypes.size ? f.edgeTypes : null;
+  const cl = Number.isInteger(f.cluster) && f.cluster >= 0 ? f.cluster : -1;
+  const nodeVisible = (i) => {
+    if (lv && !lv.has(levelCode(g.level[i], levels))) return false;
+    if (cl >= 0 && g.cluster[i] !== cl) return false;
+    if (f.mine && !isMine(statusOf(i))) return false;
+    return true;
+  };
+  const edgeVisible = (k) => {
+    if (et && !et.has(g.edgeTypes[g.edgeType[k]])) return false;
+    return nodeVisible(g.edgeSrc[k]) && nodeVisible(g.edgeTgt[k]);
+  };
+  return { nodeVisible, edgeVisible };
+}
+
+/** Counts visible nodes and edges for the current filters. */
+export function countVisible(g, vis) {
+  let nodes = 0;
+  let edges = 0;
+  const nv = new Uint8Array(g.n);
+  for (let i = 0; i < g.n; i++) if (vis.nodeVisible(i)) { nv[i] = 1; nodes++; }
+  for (let k = 0; k < g.m; k++) if (nv[g.edgeSrc[k]] && nv[g.edgeTgt[k]] && vis.edgeVisible(k)) edges++;
+  return { nodes, edges };
+}
+
+/** Counts nodes per status group (for the legend). */
+export function countByStatus(g, statusOf) {
+  const out = Object.fromEntries(STATUS_KEYS.map((k) => [k, 0]));
+  for (let i = 0; i < g.n; i++) out[statusOf(i)] = (out[statusOf(i)] || 0) + 1;
+  return out;
+}
+
+// ---------------------------------------------------------------- search
+/**
+ * Searches search.json rows for the map. Only ids present in the graph are returned.
+ * Order: exact English match, English prefix (shorter first), Russian word prefix.
+ * Returns up to `limit` row objects { id, en, ru, level, lsrc }.
+ */
+export function searchWords(searchIndex, query, inGraph = () => true, limit = 8) {
+  const q = normalize(query || '');
+  if (!q || !searchIndex?.rows) return [];
+  const { col, rows } = searchIndex;
+  const exact = [];
+  const prefix = [];
+  const ru = [];
+  for (const row of rows) {
+    const en = normalize(row[col.en]);
+    if (en === q) exact.push(row);
+    else if (en.startsWith(q)) { if (prefix.length < 200) prefix.push(row); }
+    else if (ru.length < 50) {
+      const r = normalize(row[col.ru]);
+      if (r.startsWith(q) || r.includes(` ${q}`) || r.includes(`;${q}`)) ru.push(row);
+    }
+  }
+  prefix.sort((a, b) => String(a[col.en]).length - String(b[col.en]).length);
+  const out = [];
+  const seen = new Set();
+  for (const row of [...exact, ...prefix, ...ru]) {
+    const id = row[col.id];
+    if (seen.has(id) || !inGraph(id)) continue;
+    seen.add(id);
+    out.push({ id, en: row[col.en], ru: row[col.ru], level: row[col.level], lsrc: col.lsrc != null ? row[col.lsrc] : undefined });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- chunked work
+/**
+ * Runs `work(start, end)` over [0, total) in chunks during idle time so the main thread stays
+ * responsive. `onProgress(done, total)` after each chunk. Resolves when done; rejects with
+ * { aborted: true } when signal.aborted.
+ */
+export function runChunked(total, work, { chunk = 2000, onProgress, signal, schedule = scheduleIdle } = {}) {
+  return new Promise((resolve, reject) => {
+    let pos = 0;
+    const step = (deadline) => {
+      if (signal?.aborted) { reject(Object.assign(new Error('aborted'), { aborted: true })); return; }
+      const started = Date.now();
+      do {
+        const end = Math.min(total, pos + chunk);
+        work(pos, end);
+        pos = end;
+      } while (pos < total && (deadline?.timeRemaining ? deadline.timeRemaining() > 4 : Date.now() - started < 8));
+      onProgress?.(pos, total);
+      if (pos >= total) resolve();
+      else schedule(step);
+    };
+    if (total <= 0) { onProgress?.(0, 0); resolve(); return; }
+    schedule(step);
+  });
+}
+
+/** requestIdleCallback with a timeout, falling back to setTimeout. */
+export function scheduleIdle(fn) {
+  if (typeof requestIdleCallback === 'function') return requestIdleCallback(fn, { timeout: 60 });
+  return setTimeout(() => fn(null), 0);
+}

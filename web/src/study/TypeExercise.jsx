@@ -39,11 +39,12 @@ export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], i
  *
  * Props: expected (shown answer), accept(value) → bool, onResult(result), onNext, onDetails,
  *   label (visible), placeholder, lang, allowHint, hintText (extra line, e.g. split gaps), resetKey,
- *   onDone (called when «Дальше» becomes available), after (node shown when done).
+ *   onDone (called when «Дальше» becomes available), after (node shown when done),
+ *   speak (plays the answer after a right English answer; default: play by text).
  */
 export function TypedAnswer({
   expected, accept, onResult, onNext, onDetails, label = 'Напиши по-английски', placeholder = 'Ответ',
-  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true,
+  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak,
 }) {
   const inputId = `ta-${useId()}`;
   const [value, setValue] = useState('');
@@ -90,7 +91,8 @@ export function TypedAnswer({
     if (accept(v)) {
       finish({ correct: true, hinted: hints > 0, retried: phase === 'retry', value: v });
       setPhase('done');
-      if (settings.peek().autoplay && lang === 'en') play({ text: expected });
+      // speak: the caller plays the word with its id and clip (no audio.json lookup, works offline).
+      if (settings.peek().autoplay && lang === 'en') (speak ? speak() : play({ text: expected }));
       return;
     }
     setAttempt(v);
@@ -233,13 +235,13 @@ export function maskedDefinition(item, details) {
  *   onAnswer({ correct, hinted, retried, ms, value }) · onNext() · onDetails?()
  * Keys: Enter checks / continues; Space replays audio when focus is outside the input.
  */
-export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails }) {
+export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails, autoplay = true }) {
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
   const audio = prompt === 'audio';
   const say = (rate) => play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio, rate });
-  useEffect(() => { if (audio) say(); }, [item?.key]);
+  useEffect(() => { if (audio && autoplay) say(); }, [item?.key]);
   useHotkeys({ Space: () => { if (audio) say(); else return false; } });
 
   const def = maskedDefinition(item, details);
@@ -275,6 +277,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
       <TypedAnswer
         resetKey={item.key}
         expected={item.en}
+        speak={() => say()}
         accept={checkEnglish(item)}
         onResult={onAnswer}
         onNext={onNext}
@@ -286,7 +289,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
         elapsed={elapsed}
         after={<p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {mainRu(item.ru)}</p>}
       />
-      {audio && <p class="ex__task ex__task--keys"><Kbd>Space</Kbd> повторить, когда курсор не в поле ввода</p>}
+      {audio && <p class="ex__task ex__task--keys"><Kbd>Пробел</Kbd> повторить, когда курсор не в поле ввода</p>}
     </ExerciseFrame>
   );
 }

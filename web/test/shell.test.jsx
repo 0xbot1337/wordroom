@@ -31,10 +31,11 @@ describe('app shell', () => {
   it('renders the shell and lazy views', async () => {
     store.__resetStore({ storage: createStorage({ memory: true }) });
     await store.load();
+    store.updateSettings({ onboardingDone: true });
     __resetRouter();
     window.history.replaceState(null, '', '#/');
     startRouter(routes);
-    expect(await runGuard(undefined, true)).toBe(false); // placeholder guard never redirects
+    expect(await runGuard(undefined, true)).toBe(false); // onboarding done → no redirect
     startShellEffects();
     render(<App />, root);
 
@@ -48,17 +49,25 @@ describe('app shell', () => {
 
   it('drops the chrome on session routes', async () => {
     navigate('/learn');
-    await until(() => h1() === 'Новые слова');
+    await until(() => root.querySelector('.app--session') && root.querySelector('h1'));
     expect(root.querySelector('.app--session')).not.toBeNull();
     expect(root.querySelector('.rail')).toBeNull();
     expect(root.querySelector('.tabbar')).toBeNull();
-    expect(document.title).toBe('Новые слова — Wordroom');
+    expect(document.title).toBe('Занятие — Wordroom');
+  });
+
+  it('sends a first-time learner to onboarding', async () => {
+    store.updateSettings({ onboardingDone: false });
+    navigate('/stats');
+    await until(() => window.location.hash.startsWith('#/onboarding'));
+    store.updateSettings({ onboardingDone: true });
+    navigate('/');
+    await until(() => h1() === 'Сегодня');
   });
 
   it('opens parameterised and unknown routes', async () => {
     navigate('/word/A1%3Ayou');
-    await until(() => h1() === 'Слово');
-    expect(root.textContent).toContain('A1:you');
+    await until(() => root.querySelector('.word-page .word-toolbar'));
     expect(root.querySelector('.rail__item[aria-current="page"]').textContent).toContain('Словарь');
 
     navigate('/no/such/page');

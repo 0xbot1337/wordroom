@@ -15,8 +15,10 @@ export function Field({ label, hint, error, children, id: idProp, required = fal
   const uid = useId();
   const id = idProp ?? `f-${uid}`;
   const hintId = hint ? `${id}-hint` : undefined;
-  const errId = error ? `${id}-err` : undefined;
-  const describedBy = [errId, hintId].filter(Boolean).join(' ') || undefined;
+  // The error container always exists (stable id, empty when there is no error), so screen
+  // readers announce a message that appears after submit.
+  const errId = `${id}-err`;
+  const describedBy = [error ? errId : null, hintId].filter(Boolean).join(' ') || undefined;
   const props = { id, 'aria-describedby': describedBy, 'aria-invalid': error ? 'true' : undefined, required: required || undefined };
   const control = typeof children === 'function' ? children(props) : isValidElement(children) ? cloneElement(children, props) : children;
   return (
@@ -27,7 +29,7 @@ export function Field({ label, hint, error, children, id: idProp, required = fal
       </label>
       {control}
       {hint && <p id={hintId} class="field__hint">{hint}</p>}
-      <p id={errId} class="field__error" aria-live="polite" hidden={!error}>{error}</p>
+      <p id={errId} class="field__error" aria-live="polite">{error || ''}</p>
     </div>
   );
 }

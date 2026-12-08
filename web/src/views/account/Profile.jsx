@@ -1,0 +1,282 @@
+// Signed-in profile: name, email, Telegram, sync status, password, sign out, delete account.
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { RefreshCw, LogOut, Trash2, KeyRound, Send, Check, CloudCheck, CloudOff, WifiOff, Cloud } from 'lucide-preact';
+import { Button, Card, Field, TextInput, Dialog, Chip } from '../../components/index.js';
+import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser } from '../../lib/auth.js';
+import { syncStatus, syncNow } from '../../lib/sync.js';
+import { online, syncMeta, settings, updateSettings } from '../../lib/store.js';
+import { isTelegram } from '../../lib/telegram.js';
+import { toast } from '../../lib/toast.js';
+import { useInterval } from '../../lib/hooks.js';
+import { PasswordInput } from './PasswordInput.jsx';
+import { validate, apiFieldError, nameError, PASSWORD_MIN } from './validate.js';
+import { syncSummary, initialOf } from './format.js';
+
+const SYNC_ICONS = { good: CloudCheck, bad: CloudOff, warn: WifiOff, accent: RefreshCw, neutral: Cloud };
+
+function NameCard({ u }) {
+  const [name, setName] = useState(u.name || settings.value.name || '');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const save = async (e) => {
+    e.preventDefault();
+    const clean = name.trim();
+    const err = nameError(clean);
+    setError(err);
+    if (err) return;
+    setBusy(true);
+    try {
+      await updateProfile({ name: clean });
+      updateSettings({ name: clean });
+      setSaved(true);
+      setTimeout(() => setSaved(false), 2500);
+    } catch (ex) {
+      setError(ex?.message || 'Не получилось сохранить имя. Попробуй ещё раз.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const unchanged = name.trim() === (u.name || '');
+  return (
+    <form class="acc-inline-form" onSubmit={save} noValidate>
+      <Field label="Имя" error={error} hint="Так тебя называют на главной и в приветствии.">
+        <TextInput type="text" name="name" autoComplete="given-name" maxLength={80} value={name} onInput={(e) => { setName(e.currentTarget.value); setError(''); }} />
+      </Field>
+      <Button type="submit" variant="secondary" loading={busy} disabled={unchanged && !busy} icon={saved ? Check : undefined}>
+        {saved ? 'Сохранено' : 'Сохранить'}
+      </Button>
+    </form>
+  );
+}
+
+function SyncCard() {
+  const [, setNow] = useState(0);
+  useInterval(() => setNow((n) => n + 1), 30_000); // keeps «только что» / «сегодня в …» fresh
+  const status = syncStatus.value;
+  const lastSync = status.lastSync || syncMeta.value.lastSync || 0;
+  const pending = syncMeta.value.pending?.length || 0;
+  const s = syncSummary({ ...status, lastSync }, { online: online.value, pending });
+  const Icon = SYNC_ICONS[s.tone] || Cloud;
+  const busy = status.state === 'syncing';
+  const run = async () => {
+    const ok = await syncNow({ manual: true });
+    if (ok) toast('Прогресс синхронизирован.', { tone: 'success', id: 'sync-now' });
+  };
+  return (
+    <Card padding="l" class="acc-card">
+      <h2 class="acc-card__title">Синхронизация</h2>
+      <div class={`acc-sync acc-sync--${s.tone}`} role="status" aria-live="polite">
+        <Icon class="acc-sync__icon" aria-hidden="true" />
+        <div class="acc-sync__text">
+          <p class="acc-sync__title">{s.title}</p>
+          <p class="muted">{s.text}</p>
+        </div>
+      </div>
+      <p class="muted acc-note">Синхронизируются слова и их повторения, свои слова, настройки, цель дня и заметки. Без интернета всё сохраняется на устройстве.</p>
+      <div class="row">
+        <Button variant="secondary" icon={RefreshCw} loading={busy} disabled={!online.value} onClick={run}>Синхронизировать сейчас</Button>
+      </div>
+    </Card>
+  );
+}
+
+function TelegramRow({ u }) {
+  const tg = u.telegram;
+  return (
+    <div class="acc-row">
+      <Send class="acc-row__icon" aria-hidden="true" />
+      <div class="acc-row__text">
+        <p class="acc-row__label">Telegram</p>
+        {tg ? (
+          <p class="muted">Аккаунт связан с Telegram{tg.username ? <> (<span class="acc-mono">@{tg.username}</span>)</> : null}. Открывай Wordroom из бота — вход выполнится сам.</p>
+        ) : (
+          <p class="muted">Не связан. Вход через Telegram-бота создаёт отдельный аккаунт: привязать его к почте пока нельзя.</p>
+        )}
+      </div>
+      <Chip tone={tg ? 'good' : 'neutral'} size="s">{tg ? 'Связан' : 'Не связан'}</Chip>
+    </div>
+  );
+}
+
+function PasswordDialog({ open, onClose, needCurrent }) {
+  const [values, setValues] = useState({ currentPassword: '', newPassword: '' });
+  const [errors, setErrors] = useState({});
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const formRef = useRef(null);
+  useEffect(() => {
+    if (open) { setValues({ currentPassword: '', newPassword: '' }); setErrors({}); setFormError(''); }
+  }, [open]);
+  const bind = (name) => ({
+    name,
+    value: values[name],
+    onInput: (e) => { const v = e.currentTarget.value; setValues((s) => ({ ...s, [name]: v })); setErrors((s) => ({ ...s, [name]: '' })); },
+  });
+  const submit = async (e) => {
+    e.preventDefault();
+    const errs = validate('change', { ...values, needCurrent });
+    setErrors(errs);
+    setFormError('');
+    const first = Object.keys(errs)[0];
+    if (first) { formRef.current?.querySelector(`[name="${first}"]`)?.focus(); return; }
+    setBusy(true);
+    try {
+      await changePassword({ currentPassword: needCurrent ? values.currentPassword : undefined, newPassword: values.newPassword });
+      toast('Пароль изменён. На других устройствах войди с новым паролем.', { tone: 'success' });
+      onClose();
+    } catch (err) {
+      const { field, message } = apiFieldError(err);
+      if (field === 'currentPassword' && needCurrent) setErrors({ currentPassword: message });
+      else if (field === 'password') setErrors({ newPassword: message });
+      else setFormError(message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title={needCurrent ? 'Сменить пароль' : 'Задать пароль'} size="s">
+      <form ref={formRef} class="stack" onSubmit={submit} noValidate>
+        {/* Hidden username helps password managers save the new password for the right account. */}
+        <input type="email" name="username" autoComplete="username" value={user.value?.email || ''} readOnly hidden />
+        {needCurrent && (
+          <Field label="Текущий пароль" error={errors.currentPassword}>
+            {(p) => <PasswordInput {...p} autoComplete="current-password" {...bind('currentPassword')} />}
+          </Field>
+        )}
+        <Field label="Новый пароль" error={errors.newPassword} hint={`Не короче ${PASSWORD_MIN} символов.`}>
+          {(p) => <PasswordInput {...p} autoComplete="new-password" {...bind('newPassword')} />}
+        </Field>
+        {formError && <p class="acc-form-error" role="alert">{formError}</p>}
+        <div class="row acc-dialog-actions">
+          <Button variant="secondary" onClick={onClose}>Отмена</Button>
+          <Button type="submit" loading={busy}>Сохранить пароль</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+function DeleteDialog({ open, onClose, needPassword }) {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (open) { setPassword(''); setError(''); setFormError(''); } }, [open]);
+  const submit = async (e) => {
+    e.preventDefault();
+    if (needPassword && !password) { setError('Введи пароль, чтобы подтвердить удаление.'); return; }
+    setBusy(true);
+    try {
+      await deleteAccount({ password: needPassword ? password : undefined });
+      toast('Аккаунт удалён. Прогресс остался на этом устройстве.', { tone: 'success', duration: 6000 });
+      onClose();
+    } catch (err) {
+      if (err?.code === 'wrong_password') setError(err.message);
+      else setFormError(err?.message || 'Не получилось удалить аккаунт. Попробуй ещё раз.');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog open={open} onClose={onClose} title="Удалить аккаунт?" role="alertdialog" size="s" initialFocus="[data-cancel]">
+      <form class="stack" onSubmit={submit} noValidate>
+        <div class="acc-warning">
+          <p><strong>Это нельзя отменить.</strong> С сервера удалятся аккаунт, весь синхронизированный прогресс, история повторений, настройки и заметки.</p>
+          <p>На этом устройстве прогресс останется. На других устройствах после выхода он тоже останется только локально.</p>
+        </div>
+        {needPassword && (
+          <Field label="Пароль для подтверждения" error={error}>
+            {(p) => <PasswordInput {...p} name="password" autoComplete="current-password" value={password} onInput={(ev) => { setPassword(ev.currentTarget.value); setError(''); }} />}
+          </Field>
+        )}
+        {formError && <p class="acc-form-error" role="alert">{formError}</p>}
+        <div class="row acc-dialog-actions">
+          <Button variant="secondary" data-cancel onClick={onClose}>Отмена</Button>
+          <Button type="submit" variant="danger" icon={Trash2} loading={busy}>Удалить навсегда</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}
+
+export function Profile() {
+  const u = user.value;
+  const [pwOpen, setPwOpen] = useState(false);
+  const [delOpen, setDelOpen] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  useEffect(() => { refreshUser(); }, []);
+  if (!u) return null;
+  const hasPassword = u.hasPassword ?? Boolean(u.email);
+  const signOut = async () => {
+    setLeaving(true);
+    try {
+      await logout();
+      toast('Выход выполнен. Прогресс остался на этом устройстве.');
+    } finally {
+      setLeaving(false);
+    }
+  };
+  const displayName = u.name || settings.value.name || '';
+  return (
+    <div class="stack acc-profile">
+      <Card padding="l" class="acc-card acc-id">
+        <span class="acc-avatar" aria-hidden="true">{initialOf(displayName, u.email)}</span>
+        <div class="acc-id__text">
+          <p class="acc-id__name">{displayName || 'Без имени'}</p>
+          {u.email && <p class="muted acc-mono">{u.email}</p>}
+          {!u.email && u.telegram && <p class="muted">Вход через Telegram</p>}
+        </div>
+      </Card>
+
+      <Card padding="l" class="acc-card">
+        <h2 class="acc-card__title">Данные аккаунта</h2>
+        <NameCard u={u} />
+        {u.email && (
+          <div class="acc-row">
+            <div class="acc-row__text">
+              <p class="acc-row__label">Почта</p>
+              <p class="muted acc-mono">{u.email}</p>
+            </div>
+          </div>
+        )}
+        <TelegramRow u={u} />
+      </Card>
+
+      <SyncCard />
+
+      <Card padding="l" class="acc-card">
+        <h2 class="acc-card__title">Безопасность</h2>
+        {u.email && (
+          <div class="acc-row">
+            <KeyRound class="acc-row__icon" aria-hidden="true" />
+            <div class="acc-row__text">
+              <p class="acc-row__label">Пароль</p>
+              <p class="muted">{hasPassword ? 'После смены пароля другие устройства продолжат работать до выхода.' : 'Пароль ещё не задан.'}</p>
+            </div>
+            <Button variant="secondary" onClick={() => setPwOpen(true)}>{hasPassword ? 'Сменить' : 'Задать'}</Button>
+          </div>
+        )}
+        <div class="acc-row">
+          <LogOut class="acc-row__icon" aria-hidden="true" />
+          <div class="acc-row__text">
+            <p class="acc-row__label">Выйти</p>
+            <p class="muted">Прогресс останется на этом устройстве, синхронизация остановится.{isTelegram.value ? ' В Telegram вход выполнится снова при следующем открытии.' : ''}</p>
+          </div>
+          <Button variant="secondary" icon={LogOut} loading={leaving} onClick={signOut}>Выйти</Button>
+        </div>
+      </Card>
+
+      <Card padding="l" class="acc-card acc-danger">
+        <h2 class="acc-card__title">Удаление аккаунта</h2>
+        <p class="muted">Удалит аккаунт и всё, что хранится на сервере. Прогресс на этом устройстве останется.</p>
+        <div class="row">
+          <Button variant="danger" icon={Trash2} onClick={() => setDelOpen(true)}>Удалить аккаунт</Button>
+        </div>
+      </Card>
+
+      <PasswordDialog open={pwOpen} onClose={() => setPwOpen(false)} needCurrent={hasPassword} />
+      <DeleteDialog open={delOpen} onClose={() => setDelOpen(false)} needPassword={hasPassword} />
+    </div>
+  );
+}

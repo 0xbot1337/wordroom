@@ -271,3 +271,24 @@ Keys synced: `p:*`, `settings`, `daily`, `focus`. Reviews are append-only (dedup
 - `server`: `node --test` integration tests against database `wordroom_test` (created by the test setup with the superuser password file; skipped with a clear message if Postgres is not reachable).
 - `pipeline`: validation step (`npm run validate -w pipeline`) asserting every contract above (ids stable for all 4 058 legacy words, no empty `ru`, every search row resolves to a level row and a detail chunk, manifest files exist, sizes within budget).
 - CI (`.github/workflows/ci.yml`): web tests + build, pipeline validate (on committed data), server tests with a Postgres service container.
+
+## 11. Implementation notes (deltas found while building)
+
+- Sync (§3.2/§5): local `sync` key is `{ cursor, lastSync, pending, tombstones, reviewQueue: ['<k>|<t>'], syncedUser }`.
+  The first sync of an account pulls before it pushes and keeps the server's `settings`/`daily`/`focus`
+  (`onboardingDone` is OR-ed, daily counters take the max). Equal `updatedAt` → the server wins.
+  Responses carry `more` (keep pulling) and `accepted`; stats take a `tz` offset; register returns 201.
+- Practice (§4): practice answers never enrol never-studied words (mistakes are only logged); "Снова" on a
+  not-due card moves it to due now without a lapse.
+- Offline (§8): downloads live in caches `wr-offline-data` / `wr-offline-audio` (no expiry), fetched with
+  `?dl=1`; a downloaded level records `{version, data:[urls]}` and offers an update after a data rebuild;
+  `search.json` and `audio.json` come with the first level; music is cached after the first play; the
+  Telegram SDK is cached StaleWhileRevalidate (`wr-telegram`). The inline theme boot script lives in
+  `public/theme-boot.js` so CSP `script-src 'self'` covers it.
+- Telegram theme (DESIGN §2): `--bg` ← secondary_bg_color, `--surface` ← section_bg_color, `--ink` ← text_color;
+  hint/button colours are used only when they keep 4.5:1 (text) / 3:1 (controls) contrast.
+- Graph (§2.7): layout is two-level — Louvain communities laid out as islands, islands placed by
+  ForceAtlas2 on the community graph, isolated words on an outer ring by topic (`pipeline/src/lib/graph.js`).
+- Open follow-ups: `search.json` lacks `rank`/`ipa`; levels over ~2 000 words (C2) could be split into parts
+  to keep a C2 session under the 400 KB budget; a "merge or start clean" prompt when a different account
+  signs in on a device that holds another account's data.

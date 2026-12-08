@@ -2,6 +2,7 @@
 // spec/legacy-shell.md §15). Old keys are only read, never written or deleted.
 // Idempotent: settings.migratedFromV1 marks it done; items that already exist are not touched.
 import { dayKey, isValidDayKey } from './date.js';
+import { fitNotes } from '../views/focus/focus-logic.js';
 import { cardFromLegacy, LEECH_LAPSES } from './srs.js';
 import { posFromRu, POS } from './labels.js';
 import * as store from './store.js';
@@ -187,7 +188,7 @@ export function convertV1(raw, { today = dayKey() } = {}) {
       duration: [15, 25, 45].includes(Number(dash.duration)) ? Number(dash.duration) : 25,
       quickNote: str(dash.quickNote, 2000),
       notes: Array.isArray(dash.notes)
-        ? dash.notes.filter((n) => n && typeof n.text === 'string').slice(0, 500).map((n) => ({ text: str(n.text, 2000), created: typeof n.created === 'string' ? n.created : null }))
+        ? fitNotes(dash.notes.filter((n) => n && typeof n.text === 'string').slice(0, 500).map((n) => ({ text: str(n.text, 2000), created: typeof n.created === 'string' ? n.created : null })))
         : [],
       days: dash.days && typeof dash.days === 'object' ? dash.days : {},
       seenIntro: Boolean(dash.seenIntro),

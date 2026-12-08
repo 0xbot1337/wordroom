@@ -32,7 +32,7 @@ export function StatusBadge({ compact = false }) {
   if (s.state === 'error') {
     const text = `${s.error?.message || 'Синхронизация не удалась.'} Нажми, чтобы повторить.`;
     return (
-      <button type="button" class={cx('status-pill', 'status-pill--error')} title={text} onClick={() => syncNow()}>
+      <button type="button" class={cx('status-pill', 'status-pill--error')} title={text} onClick={() => syncNow({ manual: true })}>
         <CloudOff aria-hidden="true" />
         <span class={cx(compact && 'visually-hidden')}>Не синхронизировано</span>
         <span class="visually-hidden">. {text}</span>

@@ -1,0 +1,304 @@
+/* «Сегодня». Tokens only (DESIGN.md §2–§7). */
+
+.today__grid {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .today__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .today-plan {
+    grid-column: 1 / -1;
+  }
+
+  .today-level:nth-child(2),
+  .today-level:last-child:nth-child(4) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ------------------------------------------------ plan card */
+.today-plan {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+}
+
+.today-plan__body {
+  display: grid;
+  gap: var(--s-3);
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.today-plan__title {
+  font-size: var(--fs-6);
+  line-height: var(--lh-tight);
+}
+
+.today-plan__work {
+  max-width: var(--measure);
+  font-size: var(--fs-4);
+  color: var(--ink-2);
+}
+
+.today-plan__note {
+  max-width: var(--measure);
+  font-size: var(--fs-2);
+  color: var(--warn);
+}
+
+.today-plan__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-3);
+  margin-top: var(--s-2);
+}
+
+@media (max-width: 479px) {
+  .today-plan__actions > .btn--l {
+    flex: 1 1 100%;
+  }
+}
+
+.today-plan__ring {
+  flex: none;
+}
+
+.today-plan__ring-text {
+  display: grid;
+  justify-items: center;
+  line-height: 1.1;
+}
+
+.today-plan__ring-text svg {
+  width: var(--icon-l);
+  height: var(--icon-l);
+  color: var(--good);
+  stroke-width: 2.25;
+}
+
+.today-plan__ring-num {
+  font-size: var(--fs-5);
+  font-weight: var(--fw-heading);
+}
+
+.today-plan__ring-sub {
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  color: var(--ink-2);
+}
+
+.today .link-btn {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.today .link-btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: 2px;
+}
+
+/* ------------------------------------------------ small cards */
+.today-card {
+  display: grid;
+  align-content: start;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.today-card__title {
+  font-size: var(--fs-4);
+}
+
+.today-card__lead {
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+}
+
+.today-card__hint {
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  line-height: var(--lh-label);
+}
+
+.today-card__empty {
+  display: flex;
+  gap: var(--s-3);
+  align-items: flex-start;
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+}
+
+.today-card__empty svg {
+  flex: none;
+  width: var(--icon-m);
+  height: var(--icon-m);
+  stroke-width: var(--icon-stroke);
+}
+
+/* streak */
+.today-streak__value {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-4);
+}
+
+.today-streak__value strong {
+  font-size: var(--fs-6);
+  font-weight: var(--fw-heading);
+}
+
+.today-streak__flame {
+  flex: none;
+  width: var(--icon-l);
+  height: var(--icon-l);
+  color: var(--ink-2);
+  stroke-width: var(--icon-stroke);
+}
+
+.today-streak__flame.is-on {
+  color: var(--warn-fill);
+}
+
+.today-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.today-day {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+}
+
+.today-day__mark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  border: 2px solid var(--line);
+  background: transparent;
+}
+
+.today-day__mark svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+  stroke-width: 2.5;
+}
+
+.today-day--goal .today-day__mark {
+  border-color: var(--good);
+  background: var(--good);
+  color: var(--surface);
+}
+
+.today-day--active .today-day__mark {
+  border-color: var(--good);
+  border-style: dashed;
+  background: var(--good-soft);
+}
+
+.today-day__label {
+  font-size: var(--fs-1);
+  color: var(--ink-2);
+}
+
+.today-day.is-today .today-day__label {
+  color: var(--ink);
+  font-weight: var(--fw-strong);
+}
+
+/* level */
+.today-level__value {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-4);
+  font-weight: var(--fw-label);
+}
+
+.today-level__progress {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.today-level__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.today__dialog-note {
+  margin-top: var(--s-4);
+  font-size: var(--fs-2);
+}
+
+/* ------------------------------------------------ quick links */
+.today__links {
+  display: grid;
+  gap: var(--s-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+}
+
+.today-link {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 72px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.today-link__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.today-link__icon svg {
+  width: var(--icon-m);
+  height: var(--icon-m);
+  stroke-width: var(--icon-stroke);
+}
+
+.today-link__text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.today-link__title {
+  font-weight: var(--fw-strong);
+}
+
+.today-link__hint {
+  font-size: var(--fs-2);
+  color: var(--ink-2);
+  line-height: var(--lh-label);
+}

@@ -5,12 +5,13 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import { Star, Flag, ExternalLink, Plus, X as XIcon } from 'lucide-preact';
 import { progress, defaultItem, updateItem } from '../lib/store.js';
 import { setStatus, toggleFavorite, toggleHard } from '../lib/study.js';
-import { findLemma, DataError, MESSAGES } from '../lib/data.js';
+import { findLemma, peekLemma, DataError, MESSAGES } from '../lib/data.js';
 import { useAsync } from '../lib/hooks.js';
 import { normalize } from '../lib/normalize.js';
 import { STATUS, REGISTERS, posLabel, plural, formatNumber } from '../lib/labels.js';
 import { formatDay, relativeDay, dayKey } from '../lib/date.js';
-import { href } from '../lib/router.js';
+import { href, navigate } from '../lib/router.js';
+import { toast } from '../lib/toast.js';
 import { State } from '../lib/srs.js';
 import { AudioButton, Button, Chip, ErrorState, Field, Select, Skeleton, Textarea, TextInput, cx } from '../components/index.js';
 import { resolveItem, keyOf } from './adapters.js';
@@ -92,17 +93,40 @@ export function srsSummary(p, now = new Date()) {
   return lines;
 }
 
-/** Link to a dictionary word by its headword: resolved via search.json; plain text when unknown. */
+/**
+ * Link to a dictionary word by its headword. search.json (≈400 KB) is not loaded just to draw the
+ * chips: when it is already in memory the chip is a link (or plain text for an unknown lemma);
+ * otherwise it is a button that looks the lemma up when pressed.
+ */
 export function LemmaLink({ lemma, onOpenWord, mine = false }) {
-  const [id, setId] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    setId(null);
-    findLemma(lemma).then((row) => { if (alive) setId(row?.id ?? null); }, () => {});
-    return () => { alive = false; };
-  }, [lemma]);
+  const [state, setState] = useState(() => peekLemma(lemma)); // row | null | undefined
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { setState(peekLemma(lemma)); }, [lemma]);
   const cls = cx('wd-chip', mine && 'wd-chip--mine');
-  if (!id) return <span class={cls} lang="en">{lemma}</span>;
+  const open = (id) => (onOpenWord ? onOpenWord(id) : navigate(`/word/${encodeURIComponent(id)}`));
+  if (state === null) return <span class={cls} lang="en">{lemma}</span>;
+  if (state === undefined) {
+    const lookUp = async () => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const row = await findLemma(lemma);
+        setState(row ?? null);
+        if (row) open(row.id);
+        else toast(`Слова «${lemma}» нет в словаре.`);
+      } catch (err) {
+        toast(err?.message || 'Не получилось открыть слово. Проверь соединение и попробуй ещё раз.', { tone: 'error' });
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <button type="button" class={cx(cls, 'wd-chip--link')} lang="en" aria-busy={busy || undefined} onClick={lookUp}>
+        {lemma}
+      </button>
+    );
+  }
+  const id = state.id;
   const to = href(`/word/${encodeURIComponent(id)}`);
   const onClick = onOpenWord
     ? (e) => {
@@ -134,6 +158,7 @@ export function ExampleSource({ ex, headword }) {
       </p>
     );
   }
+  if (ex.src === 'wordnet') return <p class="wd-src">Пример: Open English WordNet</p>;
   return null;
 }
 

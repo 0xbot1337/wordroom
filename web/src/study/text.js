@@ -1,6 +1,6 @@
 // Small pure helpers shared by the study components (no DOM, no store).
 import { alternatives, firstAlternative, normalize } from '../lib/normalize.js';
-import { plural, posLabel } from '../lib/labels.js';
+import { plural, posLabel, countLabel } from '../lib/labels.js';
 
 /** Fisher–Yates shuffle (returns a copy). */
 export function shuffle(list, rng = Math.random) {
@@ -78,3 +78,12 @@ export function hintPattern(answer, n = 1) {
 
 /** Number of letters (for hint limits). */
 export const letterCount = (s) => [...String(s ?? '')].filter((ch) => /[\p{L}\p{N}]/u.test(ch)).length;
+
+/** «12 повторений и 10 новых слов» for a queue summary line (handy for views). */
+export function queueLabel({ counts } = {}) {
+  if (!counts) return '';
+  const parts = [];
+  if (counts.reviews) parts.push(countLabel(counts.reviews, ['повторение', 'повторения', 'повторений']));
+  if (counts.fresh) parts.push(countLabel(counts.fresh, ['новое слово', 'новых слова', 'новых слов']));
+  return parts.join(' и ');
+}

@@ -2,7 +2,7 @@
 // theme, document title, focus after navigation, Telegram Back button, first-visit guard.
 import { effect } from '@preact/signals';
 import { route, navigate } from '../lib/router.js';
-import { settings, progress } from '../lib/store.js';
+import { settings, progress, onChange } from '../lib/store.js';
 import { applyTheme, watchSystemTheme } from '../lib/theme.js';
 import { isTelegram, setTelegramBack } from '../lib/telegram.js';
 import { moreSheetOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
@@ -58,6 +58,18 @@ export function startShellEffects() {
 
     // The first route was already checked by main.jsx (runGuard before render).
     if (!first) runGuard(r, false);
+  }));
+
+  // Sync brought a finished onboarding from the learner's account: leave /onboarding.
+  disposers.push(onChange((change) => {
+    if (change.source !== 'remote' || change.key !== 'settings' || !change.value?.onboardingDone) return;
+    if (route.peek().path === '/onboarding') navigate('/', { replace: true });
+  }));
+
+  // A view may name the page more precisely (the word page uses the headword).
+  disposers.push(effect(() => {
+    const t = pageTitle.value;
+    if (t) document.title = `${t} — Wordroom`;
   }));
 }
 

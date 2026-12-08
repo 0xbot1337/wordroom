@@ -6,7 +6,7 @@ import { Sheet, Skeleton } from '../components/index.js';
 import { Lazy } from './Lazy.jsx';
 
 const loadFocus = () => import('../views/focus/FocusPanel.jsx');
-const loadWord = () => import('../views/word/Word.jsx');
+const loadWordSheet = () => import('../study/WordSheet.jsx').then((m) => ({ default: m.WordSheet }));
 
 /** Right column on ≥ 1280 px (DESIGN.md §5). */
 export function FocusColumn() {
@@ -37,9 +37,7 @@ export function WordSheetHost() {
   const shown = last.current;
   const path = route.value.path;
   useEffect(() => { closeWordSheet(); }, [path]);
-  return (
-    <Sheet open={Boolean(id)} onClose={closeWordSheet} title="Слово" side="auto">
-      {shown && <Lazy key={shown} load={loadWord} props={{ params: { id: shown }, query: {}, variant: 'sheet' }} />}
-    </Sheet>
-  );
+  if (!shown) return null;
+  // Related words open inside the sheet with «Назад» (study/WordSheet).
+  return <Lazy load={loadWordSheet} props={{ open: Boolean(id), onClose: closeWordSheet, id: shown }} fallback={null} />;
 }

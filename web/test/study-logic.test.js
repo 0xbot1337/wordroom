@@ -343,9 +343,10 @@ describe('engine', () => {
     const items = { due, later, known: { status: 'known', card: null }, fresh: null };
     const get = (c, id) => items[id] ?? null;
     const ev = (id, rating) => ({ type: 'review', c: 'words', id, rating, mode: 'choice', ms: 1 });
-    const out = practiceWrites([ev('due', 3), ev('later', 3), ev('later', 1), ev('known', 1), ev('fresh', 3), { type: 'step', c: 'words', id: 'due' }], get, NOW);
-    expect(out.map((w) => [w.id, w.rating, w.daily])).toEqual([
-      ['due', 3, 'reviewsDone'], ['later', 1, null], ['fresh', 3, null],
+    items.started = { status: 'learning', card: null };
+    const out = practiceWrites([ev('due', 3), ev('later', 3), ev('later', 1), ev('known', 1), ev('fresh', 3), ev('fresh', 1), ev('started', 3), { type: 'step', c: 'words', id: 'due' }], get, NOW);
+    expect(out.map((w) => [w.id, w.rating, w.write, w.daily])).toEqual([
+      ['due', 3, 'review', 'reviewsDone'], ['later', 1, 'due', null], ['fresh', 1, 'log', null], ['started', 3, 'review', null],
     ]);
   });
 
@@ -388,12 +389,22 @@ describe('persistence', () => {
 
   it('practice mode follows the practice policy', () => {
     persistEvents([{ type: 'review', c: 'words', id: 'A1:new', rating: 1, mode: 'choice', ms: 10 }], { mode: 'practice', now: NOW });
-    expect(store.getItem('words', 'A1:new').status).toBe('learning');
+    // A never-studied word is not enrolled: only the mistake is logged.
+    expect(store.getItem('words', 'A1:new')).toBeNull();
+    expect(store.reviews.value.at(-1)).toMatchObject({ k: 'words:A1:new', r: 1 });
     expect(store.daily.value.reviewsDone).toBe(0);
     store.updateItem('words', 'A1:known', { status: 'known' });
     persistEvents([{ type: 'review', c: 'words', id: 'A1:known', rating: 1, mode: 'choice', ms: 10 }], { mode: 'practice', now: NOW });
     expect(store.getItem('words', 'A1:known').status).toBe('known');
     expect(store.reviews.value).toHaveLength(1);
+    // A wrong answer on a card scheduled later brings it forward to now, with no FSRS lapse.
+    const card = { ...rate(null, 3, new Date(NOW.getTime() - 2 * DAY), { fuzz: false }).card, due: new Date(NOW.getTime() + 5 * DAY).toISOString() };
+    store.updateItem('words', 'A1:later', { status: 'review', card });
+    persistEvents([{ type: 'review', c: 'words', id: 'A1:later', rating: 1, mode: 'choice', ms: 10 }], { mode: 'practice', now: NOW });
+    const later = store.getItem('words', 'A1:later');
+    expect(later.card.due).toBe(NOW.toISOString());
+    expect(later.card.lapses).toBe(card.lapses);
+    expect(later.card.stability).toBe(card.stability);
   });
 
   it('records minutes and the daily goal', () => {

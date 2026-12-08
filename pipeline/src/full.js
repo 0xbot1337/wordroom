@@ -10,7 +10,7 @@ import { layoutLevels, writeData, writeSeed } from './lib/output.js';
 import { buildGraph } from './lib/graph.js';
 import { buildPlacement } from './lib/placement.js';
 import { loadWordfreq, phraseZipf } from './lib/wordfreq.js';
-import { sourcePath, readLines, LEVELS, isSensitive, mentionsTomMary, stripStress, normKey } from './lib/util.js';
+import { sourcePath, readLines, LEVELS, isSensitive, mentionsTomMary, stripStress, normKey, cleanMarkup } from './lib/util.js';
 import { writeLicenses } from './lib/licenses.js';
 import { loadCefrLists } from './lib/lists.js';
 import { loadOewn, senseKeyLemma, LEXFILE_RU } from './lib/oewn.js';
@@ -26,7 +26,9 @@ const LOCK_PATH = join(PIPELINE_DIR, 'ids.lock.json');
 const OVERRIDES_PATH = join(PIPELINE_DIR, 'overrides.json');
 const LV = (l) => LEVELS.indexOf(l);
 const DEBUG = new Set((process.env.DEBUG_WORDS || '').split(',').filter(Boolean));
-const PROFANE = /^(bitch|bitches|bitchy|ass|asshole|arse|arsehole|shit|shitty|bullshit|fuck|fucking|fucker|motherfucker|damn|damned|goddamn|crap|crappy|piss|pissed|dick|dickhead|cock|pussy|bastard|whore|slut|tits?|boobs?|cunt|wank\w*|twat|prick|bollocks|bugger|nigg\w*|fag\w*|retard\w*|homo|dyke|tranny|spic|chink|kike|wop|gook|hooker|porn\w*|horny|blowjob|dildo|jerk off|screw you|sod)$/;
+const PROFANE = /^(bitch|bitches|bitchy|ass|asshole|arse|arsehole|shit|shitty|bullshit|fuck|fucking|fucker|motherfucker|damn|damned|goddamn|crap|crappy|piss|pissed|dick|dickhead|cock|pussy|bastard|whore|slut|tits?|boobs?|cunt|wank\w*|twat|prick|bollocks|bugger|nigg\w*|fag\w*|retard\w*|homo|dyke|tranny|spic|chink|kike|wop|gook|hooker|porn\w*|horny|blowjob|dildo|jerk off|screw you|sod|cocksucker|slutty|butthurt|badass|jackass|dumbass|smartass|asshat|douchew*|skankw*|cum|jizz|shemale|spastic|spaz|gypsy|gyp|redneck|wetback|honky|bimbo)$/;
+// Russian obscenities in a candidate translation (slutty -> «блядский», cocksucker -> «хуесос»)
+const RU_MAT = /(^|[^а-яё])(бляд|блят|ху[йеёяи]|пизд|[её]б[аолнуы]|заеб|въеб|выеб|отъеб|сук[аи]н|мудак|мудил|залуп|гандон|пид[оа]р|шлюх|манд[аеуы](?![а-яё])|жоп)/i;
 const RU_FUNC = new Set(['что', 'как', 'для', 'это', 'так', 'или', 'кто', 'чем', 'при', 'без', 'над', 'под', 'про', 'его', 'её', 'чей', 'чья', 'чьё', 'чего', 'кого', 'кому', 'себя', 'свой', 'своё']);
 // A Russian infinitive (делать, смотреться) — but not a noun in -сть/-рть (радость, часть, смерть)
 // or one of the few longer nouns in vowel + ть (кровать, печать).
@@ -54,15 +56,38 @@ function overlap(a, b) {
   for (const x of A) if (B.has(x)) n++;
   return n / Math.sqrt(A.size * B.size);
 }
+// a definition cut at 160 chars must not end in "…powers of the" or "(see": cut at a clause boundary,
+// otherwise at a word boundary without dangling function words, and mark the cut with "…"
+const DANGLING = /\s+(the|a|an|of|to|and|or|by|with|for|in|on|at|as|from|than|that|which|who|whose|its|their|his|her|especially|usually|often|such|e\.?g\.?|i\.?e\.?|now|being|is|are|was|were|be)$/i;
 const trimDef = (g) => {
-  let d = g.replace(/\s*\([^)]*\)\s*/g, (m) => (m.length > 40 ? ' ' : m)).replace(/\s+/g, ' ').trim();
+  let d = cleanMarkup(g).replace(/\s*\((?:see|See|compare|Compare) [^)]*\)/g, '').replace(/\s*\([^)]*\)\s*/g, (m) => (m.length > 40 ? ' ' : m)).replace(/\s+/g, ' ').trim();
   if (d.length > 160) {
-    const cut = d.slice(0, 160);
-    const p = Math.max(cut.lastIndexOf(';'), cut.lastIndexOf('. '), cut.lastIndexOf(', '));
-    d = p > 60 ? cut.slice(0, p) : cut.slice(0, cut.lastIndexOf(' '));
+    const cut = d.slice(0, 159);
+    const p = Math.max(cut.lastIndexOf(';'), cut.lastIndexOf('. '));
+    const c = cut.lastIndexOf(', ');
+    if (p > 50) d = cut.slice(0, p);
+    else if (c > 70) d = cut.slice(0, c);
+    else {
+      d = cut.slice(0, cut.lastIndexOf(' '));
+      const open = d.lastIndexOf('(');
+      if (open > d.lastIndexOf(')')) d = d.slice(0, open);
+      for (let i = 0; i < 4 && DANGLING.test(d); i++) d = d.replace(DANGLING, '');
+      d = d.replace(/[,;:\s(]+$/, '') + '…';
+    }
+    const open = d.lastIndexOf('(');
+    if (open > d.lastIndexOf(')')) d = d.slice(0, open).replace(/[,;:\s]+$/, '');
     d = d.replace(/[,;:\s]+$/, '');
   }
   return d.replace(/\.$/, '');
+};
+// sexual, drug and toilet senses: shown only when the headword itself is about that
+const SENS_GLOSS = /\b(vulva|vagina|penis|phallus|testicles?|scrotum|genitals?|genitalia|buttocks|anus|anal|breasts?|nipples?|condoms?|sexual(ly)?|sex|intercourse|copulat\w*|masturbat\w*|orgasm|ejaculat\w*|semen|sperm|erection|prostitut\w*|brothel|pimp|homosexual\w*|lesbian|gay|promiscu\w*|fellatio|cunnilingus|drugs?|cocaine|heroin|marijuana|cannabis|LSD|MDMA|ecstasy|amphetamines?|methamphetamine|narcotics?|stoned|urin\w*|defecat\w*|feces|faeces|excrement|vomit\w*|fart\w*|pornograph\w*)\b/i;
+const badSecondary = (x, lemmaSensitive) => {
+  const t = x.s.t || [];
+  if (t.some((y) => y === 'vulgar' || y === 'sexual' || y === 'offensive' || y === 'derogatory' || y === 'slur' || y === 'ethnic')) return true;
+  if (!lemmaSensitive && SENS_GLOSS.test(x.s.g)) return true;
+  // slang senses without their own translation are noise for a learner (stomp "to beat up", raincoat)
+  return t.includes('slang') && !x.tr.length;
 };
 const REGISTER = { informal: 'informal', colloquial: 'informal', slang: 'slang', formal: 'formal', literary: 'literary', UK: 'BrE', British: 'BrE', US: 'AmE' };
 const TECH = /^(mathematics|physics|chemistry|biology|medicine|law|nautical|military|computing|sciences|engineering|botany|zoology|anatomy|geology|finance|economics|linguistics|grammar|music|sports|religion|astronomy|chess|games|card-games|heraldry|ichthyology)/;
@@ -281,6 +306,7 @@ export async function fullBuild({ log, args }) {
     return out;
   };
   const postings = new Map();
+  const caseCount = new Map(); // lowercase token -> [lowercase mid-sentence, Capitalized mid-sentence]
   const mwByLemma = new Map();
   for (const l of allLemmas) if (/\s/.test(l)) for (const s of mwVariants(l.toLowerCase())) mwByLemma.set(s, l);
   const post = (l, i) => { let p = postings.get(l); if (!p) postings.set(l, (p = [])); if (p.length < 4000) p.push(i); };
@@ -289,6 +315,12 @@ export async function fullBuild({ log, args }) {
     if (t.length < 3 || t.length > 16) continue;
     const seen = new Set();
     t.forEach((tok, j) => {
+      if (j > 0 && tok !== 'I' && /^[A-Za-z]/.test(tok)) { // mid-sentence case: Billy/billy, Bill/bill
+        const lk = tok.toLowerCase();
+        const cc = caseCount.get(lk) || [0, 0];
+        cc[tok[0] === lk[0] ? 0 : 1]++;
+        caseCount.set(lk, cc);
+      }
       for (const l of lemmaOfTok(tok)) {
         if (seen.has(l)) continue;
         const cap = l[0] !== l[0].toLowerCase();
@@ -343,10 +375,13 @@ export async function fullBuild({ log, args }) {
   const nameDropped = [];
   for (const [l, c] of cands) {
     if (c.list || c.multi) continue;
-    if (!capitals.has(l[0].toUpperCase() + l.slice(1)) || (postings.get(l)?.length ?? 0) >= 5) continue;
+    const [low, cap] = caseCount.get(l) || [0, 0];
+    if (DEBUG.has(l)) log("DEBUG case", l, low, cap, capitals.has(l[0].toUpperCase() + l.slice(1)), JSON.stringify(c).slice(0, 200));
+    if (!capitals.has(l[0].toUpperCase() + l.slice(1)) && cap <= Math.max(3, low)) continue;
+    if (low >= 5 && cap <= 2 * low) continue;
     // a frequent capitalized homograph (York, Miller, Senate) inflates the lowercase count:
     // words WordNet does not know are dropped, the rest get a lower frequency estimate
-    if (!oewn.lemmas.has(l)) { cands.delete(l); nameDrop++; nameDropped.push([l, 'N', String(c.z?.toFixed?.(2) ?? '')]); }
+    if (!oewn.lemmas.has(l) || (cap >= 20 && cap > 5 * Math.max(low, 1)) || (low === 0 && cap >= 2 && capitals.has(l[0].toUpperCase() + l.slice(1)))) { cands.delete(l); nameDrop++; nameDropped.push([l, 'N', String(c.z?.toFixed?.(2) ?? '')]); }
     else if (c.z != null) { c.z -= 0.6; nameDiscount++; }
   }
   log(`  name homographs: dropped ${nameDrop}, frequency lowered for ${nameDiscount}`);
@@ -472,6 +507,12 @@ export async function fullBuild({ log, args }) {
       byShare[0].sc = Math.max(byShare[0].sc + 3, out[0].sc + 0.3);
       out = out.sort((a, b) => b.sc - a.sc);
     }
+    // a Russian phrase on top of a one-word English headword is usually a narrow sense boosted by a
+    // fixed expression in the corpus (limitation -> «срок давности» from "statute of limitations")
+    if (!/\s/.test(lemma) && out.length > 1 && /\s/.test(out[0].text.replace(/\s*\(.*?\)/g, ''))) {
+      const one = out.find((c) => !/\s/.test(c.text) && !c.shapeBad && (c.first || c.wdFirst) && c.srcs.size >= 3 && c.z >= 2.5 && c.sc >= out[0].sc - 2);
+      if (one) { out[0].sc = Math.min(out[0].sc, one.sc) - 1.2; out = out.sort((a, b) => b.sc - a.sc); }
+    }
     if (DEBUG.has(lemma)) log('DEBUG ru', lemma, wiktPos.join(','), out.slice(0, 8).map((c) => `${c.text}:${c.sc.toFixed(2)}:${[...c.srcs].join('+')}:z${c.z.toFixed(1)}:sh${c.share?.toFixed(2) ?? '-'}`).join(' | '));
     return out;
   }
@@ -489,7 +530,10 @@ export async function fullBuild({ log, args }) {
       if (c.sc >= primary[0].sc - gap && c.z >= 2.5 && c.srcs.size >= 2 && !c.shapeBad) push(c);
     }
     const nPrim = out.length;
-    if ((out.length < 2 || secondaryListed) && secondary?.length && secondary[0].reliable) push(secondary[0]); // a second part of speech (dislike: неприязнь; не любить)
+    // only when the lists give both parts of speech, or the two Russian words are one family (brake: тормоз; тормозить);
+    // otherwise the second part of speech is usually a rare sense (sponge: губка; паразитировать)
+    const kin = (a, b) => { a = a.toLowerCase().replace(/ё/g, 'е'); b = b.toLowerCase().replace(/ё/g, 'е'); return a.length >= 4 && b.length >= 4 && a.slice(0, 4) === b.slice(0, 4); };
+    if ((out.length < 2 || secondaryListed) && secondary?.length && secondary[0].reliable && (secondaryListed || kin(out[0], secondary[0].text))) push(secondary[0]); // a second part of speech (dislike: неприязнь; не любить)
     let s = out.join('; ');
     while (s.length > 48 && out.length > 1) { out.pop(); s = out.join('; '); }
     lastPrimaryRu = out.slice(0, Math.min(nPrim, 2)).join('; ');
@@ -614,6 +658,12 @@ export async function fullBuild({ log, args }) {
         if (!ru) { ru = adverbFromAdj(lemma) || ''; ruPath = 'adverb'; }
         if (!ru) { const best = ruCands.length ? ruCands : anyC || []; if (best.length) ru = composeRu(best); ruPath = 'best'; }
       }
+      if (ru && RU_MAT.test(ru)) {
+        // an obscene Russian rendering means the English word is obscene too; for list words keep the clean variants
+        const clean = ru.split('; ').filter((v) => !RU_MAT.test(v));
+        ru = base.list ? clean.join('; ') : '';
+        if (!ru) { droppedList.push([lemma, 'X', 'obscene translation']); return null; }
+      }
       var primRu = ru ? (lastPrimaryRu && ru.startsWith(lastPrimaryRu) ? lastPrimaryRu : ru.split('; ')[0]) : '';
       if (!ru) { dropped.noRu++; droppedList.push([lemma, base.list ? 'L' : '', ruCands.slice(0, 3).map((c) => c.text + ':' + c.sc.toFixed(1) + ':' + [...c.srcs].join('+')).join(' | ')]); return null; }
     }
@@ -624,9 +674,11 @@ export async function fullBuild({ log, args }) {
     const senses = [];
     const usedSimple = new Set();
     const ownTr = new Map(); // sense -> its own en-wikt translations (normalised)
+    const lemmaSensitive = SENS_GLOSS.test(lemma) || isSensitive(lemma, '');
     posOrder.forEach((p, pi) => {
       const maxN = pi === 0 ? 4 : pi === 1 ? 2 : 1;
-      const list = ranked.get(p).slice(0, maxN);
+      // secondary senses a learner should not meet: taco "the vulva", raincoat "a condom", lemonade "weak heroin"
+      const list = ranked.get(p).filter((x, i) => (pi === 0 && i === 0) || !badSecondary(x, lemmaSensitive)).slice(0, maxN);
       const simpleList = sp?.get(p) || [];
       const synsets = (ow?.[OEWN_POS[p] || p]?.senses || []).map((s) => oewn.synsets.get(s.synset)).filter(Boolean);
       list.forEach((x, k) => {
@@ -638,7 +690,7 @@ export async function fullBuild({ log, args }) {
         if (!def) {
           let bo = 0, bs = null;
           for (const syn of synsets.slice(0, 8)) { const o = overlap(x.s.g, syn.def); if (o > bo) { bo = o; bs = syn; } }
-          if (bs && bo >= 0.35 && bs.def.length <= 160 && bs.def.length < x.s.g.length) def = bs.def;
+          if (bs && (bo >= 0.35 || (bo >= 0.2 && x.s.g.length > 160)) && bs.def.length <= 160 && bs.def.length < x.s.g.length) def = bs.def;
         }
         def = trimDef(def || x.s.g);
         if (senses.some((o) => o.def === def)) return;
@@ -648,17 +700,48 @@ export async function fullBuild({ log, args }) {
         if (pi === 0 && k === 0) sense.ru = base.legacy ? base.ru : (primRu || ru.split('; ')[0]);
         else if (x.tr.length) {
           const rc = [];
-          for (const w of x.tr) { const t = normCand(w); if (t && !rc.some((r) => similarRu(r, t)) && rc.length < 2) rc.push(t); }
+          for (const w of x.tr) { const t = normCand(w); if (t && !RU_MAT.test(t) && !rc.some((r) => similarRu(r, t)) && rc.length < 2) rc.push(t); }
           rc.sort((a, b) => ruZipf(freqRu, b) - ruZipf(freqRu, a));
           if (rc.length) sense.ru = rc.join('; ');
         } else if (k === 0) {
           const rc = ruCandidates(lemma, [p], ranked.get(p));
-          if (rc[0]?.reliable) sense.ru = rc[0].text;
+          if (rc[0]?.reliable && !RU_MAT.test(rc[0].text)) sense.ru = rc[0].text;
         }
-        if (x.s.ex?.[0] && !isSensitive(x.s.ex[0], lemma)) sense.ex = [{ en: x.s.ex[0] }];
+        const sx = x.s.ex?.[0] && cleanMarkup(x.s.ex[0]);
+        if (sx && !isSensitive(sx, lemma)) sense.ex = [{ en: sx }];
         senses.push(sense);
       });
     });
+    // the first sense shown must be the main one: tooth "hard bonelike structure", not "a projection on a gear".
+    // Moved only when the first WordNet sense and the first Simple Wiktionary sense both point to the same
+    // later sense and the current first sense matches neither (either source alone is sometimes odd).
+    if (senses.length > 1) {
+      const head = ruKey((base.legacy ? base.ru : ru).split('; ')[0]);
+      const legacyKeys = base.legacy ? base.ru.split(/;\s*/).map((r) => ruKey(r)) : [];
+      const sp0 = sp?.get(primP)?.[0]?.g;
+      const ow0 = ow?.[OEWN_POS[primP] || primP]?.senses?.[0];
+      const syn0 = ow0 && oewn.synsets.get(ow0.synset);
+      if (sp0 && syn0?.def) {
+        const fitOne = (a, s) => (trimDef(a) === s.def ? 1 : overlap(a, s.def));
+        const trHit = (s) => (ownTr.get(s) || []).some((k) => legacyKeys.includes(k));
+        const f0 = Math.max(fitOne(syn0.def, senses[0]), fitOne(sp0, senses[0]));
+        let j = -1, bj = 0;
+        senses.forEach((s, i) => {
+          if (i === 0 || i > 3 || s.pos !== senses[0].pos) return;
+          const w = fitOne(syn0.def, s), p = fitOne(sp0, s);
+          if (w >= 0.3 && p >= 0.15 && w + p > bj) { bj = w + p; j = i; }
+        });
+        const keep0 = j < 0 || f0 >= 0.15 || (base.legacy
+          ? trHit(senses[0]) && (ownTr.get(senses[j]) || []).length > 0 && !trHit(senses[j])
+          : (ownTr.get(senses[0]) || []).includes(head));
+        if (!keep0) {
+          const [m] = senses.splice(j, 1);
+          m.ru = senses[0].ru; // the main translation moves with the main sense
+          delete senses[0].ru;
+          senses.unshift(m);
+        }
+      }
+    }
     if (!base.legacy && senses.length > 1) {
       const head = ruKey(ru.split('; ')[0]);
       const j = senses.findIndex((x, i) => i > 0 && i <= 2 && x.pos === senses[0].pos && x.ru && x.ru.split('; ').some((r) => ruKey(r) === head));
@@ -671,6 +754,18 @@ export async function fullBuild({ log, args }) {
     }
     if (!senses.length) senses.push({ pos, ru });
     if (base.legacy && senses[0]) { senses[0].pos = pos; senses[0].ru = base.ru; }
+    // a Wordroom word without a usable Wiktionary sense (months are proper nouns, has/did are forms, TV is an
+    // abbreviation): definition from Simple Wiktionary, WordNet or the raw Wiktionary gloss
+    if (!senses[0].def) {
+      // May/March: exact case only, never the modal "may" or the verb "march"
+      const cap = lemma !== lemma.toLowerCase();
+      const sp1 = cap ? simple.get(lemma) : sp, ow1 = cap ? oewn.lemmas.get(lemma) : ow;
+      const spAny = sp1 ? [...sp1.values()].flat()[0]?.g : null;
+      const owAny = ow1 ? (ow1[OEWN_POS[pos] || pos] || Object.values(ow1)[0])?.senses?.[0] : null;
+      const raw = (cap ? en.byWord.get(lemma) || [] : recsFor(lemma)).flatMap((r) => r.s).find((s) => s.g && !(s.t || []).some((t) => /obsolete|archaic|vulgar|offensive|misspelling/.test(t)))?.g;
+      const g = (spAny && spAny.length <= 160 && spAny) || (owAny && oewn.synsets.get(owAny.synset)?.def) || raw;
+      if (g) senses[0].def = trimDef(g.replace(/^Synonym of [^:;]{1,40}: (.)/, (m, c) => c.toUpperCase()));
+    }
 
     // ---- IPA ----
     const ipa = {};
@@ -691,6 +786,34 @@ export async function fullBuild({ log, args }) {
     if (!ipa.uk && brit.get(lw)) ipa.uk = brit.get(lw);
     if (!ipa.us && cmu.get(lw)) ipa.us = cmu.get(lw);
     if (!ipa.us && base.legacyIpa) ipa.us = base.legacyIpa;
+    if (!ipa.uk && !ipa.us && !ipa.any) {
+      // multiword entries from their words (bus stop, all along); -ly adverbs from their adjective (negligently)
+      const toks = lw.split(/[\s-]+/).filter(Boolean);
+      for (const [dict, key] of [[cmu, 'us'], [brit, 'uk']]) {
+        if (toks.length > 1) {
+          const parts = toks.map((t) => dict.get(t));
+          if (parts.every(Boolean)) ipa[key] = parts.join(' ');
+        } else if (/ly$/.test(lw) && [lw.slice(0, -2), lw.replace(/ily$/, 'y'), lw.replace(/ly$/, 'le'), lw.replace(/ally$/, 'al')].some((x) => x.length > 3 && dict.get(x))) {
+          const b = [lw.slice(0, -2), lw.replace(/ily$/, 'y'), lw.replace(/ly$/, 'le'), lw.replace(/ally$/, 'al')].find((x) => x.length > 3 && dict.get(x));
+          const x = dict.get(b).replace(/l̩$/, 'əl');
+          ipa[key] = x + (/l$/.test(x) ? 'i' : 'li');
+        } else {
+          // affixes and closed compounds: unselfish, gracefulness, chaotically, hairdryer, midfielder
+          const g = (w) => dict.get(w);
+          let v = null;
+          if (/ness$/.test(lw) && (g(lw.slice(0, -4)) || g(lw.slice(0, -5) + 'y'))) v = (g(lw.slice(0, -4)) || g(lw.slice(0, -5) + 'y')) + 'nəs';
+          else if (/ically$/.test(lw) && g(lw.slice(0, -4))) v = g(lw.slice(0, -4)) + 'li';
+          else if (/^un/.test(lw) && g(lw.slice(2))) v = 'ʌn' + g(lw.slice(2));
+          else {
+            for (let i = lw.length - 3; i >= 3 && !v; i--) {
+              const a1 = g(lw.slice(0, i)), b1 = g(lw.slice(i));
+              if (a1 && b1 && zipf(lw.slice(0, i)) >= 3 && zipf(lw.slice(i)) >= 3) v = (/[ˈˌ]/.test(a1) ? a1 : 'ˈ' + a1) + b1.replace(/ˈ/g, 'ˌ');
+            }
+          }
+          if (v) ipa[key] = v;
+        }
+      }
+    }
     if (!ipa.uk && !ipa.us && ipa.any) ipa.us = ipa.any;
     delete ipa.any;
 
@@ -729,7 +852,9 @@ export async function fullBuild({ log, args }) {
     // ---- relation candidates (resolved after all entries exist) ----
     const rel = { syn: [], ant: [], fam: [], related: [], hyper: [], col: [] };
     const top2 = (ranked.get(primP) || []).slice(0, 2);
-    top2.forEach((x, i) => { for (const s of x.s.syn || []) rel.syn.push([s, i === 0 ? 2 : 0.8]); for (const a of x.s.ant || []) rel.ant.push([a, i === 0 ? 2 : 0.5]); });
+    // a long alphabetical synonym list is a thesaurus dump cut at some letter (joyous: berserk, bonnie, bright…)
+    const dump = (l) => l.length >= 10 || (l.length >= 6 && l.every((w, k) => !k || l[k - 1].toLowerCase() <= w.toLowerCase()));
+    top2.forEach((x, i) => { const sl = x.s.syn || []; const dw = dump(sl); for (const s of sl) rel.syn.push([s, dw ? 0.3 : i === 0 ? 2 : 0.8]); for (const a of x.s.ant || []) rel.ant.push([a, i === 0 ? 2 : 0.5]); });
     const op = ow?.[OEWN_POS[pos] || OEWN_POS[primP] || primP];
     const firstSyn = op?.senses?.[0] ? oewn.synsets.get(op.senses[0].synset) : null;
     if (op) {
@@ -766,14 +891,33 @@ export async function fullBuild({ log, args }) {
     // ---- examples (EN+RU from ru-wikt, EN-only usage examples kept as fallback) ----
     const ruwEx = [];
     for (const p of posOrder.length ? posOrder : [primP]) for (const rr of ruwFor(lemma)?.get(p) || []) for (const s of rr.senses) for (const e of s.ex) {
-      if (e.en.length > 120 || e.ru.length > 160 || isSensitive(e.en, lemma)) continue;
+      if (e.en.length > 120 || e.ru.length > 160 || isSensitive(e.en, lemma) || RU_MAT.test(e.ru)) continue;
       if (/^[а-яё]/.test(e.ru.trim()) || /\bLORD\b|\bGod\b|\bJesus\b/.test(e.en) || /Господ|(^|[^а-яё])Бог(а|у|е|ом)?([^а-яё]|$)|Иисус/.test(e.ru)) continue; // Bible verses, fragments
       if (!/[.!?…]$/.test(e.en.trim()) && e.en.split(' ').length < 5) continue; // fragments like "to run a business"
       ruwEx.push({ en: e.en.trim(), ru: e.ru.trim(), src: 'ruwiktionary' });
     }
     ruwEx.sort((x, y) => isFragment(x.en) - isFragment(y.en));
     const enEx = [];
-    for (const x of (ranked.get(primP) || []).slice(0, 4)) for (const t of x.s.ex || []) if (!isSensitive(t, lemma) && t.length <= 120) enEx.push({ en: t, src: 'wiktionary' });
+    for (const x of (ranked.get(primP) || []).slice(0, 4)) for (const t0 of x.s.ex || []) {
+      const t = cleanMarkup(t0);
+      if (!isSensitive(t, lemma) && t.length <= 120 && t.split(' ').length >= 3) enEx.push({ en: t, src: 'wiktionary' });
+    }
+    enEx.sort((x, y) => isFragment(x.en) - isFragment(y.en));
+    // WordNet usage examples ("he hacked his way through the jungle") for words Tatoeba and Wiktionary lack
+    const owEx = [];
+    for (const s of (op?.senses || []).slice(0, 3)) for (const t0 of oewn.synsets.get(s.synset)?.ex || []) {
+      let t = String(t0).replace(/^["“]|["”]$/g, '').trim();
+      if (t.split(' ').length < 5 || t.length > 110 || isSensitive(t, lemma) || /["“”;]/.test(t)) continue;
+      const tt = t.toLowerCase().match(/[a-z]+(?:'[a-z]+)?/g) || [];
+      const hf = new Set([lemma.toLowerCase(), ...(lemmaForms.get(lemma.toLowerCase()) || [])]);
+      if (/\s/.test(lemma) ? !t.toLowerCase().includes(lemma.toLowerCase()) : !tt.some((w) => hf.has(w))) continue;
+      // a clause, not a noun phrase: a subject pronoun or a finite verb ("the crude oil from the well" is skipped)
+      if (!/^(i|you|he|she|it|we|they|there|this|that|these|those|his|her|my|our|their|the|a|an)$/.test(tt[0]) ||
+        !tt.slice(1).some((w) => /^(is|are|was|were|be|been|has|have|had|will|would|can|could|did|does|do|must|should|may|might|shall|[a-z]{3,}ed|[a-z]{3,}s)$/.test(w))) continue;
+      t = t[0].toUpperCase() + t.slice(1);
+      if (!/[.!?]$/.test(t)) t += '.';
+      owEx.push({ en: t, src: 'wordnet' });
+    }
 
     const srcs = new Set(base.legacy ? ['wordroom'] : []);
     if (recs.length) srcs.add('wiktionary');
@@ -783,7 +927,7 @@ export async function fullBuild({ log, args }) {
     if (base.legacy && base.details?.srcs?.includes('tatoeba')) srcs.add('tatoeba');
 
     return {
-      pos, primP, ru, ruPath, ipa, forms, register, rel, cluster, senses, ruwEx, enEx, srcs,
+      pos, primP, ru, ruPath, ipa, forms, register, rel, cluster, senses, ruwEx, enEx, owEx, srcs,
       oewnFirstLexfile: firstSyn?.lexfile || null,
       colCands: rel.col,
     };
@@ -905,7 +1049,7 @@ export async function fullBuild({ log, args }) {
       const i = p[k];
       const s = pairs[i];
       if (s.en.length > 110 || s.ru.length > 140 || s.ru.length < 2) continue;
-      if (isSensitive(s.en, e.en)) continue;
+      if (isSensitive(s.en, e.en) || RU_MAT.test(s.ru)) continue;
       const t = sentToks[i];
       let hard = 0;
       for (const tok of t) if (!headForms.has(tok.toLowerCase()) && tokLevel(tok) > target) hard++;
@@ -943,14 +1087,21 @@ export async function fullBuild({ log, args }) {
     posCache.set(w, s);
     return s;
   };
+  // word family must be transparent to a learner: joy -> joyous, weigh -> outweigh, begin -> beginner;
+  // not banal -> ban, moa -> moan, fare -> welfare
+  const FAM_SUFFIX = /^(s|es|er|ers|or|y|ly|ily|ful|less|ous|ness|ish|ing|ed|d|en|ment|ity|ty|ive|ion|tion|ation|able|ible|ist|ism|ize|ise|al|ally|ical|ic|ance|ence|ant|ent|ship|hood|dom|ward|wards|ee|ess)/;
+  const FAM_PREFIX = /^(un|in|im|il|ir|dis|re|mis|over|under|out|non|pre|en|em|be|co|counter|inter|super|sub|anti|de|fore|up|self-)$/;
   const sameStem = (a, b) => {
     const x = a.toLowerCase(), y = b.toLowerCase();
-    const n = Math.min(x.length, y.length);
-    let i = 0;
-    while (i < n && x[i] === y[i]) i++;
-    if (i >= Math.min(4, n - 1) && i >= 3) return true;
     const [s, l] = x.length < y.length ? [x, y] : [y, x];
-    return s.length >= 4 && l.includes(s.replace(/e$/, ''));
+    let i = 0;
+    while (i < s.length && s[i] === l[i]) i++;
+    if (s.length <= 3) return l.startsWith(s) && /^(s|er|ers|y|ly|ful|less|ous|ness|ish|ing|ed|ty|en)$/.test(l.slice(s.length));
+    if (i >= 5 || (i >= 4 && i >= s.length - 2)) return true; // decide/decision, happy/happiness
+    if (i === 4 && FAM_SUFFIX.test(l.slice(4))) return true;
+    const core = s.replace(/[ey]$/, '');
+    const k = l.indexOf(core);
+    return k > 0 && FAM_PREFIX.test(l.slice(0, k));
   };
   const resolveList = (cands, max, self, { needDict = true, minZ = 3.0, minScore = 0, pos = null, stem = false, noFunc = false, floorZ = 0 } = {}) => {
     const score = new Map();
@@ -962,6 +1113,8 @@ export async function fullBuild({ log, args }) {
       if (noFunc && d && FUNC_POS.has(d.pos)) continue; // persecution -> "per"
       if (floorZ && zipf(s) < floorZ) continue; // mend -> "bushel"
       if (!d && (zipf(s) < minZ || /\s/.test(s) || s !== s.toLowerCase())) continue;
+      if (s.length < 3 && (!d || FUNC_POS.has(d.pos))) continue; // overweight -> "un"
+      if (!d && (!posOf(s).size || !oewnFor(s))) continue; // not a current English word: "und" (German), baxter (archaic)
       if (stem && !sameStem(s, self)) continue;
       const key = d ? d.en : s;
       score.set(key, (score.get(key) || 0) + sc);
@@ -998,7 +1151,11 @@ export async function fullBuild({ log, args }) {
     const withRu = () => ex.filter((x) => x.ru).length;
     for (const x of a.ruwEx) { if (ex.length >= want + 1 || withRu() >= want) break; if (exOk(x, e)) addEx(x); }
     if (withRu() < 3 && ex.length < 6) for (const x of tatoebaFor(e, 3 - withRu() + 1)) { if (withRu() >= 3 || ex.length >= 6) break; addEx(x); }
-    if (ex.length < 2) for (const x of a.enEx) { if (ex.length >= 3) break; if (!ARCHAIC.test(x.en)) addEx(x); }
+    // English-only fallbacks: Wiktionary sentences, then WordNet sentences, then Wiktionary phrases ("a phantom limb")
+    const enSent = a.enEx.filter((x) => !isFragment(x.en)), enFrag = a.enEx.filter((x) => isFragment(x.en));
+    if (ex.length < 2) for (const x of enSent) { if (ex.length >= 3) break; if (!ARCHAIC.test(x.en)) addEx(x); }
+    if (ex.length < 2) for (const x of a.owEx) { if (ex.length >= 2) break; if (exOk(x, e)) addEx(x); }
+    if (ex.length < 2) for (const x of enFrag) { if (ex.length >= 2) break; if (!ARCHAIC.test(x.en) && x.en.split(' ').length >= 3) addEx(x); }
     ex = ex.slice(0, 6);
     if (ex.length) d.examples = ex;
     if (ex.some((x) => x.src === 'tatoeba')) a.srcs.add('tatoeba');
@@ -1013,6 +1170,7 @@ export async function fullBuild({ log, args }) {
     const legacyD = e.legacy ? e.details : {};
     const synScore = new Map();
     for (const [w, sc] of a.rel.syn) synScore.set(String(w).toLowerCase(), (synScore.get(String(w).toLowerCase()) || 0) + sc);
+    if (DEBUG.has(e.en)) log("DEBUG syn", e.en, JSON.stringify(a.rel.syn).slice(0, 600), "fam", JSON.stringify(a.rel.fam).slice(0, 300));
     const confirmed = new Set([...synScore].filter(([, sc]) => sc >= 1.5).map(([w]) => w));
     const legacySyn = (legacyD.synonyms || []).filter((s) => confirmed.has(s.toLowerCase()) || (inDict(s) && a.rel.syn.length === 0));
     const syn = [...new Set([...legacySyn, ...resolveList(a.rel.syn, 6, e.en, { needDict: false, minZ: 3.5, minScore: 1.5, pos: a.primP, floorZ: e.zipf >= 3.2 ? 2.7 : 0 })])].filter((s) => s.toLowerCase() !== e.en.toLowerCase()).slice(0, 6);

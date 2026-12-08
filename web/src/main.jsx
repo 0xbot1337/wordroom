@@ -9,13 +9,16 @@ import './styles/components.css';
 import { render } from 'preact';
 import * as store from './lib/store.js';
 import { runMigrationV1 } from './lib/migrate-v1.js';
-import { isTelegramUrl, initTelegram } from './lib/telegram.js';
-import { startRouter, route, back } from './lib/router.js';
+import { isTelegramUrl, initTelegram, telegramSignIn } from './lib/telegram.js';
+import { effect } from '@preact/signals';
+import { startRouter, route, back, inSession } from './lib/router.js';
+import { requestSessionClose } from './lib/ui.js';
 import { detectServer } from './lib/api.js';
 import { startSync } from './lib/sync.js';
 import { refreshUser } from './lib/auth.js';
 import { initVoices } from './lib/speech.js';
 import { toast, toastError } from './lib/toast.js';
+import { countLabel } from './lib/labels.js';
 import { routes } from './routes.js';
 import { runGuard, startShellEffects } from './shell/effects.js';
 import { App } from './app.jsx';
@@ -27,14 +30,28 @@ async function registerPwa() {
     const updateSW = registerSW({
       immediate: true,
       onNeedRefresh() {
-        toast('Доступно обновление', {
-          id: 'pwa-update',
-          duration: Infinity,
-          action: { label: 'Обновить', onClick: () => updateSW(true) },
+        // Never offer a reload in the middle of a study session: wait until it ends.
+        let shown = false;
+        const stopWatching = effect(() => {
+          if (inSession.value || shown) return;
+          shown = true;
+          toast('Доступно обновление', {
+            id: 'pwa-update',
+            duration: Infinity,
+            action: { label: 'Обновить', onClick: () => updateSW(true) },
+          });
+          queueMicrotask(() => stopWatching());
         });
       },
+      onRegisteredSW(_url, reg) {
+        // Installed PWAs and Telegram webviews may stay open for days without a navigation.
+        if (!reg) return;
+        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => null); };
+        setInterval(check, 60 * 60_000);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+      },
       onOfflineReady() {
-        toast('Wordroom готов к работе без интернета.', { id: 'pwa-offline', tone: 'success' });
+        toast('Wordroom откроется и без интернета. Чтобы учить офлайн, скачай уровень в настройках: «Офлайн-режим».', { id: 'pwa-offline', tone: 'success', duration: 7000 });
       },
       onRegisterError(err) {
         console.warn('[wordroom] service worker registration failed', err);
@@ -58,7 +75,7 @@ async function boot() {
   try {
     const res = await runMigrationV1();
     if (res.status === 'done' && res.migrated > 0) {
-      toast(`Прогресс со старой версии перенесён: ${res.migrated} слов и фраз.`, { tone: 'success', duration: 6000 });
+      toast(`Прогресс со старой версии перенесён: ${countLabel(res.migrated, ['слово или фраза', 'слова или фразы', 'слов и фраз'])}.`, { tone: 'success', duration: 6000 });
     }
   } catch (err) {
     console.warn('[wordroom] migration from the old site failed', err);
@@ -66,9 +83,14 @@ async function boot() {
 
   // Telegram must be initialised before the router: its launch hash (#tgWebAppData=…) is read
   // by the SDK first, then the router puts its own #/ path in place.
-  if (isTelegramUrl()) await initTelegram({ onBack: () => back('/') });
+  const tg = isTelegramUrl() ? await initTelegram({ onBack: () => { if (!requestSessionClose()) back('/'); } }) : false;
 
   startRouter(routes);
+  // A returning learner on a new Telegram client: give the automatic sign-in and its first pull
+  // a moment, so the guard does not send them through onboarding again.
+  if (tg && !store.settings.peek().onboardingDone && store.progress.peek().size === 0) {
+    await Promise.race([telegramSignIn(), new Promise((r) => setTimeout(r, 4000))]);
+  }
   await runGuard(route.peek(), true);
   startShellEffects();
   initVoices();
@@ -76,11 +98,14 @@ async function boot() {
   root.textContent = '';
   render(<App />, root);
 
-  detectServer().then((ok) => {
-    if (!ok || !store.isSignedIn.value) return;
+  // Signed in: always start sync. It re-checks the server itself and retries with backoff, and it
+  // listens for 'online'/visibility, so a cold start offline or a slow first health check is fine.
+  if (store.isSignedIn.value) {
     startSync();
-    refreshUser().catch(() => null);
-  });
+    detectServer().then((ok) => { if (ok) refreshUser().catch(() => null); });
+  } else {
+    detectServer();
+  }
 
   registerPwa();
 }

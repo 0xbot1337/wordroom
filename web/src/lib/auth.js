@@ -2,18 +2,29 @@
 // cloud sync. The token is kept for Bearer auth (Telegram, cross-origin API); same-origin
 // deployments also get the httpOnly cookie.
 import { api, requireServer } from './api.js';
-import { auth, setAuth, user, isSignedIn, updateSettings, settings } from './store.js';
+import { auth, setAuth, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
 import { startSync, stopSync, resetSyncCursor, syncNow } from './sync.js';
 
 export { user, isSignedIn };
 
+let firstSync = Promise.resolve(false);
+
+/** Resolves when the sync started by the last sign-in has finished (true on success). */
+export const signInSync = () => firstSync;
+
 function accept(res) {
   if (!res?.user) return null;
-  const prevUserId = auth.value?.user?.id ?? null;
-  if (prevUserId !== null && prevUserId !== res.user.id) resetSyncCursor();
+  // Another account on this device: start from the server's state (sync.js pulls first and keeps
+  // the server's settings); the previous account's already-synced data is never pushed here.
+  const syncedUser = syncMeta.value.syncedUser ?? null;
+  if (syncedUser !== null && syncedUser !== res.user.id) resetSyncCursor();
   setAuth({ token: res.token ?? auth.value?.token ?? null, user: res.user });
-  if (res.user.name && !settings.value.name) updateSettings({ name: res.user.name });
-  startSync();
+  // Pull first: stamping settings now would make a fresh device's defaults beat the
+  // learner's synced settings (last-writer-wins). Fill the name only if sync brought none.
+  firstSync = Promise.resolve(startSync()).catch(() => false);
+  firstSync.finally(() => {
+    if (res.user.name && !settings.value.name) updateSettings({ name: res.user.name });
+  });
   return res.user;
 }
 
@@ -38,7 +49,8 @@ export async function logout() {
   try { await api.post('/api/auth/logout', {}); } catch { /* offline: still sign out locally */ }
   stopSync();
   setAuth(null);
-  resetSyncCursor();
+  // The cursor and the record of pushed reviews stay: signing back in to the same account
+  // continues where it stopped; another account resets the cursor in accept().
 }
 
 /** Refreshes the user from /api/auth/me; clears auth on 401. Returns the user or null. */

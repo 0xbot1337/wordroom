@@ -1,11 +1,11 @@
 // Cloud sync (ARCHITECTURE §5), only when signed in and a server exists.
-// Push: pending keys (p:*, settings, daily, focus) + reviews newer than the last push.
+// Push: pending keys (p:*, settings, daily, focus) + reviews recorded here and not yet accepted.
 // Pull: everything changed on the server since our cursor. Merge: last-writer-wins by
 // updatedAt, applied with store.applyRemote (no echo). Runs on login, every 5 minutes,
 // when the browser comes online, when the tab becomes visible, and 20 s after local changes.
 // Failures back off exponentially (5 s … 5 min).
 import { signal } from '@preact/signals';
-import { api, detectServer, ApiError } from './api.js';
+import { api, detectServer, serverAvailable, ApiError } from './api.js';
 import * as store from './store.js';
 import { toast } from './toast.js';
 
@@ -28,49 +28,107 @@ let unsubscribe = null;
 
 const setStatus = (patch) => { syncStatus.value = { ...syncStatus.value, ...patch }; };
 
-/** Pure: should a server entry replace the local value? (last-writer-wins, ties keep local) */
-export const remoteWins = (localUpdatedAt, remoteUpdatedAt) => (Number(remoteUpdatedAt) || 0) > (Number(localUpdatedAt) || 0);
+/** Pure: should a server entry replace the local value? (last-writer-wins; on a tie the server's value wins) */
+export const remoteWins = (localUpdatedAt, remoteUpdatedAt) => (Number(remoteUpdatedAt) || 0) >= (Number(localUpdatedAt) || 0);
+
+const MAX_PAGES = 50;
+let lastMore = false;
+// clock_skew: the device clock is far ahead; retrying cannot help until the learner changes something.
+let paused = false;
 
 /** Backoff delay after n consecutive failures. */
 export const backoffDelay = (n) => Math.min(5 * 60_000, 5000 * 2 ** Math.max(0, n - 1));
 
+/** The server refuses a whole push when one value is over 64 KB (MAX_VALUE_BYTES). */
+export const MAX_VALUE_BYTES = 64 * 1024;
+const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
+export const valueBytes = (value) => {
+  const json = JSON.stringify(value ?? null) ?? 'null';
+  return encoder ? encoder.encode(json).length : json.length * 3;
+};
+const tooLargeWarned = new Set();
+
+const KEY_NAMES = { settings: 'настройки', daily: 'план на день', focus: 'заметки и таймер фокуса' };
+const keyName = (key) => KEY_NAMES[key] ?? (key.startsWith('p:custom:') ? 'своё слово' : `слово ${key.split(':').slice(2).join(':')}`);
+
+/** Pending entries that fit the server's size limit; oversized ones stay pending and are named once. */
+function pushableEntries() {
+  const out = [];
+  for (const e of store.pendingEntries()) {
+    if (!e.deleted && valueBytes(e.value) > MAX_VALUE_BYTES - 256) {
+      if (!tooLargeWarned.has(e.key)) {
+        tooLargeWarned.add(e.key);
+        toast(`Не получилось синхронизировать ${keyName(e.key)}: слишком много текста (больше 64 КБ). Сократи заметки — остальное синхронизируется.`, { tone: 'error', id: `sync-size-${e.key}`, duration: 10000 });
+      }
+      continue;
+    }
+    out.push(e);
+    if (out.length >= ITEM_BATCH) break;
+  }
+  return out;
+}
+
+async function pullAll({ first = false } = {}) {
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const res = await api.get(`/api/sync?since=${encodeURIComponent(store.syncMeta.value.cursor || 0)}`);
+    applyResponse(res, { first });
+    if (!res.more) break;
+  }
+}
+
 async function pushPull() {
-  // Pull-only when nothing is pending.
+  const uid = store.user.value?.id ?? null;
+  const meta0 = store.syncMeta.value;
+  // First sync of this account on this device: pull before pushing, and let the server's
+  // settings/daily/focus win over values this device stamped before signing in (defaults from
+  // onboarding, a v1 migration). Otherwise a fresh device would overwrite the learner's settings.
+  const first = !meta0.cursor || (meta0.syncedUser != null && meta0.syncedUser !== uid);
+  if (first) await pullAll({ first: true });
   let pushedAny = false;
-  for (let guard = 0; guard < 50; guard++) {
+  for (let guard = 0; guard < MAX_PAGES; guard++) {
     const meta = store.syncMeta.value;
-    const items = store.pendingEntries().slice(0, ITEM_BATCH);
-    const reviews = store.reviews.value.filter((r) => r.t > (meta.reviewsPushed || 0)).slice(0, REVIEW_BATCH);
+    const items = pushableEntries();
+    const reviews = store.pendingReviews(REVIEW_BATCH);
     if (!items.length && !reviews.length) break;
     const res = await api.post('/api/sync', { since: meta.cursor || 0, items, reviews });
     applyResponse(res);
     if (items.length) store.clearPending(items);
-    const lastT = reviews.length ? reviews[reviews.length - 1].t : meta.reviewsPushed || 0;
-    store.updateSyncMeta({ reviewsPushed: Math.max(meta.reviewsPushed || 0, lastT) });
+    store.markReviewsPushed(reviews);
     pushedAny = true;
   }
-  if (!pushedAny) {
-    const res = await api.get(`/api/sync?since=${encodeURIComponent(store.syncMeta.value.cursor || 0)}`);
-    applyResponse(res);
-  }
+  // Pull (again after pushing when the server paged its answer: res.more).
+  if ((!pushedAny && !first) || lastMore) await pullAll();
+  if (uid != null && store.syncMeta.value.syncedUser !== uid) store.updateSyncMeta({ syncedUser: uid });
 }
 
-function applyResponse(res) {
+function applyResponse(res, { first = false } = {}) {
   if (!res || typeof res !== 'object') throw new ApiError('bad_response');
-  for (const entry of res.items || []) store.applyRemote(entry);
+  for (const entry of res.items || []) {
+    store.applyRemote(entry, { force: first && store.SYNCED_KEYS.includes(entry?.key) && !entry?.deleted });
+  }
   store.mergeReviews(res.reviews || []);
   if (res.rev != null) store.updateSyncMeta({ cursor: Math.max(Number(res.rev) || 0, store.syncMeta.value.cursor || 0) });
+  lastMore = Boolean(res.more);
 }
 
-/** Runs one sync now (coalesces concurrent calls). Resolves true on success. */
-export function syncNow() {
+/**
+ * Runs one sync now (coalesces concurrent calls). Resolves true on success.
+ * Busy/unavailable answers (429 sync_busy, 503 unavailable) are retried with backoff.
+ * { manual: true } — the learner pressed «Синхронизировать сейчас» (also lifts a clock_skew pause).
+ */
+export function syncNow(opts) {
+  if (opts?.manual) paused = false;
   if (!store.isSignedIn.value) { setStatus({ state: 'disabled', error: null }); return Promise.resolve(false); }
   if (!store.online.value) { setStatus({ state: 'offline' }); return Promise.resolve(false); }
+  if (paused) return Promise.resolve(false);
   if (running) { again = true; return running; }
   running = (async () => {
+    lastMore = false;
     setStatus({ state: 'syncing', error: null });
     try {
-      if (!(await detectServer())) throw new ApiError('no_server');
+      // Re-check unless the server already answered: a first check that failed offline or on a
+      // slow network must not switch sync off for the rest of the page session.
+      if (!(await detectServer({ force: serverAvailable.value !== true }))) throw new ApiError('no_server');
       await pushPull();
       failures = 0;
       clearTimeout(retryTimer);
@@ -86,11 +144,17 @@ export function syncNow() {
         toast(err.message, { tone: 'error', id: 'sync-auth', duration: 8000 });
         return false;
       }
-      setStatus({ state: err?.code === 'network' || err?.code === 'timeout' ? 'offline' : 'error', error: err });
-      if (err?.code !== 'no_server') {
-        clearTimeout(retryTimer);
-        retryTimer = setTimeout(() => syncNow(), backoffDelay(failures));
+      if (err?.code === 'clock_skew') {
+        // Stop automatic retries until the next local change (see startSync's onChange).
+        paused = true;
+        setStatus({ state: 'error', error: err });
+        toast(err.message || 'Часы на устройстве спешат. Проверь дату и время, затем измени что-нибудь, чтобы повторить синхронизацию.', { tone: 'error', id: 'sync-clock', duration: 10000 });
+        return false;
       }
+      setStatus({ state: err?.code === 'network' || err?.code === 'timeout' ? 'offline' : 'error', error: err });
+      // Everything else (including no_server: timeout, network, 503 at the health check) is retried with backoff.
+      clearTimeout(retryTimer);
+      retryTimer = setTimeout(() => syncNow(), backoffDelay(failures));
       return false;
     } finally {
       running = null;
@@ -114,6 +178,7 @@ export function startSync() {
     }
     unsubscribe = store.onChange((change) => {
       if (change.source !== 'local' || !store.isSignedIn.value) return;
+      paused = false;
       clearTimeout(changeTimer);
       changeTimer = setTimeout(() => syncNow(), CHANGE_DELAY);
     });
@@ -124,6 +189,7 @@ export function startSync() {
 /** Stops timers (logout). */
 export function stopSync() {
   started = false;
+  paused = false;
   clearInterval(intervalTimer);
   clearTimeout(retryTimer);
   clearTimeout(changeTimer);
@@ -136,7 +202,10 @@ export function stopSync() {
   setStatus({ state: 'disabled', error: null });
 }
 
-/** Forget the server cursor (another account signs in on this device). */
+/**
+ * Forget the server cursor (another account signs in on this device). Reviews already pushed
+ * stay marked as pushed, so the previous account's log is never uploaded to the new one.
+ */
 export function resetSyncCursor() {
-  store.updateSyncMeta({ cursor: 0, lastSync: 0, reviewsPushed: 0 });
+  store.updateSyncMeta({ cursor: 0, lastSync: 0, syncedUser: null });
 }

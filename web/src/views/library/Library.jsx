@@ -1,8 +1,355 @@
-// Placeholder: dictionary search and lists. params.list: favorites | difficult | mine (optional).
-import { PlaceholderPage } from '../_placeholder.jsx';
+// Library ("/library", "/library/:list" favorites | difficult | mine): search over every headword
+// (search.json, lazy), filters, sorts, favourites, the learner's own words and data export.
+// Search runs on a precomputed in-memory index (search.js); state lives in the URL query so every
+// view is deep-linkable and Back works.
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Star, Plus, SlidersHorizontal, ArrowDownUp, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine } from 'lucide-preact';
+import {
+  AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, cx,
+} from '../../components/index.js';
+import { progress, reviews, settings, offlineMeta } from '../../lib/store.js';
+import { toggleFavorite } from '../../lib/study.js';
+import { navigate, href, buildPath } from '../../lib/router.js';
+import { useDebouncedValue, useMediaQuery } from '../../lib/hooks.js';
+import {
+  LEVELS, POS, posLabel, statusLabel, countLabel, formatNumber, WORD_FORMS, COLLECTIONS,
+} from '../../lib/labels.js';
+import { WordSheet } from '../../study/index.js';
+import {
+  runSearch, stateFromQuery, queryFromState, lastStudiedMap, activeFilterCount, PAGE_SIZE, STATUS_FILTERS,
+} from './search.js';
+import { loadEntries, customEntries, collectionsFor, enrichFromLevel, searchHasIpa } from './entries.js';
+import { CustomWordDialog } from './CustomWordDialog.jsx';
+import { BackupDialog } from './BackupDialog.jsx';
+import './library.css';
 
-const TITLES = { favorites: 'Избранное', difficult: 'Трудные слова', mine: 'Мои слова' };
+const LISTS = {
+  '': { title: 'Словарь', lead: 'Все слова A1–C2: ищи по-английски или по-русски.' },
+  favorites: { title: 'Избранное', lead: 'Слова, которые ты отметил звёздочкой.' },
+  difficult: { title: 'Трудные слова', lead: 'Слова, которые ты отметил трудными, и те, что часто забываются.' },
+  mine: { title: 'Мои слова', lead: 'Слова и выражения, которые ты добавил сам.' },
+};
 
-export default function Library({ params }) {
-  return <PlaceholderPage title={TITLES[params.list] ?? 'Словарь'} lead="Поиск по всем словам A1–C2." />;
+const NAV = [
+  ['', 'Все слова', BookOpen],
+  ['favorites', 'Избранное', Star],
+  ['difficult', 'Трудные', Flag],
+  ['mine', 'Мои слова', PenLine],
+];
+
+const SORT_OPTIONS = [
+  { value: 'freq', label: 'По частоте' },
+  { value: 'az', label: 'По алфавиту' },
+  { value: 'level', label: 'По уровню' },
+  { value: 'recent', label: 'Недавно изученные' },
+];
+
+const COLLECTION_OPTIONS = [
+  { value: 'words', label: COLLECTIONS.words },
+  { value: 'phrasal', label: COLLECTIONS.phrasal },
+  { value: 'images', label: COLLECTIONS.images },
+  { value: 'custom', label: COLLECTIONS.custom },
+];
+
+const STATUS_OPTIONS = [{ value: '', label: 'Любой статус' }, ...STATUS_FILTERS.map((s) => ({ value: s, label: statusLabel(s) }))];
+const POS_OPTIONS = [{ value: '', label: 'Любая часть речи' }, ...Object.keys(POS).map((p) => ({ value: p, label: posLabel(p) }))];
+const LSRC_OPTIONS = [
+  { value: '', label: 'Любой источник уровня' },
+  { value: 'listed', label: 'Уровень из списков CEFR' },
+  { value: 'estimated', label: 'Уровень оценён по частоте (≈)' },
+];
+const CHEAP_LEVELS = ['A1', 'A2']; // precached by the service worker
+
+const keyOfState = (s) => JSON.stringify(queryFromState(s));
+
+/** Loads the entries a view needs: the chosen collection, or every collection used by a list. */
+function useEntries(list, c) {
+  const [state, setState] = useState({ base: null, error: null, attempt: 0 });
+  const items = progress.value;
+  const listCols = list === 'favorites' || list === 'difficult'
+    ? collectionsFor(items, (p) => (list === 'favorites' ? p.fav : p.hard)).sort().join(',')
+    : '';
+  const need = list === 'mine' ? [] : list ? listCols.split(',').filter(Boolean) : c === 'custom' ? [] : [c];
+  const needKey = need.join(',');
+  useEffect(() => {
+    let alive = true;
+    if (!need.length) { setState((s) => ({ ...s, base: [], error: null })); return undefined; }
+    setState((s) => ({ ...s, error: null, base: s.base && s.needKey === needKey ? s.base : null }));
+    Promise.all(need.map((x) => loadEntries(x))).then(
+      (parts) => { if (alive) setState((s) => ({ ...s, base: parts.flat(), needKey, error: null })); },
+      (error) => { if (alive) setState((s) => ({ ...s, base: null, error })); },
+    );
+    return () => { alive = false; };
+  }, [needKey, state.attempt]);
+  const withCustom = list === 'mine' || list === 'favorites' || list === 'difficult' || (!list && c === 'custom');
+  const custom = useMemo(() => (withCustom ? customEntries(items) : []), [withCustom, items]);
+  const entries = useMemo(() => (state.base ? (custom.length ? state.base.concat(custom) : state.base) : null), [state.base, custom]);
+  return { entries, error: state.error, retry: () => setState((s) => ({ ...s, attempt: s.attempt + 1 })) };
+}
+
+export default function Library({ params = {}, query = {}, route }) {
+  const list = params.list && LISTS[params.list] ? params.list : '';
+  const meta = LISTS[list];
+  const queryKey = JSON.stringify(query);
+  const [s, setS] = useState(() => stateFromQuery(query, list));
+  const [text, setText] = useState(s.q);
+  const [limit, setLimit] = useState(PAGE_SIZE);
+  const wide = useMediaQuery('(min-width: 1024px)');
+  const [filtersOpen, setFiltersOpen] = useState(() => activeFilterCount(s) > 0);
+  const [sheetKey, setSheetKey] = useState(null);
+  // ?add=1 (e.g. from Today when every level is done) opens «Добавить слово» right away.
+  const [edit, setEdit] = useState(() => ({ open: query.add === '1', item: null }));
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [, setIpaTick] = useState(0);
+  const enriched = useRef(new Set());
+  const path = route?.path ?? (list ? `/library/${list}` : '/library');
+
+  // URL → state (Back/Forward, links); state → URL (replace, so typing does not fill history).
+  useEffect(() => {
+    const next = stateFromQuery(query, list);
+    if (keyOfState(next) !== keyOfState(s)) { setS(next); setText(next.q); }
+  }, [queryKey, list]);
+
+  const update = (patch) => {
+    const next = { ...s, ...patch };
+    setS(next);
+    setLimit(PAGE_SIZE);
+    const target = buildPath(path, {}, queryFromState(next));
+    const current = buildPath(path, {}, queryFromState(stateFromQuery(query, list)));
+    if (target !== current) navigate(target, { replace: true });
+  };
+
+  const debounced = useDebouncedValue(text, 120);
+  useEffect(() => { if (debounced !== s.q) update({ q: debounced }); }, [debounced]);
+
+  const { entries, error, retry } = useEntries(list, s.c);
+  const items = progress.value;
+  const lastMap = useMemo(() => (s.sort === 'recent' ? lastStudiedMap(reviews.value) : null), [s.sort, reviews.value]);
+
+  const ctx = useMemo(() => ({
+    statusOf: (k) => items.get(k)?.status ?? 'new',
+    progressOf: (k) => items.get(k) ?? null,
+    lastStudied: (k) => lastMap?.get(k) ?? (items.get(k)?.status && items.get(k).status !== 'new' ? 1 : 0),
+  }), [items, lastMap]);
+
+  const search = useMemo(() => {
+    if (!entries) return null;
+    return runSearch(entries, {
+      query: debounced,
+      filters: { levels: s.levels, pos: s.pos, status: s.status, lsrc: s.lsrc, list: list === 'favorites' || list === 'difficult' ? list : '' },
+      sort: s.sort,
+      ctx,
+    });
+  }, [entries, debounced, s.levels.join(), s.pos, s.status, s.lsrc, s.sort, list, ctx]);
+
+  const visible = search ? search.results.slice(0, limit) : [];
+
+  // IPA for visible words: from level files that are cheap (precached, offline, the learner's
+  // level, or the one level being browsed). Skipped when search.json carries IPA itself.
+  useEffect(() => {
+    if (!visible.length || searchHasIpa()) return;
+    const cheap = new Set([...CHEAP_LEVELS, settings.value.level, ...Object.keys(offlineMeta.value.levels ?? {})]);
+    if (s.levels.length === 1) cheap.add(s.levels[0]);
+    const want = new Set(visible.filter((e) => e.c === 'words' && !e.ipa && cheap.has(e.level)).map((e) => e.level));
+    for (const level of want) {
+      if (enriched.current.has(level)) continue;
+      enriched.current.add(level);
+      enrichFromLevel(entries, level).then((n) => { if (n) setIpaTick((t) => t + 1); }, () => enriched.current.delete(level));
+    }
+  }, [visible.map((e) => e.key).join('|')]);
+
+  const openEntry = (e) => setSheetKey(e.key);
+
+  const filterCount = activeFilterCount(s);
+  const showFilters = wide || filtersOpen;
+  const total = search?.total ?? 0;
+  const isEmptyList = entries && entries.length === 0;
+  const sheet = sheetKey ? { c: sheetKey.slice(0, sheetKey.indexOf(':')), id: sheetKey.slice(sheetKey.indexOf(':') + 1) } : null;
+
+  return (
+    <div class="page lib">
+      <header class="page-head">
+        <div class="page-head__text">
+          <h1>{meta.title}</h1>
+          <p class="page-head__lead">{meta.lead}</p>
+        </div>
+        <div class="page-head__actions">
+          <Button icon={Plus} variant={list === 'mine' ? 'primary' : 'secondary'} onClick={() => setEdit({ open: true, item: null })}>Добавить слово</Button>
+          <Button icon={ArchiveRestore} variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>
+        </div>
+      </header>
+
+      <nav class="lib-nav" aria-label="Списки словаря">
+        {NAV.map(([key, label, Icon]) => (
+          <a key={key || 'all'} class={cx('lib-nav__item', key === list && 'is-current')} href={href(key ? `/library/${key}` : '/library')} aria-current={key === list ? 'page' : undefined}>
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </a>
+        ))}
+      </nav>
+
+      <div class="lib-tools">
+        <SearchField
+          value={text}
+          onInput={setText}
+          onSubmit={(v) => update({ q: v })}
+          label="Поиск по словарю"
+          placeholder={list === 'mine' ? 'Найти в своих словах' : 'Например, opportunity или возможность'}
+          class="lib-search"
+        />
+        <div class="lib-tools__row">
+          {!wide && (
+            <Button variant="secondary" icon={SlidersHorizontal} aria-expanded={filtersOpen} aria-controls="lib-filters" onClick={() => setFiltersOpen((o) => !o)}>
+              {filterCount ? `Фильтры: ${filterCount}` : 'Фильтры'}
+            </Button>
+          )}
+          <div class="lib-sort">
+            <ArrowDownUp aria-hidden="true" class="lib-sort__icon" />
+            <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
+          </div>
+        </div>
+      </div>
+
+      {!list && (
+        <Segmented label="Раздел" value={s.c} onChange={(v) => update({ c: v })} options={COLLECTION_OPTIONS} class="lib-collections" />
+      )}
+
+      <div id="lib-filters" class="lib-filters" hidden={!showFilters}>
+        <fieldset class="lib-levels">
+          <legend class="lib-filters__label">Уровень</legend>
+          <div class="lib-levels__chips">
+            {LEVELS.map((l) => {
+              const on = s.levels.includes(l);
+              return (
+                <Chip key={l} selected={on} onClick={() => update({ levels: on ? s.levels.filter((x) => x !== l) : [...s.levels, l] })} aria-label={`Уровень ${l}`}>{l}</Chip>
+              );
+            })}
+          </div>
+        </fieldset>
+        <label class="lib-filter">
+          <span class="lib-filters__label">Часть речи</span>
+          <Select value={s.pos} onChange={(v) => update({ pos: v })} options={POS_OPTIONS} />
+        </label>
+        <label class="lib-filter">
+          <span class="lib-filters__label">Статус</span>
+          <Select value={s.status} onChange={(v) => update({ status: v })} options={STATUS_OPTIONS} />
+        </label>
+        <label class="lib-filter">
+          <span class="lib-filters__label">Откуда уровень</span>
+          <Select value={s.lsrc} onChange={(v) => update({ lsrc: v })} options={LSRC_OPTIONS} />
+        </label>
+        {filterCount > 0 && (
+          <Button variant="ghost" class="lib-filters__reset" onClick={() => update({ levels: [], pos: '', status: '', lsrc: '' })}>Сбросить фильтры</Button>
+        )}
+      </div>
+
+      <p class="lib-count" role="status" aria-live="polite">
+        {search ? resultText(total, debounced, list, s.c) : ''}
+      </p>
+
+      {error && <ErrorState error={error} onRetry={retry} />}
+      {!error && !entries && (
+        <div aria-busy="true" class="lib-loading"><Skeleton lines={8} label="Загружаем словарь…" /></div>
+      )}
+      {!error && entries && isEmptyList && <ListEmpty list={list} c={s.c} onAdd={() => setEdit({ open: true, item: null })} />}
+      {!error && entries && !isEmptyList && total === 0 && (
+        <EmptyState
+          icon={SearchX}
+          title="Ничего не нашлось"
+          text={debounced ? `Нет слов по запросу «${debounced}»${filterCount ? ' с этими фильтрами' : ''}. Проверь написание или добавь слово сам.` : 'С этими фильтрами слов нет. Сними часть фильтров.'}
+          action={(
+            <div class="row">
+              {filterCount > 0 && <Button variant="secondary" onClick={() => update({ levels: [], pos: '', status: '', lsrc: '' })}>Сбросить фильтры</Button>}
+              {debounced && <Button icon={Plus} onClick={() => setEdit({ open: true, item: null })}>Добавить «{debounced}»</Button>}
+            </div>
+          )}
+        />
+      )}
+
+      {visible.length > 0 && (
+        <ul class="lib-list" role="list" aria-label="Слова">
+          {visible.map((e) => <Row key={e.key} e={e} p={items.get(e.key)} onOpen={openEntry} onEdit={(it) => setEdit({ open: true, item: it })} />)}
+        </ul>
+      )}
+      {search && total > visible.length && (
+        <div class="lib-more">
+          <p class="muted">Показано {formatNumber(visible.length)} из {formatNumber(total)}</p>
+          <Button variant="secondary" onClick={() => setLimit((n) => n + PAGE_SIZE * 2)}>Показать ещё</Button>
+        </div>
+      )}
+
+      <WordSheet open={Boolean(sheet)} onClose={() => setSheetKey(null)} collection={sheet?.c ?? 'words'} id={sheet?.id ?? null} />
+      <CustomWordDialog open={edit.open} item={edit.item} initialEn={edit.item ? '' : debounced} onClose={() => setEdit({ open: false, item: null })} />
+      <BackupDialog open={backupOpen} onClose={() => setBackupOpen(false)} />
+    </div>
+  );
+}
+
+const COUNT_FORMS = {
+  phrasal: ['фразовый глагол', 'фразовых глагола', 'фразовых глаголов'],
+  images: ['материал', 'материала', 'материалов'],
+};
+
+function resultText(total, q, list, c) {
+  const n = countLabel(total, (!list && COUNT_FORMS[c]) || WORD_FORMS);
+  if (q) return total ? `Найдено: ${n}` : 'Ничего не найдено';
+  return n;
+}
+
+function ListEmpty({ list, c, onAdd }) {
+  if (list === 'favorites') {
+    return <EmptyState icon={Star} title="Избранного пока нет" text="Нажми звёздочку у слова в словаре или на его странице, чтобы сохранить его сюда." action={<Button href={href('/library')}>Открыть словарь</Button>} />;
+  }
+  if (list === 'difficult') {
+    return <EmptyState icon={Flag} title="Трудных слов пока нет" text="Сюда попадут слова, которые ты отметишь трудными, и те, что часто забываются на повторении." action={<Button href={href('/library')} variant="secondary">Открыть словарь</Button>} />;
+  }
+  if (list === 'mine' || c === 'custom') {
+    return <EmptyState icon={PenLine} title="Своих слов пока нет" text="Добавь слово, которое встретил в книге, сериале или на работе, — его можно учить вместе со словарём." action={<Button icon={Plus} onClick={onAdd}>Добавить слово</Button>} />;
+  }
+  return <EmptyState icon={BookOpen} title="В этом разделе пока нет слов" text="Выбери другой раздел словаря." />;
+}
+
+const STATUS_TONE = { new: 'new', learning: 'learning', review: 'review', known: 'known', paused: 'paused' };
+
+/** One result row: headword, IPA, translation, level, status, favourite, audio. */
+function Row({ e, p, onOpen, onEdit }) {
+  const status = p?.status ?? 'new';
+  const fav = Boolean(p?.fav);
+  const isWord = e.c === 'words';
+  const main = (
+    <>
+      <span class="lib-row__head">
+        <span class="lib-row__en word" lang="en">{e.en}</span>
+        {e.ipa && <span class="lib-row__ipa ipa" lang="en-fonipa">/{e.ipa}/</span>}
+      </span>
+      <span class="lib-row__ru">{e.ru}</span>
+    </>
+  );
+  return (
+    <li class="lib-row">
+      {isWord
+        ? <a class="lib-row__main" href={href(`/word/${encodeURIComponent(e.id)}`)}>{main}</a>
+        : <button type="button" class="lib-row__main" onClick={() => onOpen(e)}>{main}</button>}
+      <span class="lib-row__meta">
+        {e.level ? <LevelChip level={e.level} lsrc={e.lsrc} size="s" /> : e.tag ? <span class="chip chip--neutral chip--s"><span class="chip__text">{e.tag}</span></span> : null}
+        {!isWord && e.c !== 'custom' && <span class="lib-row__col">{COLLECTIONS[e.c]}</span>}
+        <span class={cx('lib-status', `lib-status--${STATUS_TONE[status] ?? 'new'}`)}>
+          <span class="lib-status__dot" aria-hidden="true" />
+          {statusLabel(status)}
+        </span>
+      </span>
+      <span class="lib-row__actions">
+        {e.c === 'custom' && <IconButton icon={Pencil} label={`Изменить «${e.en}»`} size="s" onClick={() => onEdit(p ?? null)} />}
+        <IconButton
+          icon={Star}
+          label={`В избранное: ${e.en}`}
+          pressed={fav}
+          size="s"
+          class={cx('lib-fav', fav && 'is-on')}
+          onClick={() => toggleFavorite(e.c, e.id)}
+        />
+        <AudioButton id={isWord ? e.id : null} text={e.en} clip={e.audio} size="s" />
+      </span>
+    </li>
+  );
 }

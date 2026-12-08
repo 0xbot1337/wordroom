@@ -65,6 +65,26 @@ export function initVoices() {
 
 export const speechAvailable = () => hasWindow && (typeof Audio !== 'undefined' || Boolean(synth()));
 
+/** Is there an English device voice (speechSynthesis)? Sentences always need one. */
+export const hasEnglishDeviceVoice = () => hasWindow && Boolean(synth()) && deviceVoices.value.length > 0;
+
+/** Will the learner's neural voice be used (not a device voice)? */
+export const neuralVoiceOn = () => hasWindow && typeof Audio !== 'undefined' && NEURAL_VOICES.includes(settings.value.voice ?? 'heart');
+
+/**
+ * Can this word actually be heard? A neural clip (item.audio, or audio.json when `audioIndex` is
+ * given) with a neural voice selected, or any English device voice. Listening steps fall back to
+ * reading exercises when this is false, so nobody is rated «Снова» for a silent card.
+ */
+export function canHear(item, audioIndex = null) {
+  if (!hasWindow) return false;
+  if (hasEnglishDeviceVoice()) return true;
+  if (!neuralVoiceOn() || !item) return false;
+  if (item.audio) return true;
+  if (!audioIndex || item.collection === 'custom') return false;
+  return Boolean((item.id && audioIndex.byId?.[item.id]) || (item.en && audioIndex.byText?.[audioKey(item.en)]));
+}
+
 function report(message, onError) {
   if (onError) onError(message);
   else toast(message, { tone: 'error', id: 'speech', duration: 5000 });
