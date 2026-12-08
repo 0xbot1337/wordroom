@@ -25,6 +25,7 @@ export const userSchema = {
       type: ['object', 'null'],
       properties: { id: { type: 'integer' }, username: { type: ['string', 'null'] } },
     },
+    google: { type: 'boolean' },
     hasPassword: { type: 'boolean' },
     createdAt: { type: 'string' },
   },

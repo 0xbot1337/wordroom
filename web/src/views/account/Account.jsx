@@ -3,7 +3,9 @@
 // Reset links from the server (#/reset?token=…, or #/account?reset=…) show the new-password form.
 import { useEffect, useState } from 'preact/hooks';
 import { Skeleton } from '../../components/index.js';
-import { isSignedIn } from '../../lib/auth.js';
+import { isSignedIn, adoptCookieSession, refreshUser } from '../../lib/auth.js';
+import { navigate } from '../../lib/router.js';
+import { toast } from '../../lib/toast.js';
 import { serverAvailable, detectServer } from '../../lib/api.js';
 import { online } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
@@ -21,7 +23,37 @@ export function resetTokenOf(route, query = {}) {
   return null;
 }
 
+const GOOGLE_ERRORS = {
+  google_disabled: 'Вход через Google на этом сайте пока не настроен.',
+  google_cancelled: 'Вход через Google отменён.',
+  google_state: 'Ссылка входа через Google устарела. Нажми кнопку ещё раз.',
+  google_failed: 'Не получилось войти через Google. Попробуй ещё раз.',
+  google_taken: 'Этот Google-аккаунт уже привязан к другому аккаунту Wordroom. Войди через Google, чтобы открыть тот аккаунт.',
+  google_conflict: 'К аккаунту уже привязан другой Google-аккаунт.',
+  unauthorized: 'Сначала войди в аккаунт, потом привязывай Google.',
+};
+
+/** Back from Google (#/account?google=signed-in|linked or ?error=…): finish and clean the address. */
+function useGoogleReturn(query) {
+  const result = query.google;
+  const error = query.error;
+  useEffect(() => {
+    if (!result && !error) return;
+    navigate('/account', { replace: true });
+    if (error) {
+      toast(GOOGLE_ERRORS[error] || GOOGLE_ERRORS.google_failed, { tone: 'error', duration: 8000 });
+    } else if (result === 'signed-in') {
+      adoptCookieSession()
+        .then(() => toast('Вход через Google выполнен. Прогресс синхронизируется.', { tone: 'success' }))
+        .catch(() => toast(GOOGLE_ERRORS.google_failed, { tone: 'error' }));
+    } else if (result === 'linked') {
+      refreshUser().then(() => toast('Google привязан к аккаунту.', { tone: 'success' }));
+    }
+  }, [result, error]);
+}
+
 export default function Account({ route, query = {} }) {
+  useGoogleReturn(query);
   const token = resetTokenOf(route, query);
   const verifyToken = route?.path === '/verify' && query.token ? String(query.token) : null;
   const signedIn = isSignedIn.value;

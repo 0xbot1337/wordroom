@@ -12,7 +12,7 @@ import { toErrorResponse } from '../src/errors.js';
 import { createKeyedLimiter, createLoginThrottle, rateLimitKey } from '../src/limits.js';
 import { PAGE_BYTES } from '../src/routes/sync.js';
 import { sendMail, tlsRequired } from '../src/smtp.js';
-import { bearer, login, makeApp, register, setupTestDb, uniqueEmail } from './helpers.js';
+import { bearer, login, makeApp, register, setupTestDb, uniqueEmail, startRegistration, TEST_CODE } from './helpers.js';
 
 const db = await setupTestDb();
 
@@ -263,7 +263,8 @@ describe('hardening against a live database', { skip: db.skip }, () => {
 
   test('API answers are no-store (tokens, user data, errors); dictionary lookups may be cached', async () => {
     const email = uniqueEmail('cache');
-    let res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, password: 'long enough 1' } });
+    await startRegistration(app, email);
+    let res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, code: TEST_CODE, password: 'long enough 1' } });
     assert.equal(res.headers['cache-control'], 'no-store', 'register answer carries a token');
     const { token } = res.json();
     for (const url of ['/api/auth/me', '/api/sync', '/api/stats']) {

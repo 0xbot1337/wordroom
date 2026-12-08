@@ -66,7 +66,7 @@ const sleep = (ms, signal) =>
  *          pollTimeoutSec?: number}} options
  * @returns {{stop: () => Promise<void>, ready: Promise<void>}}
  */
-export function startBot({ token, publicUrl, log, fetchImpl = fetch, pollTimeoutSec = 30 }) {
+export function startBot({ token, publicUrl, log, fetchImpl = fetch, pollTimeoutSec = 30, reply: replyTo = null }) {
   const controller = new AbortController();
   let stopped = false;
 
@@ -75,7 +75,7 @@ export function startBot({ token, publicUrl, log, fetchImpl = fetch, pollTimeout
   const call = apiCaller(token, fetchImpl, controller.signal, (pollTimeoutSec + 15) * 1000);
 
   async function handle(update) {
-    const reply = botReply(update, publicUrl);
+    const reply = replyTo ? await replyTo(update) : botReply(update, publicUrl);
     if (reply) await call('sendMessage', reply);
   }
 

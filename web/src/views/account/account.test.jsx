@@ -17,7 +17,8 @@ async function until(fn, timeout = 3000) {
     if (fn()) return;
     await tick(10);
   }
-  throw new Error(`condition not met: ${fn}`);
+  throw new Error(`condition not met: ${fn}
+${document.body.textContent.slice(0, 600)}`);
 }
 function typeInto(input, value) {
   input.value = value;
@@ -136,7 +137,7 @@ describe('account view', () => {
     await until(() => root.textContent.includes('Введи почту.'));
     expect(root.textContent).toContain('Введи пароль.');
     expect(email.getAttribute('aria-invalid')).toBe('true');
-    expect(calls.length).toBe(0);
+    expect(calls.filter(([u]) => !u.endsWith('/api/auth/providers')).length).toBe(0);
 
     root.querySelector('button[aria-label="Показать пароль"]').click();
     await until(() => password.type === 'text');
@@ -157,7 +158,7 @@ describe('account view', () => {
   it('shows the server message next to the e-mail when registering with a taken address', async () => {
     serverAvailable.value = true;
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
-      if (String(url).endsWith('/api/auth/register')) return json(409, { error: { code: 'email_taken', message: 'Эта почта уже зарегистрирована. Войди или восстанови пароль.' } });
+      if (String(url).endsWith('/api/auth/register/start')) return json(409, { error: { code: 'email_taken', message: 'Эта почта уже зарегистрирована. Войди или восстанови пароль.' } });
       return json(200, { ok: true });
     });
     render(<Account route={{ path: '/account' }} query={{}} />, root);
@@ -172,6 +173,37 @@ describe('account view', () => {
     await until(() => root.textContent.includes('Эта почта уже зарегистрирована'));
     expect(labelled(root, 'Почта').getAttribute('aria-invalid')).toBe('true');
     expect(store.isSignedIn.value).toBe(false);
+  });
+
+  it('registration asks for the mailed code before creating the account', async () => {
+    serverAvailable.value = true;
+    const calls = [];
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, opts = {}) => {
+      calls.push([String(url), opts.body]);
+      if (String(url).endsWith('/api/auth/register')) return json(201, { user: { id: 3, email: 'new@example.com', name: '' }, token: 'tok' });
+      if (String(url).includes('/api/sync')) return json(200, { rev: 0, items: [], reviews: [] });
+      return json(200, { ok: true });
+    });
+    render(<Account route={{ path: '/account' }} query={{}} />, root);
+    await until(() => root.querySelector('[role="radiogroup"]'));
+    byText(root, '[role="radio"]', 'Регистрация').click();
+    await until(() => labelled(root, 'Как к тебе обращаться'));
+    typeInto(labelled(root, 'Почта'), 'new@example.com');
+    typeInto(labelled(root, 'Пароль'), 'long-enough-pass');
+    await submit(root.querySelector('form'));
+    await until(() => labelled(root, 'Код из 6 цифр'));
+    expect(JSON.parse(calls.find(([u]) => u.endsWith('/api/auth/register/start'))[1])).toEqual({ email: 'new@example.com' });
+    expect(calls.some(([u]) => u.endsWith('/api/auth/register'))).toBe(false);
+    const code = labelled(root, 'Код из 6 цифр');
+    expect(code.getAttribute('autocomplete')).toBe('one-time-code');
+    await submit(root.querySelector('form'));
+    await until(() => root.textContent.includes('Введи код из 6 цифр.'));
+    typeInto(code, '12 34 56');
+    await submit(root.querySelector('form'));
+    await until(() => store.isSignedIn.value);
+    expect(JSON.parse(calls.find(([u]) => u.endsWith('/api/auth/register'))[1])).toEqual({
+      email: 'new@example.com', code: '123456', password: 'long-enough-pass', name: '',
+    });
   });
 
   it('renders the profile with sync status and guards account deletion with the password', async () => {

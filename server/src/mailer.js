@@ -19,14 +19,41 @@ export function createMailer({ config, log, onSend }) {
     }
     if (!config.production) {
       // Development only: the link is needed to test the reset flow without a mail server.
-      log.info({ to: msg.to, link: msg.link }, `mail (SMTP_URL not set, not sent): ${msg.subject}`);
+      log.info({ to: msg.to, link: msg.link, code: msg.code }, `mail (SMTP_URL not set, not sent): ${msg.subject}`);
     } else {
       log.warn({ kind: msg.kind }, 'SMTP_URL is not set: mail was not sent');
     }
   }
 
+  const CODE_TEXT = {
+    register: ['Код для регистрации в Wordroom', 'Кто-то (надеемся, ты) регистрируется в Wordroom с этим адресом.'],
+    link: ['Код для привязки почты к Wordroom', 'Этот адрес привязывают к аккаунту Wordroom.'],
+  };
+
   return {
     send,
+    /** @param {string} to @param {string} code 6 digits @param {'register'|'link'} purpose */
+    sendCode(to, code, purpose) {
+      const [subject, intro] = CODE_TEXT[purpose] ?? CODE_TEXT.register;
+      return send({
+        kind: `code_${purpose}`,
+        to,
+        code,
+        subject: `${code} — ${subject.toLowerCase()}`,
+        text: [
+          'Привет.',
+          '',
+          intro,
+          'Введи этот код на сайте, он действует 15 минут:',
+          '',
+          `    ${code}`,
+          '',
+          'Никому не сообщай код. Если это был не ты, просто удали письмо: без кода аккаунт не создать.',
+          '',
+          '— Wordroom',
+        ].join('\n'),
+      });
+    },
     /** @param {string} to @param {string} link */
     sendEmailVerification(to, link) {
       return send({

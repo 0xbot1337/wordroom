@@ -25,6 +25,13 @@ export function passwordError(password, mode = 'new') {
   return '';
 }
 
+export function codeError(code) {
+  const v = String(code ?? '').replace(/\s+/g, '');
+  if (!v) return 'Введи код из 6 цифр.';
+  if (!/^\d{6}$/.test(v)) return 'Код — это 6 цифр.';
+  return '';
+}
+
 export function nameError(name) {
   return Array.from(String(name ?? '').trim()).length > NAME_MAX ? `Имя длиннее ${NAME_MAX} символов. Сократи его.` : '';
 }
@@ -40,6 +47,8 @@ export function validate(kind, values) {
     set('name', nameError(values.name));
     set('email', emailError(values.email));
     set('password', passwordError(values.password, 'new'));
+  } else if (kind === 'code') {
+    set('code', codeError(values.code));
   } else if (kind === 'forgot') {
     set('email', emailError(values.email));
   } else if (kind === 'reset') {
@@ -64,6 +73,9 @@ export function apiFieldError(err) {
     case 'email_taken': return { field: 'email', message };
     case 'weak_password': return { field: 'password', message };
     case 'wrong_password': return { field: 'currentPassword', message };
+    case 'code_wrong':
+    case 'code_invalid':
+    case 'code_pending': return { field: 'code', message };
     default: return { field: null, message };
   }
 }

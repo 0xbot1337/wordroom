@@ -1,0 +1,40 @@
+// Merges one account into another when the learner proves they own both (e.g. a Telegram-only account from
+// the Mini App and an email account from the browser). Progress is combined last-writer-wins per key, every
+// moved row gets a fresh `rev` so the target's other devices pull it, and the source account is deleted.
+
+/** Takes the per-account sync locks (routes/sync.js) of both accounts, in id order so two merges cannot deadlock. */
+export async function lockAccounts(db, ...ids) {
+  for (const id of [...new Set(ids.map(Number))].sort((a, b) => a - b)) {
+    await db.query("SELECT pg_advisory_xact_lock(hashtextextended('wordroom-sync:' || $1::text, 0))", [id]);
+  }
+}
+
+/**
+ * Must run inside a transaction. Moves kv rows and reviews of `fromId` to `intoId` and deletes `fromId`.
+ * The caller moves identities (telegram_id, google_sub, email) afterwards: unique columns must be free first.
+ * @param {import('pg').PoolClient} db
+ */
+export async function mergeAccounts(db, fromId, intoId) {
+  if (Number(fromId) === Number(intoId)) return;
+  await lockAccounts(db, fromId, intoId);
+  await db.query(
+    `INSERT INTO kv AS kv (user_id, key, value, updated_at, deleted, size, rev)
+     SELECT $2, key, value, updated_at, deleted, size, nextval('kv_rev_seq') FROM kv WHERE user_id = $1
+     ON CONFLICT (user_id, key) DO UPDATE
+       SET value = EXCLUDED.value, updated_at = EXCLUDED.updated_at, deleted = EXCLUDED.deleted,
+           size = EXCLUDED.size, rev = EXCLUDED.rev
+     WHERE EXCLUDED.updated_at > kv.updated_at`,
+    [fromId, intoId],
+  );
+  await db.query(
+    `INSERT INTO reviews (user_id, k, r, t, mode, ms)
+     SELECT $2, k, r, t, mode, ms FROM reviews WHERE user_id = $1
+     ON CONFLICT (user_id, k, t) DO NOTHING`,
+    [fromId, intoId],
+  );
+  const { rows: [from] } = await db.query('SELECT name FROM users WHERE id = $1', [fromId]);
+  await db.query('DELETE FROM users WHERE id = $1', [fromId]); // cascades sessions, codes, kv, reviews
+  if (from?.name) {
+    await db.query("UPDATE users SET name = $2, updated_at = now() WHERE id = $1 AND name = ''", [intoId, from.name]);
+  }
+}

@@ -292,3 +292,11 @@ Keys synced: `p:*`, `settings`, `daily`, `focus`. Reviews are append-only (dedup
 - Open follow-ups: `search.json` lacks `rank`/`ipa`; levels over ~2 000 words (C2) could be split into parts
   to keep a C2 session under the 400 KB budget; a "merge or start clean" prompt when a different account
   signs in on a device that holds another account's data.
+- Identities (server/src/routes/identity.js, google.js, migration 004): an account is created only with a
+  proven address — sign-up is `register/start` (6-digit code by mail, 15 min, 5 attempts, 1/min and 5/h per
+  address) then `register` with the code. Telegram on the site works through the bot: the site makes a request
+  (`t.me/<bot>?start=login_<id>` or `link_<id>`), the bot answers with a code bound to that Telegram user, the
+  learner types it on the site. Linking proves both identities, so a Telegram-only account (Mini App) is merged
+  into the email account (kv last-writer-wins with fresh revs, reviews deduplicated); adding an email that has
+  its own account merges the other way. Google: OIDC code flow + PKCE, cookie session, back to
+  `#/account?google=…`; a Google-verified address takes over an account whose email was never verified.

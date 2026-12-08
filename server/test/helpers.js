@@ -11,6 +11,8 @@ import pg from 'pg';
 import { buildApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 import { createPool } from '../src/db.js';
+import { hashCode } from '../src/auth/codes.js';
+import { normalizeEmail } from '../src/routes/schemas.js';
 import { migrate } from '../src/migrations.js';
 
 export const TEST_DB = 'wordroom_test';
@@ -107,12 +109,12 @@ export async function setupTestDb() {
  * Builds an app against the test database. Rate limits are high unless overridden.
  * @param {{pool: pg.Pool, databaseUrl: string}} db
  */
-export async function makeApp(db, { env = {}, config = {}, onMail, mailer } = {}) {
+export async function makeApp(db, { env = {}, config = {}, onMail, mailer, fetchImpl } = {}) {
   const cfg = loadConfig(
     { NODE_ENV: 'test', DATABASE_URL: db.databaseUrl, WEB_DIST: 'Z:/nonexistent/wordroom-web-dist', ...env },
     { rateLimit: { global: 100_000, auth: 100_000 }, ...config },
   );
-  return buildApp({ config: cfg, pool: db.pool, logger: false, onMail, mailer });
+  return buildApp({ config: cfg, pool: db.pool, logger: false, onMail, mailer, fetchImpl });
 }
 
 export const bearer = (token) => ({ authorization: `Bearer ${token}` });
@@ -120,9 +122,25 @@ export const bearer = (token) => ({ authorization: `Bearer ${token}` });
 let counter = 0;
 export const uniqueEmail = (prefix = 'user') => `${prefix}${Date.now().toString(36)}${++counter}@example.com`;
 
-/** Registers a user and returns {token, user, cookie}. */
+export const TEST_CODE = '123456';
+
+/** Asks for a sign-up code and replaces it with TEST_CODE (the mailed one is random). */
+export async function startRegistration(app, email) {
+  await app.pg.query('DELETE FROM email_codes WHERE email = $1', [normalizeEmail(email)]); // no resend wait in tests
+  const res = await app.inject({ method: 'POST', url: '/api/auth/register/start', payload: { email } });
+  if (res.statusCode !== 200) return res;
+  await app.pg.query("UPDATE email_codes SET code_hash = $2 WHERE email = $1 AND purpose = 'register' AND used_at IS NULL", [
+    normalizeEmail(email),
+    hashCode(normalizeEmail(email), TEST_CODE),
+  ]);
+  return res;
+}
+
+/** Registers a user (code step included) and returns {token, user, cookie}. */
 export async function register(app, { email = uniqueEmail(), password = 'correct horse 1', name = 'Тест' } = {}) {
-  const res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, password, name } });
+  const started = await startRegistration(app, email);
+  if (started.statusCode !== 200) throw new Error(`register/start failed: ${started.statusCode} ${started.body}`);
+  const res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, code: TEST_CODE, password, name } });
   if (res.statusCode !== 201) throw new Error(`register failed: ${res.statusCode} ${res.body}`);
   const body = res.json();
   return { ...body, email, password, cookie: res.cookies.find((c) => c.name === 'wr_session') };

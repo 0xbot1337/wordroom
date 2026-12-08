@@ -21,9 +21,19 @@ describe('email verification', { skip: db.skip }, () => {
   const lastVerifyMail = (to) => outbox.filter((m) => m.kind === 'email_verification' && m.to === to).at(-1);
   const me = async (token) => (await app.inject({ method: 'GET', url: '/api/auth/me', headers: bearer(token) })).json().user;
 
-  test('register mails a one-time link; confirming it verifies the account', async () => {
+  /** An account from before sign-up codes: email never confirmed. */
+  async function legacyUser() {
     const u = await register(app);
-    assert.equal(u.user.emailVerified, false);
+    await db.pool.query('UPDATE users SET email_verified_at = NULL WHERE id = $1', [u.user.id]);
+    return u;
+  }
+
+  test('a legacy unverified account gets a one-time link; confirming it verifies the account', async () => {
+    const u = await legacyUser();
+    assert.equal(u.user.emailVerified, true, 'new accounts are verified by the sign-up code');
+    assert.equal((await me(u.token)).emailVerified, false);
+    const sent = await app.inject({ method: 'POST', url: '/api/auth/verify/request', headers: bearer(u.token) });
+    assert.equal(sent.statusCode, 200);
     await new Promise((r) => setImmediate(r));
     const token = tokenOf(lastVerifyMail(u.email));
     assert.ok(token, 'verification mail with a #/verify link');
@@ -44,9 +54,11 @@ describe('email verification', { skip: db.skip }, () => {
   });
 
   test('resend is throttled; an expired link is refused; a link for an old address is void', async () => {
-    const u = await register(app);
+    const u = await legacyUser();
     let res = await app.inject({ method: 'POST', url: '/api/auth/verify/request', headers: bearer(u.token) });
-    assert.equal(res.statusCode, 429, 'the registration mail was sent a moment ago');
+    assert.equal(res.statusCode, 200);
+    res = await app.inject({ method: 'POST', url: '/api/auth/verify/request', headers: bearer(u.token) });
+    assert.equal(res.statusCode, 429, 'a mail was sent a moment ago');
     assert.equal(res.json().error.code, 'too_soon');
     res = await app.inject({ method: 'POST', url: '/api/auth/verify/request' });
     assert.equal(res.statusCode, 401);
@@ -68,7 +80,7 @@ describe('email verification', { skip: db.skip }, () => {
   });
 
   test('a password reset also confirms the address', async () => {
-    const u = await register(app);
+    const u = await legacyUser();
     await app.inject({ method: 'POST', url: '/api/auth/reset/request', payload: { email: u.email } });
     await new Promise((r) => setImmediate(r));
     const mail = outbox.filter((m) => m.kind === 'password_reset' && m.to === u.email).at(-1);

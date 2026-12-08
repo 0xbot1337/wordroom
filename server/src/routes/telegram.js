@@ -2,7 +2,7 @@
 // the secret token set in setWebhook; the answer to a command goes back in the response body
 // ({method: 'sendMessage', ...}), so replying needs no outgoing request.
 import { timingSafeEqual } from 'node:crypto';
-import { botReply, webhookSecret } from '../bot.js';
+import { webhookSecret } from '../bot.js';
 
 /** @param {import('fastify').FastifyInstance} app */
 export default async function telegramRoutes(app) {
@@ -20,7 +20,7 @@ export default async function telegramRoutes(app) {
         reply.code(401);
         return { ok: false };
       }
-      const answer = botReply(request.body, config.publicUrl);
+      const answer = await app.telegramReply(request.body);
       return answer ? { method: 'sendMessage', ...answer } : { ok: true };
     },
   );

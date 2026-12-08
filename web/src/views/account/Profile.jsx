@@ -2,7 +2,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RefreshCw, LogOut, Trash2, KeyRound, Send, Check, CloudCheck, CloudOff, WifiOff, Cloud } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Dialog, Chip } from '../../components/index.js';
-import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser, requestEmailVerification } from '../../lib/auth.js';
+import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser, requestEmailVerification, providers } from '../../lib/auth.js';
+import { EmailLinkForm, GoogleButton, GoogleMark, TelegramCodeFlow } from './LinkFlows.jsx';
 import { syncStatus, syncNow } from '../../lib/sync.js';
 import { online, syncMeta, settings, updateSettings } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
@@ -122,20 +123,61 @@ function SyncCard() {
   );
 }
 
-function TelegramRow({ u }) {
+function TelegramRow({ u, offered }) {
   const tg = u.telegram;
+  const [open, setOpen] = useState(false);
   return (
-    <div class="acc-row">
+    <div class="acc-row acc-row--wrap">
       <Send class="acc-row__icon" aria-hidden="true" />
       <div class="acc-row__text">
         <p class="acc-row__label">Telegram</p>
         {tg ? (
-          <p class="muted">Аккаунт связан с Telegram{tg.username ? <> (<span class="acc-mono">@{tg.username}</span>)</> : null}. Открывай Wordroom из бота — вход выполнится сам.</p>
+          <p class="muted">Связан{tg.username ? <> с <span class="acc-mono">@{tg.username}</span></> : null}. Открывай Wordroom из бота — это тот же аккаунт, вход выполнится сам.</p>
         ) : (
-          <p class="muted">Не связан. Вход через Telegram-бота создаёт отдельный аккаунт: привязать его к почте пока нельзя.</p>
+          <p class="muted">Привяжи Telegram, чтобы открывать Wordroom из бота с тем же прогрессом. Если ты уже занимался в боте, прогресс объединится.</p>
         )}
       </div>
-      <Chip tone={tg ? 'good' : 'neutral'} size="s">{tg ? 'Связан' : 'Не связан'}</Chip>
+      {tg
+        ? <Chip tone="good" size="s" icon={Check}>Связан</Chip>
+        : offered && !open && <Button variant="secondary" icon={Send} onClick={() => setOpen(true)}>Привязать</Button>}
+      {open && !tg && (
+        <div class="acc-row__panel">
+          <TelegramCodeFlow mode="link" onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GoogleRow({ u }) {
+  return (
+    <div class="acc-row">
+      <span class="acc-row__icon acc-row__icon--brand"><GoogleMark /></span>
+      <div class="acc-row__text">
+        <p class="acc-row__label">Google</p>
+        <p class="muted">{u.google ? 'Связан: можно входить кнопкой «Войти через Google».' : 'Привяжи Google, чтобы входить в один клик без пароля.'}</p>
+      </div>
+      {u.google
+        ? <Chip tone="good" size="s" icon={Check}>Связан</Chip>
+        : <GoogleButton mode="link" block={false}>Привязать</GoogleButton>}
+    </div>
+  );
+}
+
+function AddEmailRow() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div class="acc-row acc-row--wrap">
+      <div class="acc-row__text">
+        <p class="acc-row__label">Почта</p>
+        <p class="muted">Добавь почту, чтобы входить на сайте в браузере и восстанавливать доступ. Если у почты уже есть аккаунт Wordroom, аккаунты объединятся.</p>
+      </div>
+      {!open && <Button variant="secondary" onClick={() => setOpen(true)}>Добавить почту</Button>}
+      {open && (
+        <div class="acc-row__panel">
+          <EmailLinkForm onDone={() => setOpen(false)} onCancel={() => setOpen(false)} />
+        </div>
+      )}
     </div>
   );
 }
@@ -246,7 +288,8 @@ export function Profile() {
   const [pwOpen, setPwOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
-  useEffect(() => { refreshUser(); }, []);
+  const [offer, setOffer] = useState({ google: false, telegram: false });
+  useEffect(() => { refreshUser(); providers().then(setOffer); }, []);
   if (!u) return null;
   const hasPassword = u.hasPassword ?? Boolean(u.email);
   const signOut = async () => {
@@ -273,8 +316,9 @@ export function Profile() {
       <Card padding="l" class="acc-card">
         <h2 class="acc-card__title">Данные аккаунта</h2>
         <NameCard u={u} />
-        {u.email && <EmailRow u={u} />}
-        <TelegramRow u={u} />
+        {u.email ? <EmailRow u={u} /> : <AddEmailRow />}
+        <TelegramRow u={u} offered={offer.telegram && !isTelegram.value} />
+        {(u.google || (offer.google && !isTelegram.value)) && <GoogleRow u={u} />}
       </Card>
 
       <SyncCard />

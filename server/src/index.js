@@ -50,7 +50,7 @@ if (config.telegramBotToken && config.telegramBot) {
   } else {
     bot = config.telegramBotMode === 'webhook'
       ? setupWebhook({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log })
-      : startBot({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log });
+      : startBot({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log, reply: app.telegramReply });
   }
 }
 

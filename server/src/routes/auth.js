@@ -1,4 +1,5 @@
-// /api/auth/* — email+password, Telegram Mini App, password change and reset.
+// /api/auth/* — email+password sign-in, Telegram Mini App, password change and reset, email verification links.
+// Registration (with an emailed code), Telegram codes and linking: routes/identity.js. Google: routes/google.js.
 import { burnPasswordCheck, hashPassword, passwordProblem, verifyPassword } from '../auth/password.js';
 import {
   clearSessionCookie,
@@ -78,45 +79,6 @@ export default async function authRoutes(app) {
     sendLater(request, 'email verification', () => app.mailer.sendEmailVerification(user.email, link));
     return true;
   }
-
-  app.post(
-    '/api/auth/register',
-    {
-      config: authLimit,
-      schema: {
-        body: {
-          type: 'object',
-          required: ['email', 'password'],
-          additionalProperties: false,
-          properties: { email: emailSchema, password: passwordSchema, name: nameSchema },
-        },
-        response: { 201: sessionResponse },
-      },
-    },
-    async (request, reply) => {
-      const email = normalizeEmail(request.body.email);
-      weakPassword(request.body.password);
-      const hash = await hashPassword(request.body.password);
-      const name = cleanName(request.body.name);
-      let user;
-      try {
-        ({ rows: [user] } = await app.pg.query(
-          'INSERT INTO users (email, password_hash, name) VALUES ($1, $2, $3) RETURNING *',
-          [email, hash, name],
-        ));
-      } catch (err) {
-        if (err.code === '23505') {
-          throw new ApiError(409, 'email_taken', 'Этот адрес уже зарегистрирован. Войди или восстанови пароль.');
-        }
-        throw err;
-      }
-      // A failed confirmation mail must not fail the registration: the profile offers to send it again.
-      await sendVerification(request, user).catch((err) =>
-        request.log.error({ err: { message: err.message } }, 'email verification not prepared'));
-      reply.code(201);
-      return issueSession(app, request, reply, user);
-    },
-  );
 
   app.post(
     '/api/auth/login',

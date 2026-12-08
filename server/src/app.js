@@ -18,6 +18,8 @@ import healthRoutes from './routes/health.js';
 import meRoutes from './routes/me.js';
 import statsRoutes from './routes/stats.js';
 import telegramRoutes from './routes/telegram.js';
+import identityRoutes from './routes/identity.js';
+import googleRoutes from './routes/google.js';
 import syncRoutes from './routes/sync.js';
 import wordRoutes from './routes/words.js';
 import { hasWebDist, inlineScriptHashes, registerStatic, wantsSpaFallback } from './static.js';
@@ -89,6 +91,7 @@ export async function buildApp(options = {}) {
   app.decorate('config', config);
   app.decorate('pg', pool);
   app.decorate('mailer', options.mailer ?? createMailer({ config, log: app.log, onSend: options.onMail }));
+  app.decorate('fetchImpl', options.fetchImpl ?? fetch); // outgoing HTTP (Google, Telegram); replaced in tests
   app.decorate('loginThrottle', createLoginThrottle(config.loginThrottle));
   app.decorateRequest('user', null);
   app.decorateRequest('session', null);
@@ -211,6 +214,8 @@ export async function buildApp(options = {}) {
   await app.register(syncRoutes);
   await app.register(wordRoutes);
   await app.register(statsRoutes);
+  await app.register(identityRoutes);
+  await app.register(googleRoutes);
   await app.register(telegramRoutes);
 
   if (webDist) await registerStatic(app, webDist);

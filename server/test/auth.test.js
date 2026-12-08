@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { cleanupExpired } from '../src/auth/session.js';
 import { hashToken } from '../src/auth/tokens.js';
-import { bearer, login, makeApp, register, setupTestDb, uniqueEmail } from './helpers.js';
+import { bearer, login, makeApp, register, setupTestDb, startRegistration, TEST_CODE, uniqueEmail } from './helpers.js';
 
 const db = await setupTestDb();
 
@@ -25,10 +25,11 @@ describe('auth', { skip: db.skip }, () => {
   });
 
   test('register normalizes the email, sets an httpOnly cookie and returns {user, token}', async () => {
+    assert.equal((await startRegistration(app, '  Alice.Smith@Example.COM ')).statusCode, 200);
     const res = await app.inject({
       method: 'POST',
       url: '/api/auth/register',
-      payload: { email: '  Alice.Smith@Example.COM ', password: 'secret-pass-1', name: '  Алиса  ' },
+      payload: { email: '  Alice.Smith@Example.COM ', code: TEST_CODE, password: 'secret-pass-1', name: '  Алиса  ' },
     });
     assert.equal(res.statusCode, 201);
     const body = res.json();
@@ -59,19 +60,21 @@ describe('auth', { skip: db.skip }, () => {
   test('register rejects a duplicate email in any letter case', async () => {
     const res = await app.inject({
       method: 'POST',
-      url: '/api/auth/register',
-      payload: { email: 'ALICE.SMITH@example.com', password: 'another-pass-1' },
+      url: '/api/auth/register/start',
+      payload: { email: 'ALICE.SMITH@example.com' },
     });
     assert.equal(res.statusCode, 409);
     assert.equal(res.json().error.code, 'email_taken');
   });
 
   test('register enforces the password policy and email format', async () => {
-    let res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email: uniqueEmail(), password: 'short' } });
+    const email = uniqueEmail();
+    await startRegistration(app, email);
+    let res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, code: TEST_CODE, password: 'short' } });
     assert.equal(res.statusCode, 400);
     assert.equal(res.json().error.code, 'weak_password');
     assert.match(res.json().error.message, /не короче 8/);
-    res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email: 'not-an-email', password: 'long-enough-1' } });
+    res = await app.inject({ method: 'POST', url: '/api/auth/register/start', payload: { email: 'not-an-email' } });
     assert.equal(res.statusCode, 400);
     assert.equal(res.json().error.code, 'invalid_request');
     res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email: uniqueEmail() } });

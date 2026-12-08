@@ -1,7 +1,7 @@
 // Account actions (ARCHITECTURE §5). Progress always stays on the device; signing in adds
 // cloud sync. The token is kept for Bearer auth (Telegram, cross-origin API); same-origin
 // deployments also get the httpOnly cookie.
-import { api, requireServer } from './api.js';
+import { api, apiUrl, requireServer } from './api.js';
 import { auth, setAuth, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
 import { startSync, stopSync, resetSyncCursor, syncNow } from './sync.js';
 
@@ -28,9 +28,16 @@ function accept(res) {
   return res.user;
 }
 
-export async function register({ email, password, name = '' }) {
+/** Step 1 of sign-up: mails a 6-digit code to the address (409 email_taken when it has an account). */
+export async function startRegistration(email) {
   await requireServer();
-  return accept(await api.post('/api/auth/register', { email, password, name }));
+  return api.post('/api/auth/register/start', { email });
+}
+
+/** Step 2: the code from the mail creates the account (its email is verified by the code). */
+export async function register({ email, code, password, name = '' }) {
+  await requireServer();
+  return accept(await api.post('/api/auth/register', { email, code, password, name }));
 }
 
 export async function login({ email, password }) {
@@ -98,4 +105,60 @@ export async function confirmEmail(token) {
   await requireServer();
   await api.post('/api/auth/verify/confirm', { token });
   if (auth.value) await refreshUser();
+}
+
+// ------------------------------------------------------------------ Telegram codes, linking, Google
+
+let providersCache = null;
+/** Which sign-in options this server offers: { google, telegram }. */
+export function providers() {
+  providersCache ??= api.get('/api/auth/providers').catch(() => {
+    providersCache = null;
+    return { google: false, telegram: false };
+  });
+  return providersCache;
+}
+
+/** Telegram sign-in on the site: returns { id, url } — open url (the bot), then confirm with the bot's code. */
+export async function startTelegramLogin() {
+  await requireServer();
+  return api.post('/api/auth/telegram/code/start', {});
+}
+
+export async function confirmTelegramLogin(id, code) {
+  return accept(await api.post('/api/auth/telegram/code/confirm', { id, code }));
+}
+
+/** Attaching Telegram to the signed-in account (a Telegram-only account is merged into it). */
+export const startTelegramLink = () => api.post('/api/auth/telegram/link/start', {});
+
+export async function confirmTelegramLink(id, code) {
+  const res = await api.post('/api/auth/telegram/link/confirm', { id, code });
+  if (res?.user) setAuth({ ...auth.value, user: res.user });
+  // Progress from the merged Telegram account now lives in this account: fetch it.
+  syncNow().catch(() => {});
+  return res?.user ?? null;
+}
+
+/** Adding an email to a Telegram/Google account: a code goes to the address. */
+export const startEmailLink = (email) => api.post('/api/auth/email/link/start', { email });
+
+/**
+ * Confirms the code. When the address already had an account, this account joins it and the server
+ * answers with a session there (token): switch to it like a sign-in.
+ */
+export async function confirmEmailLink({ email, code, password }) {
+  const res = await api.post('/api/auth/email/link/confirm', password ? { email, code, password } : { email, code });
+  if (res?.token) return accept(res);
+  if (res?.user) setAuth({ ...auth.value, user: res.user });
+  return res?.user ?? null;
+}
+
+/** Where the "Google" buttons go (a full-page redirect; the server answers back to #/account). */
+export const googleUrl = (mode = 'login') => apiUrl(`/api/auth/google/start?mode=${mode}`);
+
+/** After the Google redirect the session is in the httpOnly cookie: load the user and start sync. */
+export async function adoptCookieSession() {
+  const res = await api.get('/api/auth/me');
+  return accept({ user: res?.user, token: null });
 }

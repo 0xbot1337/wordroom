@@ -1,9 +1,11 @@
 // Sign in / register / forgot password / set a new password from a reset link.
 // Visible labels, inline errors, real autocomplete names so password managers fill and save.
-import { useRef, useState } from 'preact/hooks';
-import { LogIn, UserPlus, Mail, KeyRound } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { LogIn, UserPlus, Mail, KeyRound, Send } from 'lucide-preact';
 import { Button, Field, TextInput, Segmented, Card } from '../../components/index.js';
-import { login, register, requestPasswordReset, confirmPasswordReset } from '../../lib/auth.js';
+import { login, register, startRegistration, requestPasswordReset, confirmPasswordReset, providers } from '../../lib/auth.js';
+import { isTelegram } from '../../lib/telegram.js';
+import { CodeField, GoogleButton, TelegramCodeFlow } from './LinkFlows.jsx';
 import { navigate } from '../../lib/router.js';
 import { toast } from '../../lib/toast.js';
 import { PasswordInput } from './PasswordInput.jsx';
@@ -39,21 +41,39 @@ function focusFirstError(form, errors) {
 
 export function AuthForm({ initialMode = 'login', onDone }) {
   const [mode, setMode] = useState(initialMode);
-  const f = useForm({ name: '', email: '', password: '' });
+  const f = useForm({ name: '', email: '', password: '', code: '' });
   const formRef = useRef(null);
   const [sentTo, setSentTo] = useState('');
+  // Sign-up: the address the 6-digit code was mailed to (the account is created only with that code).
+  const [codeTo, setCodeTo] = useState('');
+  const [viaTelegram, setViaTelegram] = useState(false);
+  const [offer, setOffer] = useState({ google: false, telegram: false });
+  useEffect(() => { providers().then(setOffer); }, []);
 
   const switchMode = (m) => {
     setMode(m);
     f.setErrors({});
     f.setFormError('');
     setSentTo('');
+    setCodeTo('');
+  };
+
+  const sendCode = async (email) => {
+    await startRegistration(email);
+    setCodeTo(email);
+    f.setValues((s) => ({ ...s, code: '' }));
+    toast(`Код отправлен на ${email}.`, { tone: 'success', id: 'signup-code' });
+  };
+
+  const resend = async () => {
+    f.setFormError('');
+    try { await sendCode(codeTo); } catch (err) { f.setErrors({ code: apiFieldError(err).message }); }
   };
 
   const submit = async (e) => {
     e.preventDefault();
     if (f.busy) return;
-    const kind = mode;
+    const kind = mode === 'register' && codeTo ? 'code' : mode;
     const errs = validate(kind, f.values);
     f.setErrors(errs);
     f.setFormError('');
@@ -66,8 +86,10 @@ export function AuthForm({ initialMode = 'login', onDone }) {
         toast('Вход выполнен. Прогресс синхронизируется.', { tone: 'success' });
         onDone?.();
       } else if (kind === 'register') {
-        await register({ email, password: f.values.password, name: f.values.name.trim() });
-        toast(`Аккаунт создан. Мы отправили на ${email} ссылку для подтверждения почты.`, { tone: 'success', duration: 8000 });
+        await sendCode(email);
+      } else if (kind === 'code') {
+        await register({ email: codeTo, code: f.values.code, password: f.values.password, name: f.values.name.trim() });
+        toast('Аккаунт создан. Прогресс с этого устройства уже сохраняется в облаке.', { tone: 'success' });
         onDone?.();
       } else if (kind === 'forgot') {
         await requestPasswordReset(email);
@@ -75,7 +97,8 @@ export function AuthForm({ initialMode = 'login', onDone }) {
       }
     } catch (err) {
       const { field, message } = apiFieldError(err);
-      if (field && field in f.values) {
+      // On the code step only the code field is on screen: other problems (taken email, weak password) go above.
+      if (field && field in f.values && (kind !== 'code' || field === 'code')) {
         f.setErrors({ [field]: message });
         focusFirstError(formRef.current, { [field]: message });
       } else {
@@ -114,33 +137,71 @@ export function AuthForm({ initialMode = 'login', onDone }) {
   }
 
   const isLogin = mode === 'login';
+  const others = (offer.google && !isTelegram.value) || offer.telegram;
+  if (viaTelegram) {
+    return (
+      <Card padding="l" class="acc-auth">
+        <h2 class="acc-auth__title">Вход через Telegram</h2>
+        <p class="muted">Пароль не нужен. Если аккаунта ещё нет, он создастся — уже подтверждённым через Telegram.</p>
+        <TelegramCodeFlow mode="login" onDone={onDone} onCancel={() => setViaTelegram(false)} />
+      </Card>
+    );
+  }
   return (
     <Card padding="l" class="acc-auth">
       <Segmented label="Вход или регистрация" options={MODES} value={mode} onChange={switchMode} block />
-      <form ref={formRef} class="stack" method="post" action="#" noValidate onSubmit={submit} aria-label={isLogin ? 'Вход' : 'Регистрация'}>
-        {!isLogin && (
-          <Field label="Как к тебе обращаться" optional error={f.errors.name}>
-            <TextInput type="text" autoComplete="given-name" maxLength={80} {...f.bind('name')} />
+      {codeTo && !isLogin ? (
+        <form ref={formRef} class="stack" method="post" action="#" noValidate onSubmit={submit} aria-label="Код подтверждения">
+          <p>Мы отправили код на <strong>{codeTo}</strong>. Введи его, чтобы создать аккаунт.</p>
+          <CodeField
+            value={f.values.code}
+            onInput={(v) => { f.setValues((s) => ({ ...s, code: v })); if (f.errors.code) f.setErrors((s) => ({ ...s, code: '' })); }}
+            error={f.errors.code}
+            hint="Код действует 15 минут. Письма нет — проверь «Спам»."
+            autoFocus
+          />
+          {f.formError && <p class="acc-form-error" role="alert">{f.formError}</p>}
+          <Button type="submit" size="l" block icon={UserPlus} loading={f.busy}>Создать аккаунт</Button>
+          <div class="row">
+            <button type="button" class="acc-link" onClick={resend}>Отправить код ещё раз</button>
+            <button type="button" class="acc-link" onClick={() => setCodeTo('')}>Изменить почту</button>
+          </div>
+        </form>
+      ) : (
+        <form ref={formRef} class="stack" method="post" action="#" noValidate onSubmit={submit} aria-label={isLogin ? 'Вход' : 'Регистрация'}>
+          {!isLogin && (
+            <Field label="Как к тебе обращаться" optional error={f.errors.name}>
+              <TextInput type="text" autoComplete="given-name" maxLength={80} {...f.bind('name')} />
+            </Field>
+          )}
+          <Field label="Почта" error={f.errors.email} hint={isLogin ? undefined : 'Пришлём на неё код: аккаунт создаётся только с подтверждённой почтой.'}>
+            <TextInput type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellcheck={false} {...f.bind('email')} />
           </Field>
-        )}
-        <Field label="Почта" error={f.errors.email}>
-          <TextInput type="email" inputMode="email" autoComplete="username" autoCapitalize="none" spellcheck={false} {...f.bind('email')} />
-        </Field>
-        <Field
-          label="Пароль"
-          error={f.errors.password}
-          hint={isLogin ? undefined : `Не короче ${PASSWORD_MIN} символов. Можно вставить пароль из менеджера паролей.`}
-        >
-          {(p) => <PasswordInput {...p} autoComplete={isLogin ? 'current-password' : 'new-password'} {...f.bind('password')} />}
-        </Field>
-        {f.formError && <p class="acc-form-error" role="alert">{f.formError}</p>}
-        <Button type="submit" size="l" block icon={isLogin ? LogIn : UserPlus} loading={f.busy}>
-          {isLogin ? 'Войти' : 'Создать аккаунт'}
-        </Button>
-        {isLogin && (
-          <button type="button" class="acc-link" onClick={() => switchMode('forgot')}>Забыл пароль?</button>
-        )}
-      </form>
+          <Field
+            label="Пароль"
+            error={f.errors.password}
+            hint={isLogin ? undefined : `Не короче ${PASSWORD_MIN} символов. Можно вставить пароль из менеджера паролей.`}
+          >
+            {(p) => <PasswordInput {...p} autoComplete={isLogin ? 'current-password' : 'new-password'} {...f.bind('password')} />}
+          </Field>
+          {f.formError && <p class="acc-form-error" role="alert">{f.formError}</p>}
+          <Button type="submit" size="l" block icon={isLogin ? LogIn : Mail} loading={f.busy}>
+            {isLogin ? 'Войти' : 'Получить код'}
+          </Button>
+          {isLogin && (
+            <button type="button" class="acc-link" onClick={() => switchMode('forgot')}>Забыл пароль?</button>
+          )}
+        </form>
+      )}
+      {others && (
+        <div class="stack stack--s acc-alt">
+          <p class="acc-or"><span>или</span></p>
+          {offer.google && !isTelegram.value && <GoogleButton />}
+          {offer.telegram && (
+            <Button variant="secondary" block icon={Send} onClick={() => setViaTelegram(true)}>Войти через Telegram</Button>
+          )}
+        </div>
+      )}
     </Card>
   );
 }

@@ -133,7 +133,7 @@ describe('security review', { skip: db.skip }, () => {
 
     test('emails with header/SMTP metacharacters are refused; names are cut by code point', async () => {
       for (const email of ['a>b@example.com', 'a@example.com>x', '"a"@example.com', 'a,b@example.com', 'a\u0001@example.com']) {
-        const res = await app.inject({ method: 'POST', url: '/api/auth/register', payload: { email, password: 'long-enough-1' } });
+        const res = await app.inject({ method: 'POST', url: '/api/auth/register/start', payload: { email } });
         assert.equal(res.statusCode, 400, email);
       }
       await register(app, { email: `o'brien+tag.${Date.now()}@example.co.uk` });
