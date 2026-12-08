@@ -1,4 +1,4 @@
-# Starts the portable PostgreSQL 18 used for local development.
+﻿# Starts the portable PostgreSQL 18 used for local development.
 $pg = "C:\Users\PC\tools\pgsql\bin"
 $data = "C:\Users\PC\tools\pgdata"
 & "$pg\pg_isready.exe" -h localhost -p 5432 | Out-Null
