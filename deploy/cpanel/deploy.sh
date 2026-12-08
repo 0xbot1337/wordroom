@@ -15,7 +15,11 @@ git pull --ff-only
 npm ci --no-audit --no-fund --loglevel=error
 npm run build -w web
 cp -a web/dist/. "$DOCROOT/"
-cp deploy/cpanel/.htaccess "$DOCROOT/.htaccess"
+# Keep the Passenger block cPanel writes into .htaccess: add our rules only once, in front of it.
+if ! grep -q 'Wordroom static hosting' "$DOCROOT/.htaccess" 2>/dev/null; then
+  { cat deploy/cpanel/.htaccess; echo; cat "$DOCROOT/.htaccess" 2>/dev/null || true; } > "$DOCROOT/.htaccess.new"
+  mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
+fi
 cd server
 node --env-file=.env scripts/migrate.js
 node scripts/words-from-data.js
