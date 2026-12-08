@@ -28,6 +28,28 @@ export function createMailer({ config, log, onSend }) {
   return {
     send,
     /** @param {string} to @param {string} link */
+    sendEmailVerification(to, link) {
+      return send({
+        kind: 'email_verification',
+        to,
+        link,
+        subject: 'Подтверди почту для Wordroom',
+        text: [
+          'Привет.',
+          '',
+          'Этот адрес указали при регистрации в Wordroom.',
+          'Чтобы подтвердить почту, открой ссылку в течение суток:',
+          '',
+          link,
+          '',
+          'Подтверждённая почта нужна, чтобы восстановить доступ к аккаунту и прогрессу.',
+          'Если ты не регистрировался, просто удали письмо.',
+          '',
+          '— Wordroom',
+        ].join('\n'),
+      });
+    },
+    /** @param {string} to @param {string} link */
     sendPasswordReset(to, link) {
       return send({
         kind: 'password_reset',

@@ -12,6 +12,7 @@ import { AuthForm, ResetPasswordForm } from './AuthForm.jsx';
 import { Profile } from './Profile.jsx';
 import { LocalOnly } from './LocalOnly.jsx';
 import { TelegramSignIn } from './TelegramSignIn.jsx';
+import { VerifyEmail } from './VerifyEmail.jsx';
 import './account.css';
 
 export function resetTokenOf(route, query = {}) {
@@ -22,10 +23,11 @@ export function resetTokenOf(route, query = {}) {
 
 export default function Account({ route, query = {} }) {
   const token = resetTokenOf(route, query);
+  const verifyToken = route?.path === '/verify' && query.token ? String(query.token) : null;
   const signedIn = isSignedIn.value;
   const server = serverAvailable.value;
   const [retrying, setRetrying] = useState(false);
-  useDocumentTitle(signedIn ? 'Профиль' : 'Вход');
+  useDocumentTitle(verifyToken ? 'Подтверждение почты' : signedIn ? 'Профиль' : 'Вход');
   useEffect(() => { if (!signedIn) detectServer(); }, [signedIn]);
 
   const retry = async () => {
@@ -35,7 +37,10 @@ export default function Account({ route, query = {} }) {
 
   let body;
   let lead;
-  if (signedIn) {
+  if (verifyToken) {
+    lead = 'Последний шаг регистрации.';
+    body = <VerifyEmail token={verifyToken} />;
+  } else if (signedIn) {
     lead = 'Аккаунт и синхронизация прогресса между устройствами.';
     body = <Profile />;
   } else if (token) {
@@ -59,7 +64,7 @@ export default function Account({ route, query = {} }) {
     <div class="page acc-page">
       <header class="page-head">
         <div class="page-head__text">
-          <h1>{signedIn ? 'Профиль' : 'Вход'}</h1>
+          <h1>{verifyToken ? 'Почта' : signedIn ? 'Профиль' : 'Вход'}</h1>
           <p class="page-head__lead">{lead}</p>
         </div>
       </header>

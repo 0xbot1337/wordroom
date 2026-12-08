@@ -89,3 +89,13 @@ export async function deleteAccount({ password } = {}) {
 }
 
 export { syncNow };
+
+/** Sends the email confirmation link again (signed in, email accounts only). */
+export const requestEmailVerification = () => api.post('/api/auth/verify/request', {});
+
+/** Confirms the address from the mailed link; refreshes the signed-in user when there is one. */
+export async function confirmEmail(token) {
+  await requireServer();
+  await api.post('/api/auth/verify/confirm', { token });
+  if (auth.value) await refreshUser();
+}

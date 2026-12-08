@@ -19,6 +19,7 @@ export const userSchema = {
   properties: {
     id: { type: 'integer' },
     email: { type: ['string', 'null'] },
+    emailVerified: { type: 'boolean' },
     name: { type: 'string' },
     telegram: {
       type: ['object', 'null'],

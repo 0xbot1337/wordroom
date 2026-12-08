@@ -1,7 +1,7 @@
 // Entry point: `npm start -w server` / `npm run dev -w server`.
 import { buildApp } from './app.js';
 import { cleanupExpired } from './auth/session.js';
-import { startBot } from './bot.js';
+import { setupWebhook, startBot } from './bot.js';
 import { loadConfig } from './config.js';
 import { trigramsSeeCyrillic } from './db.js';
 
@@ -48,7 +48,9 @@ if (config.telegramBotToken && config.telegramBot) {
   if (!config.publicUrl?.startsWith('https://')) {
     app.log.warn('Telegram bot not started: PUBLIC_URL must be an https:// address (Telegram requires HTTPS for Mini Apps)');
   } else {
-    bot = startBot({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log });
+    bot = config.telegramBotMode === 'webhook'
+      ? setupWebhook({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log })
+      : startBot({ token: config.telegramBotToken, publicUrl: config.publicUrl, log: app.log });
   }
 }
 

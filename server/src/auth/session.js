@@ -14,6 +14,7 @@ export function publicUser(row) {
   return {
     id: Number(row.id),
     email: row.email ?? null,
+    emailVerified: Boolean(row.email && row.email_verified_at),
     name: row.name ?? '',
     telegram: row.telegram_id ? { id: Number(row.telegram_id), username: row.telegram_username ?? null } : null,
     hasPassword: Boolean(row.password_hash),
@@ -102,7 +103,7 @@ export async function loadSession(app, request, reply) {
   const tokenHash = hashToken(found.token);
   const { rows } = await app.pg.query(
     `SELECT s.id AS session_id, s.expires_at, s.last_seen_at,
-            u.id, u.email, u.password_hash, u.name, u.telegram_id, u.telegram_username, u.created_at
+            u.id, u.email, u.email_verified_at, u.password_hash, u.name, u.telegram_id, u.telegram_username, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now()`,
     [tokenHash],
@@ -145,5 +146,6 @@ export function requireAuth(app) {
 export async function cleanupExpired(db) {
   const sessions = await db.query('DELETE FROM sessions WHERE expires_at < now()');
   const resets = await db.query("DELETE FROM password_resets WHERE expires_at < now() - interval '1 day'");
-  return { sessions: sessions.rowCount, resets: resets.rowCount };
+  const verifications = await db.query("DELETE FROM email_verifications WHERE expires_at < now() - interval '1 day'");
+  return { sessions: sessions.rowCount, resets: resets.rowCount + verifications.rowCount };
 }

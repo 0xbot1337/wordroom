@@ -25,6 +25,9 @@ import {
 const RESET_TTL_MINUTES = 60;
 const RESET_RESEND_SECONDS = 60;
 const RESET_MAX_PER_HOUR = 5;
+const VERIFY_TTL_HOURS = 24;
+const VERIFY_RESEND_SECONDS = 60;
+const VERIFY_MAX_PER_HOUR = 5;
 const LOOPBACK_HOST = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i;
 
 function weakPassword(password) {
@@ -42,6 +45,39 @@ export default async function authRoutes(app) {
   app.addHook('onClose', async () => {
     await Promise.allSettled([...pendingMail]);
   });
+
+  // Links in mail must point to our own site. PUBLIC_URL is the only trusted source; the Host header (which a
+  // caller controls) is used only for a server on this machine (localhost) in development.
+  const linkBase = (request) =>
+    config.publicUrl ||
+    (!config.production && LOOPBACK_HOST.test(request.host) ? `${request.protocol}://${request.host}` : null);
+
+  /** Sends after the response: the answer must not wait for (or reveal, by its timing) the SMTP conversation. */
+  function sendLater(request, what, fn) {
+    const sending = (async () => fn())()
+      .catch((err) => request.log.error({ err: { message: err.message } }, `${what} mail failed`))
+      .finally(() => pendingMail.delete(sending));
+    pendingMail.add(sending);
+  }
+
+  /** Creates a one-time confirmation link for the user's current email and mails it. */
+  async function sendVerification(request, user) {
+    const base = linkBase(request);
+    if (!base) {
+      request.log.warn('PUBLIC_URL is not set: email verification mail not sent');
+      return false;
+    }
+    const token = newToken();
+    await app.pg.query('DELETE FROM email_verifications WHERE user_id = $1 AND (expires_at < now() OR used_at IS NOT NULL)', [user.id]);
+    await app.pg.query(
+      `INSERT INTO email_verifications (token_hash, user_id, email, expires_at)
+       VALUES ($1, $2, $3, now() + make_interval(hours => $4))`,
+      [hashToken(token), user.id, user.email, VERIFY_TTL_HOURS],
+    );
+    const link = `${base}/#/verify?token=${token}`;
+    sendLater(request, 'email verification', () => app.mailer.sendEmailVerification(user.email, link));
+    return true;
+  }
 
   app.post(
     '/api/auth/register',
@@ -74,6 +110,9 @@ export default async function authRoutes(app) {
         }
         throw err;
       }
+      // A failed confirmation mail must not fail the registration: the profile offers to send it again.
+      await sendVerification(request, user).catch((err) =>
+        request.log.error({ err: { message: err.message } }, 'email verification not prepared'));
       reply.code(201);
       return issueSession(app, request, reply, user);
     },
@@ -228,11 +267,7 @@ export default async function authRoutes(app) {
     },
     async (request) => {
       const email = normalizeEmail(request.body.email);
-      // The link must point to our own site. PUBLIC_URL is the only trusted source; the Host header (which a
-      // caller controls) is used only for a server on this machine (localhost) in development.
-      const base =
-        config.publicUrl ||
-        (!config.production && LOOPBACK_HOST.test(request.host) ? `${request.protocol}://${request.host}` : null);
+      const base = linkBase(request);
       // Unexpired rows are at most RESET_TTL_MINUTES (one hour) old, so counting them counts the last hour.
       const { rows: [user] } = await app.pg.query(
         `SELECT u.id, u.email,
@@ -258,11 +293,7 @@ export default async function authRoutes(app) {
           [hashToken(token), user.id, RESET_TTL_MINUTES],
         );
         const link = `${base}/#/reset?token=${token}`;
-        // Not awaited: the answer must not wait for (or reveal, by its timing) the SMTP conversation.
-        const sending = (async () => app.mailer.sendPasswordReset(user.email, link))()
-          .catch((err) => request.log.error({ err: { message: err.message } }, 'password reset mail failed'))
-          .finally(() => pendingMail.delete(sending));
-        pendingMail.add(sending);
+        sendLater(request, 'password reset', () => app.mailer.sendPasswordReset(user.email, link));
       }
       return { ok: true };
     },
@@ -297,13 +328,83 @@ export default async function authRoutes(app) {
         );
         if (!reset) throw invalid();
         const { rows: [user] } = await db.query(
-          'UPDATE users SET password_hash = $2, updated_at = now() WHERE id = $1 RETURNING email',
+          // The reset link reached this mailbox, so the address is confirmed as well.
+          `UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, now()), updated_at = now()
+            WHERE id = $1 RETURNING email`,
           [reset.user_id, hash],
         );
         await db.query('UPDATE password_resets SET used_at = now() WHERE user_id = $1 AND used_at IS NULL', [reset.user_id]);
         await db.query('DELETE FROM sessions WHERE user_id = $1', [reset.user_id]);
         return user.email;
       }).then((email) => email && app.loginThrottle.reset(normalizeEmail(email)));
+      return { ok: true };
+    },
+  );
+
+  app.post(
+    '/api/auth/verify/request',
+    { config: authLimit, preParsing: authenticate, schema: { response: { 200: okSchema } } },
+    async (request) => {
+      const user = request.user;
+      if (!user.email) throw new ApiError(400, 'no_email', 'У аккаунта нет почты: подтверждать нечего.');
+      if (user.email_verified_at) return { ok: true };
+      const { rows: [stats] } = await app.pg.query(
+        `SELECT EXISTS (SELECT 1 FROM email_verifications
+                        WHERE user_id = $1 AND created_at > now() - make_interval(secs => $2)) AS recent,
+                (SELECT count(*) FROM email_verifications
+                  WHERE user_id = $1 AND created_at > now() - interval '1 hour')::int AS last_hour`,
+        [user.id, VERIFY_RESEND_SECONDS],
+      );
+      if (stats.recent || stats.last_hour >= VERIFY_MAX_PER_HOUR) {
+        throw new ApiError(
+          429,
+          'too_soon',
+          stats.recent
+            ? 'Письмо только что отправлено. Проверь почту и папку «Спам» или попробуй через минуту.'
+            : 'Слишком много писем за час. Попробуй позже.',
+        );
+      }
+      if (!(await sendVerification(request, user))) {
+        throw new ApiError(503, 'mail_disabled', 'Отправка писем на этом сервере не настроена.');
+      }
+      return { ok: true };
+    },
+  );
+
+  app.post(
+    '/api/auth/verify/confirm',
+    {
+      config: authLimit,
+      schema: {
+        body: {
+          type: 'object',
+          required: ['token'],
+          additionalProperties: false,
+          properties: { token: { type: 'string', maxLength: 64 } },
+        },
+        response: { 200: okSchema },
+      },
+    },
+    async (request) => {
+      const { token } = request.body;
+      const invalid = () =>
+        new ApiError(400, 'verify_invalid', 'Ссылка для подтверждения недействительна или устарела. Отправь письмо ещё раз из профиля.');
+      if (!new RegExp(TOKEN_PATTERN).test(token)) throw invalid();
+      await withTransaction(app.pg, async (db) => {
+        const { rows: [row] } = await db.query(
+          `SELECT v.user_id, v.used_at, v.expires_at > now() AS fresh, (u.email = v.email) AS same_email,
+                  u.email_verified_at IS NOT NULL AS verified
+             FROM email_verifications v JOIN users u ON u.id = v.user_id
+            WHERE v.token_hash = $1 FOR UPDATE OF v, u`,
+          [hashToken(token)],
+        );
+        if (!row || !row.same_email) throw invalid();
+        // Opening the link twice (mail scanners, a second tap) is fine once the address is confirmed.
+        if (row.verified) return;
+        if (row.used_at || !row.fresh) throw invalid();
+        await db.query('UPDATE users SET email_verified_at = now(), updated_at = now() WHERE id = $1', [row.user_id]);
+        await db.query('UPDATE email_verifications SET used_at = now() WHERE user_id = $1 AND used_at IS NULL', [row.user_id]);
+      });
       return { ok: true };
     },
   );

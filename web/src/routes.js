@@ -56,6 +56,7 @@ export const routes = [
   { path: '/onboarding', name: 'onboarding', title: 'Знакомство', load: Onboarding, meta: { hideBack: true } },
   { path: '/account', name: 'account', title: 'Профиль', load: Account },
   { path: '/reset', name: 'reset', title: 'Новый пароль', load: Account, meta: { hideBack: true } },
+  { path: '/verify', name: 'verify', title: 'Подтверждение почты', load: Account, meta: { hideBack: true } },
   { path: '/settings', name: 'settings', title: 'Настройки', load: Settings },
   { path: '/settings/offline', name: 'settings-offline', title: 'Офлайн-режим', load: OfflineSettings },
   { path: '/sources', name: 'sources', title: 'Источники', load: Sources },

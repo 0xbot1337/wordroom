@@ -1,11 +1,59 @@
-// Optional Telegram bot (long polling, Bot API over fetch). Runs only when TELEGRAM_BOT_TOKEN and
-// PUBLIC_URL are set. Answers /start with a button that opens the Mini App and sets the chat menu button.
-// Run it in exactly one server instance (TELEGRAM_BOT=false on the others): Telegram allows one poller.
+// Optional Telegram bot (Bot API over fetch). Runs only when TELEGRAM_BOT_TOKEN and an https PUBLIC_URL are set.
+// Answers /start with a button that opens the Mini App and sets the chat menu button, commands and description.
+// Two modes (TELEGRAM_BOT_MODE):
+//  - webhook (default in production): Telegram POSTs updates to /api/telegram/webhook (routes/telegram.js) and
+//    the reply goes back in the HTTP response. Works with any number of processes and with hosts that stop an
+//    idle app (Passenger): the request itself starts it.
+//  - polling: one long-polling loop. Run it in exactly one server instance: Telegram allows one poller.
+import { createHmac } from 'node:crypto';
 
 const API = 'https://api.telegram.org';
 const START_TEXT =
   'Привет. Wordroom — тренажёр английских слов: короткие занятия каждый день, повторения по расписанию, ' +
   'карта слов и словарь. Нажми кнопку ниже, чтобы открыть приложение.';
+
+const SHORT_DESCRIPTION = 'Английские слова каждый день: занятия, повторения по расписанию, аудирование и карта слов.';
+const DESCRIPTION =
+  'Wordroom — тренажёр английских слов от A1 до C2. Короткие занятия, умные повторения, аудирование, ' +
+  'тест уровня и карта связей между словами. Прогресс сохраняется и синхронизируется между устройствами.';
+
+/** Secret Telegram sends back in X-Telegram-Bot-Api-Secret-Token; derived from the token, so no extra setting. */
+export const webhookSecret = (token) => createHmac('sha256', token).update('wordroom-telegram-webhook').digest('hex');
+
+/** The reply to one update (sendMessage parameters), or null when the update needs no answer. */
+export function botReply(update, publicUrl) {
+  const msg = update?.message;
+  if (!msg?.chat || typeof msg.text !== 'string') return null;
+  const command = msg.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
+  if (!['/start', '/help', '/app'].includes(command)) return null;
+  return {
+    chat_id: msg.chat.id,
+    text: START_TEXT,
+    reply_markup: { inline_keyboard: [[{ text: 'Открыть Wordroom', web_app: { url: publicUrl } }]] },
+  };
+}
+
+function apiCaller(token, fetchImpl, signal, timeoutMs) {
+  // The token is part of the URL: never log the URL, only the method name and Telegram's description.
+  return async function call(method, body = {}) {
+    const res = await fetchImpl(`${API}/bot${token}/${method}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
+    });
+    const json = await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status}` }));
+    if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.error_code ?? res.status} ${json.description ?? ''}`.trim());
+    return json.result;
+  };
+}
+
+async function setupProfile(call, publicUrl) {
+  await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Wordroom', web_app: { url: publicUrl } } });
+  await call('setMyCommands', { commands: [{ command: 'start', description: 'Открыть Wordroom' }] });
+  await call('setMyShortDescription', { short_description: SHORT_DESCRIPTION });
+  await call('setMyDescription', { description: DESCRIPTION });
+}
 
 const sleep = (ms, signal) =>
   new Promise((resolve) => {
@@ -22,39 +70,18 @@ export function startBot({ token, publicUrl, log, fetchImpl = fetch, pollTimeout
   const controller = new AbortController();
   let stopped = false;
 
-  // The token is part of the URL: never log the URL, only the method name and Telegram's description.
-  async function call(method, body = {}) {
-    const res = await fetchImpl(`${API}/bot${token}/${method}`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-      // A connection that silently hangs must not stall polling forever: long polls end after
-      // pollTimeoutSec, so anything much slower than that is a dead connection.
-      signal: AbortSignal.any([controller.signal, AbortSignal.timeout((pollTimeoutSec + 15) * 1000)]),
-    });
-    const json = await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status}` }));
-    if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.error_code ?? res.status} ${json.description ?? ''}`.trim());
-    return json.result;
-  }
-
-  const openButton = { text: 'Открыть Wordroom', web_app: { url: publicUrl } };
+  // A connection that silently hangs must not stall polling forever: long polls end after
+  // pollTimeoutSec, so anything much slower than that is a dead connection.
+  const call = apiCaller(token, fetchImpl, controller.signal, (pollTimeoutSec + 15) * 1000);
 
   async function handle(update) {
-    const msg = update.message;
-    if (!msg?.chat || typeof msg.text !== 'string') return;
-    const command = msg.text.trim().split(/\s+/)[0].split('@')[0].toLowerCase();
-    if (!['/start', '/help', '/app'].includes(command)) return;
-    await call('sendMessage', {
-      chat_id: msg.chat.id,
-      text: START_TEXT,
-      reply_markup: { inline_keyboard: [[openButton]] },
-    });
+    const reply = botReply(update, publicUrl);
+    if (reply) await call('sendMessage', reply);
   }
 
   async function setup() {
     await call('deleteWebhook', { drop_pending_updates: false });
-    await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Wordroom', web_app: { url: publicUrl } } });
-    await call('setMyCommands', { commands: [{ command: 'start', description: 'Открыть Wordroom' }] });
+    await setupProfile(call, publicUrl);
     log.info('telegram bot: menu button set, polling for updates');
   }
 
@@ -101,6 +128,51 @@ export function startBot({ token, publicUrl, log, fetchImpl = fetch, pollTimeout
       stopped = true;
       controller.abort();
       await done.catch(() => {});
+    },
+  };
+}
+
+/**
+ * Webhook mode: points Telegram at ${publicUrl}/api/telegram/webhook and sets the bot profile. Retries with
+ * backoff until it succeeds (the server keeps working meanwhile). Safe to run in every process.
+ * @param {{token: string, publicUrl: string, log: import('fastify').FastifyBaseLogger, fetchImpl?: typeof fetch}} options
+ * @returns {{stop: () => Promise<void>, ready: Promise<boolean>}}
+ */
+export function setupWebhook({ token, publicUrl, log, fetchImpl = fetch }) {
+  const controller = new AbortController();
+  const call = apiCaller(token, fetchImpl, controller.signal, 20_000);
+  const url = `${publicUrl}/api/telegram/webhook`;
+  const ready = (async () => {
+    let backoff = 2000;
+    while (!controller.signal.aborted) {
+      try {
+        const info = await call('getWebhookInfo');
+        // Every process start runs this; only change the webhook when it differs (keeps pending updates).
+        if (info?.url !== url) {
+          await call('setWebhook', {
+            url,
+            secret_token: webhookSecret(token),
+            allowed_updates: ['message'],
+            max_connections: 10,
+          });
+          log.info('telegram bot: webhook set');
+        }
+        await setupProfile(call, publicUrl);
+        return true;
+      } catch (err) {
+        if (controller.signal.aborted) break;
+        log.warn({ err: { message: err.message } }, 'telegram webhook setup failed, retrying');
+        await sleep(backoff, controller.signal);
+        backoff = Math.min(backoff * 2, 10 * 60_000);
+      }
+    }
+    return false;
+  })();
+  return {
+    ready,
+    async stop() {
+      controller.abort();
+      await ready.catch(() => {});
     },
   };
 }

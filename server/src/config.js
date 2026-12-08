@@ -65,6 +65,10 @@ export function loadConfig(env = process.env, overrides = {}) {
     sessionDays: int(env.SESSION_DAYS, 60, { min: 1, max: 3650, name: 'SESSION_DAYS' }),
     telegramBotToken: (env.TELEGRAM_BOT_TOKEN || '').trim() || null,
     telegramBot: bool(env.TELEGRAM_BOT, true),
+    // webhook needs an https PUBLIC_URL reachable by Telegram; polling suits local development.
+    telegramBotMode: ['webhook', 'polling'].includes((env.TELEGRAM_BOT_MODE || '').trim())
+      ? env.TELEGRAM_BOT_MODE.trim()
+      : production && (publicUrl || '').startsWith('https://') ? 'webhook' : 'polling',
     smtpUrl: (env.SMTP_URL || '').trim() || null,
     mailFrom: (env.MAIL_FROM || '').trim() || null,
     webDist: isAbsolute(webDist) ? webDist : resolve(SERVER_DIR, webDist),

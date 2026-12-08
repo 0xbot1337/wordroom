@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RefreshCw, LogOut, Trash2, KeyRound, Send, Check, CloudCheck, CloudOff, WifiOff, Cloud } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Dialog, Chip } from '../../components/index.js';
-import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser } from '../../lib/auth.js';
+import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser, requestEmailVerification } from '../../lib/auth.js';
 import { syncStatus, syncNow } from '../../lib/sync.js';
 import { online, syncMeta, settings, updateSettings } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
@@ -47,6 +47,47 @@ function NameCard({ u }) {
         {saved ? 'Сохранено' : 'Сохранить'}
       </Button>
     </form>
+  );
+}
+
+function EmailRow({ u }) {
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const resend = async () => {
+    setBusy(true);
+    try {
+      await requestEmailVerification();
+      setSent(true);
+      toast(`Письмо отправлено на ${u.email}. Проверь и папку «Спам».`, { tone: 'success', id: 'verify-mail' });
+    } catch (err) {
+      toast(err?.message || 'Не получилось отправить письмо. Попробуй ещё раз.', { tone: 'error', id: 'verify-mail' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const verified = u.emailVerified !== false; // older servers do not report it
+  return (
+    <div class="acc-row">
+      <div class="acc-row__text">
+        <p class="acc-row__label">Почта</p>
+        <p class="muted acc-mono">{u.email}</p>
+        <div class="acc-email-status">
+          {verified
+            ? <Chip tone="good" size="s" icon={Check}>Подтверждена</Chip>
+            : <Chip tone="warn" size="s">Не подтверждена</Chip>}
+        </div>
+        {!verified && (
+          <p class="muted acc-note">
+            {sent
+              ? 'Открой ссылку из письма. Если его нет, загляни в «Спам».'
+              : 'Мы отправили ссылку при регистрации. Подтверждённая почта нужна, чтобы восстановить доступ к аккаунту.'}
+          </p>
+        )}
+      </div>
+      {!verified && (
+        <Button variant="secondary" icon={Send} loading={busy} onClick={resend}>{sent ? 'Ещё раз' : 'Отправить письмо'}</Button>
+      )}
+    </div>
   );
 }
 
@@ -232,14 +273,7 @@ export function Profile() {
       <Card padding="l" class="acc-card">
         <h2 class="acc-card__title">Данные аккаунта</h2>
         <NameCard u={u} />
-        {u.email && (
-          <div class="acc-row">
-            <div class="acc-row__text">
-              <p class="acc-row__label">Почта</p>
-              <p class="muted acc-mono">{u.email}</p>
-            </div>
-          </div>
-        )}
+        {u.email && <EmailRow u={u} />}
         <TelegramRow u={u} />
       </Card>
 

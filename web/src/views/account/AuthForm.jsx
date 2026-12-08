@@ -67,7 +67,7 @@ export function AuthForm({ initialMode = 'login', onDone }) {
         onDone?.();
       } else if (kind === 'register') {
         await register({ email, password: f.values.password, name: f.values.name.trim() });
-        toast('Аккаунт создан. Прогресс с этого устройства уже сохраняется в облаке.', { tone: 'success' });
+        toast(`Аккаунт создан. Мы отправили на ${email} ссылку для подтверждения почты.`, { tone: 'success', duration: 8000 });
         onDone?.();
       } else if (kind === 'forgot') {
         await requestPasswordReset(email);
