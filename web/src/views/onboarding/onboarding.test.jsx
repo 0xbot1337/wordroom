@@ -48,7 +48,7 @@ describe('onboarding guard', () => {
     expect(guard({ route: route('/library'), settings: { onboardingDone: false }, progress: new Map() })).toBe('/onboarding');
   });
   it('leaves open pages alone', () => {
-    for (const p of ['/onboarding', '/placement', '/sources', '/account']) {
+    for (const p of ['/onboarding', '/placement', '/sources', '/account', '/reset', '/verify']) {
       expect(guard({ route: route(p), settings: {}, progress: new Map() })).toBeNull();
     }
   });
