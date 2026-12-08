@@ -25,4 +25,7 @@ node --env-file=.env scripts/migrate.js
 node scripts/words-from-data.js
 node --env-file=.env scripts/seed-words.js
 mkdir -p tmp && touch tmp/restart.txt
+# LiteSpeed applies restart.txt lazily: end the running app process so the next request starts the new code
+# with the current server/.env (variables saved in the cPanel UI also reach it only after LiteSpeed's own restart).
+pkill -f "lsnode:$HOME/wordroom-app/server/" 2>/dev/null || true
 echo "Опубликовано: $DOCROOT, сервер перезапущен"

@@ -2,7 +2,7 @@
 // Visible labels, inline errors, real autocomplete names so password managers fill and save.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LogIn, UserPlus, Mail, KeyRound, Send } from 'lucide-preact';
-import { Button, Field, TextInput, Segmented, Card } from '../../components/index.js';
+import { Button, Field, TextInput, Segmented, Card, LegalLinks } from '../../components/index.js';
 import { login, register, startRegistration, requestPasswordReset, confirmPasswordReset, providers } from '../../lib/auth.js';
 import { isTelegram } from '../../lib/telegram.js';
 import { CodeField, GoogleButton, TelegramCodeFlow } from './LinkFlows.jsx';
@@ -193,6 +193,7 @@ export function AuthForm({ initialMode = 'login', onDone }) {
           )}
         </form>
       )}
+      <LegalLinks consent class="acc-legal" />
       {others && (
         <div class="stack stack--s acc-alt">
           <p class="acc-or"><span>или</span></p>

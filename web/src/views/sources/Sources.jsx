@@ -10,6 +10,7 @@ import {
   DICTIONARY_LICENSE, FALLBACK_SOURCES, FONTS, ICONS, MUSIC, SOFTWARE, LICENSE_FILES, licenseUrl, parseAttributions, linkify,
 } from './credits.js';
 import './sources.css';
+import { LegalLinks } from '../../components/index.js';
 
 const asset = (path) => (typeof document !== 'undefined' ? new URL(path, document.baseURI).href : path);
 
@@ -186,6 +187,11 @@ export default function Sources() {
           <Ext href="https://github.com/0xbot1337/wordroom/issues">issues репозитория</Ext> — мы добавим
           твоё имя или уберём трек.
         </p>
+      </Section>
+
+      <Section id="src-legal" title="Документы">
+        <p>Какие данные собирает Wordroom и как ими пользоваться — в двух документах:</p>
+        <LegalLinks />
       </Section>
 
       <Section id="src-software" title="Программы">

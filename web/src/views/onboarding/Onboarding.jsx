@@ -3,7 +3,7 @@
 // «Готово» writes settings { onboardingDone, level, dailyNew } in one update.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BookOpen, Blocks, Image, Waypoints, WifiOff, Gauge, ListChecks, ArrowLeft } from 'lucide-preact';
-import { Button, Card, ErrorState, Logo, ProgressBar, Skeleton } from '../../components/index.js';
+import { Button, Card, ErrorState, Logo, ProgressBar, Skeleton, LegalLinks } from '../../components/index.js';
 import { getManifest, getPlacement } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { navigate, href, useSessionMode } from '../../lib/router.js';
@@ -101,6 +101,7 @@ function StepIntro({ headRef, manifest, slow, onNext }) {
       <div class="ob-actions">
         <Button size="l" onClick={onNext}>Дальше</Button>
       </div>
+      <LegalLinks consent class="ob-legal" />
     </section>
   );
 }
