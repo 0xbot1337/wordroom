@@ -1,8 +1,10 @@
 #!/bin/bash
 # Update and publish Wordroom on cPanel shared hosting (run from the cPanel Terminal):
 #   bash ~/wordroom-app/deploy/cpanel/deploy.sh
-# Pulls the latest code, builds the web app with limited threads (shared hosting process limits)
-# and copies the build into the domain folder.
+# Pulls the latest code, builds the web app with limited threads (shared hosting process limits),
+# copies the build into the domain folder, applies database migrations, reloads the dictionary
+# into PostgreSQL and restarts the Node.js app (cPanel "Setup Node.js App", root wordroom-app/server,
+# startup file passenger.cjs, settings in server/.env).
 set -euo pipefail
 APP="${APP:-$HOME/wordroom-app}"
 DOCROOT="${DOCROOT:-$HOME/wordroom.by}"
@@ -14,4 +16,9 @@ npm ci --no-audit --no-fund --loglevel=error
 npm run build -w web
 cp -a web/dist/. "$DOCROOT/"
 cp deploy/cpanel/.htaccess "$DOCROOT/.htaccess"
-echo "Опубликовано в $DOCROOT"
+cd server
+node --env-file=.env scripts/migrate.js
+node scripts/words-from-data.js
+node --env-file=.env scripts/seed-words.js
+mkdir -p tmp && touch tmp/restart.txt
+echo "Опубликовано: $DOCROOT, сервер перезапущен"

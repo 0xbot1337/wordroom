@@ -3,7 +3,8 @@
 // published data in web/public/data, so a server can be seeded from a plain git checkout without
 // running the dictionary pipeline.
 // Usage: node scripts/words-from-data.js [dataDir] [outFile]
-import { createWriteStream, readFileSync } from 'node:fs';
+import { createWriteStream, mkdirSync, readFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { resolve } from 'node:path';
 import { SERVER_DIR } from '../src/config.js';
 
@@ -12,6 +13,7 @@ const outFile = resolve(process.argv[3] || resolve(SERVER_DIR, '../pipeline/out/
 const read = (rel) => JSON.parse(readFileSync(resolve(dataDir, rel), 'utf8'));
 
 const manifest = read('manifest.json');
+mkdirSync(dirname(outFile), { recursive: true });
 const out = createWriteStream(outFile);
 let count = 0;
 for (const level of manifest.levels) {
