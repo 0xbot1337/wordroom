@@ -48,7 +48,7 @@ export const valueBytes = (value) => {
 };
 const tooLargeWarned = new Set();
 
-const KEY_NAMES = { settings: 'настройки', daily: 'план на день', focus: 'заметки и таймер фокуса' };
+const KEY_NAMES = { settings: 'настройки', daily: 'план на день', focus: 'заметки и таймер фокуса', theory: 'прогресс по грамматике' };
 const keyName = (key) => KEY_NAMES[key] ?? (key.startsWith('p:custom:') ? 'своё слово' : `слово ${key.split(':').slice(2).join(':')}`);
 
 /** Pending entries that fit the server's size limit; oversized ones stay pending and are named once. */

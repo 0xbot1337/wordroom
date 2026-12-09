@@ -1,6 +1,6 @@
 // Client state (ARCHITECTURE §3): signals mirrored to IndexedDB.
 // - progress: Map '<collection>:<id>' → progress item (storage key 'p:<collection>:<id>')
-// - settings, daily, focus: synced objects with updatedAt (last-writer-wins)
+// - settings, daily, focus, theory: synced objects with updatedAt (last-writer-wins)
 // - reviews: append-only log (last 20 000 kept locally)
 // - auth, sync, offline: device-local
 // Writes are debounced (300 ms) and flushed on visibilitychange(hidden) / pagehide.
@@ -9,8 +9,8 @@ import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
 
-export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom'];
-export const SYNCED_KEYS = ['settings', 'daily', 'focus'];
+export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
+export const SYNCED_KEYS = ['settings', 'daily', 'focus', 'theory'];
 export const REVIEWS_LIMIT = 20_000;
 export const FLUSH_DELAY = 300;
 
@@ -28,6 +28,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
   music: { track: 'quiet', volume: 0.45 },
   onboardingDone: false,
   placement: null,
+  // v3 (spec/v3-plan.md): daily lesson length and content, hidden translations, focus panel, guide tour.
+  dailyMinutes: 15,
+  dailyContent: ['words', 'phrasal', 'colloc'],
+  showTranslations: false,
+  focusCollapsed: false,
+  tour: {},
   updatedAt: 0,
 });
 
@@ -51,6 +57,9 @@ export const defaultFocus = () => ({
   seenIntro: false,
   updatedAt: 0,
 });
+
+/** Grammar and speaking progress (spec/v3-plan.md F7). */
+export const defaultTheory = () => ({ grammar: {}, speaking: {}, updatedAt: 0 });
 
 // reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
 // server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
@@ -82,6 +91,7 @@ export const settings = signal({ ...DEFAULT_SETTINGS });
 export const daily = signal(defaultDaily());
 export const reviews = signal([]);
 export const focus = signal(defaultFocus());
+export const theory = signal(defaultTheory());
 export const auth = signal(null);
 export const syncMeta = signal(defaultSync());
 export const offlineMeta = signal({ levels: {} });
@@ -148,6 +158,7 @@ function valueOf(key) {
     case 'settings': return settings.value;
     case 'daily': return daily.value;
     case 'focus': return focus.value;
+    case 'theory': return theory.value;
     case 'reviews': return reviews.value;
     case 'auth': return auth.value ?? undefined;
     case 'sync': return syncMeta.value;
@@ -217,6 +228,7 @@ export async function load() {
     settings.value = { ...DEFAULT_SETTINGS, ...(found.settings || {}) };
     daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
+    theory.value = { ...defaultTheory(), ...(found.theory || {}) };
     reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
     auth.value = found.auth && found.auth.user ? found.auth : null;
     syncMeta.value = upgradeSyncMeta(found.sync, Array.isArray(found.reviews) ? found.reviews : []);
@@ -333,6 +345,7 @@ function setSynced(key, sig, patch) {
 export const updateSettings = (patch) => setSynced('settings', settings, patch);
 export const updateFocus = (patch) => setSynced('focus', focus, patch);
 export const updateDaily = (patch) => setSynced('daily', daily, patch);
+export const updateTheory = (patch) => setSynced('theory', theory, patch);
 
 /** Local-only keys. */
 export function setAuth(value) {
@@ -453,8 +466,8 @@ export function applyRemote(entry, { force = false } = {}) {
       progress.value = map;
     }
   } else if (!deleted && value) {
-    const sig = key === 'settings' ? settings : key === 'daily' ? daily : focus;
-    const base = key === 'settings' ? DEFAULT_SETTINGS : key === 'daily' ? defaultDaily() : defaultFocus();
+    const sig = key === 'settings' ? settings : key === 'daily' ? daily : key === 'theory' ? theory : focus;
+    const base = key === 'settings' ? DEFAULT_SETTINGS : key === 'daily' ? defaultDaily() : key === 'theory' ? defaultTheory() : defaultFocus();
     sig.value = { ...base, ...value, updatedAt };
     if (key === 'daily') daily.value = rollDaily(daily.value, dayKey());
   }
@@ -575,6 +588,7 @@ export function __resetStore({ storage: s } = {}) {
     settings.value = { ...DEFAULT_SETTINGS };
     daily.value = defaultDaily();
     focus.value = defaultFocus();
+    theory.value = defaultTheory();
     reviews.value = [];
     auth.value = null;
     syncMeta.value = defaultSync();

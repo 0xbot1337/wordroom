@@ -24,6 +24,13 @@ const Settings = () => import('./views/settings/Settings.jsx');
 const OfflineSettings = () => import('./views/settings/OfflineSettings.jsx');
 const Sources = () => import('./views/sources/Sources.jsx');
 const Stats = () => import('./views/stats/Stats.jsx');
+const Collocations = () => import('./views/collocations/Collocations.jsx');
+const Grammar = () => import('./views/grammar/Grammar.jsx');
+const GrammarLesson = () => import('./views/grammar/GrammarLesson.jsx');
+const GrammarPractice = () => import('./views/grammar/GrammarPractice.jsx');
+const Speaking = () => import('./views/speaking/Speaking.jsx');
+const SpeakingTopic = () => import('./views/speaking/SpeakingTopic.jsx');
+const Guide = () => import('./views/guide/Guide.jsx');
 const NotFound = () => import('./views/NotFound.jsx');
 
 export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences'];
@@ -32,7 +39,7 @@ export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 /** Order matters: the first match wins; the catch-all stays last. */
 export const routes = [
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },
-  { path: '/learn', name: 'learn', title: 'Занятие', load: Learn, meta: { session: true } },
+  { path: '/learn', name: 'learn', title: 'Занятие дня', load: Learn, meta: { session: true } },
   { path: '/review', name: 'review', title: 'Повторение', load: Learn, meta: { session: true } },
   { path: '/practice', name: 'practice', title: 'Упражнения', load: Practice },
   {
@@ -53,6 +60,14 @@ export const routes = [
   { path: '/images', name: 'images', title: 'С картинок', load: Images },
   { path: '/images/:deck', name: 'images-deck', title: 'С картинок', load: Images },
   { path: '/placement', name: 'placement', title: 'Тест уровня', load: Placement },
+  { path: '/collocations', name: 'collocations', title: 'Коллокации', load: Collocations },
+  { path: '/collocations/:group', name: 'collocations-group', title: 'Коллокации', load: Collocations },
+  { path: '/grammar', name: 'grammar', title: 'Грамматика', load: Grammar },
+  { path: '/grammar/:id/practice', name: 'grammar-practice', title: 'Практика', load: GrammarPractice },
+  { path: '/grammar/:id', name: 'grammar-lesson', title: 'Грамматика', load: GrammarLesson },
+  { path: '/speaking', name: 'speaking', title: 'Разговор', load: Speaking },
+  { path: '/speaking/:id', name: 'speaking-topic', title: 'Разговор', load: SpeakingTopic },
+  { path: '/guide', name: 'guide', title: 'Гайд', load: Guide },
   { path: '/onboarding', name: 'onboarding', title: 'Знакомство', load: Onboarding, meta: { hideBack: true } },
   { path: '/account', name: 'account', title: 'Профиль', load: Account },
   { path: '/reset', name: 'reset', title: 'Новый пароль', load: Account, meta: { hideBack: true } },

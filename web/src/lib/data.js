@@ -248,6 +248,22 @@ export const getImages = () => fileOf('images');
 export const getAudio = () => fileOf('audio');
 export const getPlacement = () => fileOf('placement');
 
+// v3 files (spec/v3-plan.md §1). Each may be absent from an older manifest: the *OrNull loaders
+// resolve to null then, so features can hide themselves instead of failing.
+/** Optional manifest file: parsed JSON, or null when the manifest does not list it. */
+export async function optionalFile(name) {
+  const m = await getManifest();
+  const path = m.files?.[name];
+  return path ? fetchData(path) : null;
+}
+export const getColloc = () => optionalFile('colloc');
+export const getRelations = () => optionalFile('rel');
+export const getForms = () => optionalFile('forms');
+export const getGloss = () => optionalFile('gloss');
+export const getLessonsIndex = () => optionalFile('lessons');
+/** One lesson / practice / speaking file named in the lessons index (path relative to the data base). */
+export const getLessonFile = (path) => fetchData(path);
+
 /** Level ids present in the manifest (A1..C2). */
 export async function getLevels() {
   const m = await getManifest();

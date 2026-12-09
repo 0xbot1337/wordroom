@@ -31,14 +31,14 @@ export function Chip({ children, selected, onClick, href, tone = 'neutral', icon
  * CEFR level chip: colour dot + text, never colour alone.
  * lsrc 'freq' shows «≈B2» with the tooltip «уровень оценён по частоте».
  */
-export function LevelChip({ level, lsrc, size = 'm', class: className, ...rest }) {
+export function LevelChip({ level, lsrc, fine = null, size = 'm', class: className, ...rest }) {
   if (!level) return null;
   const key = /^[ABC][12]$/.test(level) ? level.toLowerCase() : 'x';
-  const hint = levelHint(level, lsrc);
+  const hint = levelHint(level, lsrc, fine);
   return (
     <span class={cx('chip', 'chip--level', `chip--${size}`, lsrc === 'freq' && 'chip--estimated', className)} style={{ '--chip-level': `var(--level-${key})` }} title={hint || undefined} {...rest}>
       <span class="chip__dot" aria-hidden="true" />
-      <span class="chip__text">{levelText(level, lsrc)}</span>
+      <span class="chip__text">{levelText(level, lsrc, fine)}</span>
       {lsrc === 'freq' && <span class="visually-hidden">, {hint}</span>}
     </span>
   );

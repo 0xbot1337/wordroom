@@ -18,8 +18,8 @@ import { withTransaction } from '../db.js';
 import { ApiError } from '../errors.js';
 import { createKeyedLimiter } from '../limits.js';
 
-export const KEY_PATTERN = '^(p:(words|phrasal|images|custom):.{1,200}|settings|daily|focus)$';
-export const REVIEW_KEY_PATTERN = '^(words|phrasal|images|custom):.{1,200}$';
+export const KEY_PATTERN = '^(p:(words|phrasal|images|custom|colloc):.{1,200}|settings|daily|focus|theory)$';
+export const REVIEW_KEY_PATTERN = '^(words|phrasal|images|custom|colloc):.{1,200}$';
 export const MAX_ITEMS = 5000;
 export const MAX_REVIEWS = 20000;
 export const MAX_VALUE_BYTES = 64 * 1024;

@@ -1,51 +1,69 @@
-// Navigation items (DESIGN.md §5).
+// Navigation items (DESIGN.md §5, spec/v3-plan.md §3).
 import {
-  House, GraduationCap, Dumbbell, BookOpen, Waypoints, Blocks, Image, Gauge,
-  CircleUser, Settings, ChartColumn, ScrollText, Ear, Ellipsis,
+  House, CalendarCheck, Dumbbell, BookOpen, Waypoints, Blocks, Image, Gauge,
+  CircleUser, Settings, ChartColumn, ScrollText, Ear, Ellipsis, Combine, BookText,
+  MessagesSquare, Compass,
 } from 'lucide-preact';
 
-/** Rail, top group. `name` = route name used for preloading. */
+/** Rail, top group. `name` = route name used for preloading. `section` = rail group heading. */
 export const MAIN_NAV = [
-  { path: '/', label: 'Сегодня', icon: House, name: 'today' },
-  { path: '/learn', label: 'Учить', icon: GraduationCap, name: 'learn', match: ['/learn', '/review'] },
-  { path: '/practice', label: 'Упражнения', icon: Dumbbell, name: 'practice' },
-  { path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', match: ['/library', '/word'] },
-  { path: '/map', label: 'Карта слов', icon: Waypoints, name: 'map' },
-  { path: '/phrasal', label: 'Фразовые глаголы', icon: Blocks, name: 'phrasal' },
-  { path: '/images', label: 'С картинок', icon: Image, name: 'images' },
-  { path: '/placement', label: 'Тест уровня', icon: Gauge, name: 'placement' },
+  { path: '/', label: 'Сегодня', icon: House, name: 'today', section: 'study' },
+  { path: '/learn', label: 'Занятие дня', short: 'Занятие', icon: CalendarCheck, name: 'learn', match: ['/learn', '/review'], section: 'study' },
+  { path: '/practice', label: 'Упражнения', icon: Dumbbell, name: 'practice', section: 'study' },
+  { path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', match: ['/library', '/word'], section: 'material' },
+  { path: '/map', label: 'Карта слов', short: 'Карта', icon: Waypoints, name: 'map', section: 'tools' },
+  { path: '/phrasal', label: 'Фразовые глаголы', short: 'Фразовые', icon: Blocks, name: 'phrasal', section: 'material' },
+  { path: '/images', label: 'С картинок', icon: Image, name: 'images', section: 'material' },
+  { path: '/placement', label: 'Тест уровня', icon: Gauge, name: 'placement', section: 'tools' },
+  { path: '/collocations', label: 'Коллокации', icon: Combine, name: 'collocations', section: 'material' },
+  { path: '/grammar', label: 'Грамматика', icon: BookText, name: 'grammar', section: 'material' },
+  { path: '/speaking', label: 'Разговор', icon: MessagesSquare, name: 'speaking', section: 'material' },
 ];
 
-const LISTENING = { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening' };
+const BY_NAME = Object.fromEntries(MAIN_NAV.map((item) => [item.name, item]));
+
+export const LISTENING = { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening', section: 'study' };
 const STATS = { path: '/stats', label: 'Статистика', icon: ChartColumn, name: 'stats' };
+const GUIDE = { path: '/guide', label: 'Гайд', icon: Compass, name: 'guide' };
 const SOURCES = { path: '/sources', label: 'Источники и лицензии', icon: ScrollText, name: 'sources' };
 const ACCOUNT = { path: '/account', label: 'Профиль', icon: CircleUser, name: 'account' };
 const SETTINGS = { path: '/settings', label: 'Настройки', icon: Settings, name: 'settings' };
 
-/** Rail, top group: the main sections plus Аудирование next to Упражнения. */
-export const RAIL_NAV = [...MAIN_NAV.slice(0, 3), LISTENING, ...MAIN_NAV.slice(3)];
+/** Rail group headings (shown on wide rails only). */
+export const NAV_SECTIONS = { study: 'Учёба', material: 'Материалы', tools: 'Инструменты' };
+
+/** Rail, top group, in display order. */
+export const RAIL_NAV = [
+  BY_NAME.today, BY_NAME.learn, BY_NAME.practice, LISTENING,
+  BY_NAME.library, BY_NAME.collocations, BY_NAME.phrasal, BY_NAME.grammar, BY_NAME.speaking, BY_NAME.images,
+  BY_NAME.map, BY_NAME.placement,
+];
 
 /** Rail, bottom group. Sources stay reachable on every layout (licence attribution). */
-export const BOTTOM_NAV = [STATS, ACCOUNT, SETTINGS, SOURCES];
+export const BOTTOM_NAV = [STATS, GUIDE, ACCOUNT, SETTINGS, SOURCES];
 
 /** Phone tab bar: four links + «Ещё». */
 export const TAB_NAV = [
-  MAIN_NAV[0],
-  MAIN_NAV[1],
-  MAIN_NAV[3],
-  { ...MAIN_NAV[4], label: 'Карта' },
+  BY_NAME.today,
+  { ...BY_NAME.learn, label: 'Занятие' },
+  BY_NAME.library,
+  BY_NAME.grammar,
 ];
 
 export const MORE_ICON = Ellipsis;
 
 /** Phone «Ещё» sheet: everything not in the tab bar. */
 export const MORE_NAV = [
-  MAIN_NAV[2],
+  BY_NAME.practice,
   LISTENING,
-  MAIN_NAV[5],
-  MAIN_NAV[6],
-  MAIN_NAV[7],
+  BY_NAME.collocations,
+  BY_NAME.phrasal,
+  BY_NAME.speaking,
+  BY_NAME.images,
+  BY_NAME.map,
+  BY_NAME.placement,
   STATS,
+  GUIDE,
   ACCOUNT,
   SETTINGS,
   SOURCES,

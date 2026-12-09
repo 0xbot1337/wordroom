@@ -53,7 +53,7 @@ describe('app shell', () => {
     expect(root.querySelector('.app--session')).not.toBeNull();
     expect(root.querySelector('.rail')).toBeNull();
     expect(root.querySelector('.tabbar')).toBeNull();
-    expect(document.title).toBe('Занятие — Wordroom');
+    expect(document.title).toBe('Занятие дня — Wordroom');
   });
 
   it('sends a first-time learner to onboarding', async () => {

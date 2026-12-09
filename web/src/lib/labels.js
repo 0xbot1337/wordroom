@@ -102,7 +102,11 @@ export const COLLECTIONS = {
   phrasal: 'Фразовые глаголы',
   images: 'С картинок',
   custom: 'Мои слова',
+  colloc: 'Коллокации',
 };
+
+/** Fine levels (spec/v3-plan.md §1.1): information only, learning groups stay A1–C2. */
+export const FINE_LEVELS = ['A1', 'A1+', 'A2', 'A2+', 'B1', 'B1+', 'B2', 'B2+', 'C1', 'C1+', 'C2', 'C2+'];
 
 export const LSRC = {
   wordroom: { label: 'Список Wordroom', hint: 'уровень из исходного списка Wordroom' },
@@ -112,16 +116,18 @@ export const LSRC = {
 };
 
 /** Level text for a chip: "B2", or "≈B2" for frequency-estimated levels. */
-export function levelText(level, lsrc) {
+export function levelText(level, lsrc, fine = null) {
   if (!level) return '';
-  return lsrc === 'freq' ? `≈${level}` : level;
+  const shown = fine && fine.startsWith(level) ? fine : level;
+  return lsrc === 'freq' ? `≈${shown}` : shown;
 }
 
 /** Tooltip for a level chip. */
-export function levelHint(level, lsrc) {
-  if (lsrc === 'freq') return 'уровень оценён по частоте';
+export function levelHint(level, lsrc, fine = null) {
+  const upper = fine && fine.startsWith(level) && fine.endsWith('+') ? `, верхняя часть уровня ${level}` : '';
+  if (lsrc === 'freq') return `уровень оценён по частоте${upper}`;
   const name = LEVEL_NAMES[level];
-  return name ? `${level} — ${name.toLowerCase()} уровень` : '';
+  return name ? `${level} — ${name.toLowerCase()} уровень${upper}` : '';
 }
 
 export const REGISTERS = {
