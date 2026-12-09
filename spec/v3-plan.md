@@ -201,6 +201,12 @@ Commit «v3 scaffold» added: routes and nav entries, stub views, settings defau
   - `lib/store.js`: synced `theory` signal + `updateTheory(patch)`; `COLLECTION_IDS` includes `colloc`.
   - `pipeline/src/content-check.js <file|dir>` validates `content/**` JSON against §2.
 
+- Progress item field `queued: <ms timestamp>` (new, optional): the learner asked to learn this item («Учить» in
+  the hover popover, word page, random-word feed). The daily planner (F1) takes queued items first (oldest first)
+  as new items, before its own picks; it clears `queued` when the item is introduced.
+- Never derive a word's level from its id where data is available: `levelOfId` is a last-resort fallback
+  (search index / level rows carry the real level; the data agent may move words between levels).
+
 ---------------------------------------------------------------------------------------------------------------
 
 ## 4. Feature work packages (UI agents work in their own git worktree branch)
