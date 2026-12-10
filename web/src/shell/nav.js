@@ -69,6 +69,21 @@ export const MORE_NAV = [
   SOURCES,
 ];
 
+/** Heading of the trailing group of items without a section (stats, guide, profile…). */
+export const OTHER_SECTION_LABEL = 'Приложение';
+
+/** Groups consecutive items by `section`: [{ key, label, items }]. Items without a section share one group. */
+export function groupBySection(items, otherLabel = null) {
+  const groups = [];
+  for (const item of items) {
+    const key = item.section ?? '';
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(item);
+    else groups.push({ key, label: key ? NAV_SECTIONS[key] : otherLabel, items: [item] });
+  }
+  return groups;
+}
+
 /** Is a nav item active for the current path? */
 export function itemActive(item, path) {
   const prefixes = item.match ?? [item.path];

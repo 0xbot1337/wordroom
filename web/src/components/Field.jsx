@@ -1,7 +1,8 @@
 import { cloneElement, isValidElement } from 'preact';
 import { useId } from 'preact/hooks';
-import { ChevronDown } from 'lucide-preact';
 import { cx } from './cx.js';
+
+export { Select } from './Select.jsx';
 
 /**
  * Form field: visible label + optional hint + inline error, wired with ids.
@@ -42,27 +43,6 @@ export function TextInput({ class: className, size = 'm', ...rest }) {
 /** Multi-line text input. */
 export function Textarea({ class: className, rows = 4, ...rest }) {
   return <textarea class={cx('input', 'input--area', className)} rows={rows} {...rest} />;
-}
-
-/**
- * Native select with tokens. options: [{ value, label, disabled }] or children <option>/<optgroup>.
- * onChange receives the string value.
- */
-export function Select({ options, value, onChange, children, class: className, size = 'm', ...rest }) {
-  return (
-    <div class={cx('select', `select--${size}`, className)}>
-      <select class="select__control" value={value} onChange={(e) => onChange?.(e.currentTarget.value)} {...rest}>
-        {options
-          ? options.map((o) => (
-              <option key={String(o.value)} value={o.value} disabled={o.disabled}>
-                {o.label}
-              </option>
-            ))
-          : children}
-      </select>
-      <ChevronDown class="select__chevron" aria-hidden="true" />
-    </div>
-  );
 }
 
 /**

@@ -9,6 +9,9 @@ export const closeWordSheet = () => { wordSheet.value = null; };
 /** Focus panel as a sheet (< 1280 px). */
 export const focusSheetOpen = signal(false);
 
+/** «Фокус-режим»: hides the rail / tab bar / focus panel during a session until Esc or the button. Not persisted. */
+export const focusMode = signal(false);
+
 /** Phone "Ещё" sheet. */
 export const moreSheetOpen = signal(false);
 

@@ -17,6 +17,7 @@ import { ListenExercise } from '../src/study/ListenExercise.jsx';
 import { SessionPlayer } from '../src/study/SessionPlayer.jsx';
 import { WordDetails } from '../src/study/WordDetails.jsx';
 import { seededRng } from '../src/lib/session.js';
+import { pickOption } from './select-utils.js';
 
 vi.mock('../src/lib/speech.js', async () => {
   const { signal } = await import('@preact/signals');
@@ -417,9 +418,7 @@ describe('WordDetails', () => {
     byText(root, 'button', 'В избранное').click();
     expect(store.getItem('words', 'A1:cat').fav).toBe(true);
 
-    const select = root.querySelector('.wd-status select');
-    select.value = 'known';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    await pickOption(root.querySelector('.wd-status .select__control'), 'known');
     expect(store.getStatus('words', 'A1:cat')).toBe('known');
 
     const assoc = root.querySelector('.wd-notes textarea');

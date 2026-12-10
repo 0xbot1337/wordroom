@@ -2,6 +2,7 @@
 import { plural } from '../../lib/labels.js';
 
 export const DAILY_NEW_CHOICES = [5, 10, 15, 20, 30, 40, 50, 100];
+export const DAILY_MINUTES_CHOICES = [5, 10, 15, 20, 30, 45];
 export const REVIEW_CAP_CHOICES = [50, 100, 150, 200, 300, 500];
 export const RETENTION_MIN = 0.8;
 export const RETENTION_MAX = 0.95;

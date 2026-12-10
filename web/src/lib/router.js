@@ -10,8 +10,17 @@ export const route = signal({ path: '/', params: {}, query: {}, name: null, meta
 /** Number of mounted useSessionMode(true) callers (views switch session mode for sub-states). */
 export const sessionOverride = signal(0);
 
-/** True when the shell must hide its chrome (rail, tab bar, focus panel). */
+/**
+ * True while a study session runs (route meta.session or a view's useSessionMode). The shell keeps
+ * its chrome visible (v3); this flag drives the session layout, music ducking and focus mode.
+ */
 export const inSession = computed(() => Boolean(route.value.meta?.session) || sessionOverride.value > 0);
+
+/** Number of mounted useBareMode(true) callers (first-run onboarding hides all chrome). */
+export const bareOverride = signal(0);
+
+/** True when the shell must hide all its chrome (rail, tab bar, focus panel): meta.bare or useBareMode. */
+export const inBare = computed(() => Boolean(route.value.meta?.bare) || bareOverride.value > 0);
 
 let table = [];
 let started = false;
@@ -204,8 +213,20 @@ export function isActive(path, { exact = false } = {}) {
 }
 
 /**
- * Views call useSessionMode(true) for sub-states that need full-screen session mode
- * (e.g. a running listening drill or placement test on a non-session route).
+ * Views call useBareMode(true) when the shell chrome must disappear entirely (first-run onboarding).
+ */
+export function useBareMode(active = true) {
+  useEffect(() => {
+    if (!active) return undefined;
+    bareOverride.value += 1;
+    return () => { bareOverride.value = Math.max(0, bareOverride.value - 1); };
+  }, [active]);
+}
+
+/**
+ * Views call useSessionMode(true) for sub-states that are study sessions on a non-session route
+ * (e.g. a running listening drill or placement test). The chrome stays; the optional «Фокус-режим»
+ * button appears.
  */
 export function useSessionMode(active = true) {
   useEffect(() => {
@@ -221,5 +242,6 @@ export function __resetRouter() {
   lastHash = null;
   idx = 0;
   sessionOverride.value = 0;
+  bareOverride.value = 0;
   scrollPositions.clear();
 }

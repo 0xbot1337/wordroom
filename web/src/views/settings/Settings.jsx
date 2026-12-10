@@ -12,10 +12,11 @@ import { isTelegram } from '../../lib/telegram.js';
 import { BackupDialog } from '../library/BackupDialog.jsx';
 import { WhatsNewDialog } from '../focus/WhatsNew.jsx';
 import {
-  DAILY_NEW_CHOICES, REVIEW_CAP_CHOICES, RETENTION_MIN, RETENTION_MAX, RETENTION_STEP, RESET_WORD,
+  DAILY_NEW_CHOICES, DAILY_MINUTES_CHOICES, REVIEW_CAP_CHOICES, RETENTION_MIN, RETENTION_MAX, RETENTION_STEP, RESET_WORD,
   withCurrent, clampRetention, percent, retentionText, dailyEstimate, confirmMatches,
 } from './prefs.js';
 import { resetProgress } from './reset.js';
+import { restartTour } from '../guide/tour.js';
 import './settings.css';
 
 const THEME_OPTIONS = [
@@ -188,6 +189,7 @@ export default function Settings() {
     updateSettings({ onboardingDone: false });
     navigate('/onboarding?step=1');
   };
+  const replayGuide = () => { navigate('/'); restartTour(); };
   return (
     <div class="page set-page">
       <header class="page-head">
@@ -220,6 +222,13 @@ export default function Settings() {
             <Select value={String(s.dailyReviewMax)} onChange={(v) => updateSettings({ dailyReviewMax: Number(v) })} options={withCurrent(REVIEW_CAP_CHOICES, s.dailyReviewMax).map((n) => ({ value: String(n), label: String(n) }))} />
           </Field>
         </div>
+        <Field label="Длительность занятия дня" hint="Столько времени «Занятие дня» подберёт по умолчанию. Перед стартом можно изменить.">
+          <Select
+            value={String(s.dailyMinutes ?? 15)}
+            onChange={(v) => updateSettings({ dailyMinutes: Number(v) })}
+            options={withCurrent(DAILY_MINUTES_CHOICES, s.dailyMinutes ?? 15).map((n) => ({ value: String(n), label: `${n} мин` }))}
+          />
+        </Field>
         <Field label="Направление карточек" hint="В какую сторону показывать карточки на повторении.">
           <Select value={s.direction || 'en-ru'} onChange={(v) => updateSettings({ direction: v })} options={Object.entries(DIRECTIONS).map(([value, label]) => ({ value, label }))} />
         </Field>
@@ -228,6 +237,16 @@ export default function Settings() {
 
       <Section title="Озвучка">
         <VoiceSection />
+      </Section>
+
+      <Section title="Переводы и подсказки">
+        <Toggle
+          checked={s.showTranslations === true}
+          onChange={(v) => updateSettings({ showTranslations: v })}
+          label="Показывать переводы сразу"
+          hint="По умолчанию переводы скрыты: пока ты вспоминаешь значение по-английски, мозг учится думать на английском. Нажми на скрытый перевод, чтобы проверить себя."
+        />
+        <LinkRow onClick={replayGuide} icon={Compass} title="Показать гайд заново" text="Короткий тур по главным разделам. Полный гайд всегда есть в меню." />
       </Section>
 
       <Section title="Знакомство и уровень">

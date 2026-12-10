@@ -1,0 +1,354 @@
+/* Themed native controls: scrollbars, range, checkbox, radio, number; custom Select popover.
+   Everything comes from tokens, light and dark. */
+
+/* ---------------------------------------------------------------- scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border: 3px solid transparent;
+  border-radius: var(--r-full);
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-3, var(--ink-2));
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Hidden-scrollbar strips (tabs, chips) keep working: components set their own scrollbar-width. */
+.tabs {
+  scrollbar-width: none;
+}
+
+/* ---------------------------------------------------------------- range */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--line);
+}
+
+input[type='range']::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--line);
+}
+
+input[type='range']::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(13, 24, 48, 0.25);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 1px 3px rgba(13, 24, 48, 0.25);
+}
+
+input[type='range']:hover::-webkit-slider-thumb {
+  transform: scale(1.1);
+}
+
+input[type='range']:focus-visible {
+  outline: none;
+}
+
+input[type='range']:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+input[type='range']:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent);
+}
+
+input[type='range']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- checkbox, radio */
+input[type='checkbox'],
+input[type='radio'] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: none;
+  display: inline-grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']::before {
+  content: '';
+  width: 10px;
+  height: 6px;
+  margin-top: -2px;
+  border-left: 2.5px solid var(--accent-ink);
+  border-bottom: 2.5px solid var(--accent-ink);
+  transform: rotate(-45deg) scale(0);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+input[type='radio']::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-ink);
+  transform: scale(0);
+  transition: transform var(--t-fast) var(--ease);
+}
+
+input[type='checkbox']:checked,
+input[type='radio']:checked,
+input[type='checkbox']:indeterminate {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='checkbox']:checked::before {
+  transform: rotate(-45deg) scale(1);
+}
+
+input[type='checkbox']:indeterminate::before {
+  width: 10px;
+  height: 0;
+  margin: 0;
+  border-left: 0;
+  border-bottom: 2.5px solid var(--accent-ink);
+  transform: scale(1);
+}
+
+input[type='radio']:checked::before {
+  transform: scale(1);
+}
+
+input[type='checkbox']:hover:not(:disabled),
+input[type='radio']:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- number */
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------- select */
+.select__control {
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+
+.select__control:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.select__control:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.select__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select__value--empty {
+  color: var(--ink-2);
+}
+
+.select__chevron {
+  transition: transform var(--t-fast) var(--ease);
+}
+
+.select.is-open .select__chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.select.is-open .select__control {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.select-layer {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-dialog) + 5);
+  pointer-events: none;
+}
+
+.select-layer > * {
+  pointer-events: auto;
+}
+
+.select-pop {
+  position: fixed;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--s-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: select-in var(--t-fast) var(--ease) both;
+}
+
+.select-pop__group {
+  padding: var(--s-2) var(--s-3) var(--s-1);
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.select-pop__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 40px;
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-s);
+  font-size: var(--fs-3);
+  cursor: pointer;
+}
+
+.select-pop__option.is-active {
+  background: var(--hover);
+}
+
+.select-pop__option.is-selected {
+  color: var(--accent);
+  font-weight: var(--fw-label);
+}
+
+.select-pop__option.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.select-pop__check {
+  flex: none;
+  width: var(--icon-s, 18px);
+  height: var(--icon-s, 18px);
+}
+
+.select-layer__scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  animation: fade-in var(--t-med) var(--ease) both;
+}
+
+.select-pop--sheet {
+  inset: auto 0 0 0;
+  max-height: min(70dvh, 520px);
+  padding: var(--s-2) var(--s-2) calc(var(--s-3) + var(--safe-bottom));
+  border: 0;
+  border-radius: var(--r-l) var(--r-l) 0 0;
+  animation: select-sheet-in var(--t-med) var(--ease) both;
+}
+
+.select-pop--sheet .select-pop__option {
+  min-height: 48px;
+  font-size: max(16px, var(--fs-3));
+}
+
+@keyframes select-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes select-sheet-in {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-pop,
+  .select-pop--sheet,
+  .select-layer__scrim {
+    animation: none;
+  }
+
+  .select__chevron {
+    transition: none;
+  }
+}

@@ -1,9 +1,10 @@
 // Route table. Every view is code-split (ARCHITECTURE.md §9): `load` returns a module whose
 // default export is the view component. The view receives { params, query, route }.
 //
-// meta.session — full-screen session mode: no rail, tab bar or focus panel (DESIGN.md §5).
-// Views that switch into session mode for a sub-state (listening run, placement test run)
-// call useSessionMode(true) from lib/router.js instead.
+// meta.session — study session route: the rail / tab bar / focus panel stay (v3); the shell shows
+// the optional «Фокус-режим» button. Views that run a session on another route (listening run,
+// placement test run) call useSessionMode(true) from lib/router.js.
+// meta.bare    — no chrome at all (first-run onboarding calls useBareMode instead).
 // meta.wide    — the page wants the full width (map); the shell drops the 960 px limit.
 // meta.hideBack — no Telegram Back button on this route.
 
