@@ -358,7 +358,7 @@ export function planDay({
 /** «5 слов, 2 коллокации, 1 фразовый глагол» for the new items of an estimate. */
 export function freshBreakdown(estimate) {
   const parts = [];
-  for (const c of CONTENT_KEYS) {
+  for (const c of ['words', 'colloc', 'phrasal', 'custom', 'images']) {
     const n = estimate?.byCollection?.[c]?.fresh ?? 0;
     if (n) parts.push(countLabel(n, NEW_UNIT[c]));
   }
