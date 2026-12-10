@@ -3,22 +3,23 @@
 // Search runs on a precomputed in-memory index (search.js); state lives in the URL query so every
 // view is deep-linkable and Back works.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Star, Plus, SlidersHorizontal, ArrowDownUp, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine } from 'lucide-preact';
+import { Star, Plus, SlidersHorizontal, ArrowDownUp, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine, Shuffle } from 'lucide-preact';
 import {
-  AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, cx,
+  AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, Translation, cx,
 } from '../../components/index.js';
 import { progress, reviews, settings, offlineMeta } from '../../lib/store.js';
 import { toggleFavorite } from '../../lib/study.js';
 import { navigate, href, buildPath } from '../../lib/router.js';
 import { useDebouncedValue, useMediaQuery } from '../../lib/hooks.js';
 import {
-  LEVELS, POS, posLabel, statusLabel, countLabel, formatNumber, WORD_FORMS, COLLECTIONS,
+  LEVELS, FINE_LEVELS, POS, posLabel, statusLabel, countLabel, formatNumber, WORD_FORMS, COLLECTIONS,
 } from '../../lib/labels.js';
 import { WordSheet } from '../../study/index.js';
 import {
-  runSearch, stateFromQuery, queryFromState, lastStudiedMap, activeFilterCount, PAGE_SIZE, STATUS_FILTERS,
+  runSearch, stateFromQuery, queryFromState, lastStudiedMap, activeFilterCount, newSeed, PAGE_SIZE, STATUS_FILTERS,
 } from './search.js';
-import { loadEntries, customEntries, collectionsFor, enrichFromLevel, searchHasIpa } from './entries.js';
+import { loadEntries, customEntries, collectionsFor, enrichFromLevel, searchHasIpa, searchHasFine } from './entries.js';
+import { RandomCards, Feed } from './RandomMode.jsx';
 import { CustomWordDialog } from './CustomWordDialog.jsx';
 import { BackupDialog } from './BackupDialog.jsx';
 import './library.css';
@@ -42,6 +43,13 @@ const SORT_OPTIONS = [
   { value: 'az', label: 'По алфавиту' },
   { value: 'level', label: 'По уровню' },
   { value: 'recent', label: 'Недавно изученные' },
+  { value: 'shuffle', label: 'В случайном порядке' },
+];
+
+const VIEW_OPTIONS = [
+  { value: '', label: 'Список' },
+  { value: 'random', label: 'Случайные слова' },
+  { value: 'feed', label: 'Лента' },
 ];
 
 const COLLECTION_OPTIONS = [
@@ -112,12 +120,16 @@ export default function Library({ params = {}, query = {}, route }) {
 
   const update = (patch) => {
     const next = { ...s, ...patch };
+    if ((next.mode || next.sort === 'shuffle') && !next.seed) next.seed = newSeed();
     setS(next);
     setLimit(PAGE_SIZE);
     const target = buildPath(path, {}, queryFromState(next));
     const current = buildPath(path, {}, queryFromState(stateFromQuery(query, list)));
     if (target !== current) navigate(target, { replace: true });
   };
+
+  // A shuffled or random view always has a seed in the URL, so Back/Forward and reloads keep the order.
+  useEffect(() => { if ((s.mode || s.sort === 'shuffle') && !s.seed) update({}); }, [s.mode, s.sort, s.seed]);
 
   const debounced = useDebouncedValue(text, 120);
   useEffect(() => { if (debounced !== s.q) update({ q: debounced }); }, [debounced]);
@@ -130,19 +142,20 @@ export default function Library({ params = {}, query = {}, route }) {
     statusOf: (k) => items.get(k)?.status ?? 'new',
     progressOf: (k) => items.get(k) ?? null,
     lastStudied: (k) => lastMap?.get(k) ?? (items.get(k)?.status && items.get(k).status !== 'new' ? 1 : 0),
-  }), [items, lastMap]);
+    seed: s.seed,
+  }), [items, lastMap, s.seed]);
 
   const search = useMemo(() => {
     if (!entries) return null;
     return runSearch(entries, {
       query: debounced,
-      filters: { levels: s.levels, pos: s.pos, status: s.status, lsrc: s.lsrc, list: list === 'favorites' || list === 'difficult' ? list : '' },
-      sort: s.sort,
+      filters: { levels: s.levels, fine: s.fine, pos: s.pos, status: s.status, lsrc: s.lsrc, list: list === 'favorites' || list === 'difficult' ? list : '' },
+      sort: s.mode ? 'shuffle' : s.sort,
       ctx,
     });
-  }, [entries, debounced, s.levels.join(), s.pos, s.status, s.lsrc, s.sort, list, ctx]);
+  }, [entries, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
 
-  const visible = search ? search.results.slice(0, limit) : [];
+  const visible = search && !s.mode ? search.results.slice(0, limit) : [];
 
   // IPA for visible words: from level files that are cheap (precached, offline, the learner's
   // level, or the one level being browsed). Skipped when search.json carries IPA itself.
@@ -159,6 +172,9 @@ export default function Library({ params = {}, query = {}, route }) {
   }, [visible.map((e) => e.key).join('|')]);
 
   const openEntry = (e) => setSheetKey(e.key);
+  const reshuffle = () => update({ sort: s.mode ? s.sort : 'shuffle', seed: newSeed() });
+  const resetFilters = () => update({ levels: [], fine: [], pos: '', status: '', lsrc: '' });
+  const hasFine = Boolean(entries) && searchHasFine();
 
   const filterCount = activeFilterCount(s);
   const showFilters = wide || filtersOpen;
@@ -188,6 +204,8 @@ export default function Library({ params = {}, query = {}, route }) {
         ))}
       </nav>
 
+      <Segmented label="Как смотреть слова" value={s.mode} onChange={(v) => update({ mode: v })} options={VIEW_OPTIONS} class="lib-views" />
+
       <div class="lib-tools">
         <SearchField
           value={text}
@@ -203,10 +221,13 @@ export default function Library({ params = {}, query = {}, route }) {
               {filterCount ? `Фильтры: ${filterCount}` : 'Фильтры'}
             </Button>
           )}
-          <div class="lib-sort">
-            <ArrowDownUp aria-hidden="true" class="lib-sort__icon" />
-            <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
-          </div>
+          {!s.mode && (
+            <div class="lib-sort">
+              <ArrowDownUp aria-hidden="true" class="lib-sort__icon" />
+              <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
+            </div>
+          )}
+          <Button variant="secondary" icon={Shuffle} onClick={reshuffle} class="lib-shuffle">Перемешать</Button>
         </div>
       </div>
 
@@ -226,6 +247,19 @@ export default function Library({ params = {}, query = {}, route }) {
             })}
           </div>
         </fieldset>
+        {hasFine && (
+          <fieldset class="lib-levels lib-levels--fine">
+            <legend class="lib-filters__label">Тонкий уровень</legend>
+            <div class="lib-levels__chips">
+              {FINE_LEVELS.map((l) => {
+                const on = s.fine.includes(l);
+                return (
+                  <Chip key={l} selected={on} onClick={() => update({ fine: on ? s.fine.filter((x) => x !== l) : [...s.fine, l] })} aria-label={`Тонкий уровень ${l}`}>{l}</Chip>
+                );
+              })}
+            </div>
+          </fieldset>
+        )}
         <label class="lib-filter">
           <span class="lib-filters__label">Часть речи</span>
           <Select value={s.pos} onChange={(v) => update({ pos: v })} options={POS_OPTIONS} />
@@ -239,7 +273,7 @@ export default function Library({ params = {}, query = {}, route }) {
           <Select value={s.lsrc} onChange={(v) => update({ lsrc: v })} options={LSRC_OPTIONS} />
         </label>
         {filterCount > 0 && (
-          <Button variant="ghost" class="lib-filters__reset" onClick={() => update({ levels: [], pos: '', status: '', lsrc: '' })}>Сбросить фильтры</Button>
+          <Button variant="ghost" class="lib-filters__reset" onClick={resetFilters}>Сбросить фильтры</Button>
         )}
       </div>
 
@@ -259,19 +293,22 @@ export default function Library({ params = {}, query = {}, route }) {
           text={debounced ? `Нет слов по запросу «${debounced}»${filterCount ? ' с этими фильтрами' : ''}. Проверь написание или добавь слово сам.` : 'С этими фильтрами слов нет. Сними часть фильтров.'}
           action={(
             <div class="row">
-              {filterCount > 0 && <Button variant="secondary" onClick={() => update({ levels: [], pos: '', status: '', lsrc: '' })}>Сбросить фильтры</Button>}
+              {filterCount > 0 && <Button variant="secondary" onClick={resetFilters}>Сбросить фильтры</Button>}
               {debounced && <Button icon={Plus} onClick={() => setEdit({ open: true, item: null })}>Добавить «{debounced}»</Button>}
             </div>
           )}
         />
       )}
 
+      {s.mode === 'random' && search && total > 0 && <RandomCards key={`${s.seed}|${total}|${debounced}`} results={search.results} onReshuffle={reshuffle} onOpen={openEntry} />}
+      {s.mode === 'feed' && search && total > 0 && <Feed key={s.seed} results={search.results} onOpen={openEntry} />}
+
       {visible.length > 0 && (
         <ul class="lib-list" role="list" aria-label="Слова">
           {visible.map((e) => <Row key={e.key} e={e} p={items.get(e.key)} onOpen={openEntry} onEdit={(it) => setEdit({ open: true, item: it })} />)}
         </ul>
       )}
-      {search && total > visible.length && (
+      {search && !s.mode && total > visible.length && (
         <div class="lib-more">
           <p class="muted">Показано {formatNumber(visible.length)} из {formatNumber(total)}</p>
           <Button variant="secondary" onClick={() => setLimit((n) => n + PAGE_SIZE * 2)}>Показать ещё</Button>
@@ -317,21 +354,21 @@ function Row({ e, p, onOpen, onEdit }) {
   const fav = Boolean(p?.fav);
   const isWord = e.c === 'words';
   const main = (
-    <>
-      <span class="lib-row__head">
-        <span class="lib-row__en word" lang="en">{e.en}</span>
-        {e.ipa && <span class="lib-row__ipa ipa" lang="en-fonipa">/{e.ipa}/</span>}
-      </span>
-      <span class="lib-row__ru">{e.ru}</span>
-    </>
+    <span class="lib-row__head">
+      <span class="lib-row__en word" lang="en">{e.en}</span>
+      {e.ipa && <span class="lib-row__ipa ipa" lang="en-fonipa">/{e.ipa}/</span>}
+    </span>
   );
   return (
     <li class="lib-row">
-      {isWord
-        ? <a class="lib-row__main" href={href(`/word/${encodeURIComponent(e.id)}`)}>{main}</a>
-        : <button type="button" class="lib-row__main" onClick={() => onOpen(e)}>{main}</button>}
+      <div class="lib-row__text">
+        {isWord
+          ? <a class="lib-row__main" href={href(`/word/${encodeURIComponent(e.id)}`)}>{main}</a>
+          : <button type="button" class="lib-row__main" onClick={() => onOpen(e)}>{main}</button>}
+        <span class="lib-row__ru"><Translation text={e.ru} /></span>
+      </div>
       <span class="lib-row__meta">
-        {e.level ? <LevelChip level={e.level} lsrc={e.lsrc} size="s" /> : e.tag ? <span class="chip chip--neutral chip--s"><span class="chip__text">{e.tag}</span></span> : null}
+        {e.level ? <LevelChip level={e.level} lsrc={e.lsrc} fine={e.fine} size="s" /> : e.tag ? <span class="chip chip--neutral chip--s"><span class="chip__text">{e.tag}</span></span> : null}
         {!isWord && e.c !== 'custom' && <span class="lib-row__col">{COLLECTIONS[e.c]}</span>}
         <span class={cx('lib-status', `lib-status--${STATUS_TONE[status] ?? 'new'}`)}>
           <span class="lib-status__dot" aria-hidden="true" />

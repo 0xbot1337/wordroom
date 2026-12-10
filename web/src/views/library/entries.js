@@ -45,6 +45,9 @@ export function collectionsFor(progressMap, pick) {
 /** True when search.json already carries IPA (then no level files are needed for it). */
 export const searchHasIpa = () => Boolean(wordsSource?.fields?.includes('ipa'));
 
+/** True when search.json carries fine levels (v3 data): the «Тонкий уровень» filter appears then. */
+export const searchHasFine = () => Boolean(wordsSource?.fields?.includes('fine'));
+
 /**
  * Fills `ipa` (and `audio`) of word entries from a level file. Mutates the entries of that level;
  * returns the number of entries filled.
