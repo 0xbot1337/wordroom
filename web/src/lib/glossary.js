@@ -52,9 +52,11 @@ const VOWELS = /[aeiou]/;
 
 /** Lowercase, straight apostrophes, possessive/clitic stripped: «Children's» → «children». */
 export function cleanToken(raw) {
-  let w = String(raw ?? '').toLowerCase().replace(/[’‘ʼ`´]/g, "'").replace(/^['-]+|['-]+$/g, '');
+  let w = String(raw ?? '').trim().toLowerCase().replace(/[’‘ʼ`´]/g, "'").replace(/^['-]+|['-]+$/g, '');
   w = w.replace(/'(s|d|ll|re|ve|m)$/, '');
-  if (w === "don't" || w === "can't" || w === "won't") return w;
+  if (w === "can't") return 'can';
+  if (w === "won't") return 'will';
+  if (w === "ain't") return 'be';
   w = w.replace(/n't$/, '');
   return w;
 }

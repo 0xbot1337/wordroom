@@ -42,7 +42,8 @@ function Panel({ open }) {
 
   const place = () => {
     const el = ref.current;
-    if (!el || !anchor?.isConnected) return;
+    if (!el) return;
+    if (!anchor?.isConnected) { closeGloss(); return; } // the text was re-rendered under the popover
     const r = anchor.getClientRects()[0] ?? anchor.getBoundingClientRect();
     const vp = { w: document.documentElement.clientWidth || window.innerWidth, h: window.innerHeight };
     setPos(placePopover(r, { w: 340, h: el.offsetHeight }, vp));

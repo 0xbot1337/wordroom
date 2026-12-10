@@ -6,6 +6,7 @@
 //   keyboard: focus a container that has a Tab stop (GlossText `focusable`), Enter, ← → between words,
 //             Enter on a word opens the popover, Esc closes it and returns to the word.
 import { useEffect, useState } from 'preact/hooks';
+import { route } from '../lib/router.js';
 import { glossOpen, glossAdd, closeGloss } from './gloss-state.js';
 import { wrapWords, wordSpans } from './gloss-dom.js';
 import './gloss.css';
@@ -164,7 +165,9 @@ export function attachGloss(doc = document) {
 export function GlossHost() {
   const needed = Boolean(glossOpen.value || glossAdd.value);
   const [Popover, setPopover] = useState(null);
+  const path = route.value.path;
   useEffect(() => attachGloss(document), []);
+  useEffect(() => { closeGloss(); }, [path]);
   useEffect(() => {
     if (!needed || Popover) return;
     import('./GlossPopover.jsx').then((m) => setPopover(() => m.GlossPopover), () => {});
