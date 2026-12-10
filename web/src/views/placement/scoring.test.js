@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
-  LEVELS, createTest, currentItem, answerItem, stageProgress, buildVerification, scoreTest,
-  correctedScore, roundVocab, firstMeaning, knownBelow, toSettingsPlacement, falseAlarmRate,
+  BANDS, buildBank, normalizeItems, bandCounts, estimate, information, pKnow, createYN, ynCurrent, ynAnswer, ynProgress,
+  createMC, mcCurrent, mcAnswer, priorFrom, buildListening, buildResult, recommendDaily, toSettingsPlacement,
+  correctedScore, roundVocab, firstMeaning, falseAlarm, GUESS, VARIANTS,
 } from './scoring.js';
 
 function rngFrom(seed = 1) {
@@ -11,184 +12,204 @@ function rngFrom(seed = 1) {
     return s / 2 ** 32;
   };
 }
+const LV = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+const COUNTS = { A1: 1000, A2: 1200, B1: 2400, B2: 3500, C1: 3400, C2: 9200 };
 
-function fakeData({ perLevel = 40, pseudo = 60 } = {}) {
+/** Synthetic data: 12 bands × 40 words with d spread inside the band, 120 pseudowords. */
+export function makeData({ perBand = 40, withD = true } = {}) {
   const items = [];
-  for (const level of LEVELS) {
-    for (let i = 0; i < perLevel; i++) {
-      items.push({ id: `${level}:w${i}`, en: `${level.toLowerCase()}word${i}`, level, rank: i, ru: `перевод ${level} ${i}; второе`, distractors: [`ложь ${level} ${i}a`, `ложь ${level} ${i}b`, `ложь ${level} ${i}c`] });
+  for (let b = 0; b < BANDS; b++) {
+    for (let i = 0; i < perBand; i++) {
+      const it = {
+        id: `${LV[b >> 1]}:w${b}x${i}`, en: `wd${b}x${i}`, level: LV[b >> 1], rank: (b % 2) * perBand + i + 1,
+        ru: `перевод ${b}-${i}; ещё`, distractors: [`л1-${b}-${i}`, `л2-${b}-${i}`, `л3-${b}-${i}`],
+      };
+      if (withD) it.d = b + (i + 0.5) / perBand;
+      items.push(it);
     }
   }
-  return { items, pseudo: Array.from({ length: pseudo }, (_, i) => `blick${i}`) };
+  return { items, pseudo: Array.from({ length: 120 }, (_, i) => `blorp${i}`) };
 }
 
-const counts = { A1: 1000, A2: 1200, B1: 2400, B2: 3500, C1: 3400, C2: 9000 };
-
-/** Runs stage 1 answering with `knows(item)`. */
-function run(state, knows) {
-  let s = state;
-  let guard = 0;
-  while (currentItem(s) && guard++ < 500) s = answerItem(s, knows(currentItem(s)));
-  return s;
+/** A simulated learner of known ability. */
+function learner(theta, rng, { fa = 0.08 } = {}) {
+  return {
+    yes: (item) => (item.kind === 'pseudo' ? rng() < fa : rng() < fa + (1 - fa) * pKnow(theta, item.d)),
+    mc: (q) => rng() < GUESS + (1 - GUESS) * pKnow(theta, q.d),
+  };
 }
 
-describe('placement scoring helpers', () => {
-  it('corrects for false alarms', () => {
-    expect(correctedScore(0.8, 0)).toBeCloseTo(0.8);
-    expect(correctedScore(0.8, 0.5)).toBeCloseTo(0.6);
+function runTest(data, theta, variant, seed) {
+  const rng = rngFrom(seed);
+  const bank = buildBank(data);
+  const who = learner(theta, rng);
+  let yn = createYN(bank, { variant, rng });
+  while (!yn.done) yn = ynAnswer(yn, bank, who.yes(ynCurrent(yn)), rng);
+  const cfg = VARIANTS[variant].mc;
+  let mc = createMC(bank.mcPool, { prior: priorFrom(yn), ...cfg, exclude: yn.usedIds, rng });
+  while (!mc.done) mc = mcAnswer(mc, who.mc(mcCurrent(mc)), rng);
+  return { yn, mc, bank, result: buildResult({ yn, mc, counts: bandCounts({ counts: COUNTS }), variant }) };
+}
+
+describe('Rasch helpers', () => {
+  it('information peaks near the item difficulty', () => {
+    expect(information(5, 5)).toBeGreaterThan(information(5, 8));
+    expect(information(5, 5)).toBeGreaterThan(information(5, 2));
+  });
+  it('estimate moves with the evidence and shrinks the SE', () => {
+    const none = estimate([]);
+    const ok = estimate(Array.from({ length: 12 }, (_, i) => ({ d: 6 + (i % 3), ok: true, c: GUESS })));
+    const bad = estimate(Array.from({ length: 12 }, (_, i) => ({ d: 6 + (i % 3), ok: false, c: GUESS })));
+    expect(ok.theta).toBeGreaterThan(none.theta);
+    expect(bad.theta).toBeLessThan(none.theta);
+    expect(ok.se).toBeLessThan(none.se);
+  });
+});
+
+describe('item normalisation', () => {
+  it('uses d, then fine, then rank inside the level, then the level middle', () => {
+    const rows = normalizeItems([
+      { en: 'a', level: 'B1', d: 4.2 },
+      { en: 'b', level: 'B1', fine: 'B2+' },
+      { en: 'c', level: 'B1', rank: 5 },
+      { en: 'd', level: 'B1', rank: 50 },
+      { en: 'e', level: 'C1' },
+    ]);
+    expect(rows.map((r) => r.band)).toEqual([4, 7, 4, 5, 9]);
+    expect(rows[0].fine).toBe('B1');
+    expect(rows[1].d).toBe(7.5);
+  });
+  it("works with today's level-only placement items (two bands per level)", () => {
+    const bank = buildBank(makeData({ withD: false }));
+    expect(bank.byBand.every((b) => b.length === 40)).toBe(true);
+    expect(bank.mcPool).toHaveLength(480);
+  });
+  it('drops pseudowords equal to real words and keeps extra items with distractors only', () => {
+    const bank = buildBank({
+      items: [{ id: 'A1:a', en: 'cat', level: 'A1', ru: 'кот', distractors: ['а', 'б', 'в'] }],
+      pseudo: ['cat', 'blorp'],
+      colloc: [{ id: 'c:x', en: 'make a decision', ru: 'принять решение', level: 'B1', distractors: ['а', 'б', 'в'] }, { id: 'c:y', en: 'bad', level: 'B1' }],
+    });
+    expect(bank.pseudo).toEqual(['blorp']);
+    expect(bank.extra.map((e) => e.id)).toEqual(['c:x']);
+    expect(bank.extra[0].kind).toBe('colloc');
+  });
+  it('band counts come from counts.fine or half a level', () => {
+    expect(bandCounts({ counts: { A1: 1000 } })[0]).toBe(500);
+    expect(bandCounts({ counts: { fine: { A1: 300, 'A1+': 700 } } }).slice(0, 2)).toEqual([300, 700]);
+  });
+});
+
+describe('yes/no stage', () => {
+  it('has about 25 % pseudowords and moves to the band of the estimate', () => {
+    const bank = buildBank(makeData());
+    const rng = rngFrom(4);
+    let s = createYN(bank, { variant: 'full', rng });
+    expect(s.queue.filter((x) => x.kind === 'pseudo')).toHaveLength(2);
+    expect(s.queue.filter((x) => x.kind === 'word').every((x) => x.band === 4)).toBe(true);
+    while (!s.done) s = ynAnswer(s, bank, ynCurrent(s).kind === 'word', rng); // knows everything, no false alarms
+    expect(s.bands[s.bands.length - 1]).toBeGreaterThan(8);
+    expect(new Set(s.answers.map((a) => a.en)).size).toBe(s.answers.length);
+    expect(ynProgress(s).total).toBe(s.answers.length);
+    const pseudoShare = s.answers.filter((a) => a.kind === 'pseudo').length / s.answers.length;
+    expect(pseudoShare).toBeGreaterThan(0.2);
+    expect(pseudoShare).toBeLessThan(0.3);
+  });
+  it('quick variant is about 30 items', () => {
+    const bank = buildBank(makeData());
+    const rng = rngFrom(2);
+    let s = createYN(bank, { variant: 'quick', rng });
+    while (!s.done) s = ynAnswer(s, bank, true, rng);
+    expect(s.answers.length).toBe(28);
+  });
+  it('false alarms are smoothed and corrected scores clamp', () => {
+    expect(falseAlarm([])).toBeLessThan(0.15);
+    expect(correctedScore(0.9, 0.5)).toBeCloseTo(0.8);
     expect(correctedScore(0.3, 0.5)).toBe(0);
     expect(correctedScore(1, 1)).toBe(0);
   });
-  it('rounds the vocabulary estimate', () => {
-    expect(roundVocab(3437)).toBe(3400);
-    expect(roundVocab(3451)).toBe(3500);
-    expect(roundVocab(437)).toBe(440);
-    expect(roundVocab(-5)).toBe(0);
-  });
-  it('takes the first meaning', () => {
-    expect(firstMeaning('улучшать; улучшаться')).toBe('улучшать');
-    expect(firstMeaning(undefined)).toBe('');
-  });
-});
-
-describe('stage 1', () => {
-  it('builds 10 words per level plus 12 pseudo-words, blocks in level order', () => {
-    const s = createTest(fakeData(), { rng: rngFrom(3) });
-    expect(s.blocks.map((b) => b.level)).toEqual(LEVELS);
-    const all = s.blocks.flatMap((b) => b.items);
-    expect(all.filter((i) => i.kind === 'word')).toHaveLength(60);
-    expect(all.filter((i) => i.kind === 'pseudo')).toHaveLength(12);
-    for (const b of s.blocks) {
-      expect(b.items.filter((i) => i.kind === 'word').every((i) => i.level === b.level)).toBe(true);
-      expect(b.items.filter((i) => i.kind === 'pseudo')).toHaveLength(2);
-    }
-    expect(new Set(all.map((i) => i.en)).size).toBe(72);
-    expect(stageProgress(s)).toEqual({ done: 0, total: 72 });
-  });
-
-  it('drops pseudo-words that are real headwords and words without a translation', () => {
-    const data = fakeData({ perLevel: 12, pseudo: 3 });
-    data.pseudo.push('a1word0');
-    data.items.push({ id: 'A1:empty', en: 'empty', level: 'A1', ru: '', distractors: ['a', 'b', 'c'] });
-    const s = createTest(data, { rng: rngFrom(5), pseudo: 10 });
-    const all = s.blocks.flatMap((b) => b.items);
-    expect(all.filter((i) => i.kind === 'pseudo').map((i) => i.en)).not.toContain('a1word0');
-    expect(all.some((i) => i.id === 'A1:empty')).toBe(false);
-  });
-
-  it('runs every level for a strong learner', () => {
-    const s = run(createTest(fakeData(), { rng: rngFrom(7) }), (it) => it.kind === 'word');
-    expect(s.done).toBe(true);
-    expect(s.stoppedAfter).toBeNull();
-    expect(s.answers).toHaveLength(72);
-  });
-
-  it('stops after two consecutive levels below 30 %', () => {
-    const knows = (it) => it.kind === 'word' && (it.level === 'A1' || it.level === 'A2');
-    const s = run(createTest(fakeData(), { rng: rngFrom(11) }), knows);
-    expect(s.done).toBe(true);
-    expect(s.stoppedAfter).toBe('B2');
-    const levelsSeen = new Set(s.answers.filter((a) => a.kind === 'word').map((a) => a.level));
-    expect([...levelsSeen]).toEqual(['A1', 'A2', 'B1', 'B2']);
-    expect(stageProgress(s)).toEqual({ done: s.answers.length, total: s.answers.length });
-  });
-
-  it('does not stop on a single weak level', () => {
-    const knows = (it) => it.kind === 'word' && it.level !== 'B1';
-    const s = run(createTest(fakeData(), { rng: rngFrom(13) }), knows);
-    expect(s.stoppedAfter).toBeNull();
-    expect(s.answers).toHaveLength(72);
-  });
-});
-
-describe('stage 2 and result', () => {
-  it('verifies up to 3 «знаю» words per level with 4 options', () => {
-    const data = fakeData();
-    const s = run(createTest(data, { rng: rngFrom(17) }), (it) => it.kind === 'word');
-    const v = buildVerification(s, data, { rng: rngFrom(19) });
-    expect(v).toHaveLength(18);
-    for (const q of v) {
-      expect(q.options).toHaveLength(4);
-      expect(q.options[q.answer]).toMatch(/^перевод /);
-      expect(q.options[q.answer]).not.toContain(';');
-      expect(s.answers.find((a) => a.id === q.id).yes).toBe(true);
-    }
-  });
-
-  it('places a B1 learner and estimates the vocabulary', () => {
-    const data = fakeData();
-    const knows = (it) => it.kind === 'word' && ['A1', 'A2', 'B1'].includes(it.level);
-    const s = run(createTest(data, { rng: rngFrom(23) }), knows);
-    const v = buildVerification(s, data, { rng: rngFrom(29) });
-    const checks = v.map((q) => ({ id: q.id, level: q.level, correct: true }));
-    const r = scoreTest(s, checks, counts);
-    expect(r.level).toBe('B1');
-    expect(r.placed).toBe(true);
-    expect(r.fa).toBe(0);
-    expect(r.warn).toBe(false);
-    expect(r.vocab).toBe(1000 + 1200 + 2400);
-    expect(r.vocabRounded).toBe(4600);
-    expect(r.levels.find((l) => l.level === 'C2').skipped).toBe(true);
-    expect(r.knownIds).toHaveLength(9);
-    expect(knownBelow(r, 'B1').map((k) => k.level)).toEqual(expect.not.arrayContaining(['B1']));
-    expect(knownBelow(r, 'B1')).toHaveLength(6);
-    const saved = toSettingsPlacement(r, '2026-12-08');
-    expect(saved).toEqual({ level: 'B1', vocab: 4600, date: '2026-12-08', scores: { A1: 1, A2: 1, B1: 1, B2: 0, C1: 0, C2: 0 } });
-  });
-
-  it('multiplies by the verification accuracy', () => {
-    const data = fakeData();
-    const s = run(createTest(data, { rng: rngFrom(31) }), (it) => it.kind === 'word');
-    const v = buildVerification(s, data, { rng: rngFrom(37) });
-    // B2 and above: only 1 of 3 checks right → 1/3 ≈ 0.33 → below the pass mark.
-    const checks = v.map((q) => {
-      const i = v.filter((x) => x.level === q.level).indexOf(q);
-      return { id: q.id, level: q.level, correct: ['A1', 'A2', 'B1'].includes(q.level) || i === 0 };
-    });
-    const r = scoreTest(s, checks, counts);
-    expect(r.levels.find((l) => l.level === 'B2').score).toBeCloseTo(1 / 3);
-    expect(r.level).toBe('B1');
-    expect(r.knownIds.filter((k) => k.level === 'C2')).toHaveLength(1);
-  });
-
-  it('applies the false-alarm correction and warns above 25 %', () => {
-    const data = fakeData();
-    let n = 0;
-    // Says «знаю» to every real word up to B2 and to half of the pseudo-words.
-    const knows = (it) => (it.kind === 'pseudo' ? n++ % 2 === 0 : ['A1', 'A2', 'B1', 'B2'].includes(it.level));
-    const s = run(createTest(data, { rng: rngFrom(41) }), knows);
-    const r = scoreTest(s, [], counts);
-    expect(r.fa).toBeCloseTo(falseAlarmRate(s.answers));
-    expect(r.fa).toBeGreaterThan(0.25);
+  it('a learner who says «знаю» to everything gets a warning and low confidence', () => {
+    const bank = buildBank(makeData());
+    const rng = rngFrom(8);
+    let yn = createYN(bank, { variant: 'full', rng });
+    while (!yn.done) yn = ynAnswer(yn, bank, true, rng);
+    const r = buildResult({ yn, counts: bandCounts({}), variant: 'full' });
     expect(r.warn).toBe(true);
-    const a1 = r.levels.find((l) => l.level === 'A1');
-    expect(a1.hit).toBe(1);
-    expect(a1.score).toBe(1);
-    expect(r.levels.find((l) => l.level === 'C1').score).toBe(0);
+    expect(r.confidence).toBe('low');
   });
+});
 
-  it('requires lower levels to be at least 50 %', () => {
-    // A1 weak (40 %), A2–B1 strong: B1 must not be the result because A1 < 0.5.
-    const state = { answers: [], opts: {} };
-    const push = (level, yes, total) => {
-      for (let i = 0; i < total; i++) state.answers.push({ kind: 'word', id: `${level}:${i}`, level, yes: i < yes });
-    };
-    push('A1', 4, 10);
-    push('A2', 9, 10);
-    push('B1', 9, 10);
-    const r = scoreTest(state, [], counts);
-    expect(r.placed).toBe(false);
-    expect(r.level).toBe('A1');
-    state.answers = state.answers.map((a) => (a.level === 'A1' && a.id === 'A1:4' ? { ...a, yes: true } : a));
-    const r2 = scoreTest(state, [], counts);
-    expect(r2.level).toBe('B1');
+describe('simulated learners are recovered', () => {
+  const abilities = [1.5, 3.5, 5.5, 7.5, 9.5, 11];
+  for (const variant of ['full', 'quick']) {
+    it(`${variant}: mean error and per-learner error stay small`, () => {
+      const data = makeData();
+      const tolMean = variant === 'full' ? 0.6 : 1.0;
+      const tolMax = variant === 'full' ? 1.4 : 2.2;
+      let total = 0;
+      let n = 0;
+      for (const theta of abilities) {
+        for (let seed = 1; seed <= 8; seed++) {
+          const { result } = runTest(data, theta, variant, seed * 31 + Math.round(theta * 7));
+          const err = Math.abs(result.theta - theta);
+          expect(err).toBeLessThan(tolMax);
+          total += err;
+          n++;
+        }
+      }
+      expect(total / n).toBeLessThan(tolMean);
+    });
+  }
+  it('full test ends within the item limit with a useful precision', () => {
+    const { mc, result } = runTest(makeData(), 6.5, 'full', 77);
+    expect(mc.answers.length).toBeLessThanOrEqual(VARIANTS.full.mc.max);
+    expect(result.se).toBeLessThan(0.7);
+    expect(result.fine).toBe('B2');
   });
+  it('vocabulary size grows with ability and the range contains the point estimate', () => {
+    const data = makeData();
+    const sizes = [2, 5, 8, 10.5].map((t) => runTest(data, t, 'full', 5).result);
+    for (let i = 1; i < sizes.length; i++) expect(sizes[i].size).toBeGreaterThan(sizes[i - 1].size);
+    for (const r of sizes) {
+      expect(r.range[0]).toBeLessThanOrEqual(r.size);
+      expect(r.range[1]).toBeGreaterThanOrEqual(r.size);
+      expect(r.bands).toHaveLength(12);
+    }
+  });
+  it('meaning checks choose informative items (close to the estimate)', () => {
+    const bank = buildBank(makeData());
+    const mc = createMC(bank.mcPool, { prior: { mean: 8, sd: 1 }, min: 5, max: 8, seStop: 0.1, rng: rngFrom(3) });
+    expect(Math.abs(mcCurrent(mc).d - 8)).toBeLessThan(1.5);
+  });
+});
 
-  it('handles an empty test', () => {
-    const s = createTest({ items: [], pseudo: [] });
-    expect(s.done).toBe(true);
-    expect(currentItem(s)).toBeNull();
-    const r = scoreTest(s, [], counts);
-    expect(r).toMatchObject({ level: 'A1', placed: false, vocab: 0, warn: false });
+describe('listening and results', () => {
+  it('builds 4-option listening questions near the ability', () => {
+    const bank = buildBank(makeData());
+    // synthetic words contain digits: use a bank of plain words
+    bank.items = bank.items.map((it, i) => ({ ...it, en: `word${'abcdefghij'[i % 10]}${'klmnopqrst'[(i >> 3) % 10]}${'uvwxyzabcd'[(i >> 6) % 10]}` }));
+    const qs = buildListening(bank, 6, 6, { rng: rngFrom(3) });
+    expect(qs).toHaveLength(6);
+    for (const q of qs) {
+      expect(q.options).toHaveLength(4);
+      expect(q.options[q.answer]).toBe(q.en);
+      expect(Math.abs(q.d - 6)).toBeLessThanOrEqual(1.6);
+    }
+  });
+  it('recommendations and stored placement', () => {
+    expect(recommendDaily(0).content).toEqual(['words']);
+    expect(recommendDaily(6).content).toContain('colloc');
+    const { result } = runTest(makeData(), 6.5, 'full', 9);
+    let prev = toSettingsPlacement(result, 1000, null);
+    for (let i = 0; i < 12; i++) prev = toSettingsPlacement(result, 2000 + i, prev);
+    expect(prev.history).toHaveLength(10);
+    expect(prev.history[0].at).toBe(2011);
+    expect(prev).toMatchObject({ variant: 'full', fine: result.fine, level: result.level, vocab: result.size });
+    expect(prev.bands).toHaveLength(12);
+  });
+  it('small helpers', () => {
+    expect(roundVocab(4567)).toBe(4600);
+    expect(roundVocab(437)).toBe(440);
+    expect(firstMeaning('улучшать; улучшаться')).toBe('улучшать');
   });
 });
