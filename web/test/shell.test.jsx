@@ -31,7 +31,7 @@ describe('app shell', () => {
   it('renders the shell and lazy views', async () => {
     store.__resetStore({ storage: createStorage({ memory: true }) });
     await store.load();
-    store.updateSettings({ onboardingDone: true });
+    store.updateSettings({ onboardingDone: true, tour: { main: 1 } }); // tour already seen: no coach marks over the smoke test
     __resetRouter();
     window.history.replaceState(null, '', '#/');
     startRouter(routes);

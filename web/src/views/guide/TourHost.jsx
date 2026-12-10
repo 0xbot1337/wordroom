@@ -12,8 +12,9 @@ const PAD = 6;
 
 function findTarget(step, phone) {
   for (const sel of stepSelectors(step, phone)) {
-    const el = document.querySelector(sel);
-    if (el && el.getClientRects().length > 0) return el;
+    // The rail and the tab bar can both carry the same name; only one of them is visible.
+    const el = [...document.querySelectorAll(sel)].find((e) => e.getClientRects().length > 0);
+    if (el) return el;
   }
   return null;
 }

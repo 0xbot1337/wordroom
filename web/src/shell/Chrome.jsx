@@ -48,10 +48,13 @@ export function Rail() {
   return (
     <nav class="rail" aria-label="Основная навигация">
       <div class="rail__inner">
-        <a class="rail__brand" href={href('/')} aria-label="Wordroom — на главную">
-          <Logo size={32} />
-          <span class="rail__brand-text">Wordroom</span>
-        </a>
+        <div class="rail__top">
+          <a class="rail__brand" href={href('/')} aria-label="Wordroom — на главную">
+            <Logo size={32} />
+            <span class="rail__brand-text">Wordroom</span>
+          </a>
+          <FocusModeButton class="rail__zen" />
+        </div>
         <div class="rail__scroll">
           {groupBySection(RAIL_NAV).map((g) => (
             <div key={g.key} class="rail__nav" role="group" aria-label={g.label}>
@@ -65,7 +68,6 @@ export function Rail() {
         <div class="rail__nav rail__nav--bottom">
           <div class="rail__status">
             <StatusBadge compact />
-            <FocusModeButton />
             <FocusButton />
           </div>
           {BOTTOM_NAV.map((item) => (

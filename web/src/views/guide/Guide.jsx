@@ -37,7 +37,7 @@ export default function Guide() {
           <p class="page-head__lead">Что где лежит, как заниматься и как не терять слова.</p>
         </div>
         <div class="page-head__actions">
-          <Button variant="secondary" onClick={replay}><Play aria-hidden="true" />Показать тур заново</Button>
+          <Button variant="secondary" icon={Play} onClick={replay}>Показать тур заново</Button>
         </div>
       </header>
 
