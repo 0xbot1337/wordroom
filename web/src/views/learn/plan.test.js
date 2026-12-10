@@ -64,7 +64,7 @@ beforeEach(async () => {
 
 describe('parseLearnQuery', () => {
   it('reads level, n, collection and scope', () => {
-    expect(parseLearnQuery({ level: 'b1', n: '20' })).toEqual({ collection: 'words', level: 'B1', scope: null, n: 20, scoped: true });
+    expect(parseLearnQuery({ level: 'b1', n: '20' })).toEqual({ collection: 'words', level: 'B1', scope: null, n: 20, more: null, scoped: true });
     expect(parseLearnQuery({ collection: 'phrasal', scope: 'p:UP' })).toMatchObject({ collection: 'phrasal', scope: 'p:UP', scoped: true });
     expect(parseLearnQuery({})).toMatchObject({ collection: 'words', level: null, n: null, scoped: false });
   });
@@ -203,7 +203,7 @@ describe('loaders', () => {
 
   it('plain learn = due reviews + new words capped by today', async () => {
     const items = toMap([item('words', 'A1:w0', 'known'), item('words', 'B1:w3', 'review', { card: card(TODAY) })]);
-    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items, settings: { level: 'A1', dailyNew: 5, dailyReviewMax: 150 }, daily: { date: TODAY, newDone: 1, reviewsDone: 0 }, now: NOW });
+    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items, settings: { level: 'A1', dailyNew: 5, dailyReviewMax: 150, dailyContent: ['words'] }, daily: { date: TODAY, newDone: 1, reviewsDone: 0 }, now: NOW });
     expect(plan.queue.reviews.map((r) => r.id)).toEqual(['B1:w3']);
     expect(plan.queue.fresh.map((f) => f.id)).toEqual(['A1:w1', 'A1:w2', 'A1:w3', 'A1:w4']);
     expect(plan.sessionMode).toBe('daily');
@@ -242,23 +242,40 @@ describe('loaders', () => {
     expect(deck.queue.fresh.map((f) => f.id)).toEqual(['image:a']);
   });
 
-  it('extra («Ещё 10 слов») gives only new, unstudied words past today caps', async () => {
+  it('«Ещё 5 минут» plans another portion past today caps: 5 minutes, new items unstudied', async () => {
     const items = toMap([
       ...words('A1', 12).slice(0, 4).map((w) => item('words', w.id, 'review', { card: card(addDays(TODAY, 3)) })),
       item('words', 'A1:w9', 'review', { card: card(TODAY) }),
     ]);
-    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items, settings: { level: 'A1', dailyNew: 10 }, daily: { date: TODAY, newDone: 10 }, now: NOW, extra: true });
-    expect(plan.queue.reviews).toEqual([]);
+    const settings = { level: 'A1', dailyNew: 10, dailyContent: ['words'], dailyMinutes: 15 };
+    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({ more: '5' }), items, settings, daily: { date: TODAY, newDone: 10, goalMet: true }, now: NOW });
+    expect(plan.queue.reviews.map((r) => r.id)).toEqual(['A1:w9']); // still due: not done today
     expect(plan.queue.fresh[0].id).toBe('A1:w4');
     expect(plan.queue.fresh.map((f) => f.id)).not.toContain('A1:w9');
+    expect(plan.queue.fresh).toHaveLength(6); // (300 s − 10 s) / 45 s
+    expect(plan.sessionMode).toBe('learn');
+    expect(plan.goal).toBe(false);
+  });
+
+  it('the plain lesson of a finished day is empty; the daily lesson mixes the chosen collections', async () => {
+    const settings = { level: 'B1', dailyNew: 10, dailyContent: ['words', 'phrasal'], dailyMinutes: 15 };
+    const none = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, daily: { date: TODAY, goalMet: true, newDone: 9 }, now: NOW });
+    expect(none.empty).toBe(true);
+    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, now: NOW });
+    const by = (c) => plan.queue.fresh.filter((f) => f.c === c).length;
     expect(plan.queue.fresh).toHaveLength(10);
+    expect(by('phrasal')).toBeGreaterThan(0); // B1: 50/20 → phrasal verbs are part of the lesson
+    expect(by('words')).toBeGreaterThan(by('phrasal'));
+    expect(plan.queue.batch).toBe(3);
+    expect(plan.estimate.fresh).toBe(10);
   });
 
   it('runs due reviews when the level file cannot be loaded', async () => {
     const items = toMap([item('words', 'A1:w0', 'review', { card: card(TODAY) })]);
-    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items, settings: { level: 'C2' }, now: NOW });
+    const settings = { level: 'C2', dailyContent: ['words'] };
+    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items, settings, now: NOW });
     expect(plan.queue.reviews).toHaveLength(1);
     expect(plan.queue.fresh).toEqual([]);
-    await expect(buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings: { level: 'C2' }, now: NOW })).rejects.toThrow();
+    expect((await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, now: NOW })).empty).toBe(true);
   });
 });

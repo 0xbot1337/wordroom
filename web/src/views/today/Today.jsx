@@ -1,9 +1,10 @@
-// «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) today's
-// session with the exact work stated; then the daily goal, streak, due forecast, level and
-// quick links. First visit gets a welcome state instead of empty numbers.
+// «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
+// lesson with the exact work stated («15 мин · 12 повторений · 8 новых: …»); the learner picks the
+// length and what to learn; then the daily goal, streak, due forecast, level and quick links.
+// First visit gets a welcome state instead of empty numbers.
 import { useState } from 'preact/hooks';
 import {
-  Play, RotateCcw, Flame, Check, BookOpen, Waypoints, Headphones, Blocks, Plus, Gauge, CalendarCheck,
+  Play, RotateCcw, Flame, Check, BookOpen, Waypoints, Headphones, Blocks, Plus, Gauge, CalendarCheck, Link2,
 } from 'lucide-preact';
 import { progress, settings, daily, reviews, updateSettings } from '../../lib/store.js';
 import { getManifest } from '../../lib/data.js';
@@ -13,33 +14,30 @@ import {
   LEVEL_NAMES, countLabel, plural, formatNumber, REVIEW_FORMS, DAY_FORMS,
 } from '../../lib/labels.js';
 import {
-  Button, Card, ProgressRing, ProgressBar, LevelChip, Dialog, Skeleton, LevelPicker,
-} from '../../components/index.js';
-import { queueLabel } from '../../study/text.js';
+  DURATIONS, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, minutesOf, describePlan, BASE_CONTENT,
+} from '../../lib/daily-plan.js';
 import {
-  loadLevelRows, todayQueue, goalOf, isFirstRun, reviewsByDay, streakDays, visibleStreak, dueForecast, levelStats, MORE_N, learnQuery,
+  Button, Card, Chip, ProgressRing, ProgressBar, LevelChip, Dialog, Skeleton, LevelPicker, Segmented,
+} from '../../components/index.js';
+import {
+  loadCandidates, todayPlan, goalOf, isFirstRun, reviewsByDay, streakDays, visibleStreak, dueForecast, levelStats, EXTRA_MINUTES,
 } from '../learn/plan.js';
 import { BarChart } from '../stats/BarChart.jsx';
 import './today.css';
 
-/** «около 1 минуты / 2 минут / 15 минут» (genitive after «около»). */
-const MINUTES_GEN = ['минуты', 'минут', 'минут'];
 const WEEKDAY_SHORT = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const weekdayShort = (key) => WEEKDAY_SHORT[parseDay(key).getDay()];
 
 const QUICK_LINKS = [
   { href: '#/library', icon: BookOpen, title: 'Словарь', text: 'Все слова, поиск и твои списки' },
+  { href: '#/collocations', icon: Link2, title: 'Коллокации', text: 'Слова, которые живут вместе' },
   { href: '#/map', icon: Waypoints, title: 'Карта слов', text: 'Слова и связи между ними' },
   { href: '#/listening', icon: Headphones, title: 'Аудирование', text: 'Слова и предложения на слух, диктант' },
   { href: '#/phrasal', icon: Blocks, title: 'Фразовые глаголы', text: 'По частицам и главным глаголам' },
 ];
 
-/** «12 повторений и 10 новых слов, около 15 минут». */
-export function workLine(queue) {
-  const what = queueLabel(queue);
-  if (!what) return '';
-  return `${what}, около ${countLabel(Math.max(1, queue.minutes || 1), MINUTES_GEN)}`;
-}
+const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: String(m) }));
+const CHIP_LABEL = { words: 'Слова', phrasal: 'Фразовые', colloc: 'Коллокации', custom: 'Мои слова', images: 'С картинок' };
 
 export default function Today({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
@@ -50,20 +48,26 @@ export default function Today({ now: nowProp } = {}) {
   const log = reviews.value;
   const level = s.level || 'A1';
   const dailyNew = s.dailyNew ?? 10;
+  const contentKey = [...resolveContent(s.dailyContent).set].join(',');
 
-  const rowsState = useAsync(() => loadLevelRows(level, { items: progress.peek(), need: dailyNew + MORE_N }), [level, dailyNew]);
+  // Candidates are loaded once for the longest lesson; the plan itself is recomputed on every change.
+  const loadedState = useAsync(
+    () => loadCandidates({ items: progress.peek(), settings: { ...settings.peek(), dailyMinutes: 45 }, minutes: 45 }),
+    [level, dailyNew, contentKey],
+  );
   const manifest = useAsync(() => getManifest(), []);
   const [levelOpen, setLevelOpen] = useState(false);
 
-  const rows = rowsState.data?.rows ?? [];
-  const queue = todayQueue({ items, rows, settings: s, daily: d, now });
-  const goal = goalOf(d, queue, today);
+  const loaded = loadedState.data;
+  const plan = todayPlan({ items, loaded, settings: s, daily: d, reviewLog: log, now });
+  const goal = goalOf(d, plan, today);
   const firstRun = isFirstRun(items, log, d);
   const byDay = reviewsByDay(log);
   const week = streakDays(d, byDay, { today, days: 7 });
   const streak = visibleStreak(d, byDay, { today });
   const forecast = dueForecast(items, { now, days: 7 });
-  const stats = levelStats(items, manifest.data?.counts ?? {});
+  const rowLevels = new Map((loaded?.items ?? []).filter((it) => it.collection === 'words').map((it) => [it.id, it.level]));
+  const stats = levelStats(items, manifest.data?.counts ?? {}, (id) => rowLevels.get(id) ?? null);
   const introducedToday = [...items.values()].some((it) => it.firstSeen === today);
 
   return (
@@ -78,12 +82,12 @@ export default function Today({ now: nowProp } = {}) {
       <div class="today__grid">
         <PlanCard
           firstRun={firstRun}
-          queue={queue}
+          plan={plan}
           goal={goal}
-          level={level}
-          loading={rowsState.loading}
-          rowsError={rowsState.error}
-          onRetry={rowsState.reload}
+          settings={s}
+          loading={loadedState.loading && !loaded}
+          error={loadedState.error ?? loaded?.errors?.[0] ?? null}
+          onRetry={loadedState.reload}
           started={goal.started || introducedToday}
           tomorrow={forecast[1]?.n ?? 0}
         />
@@ -140,8 +144,45 @@ export default function Today({ now: nowProp } = {}) {
 const capitalize = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 
 // ---------------------------------------------------------------- plan (primary action)
-function PlanCard({ firstRun, queue, goal, level, loading, rowsError, onRetry, started, tomorrow }) {
-  const work = workLine(queue);
+
+/** Length and content pickers of the daily lesson (saved in settings.dailyMinutes / dailyContent). */
+export function LessonPickers({ settings: s }) {
+  const { all, set } = resolveContent(s.dailyContent);
+  return (
+    <div class="today-pick">
+      <div class="today-pick__row">
+        <span class="today-pick__label" id="today-minutes-label">Сколько времени, минут</span>
+        <Segmented
+          block
+          aria-labelledby="today-minutes-label"
+          class="today-pick__minutes"
+          options={DURATION_OPTIONS}
+          value={minutesOf(s.dailyMinutes)}
+          onChange={(m) => updateSettings({ dailyMinutes: m })}
+        />
+      </div>
+      <div class="today-pick__row">
+        <span class="today-pick__label" id="today-content-label">Что учить</span>
+        <div class="today-pick__chips" role="group" aria-labelledby="today-content-label">
+          <Chip selected={all} onClick={() => updateSettings({ dailyContent: [...BASE_CONTENT] })}>Всё вместе</Chip>
+          {CONTENT_KEYS.map((c) => (
+            <Chip
+              key={c}
+              selected={!all && set.has(c)}
+              onClick={() => updateSettings({ dailyContent: toggleContent(s.dailyContent, c) })}
+              title={CONTENT_LABELS[c]}
+            >
+              {CHIP_LABEL[c]}
+            </Chip>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, started, tomorrow }) {
+  const line = describePlan(plan.estimate);
   const hasWork = goal.left > 0;
   const ring = (
     <ProgressRing
@@ -168,15 +209,15 @@ function PlanCard({ firstRun, queue, goal, level, loading, rowsError, onRetry, s
   let title;
   let text;
   let actions;
-  if (loading && !work) {
-    // Level words are still loading: do not guess «done» or «nothing to do» yet.
-    title = firstRun ? 'Первое занятие' : started ? 'Занятие начато' : 'Занятие на сегодня';
+  if (loading && !line) {
+    // Candidates are still loading: do not guess «done» or «nothing to do» yet.
+    title = firstRun ? 'Первое занятие' : started ? 'Занятие начато' : 'Занятие дня';
     text = null;
     actions = <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>;
   } else if (firstRun) {
     title = 'Первое занятие';
-    text = work
-      ? `${work}. Каждое новое слово проходит четыре шага: знакомство, выбор перевода, на слух и ввод.`
+    text = line
+      ? `${line}. Каждое новое слово проходит четыре шага: знакомство, выбор перевода, на слух и ввод.`
       : 'Слова уровня пока не загрузились.';
     actions = (
       <>
@@ -185,14 +226,14 @@ function PlanCard({ firstRun, queue, goal, level, loading, rowsError, onRetry, s
       </>
     );
   } else if (hasWork) {
-    title = started ? 'Занятие начато' : 'Занятие на сегодня';
-    text = started ? `Осталось: ${work}.` : `${work}.`;
+    title = started ? 'Занятие начато' : 'Занятие дня';
+    text = started ? `Осталось: ${line}` : line;
     actions = (
       <>
         <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>
-        {queue.counts.reviews > 0 && queue.counts.fresh > 0 && (
+        {plan.counts.reviews > 0 && plan.counts.fresh > 0 && (
           <Button href="#/review" variant="ghost" icon={RotateCcw}>
-            Только повторение ({queue.counts.reviews})
+            Только повторение ({plan.counts.reviews})
           </Button>
         )}
       </>
@@ -200,15 +241,15 @@ function PlanCard({ firstRun, queue, goal, level, loading, rowsError, onRetry, s
   } else if (goal.met || goal.started) {
     title = 'План на сегодня выполнен';
     text = tomorrow
-      ? `На завтра запланировано: ${countLabel(tomorrow, REVIEW_FORMS)}. Если есть время, выучи ещё несколько слов.`
-      : 'Если есть время, выучи ещё несколько слов.';
-    actions = <Button href={`#/learn?${learnQuery({ n: MORE_N })}`} size="l" icon={Plus}>Ещё {MORE_N} слов</Button>;
+      ? `На завтра запланировано: ${countLabel(tomorrow, REVIEW_FORMS)}. Если есть время, позанимайся ещё.`
+      : 'Если есть время, позанимайся ещё.';
+    actions = <Button href={`#/learn?more=${EXTRA_MINUTES}`} size="l" icon={Plus}>Ещё {EXTRA_MINUTES} минут</Button>;
   } else {
-    title = 'Сейчас повторять нечего';
-    text = rowsError
-      ? rowsError.message || 'Не получилось загрузить слова уровня.'
-      : 'Новые слова закончились: ты прошёл все уровни до C2. Повторения будут появляться здесь, а свои слова можно добавить в словаре.';
-    actions = rowsError
+    title = 'Сейчас учить нечего';
+    text = error
+      ? error.message || 'Не получилось загрузить слова.'
+      : 'В выбранных разделах нет ни повторений, ни новых слов. Выбери другие разделы или добавь своё слово в словаре.';
+    actions = error
       ? <Button variant="secondary" onClick={onRetry}>Попробовать ещё раз</Button>
       : <Button href="#/library?add=1" variant="secondary" icon={Plus}>Добавить слово</Button>;
   }
@@ -217,17 +258,18 @@ function PlanCard({ firstRun, queue, goal, level, loading, rowsError, onRetry, s
     <Card padding="l" class="today-plan" aria-labelledby="today-plan-title">
       <div class="today-plan__body">
         <h2 id="today-plan-title" class="today-plan__title">{title}</h2>
-        {loading && !work ? (
+        {loading && !line ? (
           <Skeleton lines={1} label="Считаем план на сегодня…" />
         ) : (
           text && <p class="today-plan__work" aria-live="polite">{text}</p>
         )}
-        {rowsError && hasWork && (
-          <p class="today-plan__note">Слова уровня не загрузились, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
+        {error && hasWork && (
+          <p class="today-plan__note">Не всё загрузилось, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
         )}
+        <LessonPickers settings={s} />
         <div class="today-plan__actions">{actions}</div>
       </div>
-      {!firstRun && !(loading && !work) && (goal.total > 0 || goal.met) && ring}
+      {!firstRun && !(loading && !line) && (goal.total > 0 || goal.met) && ring}
     </Card>
   );
 }

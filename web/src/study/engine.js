@@ -22,7 +22,31 @@ export const PRACTICE_STEPS = {
   'listen-sentence': 'listen-sentence',
   'listen-gap': 'listen-gap',
   mixed: null,
+  mix: null,
 };
+
+/** «Микс»: the exercise types a practice run rotates through, item by item. */
+export const MIX_ROTATION = ['card', 'recognition', 'recall', 'sentence', 'listening'];
+
+/**
+ * Gives every entry the next exercise of MIX_ROTATION that its item supports
+ * (`info(c, id)` → { hasSentence, hasAudio }): no sentence step without a gap sentence, no listening without audio.
+ */
+export function assignMixSteps(queue, info = () => ({})) {
+  let i = 0;
+  return queue.map((e) => {
+    const meta = info(e.c, e.id) || {};
+    for (let k = 0; k < MIX_ROTATION.length; k++) {
+      const step = MIX_ROTATION[(i + k) % MIX_ROTATION.length];
+      if (step === 'sentence' && !meta.hasSentence) continue;
+      if (step === 'listening' && meta.hasAudio === false) continue;
+      i += k + 1;
+      return { ...e, step };
+    }
+    i += 1;
+    return { ...e, step: 'recall' };
+  });
+}
 
 export const SESSION_MODES = ['daily', 'learn', 'review', 'practice'];
 
@@ -58,6 +82,7 @@ export function createPracticeSession(items, { exercise = 'mixed', rng = Math.ra
     return { c, id, item: { card: cardOf(c, id) } };
   });
   const s = createSession({ reviews, fresh: [], rng, info });
+  if (exercise === 'mix') return { ...s, queue: assignMixSteps(s.queue, info) };
   if (!fixed) return s;
   return { ...s, queue: s.queue.map((e) => ({ ...e, step: fixed })), fixedStep: fixed };
 }
@@ -76,7 +101,7 @@ export function toSession(queue, { exercise, rng = Math.random, info = () => ({}
   else {
     const reviews = (queue?.reviews || []).filter((r) => keep(`${r.c}:${r.id}`));
     const fresh = (queue?.fresh || []).filter((f) => keep(`${f.c}:${f.id}`));
-    s = createSession({ reviews, fresh, rng, info });
+    s = createSession({ reviews, fresh, rng, info, batch: queue?.batch ?? 0 });
     const fixed = practiceStep(exercise);
     if (fixed) s = { ...s, queue: s.queue.map((e) => (e.kind === 'review' ? { ...e, step: fixed } : e)), fixedStep: fixed };
   }

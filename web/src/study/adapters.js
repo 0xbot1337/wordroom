@@ -16,11 +16,12 @@
 //     register: string[], forms: [{label, value, base?}], srcs: string[],
 //     phrasal?: {structure, particle, usage: string[], senses: [[ru, en, ruEx]]},
 //     studyNote?, symbol?, comparisons?: [{kind, title, members: [{key, id, en, ru}]}], tags? }
-import { getLevel, getDetails, getPhrasal, getImages, resolveWord, findLemma } from '../lib/data.js';
+import { getLevel, getDetails, getPhrasal, getImages, getColloc, resolveWord, findLemma } from '../lib/data.js';
+import { regularForms } from './cloze.js';
 import { getItem, itemsOf, settings } from '../lib/store.js';
 import { POS, posFromRu } from '../lib/labels.js';
 
-export const COLLECTIONS = ['words', 'phrasal', 'images', 'custom'];
+export const COLLECTIONS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 
 export const keyOf = (c, id) => `${c}:${id}`;
 
@@ -136,6 +137,7 @@ export function adaptWord(row, { level } = {}) {
     pos: row.pos ?? '',
     level: /^[ABC][12]$/.test(lvl) ? lvl : null,
     lsrc: row.lsrc ?? null,
+    fine: row.fine ?? null,
     band: lvl,
     ipa: row.ipa ?? '',
     audio: row.audio ?? null,
@@ -290,6 +292,117 @@ export function adaptCustom(p) {
   return item;
 }
 
+// ---------------------------------------------------------------- collocations
+/** Common irregular words: base → other forms («make a decision» ↔ «made a decision»). */
+const IRREGULAR = {
+  make: ['made'], take: ['took', 'taken'], have: ['had', 'has'], give: ['gave', 'given'], get: ['got', 'gotten'],
+  do: ['did', 'done', 'does'], go: ['went', 'gone', 'goes'], come: ['came'], see: ['saw', 'seen'], say: ['said'],
+  keep: ['kept'], pay: ['paid'], catch: ['caught'], break: ['broke', 'broken'], run: ['ran'], write: ['wrote', 'written'],
+  tell: ['told'], meet: ['met'], hold: ['held'], leave: ['left'], lose: ['lost'], bring: ['brought'], buy: ['bought'],
+  spend: ['spent'], find: ['found'], feel: ['felt'], think: ['thought'], hear: ['heard'], win: ['won'],
+  speak: ['spoke', 'spoken'], sit: ['sat'], stand: ['stood'], teach: ['taught'], drive: ['drove', 'driven'],
+  fall: ['fell', 'fallen'], grow: ['grew', 'grown'], draw: ['drew', 'drawn'], sell: ['sold'], send: ['sent'],
+  build: ['built'], begin: ['began', 'begun'], choose: ['chose', 'chosen'], drink: ['drank', 'drunk'],
+  eat: ['ate', 'eaten'], fly: ['flew', 'flown'], forget: ['forgot', 'forgotten'], know: ['knew', 'known'],
+  lead: ['led'], mean: ['meant'], rise: ['rose', 'risen'], show: ['showed', 'shown'], sleep: ['slept'],
+  steal: ['stole', 'stolen'], swim: ['swam', 'swum'], throw: ['threw', 'thrown'], wake: ['woke', 'woken'],
+  wear: ['wore', 'worn'], be: ['is', 'are', 'was', 'were', 'been', 'being'], lay: ['laid'], ride: ['rode', 'ridden'],
+  hang: ['hung'], hide: ['hid', 'hidden'], shake: ['shook', 'shaken'], sing: ['sang', 'sung'], strike: ['struck'],
+  child: ['children'], man: ['men'], woman: ['women'], person: ['people'], foot: ['feet'], tooth: ['teeth'],
+};
+const WILDCARDS = new Set(['sb', 'sth', 'someone', 'somebody', 'something', "one's", 'oneself']);
+const RE_SPECIAL = /[.*+?^${}()|[\]\\]/g;
+
+/** Surface forms of one word of a collocation (irregular table, regular inflections, plural). */
+function wordForms(tok) {
+  const t = tok.toLowerCase();
+  const out = new Set([t, ...(IRREGULAR[t] ?? []), ...regularForms(t)]);
+  if (/^[a-z]{3,}$/.test(t)) out.add(`${t}s`);
+  return [...out];
+}
+
+/**
+ * Gap-fill for a collocation inside its example: every word of the phrase may be inflected
+ * («make a decision» → «made a decision»); one extra word may sit between two words
+ * («make a difficult decision»). Returns { parts, answer, split: false } or null.
+ */
+export function collocCloze(en, ex) {
+  const text = String(ex ?? '');
+  const toks = String(en ?? '').split(/\s+/).filter(Boolean);
+  if (!text || !toks.length) return null;
+  const esc = (s) => s.replace(RE_SPECIAL, '\\$&').replace(/['’]/g, "['’]");
+  const word = (tok) => (WILDCARDS.has(tok.toLowerCase())
+    ? "[\\p{L}'’-]+"
+    : `(?:${wordForms(tok).sort((a, b) => b.length - a.length).map(esc).join('|')})`);
+  const body = (sep) => toks.map(word).join(sep);
+  for (const sep of ['\\s+', "(?:\\s+[\\p{L}'’-]+)?\\s+"]) {
+    const re = new RegExp(`(?<![\\p{L}\\p{N}'’-])${body(sep)}(?![\\p{L}\\p{N}'’-])`, 'iu');
+    const m = re.exec(text);
+    if (m) return { parts: [text.slice(0, m.index), text.slice(m.index + m[0].length)], answer: m[0], split: false };
+  }
+  return null;
+}
+
+/** colloc.json → { rows: [object], patterns } (rows by the file's `fields`; a missing file → empty). */
+export function collocRows(data) {
+  if (!data?.rows) return { rows: [], patterns: {} };
+  const fields = data.fields ?? ['id', 'en', 'ru', 'head', 'level', 'fine', 'pattern', 'ex', 'exRu', 'n'];
+  const rows = data.rows
+    .map((r) => {
+      if (!Array.isArray(r)) return r;
+      const o = {};
+      fields.forEach((f, i) => { o[f] = r[i]; });
+      return o;
+    })
+    .filter((r) => r?.id && r.en);
+  return { rows, patterns: data.patterns ?? {} };
+}
+
+/** Collocation row (object) → StudyItem. `patterns` is the file's pattern → Russian name map. */
+export function adaptColloc(row, { patterns = {} } = {}) {
+  // the gap sentence is built on first use: thousands of rows are adapted, few of them are practised
+  let examples = null;
+  const exampleList = () => {
+    if (!examples) {
+      const cloze = row.ex ? collocCloze(row.en, row.ex) : null;
+      examples = row.ex ? [{ en: row.ex, ru: row.exRu ?? '', ...(cloze ? { cloze } : {}) }] : [];
+    }
+    return examples;
+  };
+  const item = {
+    key: keyOf('colloc', row.id),
+    collection: 'colloc',
+    id: row.id,
+    en: row.en,
+    ru: row.ru ?? '',
+    pos: 'colloc',
+    posLabel: 'коллокация',
+    level: /^[ABC][12]$/.test(row.level ?? '') ? row.level : null,
+    fine: row.fine ?? null,
+    lsrc: null,
+    tag: patterns[row.pattern] ?? null,
+    band: row.pattern ?? null,
+    pattern: row.pattern ?? null,
+    headId: row.head ?? null,
+    n: row.n ?? 0,
+    ipa: '',
+    audio: null,
+    ex: row.ex ?? '',
+    exRu: row.exRu ?? '',
+    variants: [],
+    get examples() { return exampleList(); },
+  };
+  item.details = () => {
+    const d = normalizeDetails({
+      senses: [{ def: '', ru: row.ru ?? '', ex: row.ex ? [{ en: row.ex, ru: row.exRu ?? '' }] : [] }],
+      examples: exampleList(),
+    });
+    d.headId = row.head ?? null;
+    return Promise.resolve(d);
+  };
+  return item;
+}
+
 // ---------------------------------------------------------------- collections
 /**
  * A study collection: { id, items, byKey, get(key) }. Sessions take their items and the
@@ -330,6 +443,10 @@ export async function loadCollection(c, { levels } = {}) {
   if (c === 'custom') {
     return makeCollection(itemsOf('custom').filter((p) => p.en).map(adaptCustom), { id: 'custom' });
   }
+  if (c === 'colloc') {
+    const { rows, patterns } = collocRows(await getColloc());
+    return makeCollection(rows.map((r) => adaptColloc(r, { patterns })), { id: 'colloc' });
+  }
   throw new Error(`Unknown collection: ${c}`);
 }
 
@@ -355,6 +472,11 @@ export async function resolveItem(key, collection = null) {
   if (c === 'custom') {
     const p = getItem('custom', id);
     return p?.en ? adaptCustom(p) : null;
+  }
+  if (c === 'colloc') {
+    const { rows, patterns } = collocRows(await getColloc());
+    const r = rows.find((x) => x.id === id);
+    return r ? adaptColloc(r, { patterns }) : null;
   }
   return null;
 }

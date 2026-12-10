@@ -169,6 +169,16 @@ export function peekLemma(lemma) {
   return rowObject(searchIndex.byLemma.get(normalize(lemma)) ?? null, searchIndex.fields);
 }
 
+/**
+ * Level of a word id from data already in memory (loaded level files, then search.json), or null.
+ * Synchronous and never loads anything: an id prefix only says which level the word had at its first build.
+ */
+export function peekLevelOf(id) {
+  for (const [level, idx] of levelIndexes) if (idx.has(id)) return level;
+  const row = searchIndex?.byId.get(id);
+  return row ? row[searchIndex.col.level] ?? null : null;
+}
+
 /** Search row object for a headword (lemma), or null. Used to link relation lemmas. */
 export async function findLemma(lemma) {
   const s = await getSearch();
