@@ -5,6 +5,7 @@ import { route, inSession } from './lib/router.js';
 import { moreSheetOpen, focusSheetOpen } from './lib/ui.js';
 import { useMediaQuery } from './lib/hooks.js';
 import { ToastHost, cx } from './components/index.js';
+import { GlossHost } from './components/GlossHost.jsx';
 import { Rail, TopBar, TabBar, MoreSheet } from './shell/Chrome.jsx';
 import { FocusColumn, FocusSheet, WordSheetHost } from './shell/Hosts.jsx';
 import { RouteView } from './shell/RouteView.jsx';
@@ -43,6 +44,7 @@ export function App() {
       {!session && !tablet && <MoreSheet />}
       {!session && !focusColumn && <FocusSheet />}
       <WordSheetHost />
+      <GlossHost />
       <ToastHost />
     </div>
   );

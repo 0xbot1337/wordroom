@@ -116,6 +116,8 @@ export function normalizeDetails(raw, { ipa: rowIpa = '' } = {}) {
     family: list(raw.family),
     related: list(raw.related),
     collocations: list(raw.collocations),
+    // v3: [{ en, ru, id? }] (spec §1.3); the UI falls back to `collocations` while it exists
+    coll: Array.isArray(raw.coll) ? raw.coll.filter((x) => x && typeof x.en === 'string' && x.en.trim()) : [],
     confusing: typeof raw.confusing === 'string' ? raw.confusing : '',
     register: list(raw.register),
     forms: normalizeForms(raw.forms),
@@ -136,6 +138,7 @@ export function adaptWord(row, { level } = {}) {
     pos: row.pos ?? '',
     level: /^[ABC][12]$/.test(lvl) ? lvl : null,
     lsrc: row.lsrc ?? null,
+    fine: row.fine ?? null,
     band: lvl,
     ipa: row.ipa ?? '',
     audio: row.audio ?? null,
