@@ -6,7 +6,7 @@ import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
 import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
 import { Kbd, cx } from '../components/index.js';
-import { ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
+import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
 import { hintPattern, letterCount, mainRu, otherRu } from './text.js';
 import { definitionOf } from './IntroCard.jsx';
 import { formsPattern, sentenceForms } from './cloze.js';
@@ -253,7 +253,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
         {!audio && <ItemMeta item={item} />}
         {prompt === 'ru' && (
           <>
-            <h2 class="ex-card__prompt-ru">{mainRu(item.ru)}</h2>
+            <FitText as="h2" class="ex-card__prompt-ru" text={mainRu(item.ru)} />
             {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 2).join('; ')}</p>}
             {def && <p class="ex-card__def" lang="en">{def}</p>}
           </>

@@ -1,4 +1,4 @@
-// WordDetails in a Sheet (bottom sheet on phones, side panel on wider screens).
+// WordDetails in a Sheet (bottom sheet on every screen size).
 // Related words open inside the same sheet with a «Назад» step, so a running session is never left.
 import { useEffect, useState } from 'preact/hooks';
 import { ChevronLeft } from 'lucide-preact';
@@ -22,7 +22,7 @@ export function WordSheet({ open, onClose, item = null, collection = 'words', id
   const push = (key) => setStack((s) => (s[s.length - 1] === key || key === rootKey ? s : [...s, key]));
   const title = isRoot && item ? item.en : 'Слово';
   return (
-    <Sheet open={open && Boolean(rootKey)} onClose={onClose} title={title} side="auto" class="word-sheet">
+    <Sheet open={open && Boolean(rootKey)} onClose={onClose} title={title} side="bottom" class="word-sheet">
       {!isRoot && (
         <button type="button" class="btn btn--ghost btn--m word-sheet__back" onClick={() => setStack((s) => s.slice(0, -1))}>
           <ChevronLeft class="btn__icon" aria-hidden="true" />

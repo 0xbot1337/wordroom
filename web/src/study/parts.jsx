@@ -2,6 +2,7 @@
 // answer timer, feedback live region, «Дальше» / «Подробнее», headword block.
 import './study.css';
 import { useEffect, useRef } from 'preact/hooks';
+import { useFitText } from './fit.js';
 import { Check, X, BookOpen } from 'lucide-preact';
 import { Kbd, LevelChip, Chip, AudioButton, cx } from '../components/index.js';
 import { itemPos } from './text.js';
@@ -159,9 +160,18 @@ export function WordAudio({ item, size = 'l', variant = 'soft', label }) {
 
 /** Large serif headword. `focus` marks it as the step focus target. */
 export function Headword({ item, as: Tag = 'p', focus = false, id }) {
+  const ref = useRef(null);
+  useFitText(ref, item?.en);
   return (
-    <Tag id={id} class="headword ex-headword" lang="en" tabIndex={focus ? -1 : undefined} data-step-focus={focus || undefined}>
+    <Tag ref={ref} id={id} class={cx('headword ex-headword fit-text', /\s/.test(item?.en ?? '') && 'is-phrase')} lang="en" tabIndex={focus ? -1 : undefined} data-step-focus={focus || undefined}>
       {item?.en}
     </Tag>
   );
+}
+
+/** Text shrunk to fit its line (never broken inside a word): Russian prompts and answers. */
+export function FitText({ as: Tag = 'p', text, min = 22, lang, class: className, children, ...rest }) {
+  const ref = useRef(null);
+  useFitText(ref, text, { min });
+  return <Tag ref={ref} lang={lang} class={cx('fit-text', className)} {...rest}>{children ?? text}</Tag>;
 }

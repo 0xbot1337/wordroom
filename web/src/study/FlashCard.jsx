@@ -6,7 +6,7 @@ import { play } from '../lib/speech.js';
 import { previewIntervals } from '../lib/srs.js';
 import { RATINGS } from '../lib/labels.js';
 import { StudyCard, Kbd, AudioButton, cx } from '../components/index.js';
-import { ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
+import { FitText, ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
 import { examplesFor } from './IntroCard.jsx';
 import { formatInterval, mainRu, otherRu } from './text.js';
 
@@ -72,7 +72,7 @@ export function FlashCard({ item, details, direction = 'en-ru', card = null, onA
   const ruFace = (
     <div class="flash-face">
       {ruFirst && <ItemMeta item={item} />}
-      <p class="flash-face__ru">{mainRu(item.ru)}</p>
+      <FitText class="flash-face__ru" text={mainRu(item.ru)} />
       {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 3).join('; ')}</p>}
     </div>
   );

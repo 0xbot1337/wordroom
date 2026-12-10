@@ -4,7 +4,7 @@ import { useHotkeys } from '../lib/hotkeys.js';
 import { settings } from '../lib/store.js';
 import { play } from '../lib/speech.js';
 import { AudioButton, Kbd } from '../components/index.js';
-import { ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus } from './parts.jsx';
+import { FitText, ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus } from './parts.jsx';
 import { mainRu, otherRu } from './text.js';
 
 /** First sense definition in English (≤ 160 chars by the data contract). */
@@ -89,7 +89,7 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
           <WordAudio item={item} />
         </div>
         <Ipa item={item} details={details} />
-        <p class="ex-card__ru">{mainRu(item.ru)}</p>
+        <FitText class="ex-card__ru" text={mainRu(item.ru)} />
         {others.length > 0 && <p class="ex-card__more">{others.join('; ')}</p>}
         {def && <p class="ex-card__def" lang="en">{def}</p>}
         {examples.length > 0 && (
