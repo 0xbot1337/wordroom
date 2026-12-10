@@ -32,6 +32,7 @@ const UNIT = {
   quiz: ['вопрос', 'вопроса', 'вопросов'],
   spelling: ['задание', 'задания', 'заданий'],
   sentences: ['предложение', 'предложения', 'предложений'],
+  mix: ['задание', 'задания', 'заданий'],
 };
 
 export default function Practice({ query = {} }) {
@@ -98,7 +99,8 @@ export default function Practice({ query = {} }) {
           <Field label="Что тренировать">
             <Select value={o.c} onChange={(c) => set({ c })} options={COLLECTION_OPTIONS} />
           </Field>
-          <Field label={SCOPE_LABEL[o.c]} hint={o.c === 'words' && o.scope === 'all' ? 'Загрузим все уровни, около 5 МБ.' : undefined}>
+          {(o.c !== 'all' || o.list === 'all') && (
+          <Field label={SCOPE_LABEL[o.c]} hint={(o.c === 'words' || o.c === 'all') && o.scope === 'all' ? 'Загрузим все уровни, около 5 МБ.' : undefined}>
             <Select value={o.scope} onChange={(scope) => set({ scope })}>
               {scopeOpts.map((opt) =>
                 opt.options ? (
@@ -111,6 +113,7 @@ export default function Practice({ query = {} }) {
               )}
             </Select>
           </Field>
+          )}
           <Field label="Список">
             <Select value={o.list} onChange={(list) => set({ list })} options={LIST_OPTIONS} />
           </Field>

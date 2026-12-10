@@ -33,7 +33,7 @@ const SpeakingTopic = () => import('./views/speaking/SpeakingTopic.jsx');
 const Guide = () => import('./views/guide/Guide.jsx');
 const NotFound = () => import('./views/NotFound.jsx');
 
-export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences'];
+export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences', 'mix'];
 export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 
 /** Order matters: the first match wins; the catch-all stays last. */
