@@ -125,17 +125,43 @@ export function TextAnswer({ expected, check, onResult, lang = 'en', label = 'Т
   );
 }
 
+/** Things inside a clickable card that do their own job (audio, links, «Показать перевод», glossary words). */
+export const CARD_CONTROL = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="link"], [tabindex]:not([tabindex="-1"]), [data-card-control]';
+
+/** True when an event started on a control inside a card face, not on the card surface itself. */
+export function fromCardControl(e) {
+  const t = e?.target;
+  if (!t || typeof t.closest !== 'function') return false;
+  const face = t.closest('.study-card__face');
+  const control = t.closest(CARD_CONTROL);
+  return Boolean(face && control && face.contains(control));
+}
+
+// Space / Enter on a control inside a face (the audio button, a glossary word) must only work that
+// control: the document-level hotkeys (Space flips the card) never see it.
+const keepKeysInside = (e) => {
+  if ((e.key === ' ' || e.key === 'Enter') && fromCardControl(e)) e.stopPropagation();
+};
+
 /**
  * Flip card for flashcards. `flipped` is controlled by the view (Space flips).
  *   <StudyCard flipped={f} onFlip={() => setF(!f)} front={…} back={…} label="Карточка: нажми, чтобы перевернуть" />
+ * A click or tap anywhere on the card flips it, except on controls inside a face (the audio
+ * button, links, buttons): those only do their own job. The hit button (behind the faces) is the
+ * keyboard / screen reader way to flip; its focus ring shows around the card. The hidden face is
+ * inert, so its controls can be neither clicked nor focused.
  */
 export function StudyCard({ flipped = false, onFlip, front, back, label = 'Перевернуть карточку', class: className }) {
+  const onClick = (e) => {
+    if (fromCardControl(e)) return;
+    onFlip?.();
+  };
   return (
-    <div class={cx('study-card', flipped && 'is-flipped', className)}>
-      <button type="button" class="study-card__hit" aria-label={label} aria-pressed={flipped} onClick={onFlip} />
+    <div class={cx('study-card', flipped && 'is-flipped', className)} onClick={onClick}>
+      <button type="button" class="study-card__hit" aria-label={label} aria-pressed={flipped} />
       <div class="study-card__inner">
-        <div class="study-card__face study-card__face--front" aria-hidden={flipped}>{front}</div>
-        <div class="study-card__face study-card__face--back" aria-hidden={!flipped}>{back}</div>
+        <div class="study-card__face study-card__face--front" aria-hidden={flipped} inert={flipped} onKeyDown={keepKeysInside}>{front}</div>
+        <div class="study-card__face study-card__face--back" aria-hidden={!flipped} inert={!flipped} onKeyDown={keepKeysInside}>{back}</div>
       </div>
     </div>
   );
