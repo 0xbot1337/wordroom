@@ -5,7 +5,7 @@ import { useHotkeys } from '../lib/hotkeys.js';
 import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
 import { OptionButton, Kbd } from '../components/index.js';
-import { ExerciseFrame, Feedback, Headword, Instruction, Ipa, ItemMeta, NextBar, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
+import { FitText, ExerciseFrame, Feedback, Headword, Instruction, Ipa, ItemMeta, NextBar, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
 import { buildOptions } from './distractors.js';
 import { mainRu, otherRu } from './text.js';
 import { TypeExercise } from './TypeExercise.jsx';
@@ -131,7 +131,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
         {direction === 'ru-en' && (
           <>
             <ItemMeta item={item} />
-            <h2 class="ex-card__prompt-ru" tabIndex={-1} data-step-focus>{mainRu(item.ru)}</h2>
+            <FitText as="h2" class="ex-card__prompt-ru" text={mainRu(item.ru)} tabIndex={-1} data-step-focus />
             {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 2).join('; ')}</p>}
           </>
         )}

@@ -1026,3 +1026,119 @@ button.summary__word:hover {
   justify-self: start;
   margin-bottom: var(--s-2);
 }
+
+/* ---------------------------------------------------------------- F4: big cards, fitted type */
+/* Words are never broken inside (the fit hook shrinks the type); phrases wrap between words.
+   `is-tight` (even the minimum size overflows) is the only case that may hyphenate. */
+.fit-text,
+.headword.fit-text {
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: manual;
+  text-wrap: balance;
+  max-width: 100%;
+}
+
+.fit-text.is-tight {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.ex-headword {
+  font-size: clamp(2.125rem, 10vw, 3rem);
+}
+
+.flash-face__ru,
+.ex-card__prompt-ru,
+.ex-card__ru {
+  overflow-wrap: normal;
+  hyphens: manual;
+}
+
+.ex-card__ru {
+  font-size: var(--fs-7);
+  font-weight: var(--fw-strong);
+  line-height: var(--lh-tight);
+}
+
+.ex-card,
+.study-card__face {
+  padding-inline: var(--s-4);
+}
+
+@media (min-width: 600px) {
+  .ex-card,
+  .study-card__face {
+    padding-inline: var(--s-6);
+  }
+}
+
+@media (min-width: 768px) {
+  .study-stage {
+    max-width: 820px;
+    padding-top: var(--s-5);
+  }
+
+  .ex-headword {
+    font-size: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .ex-card {
+    gap: var(--s-4);
+    min-height: min(55vh, 460px);
+    align-content: center;
+  }
+
+  .ex-card--sentence {
+    min-height: 0;
+  }
+
+  .study-card,
+  .ex-flash {
+    min-height: min(60vh, 520px);
+  }
+
+  .flash-face__ru,
+  .ex-card__prompt-ru,
+  .ex-card__ru {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  }
+}
+
+@media (max-width: 767px) and (min-height: 640px) {
+  .study-card,
+  .ex-flash {
+    min-height: min(48vh, 380px);
+  }
+}
+
+/* Multiword fronts (collocations): a little smaller, wrapping between words */
+.ex-headword.is-phrase {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+}
+
+@media (min-width: 768px) {
+  .ex-headword.is-phrase {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  }
+}
+
+/* Details sheet during a session: bottom sheet on every size, ~85vh, inner scroll */
+.word-sheet.sheet--bottom {
+  max-width: 720px;
+  max-height: min(85dvh, 760px);
+}
+
+/* Smooth step change */
+@keyframes ex-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ex {
+  animation: ex-in var(--t-med) var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex { animation: none; }
+}
