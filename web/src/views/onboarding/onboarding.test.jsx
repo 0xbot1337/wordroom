@@ -104,7 +104,7 @@ describe('onboarding view', () => {
   it('step 2 lets the learner choose a level with sample words', async () => {
     render(<Onboarding query={{ step: '2' }} />, root);
     await until(() => text().includes('С какого уровня'));
-    expect(button('Пройти тест уровня (5 минут)')).toBeTruthy();
+    expect(button('Пройти тест уровня (3–15 минут)')).toBeTruthy();
     button('Выбрать уровень самому').click();
     await until(() => root.querySelectorAll('[role="radio"]').length === 6);
     const b1 = root.querySelector('[data-level="B1"]');

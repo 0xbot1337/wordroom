@@ -146,8 +146,8 @@ function StepLevel({ headRef, manifest, placement, onBack, onNext }) {
       <div class="ob-paths">
         <Card as="button" padding="l" class="ob-path" onClick={() => navigate('/placement?from=onboarding')}>
           <Gauge class="ob-path__icon" aria-hidden="true" />
-          <span class="ob-path__title">{done?.level ? 'Пройти тест уровня ещё раз' : 'Пройти тест уровня (5 минут)'}</span>
-          <span class="ob-path__text">Отметишь знакомые слова и выберешь перевод нескольких из них.</span>
+          <span class="ob-path__title">{done?.level ? 'Пройти тест уровня ещё раз' : 'Пройти тест уровня (3–15 минут)'}</span>
+          <span class="ob-path__text">Быстрый или полный: отметишь знакомые слова и выберешь перевод. Покажет уровень вроде B1+.</span>
         </Card>
         <Card as="button" padding="l" class={cx('ob-path', mode === 'self' && 'is-active')} aria-expanded={mode === 'self'} aria-controls="ob-levels" onClick={pickSelf}>
           <ListChecks class="ob-path__icon" aria-hidden="true" />

@@ -15,6 +15,7 @@
 // Result: fine level, vocabulary size with a range, per-band shares, confidence.
 
 import { FINE_LEVELS } from '../../lib/labels.js';
+import { dayKey } from '../../lib/date.js';
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 export const BANDS = 12;
@@ -419,6 +420,6 @@ export function toSettingsPlacement(result, now = Date.now(), prev = null) {
     history,
     level: result.level,
     vocab: result.size,
-    date: new Date(now).toISOString().slice(0, 10),
+    date: dayKey(new Date(now)),
   };
 }
