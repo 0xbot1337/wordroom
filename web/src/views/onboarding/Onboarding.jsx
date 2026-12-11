@@ -6,7 +6,7 @@ import { BookOpen, Blocks, Image, Waypoints, WifiOff, Gauge, ListChecks, ArrowLe
 import { Button, Card, ErrorState, Logo, ProgressBar, Skeleton, LegalLinks } from '../../components/index.js';
 import { getManifest, getPlacement } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
-import { navigate, href, useSessionMode } from '../../lib/router.js';
+import { navigate, href, useBareMode } from '../../lib/router.js';
 import { settings, progress, updateSettings } from '../../lib/store.js';
 import { LEVELS, LEVEL_NAMES, countLabel, plural, MINUTE_FORMS, WORD_FORMS } from '../../lib/labels.js';
 import { cx } from '../../components/cx.js';
@@ -23,7 +23,7 @@ export default function Onboarding({ query = {} }) {
   // First visit: the guard keeps every other section closed until onboarding ends, so the main
   // navigation is hidden (it would only bounce back here). Restarting from Settings keeps it.
   const [bare] = useState(() => !settings.peek().onboardingDone && progress.peek().size === 0);
-  useSessionMode(bare);
+  useBareMode(bare);
   useEffect(() => {
     // New step: move focus to its heading (the shell only does this on path changes).
     if (step > 1 || query.step) requestAnimationFrame(() => headRef.current?.focus({ preventScroll: true }));

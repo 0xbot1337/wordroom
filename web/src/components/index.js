@@ -23,3 +23,4 @@ export { SessionBar, OptionButton, TextAnswer, StudyCard, LevelPicker } from './
 export { LegalLinks, PRIVACY_URL, TERMS_URL } from './LegalLinks.jsx';
 export { Translation } from './Translation.jsx';
 export { GlossText } from './GlossText.jsx';
+export { PageHelp } from './PageHelp.jsx';

@@ -16,6 +16,7 @@ import { WordPanel, ConnectionGroups, canLearn } from './WordPanel.jsx';
 import { MapFilters, MapLegend, ZoomControls } from './MapControls.jsx';
 import LocalGraph, { viewBox, wordPath } from './LocalGraph.jsx';
 import { webglAvailable } from './webgl.js';
+import { pickOption } from '../../../test/select-utils.js';
 
 vi.mock('../../lib/speech.js', async () => {
   const { signal } = await import('@preact/signals');
@@ -343,7 +344,7 @@ describe('render', () => {
     expect(root.textContent).toContain('нет связей');
   });
 
-  it('MapFilters toggles levels, edge types, «только мои слова» and resets', () => {
+  it('MapFilters toggles levels, edge types, «только мои слова» and resets', async () => {
     let f = defaultFilters();
     const onChange = vi.fn((next) => { f = next; });
     const draw = () => render(<MapFilters filters={f} onChange={onChange} clusters={RAW.clusters} edgeTypes={RAW.edgeTypes} />, root);
@@ -358,9 +359,7 @@ describe('render', () => {
     root.querySelector('[role="switch"]').click();
     expect(f.mine).toBe(true);
     draw();
-    const sel = root.querySelector('select');
-    sel.value = '2';
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    await pickOption(root.querySelector('.select__control'), '2');
     expect(f.cluster).toBe(2);
     draw();
     byText(root, 'button', 'Сбросить фильтры').click();

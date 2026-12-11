@@ -8,6 +8,7 @@ import * as store from '../../lib/store.js';
 import { configureData, clearDataCache } from '../../lib/data.js';
 import { clearDetailsCache } from '../../study/details.js';
 import { clearPoolCache } from './deck.js';
+import { pickOption, selectOptions, selectValue } from '../../../test/select-utils.js';
 import Practice from './Practice.jsx';
 import PracticeRun from './PracticeRun.jsx';
 
@@ -96,10 +97,10 @@ describe('Practice hub', () => {
     expect(root.querySelector('h1').textContent).toBe('Упражнения');
     await until(() => root.querySelector('.practice__avail')?.textContent.includes('доступных'));
     expect(root.querySelector('.practice__avail').textContent).toBe('3 карточки из 3 доступных.');
-    const selects = root.querySelectorAll('select');
-    expect(selects[0].value).toBe('words');
-    expect(selects[1].value).toBe('A1');
-    expect([...selects[1].options].map((o) => o.value)).toEqual(['A1-A2', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'all']);
+    const selects = root.querySelectorAll('.select__control');
+    expect(selectValue(selects[0])).toBe('words');
+    expect(selectValue(selects[1])).toBe('A1');
+    expect(await selectOptions(selects[1])).toEqual(['A1-A2', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'all']);
     // every control has a visible label
     for (const sel of selects) expect(root.querySelector(`label[for="${sel.id}"]`)).toBeTruthy();
     for (const group of root.querySelectorAll('.practice__seg [role="radiogroup"]')) {
@@ -114,9 +115,7 @@ describe('Practice hub', () => {
     await until(() => root.querySelector('.practice__avail')?.textContent.includes('доступных'));
     byText(root, '[role="radio"]', 'Тест').click();
     await until(() => byText(root, '.field__label', 'Вид теста'));
-    const scope = root.querySelectorAll('select')[1];
-    scope.value = 'A1-A2';
-    scope.dispatchEvent(new Event('change', { bubbles: true }));
+    await pickOption(root.querySelectorAll('.select__control')[1], 'A1-A2');
     await until(() => root.querySelector('.practice__avail').textContent === '4 вопроса из 4 доступных.');
     byText(root, '.practice__seg [role="radio"]', '10').click();
     byText(root, '[role="radio"]', 'Ввод слова').click();
@@ -131,13 +130,12 @@ describe('Practice hub', () => {
     render(<Practice query={{}} />, root);
     await until(() => root.querySelector('.practice__avail')?.textContent.includes('доступных'));
     expect(byText(root, '[role="radio"][aria-checked="true"]', 'Тест')).toBeTruthy();
-    expect(root.querySelectorAll('select')[1].value).toBe('A1-A2');
+    expect(selectValue(root.querySelectorAll('.select__control')[1])).toBe('A1-A2');
 
     // another collection: its own scopes
-    const coll = root.querySelectorAll('select')[0];
-    coll.value = 'phrasal';
-    coll.dispatchEvent(new Event('change', { bubbles: true }));
-    await until(() => [...root.querySelectorAll('select')[1].options].some((o) => o.value === 'v:GIVE'));
+    await pickOption(root.querySelectorAll('.select__control')[0], 'phrasal');
+    await until(() => root.querySelectorAll('.select__control')[1]?.dataset.value !== 'A1-A2');
+    expect(await selectOptions(root.querySelectorAll('.select__control')[1])).toContain('v:GIVE');
     expect(root.querySelector('.field__label').closest('.practice__grid')).toBeTruthy();
     expect(byText(root, 'label', 'Группа')).toBeTruthy();
     await until(() => root.querySelector('.practice__avail').textContent.includes('из 1 доступных'));

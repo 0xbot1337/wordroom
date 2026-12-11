@@ -2,9 +2,9 @@
 // variant: 'column' (right column on ≥ 1280 px) | 'sheet' (sheet below 1280 px; the sheet has
 // its own «Фокус» title). Player and timer state live in modules, so they survive unmounting.
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
-import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, RotateCcw, Plus, Trash2, Sparkles, Music, Timer, NotebookPen } from 'lucide-preact';
+import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, RotateCcw, Plus, Trash2, Sparkles, Music, Timer, NotebookPen, PanelRightClose } from 'lucide-preact';
 import { Button, IconButton, Segmented, ProgressBar, Select } from '../../components/index.js';
-import { focus, updateFocus, isSignedIn } from '../../lib/store.js';
+import { focus, updateFocus, updateSettings, isSignedIn } from '../../lib/store.js';
 import { toast } from '../../lib/toast.js';
 import { countLabel } from '../../lib/labels.js';
 import { dayKey, formatClock } from '../../lib/date.js';
@@ -186,7 +186,18 @@ export default function FocusPanel({ variant = 'column' }) {
   const [newsOpen, setNewsOpen] = useState(false);
   return (
     <div class={`fx-panel fx-panel--${variant}`}>
-      {variant === 'column' && <h2 class="fx-panel__title">Фокус</h2>}
+      {variant === 'column' && (
+        <div class="fx-panel__head">
+          <h2 class="fx-panel__title">Фокус</h2>
+          <IconButton
+            icon={PanelRightClose}
+            label="Свернуть панель «Фокус»"
+            size="s"
+            aria-expanded="true"
+            onClick={() => updateSettings({ focusCollapsed: true })}
+          />
+        </div>
+      )}
       <MusicPlayer />
       <FocusTimer />
       <Notes variant={variant} />

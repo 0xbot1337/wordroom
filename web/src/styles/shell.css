@@ -1,0 +1,416 @@
+/* Shell polish (F6): grouped rail, collapsible Focus panel, sessions inside the chrome,
+   focus mode, «Ещё» sheet groups, guide tour. Loaded after layout.css / components.css. */
+
+/* ---------------------------------------------------------------- rail: sections, compact */
+.rail__inner {
+  gap: var(--s-2);
+  padding: calc(var(--safe-top) + var(--s-3)) var(--s-3) calc(var(--safe-bottom) + var(--s-3));
+  overflow: hidden;
+}
+
+.rail__scroll {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-inline: calc(var(--s-1) * -1);
+  padding-inline: var(--s-1);
+}
+
+.rail__heading {
+  display: none;
+  margin: 0;
+  padding: var(--s-1) var(--s-3) 2px;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rail__nav--bottom {
+  flex: none;
+  margin-top: 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+
+.rail__status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s-1);
+}
+
+.rail__brand {
+  min-height: 40px;
+}
+
+.rail__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+}
+
+@media (min-width: 1024px) {
+  .rail__top {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .rail__top .rail__brand {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  .rail__nav + .rail__nav {
+    padding-top: var(--s-2);
+    border-top: 1px solid var(--line);
+  }
+
+  .rail__status {
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Compact rows where a mouse is available; touch keeps the 44 px targets and scrolls. */
+  @media (pointer: fine) {
+    .rail__item {
+      min-height: 36px;
+      padding-block: 6px;
+    }
+  }
+}
+
+@media (min-width: 1024px) {
+  .rail__heading {
+    display: block;
+  }
+
+  .rail__nav + .rail__nav {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .rail__status {
+    flex-direction: row;
+    justify-content: flex-start;
+    padding-inline: var(--s-2);
+  }
+
+  @media (max-height: 820px) and (pointer: fine) {
+    .rail__item {
+      min-height: 32px;
+      padding-block: 4px;
+    }
+
+    .rail__heading {
+      padding-top: 2px;
+    }
+  }
+}
+
+.rail__item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------------------------------------------------------------- «Ещё» sheet groups */
+.menu-group + .menu-group {
+  margin-top: var(--s-3);
+}
+
+.menu-group__title {
+  margin: 0 0 var(--s-1);
+  padding: 0 var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menu-group .menu-list__item {
+  min-height: 48px;
+}
+
+/* ---------------------------------------------------------------- Focus panel: collapse + handle */
+.focus-col__inner {
+  animation: focus-in var(--t-med) var(--ease) both;
+}
+
+@keyframes focus-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+.focus-col--collapsed {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  border-left: 1px solid var(--line);
+}
+
+.focus-handle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-3);
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--safe-top) + var(--s-5)) 0 var(--s-4);
+  color: var(--ink-2);
+  transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.focus-handle:hover {
+  background: var(--hover);
+  color: var(--accent);
+}
+
+.focus-handle:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: -3px;
+}
+
+.focus-handle svg {
+  width: var(--icon-m);
+  height: var(--icon-m);
+}
+
+.focus-handle__label {
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+@media (min-width: 1280px) {
+  .app--focus {
+    transition: grid-template-columns var(--t-med) var(--ease);
+  }
+
+  .app--focus-collapsed {
+    grid-template-columns: var(--rail-w) minmax(0, 1fr) 44px;
+  }
+}
+
+/* ---------------------------------------------------------------- sessions inside the chrome */
+@media (max-width: 767px) {
+  .app--in-session:not(.app--session) .session {
+    min-height: calc(100dvh - var(--topbar-h) - var(--safe-top) - var(--tabbar-h) - var(--safe-bottom) - var(--s-5));
+  }
+
+  .app--in-session:not(.app--session) .session__bar {
+    top: calc(var(--topbar-h) + var(--safe-top));
+    min-height: var(--sessionbar-h);
+    padding-top: 0;
+  }
+
+  .app--in-session:not(.app--session) .session__actions {
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+    padding-bottom: var(--s-3);
+  }
+}
+
+@media (min-width: 768px) {
+  .app--in-session:not(.app--session) .session {
+    min-height: 100dvh;
+  }
+}
+
+/* ---------------------------------------------------------------- focus mode */
+.focus-mode-btn {
+  display: none;
+}
+
+.app--in-session .focus-mode-btn {
+  display: inline-flex;
+}
+
+.focus-mode-exit {
+  position: fixed;
+  right: calc(var(--gutter) + var(--safe-right));
+  bottom: calc(var(--s-4) + var(--safe-bottom));
+  z-index: var(--z-bar);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 40px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-label);
+  box-shadow: var(--shadow);
+  opacity: 0.8;
+  transition: opacity var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+
+.focus-mode-exit:hover,
+.focus-mode-exit:focus-visible {
+  opacity: 1;
+  color: var(--ink);
+}
+
+.focus-mode-exit svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+@media (max-width: 767px) {
+  .focus-mode-exit kbd {
+    display: none;
+  }
+}
+
+/* ---------------------------------------------------------------- page help «?» */
+.page-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.page-help__panel {
+  position: absolute;
+  top: calc(100% + var(--s-2));
+  right: 0;
+  z-index: var(--z-sticky);
+  width: min(340px, calc(100vw - 2 * var(--gutter)));
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--fs-2);
+}
+
+.page-help__panel p + p {
+  margin-top: var(--s-2);
+}
+
+.page-help__more {
+  display: inline-block;
+  margin-top: var(--s-2);
+  font-weight: var(--fw-label);
+}
+
+/* ---------------------------------------------------------------- guide tour (coach marks) */
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-dialog) + 8);
+}
+
+.tour__blocker {
+  position: absolute;
+  inset: 0;
+}
+
+.tour__spot {
+  position: absolute;
+  border-radius: var(--r-m);
+  box-shadow: 0 0 0 9999px var(--scrim);
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  pointer-events: none;
+  transition: top var(--t-med) var(--ease), left var(--t-med) var(--ease), width var(--t-med) var(--ease), height var(--t-med) var(--ease);
+}
+
+.tour__spot--none {
+  inset: 0;
+  outline: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--scrim);
+}
+
+.tour__card {
+  position: absolute;
+  display: grid;
+  gap: var(--s-3);
+  width: min(360px, calc(100vw - 24px));
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  animation: select-in var(--t-med) var(--ease) both;
+}
+
+.tour__card:focus {
+  outline: none;
+}
+
+.tour__step {
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  font-weight: var(--fw-label);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tour__title {
+  font-size: var(--fs-4);
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--ls-heading);
+}
+
+.tour__text {
+  color: var(--ink-2);
+}
+
+.tour__dots {
+  display: flex;
+  gap: 6px;
+}
+
+.tour__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.tour__dot.is-on {
+  background: var(--accent);
+}
+
+.tour__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+
+.tour__nav {
+  display: flex;
+  gap: var(--s-2);
+}
+
+@media (max-width: 767px) {
+  .tour__card {
+    left: 12px !important;
+    right: 12px;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour__spot,
+  .tour__card,
+  .focus-col__inner,
+  .app--focus {
+    animation: none;
+    transition: none;
+  }
+}

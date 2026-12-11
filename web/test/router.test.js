@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   compilePath, setRoutes, matchRoute, parseHash, legacyRedirect, buildPath, href, startRouter, navigate,
-  route, inSession, sessionOverride, isActive, __resetRouter,
+  route, inSession, sessionOverride, inBare, bareOverride, isActive, __resetRouter,
 } from '../src/lib/router.js';
 import { routes } from '../src/routes.js';
 
@@ -151,6 +151,16 @@ describe('runtime', () => {
     sessionOverride.value = 0;
     navigate('/learn');
     expect(inSession.value).toBe(true);
+  });
+
+  it('keeps session flag separate from bare (chrome-less) mode', () => {
+    startRouter(routes);
+    navigate('/learn');
+    expect(inSession.value).toBe(true);
+    expect(inBare.value).toBe(false);
+    bareOverride.value = 1;
+    expect(inBare.value).toBe(true);
+    bareOverride.value = 0;
   });
 
   it('shows not-found for unknown paths', () => {

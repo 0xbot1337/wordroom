@@ -8,6 +8,7 @@ import {
 } from './prefs.js';
 import { downloadVoice, recordedVoice, percentDone, usageShare } from './offline-logic.js';
 import { resetProgress } from './reset.js';
+import { pickOption, selectOptions } from '../../../test/select-utils.js';
 
 vi.mock('../../lib/speech.js', async () => {
   const { signal: sig } = await import('@preact/signals');
@@ -150,20 +151,25 @@ describe('settings view', () => {
     await until(() => root.textContent.includes('Подходит перед экзаменом'));
 
     const daily = labelled(root, 'Новых слов в день');
-    daily.value = '20';
-    daily.dispatchEvent(new Event('change', { bubbles: true }));
+    await pickOption(daily, '20');
     expect(store.settings.value.dailyNew).toBe(20);
 
     const cap = labelled(root, 'Повторений в день');
-    cap.value = '300';
-    cap.dispatchEvent(new Event('change', { bubbles: true }));
+    await pickOption(cap, '300');
     expect(store.settings.value.dailyReviewMax).toBe(300);
 
+    const minutes = labelled(root, 'Длительность занятия дня');
+    await pickOption(minutes, '30');
+    expect(store.settings.value.dailyMinutes).toBe(30);
+
     const voice = labelled(root, 'Голос');
-    expect([...voice.querySelectorAll('option')].map((o) => o.value)).toEqual(expect.arrayContaining(['heart', 'bella', 'device:Samantha']));
-    voice.value = 'bella';
-    voice.dispatchEvent(new Event('change', { bubbles: true }));
+    expect(await selectOptions(voice)).toEqual(expect.arrayContaining(['heart', 'bella', 'device:Samantha']));
+    await pickOption(voice, 'bella');
     expect(store.settings.value.voice).toBe('bella');
+
+    const showTr = byText(root, '[role="switch"]', 'Показывать переводы сразу');
+    showTr.click();
+    await until(() => store.settings.value.showTranslations === true);
 
     byText(root, '[role="radio"]', '0,75×').click();
     await until(() => store.settings.value.rate === 0.75);
