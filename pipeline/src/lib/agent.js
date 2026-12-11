@@ -128,6 +128,12 @@ export const KINDS = {
       if (item.particleMeaning !== undefined && item.particleMeaning !== null) ruField(item.particleMeaning, e, 'particleMeaning', 120, true);
     },
   },
+  // Wordroom 1 words re-checked for a correct first meaning (requests by src/legacy-ru-requests.js).
+  'legacy-ru': {
+    batch: 250,
+    instructions: ['See the "instructions" field of the request file.', ...COMMON],
+    check(item, req, e) { if (item.ru === null || item.ru === undefined) e('ru must be a string (return the current translation when it is fine)'); else ruField(item.ru, e, 'ru', 120); },
+  },
   'collocation-list': {
     batch: 250,
     instructions: [
