@@ -200,7 +200,7 @@ function VocabRow({ item }) {
       <div class="sp-vocab__tools">
         <AudioButton text={item.en} size="s" />
         {item.ex && <AudioButton kind="sentence" text={item.ex} size="s" label="Прослушать пример" />}
-        <Button variant={added ? 'soft' : 'secondary'} icon={added ? Check : Plus} onClick={add} loading={busy} disabled={added} class="sp-vocab__add">
+        <Button variant={added ? 'soft' : 'secondary'} icon={added ? Check : Plus} onClick={add} loading={busy} disabled={added} class="sp-vocab__add" aria-label={added ? 'Уже в моих словах' : `Добавить в мои слова: ${item.en}`}>
           {added ? 'В моих словах' : 'В мои слова'}
         </Button>
       </div>
