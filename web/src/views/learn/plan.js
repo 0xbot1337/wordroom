@@ -5,12 +5,19 @@ import { buildDailyQueue, estimateMinutes } from '../../lib/session.js';
 import { isDue } from '../../lib/srs.js';
 import { dayKey, addDays, parseDay } from '../../lib/date.js';
 import { LEVELS } from '../../lib/labels.js';
-import { getLevel } from '../../lib/data.js';
-import { loadCollection, makeCollection, adaptWord } from '../../study/adapters.js';
+import { getLevel, getPhrasal, getImages, getColloc, peekLevelOf } from '../../lib/data.js';
+import { itemsOf } from '../../lib/store.js';
+import { planDay, resolveContent, isFreshItem, EXTRA_MINUTES } from '../../lib/daily-plan.js';
+import {
+  loadCollection, makeCollection, adaptWord, adaptPhrasal, adaptImage, adaptCustom, adaptColloc, collocRows,
+} from '../../study/adapters.js';
 
-export const COLLECTION_PARAMS = ['phrasal', 'images', 'custom'];
+export const COLLECTION_PARAMS = ['phrasal', 'images', 'custom', 'colloc'];
 export const MAX_N = 100;
 export const MORE_N = 10;
+export { EXTRA_MINUTES };
+/** Candidates kept per collection when the daily lesson is planned (the rest is never reached in one lesson). */
+const CANDIDATE_LIMIT = { colloc: 400, phrasal: 300, images: 200, custom: 200 };
 /** Most levels a plain daily session walks through when the learner's level runs out. */
 const SPILL_LEVELS = 2;
 
@@ -20,7 +27,8 @@ const SPILL_LEVELS = 2;
  * Reads the learn/review query:
  *   ?level=B1&n=20                                  — new words of one level
  *   ?collection=phrasal|images|custom&scope=<id>    — one collection, optionally one group/deck/list
- * Unknown values are ignored. Returns { collection, level, scope, n, scoped }.
+ *   ?more=5                                          — «Ещё 5 минут»: another lesson-sized portion of the daily mix
+ * Unknown values are ignored. Returns { collection, level, scope, n, more, scoped }.
  */
 export function parseLearnQuery(query = {}) {
   const level = LEVELS.includes(String(query.level ?? '').toUpperCase()) ? String(query.level).toUpperCase() : null;
@@ -29,24 +37,31 @@ export function parseLearnQuery(query = {}) {
   const scope = rawScope && rawScope !== 'all' ? rawScope : null;
   const parsed = Number.parseInt(query.n, 10);
   const n = Number.isFinite(parsed) && parsed > 0 ? Math.min(MAX_N, parsed) : null;
-  return { collection, level, scope, n, scoped: Boolean(level || collection !== 'words' || scope) };
+  const more = Number.parseInt(query.more, 10);
+  return {
+    collection, level, scope, n, more: more > 0 ? Math.min(60, more) : null, scoped: Boolean(level || collection !== 'words' || scope),
+  };
 }
 
 /** Query string (without '?') for a learn/review link. */
-export function learnQuery({ collection = 'words', level = null, scope = null, n = null } = {}) {
+export function learnQuery({ collection = 'words', level = null, scope = null, n = null, more = null } = {}) {
   const p = new URLSearchParams();
   if (level) p.set('level', level);
   if (collection && collection !== 'words') p.set('collection', collection);
   if (scope) p.set('scope', scope);
   if (n) p.set('n', String(n));
+  if (more) p.set('more', String(more));
   return p.toString();
 }
 
-/** Word level from a stable id ('B1:improve' → 'B1'), or null. */
+/** Word level from the id prefix ('B1:improve' → 'B1'): a last resort, the prefix is the level at the word's first build. */
 export function levelOfId(id) {
   const prefix = String(id ?? '').split(':')[0];
   return LEVELS.includes(prefix) ? prefix : null;
 }
+
+/** Real level of a word id from loaded data (level files, search index); the id prefix only as a fallback. */
+export const levelOfWord = (id) => peekLevelOf(id) ?? levelOfId(id);
 
 /**
  * Scope matcher for StudyItems (adapters.js shape) and the learner's progress item.
@@ -70,8 +85,13 @@ export function scopeMatcher(collection, scope) {
     return (it, p) => (p?.groups ?? it?.groups ?? []).includes(scope);
   }
   if (collection === 'words') {
-    if (LEVELS.includes(scope)) return (it) => (it?.level ?? levelOfId(it?.id)) === scope;
+    if (LEVELS.includes(scope)) return (it) => (it?.level ?? levelOfWord(it?.id)) === scope;
     return (it) => it?.topic === scope;
+  }
+  if (collection === 'colloc') {
+    // a level, a pattern ('adj+noun') or both joined with '~' ('B1~adj+noun')
+    const parts = scope.split('~').filter(Boolean).map((s) => (LEVELS.includes(s) ? (it) => it?.level === s : (it) => it?.pattern === s));
+    return (it) => parts.every((f) => f(it));
   }
   return (it) => (it?.groups ?? []).includes(scope);
 }
@@ -172,12 +192,14 @@ export function dueForecast(items, { now = new Date(), days = 7 } = {}) {
  * plus { other: { phrasal: {known, learning}, images: {...}, custom: {...} } }.
  * "learning" = learning + review (scheduled, not yet known). `totals` = manifest.counts.
  */
-export function levelStats(items, totals = {}) {
+export function levelStats(items, totals = {}, levelOf = levelOfWord) {
   const levels = Object.fromEntries(LEVELS.map((l) => [l, { known: 0, learning: 0, total: Number(totals[l]) || 0 }]));
-  const other = { phrasal: { known: 0, learning: 0 }, images: { known: 0, learning: 0 }, custom: { known: 0, learning: 0 } };
+  const other = {
+    phrasal: { known: 0, learning: 0 }, images: { known: 0, learning: 0 }, custom: { known: 0, learning: 0 }, colloc: { known: 0, learning: 0 },
+  };
   for (const it of list(items)) {
     if (!it?.status || it.status === 'new' || it.status === 'paused') continue;
-    const bucket = it.c === 'words' ? levels[levelOfId(it.id)] : other[it.c];
+    const bucket = it.c === 'words' ? levels[levelOf(it.id)] : other[it.c];
     if (!bucket) continue;
     if (it.status === 'known') bucket.known += 1;
     else bucket.learning += 1;
@@ -251,7 +273,7 @@ export function levelPath(level) {
 /** Level prefixes of due word reviews (to warm level indexes and avoid loading search.json). */
 export function reviewLevels(queue) {
   const out = new Set();
-  for (const r of queue?.reviews ?? []) if (r.c === 'words') { const l = levelOfId(r.id); if (l) out.add(l); }
+  for (const r of queue?.reviews ?? []) if (r.c === 'words') { const l = levelOfWord(r.id); if (l) out.add(l); }
   return [...out];
 }
 
@@ -286,6 +308,134 @@ export async function loadLevelRows(level, { items, need = 10, maxSpill = SPILL_
   return { rows, levels };
 }
 
+// ---------------------------------------------------------------- «Занятие дня»
+
+/** Closeness of an item's level to the learner's: own level first, lower levels next, one level up last. */
+const levelDistance = (level, learner) => {
+  const i = LEVELS.indexOf(level);
+  if (i < 0) return 0;
+  const d = i - learner;
+  return d === 0 ? 0 : d < 0 ? -d : d + 1.5;
+};
+
+/**
+ * Candidates for the daily lesson, by collection (see daily-plan.js planDay):
+ *   { candidates: { words, phrasal, colloc, custom, images }, items: [StudyItem], known: { ids, en }, errors }
+ * Only the collections of the learner's choice are loaded. A file that cannot be loaded (offline, missing
+ * from the manifest) leaves its collection empty and is reported in `errors`.
+ */
+export async function loadCandidates({ items, settings = {}, minutes = null } = {}) {
+  const { set } = resolveContent(settings.dailyContent);
+  const level = LEVELS.includes(settings.level) ? settings.level : 'A1';
+  const li = LEVELS.indexOf(level);
+  const all = list(items);
+  const byKey = new Map(all.map((it) => [`${it.c}:${it.id}`, it]));
+  const fresh = (c, id) => isFreshItem(byKey.get(`${c}:${id}`));
+  const mins = minutes ?? (Number(settings.dailyMinutes) || 15);
+  const need = Math.ceil((settings.dailyNew ?? 10) * Math.max(1, mins / 15)) + 6;
+  const candidates = {};
+  const adapted = [];
+  const errors = [];
+  let wordRows = [];
+
+  const jobs = {
+    async words() {
+      const lv = await loadLevelRows(level, { items, need });
+      wordRows = lv.rows;
+      const out = lv.rows.map((w) => adaptWord(w, { level: w.level }));
+      adapted.push(...out);
+      candidates.words = out.map((it) => ({ c: 'words', id: it.id, level: it.level, fine: it.fine, item: it }));
+    },
+    async phrasal() {
+      const data = await getPhrasal();
+      const entries = (data.entries || []).filter((e) => fresh('phrasal', e.id));
+      entries.sort((a, b) => levelDistance(a.level, li) - levelDistance(b.level, li));
+      const out = entries.slice(0, CANDIDATE_LIMIT.phrasal).map((e) => adaptPhrasal(e, data));
+      adapted.push(...out);
+      candidates.phrasal = out.map((it, i) => ({
+        c: 'phrasal', id: it.id, level: it.level, headEn: String(entries[i].en).split(' ')[0], item: it,
+      }));
+    },
+    async colloc() {
+      const { rows, patterns } = collocRows(await getColloc());
+      const pick = rows
+        .filter((r) => fresh('colloc', r.id) && LEVELS.indexOf(r.level) <= li + 1)
+        .sort((a, b) => levelDistance(a.level, li) - levelDistance(b.level, li) || (b.n ?? 0) - (a.n ?? 0))
+        .slice(0, CANDIDATE_LIMIT.colloc);
+      const out = pick.map((r) => adaptColloc(r, { patterns }));
+      adapted.push(...out);
+      candidates.colloc = out.map((it) => ({ c: 'colloc', id: it.id, level: it.level, fine: it.fine, head: it.headId, item: it }));
+    },
+    async custom() {
+      const out = itemsOf('custom').filter((p) => p.en && fresh('custom', p.id)).slice(0, CANDIDATE_LIMIT.custom).map(adaptCustom);
+      adapted.push(...out);
+      candidates.custom = out.map((it) => ({ c: 'custom', id: it.id, item: it }));
+    },
+    async images() {
+      const data = await getImages();
+      const out = (data.entries || []).filter((e) => fresh('images', e.id)).slice(0, CANDIDATE_LIMIT.images).map((e) => adaptImage(e, data));
+      adapted.push(...out);
+      candidates.images = out.map((it) => ({ c: 'images', id: it.id, item: it }));
+    },
+  };
+  const names = [...set].filter((c) => jobs[c]);
+  const results = await Promise.allSettled(names.map((c) => jobs[c]()));
+  // a file the manifest does not list simply leaves its collection empty
+  results.forEach((r) => { if (r.status === 'rejected' && r.reason?.code !== 'missing') errors.push(r.reason); });
+
+  // Known words: ids (collocation heads) and English headwords (phrasal verbs, from the level files).
+  const knownIds = new Set(all.filter((it) => it.c === 'words' && ['known', 'learning', 'review'].includes(it.status)).map((it) => it.id));
+  const en = new Set();
+  if (set.has('phrasal') && knownIds.size) {
+    const files = await Promise.allSettled(LEVELS.slice(0, li + 1).map((l) => getLevel(l)));
+    for (const f of files) for (const w of f.status === 'fulfilled' ? f.value.words ?? [] : []) if (knownIds.has(w.id)) en.add(String(w.en).toLowerCase());
+    for (const w of wordRows) if (knownIds.has(w.id)) en.add(String(w.en).toLowerCase());
+  }
+  return { candidates, items: adapted, known: { ids: knownIds, en }, errors };
+}
+
+/**
+ * The daily lesson: plan (lib/daily-plan.js) → queue for the session player.
+ *   more — minutes of «Ещё N минут» (extra portion on top of the day's plan), or null
+ */
+async function buildDailyLesson({ items, settings, daily, reviewLog, now, more = null }) {
+  const extra = Boolean(more);
+  const cand = await loadCandidates({ items, settings, minutes: more });
+  const plan = planDay({
+    items, candidates: cand.candidates, reviewLog, settings, done: daily, now, minutes: more, extra, known: cand.known,
+  });
+  const empty = plan.reviews.length + plan.fresh.length === 0;
+  if (empty && cand.errors.length && !list(items).some((it) => isDue(it, now))) throw cand.errors[0];
+  const queue = { reviews: plan.reviews, fresh: plan.fresh, counts: plan.counts, minutes: plan.minutes, batch: plan.batch };
+  const warm = reviewLevels(queue).filter((l) => !cand.items.some((it) => it.collection === 'words' && it.level === l));
+  await Promise.allSettled(warm.map((l) => getLevel(l)));
+  return {
+    queue,
+    collection: makeCollection(cand.items, { id: 'mixed' }),
+    empty,
+    sessionMode: extra ? 'learn' : 'daily',
+    goal: !extra,
+    estimate: plan.estimate,
+  };
+}
+
+/**
+ * Today's lesson plan for the «Сегодня» page: the same numbers the /learn session will run with
+ * (pure; recomputed on every progress change from the loaded candidates).
+ */
+export function todayPlan({ items, loaded, settings = {}, daily = null, reviewLog = [], now = new Date() } = {}) {
+  const today = dayKey(now);
+  return planDay({
+    items,
+    candidates: loaded?.candidates ?? {},
+    reviewLog,
+    settings,
+    done: daily?.date === today ? daily : {},
+    now,
+    known: loaded?.known ?? null,
+  });
+}
+
 /**
  * Builds the queue for /learn or /review.
  *   mode: 'learn' | 'review'
@@ -293,10 +443,16 @@ export async function loadLevelRows(level, { items, need = 10, maxSpill = SPILL_
  *   extra: «Ещё N слов» — new words only, today's caps ignored
  * Returns { queue, collection, title, sessionMode, goal, empty }.
  */
-export async function buildLearnPlan({ mode = 'learn', query = parseLearnQuery(), items, settings = {}, daily = null, now = new Date(), extra = false } = {}) {
+export async function buildLearnPlan({
+  mode = 'learn', query = parseLearnQuery(), items, settings = {}, daily = null, reviewLog = [], now = new Date(), extra = false,
+} = {}) {
   const today = dayKey(now);
   const done = daily?.date === today ? daily : {};
   const review = mode === 'review';
+  // «Занятие дня»: the plain /learn (and «Ещё 5 минут») is planned by lib/daily-plan.js
+  if (!review && !query.scoped && !query.n) {
+    return buildDailyLesson({ items, settings, daily: done, reviewLog, now, more: query.more ?? (extra ? EXTRA_MINUTES : null) });
+  }
   const { collection: c, level, scope, n } = query;
   const plain = !query.scoped;
   const freshCap = review ? 0 : extra ? n ?? MORE_N : n ?? (settings.dailyNew ?? 10);
@@ -339,7 +495,7 @@ export async function buildLearnPlan({ mode = 'learn', query = parseLearnQuery()
   const inScope = (it) => {
     if (plain) return true;
     if (it.c !== c) return false;
-    const si = c === 'words' ? collection?.get?.(`words:${it.id}`) ?? { id: it.id, level: levelOfId(it.id) } : collection.get(`${c}:${it.id}`);
+    const si = c === 'words' ? collection?.get?.(`words:${it.id}`) ?? { id: it.id, level: levelOfWord(it.id) } : collection.get(`${c}:${it.id}`);
     if (!si && c !== 'custom') return false;
     return match(si ?? it, it);
   };

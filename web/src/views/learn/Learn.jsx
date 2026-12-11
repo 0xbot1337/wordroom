@@ -1,12 +1,14 @@
-// «Учить» (/learn) and «Повторение» (/review) — session mode (meta.session).
-//   /learn                         full daily session: due reviews + new words of the learner's level
+// «Занятие дня» (/learn) and «Повторение» (/review) — session mode (meta.session).
+//   /learn                         the daily lesson: due reviews + new words, collocations and phrasal verbs,
+//                                  planned by lib/daily-plan.js for settings.dailyMinutes / dailyContent
+//   ?more=5                        «Ещё 5 минут» after the lesson
 //   /review                        due reviews only
 //   ?level=B1&n=20                 new words of one level (plus its due reviews on /learn)
 //   ?collection=phrasal|images|custom&scope=<group|deck|list>   one collection / group / deck / list
 //   ?n=10 (no scope)               «Ещё 10 слов» after the daily plan
 // The queue is built here (plan.js → lib/session.js) and run by study/SessionPlayer.
 import { CalendarCheck, Plus } from 'lucide-preact';
-import { progress, settings, daily } from '../../lib/store.js';
+import { progress, settings, daily, reviews } from '../../lib/store.js';
 import { useAsync } from '../../lib/hooks.js';
 import { back, navigate } from '../../lib/router.js';
 import { useHotkeys } from '../../lib/hotkeys.js';
@@ -14,11 +16,11 @@ import { toast } from '../../lib/toast.js';
 import { COLLECTIONS } from '../../lib/labels.js';
 import { SessionBar, Skeleton, EmptyState, ErrorState, Button } from '../../components/index.js';
 import { SessionPlayer } from '../../study/index.js';
-import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N } from './plan.js';
+import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N, EXTRA_MINUTES } from './plan.js';
 
-/** Session heading: «Занятие на сегодня», «Повторение», «Новые слова: B1», «Фразовые глаголы: UP». */
+/** Session heading: «Занятие дня», «Повторение», «Новые слова: B1», «Фразовые глаголы: UP». */
 export function sessionTitle(review, q) {
-  const base = review ? 'Повторение' : q.scoped || q.n ? 'Новые слова' : 'Занятие на сегодня';
+  const base = review ? 'Повторение' : q.scoped || q.n ? 'Новые слова' : 'Занятие дня';
   if (q.level) return `${base}: ${q.level}`;
   if (q.collection !== 'words') {
     const name = COLLECTIONS[q.collection] ?? q.collection;
@@ -40,22 +42,25 @@ export default function Learn({ route, query = {} }) {
       items: progress.peek(),
       settings: settings.peek(),
       daily: daily.peek(),
+      reviewLog: reviews.peek(),
     }),
     [sig],
   );
 
+  const lesson = !review && !q.scoped && !q.n; // the daily lesson (and «Ещё 5 минут»)
   const onMore = async () => {
     try {
       const next = await buildLearnPlan({
         mode: 'learn',
-        query: { ...q, n: MORE_N },
+        query: lesson ? { ...q, more: EXTRA_MINUTES } : { ...q, n: MORE_N },
         items: progress.peek(),
         settings: settings.peek(),
         daily: daily.peek(),
+        reviewLog: reviews.peek(),
         extra: true,
       });
       if (next.empty) {
-        toast(q.scoped ? 'Новых слов в этом наборе больше нет.' : 'Новых слов больше нет. Выбери следующий уровень в настройках.');
+        toast(q.scoped ? 'Новых слов в этом наборе больше нет.' : 'На сегодня всё: новых слов и повторений больше нет. Загляни завтра.');
         return null;
       }
       return next.queue;
@@ -89,7 +94,7 @@ export default function Learn({ route, query = {} }) {
       mode={sessionMode}
       goal={goal}
       onMore={onMore}
-      moreLabel={`Ещё ${MORE_N} слов`}
+      moreLabel={lesson ? `Ещё ${EXTRA_MINUTES} минут` : `Ещё ${MORE_N} слов`}
       onExit={() => back('/')}
     />
   );
@@ -110,7 +115,7 @@ function SessionShell({ title, children }) {
 }
 
 function Nothing({ review, q }) {
-  const more = `/learn?${learnQuery({ ...q, n: MORE_N })}`;
+  const more = `/learn?${learnQuery(q.scoped || q.n || review ? { ...q, n: MORE_N } : { more: EXTRA_MINUTES })}`;
   if (review) {
     return (
       <EmptyState
@@ -145,10 +150,10 @@ function Nothing({ review, q }) {
     <EmptyState
       icon={CalendarCheck}
       title="План на сегодня выполнен"
-      text="Повторений больше нет, новые слова на сегодня изучены. Можно взять ещё несколько слов."
+      text="Повторений больше нет, новое на сегодня изучено. Если есть время, можно позаниматься ещё."
       action={(
         <div class="row">
-          <Button icon={Plus} onClick={() => navigate(more, { replace: true })}>Ещё {MORE_N} слов</Button>
+          <Button icon={Plus} onClick={() => navigate(more, { replace: true })}>Ещё {EXTRA_MINUTES} минут</Button>
           <Button variant="secondary" onClick={() => back('/')}>К плану на сегодня</Button>
         </div>
       )}

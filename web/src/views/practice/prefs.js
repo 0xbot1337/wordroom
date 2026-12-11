@@ -20,7 +20,7 @@ export function baseOptions(c = null, prefs = readPrefs()) {
 export function resolveOptions(raw = {}, prefs = readPrefs()) {
   const level = settings.peek().level;
   const c = raw.c ?? prefs.c ?? 'words';
-  return normalizeOptions(raw, baseOptions(c === 'all' ? prefs.c ?? 'words' : c, prefs), { level });
+  return normalizeOptions(raw, baseOptions(c, prefs), { level });
 }
 
 /** Saved mode, if valid. */
@@ -31,10 +31,11 @@ export function savedMode(prefs = readPrefs()) {
 /** Remembers the choices of a run that was started from the setup panel. */
 export function savePrefs(mode, o) {
   const prev = readPrefs();
+  const listRun = o.c === 'all' && o.list !== 'all'; // a progress list across collections is not remembered as the collection
   const next = {
     mode,
-    c: o.c === 'all' ? prev.c ?? 'words' : o.c,
-    scopes: o.c === 'all' ? { ...(prev.scopes || {}) } : { ...(prev.scopes || {}), [o.c]: o.scope },
+    c: listRun ? prev.c ?? 'words' : o.c,
+    scopes: listRun ? { ...(prev.scopes || {}) } : { ...(prev.scopes || {}), [o.c]: o.scope },
     list: o.list,
     tag: o.tag,
     pool: o.pool,

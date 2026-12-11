@@ -144,12 +144,31 @@ export function spaceOut(queue, lastKey = null) {
 const stepsAfter = (entry) => (entry.kind === 'new' ? NEW_STEPS.length - 1 - NEW_STEPS.indexOf(entry.step) : 0);
 
 /**
+ * Reviews and new items in one run: a short warm-up of reviews, then new items in batches of `batch`
+ * with a share of the remaining reviews between the batches (instead of all reviews, then all intros).
+ */
+export function mixBatches(reviews, fresh, batch = 3) {
+  if (!reviews.length || !fresh.length) return [...reviews, ...fresh];
+  const out = reviews.slice(0, Math.min(batch, Math.ceil(reviews.length / 3)));
+  let rest = reviews.slice(out.length);
+  const groups = Math.ceil(fresh.length / batch);
+  for (let g = 0; g < groups; g++) {
+    out.push(...fresh.slice(g * batch, (g + 1) * batch));
+    const take = Math.ceil(rest.length / (groups - g));
+    out.push(...rest.slice(0, take));
+    rest = rest.slice(take);
+  }
+  return out;
+}
+
+/**
  * Creates a session from buildDailyQueue's output.
  * info(c, id) → { hasSentence, hasAudio } lets the exercise choice know what the word supports.
  */
-export function createSession({ reviews = [], fresh = [], rng = Math.random, info = () => ({}) } = {}) {
+export function createSession({ reviews = [], fresh = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
   let seq = 0;
-  const queue = [];
+  const reviewQueue = [];
+  const freshQueue = [];
   const words = {};
   let prev = null;
   for (const r of reviews) {
@@ -158,13 +177,14 @@ export function createSession({ reviews = [], fresh = [], rng = Math.random, inf
     const step = chooseExercise({ card: r.item?.card, hasSentence: meta.hasSentence, hasAudio: meta.hasAudio !== false, prev, rng });
     prev = step;
     words[key] = { c: r.c, id: r.id, kind: 'review', card: r.item?.card ?? null, failures: 0, rated: false, done: false };
-    queue.push({ uid: ++seq, key, c: r.c, id: r.id, kind: 'review', step, relearn: false });
+    reviewQueue.push({ uid: ++seq, key, c: r.c, id: r.id, kind: 'review', step, relearn: false });
   }
   for (const f of fresh) {
     const key = `${f.c}:${f.id}`;
     words[key] = { c: f.c, id: f.id, kind: 'new', failures: 0, rated: false, done: false };
-    queue.push({ uid: ++seq, key, c: f.c, id: f.id, kind: 'new', step: 'intro', relearn: false });
+    freshQueue.push({ uid: ++seq, key, c: f.c, id: f.id, kind: 'new', step: 'intro', relearn: false });
   }
+  const queue = batch > 0 ? mixBatches(reviewQueue, freshQueue, batch) : [...reviewQueue, ...freshQueue];
   return { queue: spaceOut(queue), words, done: 0, seq, log: [], lastKey: null };
 }
 

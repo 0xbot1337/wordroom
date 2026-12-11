@@ -1,5 +1,5 @@
 // Render tests for «Учить» / «Повторение» (jsdom): the queue reaches SessionPlayer, empty
-// states, scoped titles, and «Ещё 10 слов» from the summary continues with new words.
+// states, scoped titles, and «Ещё 5 минут» from the summary continues with new words.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -80,7 +80,7 @@ const show = (name, query = {}) => act(() => { render(<Learn route={{ name }} qu
 
 describe('Learn / Review', () => {
   it('titles sessions by route and scope', () => {
-    expect(sessionTitle(false, parseLearnQuery({}))).toBe('Занятие на сегодня');
+    expect(sessionTitle(false, parseLearnQuery({}))).toBe('Занятие дня');
     expect(sessionTitle(true, parseLearnQuery({}))).toBe('Повторение');
     expect(sessionTitle(false, parseLearnQuery({ level: 'B1', n: '20' }))).toBe('Новые слова: B1');
     expect(sessionTitle(false, parseLearnQuery({ collection: 'phrasal', scope: 'p:UP' }))).toBe('Фразовые глаголы');
@@ -90,7 +90,7 @@ describe('Learn / Review', () => {
   it('runs the daily session: the first new word is introduced', async () => {
     await show('learn');
     await until(() => text().includes('Уже знаю'));
-    expect(root.querySelector('h1').textContent).toBe('Занятие на сегодня');
+    expect(root.querySelector('h1').textContent).toBe('Занятие дня');
     expect(text()).toContain('cat');
     expect(root.querySelector('.session__counter').textContent).toBe('0/8'); // 2 new words × 4 steps
   });
@@ -102,11 +102,11 @@ describe('Learn / Review', () => {
     expect(byText('button', 'К плану на сегодня')).toBeTruthy();
   });
 
-  it('daily plan done: offers «Ещё 10 слов»', async () => {
+  it('daily plan done: offers «Ещё 5 минут»', async () => {
     store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 2, goalMet: true });
     await show('learn');
     await until(() => text().includes('План на сегодня выполнен'));
-    expect(byText('button', 'Ещё 10 слов')).toBeTruthy();
+    expect(byText('button', 'Ещё 5 минут')).toBeTruthy();
   });
 
   it('scoped phrasal session takes words of the group', async () => {
@@ -116,7 +116,7 @@ describe('Learn / Review', () => {
     expect(root.querySelector('.session__counter').textContent).toBe('0/8');
   });
 
-  it('«Уже знаю» on every word finishes; «Ещё 10 слов» continues with the next words', async () => {
+  it('«Уже знаю» on every word finishes; «Ещё 5 минут» continues with the next words', async () => {
     await show('learn');
     for (let i = 0; i < 2; i++) {
       await until(() => byText('button', 'Уже знаю'));
@@ -124,10 +124,10 @@ describe('Learn / Review', () => {
       await act(() => byText('button', 'Уже знаю').click());
       await tick(20);
     }
-    await until(() => byText('button', 'Ещё 10 слов'));
+    await until(() => byText('button', 'Ещё 5 минут'));
     expect(store.getItem('words', 'A1:cat').status).toBe('known');
-    await act(() => byText('button', 'Ещё 10 слов').click());
+    await act(() => byText('button', 'Ещё 5 минут').click());
     await until(() => text().includes('Уже знаю') && text().includes('house'));
-    expect(root.querySelector('.session__counter').textContent).toBe('0/40'); // 10 new words × 4 steps
+    expect(root.querySelector('.session__counter').textContent).toBe('0/8'); // 2 new words × 4 steps (dailyNew: 2)
   });
 });

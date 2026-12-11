@@ -3,7 +3,7 @@
 // no DOM, so everything here is unit-tested in deck.test.js.
 //
 // Options (also the query string of /practice/:mode, see README.md):
-//   c      collection: words | phrasal | images | custom | all (all: only with a progress list)
+//   c      collection: words | phrasal | colloc | images | custom | all (all = «Всё вместе»: every collection)
 //   scope  words: A1-A2 | A1…C2 | all; phrasal: all | p:UP | v:GET…; images: all | category:<title> | photo:<id>;
 //          custom: all | word | phrasal
 //   list   all | review (пул повтора) | favorites | difficult
@@ -16,20 +16,23 @@
 import { LEVELS } from '../../lib/labels.js';
 import { hasSentence } from '../../study/cloze.js';
 import { loadCollection, makeCollection, resolveItems, parseKey } from '../../study/adapters.js';
-import { getPhrasal, getImages } from '../../lib/data.js';
+import { getPhrasal, getImages, getColloc } from '../../lib/data.js';
 
-export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences'];
+export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences', 'mix'];
 
 export const MODE_INFO = {
   cards: { label: 'Карточки', title: 'Карточки', lead: 'Вспомни ответ, переверни карточку и оцени себя.' },
   quiz: { label: 'Тест', title: 'Тест', lead: 'Проверь, что помнишь без карточки. Ошибки вернутся в повторение сегодня.' },
   spelling: { label: 'Правописание', title: 'Правописание', lead: 'По переводу напиши английское слово. Подсказок по буквам нет.' },
   sentences: { label: 'Предложения', title: 'Предложения', lead: 'Вставь пропущенное слово в предложение в нужной форме.' },
+  mix: { label: 'Микс', title: 'Микс', lead: 'Карточка, выбор, ввод, предложение и аудирование по очереди: каждое слово проверяется по-разному.' },
 };
 
 export const COLLECTION_OPTIONS = [
+  { value: 'all', label: 'Всё вместе' },
   { value: 'words', label: 'Слова' },
   { value: 'phrasal', label: 'Фразовые глаголы' },
+  { value: 'colloc', label: 'Коллокации' },
   { value: 'images', label: 'С картинок' },
   { value: 'custom', label: 'Мои слова' },
 ];
@@ -59,12 +62,12 @@ export const QUIZ_TYPES = [
   { value: 'typed', label: 'Ввод слова' },
 ];
 
-const COLLECTIONS = ['words', 'phrasal', 'images', 'custom'];
+const COLLECTIONS = ['words', 'phrasal', 'colloc', 'images', 'custom'];
 const LISTS = LIST_OPTIONS.map((o) => o.value);
 const WORD_SCOPES = ['A1-A2', ...LEVELS, 'all'];
 
 /** Scope label in the setup panel, by collection. */
-export const SCOPE_LABEL = { words: 'Уровень', phrasal: 'Группа', images: 'Подборка', custom: 'Какие', all: 'Подборка' };
+export const SCOPE_LABEL = { words: 'Уровень', phrasal: 'Группа', colloc: 'Подборка', images: 'Подборка', custom: 'Какие', all: 'Уровни' };
 
 export const DEFAULT_OPTIONS = Object.freeze({
   c: 'words',
@@ -80,7 +83,7 @@ export const DEFAULT_OPTIONS = Object.freeze({
 
 /** Default scope of a collection. */
 export function defaultScope(c, level = 'A1') {
-  if (c === 'words') return LEVELS.includes(level) ? level : 'A1';
+  if (c === 'words' || c === 'all') return LEVELS.includes(level) ? level : 'A1';
   return 'all';
 }
 
@@ -94,7 +97,8 @@ export function levelsOf(scope) {
 /** Is `scope` a valid scope id for collection `c`? (phrasal/images groups are checked loosely.) */
 export function validScope(c, scope) {
   if (typeof scope !== 'string' || !scope) return false;
-  if (c === 'words') return WORD_SCOPES.includes(scope);
+  if (c === 'words' || c === 'all') return WORD_SCOPES.includes(scope);
+  if (c === 'colloc') return scope === 'all' || LEVELS.includes(scope) || /^[a-z]+\+[a-z]+$|^(phrase|idiom)$/.test(scope);
   if (c === 'phrasal') return scope === 'all' || /^[pv]:[\w /-]+$/.test(scope);
   if (c === 'images') return scope === 'all' || /^photo:[\w-]+$/.test(scope) || /^category:.+/.test(scope);
   if (c === 'custom') return ['all', 'word', 'phrasal'].includes(scope);
@@ -110,11 +114,11 @@ const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 export function normalizeOptions(raw = {}, base = {}, { level = 'A1' } = {}) {
   const src = { ...DEFAULT_OPTIONS, ...stripEmpty(base), ...stripEmpty(raw) };
   const list = pick(src.list, LISTS, 'all');
-  let c = pick(src.c, [...COLLECTIONS, 'all'], 'words');
-  if (c === 'all' && list === 'all') c = 'words';
-  // base.scope may belong to another collection: it is validated against c
+  const c = pick(src.c, [...COLLECTIONS, 'all'], 'words');
+  // base.scope may belong to another collection: it is validated against c.
+  // «Всё вместе»: with a progress list the scope is not used; otherwise it is the level range of words and collocations.
   const scopeSrc = raw.scope ?? base.scope;
-  const scope = c === 'all' ? 'all' : validScope(c, scopeSrc) ? scopeSrc : defaultScope(c, level);
+  const scope = c === 'all' && list !== 'all' ? 'all' : validScope(c, scopeSrc) ? scopeSrc : defaultScope(c, level);
   const n = Number(src.n);
   return {
     c,
@@ -141,7 +145,7 @@ export function toQuery(mode, o) {
   const q = { c: o.c, scope: o.scope, list: o.list, n: String(o.n), order: o.order };
   if (o.tag) q.tag = o.tag;
   if (o.pool !== 'all') q.pool = o.pool;
-  if (mode === 'cards' || (mode === 'quiz' && o.type === 'choice')) q.dir = o.dir;
+  if (mode === 'cards' || mode === 'mix' || (mode === 'quiz' && o.type === 'choice')) q.dir = o.dir;
   if (mode === 'quiz') q.type = o.type;
   return q;
 }
@@ -155,13 +159,20 @@ export function exerciseOf(mode, o = {}) {
 }
 
 /** Does the mode use the direction option? */
-export const usesDirection = (mode, o = {}) => mode === 'cards' || (mode === 'quiz' && o.type !== 'typed');
+export const usesDirection = (mode, o = {}) => mode === 'cards' || mode === 'mix' || (mode === 'quiz' && o.type !== 'typed');
 
 // ---------------------------------------------------------------- scopes
 
 /** Scope select options for a collection: [{ value, label }] or [{ label, options: [...] }] groups. */
-export function scopeOptions(c, { phrasal = null, images = null, levelNames = {} } = {}) {
-  if (c === 'words') {
+export function scopeOptions(c, { phrasal = null, images = null, colloc = null, levelNames = {} } = {}) {
+  if (c === 'colloc') {
+    const out = [{ value: 'all', label: 'Все коллокации' }];
+    out.push({ label: 'По уровню', options: LEVELS.map((l) => ({ value: l, label: levelNames[l] ? `${l} — ${levelNames[l]}` : l })) });
+    const patterns = Object.entries(colloc?.patterns ?? {});
+    if (patterns.length) out.push({ label: 'По модели', options: patterns.map(([value, label]) => ({ value, label })) });
+    return out;
+  }
+  if (c === 'words' || c === 'all') {
     return [
       { value: 'A1-A2', label: 'A1–A2' },
       ...LEVELS.map((l) => ({ value: l, label: levelNames[l] ? `${l} — ${levelNames[l]}` : l })),
@@ -194,8 +205,10 @@ export function scopeOptions(c, { phrasal = null, images = null, levelNames = {}
 
 /** Old matchesScope (§3) on StudyItems. Words are already limited by the loaded levels. */
 export function matchesScope(item, c, scope) {
-  if (!scope || scope === 'all' || c === 'all') return true;
+  if (!scope || scope === 'all') return true;
+  if (c === 'all') return item.collection === 'words' || item.collection === 'colloc' ? levelsOf(scope).includes(item.level) : true;
   if (c === 'words') return levelsOf(scope).includes(item.level);
+  if (c === 'colloc') return LEVELS.includes(scope) ? item.level === scope : item.pattern === scope;
   if (c === 'phrasal') return (item.groups ?? []).includes(scope);
   if (c === 'images') {
     if (scope.startsWith('category:')) return (item.tags ?? []).includes(scope.slice(9));
@@ -340,6 +353,7 @@ export function buildDeck(items, mode, o, ctx, rng = Math.random) {
 export async function scopeData(c) {
   if (c === 'phrasal') return { phrasal: await getPhrasal() };
   if (c === 'images') return { images: await getImages() };
+  if (c === 'colloc') return { colloc: await getColloc().catch(() => null) };
   return {};
 }
 
@@ -359,6 +373,19 @@ export const clearPoolCache = () => cache.clear();
  */
 export async function loadPool(o, { progress, stats }) {
   if (o.list === 'all') {
+    if (o.c === 'all') {
+      // «Всё вместе»: words (and collocations) of the chosen levels + phrasal verbs, picture materials and own words
+      const levels = levelsOf(o.scope);
+      const empty = () => makeCollection([]);
+      const parts = await Promise.all([
+        cached(`words:${levels.join(',')}`, () => loadCollection('words', { levels })),
+        cached('phrasal', () => loadCollection('phrasal')).catch(empty),
+        cached('colloc', () => loadCollection('colloc')).catch(empty),
+        cached('images', () => loadCollection('images')).catch(empty),
+        loadCollection('custom'),
+      ]);
+      return makeCollection(parts.flatMap((col) => col.items), { id: 'all' });
+    }
     if (o.c === 'words') {
       const levels = levelsOf(o.scope);
       return cached(`words:${levels.join(',')}`, () => loadCollection('words', { levels }));
@@ -385,7 +412,7 @@ export async function loadPool(o, { progress, stats }) {
         cached(`words:${want.join(',')}`, () => loadCollection('words', { levels: want })).catch(() => makeCollection([])),
       );
     } else if (c === 'custom') parts.push(loadCollection('custom'));
-    else if (c === 'phrasal' || c === 'images') parts.push(cached(c, () => loadCollection(c)).catch(() => makeCollection([])));
+    else if (c === 'phrasal' || c === 'images' || c === 'colloc') parts.push(cached(c, () => loadCollection(c)).catch(() => makeCollection([])));
   }
   const loaded = await Promise.all(parts);
   const wanted = new Set(keys);

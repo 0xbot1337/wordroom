@@ -7,7 +7,7 @@ import { seededRng } from '../../lib/session.js';
 import {
   normalizeOptions, toQuery, exerciseOf, usesDirection, levelsOf, validScope, scopeOptions, matchesScope,
   mistakeStats, isDifficult, difficultyCompare, listKeys, tagOptions, filterItems, buildDeck, shuffle,
-  mistakesSince, emptyText, loadPool, clearPoolCache, queryString,
+  mistakesSince, emptyText, loadPool, clearPoolCache, queryString, PRACTICE_MODES,
 } from './deck.js';
 
 const W = (id, en, ru, extra = {}) => adaptWord({ id, en, ru, pos: 'noun', ipa: '', lsrc: 'wordroom', details: null, ...extra });
@@ -37,9 +37,37 @@ describe('normalizeOptions', () => {
     expect(normalizeOptions({ c: 'images', scope: 'category:Идиомы' }).scope).toBe('category:Идиомы');
     expect(normalizeOptions({ c: 'images', scope: 'photo:05-23' }).scope).toBe('photo:05-23');
   });
-  it("allows c='all' only with a progress list", () => {
+  it("c='all' («Всё вместе») takes a level range; with a progress list the scope is not used", () => {
     expect(normalizeOptions({ c: 'all', list: 'difficult' })).toMatchObject({ c: 'all', scope: 'all' });
-    expect(normalizeOptions({ c: 'all', list: 'all' }).c).toBe('words');
+    expect(normalizeOptions({ c: 'all', list: 'all' }, {}, { level: 'B1' })).toMatchObject({ c: 'all', scope: 'B1' });
+    expect(normalizeOptions({ c: 'all', list: 'all', scope: 'all' })).toMatchObject({ c: 'all', scope: 'all' });
+  });
+  it('collocations: scopes are a level or a pattern', () => {
+    expect(normalizeOptions({ c: 'colloc', scope: 'B1' }).scope).toBe('B1');
+    expect(normalizeOptions({ c: 'colloc', scope: 'verb+noun' }).scope).toBe('verb+noun');
+    expect(normalizeOptions({ c: 'colloc', scope: 'p:UP' }).scope).toBe('all');
+    const colloc = { patterns: { 'verb+noun': 'глагол + существительное' } };
+    const opts = scopeOptions('colloc', { colloc });
+    expect(opts[0].value).toBe('all');
+    expect(opts[2].options).toEqual([{ value: 'verb+noun', label: 'глагол + существительное' }]);
+    const item = { collection: 'colloc', level: 'B1', pattern: 'verb+noun' };
+    expect(matchesScope(item, 'colloc', 'B1')).toBe(true);
+    expect(matchesScope(item, 'colloc', 'adj+noun')).toBe(false);
+  });
+  it('«Микс» is a practice mode that keeps the direction option', () => {
+    expect(PRACTICE_MODES).toContain('mix');
+    expect(exerciseOf('mix')).toBe('mix');
+    expect(usesDirection('mix')).toBe(true);
+    expect(toQuery('mix', normalizeOptions({}))).toMatchObject({ dir: 'en-ru' });
+  });
+  it('«Всё вместе» limits words and collocations by level, the rest stays', () => {
+    const w = { collection: 'words', level: 'A2' };
+    const co = { collection: 'colloc', level: 'B2' };
+    const pv = { collection: 'phrasal', level: null };
+    expect(matchesScope(w, 'all', 'A1-A2')).toBe(true);
+    expect(matchesScope(co, 'all', 'A1-A2')).toBe(false);
+    expect(matchesScope(pv, 'all', 'A1-A2')).toBe(true);
+    expect(matchesScope(co, 'all', 'all')).toBe(true);
   });
   it('an explicit empty tag clears a saved one', () => {
     expect(normalizeOptions({ tag: '' }, { tag: 'Еда' }).tag).toBe('');
@@ -212,12 +240,20 @@ describe('loadPool', () => {
   const FILES = {
     'manifest.json': {
       version: 't', levels: ['A1', 'A2', 'B1'], chunkSize: 200,
-      files: { levels: { A1: 'levels/A1.json', A2: 'levels/A2.json', B1: 'levels/B1.json' }, details: {}, phrasal: 'phrasal.json' },
+      files: { levels: { A1: 'levels/A1.json', A2: 'levels/A2.json', B1: 'levels/B1.json' }, details: {}, phrasal: 'phrasal.json', colloc: 'colloc.json' },
     },
     'levels/A1.json': { level: 'A1', words: [{ id: 'A1:cat', en: 'cat', ru: 'кошка', pos: 'noun' }, { id: 'A1:dog', en: 'dog', ru: 'собака', pos: 'noun' }] },
     'levels/A2.json': { level: 'A2', words: [{ id: 'A2:car', en: 'car', ru: 'машина', pos: 'noun' }] },
     'levels/B1.json': { level: 'B1', words: [{ id: 'B1:improve', en: 'improve', ru: 'улучшать', pos: 'verb' }] },
     'phrasal.json': { groups: { particles: {}, verbs: {} }, entries: [{ id: 'pv-give-up', en: 'give up', ru: 'сдаваться', groups: ['p:UP'] }] },
+    'colloc.json': {
+      fields: ['id', 'en', 'ru', 'head', 'level', 'fine', 'pattern', 'ex', 'exRu', 'n'],
+      rows: [
+        ['c:make-a-decision', 'make a decision', 'принять решение', 'A2:car', 'A2', 'A2', 'verb+noun', 'She made a decision.', 'Она приняла решение.', 9],
+        ['c:heavy-rain', 'heavy rain', 'сильный дождь', 'B1:improve', 'B1', 'B1', 'adj+noun', 'We had heavy rain.', 'Был сильный дождь.', 5],
+      ],
+      patterns: { 'verb+noun': 'глагол + существительное', 'adj+noun': 'прилагательное + существительное' },
+    },
   };
   let fetchMock;
   beforeEach(() => {
@@ -236,6 +272,19 @@ describe('loadPool', () => {
     const col = await loadPool(normalizeOptions({ c: 'words', scope: 'A1-A2' }), { progress: new Map(), stats: new Map() });
     expect(col.items.map((x) => x.key)).toEqual(['words:A1:cat', 'words:A1:dog', 'words:A2:car']);
     expect(fetched()).not.toContain('levels/B1.json');
+  });
+  it('collocations load from colloc.json (and a pattern scope filters them)', async () => {
+    const col = await loadPool(normalizeOptions({ c: 'colloc' }), { progress: new Map(), stats: new Map() });
+    expect(col.items.map((x) => x.key)).toEqual(['colloc:c:make-a-decision', 'colloc:c:heavy-rain']);
+    const o = normalizeOptions({ c: 'colloc', scope: 'adj+noun' });
+    expect(filterItems(col.items, 'cards', o, { progress: new Map(), stats: new Map() }).map((x) => x.id)).toEqual(['c:heavy-rain']);
+    expect(filterItems(col.items, 'sentences', normalizeOptions({ c: 'colloc' }), { progress: new Map(), stats: new Map() })).toHaveLength(2);
+  });
+  it('«Всё вместе» joins every collection of the chosen levels', async () => {
+    const col = await loadPool(normalizeOptions({ c: 'all', scope: 'A1' }), { progress: new Map(), stats: new Map() });
+    expect(new Set(col.items.map((x) => x.collection))).toEqual(new Set(['words', 'phrasal', 'colloc']));
+    const inScope = filterItems(col.items, 'cards', normalizeOptions({ c: 'all', scope: 'A1' }), { progress: new Map(), stats: new Map() });
+    expect(inScope.map((x) => x.key)).toEqual(['words:A1:cat', 'words:A1:dog', 'phrasal:pv-give-up']);
   });
   it("a progress list across collections loads only what its keys need", async () => {
     const progress = mapOf(P('words', 'A2:car', { fav: true }), P('phrasal', 'pv-give-up', { fav: true }));

@@ -7,7 +7,7 @@ import * as store from '../../lib/store.js';
 import { createStorage } from '../../lib/storage.js';
 import { configureData } from '../../lib/data.js';
 import { dayKey, addDays } from '../../lib/date.js';
-import Today, { workLine } from './Today.jsx';
+import Today from './Today.jsx';
 
 const NOW = new Date(2026, 11, 8, 10, 0, 0);
 const TODAY = dayKey(NOW);
@@ -48,17 +48,29 @@ const text = () => root.textContent.replace(/\s+/g, ' ');
 const show = () => act(() => { render(<Today now={NOW} />, root); });
 
 describe('Today', () => {
-  it('states the work in words', () => {
-    expect(workLine({ counts: { reviews: 12, fresh: 10 }, minutes: 15 })).toBe('12 повторений и 10 новых слов, около 15 минут');
-    expect(workLine({ counts: { reviews: 1, fresh: 0 }, minutes: 0 })).toBe('1 повторение, около 1 минуты');
-    expect(workLine({ counts: { reviews: 0, fresh: 0 } })).toBe('');
+  it('picks the length of the lesson and what to learn; the plan follows', async () => {
+    await show();
+    await until(() => text().includes('10 новых: 10 слов'));
+    expect(root.querySelector('[role="radiogroup"][aria-labelledby="today-minutes-label"] [aria-checked="true"]').textContent).toBe('15');
+    const radio = (t) => [...root.querySelectorAll('[role="radiogroup"][aria-labelledby="today-minutes-label"] [role="radio"]')].find((b) => b.textContent === t);
+    await act(() => radio('5').click());
+    expect(store.settings.value.dailyMinutes).toBe(5);
+    await until(() => text().includes('6 новых: 6 слов')); // 300 s / 45 s
+    const chip = (t) => [...root.querySelectorAll('.today-pick__chips button')].find((b) => b.textContent === t);
+    expect(chip('Всё вместе').getAttribute('aria-pressed')).toBe('true');
+    await act(() => chip('Слова').click());
+    expect(store.settings.value.dailyContent).toEqual(['words']);
+    expect(chip('Всё вместе').getAttribute('aria-pressed')).toBe('false');
+    expect(chip('Слова').getAttribute('aria-pressed')).toBe('true');
+    await act(() => chip('Всё вместе').click());
+    expect(store.settings.value.dailyContent).toEqual(['words', 'phrasal', 'colloc']);
   });
 
   it('shows the first-run state with the session and the placement test', async () => {
     await show();
-    await until(() => text().includes('10 новых слов'));
+    await until(() => text().includes('10 новых: 10 слов'));
     expect(text()).toContain('Первое занятие');
-    expect(text()).toContain('10 новых слов, около 13 минут');
+    expect(text()).toContain('8 мин · 10 новых: 10 слов');
     const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toContain('#/learn');
     expect(links).toContain('#/placement');
@@ -76,8 +88,8 @@ describe('Today', () => {
       ['words', 'A2:w3', { status: 'review', card: card(addDays(TODAY, 2)) }],
     ]);
     await show();
-    await until(() => text().includes('2 повторения и 10 новых слов'));
-    expect(text()).toContain('Занятие на сегодня');
+    await until(() => text().includes('2 повторения · 10 новых'));
+    expect(text()).toContain('Занятие дня');
     expect(text()).toContain('Начать занятие');
     const ring = root.querySelector('[aria-label="Цель дня"]');
     expect(ring.getAttribute('aria-valuetext')).toBe('0 из 12');
@@ -94,18 +106,18 @@ describe('Today', () => {
     await show();
     await until(() => text().includes('Осталось'));
     expect(text()).toContain('Занятие начато');
-    expect(text()).toContain('Осталось: 7 новых слов');
+    expect(text()).toContain('Осталось: 5 мин · 7 новых: 7 слов');
     expect(root.querySelector('[aria-label="Цель дня"]').getAttribute('aria-valuetext')).toBe('3 из 10');
   });
 
-  it('shows the done state with «Ещё 10 слов» and the streak', async () => {
+  it('shows the done state with «Ещё 5 минут» and the streak', async () => {
     store.updateItems([['words', 'A1:w0', { status: 'review', card: card(addDays(TODAY, 1)) }]]);
     store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 10, reviewsDone: 4, goalMet: true, streak: 3, lastActiveDate: TODAY });
     await show();
     await until(() => text().includes('На завтра запланировано'));
     expect(text()).toContain('План на сегодня выполнен');
     expect(text()).toContain('На завтра запланировано: 1 повторение');
-    expect(root.querySelector('a[href="#/learn?n=10"]').textContent).toContain('Ещё 10 слов');
+    expect(root.querySelector('a[href="#/learn?more=5"]').textContent).toContain('Ещё 5 минут');
     expect(text()).toContain('3 дня подряд');
     const marks = [...root.querySelectorAll('.today-week li')].map((li) => li.className);
     expect(marks.slice(-3).every((c) => c.includes('today-day--goal'))).toBe(true);

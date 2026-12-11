@@ -6,7 +6,7 @@ import { dayKey } from './date.js';
 
 /** "Уже знаю": status known, no scheduling (the card, if any, is kept for history). */
 export function markKnown(c, id) {
-  return updateItem(c, id, { status: 'known' });
+  return updateItem(c, id, { status: 'known', queued: null });
 }
 
 /** First look at a new word in a session: status learning, firstSeen today. */
@@ -14,6 +14,7 @@ export function markIntroduced(c, id, now = new Date()) {
   return updateItem(c, id, (prev) => ({
     status: prev.status === 'new' ? 'learning' : prev.status,
     firstSeen: prev.firstSeen ?? dayKey(now),
+    queued: null, // «Учить» (queue) is fulfilled once the item is introduced
   }));
 }
 
