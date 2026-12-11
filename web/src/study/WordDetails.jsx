@@ -2,7 +2,7 @@
 // the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
 // (views/word) and by WordSheet («Подробнее» in exercises).
 import { useEffect, useId, useState } from 'preact/hooks';
-import { Star, Flag, ExternalLink, Plus, X as XIcon } from 'lucide-preact';
+import { Star, Flag, ExternalLink, Plus, X as XIcon, Eye, EyeOff } from 'lucide-preact';
 import { progress, defaultItem, updateItem } from '../lib/store.js';
 import { setStatus, toggleFavorite, toggleHard } from '../lib/study.js';
 import { findLemma, peekLemma, DataError, MESSAGES } from '../lib/data.js';
@@ -13,10 +13,13 @@ import { formatDay, relativeDay, dayKey } from '../lib/date.js';
 import { href, navigate } from '../lib/router.js';
 import { toast } from '../lib/toast.js';
 import { State } from '../lib/srs.js';
-import { AudioButton, Button, Chip, ErrorState, Field, Select, Skeleton, Textarea, TextInput, cx } from '../components/index.js';
+import { AudioButton, Button, Chip, ErrorState, Field, GlossText, Select, Skeleton, Textarea, TextInput, Translation, cx } from '../components/index.js';
+import { revealAllTranslations } from '../components/Translation.jsx';
 import { resolveItem, keyOf } from './adapters.js';
 import { loadDetails } from './details.js';
 import { Ipa, ItemMeta, WordAudio } from './parts.jsx';
+import { SemanticLinks } from './SemanticLinks.jsx';
+import './word-extra.css';
 
 const NOTE_FIELDS = [
   ['association', 'Моя ассоциация', 'ru'],
@@ -32,6 +35,37 @@ const LIST_FIELDS = [
 ];
 const MAX_LIST = 8;
 const MAX_TAGS = 12;
+
+/**
+ * Collocations to show: the learner's own first, then details.coll ([{en, ru}], v3), else the old
+ * string lists (phrasal usage + collocations). Deduplicated; entries carry `ru` when known.
+ */
+export function collocationList(own = [], d = {}, max = 12) {
+  const dataRows = d.coll?.length
+    ? d.coll.map((x) => ({ text: x.en, ru: x.ru || '' }))
+    : [...(d.phrasal?.usage ?? []), ...(d.collocations ?? [])].map((text) => ({ text, ru: '' }));
+  const seen = new Set();
+  const out = [];
+  for (const row of [...own.map((text) => ({ text, ru: '', mine: true })), ...dataRows]) {
+    const k = normalize(row.text);
+    if (!k || seen.has(k)) continue;
+    seen.add(k);
+    out.push({ text: String(row.text).trim(), ru: row.ru, mine: Boolean(row.mine) });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
+/** «Показать все переводы» on the word page (resets when the page closes). */
+function RevealAll() {
+  useEffect(() => () => { revealAllTranslations.value = false; }, []);
+  const on = revealAllTranslations.value;
+  return (
+    <Button variant="ghost" icon={on ? EyeOff : Eye} aria-pressed={on} class="wd-revealall" onClick={() => { revealAllTranslations.value = !on; }}>
+      {on ? 'Скрыть все переводы' : 'Показать все переводы'}
+    </Button>
+  );
+}
 
 /** Learner's list + dictionary list, learner's first, deduplicated by normalize(). */
 export function mergeLists(own = [], data = [], max = 12) {
@@ -211,7 +245,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
     ['Однокоренные', mergeLists(lists.family, d.family)],
     ['Связанные слова', mergeLists([], d.related)],
   ].filter(([, v]) => v.length);
-  const collocations = mergeLists(lists.collocations, [...(d.phrasal?.usage ?? []), ...(d.collocations ?? [])], 10);
+  const collocations = collocationList(lists.collocations, d, 12);
   const linkable = c !== 'images' && c !== 'phrasal';
   const Head = page ? 'h1' : 'p';
 
@@ -225,7 +259,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         </div>
         <Ipa item={item} details={details} />
         {d.symbol && <p class="wd-symbol" aria-label={`Символ ${d.symbol}`}>{d.symbol}</p>}
-        <p class="wd-head__ru">{item.ru}</p>
+        <p class="wd-head__ru"><Translation text={item.ru} /></p>
         <div class="wd-head__actions">
           <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
             {p.fav ? 'В избранном' : 'В избранное'}
@@ -239,6 +273,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
             </Field>
           </div>
         </div>
+        {page && <RevealAll />}
         <ul class="wd-srs" role="list" aria-label="Интервальное повторение">
           {srsSummary(p).map((line) => <li key={line}>{line}</li>)}
         </ul>
@@ -263,10 +298,10 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
               <ol class="wd-senses__list">
                 {senses.map((s, i) => (
                   <li key={i} class="wd-sense">
-                    {s.ru && <p class="wd-sense__ru">{s.ru}</p>}
-                    {s.def && <p class="wd-sense__def" lang="en">{s.def}</p>}
+                    {s.def && <GlossText as="p" class="wd-sense__def" lang="en" text={s.def} focusable />}
+                    {s.ru && <p class="wd-sense__ru"><Translation text={s.ru} /></p>}
                     {s.ex.map((x) => (
-                      <p key={x.en} class="wd-sense__ex example" lang="en">{x.en}{x.ru && <span class="wd-sense__ex-ru" lang="ru"> {x.ru}</span>}</p>
+                      <p key={x.en} class="wd-sense__ex example" lang="en"><GlossText text={x.en} />{x.ru && <> <Translation class="wd-sense__ex-ru" text={x.ru} /></>}</p>
                     ))}
                   </li>
                 ))}
@@ -282,10 +317,10 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
             {examples.slice(0, 6).map((e) => (
               <li key={e.en} class="wd-example">
                 <div class="ex-examples__row">
-                  <p class="example" lang="en">{e.en}</p>
+                  <GlossText as="p" class="example" lang="en" text={e.en} focusable />
                   <AudioButton kind="sentence" text={e.en} size="s" />
                 </div>
-                {e.ru && <p class="wd-example__ru">{e.ru}</p>}
+                {e.ru && <Translation block class="wd-example__ru" text={e.ru} />}
                 <ExampleSource ex={e} headword={item.en} />
               </li>
             ))}
@@ -302,7 +337,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
           {d.phrasal.senses?.length > 0 && (
             <ul class="wd-plain" role="list">
               {d.phrasal.senses.slice(0, 6).map(([ru, en, ruEx], i) => (
-                <li key={i}><strong>{ru}</strong>{en && <> <span class="example" lang="en">{en}</span></>}{ruEx && <span class="muted"> {ruEx}</span>}</li>
+                <li key={i}>{en && <GlossText class="example" lang="en" text={en} />}{ru && <> <Translation text={ru} /></>}{ruEx && <> <Translation class="muted" text={ruEx} /></>}</li>
               ))}
             </ul>
           )}
@@ -337,11 +372,18 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
 
       {collocations.length > 0 && (
         <Section title="Сочетания" level={lvl}>
-          <ul class="wd-chips" role="list">
-            {collocations.map((v) => <li key={v.text} class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</li>)}
+          <ul class="wd-colls" role="list">
+            {collocations.map((v) => (
+              <li key={v.text} class={cx('wd-coll', v.mine && 'wd-coll--mine')}>
+                <GlossText class="wd-coll__en" lang="en" text={v.text} />
+                {v.ru && <Translation class="wd-coll__ru" text={v.ru} />}
+              </li>
+            ))}
           </ul>
         </Section>
       )}
+
+      {c === 'words' && <SemanticLinks id={item.id} level={lvl} onOpenWord={onOpenWord} />}
 
       {d.confusing && (
         <Section title="Не путать" level={lvl}>

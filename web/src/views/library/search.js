@@ -4,11 +4,22 @@
 // Budget: ≤ 50 ms per keystroke over ~20k entries (ARCHITECTURE §9). Everything that can be
 // precomputed (normalized strings, Russian alternatives, sort keys) is done once in buildIndex().
 import { normalize } from '../../lib/normalize.js';
-import { LEVELS } from '../../lib/labels.js';
+import { LEVELS, FINE_LEVELS } from '../../lib/labels.js';
 
 export const PAGE_SIZE = 50;
 export const LISTED = new Set(['wordroom', 'cefrj', 'octanove']);
-export const SORTS = ['freq', 'az', 'level', 'recent'];
+export const SORTS = ['freq', 'az', 'level', 'recent', 'shuffle'];
+export const MODES = ['random', 'feed'];
+
+/** Pure: deterministic pseudo-random number in [0, 1) for (seed, n) — the shuffle order is stable per seed. */
+export function hashUnit(seed, n) {
+  let h = Math.imul((seed | 0) ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul((n | 0) + 0x7f4a7c15, 0xc2b2ae35);
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12; h = Math.imul(h, 0x297a2d39); h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+
+/** A fresh shuffle seed (positive 31-bit integer). */
+export const newSeed = () => 1 + Math.floor(Math.random() * 2147483646);
 export const COLLECTION_FILTERS = ['words', 'phrasal', 'images', 'custom'];
 export const STATUS_FILTERS = ['new', 'learning', 'review', 'known', 'paused'];
 
@@ -44,6 +55,7 @@ export function makeEntry(e, order = 0) {
     level: e.level ?? null,
     pos: e.pos ?? '',
     lsrc: e.lsrc ?? null,
+    fine: e.fine ?? null,
     ix: Number.isInteger(e.ix) ? e.ix : null,
     rank: Number.isFinite(e.rank) ? e.rank : null,
     ipa: e.ipa ?? '',
@@ -75,7 +87,7 @@ export function entriesFromSearch(search) {
     const lvl = level in LEVEL_INDEX ? LEVEL_INDEX[level] : 9;
     const order = Number.isFinite(rank) ? rank : 1e7 + lvl * 1e6 + (Number.isInteger(ix) ? ix : i);
     out[i] = makeEntry({
-      c: 'words', id: r[col.id], en: r[col.en], ru: r[col.ru], level, pos: r[col.pos], ix, lsrc: r[col.lsrc],
+      c: 'words', id: r[col.id], en: r[col.en], ru: r[col.ru], level, pos: r[col.pos], ix, lsrc: r[col.lsrc], fine: col.fine != null ? r[col.fine] : null,
       rank, ipa: col.ipa != null ? r[col.ipa] : '', audio: col.audio != null ? r[col.audio] : null,
     }, order);
   }
@@ -85,7 +97,7 @@ export function entriesFromSearch(search) {
 /** Entries from StudyItems (study/adapters.js: phrasal, images, custom). */
 export function entriesFromItems(items = [], startOrder = 2e7) {
   return items.map((it, i) => makeEntry({
-    c: it.collection, id: it.id, en: it.en, ru: it.ru, level: it.level, pos: it.pos, lsrc: it.lsrc,
+    c: it.collection, id: it.id, en: it.en, ru: it.ru, level: it.level, pos: it.pos, lsrc: it.lsrc, fine: it.fine,
     ipa: it.ipa, audio: it.audio, tag: it.tag,
   }, startOrder + i));
 }
@@ -135,6 +147,7 @@ export function scriptsOf(q) {
  */
 export function passesFilters(e, f, ctx) {
   if (f.levels?.length && !f.levels.includes(e.level)) return false;
+  if (f.fine?.length && !f.fine.includes(e.fine)) return false;
   if (f.pos && e.pos !== f.pos) return false;
   if (f.lsrc === 'listed' && !LISTED.has(e.lsrc)) return false;
   if (f.lsrc === 'estimated' && e.lsrc !== 'freq') return false;
@@ -164,6 +177,10 @@ function compareBy(sort, ctx) {
   switch (sort) {
     case 'az': return az;
     case 'level': return (a, b) => a._lvl - b._lvl || a._order - b._order;
+    case 'shuffle': {
+      const seed = ctx.seed ?? 1;
+      return (a, b) => hashUnit(seed, a._order) - hashUnit(seed, b._order) || a._order - b._order;
+    }
     case 'recent': {
       const t = ctx.lastStudied ?? (() => 0);
       return (a, b) => (t(b.key) || 0) - (t(a.key) || 0) || a._order - b._order;
@@ -185,7 +202,7 @@ export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ct
   const q = normalize(query);
   const c = { statusOf: () => 'new', progressOf: () => null, ...ctx };
   const cmp = compareBy(sort, c);
-  const needsFilter = Boolean(filters.levels?.length || filters.pos || filters.lsrc || filters.status || filters.list);
+  const needsFilter = Boolean(filters.levels?.length || filters.fine?.length || filters.pos || filters.lsrc || filters.status || filters.list);
   // Static orders are precomputed: walk a pre-sorted copy, and tiers come out already sorted.
   const presorted = STATIC_SORTS.has(sort || 'freq');
   const list = presorted ? ordered(entries, sort || 'freq') : entries;
@@ -198,7 +215,7 @@ export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ct
     const single = q.length === 1; // one letter: exact and prefix only (substring would match everything)
     // Typing forward narrows: every match of «hap» also matches «ha», so only the previous
     // matches are scanned (same entries, filters, sort and store context).
-    const sig = `${sort}|${JSON.stringify(filters)}`;
+    const sig = `${sort}|${c.seed ?? ''}|${JSON.stringify(filters)}`;
     const prev = last.entries === entries && last.sig === sig && last.ctx === ctx && last.q && q.startsWith(last.q) && !last.single
       ? last.matched : null;
     const scan = prev ?? list;
@@ -239,6 +256,9 @@ export function stateFromQuery(query = {}, list = '') {
   return {
     q: String(query.q ?? ''),
     levels,
+    fine: String(query.fn ?? '').split(',').filter((l) => FINE_LEVELS.includes(l)),
+    mode: MODES.includes(query.mode) ? query.mode : '',
+    seed: Number.parseInt(query.seed, 10) > 0 ? Number.parseInt(query.seed, 10) : 0,
     pos: String(query.pos ?? ''),
     status: STATUS_FILTERS.includes(query.st) ? query.st : '',
     lsrc: query.src === 'listed' || query.src === 'estimated' ? query.src : '',
@@ -252,6 +272,9 @@ export function queryFromState(s) {
   const q = {};
   if (s.q) q.q = s.q;
   if (s.levels?.length) q.lv = LEVELS.filter((l) => s.levels.includes(l)).join(',');
+  if (s.fine?.length) q.fn = FINE_LEVELS.filter((l) => s.fine.includes(l)).join(',');
+  if (s.mode) q.mode = s.mode;
+  if (s.seed && (s.mode || s.sort === 'shuffle')) q.seed = String(s.seed);
   if (s.pos) q.pos = s.pos;
   if (s.status) q.st = s.status;
   if (s.lsrc) q.src = s.lsrc;
@@ -261,4 +284,4 @@ export function queryFromState(s) {
 }
 
 /** Number of active filters (for the «Фильтры» button). */
-export const activeFilterCount = (s) => (s.levels?.length ? 1 : 0) + (s.pos ? 1 : 0) + (s.status ? 1 : 0) + (s.lsrc ? 1 : 0);
+export const activeFilterCount = (s) => (s.levels?.length ? 1 : 0) + (s.fine?.length ? 1 : 0) + (s.pos ? 1 : 0) + (s.status ? 1 : 0) + (s.lsrc ? 1 : 0);

@@ -7,6 +7,7 @@ import { moreSheetOpen, focusSheetOpen, focusMode } from './lib/ui.js';
 import { settings } from './lib/store.js';
 import { useMediaQuery } from './lib/hooks.js';
 import { ToastHost, cx } from './components/index.js';
+import { GlossHost } from './components/GlossHost.jsx';
 import { Rail, TopBar, TabBar, MoreSheet } from './shell/Chrome.jsx';
 import { FocusColumn, FocusSheet, WordSheetHost } from './shell/Hosts.jsx';
 import { FocusModeExit } from './shell/FocusMode.jsx';
@@ -55,6 +56,7 @@ export function App() {
       {zen && <FocusModeExit />}
       {!bare && <TourHost />}
       <WordSheetHost />
+      <GlossHost />
       <ToastHost />
     </div>
   );

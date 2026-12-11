@@ -12,7 +12,7 @@ import { useAsync, useDocumentTitle } from '../../lib/hooks.js';
 import { back, navigate, href } from '../../lib/router.js';
 import { pageTitle } from '../../lib/ui.js';
 import { countLabel, formatNumber } from '../../lib/labels.js';
-import { Button, Card, Chip, EmptyState, ErrorState, Segmented, Skeleton } from '../../components/index.js';
+import { Button, Card, Chip, EmptyState, ErrorState, GlossText, Segmented, Skeleton, Translation } from '../../components/index.js';
 import { adaptPhrasal, WordSheet } from '../../study/index.js';
 import {
   progressStats, progressGetter, filterItems, studyLinks, resolveGroupId, groupPath, phrasalGroups, phrasalGroup,
@@ -234,9 +234,9 @@ function GroupPage({ data, group }) {
           <ul class="ph-senses" role="list">
             {senses.map(([ru, en, exRu], i) => (
               <li key={i} class="ph-senses__item">
-                <p class="ph-senses__ru">{ru}</p>
-                {en && <p class="example" lang="en">{en}</p>}
-                {exRu && <p class="ph-senses__tr">{exRu}</p>}
+                <p class="ph-senses__ru"><Translation text={ru} /></p>
+                {en && <GlossText as="p" class="example" lang="en" text={en} />}
+                {exRu && <p class="ph-senses__tr"><Translation text={exRu} /></p>}
               </li>
             ))}
           </ul>
@@ -317,7 +317,7 @@ export function PhrasalNotes({ item, notes }) {
           <dt>Сочетания</dt>
           <dd>
             <ul class="ph-notes__usage" role="list">
-              {usage.map((u) => <li key={u} lang="en">{u}</li>)}
+              {usage.map((u) => <li key={u} lang="en"><GlossText text={u} /></li>)}
             </ul>
           </dd>
         </div>
@@ -329,9 +329,9 @@ export function PhrasalNotes({ item, notes }) {
             <ol class="ph-notes__senses">
               {senses.map(([ru, en, exRu], i) => (
                 <li key={i}>
-                  <span class="ph-notes__sense">{ru}</span>
-                  {en && <span class="example" lang="en">{en}</span>}
-                  {exRu && <span class="ph-notes__tr">{exRu}</span>}
+                  <span class="ph-notes__sense"><Translation text={ru} /></span>
+                  {en && <GlossText class="example" lang="en" text={en} />}
+                  {exRu && <span class="ph-notes__tr"><Translation text={exRu} /></span>}
                 </li>
               ))}
             </ol>
@@ -342,8 +342,8 @@ export function PhrasalNotes({ item, notes }) {
         <div class="ph-notes__row">
           <dt>Пример</dt>
           <dd>
-            <span class="example" lang="en">{item.ex}</span>
-            {item.exRu && <span class="ph-notes__tr">{item.exRu}</span>}
+            <GlossText class="example" lang="en" text={item.ex} />
+            {item.exRu && <span class="ph-notes__tr"><Translation text={item.exRu} /></span>}
           </dd>
         </div>
       )}
