@@ -61,6 +61,7 @@ describe('app shell', () => {
     expect(root.querySelector('.rail')).toBeNull();
     expect(root.querySelector('.tabbar')).toBeNull();
     expect(root.querySelector('.focus-mode-exit')).not.toBeNull();
+    await tick(50); // FocusModeExit attaches its Esc listener in an effect after the render
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     await until(() => root.querySelector('.rail'));
     expect(root.querySelector('.app--session')).toBeNull();
