@@ -1,29 +1,43 @@
-// Placement test logic (pure, no DOM, no store). Data: data/placement.json (ARCHITECTURE §2.8).
+// Placement test logic (pure, no DOM, no store). Data: data/placement.json (ARCHITECTURE §2.8,
+// spec/v3-plan.md §1.6).
 //
-// Stage 1 — yes/no «Знаю это слово»: 10 real words per level A1–C2 (one block per level, in level
-// order) with 12 pseudo-words spread over the blocks. Adaptive: after each block its corrected
-// score is computed; when two consecutive blocks score < 30 % the remaining levels are skipped.
-// Stage 2 — verification: for up to 3 «знаю» words per level the learner picks the Russian
-// translation out of 4. A wrong answer means the word is not known.
-// Score per level = max(0, (hit − fa) / (1 − fa)) × verification accuracy, where fa is the share
-// of pseudo-words answered «знаю». Level = highest level with score ≥ 0.6 whose lower levels are all
-// ≥ 0.5. Vocabulary ≈ Σ(level size × score) with sizes from manifest.counts.
-//
-// The verification accuracy is the share of checked «знаю» words that were really known; it is
-// applied once (as a multiplier), so a wrong answer is not counted twice.
+// Scale: ability θ and item difficulty d live on one 0…12 axis (A1 = 0–1, A1+ = 1–2 … C2+ = 11–12),
+// so the band of an item / learner is floor(value). One-parameter (Rasch) model:
+//   P(know) = σ(A·(θ − d)),  P(correct meaning check) = g + (1 − g)·P(know)   (g = chance of a lucky guess)
+// Stage 1 «Yes/No»: blocks of real words from the band around the current estimate plus pseudowords
+//   (≈25 %). A «yes» to a real word has probability fa + (1 − fa)·P(know) where fa is the false-alarm
+//   rate measured on the pseudowords (Meara / Huibregtse correction). The next block is drawn from the
+//   band that contains the running estimate (adaptive band selection).
+// Stage 2 «Meaning checks»: 4 options, items by maximum Fisher information at the current estimate,
+//   expected-a-posteriori estimate with the stage-1 result as prior, stop at SE < threshold or at the max.
+// Stage 3 (B1+): the same machinery on collocations / phrasal verbs, when the data has them.
+// Stage 4 (optional): listening cross-check, reported separately.
+// Result: fine level, vocabulary size with a range, per-band shares, confidence.
+
+import { FINE_LEVELS } from '../../lib/labels.js';
+import { dayKey } from '../../lib/date.js';
 
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const BANDS = 12;
+export const SLOPE = 1.2; // logistic slope per band
+export const GUESS = 0.2; // floor of a 4-option meaning check (a little under 0.25: «не знаю» is allowed)
+const GRID = Array.from({ length: 141 }, (_, i) => -1 + i * 0.1);
 
-export const DEFAULTS = Object.freeze({
-  perLevel: 10, // real words per level in stage 1
-  pseudo: 12, // pseudo-words in stage 1
-  verifyPerLevel: 3, // stage 2 questions per level
-  stopBelow: 0.3, // a block scoring below this counts towards early stop
-  stopRun: 2, // … this many consecutive blocks → stop
-  pass: 0.6, // level reached
-  floor: 0.5, // every lower level must be at least this
-  warnFa: 0.25, // pseudo-word «знаю» rate that triggers the warning
-});
+export const VARIANTS = {
+  quick: {
+    id: 'quick',
+    yn: { perBlock: 5, pseudoPerBlock: 2, minBlocks: 4, maxBlocks: 4, seStop: 0 },
+    mc: { min: 6, max: 10, seStop: 0.6 },
+    extra: { max: 0 },
+  },
+  full: {
+    id: 'full',
+    yn: { perBlock: 6, pseudoPerBlock: 2, minBlocks: 5, maxBlocks: 9, seStop: 0.55 },
+    mc: { min: 12, max: 26, seStop: 0.4 },
+    extra: { max: 6, min: 4, from: 4 },
+    listen: 6,
+  },
+};
 
 // ---------------------------------------------------------------- helpers
 export function shuffle(list, rng = Math.random) {
@@ -34,7 +48,6 @@ export function shuffle(list, rng = Math.random) {
   }
   return a;
 }
-
 export const sample = (list, n, rng = Math.random) => shuffle(list, rng).slice(0, Math.max(0, n));
 
 /** First meaning of a Russian translation list: «улучшать; улучшаться» → «улучшать». */
@@ -43,13 +56,10 @@ export function firstMeaning(ru) {
 }
 
 const norm = (s) => String(s ?? '').trim().toLowerCase().replace(/ё/g, 'е');
-const clamp01 = (x) => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
-
-/** Corrected recognition score: max(0, (hit − fa) / (1 − fa)). */
-export function correctedScore(hit, fa) {
-  if (!(fa < 1)) return 0;
-  return clamp01((hit - Math.max(0, fa)) / (1 - Math.max(0, fa)));
-}
+const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
+const sig = (x) => 1 / (1 + Math.exp(-x));
+const round1 = (x) => Math.round(x * 10) / 10;
+export const bandOf = (x) => clamp(Math.floor(Number(x) || 0), 0, BANDS - 1);
 
 /** Rounds a vocabulary estimate for display: tens below 1 000, hundreds above. */
 export function roundVocab(n) {
@@ -58,194 +68,358 @@ export function roundVocab(n) {
   return Math.round(v / 100) * 100;
 }
 
-// ---------------------------------------------------------------- stage 1
+/** Corrected recognition score: max(0, (hit − fa) / (1 − fa)). */
+export function correctedScore(hit, fa) {
+  if (!(fa < 1)) return 0;
+  return clamp((hit - Math.max(0, fa)) / (1 - Math.max(0, fa)), 0, 1);
+}
+
+// ---------------------------------------------------------------- Rasch model
+/** P(the learner knows an item of difficulty d). */
+export const pKnow = (theta, d) => sig(SLOPE * (theta - d));
+
+/** Fisher information of an item (difficulty d, floor c) at ability θ. */
+export function information(theta, d, c = GUESS) {
+  const s = sig(SLOPE * (theta - d));
+  const p = c + (1 - c) * s;
+  const dp = (1 - c) * SLOPE * s * (1 - s);
+  return (dp * dp) / Math.max(1e-9, p * (1 - p));
+}
+
 /**
- * Builds a fresh test.
- *   createTest(placementJson, { rng, levels, perLevel, pseudo }) → state
- * Words without a translation are never used; words with 3 distractors are preferred (they can be
- * verified). A pseudo-word that happens to equal a real headword is dropped.
+ * Expected-a-posteriori ability estimate.
+ *   responses: [{ d, ok, c }]  (c = floor: GUESS for meaning checks, fa for yes/no)
+ *   prior: { mean, sd }  → { theta, se }
  */
-export function createTest(data, opts = {}) {
-  const o = { ...DEFAULTS, ...opts };
-  const rng = opts.rng ?? Math.random;
-  const levels = opts.levels ?? LEVELS;
-  const items = Array.isArray(data?.items) ? data.items : [];
-  const real = new Set(items.map((it) => norm(it.en)));
-  const seen = new Set();
-  const blocks = [];
-  for (const level of levels) {
-    const pool = items.filter((it) => it && it.level === level && it.en && it.ru && !seen.has(norm(it.en)));
-    const good = pool.filter((it) => Array.isArray(it.distractors) && it.distractors.length >= 3);
-    let picked = sample(good, o.perLevel, rng);
-    if (picked.length < o.perLevel) {
-      const rest = pool.filter((it) => !picked.includes(it));
-      picked = picked.concat(sample(rest, o.perLevel - picked.length, rng));
+export function estimate(responses, prior = { mean: 5, sd: 3.5 }) {
+  const logw = GRID.map((t) => {
+    let l = -((t - prior.mean) ** 2) / (2 * prior.sd * prior.sd);
+    for (const r of responses) {
+      const c = r.c ?? GUESS;
+      const p = clamp(c + (1 - c) * pKnow(t, r.d), 1e-6, 1 - 1e-6);
+      l += Math.log(r.ok ? p : 1 - p);
     }
-    picked.forEach((it) => seen.add(norm(it.en)));
-    if (picked.length) blocks.push({ level, items: picked.map((it) => ({ kind: 'word', id: it.id, en: it.en, level })) });
-  }
-  const pseudoPool = [...new Set((Array.isArray(data?.pseudo) ? data.pseudo : []).filter((w) => w && !real.has(norm(w))))];
-  const pseudo = sample(pseudoPool, o.pseudo, rng);
-  pseudo.forEach((en, i) => {
-    if (!blocks.length) return;
-    blocks[i % blocks.length].items.push({ kind: 'pseudo', id: null, en, level: null });
+    return l;
   });
-  for (const b of blocks) b.items = shuffle(b.items, rng);
-  return { blocks, block: 0, pos: 0, answers: [], blockScores: {}, stoppedAfter: null, done: blocks.length === 0, opts: o };
+  const m = Math.max(...logw);
+  const w = logw.map((l) => Math.exp(l - m));
+  const z = w.reduce((a, b) => a + b, 0);
+  const theta = w.reduce((a, b, i) => a + b * GRID[i], 0) / z;
+  const v = w.reduce((a, b, i) => a + b * (GRID[i] - theta) ** 2, 0) / z;
+  return { theta, se: Math.sqrt(v) };
 }
 
-/** Current stage-1 item or null when stage 1 is over. */
-export function currentItem(state) {
-  if (!state || state.done) return null;
-  return state.blocks[state.block]?.items[state.pos] ?? null;
-}
-
-/** Pseudo-word «знаю» rate among the answers so far (0 when none shown). */
-export function falseAlarmRate(answers) {
-  const p = answers.filter((a) => a.kind === 'pseudo');
-  if (!p.length) return 0;
-  return p.filter((a) => a.yes).length / p.length;
-}
-
-function hitRate(answers, level) {
-  const w = answers.filter((a) => a.kind === 'word' && a.level === level);
-  return { n: w.length, yes: w.filter((a) => a.yes).length };
-}
+// ---------------------------------------------------------------- data
+const LEVEL_MID = { A1: 1, A2: 3, B1: 5, B2: 7, C1: 9, C2: 11 }; // d at the middle of a level (2 bands)
 
 /**
- * Records a yes/no answer for the current item and moves on. Returns a new state.
- * At the end of a block it checks the early-stop rule.
+ * Normalises item rows: every item gets d (data → fine → rank inside its level → level middle), band, fine.
+ * Items without a translation are dropped (they cannot be used for meaning checks).
  */
-export function answerItem(state, yes) {
-  const item = currentItem(state);
-  if (!item) return state;
-  const answers = [...state.answers, { ...item, yes: Boolean(yes) }];
-  let { block, pos, stoppedAfter, done } = state;
-  const blockScores = { ...state.blockScores };
-  pos += 1;
-  const b = state.blocks[block];
-  if (pos >= b.items.length) {
-    const fa = falseAlarmRate(answers);
-    const { n, yes: y } = hitRate(answers, b.level);
-    blockScores[b.level] = correctedScore(n ? y / n : 0, fa);
-    const run = state.blocks.slice(Math.max(0, block - state.opts.stopRun + 1), block + 1);
-    const low = run.length >= state.opts.stopRun && run.every((x) => (blockScores[x.level] ?? 1) < state.opts.stopBelow);
-    block += 1;
-    pos = 0;
-    if (low && block < state.blocks.length) {
-      stoppedAfter = b.level;
-      done = true;
-    } else if (block >= state.blocks.length) {
-      done = true;
+export function normalizeItems(list, { rankWithinLevel = true } = {}) {
+  const rows = (Array.isArray(list) ? list : []).filter((it) => it && it.en);
+  const byLevel = new Map();
+  if (rankWithinLevel) {
+    for (const it of rows) {
+      if (typeof it.d === 'number' || it.fine || typeof it.rank !== 'number') continue;
+      if (!byLevel.has(it.level)) byLevel.set(it.level, []);
+      byLevel.get(it.level).push(it);
     }
+    for (const arr of byLevel.values()) arr.sort((a, b) => a.rank - b.rank);
   }
-  return { ...state, answers, block, pos, blockScores, stoppedAfter, done };
+  return rows.map((it) => {
+    let d;
+    const k = LEVELS.indexOf(it.level);
+    if (typeof it.d === 'number' && Number.isFinite(it.d)) d = it.d;
+    else if (FINE_LEVELS.includes(it.fine)) d = FINE_LEVELS.indexOf(it.fine) + 0.5;
+    else if (k >= 0 && byLevel.has(it.level)) {
+      const arr = byLevel.get(it.level);
+      const pct = arr.length > 1 ? arr.indexOf(it) / (arr.length - 1) : 0.5;
+      d = 2 * k + 0.05 + 1.9 * pct;
+    } else d = LEVEL_MID[it.level] ?? 5;
+    d = clamp(d, 0, BANDS - 0.01);
+    const band = bandOf(d);
+    return { ...it, d, band, fine: FINE_LEVELS[band] };
+  });
 }
 
-/** Stage-1 progress: { done, total } where total shrinks when the test stops early. */
-export function stageProgress(state) {
-  const answered = state.answers.length;
-  if (state.done) return { done: answered, total: answered };
-  let left = 0;
-  for (let i = state.block; i < state.blocks.length; i++) left += state.blocks[i].items.length;
-  return { done: answered, total: answered + left - state.pos };
+const mcReady = (it) => Boolean(it.ru && Array.isArray(it.distractors) && it.distractors.length >= 3);
+
+/** Everything the engine needs from placement.json. */
+export function buildBank(data) {
+  const items = normalizeItems(data?.items);
+  const real = new Set(items.map((it) => norm(it.en)));
+  const pseudo = [...new Set((Array.isArray(data?.pseudo) ? data.pseudo : []).filter((w) => w && !real.has(norm(w))))];
+  const byBand = Array.from({ length: BANDS }, () => []);
+  for (const it of items) byBand[it.band].push(it);
+  const extra = [
+    ...normalizeItems(data?.colloc, { rankWithinLevel: false }).map((it) => ({ ...it, kind: 'colloc' })),
+    ...normalizeItems(data?.phrasal, { rankWithinLevel: false }).map((it) => ({ ...it, kind: 'phrasal' })),
+  ].filter(mcReady);
+  return { items, byBand, pseudo, extra, mcPool: items.filter(mcReady), hasAudio: false };
 }
 
-/** Levels the learner actually saw in stage 1. */
-export function testedLevels(state) {
-  return state.blocks.filter((b) => state.answers.some((a) => a.kind === 'word' && a.level === b.level)).map((b) => b.level);
+export function bandCounts(manifest) {
+  const f = manifest?.counts?.fine;
+  if (f && typeof f === 'object') return FINE_LEVELS.map((b) => Number(f[b]) || 0);
+  return FINE_LEVELS.map((_, i) => (Number(manifest?.counts?.[LEVELS[i >> 1]]) || 0) / 2);
 }
 
-// ---------------------------------------------------------------- stage 2
-/**
- * Verification questions for up to `perLevel` «знаю» words per tested level.
- *   → [{ id, en, level, options: [ru × 4], answer: index }]
- * Words without distractors cannot be checked and are left out.
- */
-export function buildVerification(state, data, { rng = Math.random, perLevel = state?.opts?.verifyPerLevel ?? DEFAULTS.verifyPerLevel } = {}) {
-  const byId = new Map((data?.items ?? []).map((it) => [it.id, it]));
+// ---------------------------------------------------------------- stage 1: yes / no
+/** Smoothed false-alarm rate (a few virtual «no» answers keep early blocks from over-reacting). */
+export function falseAlarm(answers) {
+  const p = answers.filter((a) => a.kind === 'pseudo');
+  return (p.filter((a) => a.yes).length + 0.25) / (p.length + 2.5);
+}
+/** Raw rate for display (0 when no pseudowords were shown). */
+export function rawFalseAlarm(answers) {
+  const p = answers.filter((a) => a.kind === 'pseudo');
+  return p.length ? p.filter((a) => a.yes).length / p.length : 0;
+}
+
+function pickNear(bank, band, n, used, rng) {
   const out = [];
-  for (const level of testedLevels(state)) {
-    const yes = state.answers.filter((a) => a.kind === 'word' && a.level === level && a.yes);
-    const candidates = yes.map((a) => byId.get(a.id)).filter((it) => it && Array.isArray(it.distractors) && it.distractors.length);
-    for (const it of sample(candidates, perLevel, rng)) {
-      const right = firstMeaning(it.ru);
-      const wrong = [];
-      for (const d of it.distractors) {
-        const m = firstMeaning(d);
-        if (m && norm(m) !== norm(right) && !wrong.some((w) => norm(w) === norm(m))) wrong.push(m);
-        if (wrong.length === 3) break;
-      }
-      if (!wrong.length) continue;
-      const options = shuffle([right, ...wrong], rng);
-      out.push({ id: it.id, en: it.en, level, options, answer: options.indexOf(right) });
+  for (let step = 0; out.length < n && step < BANDS; step++) {
+    for (const b of step ? [band - step, band + step] : [band]) {
+      if (b < 0 || b >= BANDS || out.length >= n) continue;
+      const free = bank.byBand[b].filter((it) => !used.has(it.id) && !out.includes(it));
+      out.push(...sample(free, n - out.length, rng));
     }
   }
   return out;
 }
 
-// ---------------------------------------------------------------- result
-/**
- * Final result.
- *   scoreTest(state, checks, counts) where checks = [{ id, level, correct }]
- *   → { level, placed, vocab, vocabRounded, fa, pseudoShown, warn, levels: [...], knownIds: [...] }
- * `placed` is false when not even A1 reached the pass mark (the result is then A1).
- */
-export function scoreTest(state, checks = [], counts = {}, opts = {}) {
-  const o = { ...DEFAULTS, ...(state?.opts ?? {}), ...opts };
-  const levels = opts.levels ?? LEVELS;
-  const answers = state?.answers ?? [];
-  const pseudo = answers.filter((a) => a.kind === 'pseudo');
-  const fa = falseAlarmRate(answers);
-  const rows = levels.map((level) => {
-    const { n, yes } = hitRate(answers, level);
-    const hit = n ? yes / n : 0;
-    const raw = n ? correctedScore(hit, fa) : 0;
-    const mine = checks.filter((c) => c.level === level);
-    const correct = mine.filter((c) => c.correct).length;
-    const accuracy = mine.length ? correct / mine.length : 1;
-    return {
-      level,
-      n,
-      yes,
-      hit,
-      raw,
-      verified: mine.length,
-      correct,
-      accuracy,
-      score: clamp01(raw * accuracy),
-      skipped: n === 0,
-    };
-  });
-  let level = null;
-  rows.forEach((r, i) => {
-    if (r.score >= o.pass && rows.slice(0, i).every((x) => x.score >= o.floor)) level = r.level;
-  });
-  const vocab = rows.reduce((sum, r) => sum + (Number(counts?.[r.level]) || 0) * r.score, 0);
-  const knownIds = checks.filter((c) => c.correct && c.id).map((c) => ({ id: c.id, level: c.level }));
+function fillBlock(s, bank, rng, band) {
+  const used = new Set(s.usedIds);
+  const real = pickNear(bank, band, s.cfg.perBlock, used, rng);
+  const usedP = new Set(s.usedPseudo);
+  const ps = sample(bank.pseudo.filter((w) => !usedP.has(w)), s.cfg.pseudoPerBlock, rng);
+  const queue = shuffle([
+    ...real.map((it) => ({ kind: 'word', id: it.id, en: it.en, d: it.d, band: it.band, block: s.blocks })),
+    ...ps.map((en) => ({ kind: 'pseudo', id: null, en, d: null, band: null, block: s.blocks })),
+  ], rng);
   return {
-    level: level ?? levels[0],
-    placed: Boolean(level),
-    vocab: Math.round(vocab),
-    vocabRounded: roundVocab(vocab),
-    fa,
-    pseudoShown: pseudo.length,
-    warn: fa > o.warnFa,
-    stoppedAfter: state?.stoppedAfter ?? null,
-    levels: rows,
-    knownIds,
+    ...s,
+    queue,
+    usedIds: [...s.usedIds, ...real.map((it) => it.id)],
+    usedPseudo: [...s.usedPseudo, ...ps],
+    bands: [...s.bands, band],
   };
 }
 
-/** Verified-known words strictly below `level` (for «Отметить слова ниже уровня как знакомые»). */
-export function knownBelow(result, level, levels = LEVELS) {
-  const cut = levels.indexOf(level);
-  return (result?.knownIds ?? []).filter((k) => levels.indexOf(k.level) >= 0 && levels.indexOf(k.level) < cut);
+/** Starts stage 1. variant = 'quick' | 'full'. */
+export function createYN(bank, { variant = 'full', rng = Math.random, startBand = 4 } = {}) {
+  const cfg = VARIANTS[variant].yn;
+  const s = {
+    variant, cfg, answers: [], queue: [], blocks: 0, usedIds: [], usedPseudo: [], bands: [],
+    theta: 5, se: 3.5, done: false,
+  };
+  const first = fillBlock(s, bank, rng, clamp(startBand, 0, BANDS - 1));
+  return first.queue.length ? first : { ...first, done: true };
 }
 
-/** settings.placement value (ARCHITECTURE §3.2): { level, vocab, date, scores }. */
-export function toSettingsPlacement(result, date) {
-  const scores = {};
-  for (const r of result.levels) scores[r.level] = Math.round(r.score * 100) / 100;
-  return { level: result.level, vocab: result.vocabRounded, date, scores };
+export const ynCurrent = (s) => (s && !s.done ? s.queue[0] ?? null : null);
+
+function ynEstimate(answers) {
+  const fa = falseAlarm(answers);
+  const rs = answers.filter((a) => a.kind === 'word').map((a) => ({ d: a.d, ok: a.yes, c: fa }));
+  return estimate(rs);
+}
+
+/** Records a yes/no answer; at the end of a block re-estimates and picks the next band. */
+export function ynAnswer(s, bank, yes, rng = Math.random) {
+  const item = ynCurrent(s);
+  if (!item) return s;
+  let n = { ...s, answers: [...s.answers, { ...item, yes: Boolean(yes) }], queue: s.queue.slice(1) };
+  if (n.queue.length) return n;
+  const est = ynEstimate(n.answers);
+  n = { ...n, ...est, blocks: s.blocks + 1 };
+  const enough = n.blocks >= n.cfg.maxBlocks || (n.blocks >= n.cfg.minBlocks && est.se < n.cfg.seStop);
+  if (enough) return { ...n, done: true };
+  const next = fillBlock(n, bank, rng, bandOf(est.theta));
+  return next.queue.length ? next : { ...next, done: true };
+}
+
+/** { done, total } for the progress bar (total is a forecast while the stage is adaptive). */
+export function ynProgress(s) {
+  const done = s.answers.length;
+  if (s.done) return { done, total: done };
+  const per = s.cfg.perBlock + s.cfg.pseudoPerBlock;
+  const blocksLeft = Math.max(s.cfg.minBlocks - s.blocks - 1, 0);
+  return { done, total: done + s.queue.length + blocksLeft * per };
+}
+
+// ---------------------------------------------------------------- stage 2/3: meaning checks
+function question(it, rng) {
+  const right = firstMeaning(it.ru);
+  const wrong = [];
+  for (const d of it.distractors) {
+    const m = firstMeaning(d);
+    if (m && norm(m) !== norm(right) && !wrong.some((w) => norm(w) === norm(m))) wrong.push(m);
+    if (wrong.length === 3) break;
+  }
+  if (wrong.length < 2) return null;
+  const options = shuffle([right, ...wrong], rng);
+  return { id: it.id, en: it.en, kind: it.kind ?? 'word', d: it.d, band: it.band, options, answer: options.indexOf(right) };
+}
+
+/**
+ * Adaptive meaning checks.
+ *   createMC(pool, { prior, min, max, seStop, exclude, rng }) → state; mcCurrent(s); mcAnswer(s, correct, rng)
+ */
+export function createMC(pool, { prior, min, max, seStop, exclude = [], rng = Math.random }) {
+  const ex = new Set(exclude);
+  let free = pool.filter((it) => !ex.has(it.id));
+  if (free.length < max) free = pool.slice(); // tiny pools: reuse is better than a short test
+  const s = {
+    pool: free, prior, min, max, seStop, answers: [], used: [], current: null,
+    theta: prior.mean, se: prior.sd, done: false,
+  };
+  return mcPick(s, rng);
+}
+
+function mcPick(s, rng) {
+  if (s.answers.length >= s.max) return { ...s, current: null, done: true };
+  const used = new Set(s.used);
+  const ranked = s.pool
+    .filter((it) => !used.has(it.id))
+    .map((it) => ({ it, info: information(s.theta, it.d) }))
+    .sort((a, b) => b.info - a.info)
+    .slice(0, 3);
+  for (const pick of shuffle(ranked, rng)) {
+    const q = question(pick.it, rng);
+    if (q) return { ...s, current: q, used: [...s.used, pick.it.id] };
+  }
+  return { ...s, current: null, done: true };
+}
+
+export const mcCurrent = (s) => (s && !s.done ? s.current : null);
+
+export function mcAnswer(s, correct, rng = Math.random) {
+  if (!s.current) return s;
+  const answers = [...s.answers, { id: s.current.id, kind: s.current.kind, d: s.current.d, band: s.current.band, ok: Boolean(correct) }];
+  const est = estimate(answers.map((a) => ({ d: a.d, ok: a.ok, c: GUESS })), s.prior);
+  const n = { ...s, answers, ...est };
+  if (answers.length >= n.max || (answers.length >= n.min && est.se < n.seStop)) return { ...n, current: null, done: true };
+  return mcPick(n, rng);
+}
+
+export function mcProgress(s) {
+  const done = s.answers.length;
+  return { done, total: s.done ? done : Math.max(s.min, done + 1) };
+}
+
+/** Prior for stage 2 from stage 1 (yes/no overclaims, so the spread stays wide). */
+export const priorFrom = (est, minSd = 1) => ({ mean: est.theta, sd: Math.max(minSd, est.se) });
+
+// ---------------------------------------------------------------- stage 4: listening
+/** Questions «hear a word, pick it»: words near the ability with 3 look-alike foils. */
+export function buildListening(bank, theta, n, { rng = Math.random, exclude = [] } = {}) {
+  const ex = new Set(exclude);
+  const single = bank.items.filter((it) => /^[a-z]{3,}$/i.test(it.en));
+  const near = single.filter((it) => !ex.has(it.id) && Math.abs(it.d - theta) <= 1.6);
+  const out = [];
+  for (const it of sample(near, n, rng)) {
+    const foils = single
+      .filter((f) => f.id !== it.id && norm(f.en) !== norm(it.en) && Math.abs(f.d - it.d) <= 2)
+      .map((f) => ({ f, k: Math.abs(f.en.length - it.en.length) + (f.en[0] === it.en[0] ? -1 : 0) + rng() }))
+      .sort((a, b) => a.k - b.k)
+      .slice(0, 8)
+      .map((x) => x.f);
+    const pick = sample(foils, 3, rng);
+    if (pick.length < 3) continue;
+    const options = shuffle([it.en, ...pick.map((f) => f.en)], rng);
+    out.push({ id: it.id, en: it.en, options, answer: options.indexOf(it.en), d: it.d });
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- result
+export const confidenceOf = (se, fa) => {
+  let c = se < 0.45 ? 2 : se < 0.8 ? 1 : 0;
+  if (fa > 0.25) c -= 1;
+  if (fa > 0.5) c = 0;
+  return ['low', 'medium', 'high'][Math.max(0, c)];
+};
+
+/** Share of a band's words known at ability θ (band centre). */
+export const bandShare = (theta, band) => pKnow(theta, band + 0.5);
+
+/**
+ * Final result.
+ *   buildResult({ yn, mc, extra, listening: { n, ok } | null, counts: number[12], variant })
+ */
+export function buildResult({ yn, mc = null, extra = null, listening = null, counts, variant = 'full' }) {
+  const last = extra && extra.answers.length ? extra : mc && mc.answers.length ? mc : null;
+  const theta = clamp(last ? last.theta : yn.theta, 0, 12);
+  const se = last ? last.se : yn.se;
+  const fa = rawFalseAlarm(yn.answers);
+  const faAdj = falseAlarm(yn.answers);
+  const cnt = counts?.length === BANDS ? counts : Array(BANDS).fill(0);
+  const bands = FINE_LEVELS.map((fine, b) => {
+    const ynw = yn.answers.filter((a) => a.kind === 'word' && a.band === b);
+    const yes = ynw.filter((a) => a.yes).length;
+    const corrected = ynw.length ? correctedScore(yes / ynw.length, faAdj) : null;
+    const mcs = [...(mc?.answers ?? [])].filter((a) => a.band === b && a.kind === 'word');
+    const mcOk = mcs.filter((a) => a.ok).length;
+    const model = bandShare(theta, b);
+    const nObs = ynw.length + mcs.length;
+    const measured = nObs >= 3;
+    const obs = nObs ? ((corrected ?? 0) * ynw.length + mcOk) / nObs : 0;
+    const share = measured ? (obs * nObs + model * 3) / (nObs + 3) : model;
+    return { band: b, fine, n: ynw.length, yes, corrected, mcN: mcs.length, mcOk, share: clamp(share, 0, 1), measured, count: cnt[b] };
+  });
+  const size = bands.reduce((a, r) => a + r.share * r.count, 0);
+  const at = (t) => cnt.reduce((a, c, b) => a + c * bandShare(clamp(t, 0, 12), b), 0);
+  const lo = Math.min(size, at(theta - 1.28 * se));
+  const hi = Math.max(size, at(theta + 1.28 * se));
+  const band = bandOf(theta);
+  const fine = FINE_LEVELS[band];
+  return {
+    variant,
+    theta,
+    d: round1(theta),
+    se,
+    band,
+    fine,
+    level: LEVELS[band >> 1],
+    size: roundVocab(size),
+    range: [roundVocab(lo), roundVocab(hi)],
+    bands,
+    fa,
+    warn: fa > 0.25,
+    confidence: confidenceOf(se, fa),
+    counts: { yn: yn.answers.length, pseudo: yn.answers.filter((a) => a.kind === 'pseudo').length, mc: mc?.answers.length ?? 0, extra: extra?.answers.length ?? 0 },
+    extra: extra && extra.answers.length ? { n: extra.answers.length, ok: extra.answers.filter((a) => a.ok).length } : null,
+    listening: listening && listening.n ? { n: listening.n, ok: listening.ok } : null,
+  };
+}
+
+/** Daily-settings advice from the fine level index. */
+export function recommendDaily(band) {
+  if (band <= 1) return { minutes: 10, content: ['words'], text: 'Начни с самых частых слов: по 10 минут в день хватит, чтобы закрепить основу.' };
+  if (band <= 3) return { minutes: 15, content: ['words', 'phrasal'], text: 'По 15 минут в день: новые слова и первые фразовые глаголы, которые встречаются в живой речи.' };
+  if (band <= 7) return { minutes: 15, content: ['words', 'phrasal', 'colloc'], text: 'По 15 минут в день и «Всё вместе»: слова, фразовые глаголы и коллокации делают речь естественнее.' };
+  return { minutes: 20, content: ['words', 'phrasal', 'colloc'], text: 'По 20 минут в день: редкие слова лучше запоминаются в связке с коллокациями и фразовыми глаголами.' };
+}
+
+/** settings.placement value: details plus the legacy keys (level, vocab, date) used by Today and Settings. */
+export function toSettingsPlacement(result, now = Date.now(), prev = null) {
+  const entry = { at: now, variant: result.variant, fine: result.fine, d: result.d, size: result.size };
+  const history = [entry, ...(Array.isArray(prev?.history) ? prev.history : [])].slice(0, 10);
+  return {
+    at: now,
+    variant: result.variant,
+    fine: result.fine,
+    d: result.d,
+    size: result.size,
+    range: result.range,
+    bands: result.bands.map((b) => Math.round(b.share * 100) / 100),
+    se: Math.round(result.se * 100) / 100,
+    confidence: result.confidence,
+    history,
+    level: result.level,
+    vocab: result.size,
+    date: dayKey(new Date(now)),
+  };
 }
