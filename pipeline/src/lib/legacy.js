@@ -1,7 +1,8 @@
 // Loads the hand-made Wordroom 1 data (pipeline/legacy/*.js are `window.X = {...}` scripts).
 import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { LEGACY_DIR } from '../sources.js';
 import { RU_POS, isSensitive, mentionsTomMary } from './util.js';
 
@@ -21,10 +22,33 @@ export function loadLegacy() {
   };
 }
 
-// The word as the old app showed it (lexicon.editorial is a runtime override merged in app.js).
+// Re-checked Russian of Wordroom 1 words (v3): LLM results of kind "legacy-ru" put the most common meaning first
+// (kid «козлёнок; парень» → «ребёнок; парень»). Requests: src/legacy-ru-requests.js; results are committed.
+const RESULTS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'agent-data', 'results');
+let legacyRuFixes = null;
+export function legacyRuFix(id) {
+  if (!legacyRuFixes) {
+    legacyRuFixes = new Map();
+    if (existsSync(RESULTS_DIR)) {
+      for (const f of readdirSync(RESULTS_DIR).filter((n) => /^legacy-ru-\d+\.json$/.test(n)).sort()) {
+        const res = JSON.parse(readFileSync(join(RESULTS_DIR, f), 'utf8'));
+        for (const it of res.items || []) {
+          const ru = typeof it.ru === 'string' ? it.ru.replace(/\u0301/g, '').replace(/\s*;\s*/g, '; ').trim() : '';
+          if (it.key && ru && /[а-яё]/i.test(ru) && !/[a-z]/i.test(ru)) legacyRuFixes.set(it.key, ru);
+        }
+      }
+    }
+  }
+  return legacyRuFixes.get(id) ?? null;
+}
+
+// The word as the old app showed it (lexicon.editorial is a runtime override merged in app.js), with the v3
+// re-checked Russian applied on top.
 export function effectiveLegacyWord(w, lexicon) {
   const ed = lexicon[w.id]?.editorial;
-  return ed ? { ...w, ...ed } : w;
+  const base = ed ? { ...w, ...ed } : w;
+  const ru = legacyRuFix(w.id);
+  return ru && ru !== base.ru ? { ...base, ru } : base;
 }
 
 export const FORM_LABELS = {
