@@ -142,7 +142,9 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
         const { MapRenderer, buildGraphology } = await rendererModule;
         if (ctrl.signal.aborted) return;
         setPhase('building');
-        const graph = await buildGraphology(parsed, { signal: ctrl.signal, onProgress: setBuildProgress });
+        // Big map: first paint with nodes only (edges are hidden until zoomed in anyway), edges join when idle.
+        const deferEdges = parsed.m > 8000;
+        const graph = await buildGraphology(parsed, { signal: ctrl.signal, onProgress: setBuildProgress, edges: !deferEdges });
         if (ctrl.signal.aborted || !canvasRef.current) return;
         mark('map:graph');
         const font = getComputedStyle(stageRef.current).getPropertyValue('--font-ui').trim() || 'sans-serif';
@@ -159,15 +161,27 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
           onContextRestored: () => setLost(false),
         });
         rendRef.current = renderer;
+        mark('map:sigma');
+        // phrasal map: the particle hubs carry their own labels (no overlay, no doubled text)
         renderer.setAnchors(
-          phrasalMap
-            ? Array.from({ length: parsed.n }, (_, i) => i).filter((i) => parsed.kind[i] === PHRASAL_KINDS.particle).map((i) => ({ k: parsed.cluster[i], label: parsed.labels[i], n: 999, x: parsed.x[i], y: parsed.y[i] }))
-            : clusterAnchors(parsed),
+          phrasalMap ? [] : clusterAnchors(parsed),
           (k) => (renderer.mode === 'cluster' ? pal.clusters[k] ?? pal.ink2 : pal.ink2),
         );
         setLost(false);
         setPhase('ready');
-        requestAnimationFrame(() => { mark('map:ready'); measure('map: data → first render', 'map:data', 'map:ready'); measure('map: total', 'map:start', 'map:ready'); });
+        if (deferEdges) {
+          const rend = renderer;
+          setTimeout(() => {
+            if (ctrl.signal.aborted) return;
+            buildGraphology(parsed, { signal: ctrl.signal }).then((full) => {
+              if (ctrl.signal.aborted || rendRef.current !== rend) return;
+              rend.upgradeGraph(full);
+              mark('map:edges');
+              measure('map: edges joined', 'map:ready', 'map:edges');
+            }, () => {});
+          }, 700);
+        }
+        requestAnimationFrame(() => { mark('map:ready'); measure('map: data → first render', 'map:data', 'map:ready'); measure('map: total', 'map:start', 'map:ready'); measure('map: graphology', 'map:data', 'map:graph'); measure('map: sigma init', 'map:graph', 'map:sigma'); });
       } catch (err) {
         if (err?.aborted) return;
         if (/webgl/i.test(String(err?.message))) { setPhase('nowebgl'); return; }

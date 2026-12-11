@@ -4,7 +4,7 @@
 //   «Фразовые глаголы»  — verbs ↔ particles (phrasal.json, layout computed here, sigma)
 // Existing deep links keep working: /map, /map/:id and /map?w=<id> open «Все слова» (the semantic
 // tab needs ?mode=semantic). Prefs per mode live in the mode views; this shell only picks the tab.
-import { useState } from 'preact/hooks';
+
 import { Tabs } from '../../components/index.js';
 import { navigate, buildPath } from '../../lib/router.js';
 import GraphMap from './GraphMap.jsx';
@@ -21,16 +21,13 @@ export const MAP_TABS = [
 export const tabFromQuery = (mode) => (MAP_TABS.some((t) => t.id === mode) ? mode : 'words');
 
 export default function WordMap({ params = {}, query = {} }) {
-  const [tab, setTabState] = useState(() => tabFromQuery(query.mode));
-  // «w» (the selected word) belongs to a single mode; the tab switch drops it, keeps a /map/:id seed only for «semantic»
-  const [seed, setSeed] = useState(params.id || query.w || null);
+  // The URL is the source of truth, so links («Смысловая карта» in the word card), back/forward and deep links all work.
+  const tab = tabFromQuery(query.mode);
+  const seed = params.id || query.w || null;
+  // «w» is the selected word of one mode: only the word map and the semantic map share it.
   const setTab = (id) => {
     if (id === tab) return;
-    setTabState(id);
-    if (id !== 'semantic' && id !== 'words') setSeed(null);
-    try {
-      navigate(buildPath('/map', {}, { mode: id === 'words' ? null : id, w: id === 'phrasal' ? null : seed }), { replace: true });
-    } catch { /* URL sync is optional */ }
+    navigate(buildPath('/map', {}, { mode: id === 'words' ? null : id, w: id === 'phrasal' ? null : seed }), { replace: true });
   };
   const common = { params: seed ? { id: seed } : {}, query: {} };
 
@@ -45,7 +42,7 @@ export default function WordMap({ params = {}, query = {} }) {
       <div role="tabpanel" id={`map-panel-${tab}`} aria-labelledby={`map-tab-${tab}`} class="map-body">
         {tab === 'words' && <GraphMap key="words" kind="words" {...common} />}
         {tab === 'phrasal' && <GraphMap key="phrasal" kind="phrasal" params={{}} query={{}} />}
-        {tab === 'semantic' && <SemanticMap key="semantic" {...common} />}
+        {tab === 'semantic' && <SemanticMap key={`semantic-${seed ?? ""}`} {...common} />}
       </div>
     </div>
   );

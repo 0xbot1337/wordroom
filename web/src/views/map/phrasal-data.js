@@ -1,27 +1,24 @@
 // «Фразовые глаголы» map — pure logic: turns phrasal.json into a graph in the same shape as
-// parseGraph() (so the same renderer, filters and panel machinery work), with precomputed positions:
-// particles (UP, OUT, OFF …) sit on an inner ring, base verbs (GET, TAKE …) on an outer ring ordered by
-// the direction of their particles, and every phrasal verb sits between its verb and its particle.
+// parseGraph() (so the same renderer, filters and panel machinery work), with precomputed positions.
+// Layout: one island per particle (UP, OUT, OFF …) — the particle is the hub, its phrasal verbs sit
+// around it in a tidy spiral (grouped by base verb); islands are packed on a sunflower, biggest in the
+// middle. Base verbs (GET, TAKE …) are small nodes at the centre of their phrasal verbs, so hovering
+// «take» lights up every «take …» across the islands.
 import { parseGraph } from './graph-data.js';
 import { LEVELS } from '../../lib/labels.js';
 
 export const PHRASAL_EDGE_TYPES = ['family', 'hypernym']; // colours reused from the word map palette: particle link, verb link
 export const PHRASAL_KINDS = { particle: 0, verb: 1, entry: 2 };
 
-const PARTICLE_R = 140;
-const TAU = Math.PI * 2;
 const GOLDEN = 2.399963;
+const ENTRY_STEP = 9; // spiral spacing of the phrasal verbs of one island
 
-const circMean = (angles) => {
-  let sx = 0;
-  let sy = 0;
-  for (const a of angles) { sx += Math.cos(a); sy += Math.sin(a); }
-  return Math.atan2(sy, sx);
-};
+/** Radius of an island of `n` phrasal verbs. */
+const islandRadius = (n) => ENTRY_STEP * Math.sqrt(n + 1) + 18;
 
 /**
  * Builds the phrasal graph. Returns null when the data has no entries.
- * → { g (parseGraph result + kind[], labels[], entryOf: Map(index → entry), particleOf, groups), clusters }
+ * → parseGraph result + kind[], labels[], entryOf: Map(index → entry)
  */
 export function buildPhrasalGraph(data) {
   const entries = Array.isArray(data?.entries) ? data.entries : [];
@@ -32,91 +29,88 @@ export function buildPhrasalGraph(data) {
   const pIndex = new Map(particleIds.map((id, k) => [id, k]));
   const gp = (e) => (e.groups || []).find((x) => pIndex.has(x));
   const gv = (e) => (e.groups || []).find((x) => String(x).startsWith('v:'));
+  const other = particleIds.length; // «Без частицы»
 
-  // verbs that have entries, with the particles of those entries
-  const verbParticles = new Map();
+  // entries per island, ordered by verb so the same verb stays together
+  const islands = Array.from({ length: particleIds.length + 1 }, () => []);
+  for (const e of entries) {
+    const p = gp(e);
+    islands[p ? pIndex.get(p) : other].push(e);
+  }
+  for (const list of islands) list.sort((a, b) => String(gv(a)).localeCompare(String(gv(b))) || a.en.localeCompare(b.en));
+
+  // islands on a sunflower, the biggest first (= in the middle)
+  const order = islands.map((list, k) => k).filter((k) => islands[k].length || k < particleIds.length).sort((a, b) => islands[b].length - islands[a].length || a - b);
+  const maxR = islandRadius(islands[order[0]]?.length ?? 0);
+  const spread = Math.max(1.25 * maxR, 60);
+  const hub = new Array(islands.length).fill(null);
+  order.forEach((k, rank) => {
+    const a = rank * GOLDEN;
+    const r = spread * Math.sqrt(rank + 0.35);
+    hub[k] = [Math.cos(a) * r, Math.sin(a) * r];
+  });
+
+  // positions of the entries: phyllotaxis spiral around the hub
+  const entryPos = new Map();
+  islands.forEach((list, k) => {
+    const [hx, hy] = hub[k] ?? [0, 0];
+    list.forEach((e, m) => {
+      const r = ENTRY_STEP * Math.sqrt(m + 1.2) * 1.0 + 8;
+      const a = m * GOLDEN;
+      entryPos.set(e.id, [hx + Math.cos(a) * r, hy + Math.sin(a) * r]);
+    });
+  });
+
+  // base verbs: centre of their phrasal verbs
+  const verbSum = new Map();
   for (const e of entries) {
     const v = gv(e);
     if (!v) continue;
-    if (!verbParticles.has(v)) verbParticles.set(v, []);
-    const p = gp(e);
-    if (p) verbParticles.get(v).push(pIndex.get(p) / Math.max(1, particleIds.length) * TAU);
+    const [x, y] = entryPos.get(e.id);
+    const s = verbSum.get(v) ?? { x: 0, y: 0, n: 0, k: new Map() };
+    s.x += x; s.y += y; s.n++;
+    const p = gp(e) ? pIndex.get(gp(e)) : other;
+    s.k.set(p, (s.k.get(p) ?? 0) + 1);
+    verbSum.set(v, s);
   }
-  const verbIds = [...verbParticles.keys()];
-  const verbAngle = new Map(verbIds.map((v) => [v, verbParticles.get(v).length ? circMean(verbParticles.get(v)) : 0]));
-  verbIds.sort((a, b) => ((verbAngle.get(a) + TAU) % TAU) - ((verbAngle.get(b) + TAU) % TAU) || a.localeCompare(b));
-  const verbR = Math.max(300, (verbIds.length * 26) / TAU);
 
   const nodes = [];
   const kind = [];
   const labels = [];
   const entryOf = new Map();
-  const pos = new Map(); // id → [x, y]
-  const clusterOfParticle = (id) => pIndex.get(id) ?? particleIds.length;
   const clusters = particleIds.map((id) => particleDefs[id][0]);
   clusters.push('Без частицы');
   const add = (id, x, y, size, level, cluster, k, label) => {
     nodes.push([id, x, y, size, level, cluster]);
     kind.push(k);
     labels.push(label);
-    pos.set(id, [x, y]);
     return nodes.length - 1;
   };
   particleIds.forEach((id, k) => {
-    const a = (k / particleIds.length) * TAU - Math.PI / 2;
-    add(id, Math.cos(a) * PARTICLE_R, Math.sin(a) * PARTICLE_R, 9, 255, k, PHRASAL_KINDS.particle, particleDefs[id][0]);
+    const [x, y] = hub[k];
+    add(id, x, y, 9, 255, k, PHRASAL_KINDS.particle, particleDefs[id][0]);
   });
-  verbIds.forEach((id, k) => {
-    const a = (k / verbIds.length) * TAU - Math.PI / 2;
-    const dom = (verbParticles.get(id) || [])[0];
-    const cl = dom != null ? Math.round((dom / TAU) * particleIds.length) % particleIds.length : particleIds.length;
-    add(id, Math.cos(a) * verbR, Math.sin(a) * verbR, 5.5, 255, cl, PHRASAL_KINDS.verb, verbDefs[id]?.[0] ?? id.replace(/^v:/, ''));
-  });
+  for (const [id, s] of [...verbSum.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    const dom = [...s.k.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0][0];
+    add(id, s.x / s.n, s.y / s.n, 5.5, 255, dom, PHRASAL_KINDS.verb, verbDefs[id]?.[0] ?? id.replace(/^v:/, ''));
+  }
 
-  const perVerb = new Map();
-  const orphans = new Map();
   const edges = [];
-  const edgeTypes = PHRASAL_EDGE_TYPES;
   const entryIdx = [];
   for (const e of entries) {
     const p = gp(e);
-    const v = gv(e);
     const li = LEVELS.indexOf(e.level);
-    const cluster = p ? clusterOfParticle(p) : particleIds.length;
-    let x;
-    let y;
-    if (p && v && pos.has(v)) {
-      const [vx, vy] = pos.get(v);
-      const [px, py] = pos.get(p);
-      const m = perVerb.get(v + p) ?? 0;
-      perVerb.set(v + p, m + 1);
-      // between the two, nudged sideways by how many neighbours share the pair
-      const t = 0.5 + (m % 3) * 0.06;
-      x = vx + (px - vx) * t;
-      y = vy + (py - vy) * t;
-      const len = Math.hypot(px - vx, py - vy) || 1;
-      const side = ((hashCode(e.id) % 21) - 10) * 2.2;
-      x += (-(py - vy) / len) * side;
-      y += ((px - vx) / len) * side;
-    } else {
-      const [px, py] = p ? pos.get(p) : [0, 0];
-      const k = (orphans.get(p || '') ?? 0) + 1;
-      orphans.set(p || '', k);
-      const r = 20 + 9 * Math.sqrt(k);
-      const base = p ? Math.atan2(py, px) : 0;
-      x = px + Math.cos(k * GOLDEN + base) * r;
-      y = py + Math.sin(k * GOLDEN + base) * r;
-    }
-    const idx = add(e.id, x, y, 2.4, li >= 0 ? li : 255, cluster, PHRASAL_KINDS.entry, e.en);
+    const [x, y] = entryPos.get(e.id);
+    const idx = add(e.id, x, y, 2.4, li >= 0 ? li : 255, p ? pIndex.get(p) : other, PHRASAL_KINDS.entry, e.en);
     entryOf.set(idx, e);
-    entryIdx.push([idx, p, v]);
+    entryIdx.push([idx, p, gv(e)]);
   }
   const indexOfId = new Map(nodes.map((nd, k) => [nd[0], k]));
   for (const [idx, p, v] of entryIdx) {
     if (p) edges.push([idx, indexOfId.get(p), 0]);
     if (v && indexOfId.has(v)) edges.push([idx, indexOfId.get(v), 1]);
   }
-  const g = parseGraph({ nodes, edges, edgeTypes, clusters });
+  const g = parseGraph({ nodes, edges, edgeTypes: PHRASAL_EDGE_TYPES, clusters });
   g.kind = kind;
   g.labels = labels;
   g.entryOf = entryOf;
@@ -124,7 +118,7 @@ export function buildPhrasalGraph(data) {
   return g;
 }
 
-/** Stable small hash of a string (layout jitter). */
+/** Stable small hash of a string. */
 export function hashCode(s) {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;

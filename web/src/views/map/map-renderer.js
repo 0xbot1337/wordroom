@@ -10,6 +10,8 @@ import { runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, lev
 
 // ---------------------------------------------------------------- graphology (cached)
 let built = new WeakMap(); // parsed graph → graphology graph
+/** Next macrotask: the build is ~100 ms of plain work, so it runs in a few big slices instead of idle callbacks (those add seconds of waiting). */
+const soon = (fn) => setTimeout(() => fn(null), 0);
 
 /** Node size factor for the map's size: 20k points must not merge into one disc on a phone. */
 export function sizeScaleFor(el) {
@@ -28,23 +30,26 @@ export const nodeRadius = (size) => 0.7 + size * 0.55;
  * onProgress(fraction 0..1). Cached for the parsed graph instance (module level), so coming back
  * to the map or switching modes never rebuilds it.
  */
-export async function buildGraphology(g, { onProgress, signal, schedule } = {}) {
+export async function buildGraphology(g, { onProgress, signal, schedule, edges = true } = {}) {
   const hit = built.get(g);
   if (hit) { onProgress?.(1); return hit; }
+  // edges: false → nodes only (not cached): the first paint does not wait for the 50 000 edges,
+  // MapRenderer.upgradeGraph() swaps the full graph in once the map is on screen.
   const graph = new Graph({ type: 'undirected', multi: false, allowSelfLoops: false });
-  const total = g.n + g.m;
+  const total = g.n + (edges ? g.m : 0);
   await runChunked(g.n, (a, b) => {
     for (let i = a; i < b; i++) {
       graph.addNode(g.ids[i], { i, x: g.x[i], y: -g.y[i], size: nodeRadius(g.size[i]), label: g.labels?.[i] ?? headwordOf(g.ids[i]) });
     }
-  }, { chunk: 4000, signal, schedule, onProgress: (done) => onProgress?.(done / total) });
+  }, { chunk: 21000, signal, schedule: schedule ?? soon, onProgress: (done) => onProgress?.(done / total) });
+  if (!edges) return graph;
   await runChunked(g.m, (a, b) => {
     for (let k = a; k < b; k++) {
       const s = g.ids[g.edgeSrc[k]];
       const t = g.ids[g.edgeTgt[k]];
-      if (!graph.hasEdge(s, t)) graph.addEdge(s, t, { k, size: 0.6 });
+      try { graph.addUndirectedEdgeWithKey(k, s, t, { k, size: 0.6 }); } catch { /* duplicate pair */ }
     }
-  }, { chunk: 8000, signal, schedule, onProgress: (done) => onProgress?.((g.n + done) / total) });
+  }, { chunk: 27000, signal, schedule: schedule ?? soon, onProgress: (done) => onProgress?.((g.n + done) / total) });
   built.set(g, graph);
   return graph;
 }
@@ -122,13 +127,14 @@ export class MapRenderer {
       edgeReducer: (key, data, attrs) => this.reduceEdge(attrs.k),
     });
     const s = this.sigma;
-    s.on('enterNode', ({ node }) => this.hover(graph.getNodeAttribute(node, 'i')));
+    s.on('enterNode', ({ node }) => this.hover(this.graph.getNodeAttribute(node, 'i')));
     s.on('leaveNode', () => this.hover(-1));
-    s.on('clickNode', ({ node }) => { this.hover(-1, true); opts.onClickNode?.(graph.getNodeAttribute(node, 'i')); });
+    s.on('clickNode', ({ node }) => { this.hover(-1, true); opts.onClickNode?.(this.graph.getNodeAttribute(node, 'i')); });
     s.on('clickStage', () => opts.onClickStage?.());
     s.on('webglContextLost', () => opts.onContextLost?.());
     s.on('webglContextRestored', () => opts.onContextRestored?.());
     // Camera frames only touch the overlay (direct DOM) and flip the «edges» flag at a zoom threshold.
+    this.edgesOn = s.getCamera().ratio < EDGES_BELOW_RATIO;
     this.cameraHandler = () => this.onCamera();
     s.getCamera().on('updated', this.cameraHandler);
     if (typeof ResizeObserver === 'function') {
@@ -220,6 +226,13 @@ export class MapRenderer {
   }
 
   // ---- public API
+  /** Swaps in the graph with edges (same nodes) after a nodes-only first paint; the camera stays. */
+  upgradeGraph(full) {
+    if (!this.sigma || full === this.graph) return;
+    this.graph = full;
+    try { this.sigma.setGraph(full); } catch { /* killed meanwhile */ }
+  }
+
   setColorMode(mode) {
     if (mode === this.mode) return;
     this.mode = mode;

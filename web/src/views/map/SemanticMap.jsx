@@ -41,7 +41,7 @@ export default function SemanticMap({ params = {}, query = {} }) {
   const [hover, setHover] = useState(null);
   const [labelRu, setLabelRu] = useState(true);
   const roomy = useMediaQuery('(min-width: 768px)');
-  const wide = useMediaQuery('(min-width: 1024px)');
+  const wide = useMediaQuery('(min-width: 1280px)');
   const wrapRef = useRef(null);
   const gRef = useRef(null);
   const view = useRef({ x: 0, y: 0, k: 1 });
@@ -184,11 +184,13 @@ export default function SemanticMap({ params = {}, query = {} }) {
     return { en: headwordOf(n.id), ru: '', level: gGraph?.index.has(n.id) ? levelCode(gGraph.level[gGraph.index.get(n.id)]) : null, word: Boolean(gGraph?.index.has(n.id)) };
   };
   const R = 1.1;
-  const sx = (size.w / 2 - (roomy ? 90 : 60)) / R;
+  const usableW = size.w - (wide ? 340 + 36 : 0); // the side panel (340 px) covers the right part of the stage
+  const cx0 = usableW / 2;
+  const sx = (cx0 - (roomy ? 90 : 60)) / R;
   const sy = (size.h / 2 - 44) / R;
   const at2 = (id) => {
     const p = pos?.get(id);
-    return p ? { x: size.w / 2 + p.x * sx, y: size.h / 2 + p.y * sy } : { x: size.w / 2, y: size.h / 2 };
+    return p ? { x: cx0 + p.x * sx, y: size.h / 2 + p.y * sy } : { x: cx0, y: size.h / 2 };
   };
   const nodeById = useMemo(() => new Map((ego?.nodes ?? []).map((n) => [n.id, n])), [ego]);
   const near = useMemo(() => {
