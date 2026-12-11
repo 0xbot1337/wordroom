@@ -8,7 +8,7 @@ import { loadLegacy } from './lib/legacy.js';
 import { legacyEntries, relationEdges } from './lib/legacy-entries.js';
 import { layoutLevels, writeData, writeSeed } from './lib/output.js';
 import { buildGraph } from './lib/graph.js';
-import { buildPlacement } from './lib/placement.js';
+import { buildPlacement, buildPlacementV3 } from './lib/placement.js';
 import { loadWordfreq, phraseZipf } from './lib/wordfreq.js';
 import { sourcePath, readLines, LEVELS, isSensitive, mentionsTomMary, stripStress, normKey, cleanMarkup } from './lib/util.js';
 import { writeLicenses } from './lib/licenses.js';
@@ -20,7 +20,15 @@ import { loadEnwikt, loadRuwikt, loadSimple, loadWikdict, loadLemmatization, sen
 import { ruGlossCandidates, normCand, ruKey, ruZipf, similarRu } from './lib/russian.js';
 import { loadTatoebaPairs } from './lib/tatoeba.js';
 import { legacyExtras, assignRanks } from './lib/common.js';
+import { loadOxford, oxfordLevel } from './lib/oxford.js';
+import { loadCorpus } from './lib/corpus.js';
+import { loadResults, RequestList } from './lib/agent.js';
+import { assignLevels, FINE_LEVELS } from './lib/fine.js';
+import { buildV3 } from './lib/v3.js';
+import { buildLessons } from './lessons.js';
 
+// per-kind caps of the LLM work lists (at most ~230 request files in total, A1–B2 first)
+const REQUEST_CAPS = { word: 4000, colloc: 7500, 'collocation-list': 10000, example: 15000, 'colloc-gen': 3000, phrasal: 900 };
 const LOCK_PATH = join(PIPELINE_DIR, 'ids.lock.json');
 // Editorial corrections for new (non-Wordroom) words where every open source fails: {lemma: {ru?, pos?, drop?}}.
 const OVERRIDES_PATH = join(PIPELINE_DIR, 'overrides.json');
@@ -115,6 +123,12 @@ export async function fullBuild({ log, args }) {
   const lemmatization = loadLemmatization();
   const capitals = new Set();
   for await (const line of readLines(EN_CAPITALS)) if (line) capitals.add(line);
+  // v3: Oxford 3000/5000 (level signal only), the whole Tatoeba English corpus, committed LLM answers
+  const oxford = loadOxford();
+  const corpus = await loadCorpus(log);
+  const results = loadResults(log);
+  const requests = new RequestList();
+  log(`  oxford heads ${oxford.size}, corpus ${corpus.nTokens} tokens`);
   const cmu = loadCmudict(sourcePath('cmudict'));
   const brit = loadBritfone(sourcePath('britfone'));
   log(`  ruwikt ${ruw.size}, simple ${simple.size}, oewn ${oewn.lemmas.size}, wikdict ${wikdict.size}, ngsl ${ngsl.size}, cmu ${cmu.size}, britfone ${brit.size}`);
@@ -196,6 +210,22 @@ export async function fullBuild({ log, args }) {
     if (!en.byWord.has(lemma) && en.byWord.has(k)) lemma = k;
     cands.set(lemma, { lemma, list: li });
   }
+  // Oxford 3000/5000 lemmas that no other list has: kept as list words (the Oxford list is only a level signal,
+  // the entry itself is built from the open sources)
+  let oxAdded = 0;
+  for (const [k, rows] of oxford) {
+    const head = rows[0].head;
+    if (legacyKeys.has(k) || listInfo.has(k) || listVariantKeys.has(k) || cands.has(head) || cands.has(k) || legacyPhrasal.has(k)) continue;
+    if (head !== k && head !== head.toLowerCase()) continue;
+    if (/^[a-z]$/.test(k) || /\./.test(k) || PROFANE.test(k)) continue;
+    if (en.altOf.has(k) && [...en.altOf.get(k)].some((m) => en.byWord.has(m) || legacyKeys.has(m.toLowerCase()))) continue; // colour → color: a spelling variant
+    if (!en.byWord.has(k) && !en.byWord.has(head)) continue;
+    const lemma = en.byWord.has(head) ? head : k;
+    const lvl = rows.reduce((b, r) => (LV(r.level) < LV(b) ? r.level : b), rows[0].level);
+    cands.set(lemma, { lemma, list: { head: lemma, variants: new Set(), level: lvl, src: 'oxford', pos: rows[0].pos }, ox: true });
+    oxAdded++;
+  }
+  log(`  oxford-only list words added: ${oxAdded}`);
   let multiPending = [];
   const formDrop = [];
   const ALLOWED = /^[a-z][a-z' .-]*[a-z.]$/;
@@ -279,17 +309,52 @@ export async function fullBuild({ log, args }) {
     if (/^(is|are|was|were|am)$/.test(t[0]) || /^(and|or|is|are|was|were|a|an|the)$/.test(t[t.length - 1])) return true;
     return false;
   };
+  // counts of the multiword candidates over the whole English Tatoeba corpus (15 M tokens)
+  const mwFull = new Map();
+  {
+    const surf = new Map();
+    for (const w of multiPending) for (const s of mwVariants(w)) if (!surf.has(s)) surf.set(s, w);
+    const { toks: ct, starts: cs, words: cw } = corpus;
+    for (let i = 0; i < corpus.sents.length; i++) {
+      const a = cs[i], b = cs[i + 1];
+      for (let k = a; k < b - 1; k++) {
+        let s = cw[ct[k]];
+        for (let n = 2; n <= 4 && k + n <= b; n++) {
+          s += ' ' + cw[ct[k + n - 1]];
+          const l = surf.get(s);
+          if (l) mwFull.set(l, (mwFull.get(l) || 0) + 1);
+        }
+      }
+    }
+  }
+  const MW_FIRST_BAD = new Set('the a an this that these those my your his her our their its some any no all what which who whose every each one two three four five six seven eight nine ten will would can could shall should may might must do does did is are was were be been am have has had not more most less than so too very just only also even still much many such how where when why there here'.split(' '));
+  const isNounish = (t) => (en.byWord.get(t) || []).some((r) => (r.P === 'noun' || r.P === 'adj') && r.s.some(senseOk));
+  const isNoun = (t) => (en.byWord.get(t) || []).some((r) => r.P === 'noun' && r.s.some(senseOk));
+  const nounCompound = (w) => {
+    const t = w.split(' ');
+    if (t.length < 2 || t.length > 3 || /[.']/.test(w)) return false;
+    if (MW_FIRST_BAD.has(t[0]) || PARTICLES.has(t[t.length - 1]) || MW_PRON.test(t[0]) || MW_PRON.test(t[t.length - 1])) return false;
+    if (t.some((x) => x.length < 2 && x !== 'a')) return false;
+    if (!isNoun(t[t.length - 1])) return false;
+    if (t.length === 2) return isNounish(t[0]);
+    return t[1] === 'of' ? isNounish(t[0]) : isNounish(t[0]) && isNounish(t[1]);
+  };
+  const nounLikeRec = (w) => (en.byWord.get(w) || []).find((r) => r.P && r.s.some(senseOk));
   for (const w of multiPending) {
     if (mwJunk(w)) continue;
     const c = mwCount.get(w) || 0;
+    const cf = mwFull.get(w) || 0;
     const z = phraseZipf(freq, w);
-    if (c < 20 || z < 3) continue;
     const good = (en.byWord.get(w) || []).filter((r) => r.P && r.s.some(senseOk));
+    const hasTr = good.some((r) => r.tr?.length) || ruw.has(w);
+    const oldOk = c >= 20 && z >= 3 && hasTr;
+    // everyday noun compounds (bus stop, living room, ice cream): Russian from the sources or from an LLM request
+    const nounOk = !oldOk && nounLikeRec(w)?.P === 'noun' && cf >= (hasTr ? 10 : 15) && nounCompound(w) && !isSensitive(w, '') && !PROFANE.test(w);
+    if (!oldOk && !nounOk) continue;
     const firstGloss = good[0]?.s.find(senseOk)?.g || '';
     if (/^Used other than figuratively|^See\b/i.test(firstGloss)) continue;
-    if (!good.some((r) => r.tr?.length) && !ruw.has(w)) continue;
     const zT = Math.log10(250 * c); // ~4M tokens in the Tatoeba eng-rus set
-    cands.set(w, { lemma: w, z: Math.min(z, zT), multi: true });
+    cands.set(w, oldOk ? { lemma: w, z: Math.min(z, zT), multi: true, zt: corpus.zipf(cf) } : { lemma: w, z: Math.min(Math.max(z, 3), corpus.zipf(cf)), multi: true, llmOk: !hasTr, zt: corpus.zipf(cf), compound: true });
     mwKept++;
   }
   log(`  multiword entries kept: ${mwKept} of ${multiPending.length}`);
@@ -559,7 +624,7 @@ export async function fullBuild({ log, args }) {
   // ---------- assemble every entry ----------
   const entries = [];
   const byLemma = new Map(); // lowercase -> entry (prefer exact case)
-  const dropped = { noRu: 0, noSense: 0 };
+  const dropped = { noRu: 0, noSense: 0, llm: 0 };
   const droppedList = [...nameDropped, ...formDrop];
 
   // translations borrowed from the word a list word points to (alt spelling, clipping, synonym)
@@ -634,6 +699,7 @@ export async function fullBuild({ log, args }) {
     // ---- Russian ----
     const primP = posOrder[0];
     let ru = base.ru;
+    let llmLevel = null;
     let ruPath = base.edited ? 'edited' : base.ru ? 'wordroom' : '';
     let ruCands = primP ? ruCandidates(lemma, [primP], ranked.get(primP)) : [];
     if (!ru) {
@@ -665,6 +731,19 @@ export async function fullBuild({ log, args }) {
         if (!ru) { droppedList.push([lemma, 'X', 'obscene translation']); return null; }
       }
       var primRu = ru ? (lastPrimaryRu && ru.startsWith(lastPrimaryRu) ? lastPrimaryRu : ru.split('; ')[0]) : '';
+      if (!ru && !base.inflected && !PROFANE.test(lemma)) {
+        // no reliable open translation: a real lemma with an English definition that is listed or frequent goes to
+        // an LLM `word` request; the committed answer (if any) is used, a null answer drops the word
+        const llm = results.get('word', lemma);
+        if (llm) {
+          if (llm.ru && !RU_MAT.test(llm.ru)) { ru = llm.ru; primRu = ru.split('; ')[0]; ruPath = 'llm'; llmLevel = llm.level || null; dropped.llm++; }
+          else { droppedList.push([lemma, 'Q', 'llm: not a word']); return null; }
+        } else if (primP && ranked.get(primP)?.length && (base.list || base.llmOk || (base.z ?? 0) >= 2.8) && (base.list || /^[a-z][a-z' -]+$/.test(lemma)) && !(/\s/.test(lemma) && (pos === 'verb' || pos === 'phrasal'))) {
+          const defs = ranked.get(primP).slice(0, 3).map((x) => trimDef(x.s.g)).filter(Boolean);
+          const exs = ranked.get(primP).flatMap((x) => x.s.ex || []).map(cleanMarkup).find((t) => t && t.length <= 120);
+          requests.add('word', { key: lemma, en: lemma, pos, defs, ...(exs ? { ex: exs } : {}) }, (base.list ? 0 : base.llmOk ? 20 : 40) + (10 - (base.z ?? 0)));
+        }
+      }
       if (!ru) { dropped.noRu++; droppedList.push([lemma, base.list ? 'L' : '', ruCands.slice(0, 3).map((c) => c.text + ':' + c.sc.toFixed(1) + ':' + [...c.srcs].join('+')).join(' | ')]); return null; }
     }
 
@@ -927,7 +1006,7 @@ export async function fullBuild({ log, args }) {
     if (base.legacy && base.details?.srcs?.includes('tatoeba')) srcs.add('tatoeba');
 
     return {
-      pos, primP, ru, ruPath, ipa, forms, register, rel, cluster, senses, ruwEx, enEx, owEx, srcs,
+      pos, primP, ru, ruPath, llmLevel, ipa, forms, register, rel, cluster, senses, ruwEx, enEx, owEx, srcs,
       oewnFirstLexfile: firstSyn?.lexfile || null,
       colCands: rel.col,
     };
@@ -955,13 +1034,13 @@ export async function fullBuild({ log, args }) {
     const listPosAll = listRows.map((r) => r.pos);
     // a second listed part of speech at most one level above the main one also goes into ru (dislike n. A2 / v. B1)
     const listPosNear = listRows.filter((r) => r.pos !== li.pos && LV(r.level) <= LV(li.level) + 1).map((r) => r.pos);
-    const a = assemble(c.lemma, { pos: o?.pos || li?.pos || null, list: !!li, listPosAll, listPosNear, multi: !!c.multi, ru: o?.ru || null, edited: !!o?.ru });
+    const a = assemble(c.lemma, { pos: o?.pos || li?.pos || null, list: !!li, listPosAll, listPosNear, multi: !!c.multi, ru: o?.ru || null, edited: !!o?.ru, z: c.z ?? lemmaZipf(c.lemma), llmOk: !!c.llmOk, inflected: !!c.inflected });
     if (!a) continue;
     const z = c.z ?? lemmaZipf(c.lemma);
     const e = {
       en: c.lemma, pos: a.pos, ru: a.ru, A: a, zipf: z, order: order++,
       lsrc: li ? li.src : 'freq', level: li ? li.level : levelFromZipf(z) || 'C2',
-      multi: !!c.multi, inflected: !!c.inflected,
+      multi: !!c.multi, inflected: !!c.inflected, ruPath: a.ruPath, zt: c.zt, ox: !!c.ox, compound: !!c.compound,
       variants: li ? [...li.variants] : [],
     };
     entries.push(e);
@@ -988,19 +1067,69 @@ export async function fullBuild({ log, args }) {
     }
   }
 
-  // ---------- levels: derived-word post-rule and NGSL cap ----------
+  // ---------- levels: fine difficulty d (spec §1.1), group level, derived-word rule ----------
   step('levels');
+  const listLv = { cefrj: new Map(), octanove: new Map() };
+  for (const row of lists.all) {
+    for (const k of [row.head, ...row.variants].map((x) => x.toLowerCase())) {
+      const m = listLv[row.src];
+      if (!m.has(k) || LV(row.level) < LV(m.get(k))) m.set(k, row.level);
+    }
+  }
+  // Tatoeba lemma frequency (whole English corpus): surface counts shared between the lemmas that own a form
+  const tatLemmaZipf = (lemma) => {
+    const lw = lemma.toLowerCase();
+    if (/\s/.test(lw)) return 0;
+    let sum = corpus.count(lw) * (otherLemmas(lw).some((m) => zipf(m) >= zipf(lw) - 0.5) ? 0.05 : 1);
+    for (const f of lemmaForms.get(lw) || []) {
+      if (f === lw) continue;
+      const c = corpus.count(f);
+      if (!c) continue;
+      const owners = new Set([...(en.formOf.get(f) || []), ...(lemmatization.get(f) || [])].map((x) => x.toLowerCase()));
+      owners.add(lw);
+      let denom = 0;
+      for (const o of owners) denom += 10 ** zipf(o);
+      if ((en.byWord.get(f) || []).some((r) => r.P && r.s.some(senseOk))) denom += 10 ** zipf(f);
+      sum += denom > 0 ? c * (10 ** zipf(lw) / denom) : c;
+    }
+    return sum > 0 ? corpus.zipf(sum) : 0;
+  };
   for (const e of entries) {
-    if (e.lsrc !== 'freq') continue;
-    if ((e.multi || e.inflected) && LV(e.level) < LV('B1')) e.level = 'B1';
-    const bases = new Set();
+    const lw = e.en.toLowerCase();
+    const keys = [lw, ...(e.variants || []).map((v) => v.toLowerCase())];
+    const best = (m) => keys.map((k) => m.get(k)).filter(Boolean).sort((x, y) => LV(x) - LV(y))[0] || null;
+    const pick = (rows) => rows.reduce((b2, r) => (b2 == null || LV(r) < LV(b2) ? r : b2), null);
+    const ng = ngsl.get(lw);
+    const oxl = pick(keys.map((k) => oxfordLevel(oxford, k, e.pos === 'phrasal' ? 'verb' : e.pos)).filter(Boolean));
+    const llmRes = e.A?.llmLevel;
+    const z = e.zipf || 0;
+    e.F = {
+      legacy: e.legacy ? e.level : null, cefrj: best(listLv.cefrj), octanove: best(listLv.octanove), oxford: oxl,
+      llm: llmRes || null, z, zt: e.zt ?? tatLemmaZipf(e.en), ngslRank: ng?.sfiRank || null, ngslCore: ng?.list === 'NGSL',
+    };
+    if (e.multi && e.zt != null) { e.F.z = e.zt; }
+    // never-listed words: derived words and everyday compounds cannot be easier than their components
+    if (!e.F.legacy && !e.F.cefrj && !e.F.octanove && !e.F.oxford) {
+      if (e.inflected) e.F.minD = 4;
+      else if (e.multi) e.F.minD = e.compound ? 2 : 4;
+    }
+  }
+  if (process.env.DEBUG_FINE) writeFileSync(join(OUT_DIR, 'fine-debug.jsonl'), entries.map((e) => JSON.stringify({ en: e.en, pos: e.pos, multi: !!e.multi, F: e.F, lsrc0: e.lsrc, level0: e.level })).join('\n'));
+  const fineInfo = assignLevels(entries, { log });
+  // a derived word is not easier than its base (joyous > joy)
+  for (const e of entries) {
+    if (e.lsrc !== 'freq' || e.F.oxford) continue;
     for (const [d] of e.A.rel.fam) {
       const b = inDict(d);
-      if (b && b !== e && b.en.length < e.en.length && e.en.toLowerCase().startsWith(b.en.toLowerCase().slice(0, Math.min(4, b.en.length)))) bases.add(b);
+      if (b && b !== e && b.en.length < e.en.length && e.en.toLowerCase().startsWith(b.en.toLowerCase().slice(0, Math.min(4, b.en.length))) && b.d > e.d) {
+        e.d = b.d; e.fine = FINE_LEVELS[Math.min(11, Math.floor(e.d))]; e.level = LEVELS[Math.min(5, Math.floor(e.d / 2))];
+      }
     }
-    for (const b of bases) if (LV(b.level) > LV(e.level)) e.level = b.level;
-    const ng = ngsl.get(e.en.toLowerCase());
-    if (ng?.list === 'NGSL' && LV(e.level) > LV('B2')) e.level = 'B2';
+  }
+  {
+    const dist = Object.fromEntries(LEVELS.map((l) => [l, [0, 0]]));
+    for (const e of entries) dist[e.level][e.fine.endsWith('+') ? 1 : 0]++;
+    log('  fine levels (base/+): ' + LEVELS.map((l) => `${l} ${dist[l][0]}/${dist[l][1]}`).join(', '));
   }
 
   // ---------- ids (stable, ids.lock.json) ----------
@@ -1017,8 +1146,16 @@ export async function fullBuild({ log, args }) {
     usedIds.add(id);
     e.id = id;
   }
-  const lockKeys = Object.keys(lock).sort();
-  writeFileSync(LOCK_PATH, '{\n' + lockKeys.map((k) => JSON.stringify(k) + ': ' + JSON.stringify(lock[k])).join(',\n') + '\n}\n');
+  // word ids first (flat, sorted), then the sections «@colloc» and «@phrasal» (new ids of collocations and phrasal verbs)
+  const writeLock = () => {
+    const lines = Object.keys(lock).filter((k) => !k.startsWith('@')).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(lock[k]));
+    for (const sec of Object.keys(lock).filter((k) => k.startsWith('@')).sort()) {
+      const o = lock[sec];
+      lines.push(JSON.stringify(sec) + ': {\n' + Object.keys(o).sort().map((k) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(o[k])).join(',\n') + '\n}');
+    }
+    writeFileSync(LOCK_PATH, '{\n' + lines.join(',\n') + '\n}\n');
+  };
+  writeLock();
 
   // ---------- examples from Tatoeba ----------
   step('examples');
@@ -1199,6 +1336,16 @@ export async function fullBuild({ log, args }) {
     if (e.variants && !e.variants.length) delete e.variants;
   }
 
+  // ---------- v3: phrasal verbs, collocations, relations, forms, gloss, LLM work lists ----------
+  step('v3 data');
+  const ipaFor = (text) => {
+    const t = text.toLowerCase().split(/\s+/);
+    for (const dict of [cmu, brit]) { const parts = t.map((x) => dict.get(x)); if (parts.every(Boolean)) return parts.join(' '); }
+    return null;
+  };
+  const v3 = await buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, lemmatization, freq, results, requests, lock, inDict, oewn, ipaFor, caps: REQUEST_CAPS });
+  writeLock();
+
   // ---------- rank, layout, graph ----------
   step('graph');
   assignRanks(entries);
@@ -1220,7 +1367,10 @@ export async function fullBuild({ log, args }) {
   for (const k of simple.keys()) heads.add(k.toLowerCase());
   for (const k of ruw.keys()) heads.add(k.toLowerCase());
   const isKnown = (w) => [w, w + 's', w + 'e', w + 'es', w.replace(/e$/, ''), w.replace(/(s|es|ed|er|ing|ly|y)$/, '')].some((x) => heads.has(x));
-  const placement = buildPlacement(byLevel, isKnown, { ruOk: (r) => ruZipf(freqRu, r) >= 3.0 });
+  const placement = buildPlacementV3(byLevel, isKnown, {
+    ruOk: (r) => ruZipf(freqRu, r) >= 3.0, collocRows: v3.collocRows,
+    phrasal: v3.phrasal.entries.map((p) => ({ id: p.id, en: p.en, ru: p.ru, level: p.level, fine: p.fine, d: p.d })),
+  });
 
   // ---------- write ----------
   step('write');
@@ -1228,11 +1378,14 @@ export async function fullBuild({ log, args }) {
     .map((e) => [e.level, e.en, e.pos, e.A.ruPath, e.ru].join('\t'));
   mkdirSync(OUT_DIR, { recursive: true });
   writeFileSync(join(OUT_DIR, 'review-list.tsv'), review.join('\n') + '\n');
-  for (const e of entries) delete e.A;
+  for (const e of entries) { delete e.A; delete e.F; }
   const extras = legacyExtras(L);
+  extras.phrasal = v3.phrasal;
   const { manifest, sizes, removed } = writeData({
     byLevel, graph, placement, sources: SOURCES, ...extras,
-    counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length },
+    extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss },
+    lessons: (put) => buildLessons(put, log),
+    counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length, colloc: v3.colloc.rows.length },
   });
   writeLicenses(SOURCES);
   const seed = await writeSeed(byLevel);
@@ -1253,4 +1406,6 @@ export async function fullBuild({ log, args }) {
   log(`placement items ${placement.items.length}, pseudo ${placement.pseudo.length}`);
   log(`data ${(total / 1048576).toFixed(2)} MB in ${Object.keys(sizes).length} files; removed ${removed.length} stale; seed ${seed.n} rows`);
   log('timings', JSON.stringify(stats.timings));
+  log('agent requests (candidates)', JSON.stringify(requests.counts()));
+  if (args.includes('--write-requests')) requests.write({ log, caps: REQUEST_CAPS });
 }

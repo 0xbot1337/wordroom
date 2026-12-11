@@ -7,7 +7,7 @@ the merged dictionary is published under **Creative Commons Attribution-ShareAli
 also commercially, if you give credit to the sources listed here and share your adaptations under the same license.
 
 Levels marked `lsrc: "freq"` (shown as «≈B2») are estimated from word frequency, not taken from a CEFR list.
-No content from Cambridge, Oxford or the English Vocabulary Profile is used.
+The Oxford 3000/5000 list is used only as a level signal (headword, part of speech, level); no Cambridge or Oxford definitions, audio or other content, and nothing from the English Vocabulary Profile, is used.
 
 ## Wordroom (оригинальный словарь)
 
@@ -127,6 +127,27 @@ No content from Cambridge, Oxford or the English Vocabulary Profile is used.
 - License: Apache-2.0
 - Used for: озвучка слов
 - Attribution: Kokoro-82M by hexgrad, Apache License 2.0. See licenses/Kokoro-LICENSE.txt.
+
+## Datamuse API
+
+- Source: https://www.datamuse.com/api/
+- License: free use with attribution (≤ 100 000 requests per day)
+- Used for: словосочетания (прилагательное + существительное) и ассоциации слов для карты
+- Attribution: Datamuse API, https://www.datamuse.com/api/ (queried once, answers cached in pipeline/cache/datamuse/; only word pairs are used).
+
+## Oxford 3000/5000 (список уровней, только как сигнал)
+
+- Source: https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000
+- License: используется только сигнал «слово + часть речи + уровень»
+- Used for: один из голосов при оценке уровня слова (точный уровень A1–C1 для слов списка)
+- Attribution: Oxford 3000/5000 word list, © Oxford University Press: read only as a level signal (headword, part of speech, level). No definitions, audio links or other Oxford content is stored or shown.
+
+## Русские переводы и аннотации, подготовленные с помощью LLM
+
+- Source: https://creativecommons.org/licenses/by-sa/4.0/
+- License: CC BY-SA 4.0 (часть словаря)
+- Used for: переводы новых слов, фразовых глаголов, словосочетаний и примеров; проверены автоматически (agent-check)
+- Attribution: Translations and annotations written by a language model from the work lists in pipeline/agent-data/requests/ and committed in pipeline/agent-data/results/.
 
 ## Example sentences
 

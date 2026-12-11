@@ -50,7 +50,7 @@ names to physical files so the service worker and browser caches stay correct.
   "version": "<build id, e.g. 2026-12-07T12:00:00Z>",
   "levels": ["A1","A2","B1","B2","C1","C2"],
   "levelNames": {"A1":"Начальный","A2":"Элементарный","B1":"Средний","B2":"Выше среднего","C1":"Продвинутый","C2":"Профессиональный"},
-  "counts": {"A1": 0, "...": 0, "total": 0, "listed": 0, "estimated": 0, "phrasal": 0, "images": 0, "graphNodes": 0, "graphEdges": 0},
+  "counts": {"A1": 0, "...": 0, "total": 0, "listed": 0, "estimated": 0, "phrasal": 0, "images": 0, "graphNodes": 0, "graphEdges": 0, "colloc": 0, "fine": {"A1": 0, "A1+": 0, "...": 0, "C2+": 0}},
   "chunkSize": 200,
   "files": {
     "levels": {"A1": "levels/A1.<hash>.json", "...": "..."},
@@ -60,7 +60,9 @@ names to physical files so the service worker and browser caches stay correct.
     "phrasal": "phrasal.<hash>.json",
     "images": "images.<hash>.json",
     "audio": "audio.<hash>.json",
-    "placement": "placement.<hash>.json"
+    "placement": "placement.<hash>.json",
+    "colloc": "colloc.<hash>.json", "rel": "rel.<hash>.json", "forms": "forms.<hash>.json", "gloss": "gloss.<hash>.json",
+    "lessons": "lessons/index.<hash>.json"
   },
   "sources": [{"id":"wiktionary","name":"...","url":"...","license":"CC BY-SA 4.0","usedFor":"..."}]
 }
@@ -120,7 +122,7 @@ names to physical files so the service worker and browser caches stay correct.
 
 ### 2.6 `search.json` — every headword for lookup (lazy-loaded by Library, Graph, word links)
 ```json
-{ "fields": ["id","en","ru","level","pos","ix","lsrc"], "rows": [["A1:you","you","ты; вы","A1","pron",0,"wordroom"]] }
+{ "fields": ["id","en","ru","level","pos","ix","lsrc","fine","d"], "rows": [["A1:you","you","ты; вы","A1","pron",0,"wordroom"]] }
 ```
 
 ### 2.7 `graph.json` — precomputed word map
@@ -139,6 +141,32 @@ Coordinates are precomputed (ForceAtlas2 in the pipeline); x/y rounded to 1 deci
 - `placement.json` — `{ "items": [{"id","en","level","rank","ru","distractors":["..","..",".."]}], "pseudo": ["blick","frumple", ...] }` —
   ≥ 40 real list words per level (A1–C2, only `lsrc` wordroom/cefrj/octanove) with 3 Russian distractors each (same POS, same level band),
   and ≥ 60 English-looking non-words (generated, checked to be absent from every word list and from Wiktionary).
+
+### 2.10 Wordroom 3 additions (spec/v3-plan.md §1; every new key is optional for the UI)
+- **Fine levels.** Every row of `levels/<L>.json` and `search.json` (fields appended: `"fine","d"`), every phrasal
+  entry, collocation and placement item has `fine` (`A1 A1+ … C2 C2+`) and `d` (difficulty 0–12, one decimal; band
+  `i` of the 12 fine levels covers `d` ∈ [i, i+1)). `level` stays the group (`fine[0..1]`). Wordroom 1 words keep their
+  group, `d` is clamped into it. `manifest.counts.fine` counts words per fine level (formula: pipeline/README.md).
+- **`colloc.json`** `{ fields:["id","en","ru","head","level","fine","pattern","ex","exRu","n"], rows:[[…]], patterns:{<pattern>: <Russian label>} }`.
+  `id` = `c:<slug>` (stable, `ids.lock.json` section `@colloc`), `head` = word id, `pattern` ∈ adj+noun verb+noun noun+noun verb+prep
+  adv+adj verb+adv noun+prep prep+noun phrase idiom, `ex`/`exRu` may be `""` (both or none), `n` = Tatoeba count. Rows are ordered by difficulty.
+  `manifest.counts.colloc` = number of rows. Progress key `p:colloc:<id>`.
+- **Word details `coll`**: `[{ "en","ru","id"? }]` (id only for entries of `colloc.json`); replaces the old `collocations` strings,
+  which stay for words whose strings have no Russian yet.
+- **`rel.json`** `{ types:["hyper","hypo","part","whole","assoc","syn","ant","colloc","family"], adj:{<wordId>:[[typeIndex,<wordId>,weight 0..1],…]} }`
+  — only headwords as targets, ≤ 24 edges per word, strongest first (WordNet, Datamuse rel_trg, collocations, syn/ant/family).
+- **`forms.json`** `{ "<lowercase form>": "<headword id>" }` (inflections and spelling variants); **`gloss.json`** `{ "<id>": "short English definition ≤ 90 chars" }`
+  for words, `c:` collocations and `pv-` phrasal verbs.
+- **Stats after stage B (2026-12-11)**: 23 412 entries (A1 1 067, A2 1 281, B1 3 116, B2 3 770, C1 5 063, C2 9 115), `phrasal.json` 1 117 entries, `colloc.json` 8 000 rows (1.76 MB; at most 7 per head word, `caps.collocRows`), `rel.json` 2.44 MB, `gloss.json` 26k, `forms.json` 37k; data 51 MB in about 230 files. Relation targets skip function words and ordinals; WordNet hyper/part/whole targets must share the part of speech of the source word.
+- **`phrasal.json`**: more entries (existing 297 first, ids and content unchanged), every entry has `level`, `fine`, `d`; new ones come from
+  LLM annotation (`senses`, `separable`, `particleMeaning` optional) and are placed in `groups`.
+- **`placement.json`**: items have `fine`, `d` (≥ 40 per fine level, 3 distractors), `pseudo` ≥ 200, optional `colloc` and `phrasal`
+  arrays of `{id,en,ru,level,fine,d,distractors}`.
+- **`lessons/index.<hash>.json`** `{ grammar:[{id,n,title,subtitle,levels,group,summary,file,practice,exercises}], speaking:[{id,n,title,subtitle,levels,file}], order }`
+  plus one file per lesson (`lessons/grammar-<id>`, `practice-<id>`, `speaking-<id>`), written by `pipeline/src/lessons.js` from `content/**`.
+- **`ids.lock.json`**: flat `lemma → id` (sorted) followed by the sections `"@colloc"` and `"@phrasal"` (`text → id`).
+- **LLM data.** Work lists `pipeline/agent-data/requests/<kind>-<NNN>.json` (`{kind, instructions, items}`), answers in
+  `pipeline/agent-data/results/<same name>` (checked by `pipeline/src/agent-check.js`); builds work with none, some or all answers.
 
 ### 2.9 Server seed
 `pipeline/out/words.ndjson` — one JSON per line: level-list fields + details merged

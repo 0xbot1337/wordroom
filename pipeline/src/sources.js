@@ -110,4 +110,13 @@ export const SOURCES = [
   { id: 'kokoro', name: 'Kokoro-82M (голоса Heart и Bella)', url: 'https://huggingface.co/hexgrad/Kokoro-82M',
     license: 'Apache-2.0', usedFor: 'озвучка слов',
     attribution: 'Kokoro-82M by hexgrad, Apache License 2.0. See licenses/Kokoro-LICENSE.txt.' },
+  { id: 'datamuse', name: 'Datamuse API', url: 'https://www.datamuse.com/api/',
+    license: 'free use with attribution (≤ 100 000 requests per day)', usedFor: 'словосочетания (прилагательное + существительное) и ассоциации слов для карты',
+    attribution: 'Datamuse API, https://www.datamuse.com/api/ (queried once, answers cached in pipeline/cache/datamuse/; only word pairs are used).' },
+  { id: 'oxford-levels', name: 'Oxford 3000/5000 (список уровней, только как сигнал)', url: 'https://www.oxfordlearnersdictionaries.com/wordlists/oxford3000-5000',
+    license: 'используется только сигнал «слово + часть речи + уровень»', usedFor: 'один из голосов при оценке уровня слова (точный уровень A1–C1 для слов списка)',
+    attribution: 'Oxford 3000/5000 word list, © Oxford University Press: read only as a level signal (headword, part of speech, level). No definitions, audio links or other Oxford content is stored or shown.' },
+  { id: 'agent', name: 'Русские переводы и аннотации, подготовленные с помощью LLM', url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+    license: 'CC BY-SA 4.0 (часть словаря)', usedFor: 'переводы новых слов, фразовых глаголов, словосочетаний и примеров; проверены автоматически (agent-check)',
+    attribution: 'Translations and annotations written by a language model from the work lists in pipeline/agent-data/requests/ and committed in pipeline/agent-data/results/.' },
 ];

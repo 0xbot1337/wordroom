@@ -52,9 +52,15 @@ export async function loadOewn(path) {
         synsets.set(id, {
           def: s.definition?.[0] || '', ex: s.example || [], members: s.members || [],
           hyper: s.hypernym || [], sim: s.similar || [], lexfile,
+          mero: [...(s.mero_part || []), ...(s.mero_member || []), ...(s.mero_substance || [])],
         });
       }
     }
+  }
+  // inverse relations: hyponyms and holonyms
+  for (const [id, s] of synsets) {
+    for (const h of s.hyper) { const t = synsets.get(h); if (t) (t.hypo || (t.hypo = [])).push(id); }
+    for (const m of s.mero) { const t = synsets.get(m); if (t) (t.holo || (t.holo = [])).push(id); }
   }
   return { lemmas, synsets };
 }

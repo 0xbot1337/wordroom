@@ -14,7 +14,7 @@ export function writeLicenses(sources) {
     'also commercially, if you give credit to the sources listed here and share your adaptations under the same license.',
     '',
     'Levels marked `lsrc: "freq"` (shown as «≈B2») are estimated from word frequency, not taken from a CEFR list.',
-    'No content from Cambridge, Oxford or the English Vocabulary Profile is used.',
+    'The Oxford 3000/5000 list is used only as a level signal (headword, part of speech, level); no Cambridge or Oxford definitions, audio or other content, and nothing from the English Vocabulary Profile, is used.',
     '',
   ];
   for (const s of sources) {

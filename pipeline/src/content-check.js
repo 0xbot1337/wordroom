@@ -130,7 +130,7 @@ function checkPractice(j, e, file) {
   return total;
 }
 
-function files(args) {
+export function files(args) {
   const out = [];
   for (const a of args) {
     if (statSync(a).isDirectory()) for (const f of readdirSync(a)) { if (f.endsWith('.json')) out.push(join(a, f)); }
@@ -139,26 +139,35 @@ function files(args) {
   return out;
 }
 
-let failed = 0;
-for (const file of files(process.argv.slice(2))) {
+// -> { kind, errors: [string], json, extra } for one content file (kind from the parent folder)
+export function checkContentFile(file) {
   const kind = basename(dirname(file));
   const errors = [];
   const e = (msg) => errors.push(msg);
   let j;
-  try { j = JSON.parse(readFileSync(file, 'utf8')); } catch (err) { errors.push(`invalid JSON: ${err.message}`); }
+  try { j = JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, '')); } catch (err) { errors.push(`invalid JSON: ${err.message}`); }
   let extra = '';
+  let tasks = 0;
   if (j) {
-    if (kind === 'practice') extra = ` (${checkPractice(j, e, file) ?? 0} tasks)`;
+    if (kind === 'practice') { tasks = checkPractice(j, e, file) ?? 0; extra = ` (${tasks} tasks)`; }
     else if (kind === 'grammar' || kind === 'speaking') {
       checkLesson(j, e, kind, file);
       extra = ` (${j.sections?.length ?? 0} sections, ${j.sections?.reduce((n, s) => n + (s.blocks?.length ?? 0), 0) ?? 0} blocks)`;
     } else errors.push('file must be in content/grammar, content/speaking or content/practice');
   }
-  if (errors.length) {
-    failed++;
-    console.log(`✗ ${file}`);
-    for (const m of errors.slice(0, 40)) console.log(`   ${m}`);
-    if (errors.length > 40) console.log(`   … ${errors.length - 40} more`);
-  } else console.log(`✓ ${file}${extra}`);
+  return { kind, errors, json: j, extra, tasks };
 }
-process.exit(failed ? 1 : 0);
+
+if (process.argv[1]?.endsWith('content-check.js')) {
+  let failed = 0;
+  for (const file of files(process.argv.slice(2))) {
+    const { errors, extra } = checkContentFile(file);
+    if (errors.length) {
+      failed++;
+      console.log(`✗ ${file}`);
+      for (const m of errors.slice(0, 40)) console.log(`   ${m}`);
+      if (errors.length > 40) console.log(`   … ${errors.length - 40} more`);
+    } else console.log(`✓ ${file}${extra}`);
+  }
+  process.exit(failed ? 1 : 0);
+}

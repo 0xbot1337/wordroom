@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync, readdirSync, statSync, unlinkSync, rmdirSync,
 import { join, relative } from 'node:path';
 import { DATA_DIR, OUT_DIR } from '../sources.js';
 import { LEVELS, LEVEL_NAMES, CHUNK_SIZE, sha } from './util.js';
+import { FINE_LEVELS } from './fine.js';
 
 const HASHED = /\.[0-9a-f]{10}\.json$/;
 
@@ -15,6 +16,7 @@ export function orderLevel(list) {
 
 export function levelRow(e) {
   const r = { id: e.id, en: e.en, pos: e.pos, ru: e.ru, ipa: e.ipa || '', rank: e.rank ?? null, lsrc: e.lsrc };
+  if (e.fine) { r.fine = e.fine; r.d = e.d; }
   if (e.topic) r.topic = e.topic;
   if (e.audio) r.audio = e.audio;
   if (e.ex) r.ex = e.ex;
@@ -34,9 +36,10 @@ export function layoutLevels(entries) {
   return byLevel;
 }
 
-export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts }) {
+export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts, extra = {}, lessons = null }) {
   mkdirSync(join(DATA_DIR, 'levels'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'details'), { recursive: true });
+  mkdirSync(join(DATA_DIR, 'lessons'), { recursive: true });
   const written = new Set();
   const sizes = {};
   const put = (logical, json) => {
@@ -52,6 +55,7 @@ export function writeData({ byLevel, graph, phrasal, images, audio, placement, s
   const files = { levels: {}, details: {} };
   const searchRows = [];
   const counts = {};
+  const fineCounts = {};
   let total = 0, listed = 0, estimated = 0;
   for (const l of LEVELS) {
     const words = byLevel[l];
@@ -66,17 +70,22 @@ export function writeData({ byLevel, graph, phrasal, images, audio, placement, s
     total += words.length;
     for (const e of words) {
       if (e.lsrc === 'freq') estimated++; else listed++;
-      searchRows.push([e.id, e.en, e.ru, l, e.pos, e.ix, e.lsrc]);
+      searchRows.push(e.fine ? [e.id, e.en, e.ru, l, e.pos, e.ix, e.lsrc, e.fine, e.d] : [e.id, e.en, e.ru, l, e.pos, e.ix, e.lsrc]);
+      if (e.fine) fineCounts[e.fine] = (fineCounts[e.fine] || 0) + 1;
     }
   }
-  files.search = put('search.json', { fields: ['id', 'en', 'ru', 'level', 'pos', 'ix', 'lsrc'], rows: searchRows });
+  const hasFine = searchRows.length > 0 && searchRows[0].length === 9;
+  files.search = put('search.json', { fields: ['id', 'en', 'ru', 'level', 'pos', 'ix', 'lsrc', ...(hasFine ? ['fine', 'd'] : [])], rows: searchRows });
   files.graph = put('graph.json', graph);
   files.phrasal = put('phrasal.json', phrasal);
   files.images = put('images.json', images);
   files.audio = put('audio.json', audio);
   files.placement = put('placement.json', placement);
+  // v3 lazy files: only keys whose data exist go into the manifest (the UI hides a feature whose key is missing)
+  for (const k of ['colloc', 'rel', 'forms', 'gloss']) if (extra[k]) files[k] = put(`${k}.json`, extra[k]);
+  if (lessons) { const idx = lessons(put); if (idx) files.lessons = idx; }
 
-  Object.assign(counts, { total, listed, estimated }, extraCounts, {
+  Object.assign(counts, { total, listed, estimated }, extraCounts, hasFine ? { fine: Object.fromEntries(FINE_LEVELS.map((f) => [f, fineCounts[f] || 0])) } : {}, {
     graphNodes: graph.nodes.length, graphEdges: graph.edges.length,
   });
   const manifest = {
