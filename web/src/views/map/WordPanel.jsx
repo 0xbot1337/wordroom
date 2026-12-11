@@ -1,7 +1,7 @@
 // Selected word on the map: headword, IPA, level, status, audio, «Открыть» / «Учить» and the
 // word's connections grouped by type (also the accessible, non-visual way to walk the graph).
 import { useState } from 'preact/hooks';
-import { X, BookOpen, GraduationCap, CalendarCheck } from 'lucide-preact';
+import { X, BookOpen, GraduationCap, CalendarCheck, Waypoints } from 'lucide-preact';
 import { AudioButton, Button, Chip, LevelChip, IconButton, Spinner } from '../../components/index.js';
 import { useAsync } from '../../lib/hooks.js';
 import { resolveWord, getSearch, rowObject } from '../../lib/data.js';
@@ -89,6 +89,7 @@ export function WordPanel({ g, i, item, statusKey, levels, onSelect, onClose, on
   const en = headwordOf(id);
   const { data: word, loading } = useAsync(() => loadWord(id), [id]);
   const level = word?.level ?? levelCode(g.level[i], levels);
+  const fine = word?.fine ?? (g.meta && g.meta.fine[i] !== 255 ? g.meta.fineList[g.meta.fine[i]] : null);
   const cluster = g.cluster[i] >= 0 ? g.clusters[g.cluster[i]] : null;
   const learnable = canLearn(item);
   const statusText = STATUS_GROUPS.find((s) => s.key === statusKey)?.label ?? statusLabel(item?.status);
@@ -105,14 +106,15 @@ export function WordPanel({ g, i, item, statusKey, levels, onSelect, onClose, on
         </div>
         {word?.ipa ? <p class="ipa map-panel__ipa">[{word.ipa}]</p> : null}
         <div class="map-panel__chips">
-          <LevelChip level={level} lsrc={word?.lsrc} size="s" />
+          <LevelChip level={level} lsrc={word?.lsrc} fine={fine} size="s" />
           <Chip size="s" tone={STATUS_TONE[statusKey] ?? 'neutral'}>{statusText}</Chip>
           {cluster && <Chip size="s">{cluster}</Chip>}
         </div>
         {loading && !word ? <Spinner size={18} label="Загружаем перевод" /> : null}
-        {word?.ru ? <p class="map-panel__ru">{word.ru}</p> : null}
+        {word?.ru || g.meta?.ru?.[i] ? <p class="map-panel__ru" lang="ru">{word?.ru || g.meta.ru[i]}</p> : null}
         <div class="map-panel__actions">
           <Button variant="secondary" icon={BookOpen} href={href(`/word/${encodeURIComponent(id)}`)}>Открыть</Button>
+          <Button variant="ghost" icon={Waypoints} href={href(`/map?mode=semantic&w=${encodeURIComponent(id)}`)}>Смысловая карта</Button>
           {learnable
             ? <Button icon={GraduationCap} onClick={onLearn}>Учить</Button>
             : <span class="map-panel__scheduled"><CalendarCheck aria-hidden="true" />В повторении</span>}
