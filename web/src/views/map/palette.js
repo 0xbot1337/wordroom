@@ -110,5 +110,7 @@ export function readPalette(el, clusterCount = 0) {
   // Dimmed variants (hover/selection focus): blend toward the night background.
   palette.dimNode = (c) => mix(c, night, 0.82);
   palette.edgeBase = (c) => mix(c, night, 0.86);
+  // Soft halo around the focused word.
+  palette.glow = mix(palette.accent, night, 0.6);
   return palette;
 }

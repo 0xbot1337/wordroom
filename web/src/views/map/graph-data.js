@@ -191,42 +191,140 @@ export function neighbourhood(g, i, { depth = 1, maxFirst = 24, maxSecond = 24, 
 }
 
 // ---------------------------------------------------------------- filters
-/** Default filter state. levels/edgeTypes: null = all. cluster: -1 = all. */
-export const defaultFilters = () => ({ levels: null, edgeTypes: null, mine: false, cluster: -1 });
+/**
+ * Default filter state. Set-valued fields: null = all. cluster: -1 = all.
+ * levels (A1…C2), fine (A1+ …), pos (noun, verb …), edgeTypes, status (new | learning | known | fav).
+ */
+export const defaultFilters = () => ({ levels: null, fine: null, pos: null, edgeTypes: null, status: null, mine: false, cluster: -1 });
+
+const setOn = (s) => Boolean(s && s.size);
 
 export function filtersActive(f) {
-  return Boolean((f.levels && f.levels.size) || (f.edgeTypes && f.edgeTypes.size) || f.mine || f.cluster >= 0);
+  return Boolean(setOn(f.levels) || setOn(f.fine) || setOn(f.pos) || setOn(f.edgeTypes) || setOn(f.status) || f.mine || f.cluster >= 0);
+}
+
+/** Filter keys of «мой статус»: новые / учу / знаю / избранное. */
+export const STATUS_FILTERS = [
+  { key: 'new', label: 'Новые' },
+  { key: 'learning', label: 'Учу' },
+  { key: 'known', label: 'Знаю' },
+  { key: 'fav', label: 'Избранное' },
+];
+
+const statusMatches = (key, group, fav) => {
+  if (key === 'new') return group === 'none' || group === 'new';
+  if (key === 'learning') return group === 'learning' || group === 'review';
+  if (key === 'known') return group === 'known';
+  return key === 'fav' && fav;
+};
+
+/**
+ * Attaches search.json-derived metadata (Russian gloss, part of speech, fine level) to the parsed
+ * graph: g.meta = { ru[], pos Uint8Array, posList[], fine Uint8Array, fineList[] } (255 = unknown).
+ * Safe when the index has no fine / pos column.
+ */
+export function attachMeta(g, search) {
+  if (!search?.rows || !g) return null;
+  const col = search.col ?? Object.fromEntries((search.fields || []).map((f, k) => [f, k]));
+  const posList = [];
+  const fineList = [];
+  const ru = new Array(g.n).fill('');
+  const pos = new Uint8Array(g.n).fill(255);
+  const fine = new Uint8Array(g.n).fill(255);
+  const byId = search.byId ?? new Map(search.rows.map((r) => [r[col.id], r]));
+  for (let i = 0; i < g.n; i++) {
+    const row = byId.get(g.ids[i]);
+    if (!row) continue;
+    const r = col.ru != null ? String(row[col.ru] ?? '') : '';
+    ru[i] = r.split(/[;,]/)[0].trim();
+    if (col.pos != null && row[col.pos]) {
+      let p = posList.indexOf(row[col.pos]);
+      if (p < 0) { p = posList.length; posList.push(row[col.pos]); }
+      pos[i] = p;
+    }
+    if (col.fine != null && row[col.fine]) {
+      let p = fineList.indexOf(row[col.fine]);
+      if (p < 0) { p = fineList.length; fineList.push(row[col.fine]); }
+      fine[i] = p;
+    }
+  }
+  g.meta = { ru, pos, posList, fine, fineList };
+  return g.meta;
+}
+
+/** Label of node i for the map: «en» or «en · ru». */
+export function labelOf(g, i, withRu = false) {
+  const en = headwordOf(g.ids[i]);
+  const ru = withRu ? g.meta?.ru?.[i] : '';
+  return ru ? `${en} · ${ru}` : en;
 }
 
 /**
- * Pure predicate builder: returns { nodeVisible(i), edgeVisible(k) } for the filters.
- * statusOf(i) → status group key (only used when f.mine).
+ * Pure predicate builder: returns { nodeVisible(i), edgeVisible(k), nodeMask, edgeMask } for the
+ * filters. The masks are computed once (O(n + m)), so reducers only read a byte per item.
+ * statusOf(i) → status group key, favOf(i) → boolean (both only used by the learner filters).
  */
-export function makeVisibility(g, f, statusOf = () => 'none', levels = LEVELS) {
-  const lv = f.levels && f.levels.size ? f.levels : null;
-  const et = f.edgeTypes && f.edgeTypes.size ? f.edgeTypes : null;
+export function makeVisibility(g, f, statusOf = () => 'none', levels = LEVELS, favOf = () => false) {
+  const lv = setOn(f.levels) ? f.levels : null;
+  const fn = setOn(f.fine) ? f.fine : null;
+  const ps = setOn(f.pos) ? f.pos : null;
+  const et = setOn(f.edgeTypes) ? f.edgeTypes : null;
+  const st = setOn(f.status) ? [...f.status] : null;
   const cl = Number.isInteger(f.cluster) && f.cluster >= 0 ? f.cluster : -1;
-  const nodeVisible = (i) => {
-    if (lv && !lv.has(levelCode(g.level[i], levels))) return false;
-    if (cl >= 0 && g.cluster[i] !== cl) return false;
-    if (f.mine && !isMine(statusOf(i))) return false;
-    return true;
-  };
-  const edgeVisible = (k) => {
-    if (et && !et.has(g.edgeTypes[g.edgeType[k]])) return false;
-    return nodeVisible(g.edgeSrc[k]) && nodeVisible(g.edgeTgt[k]);
-  };
-  return { nodeVisible, edgeVisible };
+  const meta = g.meta;
+  const nodeMask = new Uint8Array(g.n);
+  for (let i = 0; i < g.n; i++) {
+    let ok = true;
+    if (lv && !lv.has(levelCode(g.level[i], levels))) ok = false;
+    else if (cl >= 0 && g.cluster[i] !== cl) ok = false;
+    else if (fn && !(meta && meta.fine[i] !== 255 && fn.has(meta.fineList[meta.fine[i]]))) ok = false;
+    else if (ps && !(meta && meta.pos[i] !== 255 && ps.has(meta.posList[meta.pos[i]]))) ok = false;
+    else if (f.mine || st) {
+      const group = statusOf(i);
+      if (f.mine && !isMine(group)) ok = false;
+      else if (st) {
+        const fav = favOf(i);
+        ok = st.some((key) => statusMatches(key, group, fav));
+      }
+    }
+    nodeMask[i] = ok ? 1 : 0;
+  }
+  const edgeMask = new Uint8Array(g.m);
+  for (let k = 0; k < g.m; k++) {
+    edgeMask[k] = nodeMask[g.edgeSrc[k]] && nodeMask[g.edgeTgt[k]] && (!et || et.has(g.edgeTypes[g.edgeType[k]])) ? 1 : 0;
+  }
+  return { nodeVisible: (i) => nodeMask[i] === 1, edgeVisible: (k) => edgeMask[k] === 1, nodeMask, edgeMask };
 }
 
 /** Counts visible nodes and edges for the current filters. */
 export function countVisible(g, vis) {
   let nodes = 0;
   let edges = 0;
-  const nv = new Uint8Array(g.n);
-  for (let i = 0; i < g.n; i++) if (vis.nodeVisible(i)) { nv[i] = 1; nodes++; }
-  for (let k = 0; k < g.m; k++) if (nv[g.edgeSrc[k]] && nv[g.edgeTgt[k]] && vis.edgeVisible(k)) edges++;
+  for (let i = 0; i < g.n; i++) if (vis.nodeVisible(i)) nodes++;
+  for (let k = 0; k < g.m; k++) if (vis.edgeVisible(k)) edges++;
   return { nodes, edges };
+}
+
+/**
+ * Anchor of every cluster for the topic labels: the median position of its nodes (graph.json
+ * coordinates, y not flipped) and the node count. Clusters with fewer than `min` nodes are skipped.
+ */
+export function clusterAnchors(g, min = 8) {
+  const xs = g.clusters.map(() => []);
+  const ys = g.clusters.map(() => []);
+  for (let i = 0; i < g.n; i++) {
+    const c = g.cluster[i];
+    if (c < 0 || c >= xs.length) continue;
+    xs[c].push(g.x[i]);
+    ys[c].push(g.y[i]);
+  }
+  const med = (a) => { a.sort((p, q) => p - q); return a[a.length >> 1]; };
+  const out = [];
+  for (let c = 0; c < xs.length; c++) {
+    if (xs[c].length < min) continue;
+    out.push({ k: c, label: g.clusters[c], n: xs[c].length, x: med(xs[c]), y: med(ys[c]) });
+  }
+  return out;
 }
 
 /** Counts nodes per status group (for the legend). */

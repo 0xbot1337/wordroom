@@ -1,14 +1,15 @@
-// WebGL word map: graphology graph (built once, in idle-time chunks) + a sigma v4 renderer.
+// WebGL word map: graphology graph (built once per parsed graph, in idle-time chunks) + a sigma v4 renderer.
 // Everything that changes after the first paint (colour mode, filters, hover, selection,
-// learner statuses) goes through node/edge reducers and sigma.refresh() — the graph itself is
-// never rebuilt.
+// learner statuses, label mode) goes through node/edge reducers and sigma.refresh() — the graph
+// itself is never rebuilt, and Preact never re-renders on camera frames: the topic labels are a
+// DOM overlay that this class moves directly.
 // Imported dynamically by Map.jsx after webglAvailable() (sigma needs WebGL 2 at module load).
 import Graph from 'graphology';
 import Sigma from 'sigma';
-import { runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, levelCode } from './graph-data.js';
+import { runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, levelCode, labelOf } from './graph-data.js';
 
 // ---------------------------------------------------------------- graphology (cached)
-let built = null; // { g, graph }
+let built = new WeakMap(); // parsed graph → graphology graph
 
 /** Node size factor for the map's size: 20k points must not merge into one disc on a phone. */
 export function sizeScaleFor(el) {
@@ -24,34 +25,40 @@ export const nodeRadius = (size) => 0.7 + size * 0.55;
 
 /**
  * Builds the graphology graph from the parsed graph in idle-time chunks.
- * onProgress(fraction 0..1). Cached for the parsed graph instance.
+ * onProgress(fraction 0..1). Cached for the parsed graph instance (module level), so coming back
+ * to the map or switching modes never rebuilds it.
  */
 export async function buildGraphology(g, { onProgress, signal, schedule } = {}) {
-  if (built && built.g === g) { onProgress?.(1); return built.graph; }
+  const hit = built.get(g);
+  if (hit) { onProgress?.(1); return hit; }
   const graph = new Graph({ type: 'undirected', multi: false, allowSelfLoops: false });
   const total = g.n + g.m;
   await runChunked(g.n, (a, b) => {
     for (let i = a; i < b; i++) {
-      graph.addNode(g.ids[i], { i, x: g.x[i], y: -g.y[i], size: nodeRadius(g.size[i]), label: headwordOf(g.ids[i]) });
+      graph.addNode(g.ids[i], { i, x: g.x[i], y: -g.y[i], size: nodeRadius(g.size[i]), label: g.labels?.[i] ?? headwordOf(g.ids[i]) });
     }
-  }, { chunk: 2500, signal, schedule, onProgress: (done) => onProgress?.(done / total) });
+  }, { chunk: 4000, signal, schedule, onProgress: (done) => onProgress?.(done / total) });
   await runChunked(g.m, (a, b) => {
     for (let k = a; k < b; k++) {
       const s = g.ids[g.edgeSrc[k]];
       const t = g.ids[g.edgeTgt[k]];
       if (!graph.hasEdge(s, t)) graph.addEdge(s, t, { k, size: 0.6 });
     }
-  }, { chunk: 5000, signal, schedule, onProgress: (done) => onProgress?.((g.n + done) / total) });
-  built = { g, graph };
+  }, { chunk: 8000, signal, schedule, onProgress: (done) => onProgress?.((g.n + done) / total) });
+  built.set(g, graph);
   return graph;
 }
 
-export function __resetBuilt() { built = null; }
+export function __resetBuilt() { built = new WeakMap(); }
 
 export { webglAvailable } from './webgl.js';
 
 const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const duration = (ms) => (reducedMotion() ? 0 : ms);
+
+const HOVER_IN_MS = 40; // hover intent: ignore a cursor that only passes over a node
+const HOVER_OUT_MS = 90; // …and do not flicker when it moves between neighbours
+const EDGES_BELOW_RATIO = 0.5; // base edges are drawn only when zoomed in (or around the focused word)
 
 // ---------------------------------------------------------------- renderer
 export class MapRenderer {
@@ -60,7 +67,8 @@ export class MapRenderer {
    * @param graph graphology graph from buildGraphology
    * @param g parsed graph
    * @param palette readPalette() result
-   * @param opts { font, levels, onClickNode(i), onClickStage(), onHover(i|-1), onContextLost(), onContextRestored() }
+   * @param opts { font, levels, labels (overlay element), labelThreshold, onClickNode(i), onClickStage(), onHover(i, {x, y}|null),
+   *               onContextLost(), onContextRestored() }
    */
   constructor(container, graph, g, palette, opts = {}) {
     this.g = g;
@@ -75,6 +83,8 @@ export class MapRenderer {
     this.hovered = -1;
     this.selected = -1;
     this.focusSet = new Set();
+    this.labelRu = false;
+    this.edgesOn = true;
     this.sizeScale = sizeScaleFor(container);
     this.colors = new Array(g.n);
     this.dimColors = new Array(g.n);
@@ -91,19 +101,21 @@ export class MapRenderer {
       settings: {
         itemSizesReference: 'screen',
         autoRescale: 'once',
-        stagePadding: 24,
-        labelDensity: 0.6,
-        labelGridCellSize: 80,
-        labelRenderedSizeThreshold: 6.5,
+        stagePadding: 28,
+        // Labels: few, big and only while the camera rests (hideLabelsOnMove), so panning stays at 60 fps.
+        labelDensity: 0.5,
+        labelGridCellSize: 110,
+        labelRenderedSizeThreshold: opts.labelThreshold ?? 6.5,
         minCameraRatio: 0.03,
         maxCameraRatio: 2.5,
-        zoomDuration: duration(200),
-        inertiaDuration: reducedMotion() ? 0 : 300,
+        zoomDuration: duration(220),
+        inertiaDuration: reducedMotion() ? 0 : 350,
         enableEdgeEvents: false,
         enableNodeDrag: false,
-        hideEdgesOnMove: false,
-        hideLabelsOnMove: false,
+        hideEdgesOnMove: true,
+        hideLabelsOnMove: true,
         minEdgeThickness: 0.6,
+        antialiasEdges: false,
         allowInvalidContainer: true,
       },
       nodeReducer: (key, data, attrs) => this.reduceNode(attrs.i, data, font),
@@ -112,10 +124,13 @@ export class MapRenderer {
     const s = this.sigma;
     s.on('enterNode', ({ node }) => this.hover(graph.getNodeAttribute(node, 'i')));
     s.on('leaveNode', () => this.hover(-1));
-    s.on('clickNode', ({ node }) => opts.onClickNode?.(graph.getNodeAttribute(node, 'i')));
+    s.on('clickNode', ({ node }) => { this.hover(-1, true); opts.onClickNode?.(graph.getNodeAttribute(node, 'i')); });
     s.on('clickStage', () => opts.onClickStage?.());
     s.on('webglContextLost', () => opts.onContextLost?.());
     s.on('webglContextRestored', () => opts.onContextRestored?.());
+    // Camera frames only touch the overlay (direct DOM) and flip the «edges» flag at a zoom threshold.
+    this.cameraHandler = () => this.onCamera();
+    s.getCamera().on('updated', this.cameraHandler);
     if (typeof ResizeObserver === 'function') {
       this.ro = new ResizeObserver(() => {
         try {
@@ -123,6 +138,7 @@ export class MapRenderer {
           if (next !== this.sizeScale) { this.sizeScale = next; s.refresh(); }
           s.resize();
           s.scheduleRender?.();
+          this.scheduleOverlay();
         } catch { /* killed */ }
       });
       this.ro.observe(container);
@@ -152,6 +168,7 @@ export class MapRenderer {
     if (!this.vis.nodeVisible(i)) return { visibility: 'hidden', labelVisibility: 'hidden' };
     const { palette } = this;
     const res = { color: this.colors[i], size: (data.size ?? 1) * this.sizeScale, labelColor: palette.ink, labelFont: font, labelSize: 13 };
+    if (this.labelRu) res.label = labelOf(this.g, i, true);
     const focus = this.hovered >= 0 ? this.hovered : this.selected;
     if (focus >= 0) {
       if (i === focus || i === this.selected) {
@@ -161,8 +178,11 @@ export class MapRenderer {
           labelSize: 15,
           depth: 'topNodes',
           zIndex: 2,
-          // No label backdrop: sigma 4 draws it above the label text, which hid the word.
           color: i === this.selected ? palette.accent : this.colors[i],
+          backdropVisibility: 'visible',
+          backdropArea: 'node',
+          backdropColor: palette.glow,
+          backdropPadding: 4,
         });
       } else if (this.focusSet.has(i)) {
         Object.assign(res, { labelVisibility: 'visible', depth: 'topNodes', zIndex: 1 });
@@ -185,6 +205,7 @@ export class MapRenderer {
       if (a === focus || b === focus) return { color: this.edgeColors[type] ?? this.palette.line, size: 1.6, depth: 'topEdges', zIndex: 1 };
       return { visibility: 'hidden' };
     }
+    if (this.edgesOn === false) return { visibility: 'hidden' };
     return { color: this.edgeBase[type] ?? this.palette.line, size: 0.6 };
   }
 
@@ -204,6 +225,7 @@ export class MapRenderer {
     this.mode = mode;
     this.recolor();
     this.refresh();
+    this.scheduleOverlay();
   }
 
   /** statusOf(i) → status group key. Recolours when the mode is «status». */
@@ -212,25 +234,48 @@ export class MapRenderer {
     if (this.mode === 'status') { this.recolor(); this.refresh(); }
   }
 
+  /** Labels with the Russian translation («English + русский»). */
+  setLabelMode(ru) {
+    if (Boolean(ru) === this.labelRu) return;
+    this.labelRu = Boolean(ru);
+    this.refresh();
+  }
+
   setVisibility(vis, edgeTypesAllowed = null) {
     this.vis = vis;
     this.edgeTypesAllowed = edgeTypesAllowed && edgeTypesAllowed.size ? edgeTypesAllowed : null;
     this.updateFocusSet();
     this.refresh(true);
+    this.scheduleOverlay(true);
   }
 
-  hover(i) {
-    if (i === this.hovered) return;
-    this.hovered = i;
-    this.updateFocusSet();
-    this.refresh();
-    this.opts.onHover?.(i);
+  /** Hover with intent delay; `now` applies at once (click). The card gets the node's viewport position. */
+  hover(i, now = false) {
+    clearTimeout(this.hoverTimer);
+    const apply = () => {
+      if (i === this.hovered || !this.sigma) return;
+      this.hovered = i;
+      this.updateFocusSet();
+      this.refresh();
+      this.opts.onHover?.(i, i >= 0 ? this.viewportOf(i) : null);
+    };
+    if (now) apply();
+    else this.hoverTimer = setTimeout(apply, i >= 0 ? HOVER_IN_MS : HOVER_OUT_MS);
   }
 
   select(i) {
     this.selected = i ?? -1;
     this.updateFocusSet();
     this.refresh();
+  }
+
+  /** Viewport (container) position of node i in CSS px, or null. */
+  viewportOf(i) {
+    try {
+      const a = this.graph.getNodeAttributes(this.g.ids[i]);
+      const p = this.sigma.graphToViewport({ x: a.x, y: a.y });
+      return { x: p.x, y: p.y, r: (a.size ?? 2) * this.sizeScale };
+    } catch { return null; }
   }
 
   /** Moves the camera to a node (framed coordinates) and zooms in. */
@@ -256,14 +301,32 @@ export class MapRenderer {
         y += b.y - a.y;
       } catch { /* keep the plain centre */ }
     }
-    return cam.animate({ x, y, ratio: r }, { duration: duration(450) });
+    return cam.animate({ x, y, ratio: r }, { duration: duration(550), easing: 'cubicInOut' });
+  }
+
+  /** Flies to the box around the given node indices (the visible nodes of a cluster / filter). */
+  fitNodes(indices, { pad = 1.25, maxRatio = 1, offsetX = 0 } = {}) {
+    if (!this.sigma || !indices.length) return Promise.resolve();
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    for (const i of indices) {
+      const a = this.graph.getNodeAttributes(this.g.ids[i]);
+      if (a.x < x0) x0 = a.x;
+      if (a.x > x1) x1 = a.x;
+      if (a.y < y0) y0 = a.y;
+      if (a.y > y1) y1 = a.y;
+    }
+    const p0 = this.sigma.graphToFramedGraph({ x: x0, y: y0 });
+    const p1 = this.sigma.graphToFramedGraph({ x: x1, y: y1 });
+    const span = Math.max(Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y), 0.02);
+    const ratio = Math.min(maxRatio, Math.max(0.03, span * pad));
+    return this.sigma.getCamera().animate({ x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, ratio }, { duration: duration(600), easing: 'cubicInOut' });
   }
 
   zoomIn() { return this.sigma?.getCamera().zoomIn({ duration: duration(200) }); }
 
   zoomOut() { return this.sigma?.getCamera().zoomOut({ duration: duration(200) }); }
 
-  reset() { return this.sigma?.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: duration(300) }); }
+  reset() { return this.sigma?.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: duration(350), easing: 'cubicInOut' }); }
 
   /** Pans by a fraction of the viewport (keyboard arrows). */
   pan(dx, dy) {
@@ -272,10 +335,89 @@ export class MapRenderer {
     cam.animate({ x: cam.x + dx * 0.15 * cam.ratio, y: cam.y + dy * 0.15 * cam.ratio }, { duration: duration(150) });
   }
 
+  // ---- camera + topic labels (DOM overlay, moved without Preact)
+  onCamera() {
+    const on = this.sigma.getCamera().ratio < EDGES_BELOW_RATIO;
+    if (on !== this.edgesOn) {
+      this.edgesOn = on;
+      // only matters while nothing is focused (focus draws its own edges)
+      if (this.hovered < 0 && this.selected < 0) this.refresh();
+    }
+    this.scheduleOverlay();
+  }
+
+  /**
+   * Topic labels: anchors [{ k, label, n, x, y }] (graph.json coordinates) drawn as text over the
+   * map while the camera is zoomed out; `color(k)` gives the text colour. Empty list removes them.
+   */
+  setAnchors(anchors, color = () => this.palette.ink2) {
+    this.anchors = anchors || [];
+    this.anchorColor = color;
+    const host = this.opts.labels;
+    if (!host) return;
+    host.textContent = '';
+    this.anchorEls = this.anchors.map((a) => {
+      const el = document.createElement('span');
+      el.className = 'map-topic';
+      el.textContent = a.label;
+      host.appendChild(el);
+      return el;
+    });
+    this.scheduleOverlay(true);
+  }
+
+  scheduleOverlay(recount = false) {
+    if (recount) this.anchorCounts = null;
+    if (this.overlayRaf || !this.anchors?.length) return;
+    this.overlayRaf = requestAnimationFrame(() => { this.overlayRaf = 0; this.updateOverlay(); });
+  }
+
+  updateOverlay() {
+    if (!this.sigma || !this.anchors?.length) return;
+    const { g } = this;
+    if (!this.anchorCounts) {
+      // visible nodes per cluster (filters): a topic with nothing visible loses its label
+      this.anchorCounts = new Int32Array(g.clusters.length);
+      for (let i = 0; i < g.n; i++) if (this.vis.nodeVisible(i) && g.cluster[i] >= 0) this.anchorCounts[g.cluster[i]]++;
+    }
+    const ratio = this.sigma.getCamera().ratio;
+    const alpha = this.opts.anchorsAlways || ratio > 0.45 ? 1 : Math.max(0, (ratio - 0.12) / 0.33);
+    const { width, height } = this.sigma.getDimensions();
+    const taken = [];
+    const order = this.anchors.map((a, k) => k).sort((p, q) => this.anchors[q].n - this.anchors[p].n);
+    for (const k of order) {
+      const a = this.anchors[k];
+      const el = this.anchorEls[k];
+      if (!el) continue;
+      let show = alpha > 0.02 && this.anchorCounts[a.k] > 0;
+      let p = null;
+      if (show) {
+        p = this.sigma.graphToViewport({ x: a.x, y: -a.y });
+        const w = a.label.length * 7.2 + 14;
+        const box = [p.x - w / 2, p.y - 11, p.x + w / 2, p.y + 11];
+        if (box[2] < 0 || box[0] > width || box[3] < 0 || box[1] > height) show = false;
+        else if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) show = false;
+        else taken.push(box);
+      }
+      if (show) {
+        el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -50%)`;
+        el.style.opacity = String(alpha);
+        el.style.color = this.anchorColor(a.k);
+        el.hidden = false;
+      } else if (!el.hidden) {
+        el.hidden = true;
+      }
+    }
+  }
+
   kill() {
+    clearTimeout(this.hoverTimer);
+    if (this.overlayRaf) cancelAnimationFrame(this.overlayRaf);
     this.ro?.disconnect();
     this.ro = null;
+    try { this.sigma?.getCamera().off?.('updated', this.cameraHandler); } catch { /* gone */ }
     try { this.sigma?.kill(); } catch { /* already gone */ }
     this.sigma = null;
+    if (this.opts.labels) this.opts.labels.textContent = '';
   }
 }

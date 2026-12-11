@@ -6,10 +6,14 @@ import { getSearch } from '../../lib/data.js';
 import { useDebouncedValue } from '../../lib/hooks.js';
 import { searchWords } from './graph-data.js';
 
-export function MapSearch({ inGraph, onPick }) {
+/**
+ * `find(query) → rows` replaces search.json (phrasal map: rows { id, en, ru, level }); `placeholder` / `label` override the texts.
+ */
+export function MapSearch({ inGraph, onPick, find = null, placeholder = 'Найти слово: happy или счастливый', label = 'Найти слово на карте' }) {
   const [q, setQ] = useState('');
   const [index, setIndex] = useState(null);
-  const [state, setState] = useState('idle'); // idle | loading | ready | error
+  const [localState, setState] = useState('idle'); // idle | loading | ready | error
+  const state = find ? 'ready' : localState;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef(null);
@@ -22,7 +26,10 @@ export function MapSearch({ inGraph, onPick }) {
     getSearch().then((s) => { setIndex(s); setState('ready'); }, () => setState('error'));
   };
 
-  const results = useMemo(() => (index && dq ? searchWords(index, dq, inGraph, 8) : []), [index, dq, inGraph]);
+  const results = useMemo(() => {
+    if (find) return dq ? find(dq) : [];
+    return index && dq ? searchWords(index, dq, inGraph, 8) : [];
+  }, [index, dq, inGraph, find]);
   useEffect(() => { setActive(0); }, [dq]);
 
   const pick = (r) => {
@@ -52,8 +59,8 @@ export function MapSearch({ inGraph, onPick }) {
         value={q}
         onInput={(v) => { setQ(v); setOpen(true); ensureIndex(); }}
         onSubmit={() => pick(results[active] ?? results[0])}
-        label="Найти слово на карте"
-        placeholder="Найти слово: happy или счастливый"
+        label={label}
+        placeholder={placeholder}
         inputRef={inputRef}
         role="combobox"
         aria-autocomplete="list"
