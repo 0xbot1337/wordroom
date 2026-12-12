@@ -49,12 +49,30 @@ it('rejects silence and detects dominant sound bands or syllables',()=>{
   expect(cue(sound,false)).toBe(0);
   expect(cue([...Array(5).fill({power:.4,noise:0}),...Array(5).fill({power:0}),...Array(4).fill({power:.18,noise:0})],true)).toBe(0);
 });
+it('branches on the restaurant reply and opens the report without sending it',async()=>{
+  store.__resetStore({storage:createStorage({memory:true})});
+  await store.load();
+  store.updateSettings({level:'B1'});
+  const root=document.createElement('div');
+  document.body.appendChild(root);
+  try{
+    act(()=>render(<Path query={{kind:'talk'}}/>,root));
+    const click=label=>act(()=>[...root.querySelectorAll('button')].find(x=>x.textContent===label).click());
+    click('Could we have the bill?');
+    expect(root.textContent).toContain('Does the soup contain nuts?');
+    click('Дальше');
+    expect(root.textContent).toContain('Please note that the soup contains nuts.');
+    click('Сообщить об ошибке');
+    expect(document.body.textContent).toContain('Отправить на проверку');
+  }finally{render(null,root);root.remove();}
+});
 it('saves completed grammar practice to personal history',async()=>{
   store.__resetStore({storage:createStorage({memory:true})});
   await store.load();
   const root=document.createElement('div');
   try{
-    act(()=>render(<Path query={{kind:'fix',topic:'prep'}}/>,root));
+    const topic=diagnose('in','on','Prepositions');
+    act(()=>render(<Path query={{kind:'fix',topic}}/>,root));
     expect(root.textContent).toContain('Предлоги');
     for(const answer of ['on','at','in']){
       act(()=>[...root.querySelectorAll('.path-answer')].find(x=>x.textContent===answer).click());
