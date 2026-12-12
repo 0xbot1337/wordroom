@@ -20,7 +20,13 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
     return () => cancelRaf(id);
   }, []);
   const s = stats ?? {};
-  const tiles = [
+  const cardsOnly = !s.answers && (s.selfRatings || s.skipped);
+  const tiles = cardsOnly ? [
+    { label: 'Слов оценено', value: s.selfRatedWords, hint: 'Оценок с повторами — ' + s.selfRatings },
+    { label: 'Отмечено «Снова»', value: s.againKeys.length },
+    { label: 'Без оценки', value: s.skipped },
+    { label: 'Время', value: formatMinutes(s.ms ?? 0) },
+  ] : [
     { label: 'Верных ответов', value: s.pct == null ? '—' : `${s.pct} %`, hint: s.answers ? `${s.correct} из ${s.answers}` : 'заданий не было' },
     { label: 'Новых слов выучено', value: String(s.learned ?? 0), hint: s.known ? `ещё ${countLabel(s.known, WORD_FORMS)} ты уже знал` : null },
     { label: 'Повторено', value: String(s.reviewed ?? 0), hint: null },
@@ -32,7 +38,12 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
     <section class="summary" aria-labelledby="summary-title">
       <div class="summary__head">
         <h2 id="summary-title" class="summary__title" tabIndex={-1} ref={head}>{title}</h2>
-        <p class="summary__lead">{leadText(s)}</p>
+        <p class="summary__lead">{cardsOnly
+          ? 'В карточках ты оцениваешь себя сам. Для проверки выбери упражнение с ответами.'
+          : leadText(s)}</p>
+        {!cardsOnly && Boolean(s.selfRatings || s.skipped) && <p class="summary__lead">
+          Самооценок — {s.selfRatings}, пропущено — {s.skipped}. В точность входят только проверяемые ответы.
+        </p>}
       </div>
       <dl class="summary__stats">
         {tiles.map((tile) => (
@@ -49,7 +60,7 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
       </p>
       {mistakes.length > 0 && (
         <div class="summary__mistakes">
-          <h3 class="summary__subtitle">{plural(mistakes.length, ['Слово с ошибкой', 'Слова с ошибками', 'Слова с ошибками'])}</h3>
+          <h3 class="summary__subtitle">{s.againKeys?.length ? 'Стоит повторить' : plural(mistakes.length, ['Слово с ошибкой', 'Слова с ошибками', 'Слова с ошибками'])}</h3>
           <ul class="summary__list" role="list">
             {mistakes.slice(0, 8).map((it) => (
               <li key={it.key}>

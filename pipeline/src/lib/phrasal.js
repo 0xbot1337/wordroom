@@ -3,6 +3,7 @@
 // (inflected verb + particle, also separated: "turn it off"); the LLM `phrasal` answers annotate them.
 import { cleanMarkup, isSensitive, mentionsTomMary } from './util.js';
 import { senseOk } from './sources-load.js';
+import { extraVerbs } from './expansion.js';
 import { LEVEL_CODES } from './agent.js';
 import { comboD, fineOf, groupOf } from './fine.js';
 
@@ -163,6 +164,12 @@ export function buildPhrasal({ base, en, corpus, lemmaForms, lemmatization, resu
     const examples = c.ex.map((i) => corpus.sents[i]).filter((t) => !isSensitive(t, c.w)).sort((a, b) => (mentionsTomMary(a) - mentionsTomMary(b)) || a.length - b.length).slice(0, 2);
     requests.add('phrasal', { key: c.w, en: c.w, senses, ...(examples.length ? { examples } : {}) }, -c.score);
     nReq++;
+  }
+  const existing = new Set([...legacyEn, ...added.map(a => a.c.w)]);
+  for (const item of extraVerbs()) {
+    if (existing.has(item.c.w)) continue;
+    existing.add(item.c.w);
+    added.push(item);
   }
   for (const { c, res } of added) {
     let id = lockSec[c.w];

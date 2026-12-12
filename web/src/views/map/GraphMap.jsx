@@ -16,6 +16,7 @@ import {
   attachMeta, clusterAnchors, scheduleIdle,
 } from './graph-data.js';
 import { loadParsedGraph, loadPhrasalGraph } from './graph-store.js';
+import { initialLight, saveLight } from './map-mode.js';
 import { webglAvailable } from './webgl.js';
 import { readPalette } from './palette.js';
 import { WordPanel } from './WordPanel.jsx';
@@ -93,6 +94,8 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
   const [groups, setGroups] = useState({});
   const [palette, setPalette] = useState(null);
   const [metaTick, setMetaTick] = useState(0);
+  const [light, setLight] = useState(initialLight);
+  const [fallback, setFallback] = useState(false);
   const [nonce, setNonce] = useState(0);
   const [mode, setModeState] = useState(pref.mode);
   const [filters, setFiltersState] = useState(pref.filters);
@@ -107,6 +110,7 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
   const panelTitleId = `map-word-${useId()}`;
   useSessionMode(learning > 0);
 
+  const useLight = light || fallback;
   const setMode = (m) => { pref.mode = m; setModeState(m); };
   const setFilters = (f) => { pref.filters = f; fitRequest.current = true; setFiltersState(f); };
   const setLabelRu = (v) => { pref.labelRu = v; setLabelRuState(v); };
@@ -121,8 +125,11 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
         setError(null);
         setPhase('loading');
         mark('map:start');
-        // sigma + graphology are a separate chunk, fetched in parallel with the data file.
-        const rendererModule = webglAvailable() ? import('./map-renderer.js') : null;
+        // No WebGL probe or full renderer download on low-memory devices.
+        const canvas = typeof CanvasRenderingContext2D !== 'undefined';
+        const webgl = !useLight && webglAvailable();
+        if (!webgl && !useLight && canvas) { setFallback(true); return; }
+        const rendererModule = webgl ? import('./map-renderer.js') : canvas ? import('./lite-renderer.js') : null;
         rendererModule?.catch(() => {});
         let parsed;
         if (phrasalMap) {
@@ -143,8 +150,8 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
         if (ctrl.signal.aborted) return;
         setPhase('building');
         // Big map: first paint with nodes only (edges are hidden until zoomed in anyway), edges join when idle.
-        const deferEdges = parsed.m > 8000;
-        const graph = await buildGraphology(parsed, { signal: ctrl.signal, onProgress: setBuildProgress, edges: !deferEdges });
+        const deferEdges = !useLight && parsed.m > 8000;
+        const graph = useLight ? null : await buildGraphology(parsed, { signal: ctrl.signal, onProgress: setBuildProgress, edges: !deferEdges });
         if (ctrl.signal.aborted || !canvasRef.current) return;
         mark('map:graph');
         const font = getComputedStyle(stageRef.current).getPropertyValue('--font-ui').trim() || 'sans-serif';
@@ -157,16 +164,17 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
           onClickNode: (i) => selectRef.current(i, { move: false }),
           onClickStage: () => selectRef.current(-1),
           onHover: (i, pos) => { hoverInfo.value = i >= 0 && pos ? { i, ...pos } : null; },
-          onContextLost: () => setLost(true),
+          onContextLost: () => canvas ? setFallback(true) : setLost(true),
           onContextRestored: () => setLost(false),
         });
         rendRef.current = renderer;
         mark('map:sigma');
         // phrasal map: the particle hubs carry their own labels (no overlay, no doubled text)
-        renderer.setAnchors(
+        if (!useLight) renderer.setAnchors(
           phrasalMap ? [] : clusterAnchors(parsed),
           (k) => (renderer.mode === 'cluster' ? pal.clusters[k] ?? pal.ink2 : pal.ink2),
         );
+        if (selected >= 0) renderer.focusNode(selected, { offsetX: panelOffset() });
         setLost(false);
         setPhase('ready');
         if (deferEdges) {
@@ -183,7 +191,11 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
         }
         requestAnimationFrame(() => { mark('map:ready'); measure('map: data → first render', 'map:data', 'map:ready'); measure('map: total', 'map:start', 'map:ready'); measure('map: graphology', 'map:data', 'map:graph'); measure('map: sigma init', 'map:graph', 'map:sigma'); });
       } catch (err) {
-        if (err?.aborted) return;
+        if (ctrl.signal.aborted || err?.aborted) return;
+        if (!useLight && typeof CanvasRenderingContext2D !== 'undefined' && /webgl|context|sigma/i.test(String(err?.message))) {
+          setFallback(true);
+          return;
+        }
         if (/webgl/i.test(String(err?.message))) { setPhase('nowebgl'); return; }
         setError(err);
         setPhase('error');
@@ -195,7 +207,7 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
       rendRef.current = null;
       hoverInfo.value = null;
     };
-  }, [nonce, learning > 0, kind]);
+  }, [nonce, learning > 0, kind, useLight]);
 
   // ---- Russian glosses, parts of speech and fine levels come from search.json: loaded when the map is idle
   useEffect(() => {
@@ -366,8 +378,17 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
   return (
     <>
       <div class="map-head">
-        <p class="map-head__lead tabular">{lead}</p>
+        <p class="map-head__lead tabular">{lead}{useLight && ready && <small class="map-light-note">
+          {fallback ? 'WebGL недоступен. ' : ''}Приблизь карту, чтобы увидеть больше точек. Выбери слово для показа связей.
+        </small>}</p>
         <div class="map-head__tools">
+          <Button variant={useLight ? 'primary' : 'secondary'} aria-pressed={useLight}
+            title="Упрощённая графика без WebGL. Чтобы увидеть связи, выбери слово."
+            onClick={() => {
+              setFallback(false);
+              saveLight(!useLight);
+              setLight(!useLight);
+            }}>Лёгкая карта</Button>
           <Segmented label="Цвет точек" options={MODES[kind]} value={mode} onChange={setMode} size="s" />
           <Segmented label="Подписи" options={LABEL_MODES} value={labelRu ? 'ru' : 'en'} onChange={(v) => setLabelRu(v === 'ru')} size="s" />
         </div>

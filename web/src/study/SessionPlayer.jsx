@@ -279,6 +279,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
             item={item}
             view={view}
             pool={run.pool}
+            allowSkip={mode === 'practice'}
             progressItem={progress.value.get(entry.key)}
             onAnswer={onAnswer}
             onNext={onNext}
@@ -295,7 +296,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
             title={`${title}: готово`}
             stats={sessionStats(session, { activeMs: activeMs.current })}
             nextDue={nextDueCounts(progress.value, nowFn())}
-            mistakes={sessionStats(session).mistakeKeys.map((k) => items.get(k)).filter(Boolean)}
+            mistakes={sessionStats(session).retryKeys.map((k) => items.get(k)).filter(Boolean)}
             onDetails={(it) => setSheet(it)}
             onHome={exit}
             onMore={more}
@@ -320,7 +321,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
 }
 
 /** One step: waits briefly for the item's details, then renders the right exercise. */
-function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetails, rng, autoplay, now }) {
+function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNext, onDetails, rng, autoplay, now }) {
   const { details, ready } = useDetails(item, { timeout: DETAILS_WAIT });
   if (!ready) {
     return (
@@ -334,7 +335,7 @@ function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetai
     case 'intro':
       return <IntroCard {...common} />;
     case 'card':
-      return <FlashCard {...common} direction={view.direction} card={progressItem?.card ?? null} now={now} />;
+      return <FlashCard {...common} allowSkip={allowSkip} direction={view.direction} card={progressItem?.card ?? null} now={now} />;
     case 'choice':
       return <ChoiceExercise {...common} direction={view.direction} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} rng={rng} />;
     case 'listen':

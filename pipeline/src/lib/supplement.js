@@ -2,6 +2,7 @@ import { LEVELS } from './util.js';
 import { frequencyMap, fineOf } from './fine.js';
 import { phraseZipf } from './wordfreq.js';
 import { buildGloss } from './forms.js';
+import { extraWords } from './expansion.js';
 import { supplement } from './supplement-data.js';
 
 // Run only after v3 selection. Extend its indexes without rerunning candidate selection,
@@ -10,7 +11,7 @@ export function addSupplement({ entries, byLemma, lock, usedIds, v3, freq, ancho
   const added = [];
   const difficulty = frequencyMap(anchors);
   const assoc = v3.rel.types.indexOf('assoc');
-  for (const row of supplement) {
+  for (const row of [...supplement, ...extraWords()]) {
     const { en, pos, ru, def, level, topic, examples, forms, variants, senses = [] } = row;
     const key = en.toLowerCase();
     if (byLemma.has(key)) continue;

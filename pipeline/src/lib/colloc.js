@@ -10,6 +10,8 @@ import { senseOk } from './sources-load.js';
 import { COLLOC_PATTERNS } from './agent.js';
 import { comboD, fineOf, groupOf } from './fine.js';
 import { normCand } from './russian.js';
+import { readRows } from './expansion.js';
+import { LEVELS } from './util.js';
 import { slug } from './phrasal.js';
 
 export const PATTERN_RU = {
@@ -339,6 +341,28 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
       keep.add(row.id);
     }
     for (let i = rows.length - 1; i >= 0; i--) if (!keep.has(rows[i].id)) rows.splice(i, 1);
+  }
+  // Append editorial phrases after the corpus cap to preserve previously learned ids.
+  const lemmas = new Map(entries.map(e => [e.en.toLowerCase(), e]));
+  const included = new Set(rows.map(r => r.en.toLowerCase()));
+  for (const [level, en, ru, ex, exRu, pattern, head] of [...readRows('pairs', 7), ...readRows('idioms', 7)]) {
+    const k = en.toLowerCase();
+    if (included.has(k)) continue;
+    const word = lemmas.get(head.toLowerCase());
+    if (!word) throw new Error('Unknown phrase head ' + head + ' for ' + en);
+    let id = lockSec[k];
+    if (!id) {
+      id = 'c:' + slug(k);
+      let i = 2;
+      while (usedIds.has(id)) id = 'c:' + slug(k) + '-' + i++;
+      lockSec[k] = id;
+      usedIds.add(id);
+    }
+    const parts = k.split(/\s+/).map(w => lemmas.get(w)).filter(w => w && POSN[w.pos]).map(w => w.id);
+    const d = 2 * LEVELS.indexOf(level) + (pattern === 'idiom' ? 1.2 : 0.6);
+    rows.push({ id, en, ru, head: word.id, level, fine: fineOf(d), pattern, ex, exRu, n: 0,
+      parts: [...new Set([word.id, ...parts])], d, src: ['wordroom'], def: '' });
+    included.add(k);
   }
   rows.sort((x, y) => x.d - y.d || y.n - x.n || (x.en < y.en ? -1 : 1));
   // ---------- requests ----------

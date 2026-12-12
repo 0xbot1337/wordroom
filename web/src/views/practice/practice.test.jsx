@@ -168,7 +168,29 @@ describe('Practice run', () => {
     expect(window.location.hash).toBe('#/practice?c=phrasal&mode=quiz');
   });
 
-  it('runs cards, then «Повторить ошибки» repeats the wrong ones', async () => {
+  it('space only flips even with a focused rating, browsing writes no answers', async () => {
+    render(<PracticeRun params={{mode:'cards'}} query={{c:'words',scope:'A1',n:'10',order:'order',list:'all'}}/>,root);
+    await until(()=>root.querySelector('.ex--card'));
+    const key=(key,target=document)=>target.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+    key(' ');
+    await until(()=>root.querySelector('.ex-rate__btn'));
+    const rating=root.querySelector('.ex-rate__btn');
+    rating.focus();
+    expect(key(' ',rating)).toBe(false);
+    await until(()=>!root.querySelector('.ex-rate__btn'));
+    expect(store.reviews.value).toHaveLength(0);
+    for(let i=0;i<12 && !root.querySelector('.summary');i++){
+      key('ArrowRight');
+      await tick(20);
+    }
+    await until(()=>root.querySelector('.summary'));
+    expect(root.querySelector('.summary').textContent).not.toContain('%');
+    expect(root.querySelector('.summary').textContent).toContain('Слов оценено0');
+    expect(store.reviews.value).toHaveLength(0);
+    expect(store.getItem('words','A1:cat')).toBeNull();
+  });
+
+  it('keeps flashcard self-ratings separate and repeats cards marked again', async () => {
     render(<PracticeRun params={{ mode: 'cards' }} query={{ c: 'words', scope: 'A1', n: '10', order: 'order', list: 'all' }} />, root);
     await until(() => root.querySelector('.ex--card'));
     expect(root.querySelector('h1').textContent).toBe('Карточки');
@@ -191,15 +213,17 @@ describe('Practice run', () => {
     // practice does not count as the daily goal
     expect(store.daily.value.goalMet).toBe(false);
 
-    const repeat = await (async () => { await until(() => byText(root, 'button', 'Повторить ошибки')); return byText(root, 'button', 'Повторить ошибки'); })();
-    expect(repeat.textContent).toContain('Повторить ошибки (1)');
+    const repeat = await (async () => { await until(() => byText(root, 'button', 'Повторить слова')); return byText(root, 'button', 'Повторить слова'); })();
+    expect(repeat.textContent).toContain('Повторить слова (1)');
+    expect(root.querySelector('.summary').textContent).not.toContain('%');
+    expect(root.querySelector('.summary').textContent).toContain('Отмечено «Снова»1');
     repeat.click();
     await until(() => root.querySelector('.ex--card'));
-    expect(root.querySelector('h1').textContent).toBe('Карточки: работа над ошибками');
+    expect(root.querySelector('h1').textContent).toBe('Карточки · повторение');
     expect(root.querySelector('.session__counter').textContent).toBe('0/1');
     await rateCurrent(3);
     await until(() => root.querySelector('.summary'));
-    expect(byText(root, 'button', 'Повторить ошибки')).toBeFalsy();
+    expect(byText(root, 'button', 'Повторить слова')).toBeFalsy();
     byText(root, 'button', 'К упражнениям').click();
     expect(window.location.hash).toBe('#/practice');
   });

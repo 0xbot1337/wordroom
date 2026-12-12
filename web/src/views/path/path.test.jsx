@@ -3,7 +3,7 @@ import {render} from 'preact';
 import {act} from 'preact/test-utils';
 import {story,scenes,levels} from './reading.js';
 import {schedule,goals,duration,diagnose} from './plan.js';
-import {conversation} from './dialogues.js';
+import {conversation,scripts} from './dialogues.js';
 import {cue} from './voice.js';
 import Path from './Path.jsx';
 import {createStorage} from '../../lib/storage.js';
@@ -39,6 +39,37 @@ it('keeps dialogue branches playable at each level',()=>{
     for(const q of doc.questions)expect(q.options).toContain(q.answer);
   }
 });
+it('covers every title before repeating for every goal and level, including the inference task',()=>{
+  expect(new Set(scenes.map(x=>x[0])).size).toBe(64);
+  expect(new Set(scripts.map(x=>x[1])).size).toBe(48);
+  for(const goal of Object.keys(goals))for(const level of levels){
+    const seen=[];
+    for(let n=0;n<scripts.length;n++){
+      const d=conversation(goal,n,level,undefined,seen);
+      expect(seen).not.toContain(d.title);
+      seen.push(d.title);
+      expect(d.questions).toHaveLength(['B2','C1','C2'].includes(level)?3:2);
+      for(const q of d.questions){
+        expect(q.line && q.hint).toBeTruthy();
+        expect(new Set(q.options).size).toBe(level==='A1'?2:3);
+        expect(q.options).toContain(q.answer);
+      }
+    }
+  }
+});
+it('supports explicit library choices and fills all reading slots',()=>{
+  for(const level of levels) for(const [picked] of scenes){
+    const doc=story({items:new Map(),level,picked});
+    expect(doc.title).toBe(picked);
+    expect(doc.text).not.toMatch(/@|\ba [aeiou]\w+/i);
+    for(const q of doc.questions){
+      expect(new Set(q.options).size).toBe(level==='A1'?2:3);
+      expect(q.options).toContain(q.answer);
+    }
+  }
+  expect(conversation('life',0,'B2','Скидка за объём').title).toBe('Скидка за объём');
+});
+
 it('distinguishes mistakes without grading empty answers',()=>{
   for(const [a,b,result] of [['the book','a book','article'],['I am','am I','order'],['in','on','prep'],['play','plays','agreement'],['','walk',null]])
     expect(diagnose(a,b,'Present Simple')).toBe(result);
@@ -57,7 +88,7 @@ it('branches on the restaurant reply and opens the report without sending it',as
   document.body.appendChild(root);
   try{
     act(()=>render(<Path query={{kind:'talk'}}/>,root));
-    const click=label=>act(()=>[...root.querySelectorAll('button')].find(x=>x.textContent===label).click());
+    const click=label=>act(()=>[...root.querySelectorAll('button')].find(x=>x.textContent===label || [...x.querySelectorAll("span")].some(s=>s.textContent===label)).click());
     click('Could we have the bill?');
     expect(root.textContent).toContain('Does the soup contain nuts?');
     click('Дальше');
@@ -66,6 +97,29 @@ it('branches on the restaurant reply and opens the report without sending it',as
     expect(document.body.textContent).toContain('Отправить на проверку');
   }finally{render(null,root);root.remove();}
 });
+it('accepts number keys once, protects text inputs and advances on Enter', async()=>{
+  store.__resetStore({storage:createStorage({memory:true})});
+  await store.load();
+  const root=document.createElement('div');
+  document.body.appendChild(root);
+  const key=(key, target=document, repeat=false)=>act(()=>target.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true,repeat})));
+  try{
+    act(()=>render(<Path query={{kind:'talk'}}/>,root));
+    const input=document.createElement('input');
+    root.appendChild(input);
+    expect(root.querySelector('.path-option kbd').textContent).toBe('1');
+    key('1',input);
+    key('1',document,true);
+    expect(root.querySelector('[data-grade="ok"]')).toBeNull();
+    key('1');
+    expect(root.querySelector('[aria-keyshortcuts="1"]').disabled).toBe(true);
+    key('2');
+    key('Enter');
+    expect(root.textContent).toContain('Шаг 2');
+    expect(root.querySelector('[aria-keyshortcuts="1"]').disabled).toBe(false);
+  }finally{render(null,root);root.remove();}
+});
+
 it('saves completed grammar practice to personal history',async()=>{
   store.__resetStore({storage:createStorage({memory:true})});
   await store.load();
@@ -75,7 +129,7 @@ it('saves completed grammar practice to personal history',async()=>{
     act(()=>render(<Path query={{kind:'fix',topic}}/>,root));
     expect(root.textContent).toContain('Предлоги');
     for(const answer of ['on','at','in']){
-      act(()=>[...root.querySelectorAll('.path-answer')].find(x=>x.textContent===answer).click());
+      act(()=>[...root.querySelectorAll('.path-answer')].find(x=>x.querySelector("span")?.textContent===answer).click());
       act(()=>root.querySelector('.btn').click());
     }
     expect(store.theory.value.path.history.at(-1)).toMatchObject({kind:'fix',score:1});

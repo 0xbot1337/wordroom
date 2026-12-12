@@ -114,6 +114,12 @@ export function toSession(queue, { exercise, rng = Math.random, info = () => ({}
  * Returns { session, events }.
  */
 export function advance(session, result, { rng = Math.random } = {}) {
+  const entry = current(session);
+  if (entry?.step === 'card' && result?.skipped) {
+    // Browsing moves only the exercise cursor. No review, rating, or due-date change.
+    return { session: { ...session, queue: session.queue.slice(1), done: session.done + 1,
+      skipped: (session.skipped || 0) + 1, lastKey: entry.key }, events: [] };
+  }
   const { session: next, events } = answerSession(session, result, { rng });
   if (!session.fixedStep) return { session: next, events };
   const queue = next.queue.map((e) => (e.kind === 'review' && e.relearn ? { ...e, step: session.fixedStep } : e));
@@ -188,10 +194,17 @@ export function practiceWrites(events, getProgress, now = new Date()) {
 export function sessionStats(session, { activeMs = null } = {}) {
   const log = session?.log ?? [];
   const words = Object.values(session?.words ?? {});
-  const scored = log.filter((r) => r.step !== 'intro');
+  const scored = log.filter((r) => r.step !== 'intro' && r.step !== 'card');
+  const cards = log.filter(r => r.step === 'card');
+  const againKeys = [...new Set(cards.filter(r => !r.correct).map(r => r.key))];
   const correct = scored.filter((r) => r.correct).length;
   const mistakeKeys = [...new Set(scored.filter((r) => !r.correct).map((r) => r.key))];
   return {
+    selfRatings: cards.length,
+    selfRatedWords: new Set(cards.map(r => r.key)).size,
+    skipped: session?.skipped || 0,
+    againKeys,
+    retryKeys: [...new Set([...mistakeKeys, ...againKeys])],
     answers: scored.length,
     correct,
     pct: scored.length ? Math.round((correct / scored.length) * 100) : null,

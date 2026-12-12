@@ -6,6 +6,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'preact/hooks';
 import { ChevronRight, BookOpen, Network } from 'lucide-preact';
 import { AudioButton, Button, Chip, EmptyState, ErrorState, LevelChip, Segmented, Spinner } from '../../components/index.js';
+import { initialLight } from './map-mode.js';
 import { getRelations, getSearch, getDetails } from '../../lib/data.js';
 import { normalize } from '../../lib/normalize.js';
 import { href } from '../../lib/router.js';
@@ -40,6 +41,7 @@ export default function SemanticMap({ params = {}, query = {} }) {
   const [details, setDetails] = useState(null);
   const [hover, setHover] = useState(null);
   const [labelRu, setLabelRu] = useState(true);
+  const [light] = useState(initialLight);
   const roomy = useMediaQuery('(min-width: 768px)');
   const wide = useMediaQuery('(min-width: 1280px)');
   const wrapRef = useRef(null);
@@ -102,11 +104,11 @@ export default function SemanticMap({ params = {}, query = {} }) {
     return buildEgo(center, getEdges, {
       depth: Number(depth),
       maxFirst: roomy ? 24 : 14,
-      maxSecond: roomy ? 24 : 10,
+      maxSecond: light ? 8 : roomy ? 24 : 10,
       kinds,
     });
-  }, [center, getEdges, depth, kinds, roomy, load.state]);
-  const pos = useMemo(() => (ego ? layoutEgo(ego) : null), [ego]);
+  }, [center, getEdges, depth, kinds, roomy, light, load.state]);
+  const pos = useMemo(() => (ego ? layoutEgo(ego, { iterations: light ? 64 : 160 }) : null), [ego, light]);
   const present = useMemo(() => (ego ? kindsIn(ego) : []), [ego]);
 
   // ---- size of the drawing area (the SVG is 1 : 1 with CSS pixels, so type stays readable)

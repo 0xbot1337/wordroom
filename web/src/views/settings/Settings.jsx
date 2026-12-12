@@ -1,6 +1,6 @@
 // «Настройки» (/settings): name, theme, study plan, retention, direction, voice, onboarding and
 // level test, data (offline, backup, reset). Every change is saved at once through updateSettings.
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useState } from 'preact/hooks';
 import { Play, Sun, Moon, Monitor, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, ScrollText, ChartColumn } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Select, Segmented, Toggle, Dialog, LevelPicker } from '../../components/index.js';
 import { settings, updateSettings, isSignedIn } from '../../lib/store.js';
@@ -136,7 +136,8 @@ function ResetDialog({ open, onClose }) {
   const [typed, setTyped] = useState('');
   const [keepCustom, setKeepCustom] = useState(true);
   const [error, setError] = useState('');
-  useEffect(() => { if (open) { setTyped(''); setError(''); setKeepCustom(true); } }, [open]);
+  // Clear a prior confirmation before the user can type into the newly opened dialog.
+  useLayoutEffect(() => { if (open) { setTyped(''); setError(''); setKeepCustom(true); } }, [open]);
   const submit = (e) => {
     e.preventDefault();
     if (!confirmMatches(typed)) { setError(`Чтобы подтвердить, напечатай слово «${RESET_WORD}».`); return; }

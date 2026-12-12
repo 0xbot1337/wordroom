@@ -125,7 +125,7 @@ export function reviewsByDay(reviewLog = []) {
     const k = dayKey(new Date(r.t));
     const cur = out.get(k) ?? { n: 0, correct: 0, ms: 0 };
     cur.n += 1;
-    if (Number(r.r) > 1) cur.correct += 1;
+    if (r.mode && r.mode !== 'card' && Number(r.r) > 1) cur.correct += 1;
     cur.ms += Math.min(120_000, Math.max(0, Number(r.ms) || 0));
     out.set(k, cur);
   }
@@ -214,19 +214,22 @@ export function reviewTotals(reviewLog = [], { from = -Infinity, to = Infinity }
   let ms = 0;
   const days = new Set();
   const byMode = {};
+  let answers = 0;
   for (const r of reviewLog) {
     if (!r || !(r.t >= from && r.t <= to)) continue;
     n += 1;
-    const ok = Number(r.r) > 1;
-    if (ok) correct += 1;
     ms += Math.min(120_000, Math.max(0, Number(r.ms) || 0));
     days.add(dayKey(new Date(r.t)));
     const m = r.mode || 'card';
+    if (m === 'card') continue;
+    answers++;
+    const ok = Number(r.r) > 1;
+    if (ok) correct += 1;
     byMode[m] = byMode[m] ?? { n: 0, correct: 0 };
     byMode[m].n += 1;
     if (ok) byMode[m].correct += 1;
   }
-  return { n, correct, pct: n ? Math.round((correct / n) * 100) : null, ms, days: days.size, byMode };
+  return { n, answers, correct, pct: answers ? Math.round((correct / answers) * 100) : null, ms, days: days.size, byMode };
 }
 
 /** Last `days` days (oldest first) as [{ key, n, correct }]. */

@@ -306,6 +306,15 @@ describe('engine', () => {
     expect(st).toMatchObject({ answers: 4, correct: 3, pct: 75, learned: 1, reviewed: 0, mistakes: 1, mistakeKeys: ['words:A1:cat'] });
   });
 
+  it('keeps self assessments separate from checked answers in a mixed session', () => {
+    const cards = Array.from({length:26},(_,i)=>({key:'word'+(i%20),step:'card',correct:i>=6}));
+    expect(sessionStats({log:cards})).toMatchObject({answers:0,pct:null,mistakes:0,selfRatings:26,selfRatedWords:20});
+    const mixed = sessionStats({log:[...cards,{key:'a',step:'recognition',correct:true},{key:'b',step:'recall',correct:false}]});
+    expect(mixed).toMatchObject({answers:2,correct:1,pct:50,mistakeKeys:['b']});
+    expect(mixed.againKeys).toHaveLength(6);
+    expect(mixed.retryKeys).toHaveLength(7);
+  });
+
   it('maps exercise results to FSRS ratings for reviews', () => {
     const { card } = rate(null, Rating.Good, new Date(NOW.getTime() - 40 * DAY), { fuzz: false });
     const mature = { ...card, stability: 30 };

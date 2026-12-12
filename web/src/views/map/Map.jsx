@@ -27,7 +27,7 @@ export default function WordMap({ params = {}, query = {} }) {
   // «w» is the selected word of one mode: only the word map and the semantic map share it.
   const setTab = (id) => {
     if (id === tab) return;
-    navigate(buildPath('/map', {}, { mode: id === 'words' ? null : id, w: id === 'phrasal' ? null : seed }), { replace: true });
+    navigate(buildPath('/map', {}, { mode: id === 'words' ? null : id, w: id === 'phrasal' || tab === 'phrasal' ? null : seed }), { replace: true });
   };
   const common = { params: seed ? { id: seed } : {}, query: {} };
 
@@ -41,7 +41,7 @@ export default function WordMap({ params = {}, query = {} }) {
       </header>
       <div role="tabpanel" id={`map-panel-${tab}`} aria-labelledby={`map-tab-${tab}`} class="map-body">
         {tab === 'words' && <GraphMap key="words" kind="words" {...common} />}
-        {tab === 'phrasal' && <GraphMap key="phrasal" kind="phrasal" params={{}} query={{}} />}
+        {tab === 'phrasal' && <GraphMap key="phrasal" kind="phrasal" {...common} />}
         {tab === 'semantic' && <SemanticMap key={`semantic-${seed ?? ""}`} {...common} />}
       </div>
     </div>

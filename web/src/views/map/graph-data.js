@@ -80,21 +80,22 @@ export function parseGraph(raw) {
     level[i] = Number.isInteger(row[4]) && row[4] >= 0 && row[4] < 255 ? row[4] : 255;
     cluster[i] = Number.isInteger(row[5]) ? row[5] : -1;
   }
-  const src = [];
-  const tgt = [];
-  const typ = [];
+  // Allocate compact edge storage directly rather than retaining three temporary JS arrays.
+  const src = new Int32Array(edgesIn.length);
+  const tgt = new Int32Array(edgesIn.length);
+  const typ = new Uint8Array(edgesIn.length);
+  let m = 0;
   for (const e of edgesIn) {
     const s = e?.[0];
     const t = e?.[1];
     if (!Number.isInteger(s) || !Number.isInteger(t) || s === t || s < 0 || t < 0 || s >= n || t >= n) continue;
-    src.push(s);
-    tgt.push(t);
-    typ.push(Number.isInteger(e[2]) ? e[2] : 0);
+    src[m] = s;
+    tgt[m] = t;
+    typ[m++] = Number.isInteger(e[2]) ? e[2] : 0;
   }
-  const m = src.length;
-  const edgeSrc = Int32Array.from(src);
-  const edgeTgt = Int32Array.from(tgt);
-  const edgeType = Uint8Array.from(typ);
+  const edgeSrc = src.subarray(0, m);
+  const edgeTgt = tgt.subarray(0, m);
+  const edgeType = typ.subarray(0, m);
   // CSR adjacency (both directions).
   const degree = new Int32Array(n + 1);
   for (let k = 0; k < m; k++) { degree[edgeSrc[k] + 1]++; degree[edgeTgt[k] + 1]++; }
@@ -254,8 +255,8 @@ export function attachMeta(g, search) {
 
 /** Label of node i for the map: «en» or «en · ru». */
 export function labelOf(g, i, withRu = false) {
-  const en = headwordOf(g.ids[i]);
-  const ru = withRu ? g.meta?.ru?.[i] : '';
+  const en = g.labels?.[i] ?? headwordOf(g.ids[i]);
+  const ru = withRu ? g.meta?.ru?.[i] ?? g.entryOf?.get(i)?.ru : '';
   return ru ? `${en} · ${ru}` : en;
 }
 

@@ -3,7 +3,8 @@ import { Button, Card, Select } from '../../components/index.js';
 import { theory, settings, updateSettings, updateTheory } from '../../lib/store.js';
 import { dayKey } from '../../lib/date.js';
 import { DURATIONS } from '../../lib/daily-plan.js';
-import { levels } from './reading.js';
+import { levels, scenes } from './reading.js';
+import { scripts } from './dialogues.js';
 import { names, goals, drills, schedule, duration } from './plan.js';
 import { Activities } from './Practice.jsx';
 
@@ -13,6 +14,10 @@ const options=xs=>xs.map(value=>({value,label:value}));
 export default function Path({query={}}){
   const data=theory.value.path||{}, config=settings.value;
   const [tasks,setTasks]=useState(()=>Object.hasOwn(names,query.kind)?[query.kind]:null);
+  const [picked,setPicked]=useState(null);
+  const [library,setLibrary]=useState('read');
+  const [theme,setTheme]=useState(data.goal||'life');
+  const titles=library==='read'?scenes.filter(s=>s[1]===theme).map(s=>s[0]):scripts.filter(s=>s[0]===theme).map(s=>s[1]);
   const plan=schedule(data,config);
   const history=data.history||[];
   const cycle=plan.week>=12;
@@ -27,7 +32,7 @@ export default function Path({query={}}){
     updateTheory({path:{...data,goal,start:cycle||!data.goal?dayKey():data.start}});
     setSaved(true);setForm(false);
   };
-  if(tasks)return <div class="page path-wrap"><Activities tasks={tasks} topic={query.topic} onDone={()=>{setTasks(null);if(query.kind)historyReplace();}}/></div>;
+  if(tasks)return <div class="page path-wrap"><Activities tasks={tasks} picked={picked} topic={query.topic} onDone={()=>{setPicked(null);setTasks(null);if(query.kind)historyReplace();}}/></div>;
   return <div class="page path-wrap">
     <a class="path-link" href="#/">← Сегодня</a>
     <h1>Мой маршрут</h1>
@@ -59,6 +64,20 @@ export default function Path({query={}}){
     <div class="path-grid">{Object.entries(names).map(([k,label])=><button type="button" class="path-answer" key={k} onClick={()=>setTasks([k])}>
       <strong>{label} ↗</strong><p>{duration[k]} мин · Пройдено {data.counts?.[k]||0}</p>
     </button>)}</div>
+    <Card class="path-stack">
+      <h2>Библиотека</h2>
+      <div class="path-grid">
+        <label>Формат<Select value={library} onChange={setLibrary} options={[
+          {value:'read',label:'Сюжеты · '+scenes.length},{value:'talk',label:'Диалоги · '+scripts.length}
+        ]}/></label>
+        <label>Тема<Select value={theme} onChange={setTheme} options={Object.entries(goals).map(([value,label])=>({value,label}))}/></label>
+      </div>
+      <div class="path-grid">{titles.map(title=><button type="button" class="path-answer" key={title}
+        onClick={()=>{setPicked(title);setTasks([library]);window.scrollTo(0,0);}}>
+        <span lang={library==='read'?'en':'ru'}>{title}</span>
+        {(library==='read'?data.seen:data.seenTalk)?.includes(title) && <small class="muted"> · пройдено</small>}
+      </button>)}</div>
+    </Card>
     {!!Object.keys(data.errors||{}).length && <Card class="path-stack">
       <h2>Темы для повторения</h2>
       {Object.entries(data.errors).map(([k,n])=>drills[k]&&<p key={k}>{drills[k][0]} · {n?'повторить':'закреплено'}</p>)}

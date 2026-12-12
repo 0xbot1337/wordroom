@@ -1,4 +1,7 @@
 // The first successful decision changes the next scene. Alternate replies are genuine, but miss the task.
+import { moreScripts } from './scenarios.js';
+import { nuances } from './nuances.js';
+
 export const scripts=[
  ['travel','В аэропорту','Your flight has been cancelled. How can I help?', 'Доберись до Лондона сегодня.',
   ['Could you put me on the next flight to London?', 'I would like a refund instead.', 'I can travel next week.'],
@@ -41,15 +44,29 @@ export const scripts=[
   ['How many words should I write?', 'Can I borrow your pen?', 'When does class start?'],
   'How many words уточняет объём.', 'About a thousand words, with references.', 'The essay should be a thousand words long.',
   'Уточни крайний срок.', ['When is it due?', 'How long is the title?', 'Where is my seat?'],
-  'Due указывает срок сдачи.', 'By Friday evening.']
+  'Due указывает срок сдачи.', 'By Friday evening.'],
+ ...moreScripts,
 ];
 
-export function conversation(goal,n,level){
-  const pool=scripts.filter(x=>x[0]===goal);
-  const scene=n%3===2 || !pool.length?scripts[(n+1)%scripts.length]:pool[n%pool.length];
+export function conversation(goal,n,level,picked,seen=[]){
+  // Visit every situation once per cycle. Alternate a preferred topic with other goals.
+  const preferred=scripts.filter(x=>x[0]===goal);
+  const others=scripts.filter(x=>x[0]!==goal);
+  const cycle=[];
+  for(const entry of preferred) cycle.push(entry,...others.splice(0,2));
+  cycle.push(...others);
+  const recent=new Set(seen.slice(1-scripts.length));
+  const order=cycle.slice(n%cycle.length).concat(cycle.slice(0,n%cycle.length));
+  const scene=scripts.find(s=>s[1]===picked) || order.find(s=>!recent.has(s[1])) || order[0];
   const [,title,start,task,answers,hint,yes,no,second,choices,tip,end]=scene;
-  return {title,end,questions:[{q:task,line:start,options:answers,hint},{q:second,line:yes,fallback:no,options:choices,hint:tip}].map((x,i)=>{
-    const options=x.options.slice(0,level==='A1'?2:3),offset=(i+n+1)%options.length;
+  const questions=[{q:task,line:start,options:answers,hint},{q:second,line:yes,fallback:no,options:choices,hint:tip}];
+  if(['B2','C1','C2'].includes(level)){
+    const [line,options,why]=nuances[title];
+    questions.push({q:level==='B2'?'Что имеет в виду собеседник?':'What does the speaker imply?',line,options,hint:why});
+  }
+  return {title,end:questions.length===2?end:null,questions:questions.map((x,i)=>{
+    const options=level==='A1'?[x.options[0],x.options[1+(Math.floor(n/scripts.length)%2)]]:x.options;
+    const offset=(i+n+1+Math.floor(n/scripts.length))%options.length;
     return {...x,answer:options[0],options:options.slice(offset).concat(options.slice(0,offset))};
   })};
 }

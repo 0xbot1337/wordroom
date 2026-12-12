@@ -1,5 +1,7 @@
 // Authored story frames. Choose a coherent scene and fill only interchangeable noun slots.
-export const levels = ['A1','A2','B1','B2','C1','C2'];
+import { moreScenes } from './scenes.js';
+import { LEVELS as levels } from '../../lib/labels.js';
+export { levels };
 export const scenes = [
   ['The missing page','study','essay story paper article',
     'I print my @ at school. The last page is missing. My teacher lets me use her computer. I send her the whole file before class.',
@@ -80,25 +82,26 @@ export const scenes = [
     'My @ visits me on Sunday. We want to see a film, but there are no tickets. We go to the beach instead. We take photos and watch the sun go down.',
     'On the way back, we agree that we would rather spend our weekends outdoors than sit in a dark cinema.',
     'In retrospect, the disappointment of missing the screening seems trivial compared with the pleasure of an unplanned evening together.',
-    ['Where do they spend the evening?', 'At the beach','At the cinema','At home'],['What would they prefer next weekend?', 'An outdoor activity','A film','A shopping trip']]
+    ['Where do they spend the evening?', 'At the beach','At the cinema','At home'],['What would they prefer next weekend?', 'An outdoor activity','A film','A shopping trip']],
+  ...moreScenes,
 ];
 
-export function story({index,items,level,goal,turn=0,seen=[],recent=[],scores=[]}) {
+export function story({index,items,level,goal,turn=0,picked,seen=[],recent=[],scores=[]}) {
   const rank = Math.max(0,levels.indexOf(level));
   const recentScores=scores.slice(-3);
   const shift=recentScores.length===3 && recentScores.every(n=>n===2) ? 1 :
     recentScores.length>=2 && recentScores.slice(-2).every(n=>n<2) ? -1 : 0;
   const band=Math.min(5,Math.max(0,rank+shift));
   const known = word=>{
-    const row=index?.byLemma.get(word);
+    const row=index?.byLemma.get(word.toLowerCase());
     const key=row && 'words:'+row[index.col.id];
     const status=items.get(key)?.status;
     return recent.includes(key)?5:status==='known'?3:status==='review'?2:status==='learning'?1:0;
   };
   const rotate=(arr,n)=>arr.slice(n%arr.length).concat(arr.slice(0,n%arr.length));
-  const choices=scenes.map(([title,theme,slot,base,mid,high,q1,q2],i)=>{
+  const choices=(picked && scenes.some(s=>s[0]===picked) ? scenes.filter(s=>s[0]===picked) : scenes).map(([title,theme,slot,base,mid,high,q1,q2],i)=>{
     const word=rotate(slot.split(' '),turn).sort((a,b)=>known(b)-known(a))[0];
-    const fill=s=>s.replaceAll('@',word).replace(/\ba (article|essay|exam|interview|office)\b/g,'an $1');
+    const fill=s=>s.replaceAll('@',word).replace(/\ba (article|art|essay|exam|interview|office)\b/g,'an $1');
     const text=fill([base,band>=2?mid:'',band>=4?high:''].filter(Boolean).join(' '));
     const tokens=[...new Set(text.toLowerCase().match(/[a-z]+/g))];
     const familiar=tokens.filter(t=>known(t)>0);
@@ -107,11 +110,12 @@ export function story({index,items,level,goal,turn=0,seen=[],recent=[],scores=[]
       return {word:t,id:row[index.col.id],rank:levels.indexOf(row[index.col.level])};
     }).filter(t=>t.rank<=band+1 && t.word.length>3).sort((a,b)=>Math.abs(a.rank-band)-Math.abs(b.rank-band));
     const questions=[q1,band>=2?q2:['Which detail is in the story?',word,...slot.split(' ').filter(x=>x!==word).slice(0,2)]]
-      .map(([q,answer,...others],j)=>({q:fill(q),answer,options:rotate([answer,...others],turn+i+2*j)}));
+      .map(([q,answer,...others],j)=>({q:fill(q),answer,options:rotate([answer,...others].slice(0,band===0?2:3),turn+i+2*j)}));
     return {title,text,questions,band:levels[band],familiar,targets:targets.slice(0,band%2+1),
       score:familiar.reduce((n,t)=>n+known(t),0)+(theme===goal?4:0)};
   });
   // Cover a full set before repeating. Keep the order stable while the learner answers.
   const ordered=rotate(choices,turn).sort((a,b)=>b.score-a.score);
-  return ordered.find(s=>!seen.includes(s.title)) || ordered[turn%ordered.length];
+  const recentTitles=new Set(seen.slice(1-scenes.length));
+  return ordered.find(s=>!recentTitles.has(s.title)) || ordered[turn%ordered.length];
 }

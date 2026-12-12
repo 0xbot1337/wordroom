@@ -1,5 +1,5 @@
 import { dayKey, daysBetween } from '../../lib/date.js';
-import { levels } from './reading.js';
+import { LEVELS as levels } from '../../lib/labels.js';
 
 export const goals={life:'Общение',travel:'Путешествия',work:'Работа',study:'Учёба и экзамены'};
 export const names={read:'Чтение',talk:'Диалог',sound:'Произношение',fix:'Разбор ошибок'};

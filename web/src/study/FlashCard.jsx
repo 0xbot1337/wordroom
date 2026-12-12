@@ -26,7 +26,7 @@ export function ratingOptions(card, { now = new Date(), retention = 0.9 } = {}) 
  *   now?: Date (tests)
  * Keys: Space (or Enter) flips, 1–4 rate once the back is shown.
  */
-export function FlashCard({ autoplay = true, item, details, direction = 'en-ru', card = null, onAnswer, onNext, onDetails, now }) {
+export function FlashCard({ autoplay = true, item, details, direction = 'en-ru', card = null, onAnswer, onNext, onDetails, now, allowSkip = false }) {
   const [flipped, setFlipped] = useState(false);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
@@ -47,7 +47,13 @@ export function FlashCard({ autoplay = true, item, details, direction = 'en-ru',
     onAnswer?.({ rating, correct: rating > 1, ms: elapsed() });
     onNext?.();
   };
+  const skip = () => {
+    if (!allowSkip) return false;
+    onAnswer?.({ skipped: true });
+    onNext?.();
+  };
   useHotkeys({
+    ArrowRight: skip,
     Space: flip,
     Enter: () => { if (!flipped) flip(); else return false; },
     1: () => rate(1),
@@ -98,9 +104,15 @@ export function FlashCard({ autoplay = true, item, details, direction = 'en-ru',
       class="ex--card"
       actions={
         flipped ? (
-          <div class="ex-rate" role="group" aria-label="Насколько легко было вспомнить">
+          <div class="ex-rate" role="group" aria-label="Насколько легко было вспомнить"
+            onKeyDown={e => {
+              // Space normally clicks a focused button on keyup. Never let it submit a rating.
+              if (e.key !== ' ') return;
+              e.preventDefault();
+              if (!e.repeat) { frame.current?.focus({preventScroll:true}); flip(); }
+            }}>
             {options.map((o) => (
-              <button key={o.rating} type="button" class={cx('ex-rate__btn', `ex-rate__btn--${o.rating}`)} onClick={() => rate(o.rating)}>
+              <button key={o.rating} type="button" aria-keyshortcuts={String(o.rating)} class={cx('ex-rate__btn', `ex-rate__btn--${o.rating}`)} onClick={() => rate(o.rating)}>
                 <span class="ex-rate__label"><Kbd class="ex-rate__key">{o.rating}</Kbd> {o.label}</span>
                 {o.interval && <span class="ex-rate__interval">{o.interval}</span>}
               </button>
@@ -123,7 +135,8 @@ export function FlashCard({ autoplay = true, item, details, direction = 'en-ru',
         back={back}
       />
       <div class="ex-flash__below">
-        <p class="ex__task" aria-live="polite">{flipped ? 'Оцени, насколько легко было вспомнить' : ruFirst ? 'Вспомни слово по-английски' : 'Вспомни перевод'}</p>
+        <p class="ex__task" aria-live="polite">{flipped ? 'Оцени себя клавишами 1–4. Пробел только переворачивает карточку.' : ruFirst ? 'Вспомни слово по-английски' : 'Вспомни перевод'}</p>
+        {allowSkip && <button type="button" class="ex-link" aria-keyshortcuts="ArrowRight" onClick={skip}>Дальше без оценки <Kbd>→</Kbd></button>}
         {flipped && onDetails && <button type="button" class="ex-link" onClick={onDetails}>Подробнее о слове</button>}
       </div>
     </ExerciseFrame>

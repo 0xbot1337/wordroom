@@ -150,6 +150,12 @@ describe('stats helpers', () => {
     { k: 'words:d', r: 2, t: t(addDays(TODAY, -40)), mode: 'listen', ms: 1000 },
   ];
 
+  it('counts explicit self ratings as reviews but excludes them from accuracy', () => {
+    const cards = [{ mode:'card', r:1, t:t(TODAY) }, { mode:'card', r:4, t:t(TODAY) }];
+    expect(reviewTotals(cards)).toMatchObject({n:2,answers:0,pct:null});
+    expect(reviewTotals([...cards,...log])).toMatchObject({n:6,answers:4,correct:3,pct:75});
+  });
+
   it('totals, accuracy by mode and capped time', () => {
     const all = reviewTotals(log);
     expect(all).toMatchObject({ n: 4, correct: 3, pct: 75, days: 3 });

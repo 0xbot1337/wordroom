@@ -99,7 +99,7 @@ export default function Stats({ now: nowProp } = {}) {
 
       <div class="stats__tiles">
         <Tile label="Серия" value={countLabel(streak, DAY_FORMS)} hint={`Лучшая: ${countLabel(longestRun(byDay), DAY_FORMS)} подряд`} />
-        <Tile label="Точность" value={allTime.pct == null ? '—' : `${allTime.pct}%`} hint={`${formatNumber(allTime.correct)} из ${formatNumber(allTime.n)} ответов верно`} />
+        <Tile label="Точность" value={allTime.pct == null ? '—' : `${allTime.pct}%`} hint={allTime.answers ? `${formatNumber(allTime.correct)} из ${formatNumber(allTime.answers)} ответов верно` : 'Пока нет проверяемых ответов'} />
         <Tile label="Всего повторений" value={formatNumber(allTime.n)} hint={`Дней с занятиями: ${formatNumber(allTime.days)}`} />
         <Tile label="Время занятий" value={formatDuration(allTime.ms)} hint="Активное время, не больше 2 минут на карточку" />
       </div>
@@ -134,6 +134,7 @@ export default function Stats({ now: nowProp } = {}) {
           <h2 id="stats-accuracy" class="section__title">Точность по упражнениям</h2>
           <Card>
             <AccuracyList byMode={totals.byMode} period={period} />
+            <p class="muted">Самооценки в карточках учитываются в повторениях. Точность рассчитывается только по проверяемым ответам.</p>
           </Card>
         </section>
 

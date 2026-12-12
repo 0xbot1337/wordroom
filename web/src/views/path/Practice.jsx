@@ -1,23 +1,24 @@
 import { useState, useEffect } from 'preact/hooks';
 import { Button, Card, GlossText, AudioButton } from '../../components/index.js';
 import { settings, theory, progress, reviews, updateTheory } from '../../lib/store.js';
+import { useHotkeys } from '../../lib/hotkeys.js';
 import { dayKey } from '../../lib/date.js';
 import { getSearch } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { setStatus } from '../../lib/study.js';
 import { stop } from '../../lib/speech.js';
 import { persistTime } from '../../study/persist.js';
-import { story } from './reading.js';
-import { conversation } from './dialogues.js';
+import { story, scenes } from './reading.js';
+import { conversation, scripts } from './dialogues.js';
 import { schedule, drills, names, duration } from './plan.js';
 import { contrasts } from './voice.js';
 import Recorder from '../speaking/Recorder.jsx';
 import Report from '../../components/Report.jsx';
 import './path.css';
 
-function lesson(kind,data,level,topic){
+function lesson(kind,data,level,topic,picked){
   const n=data.counts?.[kind]||0;
-  if(kind==='talk')return conversation(data.goal||'life',n,level);
+  if(kind==='talk')return conversation(data.goal||'life',n,level,picked,data.seenTalk);
   if(kind==='fix'){
     const topics=Object.keys(drills);
     const category=topics.includes(topic)?topic:Object.keys(data.errors||{}).filter(k=>drills[k] && data.errors[k]>0).sort((a,b)=>data.errors[b]-data.errors[a])[0] || topics[n%topics.length];
@@ -37,18 +38,18 @@ function lesson(kind,data,level,topic){
   }
 }
 
-function Practice({kind,finish,quiet,topic}){
+function Practice({kind,finish,quiet,topic,picked}){
   const [base]=useState(()=>{
     const data=theory.peek().path||{};
     const config=settings.peek();
     const level=schedule(data,config).level;
-    return {data,level,started:Date.now(),content:lesson(kind,data,level,topic)};
+    return {data,level,started:Date.now(),content:lesson(kind,data,level,topic,picked)};
   });
   const reader=useAsync(async()=>{
     if(kind!=='read')return null;
     const index=await getSearch().catch(()=>null);
     const {data,level}=base;
-    return story({index,level,items:progress.peek(),goal:data.goal,turn:data.counts?.read||0,
+    return story({index,level,picked,items:progress.peek(),goal:data.goal,turn:data.counts?.read||0,
       seen:data.seen||[],recent:reviews.peek().slice(-30).map(x=>x.k),
       scores:(data.history||[]).filter(x=>x.kind==='read').map(x=>x.score*2)});
   },[]);
@@ -56,9 +57,14 @@ function Practice({kind,finish,quiet,topic}){
   const [answers,setAnswers]=useState([]);
   const [step,setStep]=useState(0);
   useEffect(()=>()=>stop(),[]);
+  const question=doc?.questions[step],pick=answers[step];
+  const last=step===doc?.questions.length-1;
+  const choose=a=>{ if(!pick && a) setAnswers(prev=>prev.length===step?[...prev,a]:prev); };
+  useHotkeys({
+    ...Object.fromEntries((question?.options||[]).map((a,i)=>[i+1,()=>choose(a)])),
+    Enter:()=>{if(!pick)return false;advance();},
+  },{enabled:!!question});
   if(!doc)return <p role="status">{reader.error?'Не удалось подобрать текст. Выбери другое задание.':'Подбираем текст…'}</p>;
-  const question=doc.questions[step],pick=answers[step];
-  const last=step===doc.questions.length-1;
   const ok=answers.filter((a,i)=>a===doc.questions[i].answer).length;
   const line=question.fallback && answers[0]!==doc.questions[0].answer?question.fallback:question.line;
   const advance=()=>{
@@ -70,7 +76,8 @@ function Practice({kind,finish,quiet,topic}){
       const errors={...p.errors};
       if(doc.category)errors[doc.category]=score===1?Math.max(0,(errors[doc.category]||0)-2):Math.min(10,(errors[doc.category]||0)+1);
       return {path:{...p,start:p.start||dayKey(),errors,
-        seen:kind==='read'?[...(p.seen||[]),doc.title].slice(-7):p.seen||[],
+        seen:kind==='read'?[...(p.seen||[]).filter(t=>t!==doc.title),doc.title].slice(-scenes.length):p.seen||[],
+        seenTalk:kind==='talk'?[...(p.seenTalk||[]).filter(t=>t!==doc.title),doc.title].slice(-scripts.length):p.seenTalk||[],
         counts:{...p.counts,[kind]:(p.counts?.[kind]||0)+1},
         history:[...(p.history||[]),{date:dayKey(),kind,score}].slice(-100)}};
     });
@@ -85,16 +92,16 @@ function Practice({kind,finish,quiet,topic}){
       <GlossText class="path-story" as="p" text={doc.text} lang="en" focusable/>
       {!!doc.targets.length && <div class="row">Обрати внимание {doc.targets.map(t=><a key={t.id} target="_blank" rel="noopener" class="path-chip" href={'#/word/'+encodeURIComponent(t.id)}>{t.word} ↗</a>)}</div>}
     </>}
-    {step>0 && kind==='talk' && <p class="path-reply" lang="en">{answers[0]}</p>}
+    {step>0 && kind==='talk' && <p class="path-reply" lang="en">{answers[step-1]}</p>}
     {line && <div class="path-line"><GlossText text={line} lang="en" focusable/>{!quiet && <AudioButton kind="sentence" text={line}/>}</div>}
     <div key={step} class="path-stack">
       <span class="muted">Шаг {step+1} из {doc.questions.length}</span>
       <strong>{question.q}</strong>
-      {question.options.map(a=><button type="button" class="path-answer" key={a} disabled={!!pick}
-        data-grade={pick && (a===question.answer?'ok':a===pick?'bad':'')} onClick={()=>setAnswers([...answers,a])}>
-        {a}{pick && a===question.answer?' ✓':pick===a?' ×':''}</button>)}
+      {question.options.map((a,i)=><button type="button" class="path-answer path-option" aria-keyshortcuts={String(i+1)} key={a} disabled={!!pick}
+        data-grade={pick && (a===question.answer?'ok':a===pick?'bad':'')} onClick={()=>choose(a)}>
+        <kbd aria-hidden="true">{i+1}</kbd><span lang={kind==='talk'||kind==='read'?'en':undefined}>{a}</span>{pick && a===question.answer?' ✓':pick===a?' ×':''}</button>)}
       {pick && <div role="status" class="path-stack">
-        <p><b>{pick===question.answer?'Верно. ':'Подходящий ответ — '+question.answer+'. '}</b>{question.hint||'Найди в тексте слова, которые это подтверждают.'}</p>
+        <p><b>{pick===question.answer?'Верно. ':'Подходящий ответ — '+question.answer+' '}</b>{question.hint||'Найди в тексте слова, которые это подтверждают.'}</p>
         {last && doc.targets?.map(t=>{
           const status=progress.value.get('words:'+t.id)?.status;
           const added=status && status!=='new';
@@ -106,14 +113,14 @@ function Practice({kind,finish,quiet,topic}){
           <div class="row">{[0,1].map(i=><span key={i}>{doc.pair[i]} · {doc.target.labels[i]} <AudioButton kind="sentence" text={doc.pair[5+i]||doc.pair[i]}/></span>)}</div>
           <Recorder target={doc.target} prompt={'Произнеси только слово «'+doc.pair[doc.target.index]+'» как в образце. Сравни запись с оригиналом.'}/>
         </>}
-        <Button onClick={advance}>{last?'Завершить · '+ok+' из '+doc.questions.length:'Дальше'}</Button>
+        <Button onClick={advance} aria-keyshortcuts="Enter"><span>{last?'Завершить · '+ok+' из '+doc.questions.length:'Дальше'}</span> <kbd class="kbd" aria-hidden="true">Enter</kbd></Button>
       </div>}
       <Report target={kind+' · '+doc.title+' · '+question.q+' · '+question.answer} />
     </div>
   </section>;
 }
 
-export function Activities({tasks,quiet=false,onDone,topic}){
+export function Activities({tasks,quiet=false,onDone,topic,picked}){
   const [idx,setIdx]=useState(0);
   const [silent,setSilent]=useState(quiet);
   const [result,setResult]=useState('');
@@ -125,7 +132,7 @@ export function Activities({tasks,quiet=false,onDone,topic}){
       <button class="path-link" onClick={onDone}>Закончить</button>
     </div>
     {result && <p role="status">{result}</p>}
-    <Practice topic={topic} key={kind} kind={kind} quiet={silent} finish={(ok,total)=>{
+    <Practice topic={topic} picked={picked} key={kind} kind={kind} quiet={silent} finish={(ok,total)=>{
       setResult(names[kind]+' · верно '+ok+' из '+total);
       let next=idx+1;
       if(silent && tasks[next]==='sound')next++;

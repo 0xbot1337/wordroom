@@ -35,7 +35,7 @@ export default function PracticeRun({ params = {}, query = {} }) {
 /** Title of a run: «Трудные слова», «Тест: работа над ошибками»… */
 export function runTitle(mode, opts, round = 0) {
   const base = opts.list === 'difficult' ? 'Трудные слова' : MODE_INFO[mode].title;
-  return round > 0 ? `${base}: работа над ошибками` : base;
+  return round > 0 ? base + (mode === 'cards' ? ' · повторение' : ': работа над ошибками') : base;
 }
 
 function Run({ mode, opts }) {
@@ -91,7 +91,7 @@ function Run({ mode, opts }) {
   const repeatMistakes = mistakes.length
     ? (stats) => {
         // the player's own stats are preferred (they include mistakes on not-yet-scheduled words)
-        const keys = stats?.mistakeKeys?.length ? stats.mistakeKeys : mistakes;
+        const keys = stats?.retryKeys?.length ? stats.retryKeys : mistakes;
         track.current = { since: Date.now(), keys: new Set(keys) };
         setRound((r) => r + 1);
         return keys.map((k) => state.col.get(k) ?? k);
@@ -110,7 +110,7 @@ function Run({ mode, opts }) {
       goal={false}
       onExit={leave}
       onMore={repeatMistakes}
-      moreLabel={`Повторить ошибки (${mistakes.length})`}
+      moreLabel={`${mode === 'cards' || mode === 'mix' ? 'Повторить слова' : 'Повторить ошибки'} (${mistakes.length})`}
     />
   );
 }
