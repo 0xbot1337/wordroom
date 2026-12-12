@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { settings } from '../lib/store.js';
 import { play } from '../lib/speech.js';
-import { AudioButton, GlossText, Kbd } from '../components/index.js';
+import { AudioButton, GlossText, Kbd, Translation } from '../components/index.js';
 import { FitText, ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus } from './parts.jsx';
 import { mainRu, otherRu } from './text.js';
 
@@ -89,8 +89,12 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
           <WordAudio item={item} />
         </div>
         <Ipa item={item} details={details} />
-        <FitText class="ex-card__ru" text={mainRu(item.ru)} />
-        {others.length > 0 && <p class="ex-card__more">{others.join('; ')}</p>}
+        {item.ru && (
+          <Translation key={item.key} block>
+            <FitText class="ex-card__ru" text={mainRu(item.ru)} />
+            {others.length > 0 && <p class="ex-card__more">{others.join('; ')}</p>}
+          </Translation>
+        )}
         {def && <GlossText as="p" class="ex-card__def" lang="en" text={def} />}
         {examples.length > 0 && (
           <ul class="ex-examples" role="list">
@@ -100,7 +104,7 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
                   <GlossText as="p" class="example" lang="en" text={e.en} />
                   <AudioButton kind="sentence" text={e.en} size="s" />
                 </div>
-                {e.ru && <p class="ex-examples__ru">{e.ru}</p>}
+                {e.ru && <Translation key={item.key} block class="ex-examples__ru" text={e.ru} />}
               </li>
             ))}
           </ul>

@@ -252,6 +252,13 @@ describe('IntroCard', () => {
     expect(root.textContent).toContain('a small furry animal');
     expect(root.textContent).toContain('The cat sleeps.');
     expect(root.textContent).toContain('kitty');
+    expect(root.textContent).not.toContain(CAT.ru);
+    expect(root.textContent).not.toContain('Кошка спит.');
+    byText(root, 'button', 'Показать перевод').click();
+    await until(() => root.textContent.includes(CAT.ru));
+    expect(root.textContent).not.toContain('Кошка спит.');
+    byText(root, 'button', 'Показать перевод').click();
+    await until(() => root.textContent.includes('Кошка спит.'));
     byText(root, 'button', 'Уже знаю').click();
     expect(onAnswer).toHaveBeenCalledWith(expect.objectContaining({ known: true }));
     expect(onNext).toHaveBeenCalledTimes(1);
