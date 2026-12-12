@@ -19,6 +19,7 @@ describe('personal practice',()=>{
   });
   it('points to the lowest scoring unfinished grammar skill first',()=>{
     expect(grammarNeeds({grammar:{one:{practice:{a:{ok:1,total:2}, b:{ok:0,total:3}, c:{ok:1,total:1}}}}}).map(x=>x.exercise)).toEqual(['b','a']);
+    expect(ruleFor([{title:'Present Simple: когда употребляем'},{title:'Окончание -s / -es: правила написания'}],{title:'Present Simple'},{id:'01-1',title:'Add -s / -es / -ies'}).index).toBe(1);
     expect(ruleFor([{title:'Практика Past Simple'},{title:'Past Simple'},{title:'Future'}],{title:'Часть 2'},{title:'Past Simple'}).index).toBe(1);
   });
   it('checks whole tokens and inflections in personal sentences',()=>{

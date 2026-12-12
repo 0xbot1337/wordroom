@@ -179,7 +179,8 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
           </>
         )}
         {(revealed || state) && item.note && <p class="gp-note"><Lightbulb aria-hidden="true" /> <Md text={stripBulb(item.note)} /></p>}
-        {state === 'bad' && !item.note && ex.example && <p class="gp-note">Сравни с образцом · <Md text={ex.example} /></p>}
+        {state === 'bad' && !item.note && ex.id === '01-1' && <p class="gp-note">После -ch, -sh, -ss, -x, -z и в глаголах go, do добавь -es. После согласной замени конечную y на -ies. В остальных примерах добавь -s.</p>}
+        {state === 'bad' && !item.note && ex.id !== '01-1' && ex.example && <p class="gp-note">Сравни с образцом · <Md text={ex.example} /></p>}
         {(revealed || state) && (
           <a class="gp-link" href={href('/grammar/' + lessonId + (rule ? '?section=' + rule.index : ''))} target="_blank" rel="noopener">
             {rule ? 'Правило · ' + rule.title : 'Открыть теорию урока'} ↗
