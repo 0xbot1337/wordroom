@@ -230,7 +230,18 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
   };
   const headOf = (pat, e1, e2) => (pat === 'verb+prep' || pat === 'verb+adv' ? e1 : pat === 'adv+adj' ? e2 : pat === 'noun+prep' ? e1 : e2);
   const cands = new Map(); // en -> candidate
-  const pairOf = (idxs) => { for (const i of idxs) { const t = corpus.sents[i]; const p = pairByText.get(t); if (p && !isSensitive(p.en, '') && p.en.length <= 100) return p; } return null; };
+  // Prefer a complete citation over a lemmatised hit (e.g. noun "lives" vs "live").
+  const contains = (text, phrase) => (' ' + text.toLowerCase().replace(/[^a-z'-]+/g, ' ') + ' ').includes(' ' + phrase.toLowerCase() + ' ');
+  const pairOf = (idxs, phrase) => {
+    let fallback = null;
+    for (const i of idxs) {
+      const p = pairByText.get(corpus.sents[i]);
+      if (!p?.ru || isSensitive(p.en, '') || p.en.length > 100) continue;
+      if (contains(p.en, phrase)) return p;
+      fallback ??= p;
+    }
+    return fallback;
+  };
   const upsert = (c) => {
     const k = c.en.toLowerCase();
     const cur = cands.get(k);
@@ -239,7 +250,11 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
     cur.ld = Math.max(cur.ld, c.ld);
     cur.ru = cur.ru || c.ru;
     cur.def = cur.def || c.def;
-    cur.pair = cur.pair || c.pair;
+    if (!cur.pair || (c.pair && contains(c.pair.en, k) && !contains(cur.pair.en, k))) cur.pair = c.pair;
+    if (c.ex && c.exRu && (!cur.ex || contains(c.ex, k))) {
+      cur.ex = c.ex;
+      cur.exRu = c.exRu;
+    }
     cur.src = [...new Set([...cur.src, ...c.src])];
     cur.rank = Math.min(cur.rank, c.rank);
   };
@@ -251,14 +266,14 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
     const text = o.v.size ? cite(o) : `${e1.en.toLowerCase()} ${e2.en.toLowerCase()}`;
     if (isSensitive(text, '')) continue;
     const head = headOf(o.pat, e1, e2);
-    upsert({ en: text, pat: o.pat, head, parts: [e1, e2], n: o.c, ld: o.ld, pair: pairOf(o.ex), src: [o.c >= MIN_C && o.ld >= MIN_LD ? 'tatoeba' : null, dmr ? 'datamuse' : null].filter(Boolean), rank: dmr ? dmr.rank : 20 });
+    upsert({ en: text, pat: o.pat, head, parts: [e1, e2], n: o.c, ld: o.ld, pair: pairOf(o.ex, text), src: [o.c >= MIN_C && o.ld >= MIN_LD ? 'tatoeba' : null, dmr ? 'datamuse' : null].filter(Boolean), rank: dmr ? dmr.rank : 20 });
   }
   for (const [w, o] of wikt) {
     const parts = o.toks.map((x) => idxOf(x)).filter((i) => i !== undefined).map((i) => dictE[i]);
     if (!parts.length) continue;
     const pick = o.pat === 'verb+noun' || o.pat === 'adj+noun' || o.pat === 'noun+noun' ? parts.find((p) => p.pos === 'noun') : null;
     const head = pick || parts.slice().sort((x, y) => x.d - y.d)[0];
-    upsert({ en: w, pat: o.pat, head, parts, n: wcount.get(w) || 0, ld: 0, pair: pairOf(wex.get(w) || []), ru: o.ru, def: o.def, src: ['wiktionary'], rank: 10 });
+    upsert({ en: w, pat: o.pat, head, parts, n: wcount.get(w) || 0, ld: 0, pair: pairOf(wex.get(w) || [], w), ru: o.ru, def: o.def, src: ['wiktionary'], rank: 10 });
   }
   // LLM generation answers (colloc-gen) for heads
   let nGen = 0;
@@ -299,8 +314,16 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
     if (!id) { id = 'c:' + slug(c.en); let n = 2; while (usedIds.has(id)) id = `c:${slug(c.en)}-${n++}`; lockSec[c.en.toLowerCase()] = id; usedIds.add(id); }
     const extra = c.n >= 50 ? 0 : c.n >= 10 ? 0.4 : c.n >= 3 ? 0.8 : 1.2;
     const d = comboD(c.parts.map((p) => p.d), extra);
-    const ex = c.pair ? c.pair.en : c.ex || '';
-    const exRu = c.pair ? c.pair.ru : c.exRu || '';
+    // Keep existing progress IDs when correcting the citation form.
+    if (c.en === 'lot of') {
+      c.en = 'a lot of';
+      c.pat = 'phrase';
+      c.pair = { en: 'We have a lot of time.', ru: 'У нас много времени.' };
+    }
+    if (c.en === 'live in') c.pair = { en: 'I live in a small town.', ru: 'Я живу в небольшом городе.' };
+    const usePair = c.pair && (contains(c.pair.en, c.en) || !c.ex || !c.exRu);
+    const ex = usePair ? c.pair.en : c.ex || '';
+    const exRu = usePair ? c.pair.ru : c.exRu || '';
     c.id = id; c.d = d;
     rows.push({ id, en: c.en, ru: c.ru, head: c.head.id, level: groupOf(d), fine: fineOf(d), pattern: c.pat, ex, exRu, n: c.n, parts: c.parts.map((p) => p.id), d, src: c.src, def: c.def || '' });
   }
@@ -308,7 +331,13 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
   const maxRows = caps.collocRows ?? 8000;
   if (rows.length > maxRows) {
     const hrOf = new Map(picked.map((c) => [c.id, c.hr]));
-    const keep = new Set(rows.slice().sort((x, y) => (hrOf.get(x.id) + 0.6 * x.d) - (hrOf.get(y.id) + 0.6 * y.d) || (x.id < y.id ? -1 : 1)).slice(0, maxRows).map((r) => r.id));
+    const rankedRows = rows.slice().sort((x, y) => (hrOf.get(x.id) + 0.6 * x.d) - (hrOf.get(y.id) + 0.6 * y.d) || (x.id < y.id ? -1 : 1));
+    // Reserve room for advanced phrases before filling by overall rank.
+    const keep = new Set(rankedRows.filter(r => r.level === 'C2' && r.ex).slice(0, Math.floor(maxRows / 50)).map(r => r.id));
+    for (const row of rankedRows) {
+      if (keep.size >= maxRows) break;
+      keep.add(row.id);
+    }
     for (let i = rows.length - 1; i >= 0; i--) if (!keep.has(rows[i].id)) rows.splice(i, 1);
   }
   rows.sort((x, y) => x.d - y.d || y.n - x.n || (x.en < y.en ? -1 : 1));
