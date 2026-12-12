@@ -33,6 +33,7 @@ export async function mergeAccounts(db, fromId, intoId) {
     [fromId, intoId],
   );
   const { rows: [from] } = await db.query('SELECT name FROM users WHERE id = $1', [fromId]);
+  await db.query('UPDATE material_reports SET user_id=$2 WHERE user_id=$1', [fromId,intoId]);
   await db.query('DELETE FROM users WHERE id = $1', [fromId]); // cascades sessions, codes, kv, reviews
   if (from?.name) {
     await db.query("UPDATE users SET name = $2, updated_at = now() WHERE id = $1 AND name = ''", [intoId, from.name]);

@@ -8,7 +8,9 @@
 //   ?n=10 (no scope)               «Ещё 10 слов» after the daily plan
 // The queue is built here (plan.js → lib/session.js) and run by study/SessionPlayer.
 import { CalendarCheck, Plus } from 'lucide-preact';
-import { progress, settings, daily, reviews } from '../../lib/store.js';
+import { useMemo } from 'preact/hooks';
+import { schedule, duration } from '../path/plan.js';
+import { theory, progress, settings, daily, reviews } from '../../lib/store.js';
 import { useAsync } from '../../lib/hooks.js';
 import { back, navigate } from '../../lib/router.js';
 import { useHotkeys } from '../../lib/hotkeys.js';
@@ -34,13 +36,15 @@ export default function Learn({ route, query = {} }) {
   const q = parseLearnQuery(query);
   const sig = `${review ? 'r' : 'l'}|${learnQuery(q)}`;
   const title = sessionTitle(review, q);
+  const tasks=useMemo(()=>review||q.scoped||q.n||q.more||settings.peek().usePath===false?[]:
+    schedule(theory.peek().path,settings.peek()).tasks,[sig]);
 
   const plan = useAsync(
     () => buildLearnPlan({
       mode: review ? 'review' : 'learn',
       query: q,
       items: progress.peek(),
-      settings: settings.peek(),
+      settings: {...settings.peek(),pathMinutes:tasks.reduce((n,k)=>n+duration[k],0)},
       daily: daily.peek(),
       reviewLog: reviews.peek(),
     }),
@@ -93,6 +97,7 @@ export default function Learn({ route, query = {} }) {
       title={title}
       mode={sessionMode}
       goal={goal}
+      activities={tasks}
       onMore={onMore}
       moreLabel={lesson ? `Ещё ${EXTRA_MINUTES} минут` : `Ещё ${MORE_N} слов`}
       onExit={() => back('/')}

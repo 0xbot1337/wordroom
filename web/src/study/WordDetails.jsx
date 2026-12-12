@@ -1,6 +1,7 @@
 // Full entry for any word, phrasal verb, image material or custom word: dictionary data plus
 // the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
 // (views/word) and by WordSheet («Подробнее» in exercises).
+import Report from '../components/Report.jsx';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { Star, Flag, ExternalLink, Plus, X as XIcon, Eye, EyeOff } from 'lucide-preact';
 import { progress, defaultItem, updateItem } from '../lib/store.js';
@@ -260,6 +261,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         <Ipa item={item} details={details} />
         {d.symbol && <p class="wd-symbol" aria-label={`Символ ${d.symbol}`}>{d.symbol}</p>}
         <p class="wd-head__ru"><Translation text={item.ru} /></p>
+        {c!=='custom' && <Report target={c+' · '+item.id+' · '+item.en}/>}
         <div class="wd-head__actions">
           <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
             {p.fav ? 'В избранном' : 'В избранное'}
@@ -322,6 +324,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
                 </div>
                 {e.ru && <Translation block class="wd-example__ru" text={e.ru} />}
                 <ExampleSource ex={e} headword={item.en} />
+                {c!=='custom' && <Report target={item.id+' · '+e.en}/>}
               </li>
             ))}
           </ul>

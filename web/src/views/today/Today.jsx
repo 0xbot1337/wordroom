@@ -6,7 +6,8 @@ import { useState } from 'preact/hooks';
 import {
   Play, RotateCcw, Flame, Check, BookOpen, Waypoints, Headphones, Blocks, Plus, Gauge, CalendarCheck, Link2,
 } from 'lucide-preact';
-import { progress, settings, daily, reviews, updateSettings } from '../../lib/store.js';
+import { schedule, names, duration } from '../path/plan.js';
+import { theory, progress, settings, daily, reviews, updateSettings } from '../../lib/store.js';
 import { getManifest } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { dayKey, formatWeekday, formatDay, parseDay } from '../../lib/date.js';
@@ -42,7 +43,9 @@ const CHIP_LABEL = { words: 'Слова', phrasal: 'Фразовые', colloc: '
 export default function Today({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
   const today = dayKey(now);
-  const s = settings.value;
+  const config=settings.value;
+  const tasks=config.usePath===false?[]:schedule(theory.value.path,config,today).tasks;
+  const s={...config,pathMinutes:tasks.reduce((n,k)=>n+duration[k],0)};
   const items = progress.value;
   const d = daily.value;
   const log = reviews.value;
@@ -107,6 +110,10 @@ export default function Today({ now: nowProp } = {}) {
         />
       </div>
 
+      <Card class="today-coach">
+        <div><h2>Мой маршрут</h2><p class="muted">{tasks.length?tasks.map(k=>names[k]).join(' · ')+' · '+s.pathMinutes+' мин':config.usePath===false?'Практика отдельно от занятия':'Практика на сегодня завершена'}</p></div>
+        <Button href="#/path" variant="secondary">Открыть маршрут</Button>
+      </Card>
       <Card class="today-coach">
         <div><h2>Мои тренировки</h2><p class="muted">Ошибки, память, грамматика и практика речи</p></div>
         <Button href="#/coach" variant="secondary">Перейти к тренировкам</Button>
@@ -272,6 +279,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
           <p class="today-plan__note">Не всё загрузилось, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
         )}
         <LessonPickers settings={s} />
+        {!goal.met && hasWork && s.pathMinutes>0 && <p class="today-plan__note">Затем практика по маршруту · {s.pathMinutes} мин</p>}
         <div class="today-plan__actions">{actions}</div>
       </div>
       {!firstRun && !(loading && !line) && (goal.total > 0 || goal.met) && ring}

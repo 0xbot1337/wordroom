@@ -55,7 +55,10 @@ describe('Today', () => {
     const radio = (t) => [...root.querySelectorAll('[role="radiogroup"][aria-labelledby="today-minutes-label"] [role="radio"]')].find((b) => b.textContent === t);
     await act(() => radio('5').click());
     expect(store.settings.value.dailyMinutes).toBe(5);
-    await until(() => text().includes('6 новых: 6 слов')); // 300 s / 45 s
+    await until(() => text().includes('4 новых: 4 слова')); // 180 s / 45 s, two minutes reserved for reading
+    expect(text()).toContain('Чтение');
+    await act(()=>store.updateSettings({usePath:false}));
+    await until(() => text().includes('6 новых: 6 слов'));
     const chip = (t) => [...root.querySelectorAll('.today-pick__chips button')].find((b) => b.textContent === t);
     expect(chip('Всё вместе').getAttribute('aria-pressed')).toBe('true');
     await act(() => chip('Слова').click());

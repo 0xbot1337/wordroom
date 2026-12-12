@@ -124,6 +124,8 @@ describe('Learn / Review', () => {
       await act(() => byText('button', 'Уже знаю').click());
       await tick(20);
     }
+    await until(() => text().includes('Чтение'));
+    await act(()=>byText('button','Закончить').click());
     await until(() => byText('button', 'Ещё 5 минут'));
     expect(store.getItem('words', 'A1:cat').status).toBe('known');
     await act(() => byText('button', 'Ещё 5 минут').click());

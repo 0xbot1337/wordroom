@@ -1,5 +1,6 @@
 // Lesson block renderers (spec §2.1), shared by the grammar reader and the speaking topics.
 // Text from data is rendered through parseMarkup → elements, never as HTML.
+import Report from '../../components/Report.jsx';
 import { useState } from 'preact/hooks';
 import { Info, TriangleAlert, Lightbulb, Plus, Minus, CircleQuestionMark, Check, X, RotateCcw } from 'lucide-preact';
 import { AudioButton, GlossText, Translation, cx } from '../../components/index.js';
@@ -42,6 +43,7 @@ export function Example({ en, ru, note, speak = true }) {
         {speak && hasLatin(en) && <AudioButton kind="sentence" text={String(en).replace(/[*`]/g, '')} size="s" />}
       </div>
       <Tr text={ru} />
+      <Report target={'Пример · '+en}/>
       {note && <Md as="div" class="lx-ex__note" text={note} />}
     </div>
   );
@@ -73,6 +75,7 @@ function Quiz({ items }) {
         return (
           <fieldset class="lx-quiz__item" key={qi}>
             <legend class="lx-quiz__q"><span class="lx-quiz__n">{qi + 1}</span> <Md text={it.q} /></legend>
+            <Report target={'Тест · '+it.q}/>
             <div class="lx-quiz__opts">
               {(it.options ?? []).map((o, oi) => {
                 const isRight = oi === it.answer;

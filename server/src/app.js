@@ -20,6 +20,7 @@ import statsRoutes from './routes/stats.js';
 import telegramRoutes from './routes/telegram.js';
 import identityRoutes from './routes/identity.js';
 import googleRoutes from './routes/google.js';
+import reports from './routes/reports.js';
 import syncRoutes from './routes/sync.js';
 import wordRoutes from './routes/words.js';
 import { hasWebDist, inlineScriptHashes, registerStatic, wantsSpaFallback } from './static.js';
@@ -212,6 +213,7 @@ export async function buildApp(options = {}) {
   await app.register(authRoutes);
   await app.register(meRoutes);
   await app.register(syncRoutes);
+  await app.register(reports);
   await app.register(wordRoutes);
   await app.register(statsRoutes);
   await app.register(identityRoutes);

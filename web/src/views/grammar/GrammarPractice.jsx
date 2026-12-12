@@ -8,6 +8,8 @@ import { getLessonsIndex, getLessonFile } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
 import { pageTitle } from '../../lib/ui.js';
+import Report from '../../components/Report.jsx';
+import { diagnose, drills } from '../path/plan.js';
 import { ruleFor } from './rules.js';
 import { Md } from './blocks.jsx';
 import {
@@ -84,9 +86,25 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
   }, [targeted, open]);
   const live = useMemo(() => open && !self && !revealed ? gradeExercise(ex, st) : {}, [open, self, revealed, ex, st.vals, st.picks]);
 
+  const cause=(i,s)=>{
+    const it=items[i];
+    if(self || !it || !hasKey(it))return null;
+    const given=it.options?.[s.picks[i]] ?? (s.vals[i]||[]).join(' ');
+    return diagnose(given,keyText(it).split(' / ')[0],lessonId+' '+ex.title);
+  };
+  const lastTopics=useRef(new Set());
   const persist = (next) => {
     const { ok, total } = tally(ex, next);
-    updateTheory((t) => setScore(t, lessonId, ex.id, ok, total));
+    updateTheory(t=>{
+      const score=setScore(t, lessonId, ex.id, ok, total);
+      if(self)return score;
+      const path=t.path||{},errors={...path.errors};
+      const found=new Set(items.map((_,i)=>!next.marks[i]&&!next.manual[i]&&cause(i,next)).filter(Boolean));
+      for(const key of lastTopics.current)if(!found.has(key))errors[key]=Math.max(0,(errors[key]||0)-1);
+      for(const key of found)if(!lastTopics.current.has(key))errors[key]=Math.min(10,(errors[key]||0)+1);
+      lastTopics.current=found;
+      return {...score,path:{...path,errors}};
+    });
   };
   const commit = (next, save = false) => { setSt(next); if (save) persist(next); };
 
@@ -103,7 +121,7 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
     commit(next, true);
   };
   const reveal = () => commit({ ...st, shown: true });
-  const reset = () => setSt(freshState());
+  const reset = () => {lastTopics.current=new Set();setSt(freshState());};
   const override = (i) => commit({ ...st, manual: { ...st.manual, [i]: !st.manual[i] } }, true);
   const selfMark = (i, v) => commit({ ...st, self: { ...st.self, [i]: st.self[i] === v ? undefined : v } }, true);
   const toggleFree = () => commit({ ...st, free: !st.free }, true);
@@ -158,6 +176,8 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
     const state = itemState(i);
     return (
       <div class="gp-fb" aria-live="polite">
+        {state==='bad' && cause(i,st) && <a class="gp-link" href={'#/path?kind=fix&topic='+cause(i,st)} target="_blank" rel="noopener">Возможная причина · {drills[cause(i,st)][0]} · Потренироваться ↗</a>}
+        {(state || revealed) && <Report target={lessonId+' · '+ex.id+' · '+(i+1)+' · '+(item.q||ex.title)}/>}
         {!self && !st.checked && state === 'bad' && <span class="gp-fb__bad">Попробуй ещё раз</span>}
         {!self && state === 'ok' && <span class="gp-fb__ok"><Check aria-hidden="true" /> {st.manual[i] ? 'Засчитано' : 'Верно'}</span>}
         {!self && st.checked && state === 'bad' && (

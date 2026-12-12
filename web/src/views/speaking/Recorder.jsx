@@ -2,17 +2,19 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Mic, Square, Trash2 } from 'lucide-preact';
 import { Button } from '../../components/index.js';
 import './recorder.css';
+import { cue, frame } from '../path/voice.js';
 
 function dispose(job) {
   if (!job) return;
   clearInterval(job.timer);
+  clearInterval(job.meter);
   if (job.rec?.state === 'recording') job.rec.stop();
   job.stream?.getTracks().forEach(track=>track.stop());
   job.ctx?.close().catch(()=>{});
   if (job.url) URL.revokeObjectURL(job.url);
 }
 
-export default function Recorder({ prompt }) {
+export default function Recorder({ prompt, target }) {
   const ref = useRef(null);
   const [phase,setPhase] = useState('idle');
   const [seconds,setSeconds] = useState(0);
@@ -40,13 +42,18 @@ export default function Recorder({ prompt }) {
       job.stream=stream;
       const rec = job.rec=new MediaRecorder(stream);
       let samples=0, loud=0, silence=0, longest=0;
-      const chunks=[];
+      const chunks=[], frames=[];
       let analyser, bytes;
       try {
         job.ctx=new AudioContext();
         analyser=job.ctx.createAnalyser();
         job.ctx.createMediaStreamSource(stream).connect(analyser);
         bytes=new Uint8Array(analyser.fftSize);
+        if(target){
+          analyser.smoothingTimeConstant=0;
+          const bins=new Float32Array(analyser.frequencyBinCount);
+          job.meter=setInterval(()=>frames.push(frame(analyser,job.ctx.sampleRate,bytes,bins)),25);
+        }
       } catch { analyser=null; }
       rec.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
       rec.onerror=fail;
@@ -60,7 +67,11 @@ export default function Recorder({ prompt }) {
           : duration<15 ? 'Добавь деталь и объясни причину с помощью because.'
           : longest>=35 ? 'Есть длинная пауза. Соедини мысли словами for example или however.'
           : 'Прослушай ответ. Попробуй передать ту же мысль другими словами.';
-        setClip({url:job.url,duration,tip}); setPhase('done');
+        const result=target && cue(frames,target.stress);
+        const feedback=!target?tip:result==null?'Не удалось уверенно различить звуки. Запиши одно слово в тишине или сравни на слух.':
+          (target.stress?'По громкости и длине сильнее '+(result?'второй':'первый')+' слог.':'Начальный шум ближе к '+target.labels[result]+'.')+
+          (result===target.index?' Похоже на образец.':' Сравни с образцом ещё раз.');
+        setClip({url:job.url,duration,tip:feedback}); setPhase('done');
       };
       rec.start();
       const begin=performance.now();
@@ -75,14 +86,14 @@ export default function Recorder({ prompt }) {
           if (voiced) {loud++; silence=0;}
           else longest=Math.max(longest,++silence);
         }
-        if (elapsed>=90 && rec.state==='recording') rec.stop();
+        if (elapsed>=(target?5:90) && rec.state==='recording') rec.stop();
       },100);
     } catch { fail(); }
   };
   return <section class="recorder" aria-label="Тренировка речи">
     <h3>Ответь вслух</h3>
     <p>{prompt}</p>
-    <p class="muted">До 90 секунд. Запись остаётся в этой вкладке и удаляется при выходе из тренажёра.</p>
+    <p class="muted">До {target?5:90} секунд. Запись остаётся в этой вкладке и удаляется при выходе из тренажёра.</p>
     <div class="recorder-actions">
       {phase==='recording' ? <Button icon={Square} onClick={()=>ref.current?.rec?.state==='recording' && ref.current.rec.stop()}>Остановить · {seconds} с</Button>
         : phase==='waiting' ? <Button variant="secondary" onClick={reset}>Отменить запрос микрофона</Button>
@@ -92,6 +103,6 @@ export default function Recorder({ prompt }) {
     {phase==='error' && <p role="alert">Запись недоступна. Проверь разрешение микрофона в браузере или потренируйся вслух без записи.</p>}
     {clip && <><audio controls src={clip.url} aria-label="Мой ответ" />
       <p role="status">{clip.duration} с · {clip.tip}</p>
-      <p class="muted">Оценка по длительности и громкости. Проверь по записи, понятно ли звучит мысль и привёл ли ты пример.</p></>}
+      <p class="muted">{target?'Это ориентир по акустике. Микрофон и шум могут исказить результат.':'Оценка по длительности и громкости. Проверь по записи, понятно ли звучит мысль и привёл ли ты пример.'}</p></>}
   </section>;
 }

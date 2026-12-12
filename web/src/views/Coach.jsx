@@ -80,6 +80,7 @@ export default function Coach() {
   return <div class="page coach-stack">
     <a class="coach-link" href="#/">← Сегодня</a>
     <h1>Мои тренировки</h1>
+    <Card class="coach-stack"><h2>Мой маршрут</h2><p>Чтение, диалоги, произношение и разбор ошибок на 12 недель.</p><Button href="#/path">Открыть маршрут</Button></Card>
     <Card class="coach-stack">
       <h2>Работа над ошибками</h2>
       <p>{plan.mistakes.length ? 'Сначала частые ошибки. Слово выйдет из списка после двух уверенных ответов подряд.' : 'Здесь появятся слова, с которыми возникли трудности.'}</p>

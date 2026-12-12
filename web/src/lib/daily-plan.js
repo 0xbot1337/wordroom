@@ -248,7 +248,8 @@ export function planDay({
 
   // 1. time budget
   const spentMs = extra ? 0 : (done.reviewsDone ?? 0) * model.reviewMs + (done.newDone ?? 0) * model.newMs;
-  let budget = Math.max(0, totalMin * 60_000 - spentMs);
+  const reserved = extra ? 0 : Math.min(Math.max(0,totalMin-3),settings.pathMinutes||0);
+  let budget = Math.max(0, (totalMin-reserved) * 60_000 - spentMs);
   if (!extra && done.goalMet) budget = 0;
 
   // 2. due reviews: collections of the choice («Всё вместе» takes all of them)

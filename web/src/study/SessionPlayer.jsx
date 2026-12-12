@@ -22,6 +22,8 @@ import { ChoiceExercise } from './ChoiceExercise.jsx';
 import { TypeExercise } from './TypeExercise.jsx';
 import { ListenExercise } from './ListenExercise.jsx';
 import { SentenceExercise } from './SentenceExercise.jsx';
+import { Activities } from '../views/path/Practice.jsx';
+import Report from '../components/Report.jsx';
 import { SessionSummary } from './SessionSummary.jsx';
 import { WordSheet } from './WordSheet.jsx';
 
@@ -71,7 +73,8 @@ async function poolFor(items, collection) {
  *     receives this run's sessionStats (mistakeKeys …)
  *   rng?, now? — tests
  */
-export function SessionPlayer({ queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
+export function SessionPlayer({ activities = [], queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
+  const [practiced,setPracticed]=useState(false);
   const [quiet, setQuiet] = useState(false);
   const [answered, setAnswered] = useState(null);
   const [source, setSource] = useState(queue);
@@ -238,6 +241,8 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 
   // ------------------------------------------------------------ render
   const prog = session ? progressOf(session) : { done: 0, total: 0 };
+  const pathTasks=activities.filter(k=>k!=='sound'||!quiet);
+  const practice=phase==='done' && !practiced && pathTasks.length>0;
   const left = session ? Math.max(0, prog.total - prog.done) : 0;
   return (
     <div class="session study-session">
@@ -283,7 +288,9 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
             now={nowFn()}
           />
         )}
-        {phase === 'done' && (
+        {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en}/>}
+        {practice && <Activities tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
+        {phase === 'done' && !practice && (
           <SessionSummary
             title={`${title}: готово`}
             stats={sessionStats(session, { activeMs: activeMs.current })}
