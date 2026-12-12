@@ -42,7 +42,7 @@ function Neighbour({ lesson, dir }) {
   );
 }
 
-export default function GrammarLesson({ params = {} }) {
+export default function GrammarLesson({ params = {}, query = {} }) {
   const id = params.id;
   const idx = useAsync(() => getLessonsIndex(), []);
   const entry = idx.data?.grammar?.find((l) => l.id === id) ?? null;
@@ -57,6 +57,14 @@ export default function GrammarLesson({ params = {} }) {
     return () => { if (pageTitle.peek() === entry.title) pageTitle.value = null; };
   }, [entry?.title]);
   useEffect(() => { window.scrollTo?.(0, 0); }, [id]);
+
+  useEffect(() => {
+    const n = Number(query.section);
+    if (Number.isInteger(n) && sections[n]) {
+      setActive(n);
+      scrollToSection(n);
+    }
+  }, [data, query.section]);
 
   const pick = (i) => { setActive(i); scrollToSection(i); };
 

@@ -159,11 +159,11 @@ export const modeOf = (step) => MODE_OF[step] ?? 'card';
 
 /**
  * Persistence policy for practice runs (pure): which session events become store writes.
- *   - known / paused items: nothing (the learner's explicit status wins);
+ *   - paused items: nothing; known items: log only (the learner's explicit status wins);
  *   - due card: a full FSRS review (counts as a review today) → write 'review';
  *   - learning item without a card (introduced, not finished): its first FSRS review → 'review';
  *   - never-studied item (status new): practice never enrols it (spec/legacy-app.md «Free tests
- *     silently enrol words»): a wrong answer only goes to the review log → 'log';
+ *     silently enrol words»): both outcomes only go to the review log → 'log';
  *   - scheduled but not due: a wrong answer is logged and the card is brought forward to now,
  *     without an FSRS lapse → 'due'; right answers do not move the schedule.
  * The log rows feed «Повторить ошибки» and «Трудные». Returns [{ ...event, write, daily }].
@@ -175,11 +175,11 @@ export function practiceWrites(events, getProgress, now = new Date()) {
     const it = getProgress(e.c, e.id);
     const status = it?.status ?? 'new';
     const wrong = Number(e.rating) === 1;
-    if (status === 'known' || status === 'paused') continue;
+    if (status === 'paused') continue;
+    if (status === 'known') { out.push({ ...e, write: 'log', daily: null }); continue; }
     if (it?.card && isDue(it, now)) out.push({ ...e, write: 'review', daily: 'reviewsDone' });
     else if (!it?.card && status !== 'new') out.push({ ...e, write: 'review', daily: null });
-    else if (!it?.card) { if (wrong) out.push({ ...e, write: 'log', daily: null }); }
-    else if (wrong) out.push({ ...e, write: 'due', daily: null });
+    else out.push({ ...e, write: it?.card && wrong ? 'due' : 'log', daily: null });
   }
   return out;
 }

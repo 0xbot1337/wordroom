@@ -296,6 +296,20 @@ describe('ListenExercise', () => {
 describe('SessionPlayer', () => {
   const collection = makeCollection(WORDS, { id: 'words' });
 
+  it('replaces listening for this session without grading the skipped task', async () => {
+    render(<SessionPlayer queue={['words:A1:cat','words:A1:dog']} collection={collection} mode="practice" exercise="listening" rng={seededRng(5)} />, root);
+    await until(() => root.querySelector('.ex--audio-en'));
+    byText(root,'button','Без звука').click();
+    await until(() => root.querySelector('.ex--ru-en'));
+    expect(store.reviews.value).toHaveLength(0);
+    expect(byText(root,'button','Без звука')).toBeFalsy();
+    root.querySelector('.option').click();
+    await until(() => byText(root,'button','Дальше'));
+    byText(root,'button','Дальше').click();
+    await until(() => root.querySelector('.ex--ru-en') && !byText(root,'button','Дальше'));
+    expect(root.querySelector('.ex--audio-en')).toBeNull();
+  });
+
   it('runs a new word through intro, choice, listening and recall, then shows the summary', async () => {
     const onExit = vi.fn();
     const queue = { reviews: [], fresh: [{ c: 'words', id: 'A1:cat', word: { id: 'A1:cat' } }] };
@@ -396,10 +410,11 @@ describe('SessionPlayer', () => {
     document.querySelector('.word-sheet [data-modal-close]').click();
     await until(() => !document.querySelector('.word-sheet'));
     byText(root, 'button', 'Дальше').click();
-    // practice never enrols a new word: a right answer writes nothing, no daily review counted
+    // practice never enrols a new word: a right answer is logged only, no daily review counted
     await until(() => root.querySelector('.summary'));
     expect(store.getItem('words', 'A1:cat')).toBeNull();
-    expect(store.reviews.value).toHaveLength(0);
+    expect(store.reviews.value).toHaveLength(1);
+    expect(store.reviews.value[0].r).toBeGreaterThan(1);
     expect(store.daily.value.reviewsDone).toBe(0);
   });
 });

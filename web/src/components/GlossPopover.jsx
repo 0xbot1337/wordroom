@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Star, BookOpen, GraduationCap, Plus, Check } from 'lucide-preact';
 import { progress, updateItem } from '../lib/store.js';
 import { toggleFavorite } from '../lib/study.js';
+import { phraseAt } from './phrases.js';
 import { lookup } from '../lib/glossary.js';
 import { posLabel } from '../lib/labels.js';
 import { buildPath, navigate } from '../lib/router.js';
@@ -29,6 +30,18 @@ export function itemState(p) {
 
 function Panel({ open }) {
   const { token, anchor, via } = open;
+  const [phrases, setPhrases] = useState([]);
+  useEffect(() => {
+    let alive = true, nodes = [];
+    setPhrases([]);
+    phraseAt(anchor).then(hit => {
+      if (!alive || !hit) return;
+      nodes = hit.nodes;
+      for (const el of nodes) el.classList.add('gw-linked');
+      setPhrases(hit.rows);
+    });
+    return () => { alive = false; for (const el of nodes) el.classList.remove('gw-linked'); };
+  }, [anchor]);
   const [entry, setEntry] = useState(null);
   const [pos, setPos] = useState(null);
   const ref = useRef(null);
@@ -48,7 +61,7 @@ function Panel({ open }) {
     const vp = { w: document.documentElement.clientWidth || window.innerWidth, h: window.innerHeight };
     setPos(placePopover(r, { w: 340, h: el.offsetHeight }, vp));
   };
-  useLayoutEffect(place, [anchor, entry, token]);
+  useLayoutEffect(place, [anchor, entry, token, phrases]);
   useEffect(() => {
     if (via === 'key') ref.current?.focus({ preventScroll: true });
   }, [via, token]);
@@ -77,6 +90,13 @@ function Panel({ open }) {
       tabIndex={-1}
       style={pos ? { left: `${pos.left}px`, top: `${pos.top}px`, width: `${pos.width}px` } : { left: 0, top: 0, visibility: 'hidden' }}
     >
+      {phrases.map(row => (
+        <div class="phrase-hit" key={row.id}>
+          <span class="muted">{row.c === 'phrasal' ? 'Фразовый глагол' : 'Коллокация'}</span>
+          <a lang="en" href={'#/word/' + encodeURIComponent(row.id) + '?c=' + row.c} onClick={closeGloss}>{row.en} ↗</a>
+          <Translation text={row.ru} />
+        </div>
+      ))}
       {!entry && <p class="gloss-pop__word word" lang="en">{token}</p>}
       {entry && !entry.known && (
         <>

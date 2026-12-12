@@ -25,6 +25,8 @@ import { loadCorpus } from './lib/corpus.js';
 import { loadResults, RequestList } from './lib/agent.js';
 import { assignLevels, FINE_LEVELS } from './lib/fine.js';
 import { buildV3 } from './lib/v3.js';
+import { reviewLevels } from './lib/level-review.js';
+import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 
 // per-kind caps of the LLM work lists (at most ~230 request files in total, A1–B2 first)
@@ -1344,6 +1346,9 @@ export async function fullBuild({ log, args }) {
     return null;
   };
   const v3 = await buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, lemmatization, freq, results, requests, lock, inDict, oewn, ipaFor, caps: REQUEST_CAPS });
+  log(`  reviewed levels: ${reviewLevels(entries)} changed`);
+  const added = addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors: fineInfo.anchors, ipaFor });
+  log(`  lesson supplement: ${added} new headwords`);
   writeLock();
 
   // ---------- rank, layout, graph ----------

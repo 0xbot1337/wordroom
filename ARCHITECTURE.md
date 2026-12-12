@@ -306,7 +306,7 @@ Keys synced: `p:*`, `settings`, `daily`, `focus`. Reviews are append-only (dedup
   The first sync of an account pulls before it pushes and keeps the server's `settings`/`daily`/`focus`
   (`onboardingDone` is OR-ed, daily counters take the max). Equal `updatedAt` → the server wins.
   Responses carry `more` (keep pulling) and `accepted`; stats take a `tz` offset; register returns 201.
-- Practice (§4): practice answers never enrol never-studied words (mistakes are only logged); "Снова" on a
+- Practice (§4): practice answers never enrol never-studied words (both successes and mistakes are logged for retention and recovery); "Снова" on a
   not-due card moves it to due now without a lapse.
 - Offline (§8): downloads live in caches `wr-offline-data` / `wr-offline-audio` (no expiry), fetched with
   `?dl=1`; a downloaded level records `{version, data:[urls]}` and offers an update after a data rebuild;

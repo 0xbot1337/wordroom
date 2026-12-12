@@ -107,6 +107,11 @@ export default function Today({ now: nowProp } = {}) {
         />
       </div>
 
+      <Card class="today-coach">
+        <div><h2>Мои тренировки</h2><p class="muted">Ошибки, память, грамматика и практика речи</p></div>
+        <Button href="#/coach" variant="secondary">Перейти к тренировкам</Button>
+      </Card>
+
       <section class="section" aria-labelledby="today-links">
         <h2 id="today-links" class="section__title">Разделы</h2>
         <div class="today__links">

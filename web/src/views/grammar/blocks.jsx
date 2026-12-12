@@ -10,7 +10,7 @@ export function Md({ text, as: Tag = 'span', class: className }) {
   if (text == null || text === '') return null;
   const parts = parseMarkup(text);
   return (
-    <Tag class={className}>
+    <Tag class={className} data-phrase-context="">
       {parts.map((p, i) => {
         const g = <GlossText text={p.s} />;
         if (p.k === 'b') return <strong key={i}>{g}</strong>;

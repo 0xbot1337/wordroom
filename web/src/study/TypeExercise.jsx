@@ -44,7 +44,7 @@ export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], i
  */
 export function TypedAnswer({
   expected, accept, onResult, onNext, onDetails, label = 'Напиши по-английски', placeholder = 'Ответ',
-  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak,
+  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak, autoplay = true,
 }) {
   const inputId = `ta-${useId()}`;
   const [value, setValue] = useState('');
@@ -92,7 +92,7 @@ export function TypedAnswer({
       finish({ correct: true, hinted: hints > 0, retried: phase === 'retry', value: v });
       setPhase('done');
       // speak: the caller plays the word with its id and clip (no audio.json lookup, works offline).
-      if (settings.peek().autoplay && lang === 'en') (speak ? speak() : play({ text: expected }));
+      if (autoplay && settings.peek().autoplay && lang === 'en') (speak ? speak() : play({ text: expected }));
       return;
     }
     setAttempt(v);
@@ -277,6 +277,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
       <TypedAnswer
         resetKey={item.key}
         expected={item.en}
+        autoplay={autoplay}
         speak={() => say()}
         accept={checkEnglish(item)}
         onResult={onAnswer}

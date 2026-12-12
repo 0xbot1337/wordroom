@@ -8,6 +8,7 @@ import { getLessonsIndex, getLessonFile } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
 import { pageTitle } from '../../lib/ui.js';
+import { ruleFor } from './rules.js';
 import { Md } from './blocks.jsx';
 import {
   checkGaps, hasKey, inputCount, isCorrectOption, isFreeform, isSelfCheck, itemLayout, lessonProgress,
@@ -62,7 +63,7 @@ function gapWidth(item, g) {
   return len > 14 ? 22 : len > 8 ? 15 : 10;
 }
 
-function Exercise({ ex, lessonId, open, onToggle }) {
+function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
   const [st, setSt] = useState(freshState);
   const rootRef = useRef(null);
   const saved = lessonProgress(theory.value, lessonId).practice[ex.id];
@@ -72,6 +73,16 @@ function Exercise({ ex, lessonId, open, onToggle }) {
   const isText = ex.kind === 'text';
   const tokens = useMemo(() => (isText ? parseTextGaps(ex.text, items) : null), [ex]);
   const revealed = st.checked || st.shown;
+  const [settled, setSettled] = useState(null);
+  useEffect(() => {
+    if (!open || self || revealed) return;
+    const timer = setTimeout(() => setSettled(st.vals), 650);
+    return () => clearTimeout(timer);
+  }, [st.vals, open, self, revealed]);
+  useEffect(() => {
+    if (open && targeted) rootRef.current?.parentElement?.scrollIntoView?.({ block: 'start' });
+  }, [targeted, open]);
+  const live = useMemo(() => open && !self && !revealed ? gradeExercise(ex, st) : {}, [open, self, revealed, ex, st.vals, st.picks]);
 
   const persist = (next) => {
     const { ok, total } = tally(ex, next);
@@ -109,7 +120,13 @@ function Exercise({ ex, lessonId, open, onToggle }) {
   const itemState = (i) => {
     if (!hasKey(items[i])) return null;
     if (self) return st.self[i] === true ? 'ok' : st.self[i] === false ? 'bad' : null;
-    if (!st.checked) return null;
+    if (!st.checked) {
+      if (st.shown) return null;
+      if (live[i]) return 'ok';
+      const vals = st.vals[i];
+      const filled = vals && vals.length >= inputCount(items[i]) && vals.every(v => v?.trim());
+      return st.picks[i] != null || (filled && settled?.[i] === vals) ? 'bad' : null;
+    }
     return st.marks[i] || st.manual[i] ? 'ok' : 'bad';
   };
 
@@ -141,7 +158,8 @@ function Exercise({ ex, lessonId, open, onToggle }) {
     const state = itemState(i);
     return (
       <div class="gp-fb" aria-live="polite">
-        {!self && st.checked && state === 'ok' && <span class="gp-fb__ok"><Check aria-hidden="true" /> {st.manual[i] ? 'Засчитано' : 'Верно'}</span>}
+        {!self && !st.checked && state === 'bad' && <span class="gp-fb__bad">Попробуй ещё раз</span>}
+        {!self && state === 'ok' && <span class="gp-fb__ok"><Check aria-hidden="true" /> {st.manual[i] ? 'Засчитано' : 'Верно'}</span>}
         {!self && st.checked && state === 'bad' && (
           <>
             <span class="gp-fb__bad"><X aria-hidden="true" /> Неверно</span>
@@ -160,7 +178,13 @@ function Exercise({ ex, lessonId, open, onToggle }) {
             </span>
           </>
         )}
-        {revealed && item.note && <p class="gp-note"><Lightbulb aria-hidden="true" /> <Md text={stripBulb(item.note)} /></p>}
+        {(revealed || state) && item.note && <p class="gp-note"><Lightbulb aria-hidden="true" /> <Md text={stripBulb(item.note)} /></p>}
+        {state === 'bad' && !item.note && ex.example && <p class="gp-note">Сравни с образцом · <Md text={ex.example} /></p>}
+        {(revealed || state) && (
+          <a class="gp-link" href={href('/grammar/' + lessonId + (rule ? '?section=' + rule.index : ''))} target="_blank" rel="noopener">
+            {rule ? 'Правило · ' + rule.title : 'Открыть теорию урока'} ↗
+          </a>
+        )}
       </div>
     );
   };
@@ -169,7 +193,7 @@ function Exercise({ ex, lessonId, open, onToggle }) {
     <div class="gp-opts" role="group" aria-label={`Вариант ответа к заданию ${item.n}`}>
       {(item.options ?? []).map((o, oi) => {
         const right = isCorrectOption(item, oi);
-        const cls = cx('gp-opt', st.picks[i] === oi && 'is-picked', st.checked && right && 'is-right', st.checked && st.picks[i] === oi && !right && 'is-wrong', st.shown && right && 'is-right');
+        const cls = cx('gp-opt', st.picks[i] === oi && 'is-picked', (st.checked || live[i]) && right && 'is-right', !self && st.picks[i] === oi && !right && 'is-wrong', st.shown && right && 'is-right');
         return (
           <button type="button" key={oi} class={cls} aria-pressed={st.picks[i] === oi} disabled={st.checked} onClick={() => pick(i, oi)}>
             <span class="gp-opt__l" aria-hidden="true">{optionLetter(o, oi).toUpperCase()}</span>
@@ -234,6 +258,7 @@ function Exercise({ ex, lessonId, open, onToggle }) {
           {ex.instruction && <Md as="p" class="gp-instr" text={ex.instruction} />}
           {ex.example && <p class="gp-example"><span class="gp-example__label">Пример</span> <Md text={ex.example} /></p>}
 
+          {ex.words?.length > 0 && <p class="gp-example" lang="en">{Array.isArray(ex.words) ? ex.words.join(' · ') : ex.words}</p>}
           {isText && (
             <div class="gp-text">
               {tokens ? tokens.map((t, ti) => {
@@ -298,10 +323,11 @@ function Exercise({ ex, lessonId, open, onToggle }) {
   );
 }
 
-export default function GrammarPractice({ params = {} }) {
+export default function GrammarPractice({ params = {}, query = {} }) {
   const id = params.id;
   const idx = useAsync(() => getLessonsIndex(), []);
   const entry = idx.data?.grammar?.find((l) => l.id === id) ?? null;
+  const reading = useAsync(() => entry?.file ? getLessonFile(entry.file) : null, [entry?.file]);
   const work = useAsync(() => (entry?.practice ? getLessonFile(entry.practice) : null), [entry?.practice]);
   const [level, setLevel] = useState('');
   const [complexOnly, setComplexOnly] = useState(false);
@@ -326,7 +352,7 @@ export default function GrammarPractice({ params = {} }) {
   useEffect(() => {
     if (openId != null || !all.length) return;
     const prog = lessonProgress(theory.peek(), id);
-    setOpenId((all.find((e) => !prog.practice[e.id]) ?? all[0]).id);
+    setOpenId((all.find(e => String(e.id) === query.exercise) ?? all.find((e) => !prog.practice[e.id]) ?? all[0]).id);
   }, [all]);
 
   const back = <a class="gl-back" href={href(`/grammar/${id}`)}><ChevronLeft aria-hidden="true" /> К уроку</a>;
@@ -378,7 +404,8 @@ export default function GrammarPractice({ params = {} }) {
               {p.text && <p class="muted gp-part__text"><Md text={p.text} /></p>}
               <div class="gp-list">
                 {p.exercises.map((e) => (
-                  <Exercise key={e.id} ex={e} lessonId={id} open={openId === e.id} onToggle={() => setOpenId(openId === e.id ? null : e.id)} />
+                  <Exercise key={e.id} ex={e} targeted={String(e.id) === query.exercise}
+                    rule={openId === e.id ? ruleFor(reading.data?.sections ?? [], p, e) : null} lessonId={id} open={openId === e.id} onToggle={() => setOpenId(openId === e.id ? null : e.id)} />
                 ))}
               </div>
             </section>

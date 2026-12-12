@@ -41,7 +41,7 @@ export function ClozeSentence({ cloze, filled = false, class: className }) {
  *   allowHint, onAnswer({ correct, hinted, retried, ms, value }), onNext(), onDetails?()
  * The exact form from the sentence is the answer (old app rule); checking uses normalize().
  */
-export function SentenceExercise({ item, details, notes = null, rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails }) {
+export function SentenceExercise({ autoplay = true, item, details, notes = null, rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails }) {
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
@@ -57,7 +57,7 @@ export function SentenceExercise({ item, details, notes = null, rotate = null, c
         <ClozeSentence cloze={cloze} />
         <p class="ex-card__clue"><span class="muted">Значение:</span> {hint}</p>
       </div>
-      <TypedAnswer
+      <TypedAnswer autoplay={autoplay}
         resetKey={item.key}
         expected={cloze.answer}
         accept={(v) => matchAnswer(v, [cloze.answer])}

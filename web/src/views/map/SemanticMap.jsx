@@ -117,7 +117,7 @@ export default function SemanticMap({ params = {}, query = {} }) {
     ro.observe(el);
     setSize({ w: Math.max(240, el.clientWidth), h: Math.max(240, el.clientHeight) });
     return () => ro.disconnect();
-  }, [load.state]);
+  }, [load.state, Boolean(center)]);
 
   // ---- pan / zoom without re-rendering
   const applyView = () => {
@@ -141,7 +141,7 @@ export default function SemanticMap({ params = {}, query = {} }) {
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [load.state, size.w, size.h]);
+  }, [load.state, size.w, size.h, Boolean(center)]);
   const drag = useRef(null);
   const onPointerDown = (e) => {
     if (e.target.closest?.('.sem-node')) return;
@@ -183,15 +183,26 @@ export default function SemanticMap({ params = {}, query = {} }) {
     if (n.phrase) return { en: n.phrase, ru: firstRu(n.ru), level: null, word: false };
     return { en: headwordOf(n.id), ru: '', level: gGraph?.index.has(n.id) ? levelCode(gGraph.level[gGraph.index.get(n.id)]) : null, word: Boolean(gGraph?.index.has(n.id)) };
   };
-  const R = 1.1;
-  const usableW = size.w - (wide ? 340 + 36 : 0); // the side panel (340 px) covers the right part of the stage
+  const R = Math.max(0.65, ...Array.from(pos?.values() ?? [], p => Math.max(Math.abs(p.x), Math.abs(p.y)))) * 1.1;
+  const usableW = Math.max(260, size.w - (wide ? 340 + 36 : 0)); // the side panel (340 px) covers the right part of the stage
   const cx0 = usableW / 2;
   const sx = (cx0 - (roomy ? 90 : 60)) / R;
-  const sy = (size.h / 2 - 44) / R;
+  const sy = Math.max(35, size.h / 2 - 90) / R;
   const at2 = (id) => {
     const p = pos?.get(id);
     return p ? { x: cx0 + p.x * sx, y: size.h / 2 + p.y * sy } : { x: cx0, y: size.h / 2 };
   };
+  // Don't stack translations on top of a neighbouring label. A hidden label
+  // is restored on hover or keyboard focus; the side list always has all links.
+  const labels = new Set(), boxes = [];
+  for (const n of [...(ego?.nodes ?? [])].sort((a,b) => a.ring-b.ring)) {
+    const {x,y} = at2(n.id);
+    const info = nodeInfo(n);
+    const half = Math.max(info.en.length, labelRu && n.ring < 2 ? info.ru?.length || 0 : 0) * 4.4 + 8;
+    if (n.ring && boxes.some(b => Math.abs(x-b.x)<half+b.half && Math.abs(y-b.y)<(labelRu ? 65 : 48))) continue;
+    labels.add(n.id);
+    boxes.push({x,y,half});
+  }
   const nodeById = useMemo(() => new Map((ego?.nodes ?? []).map((n) => [n.id, n])), [ego]);
   const near = useMemo(() => {
     if (!hover || !ego) return null;
@@ -367,7 +378,11 @@ export default function SemanticMap({ params = {}, query = {} }) {
                       >
                         <circle r={r} class="sem-node__dot" style={{ fill: `var(--level-${lvl})` }} />
                         {n.ring === 0 && <circle r={r + 6} class="sem-node__halo" />}
-                        <text class="sem-node__label word" lang="en" y={r + 15} text-anchor="middle">{label}</text>
+                        <title>{label}</title>
+                        {(labels.has(n.id) || hover === n.id) && <text class="sem-node__label word" lang="en" y={r + 17} text-anchor="middle">
+                          {info.en}
+                          {labelRu && info.ru && n.ring <= 1 && <tspan lang="ru" x="0" dy="1.25em" font-size="0.9em">{info.ru}</tspan>}
+                        </text>}
                       </g>
                     );
                   })}

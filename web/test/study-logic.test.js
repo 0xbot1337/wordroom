@@ -346,7 +346,8 @@ describe('engine', () => {
     items.started = { status: 'learning', card: null };
     const out = practiceWrites([ev('due', 3), ev('later', 3), ev('later', 1), ev('known', 1), ev('fresh', 3), ev('fresh', 1), ev('started', 3), { type: 'step', c: 'words', id: 'due' }], get, NOW);
     expect(out.map((w) => [w.id, w.rating, w.write, w.daily])).toEqual([
-      ['due', 3, 'review', 'reviewsDone'], ['later', 1, 'due', null], ['fresh', 1, 'log', null], ['started', 3, 'review', null],
+      ['due', 3, 'review', 'reviewsDone'], ['later', 3, 'log', null], ['later', 1, 'due', null],
+      ['known', 1, 'log', null], ['fresh', 3, 'log', null], ['fresh', 1, 'log', null], ['started', 3, 'review', null],
     ]);
   });
 
@@ -396,7 +397,9 @@ describe('persistence', () => {
     store.updateItem('words', 'A1:known', { status: 'known' });
     persistEvents([{ type: 'review', c: 'words', id: 'A1:known', rating: 1, mode: 'choice', ms: 10 }], { mode: 'practice', now: NOW });
     expect(store.getItem('words', 'A1:known').status).toBe('known');
-    expect(store.reviews.value).toHaveLength(1);
+    expect(store.reviews.value).toHaveLength(2);
+    expect(store.reviews.value.at(-1)).toMatchObject({ k: 'words:A1:known', r: 1 });
+    expect(store.daily.value.reviewsDone).toBe(0);
     // A wrong answer on a card scheduled later brings it forward to now, with no FSRS lapse.
     const card = { ...rate(null, 3, new Date(NOW.getTime() - 2 * DAY), { fuzz: false }).card, due: new Date(NOW.getTime() + 5 * DAY).toISOString() };
     store.updateItem('words', 'A1:later', { status: 'review', card });

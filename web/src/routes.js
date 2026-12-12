@@ -68,6 +68,7 @@ export const routes = [
   { path: '/grammar/:id', name: 'grammar-lesson', title: 'Грамматика', load: GrammarLesson },
   { path: '/speaking', name: 'speaking', title: 'Разговор', load: Speaking },
   { path: '/speaking/:id', name: 'speaking-topic', title: 'Разговор', load: SpeakingTopic },
+  { path: '/coach', name: 'coach', title: 'Мои тренировки', load: () => import('./views/Coach.jsx') },
   { path: '/guide', name: 'guide', title: 'Гайд', load: Guide },
   { path: '/onboarding', name: 'onboarding', title: 'Знакомство', load: Onboarding, meta: { hideBack: true } },
   { path: '/account', name: 'account', title: 'Профиль', load: Account },

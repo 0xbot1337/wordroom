@@ -104,6 +104,7 @@ export default function Stats({ now: nowProp } = {}) {
         <Tile label="Время занятий" value={formatDuration(allTime.ms)} hint="Активное время, не больше 2 минут на карточку" />
       </div>
 
+      <Button href="#/coach" variant="secondary">Ошибки и память через 7, 30 и 90 дней</Button>
       <section class="section" aria-labelledby="stats-days">
         <div class="stats__head">
           <h2 id="stats-days" class="section__title">Повторения по дням</h2>
@@ -211,7 +212,7 @@ function HeatStrip({ byDay, today, now }) {
       <p class="stats__lead">{active ? `Дней с занятиями: ${active} из ${cols.flat().filter(Boolean).length}.` : 'За 12 недель занятий не было.'}</p>
       <div class="heat__body">
         <div class="heat__rows" aria-hidden="true">
-          {WEEKDAY_ROWS.map((d, i) => <span key={d}>{i % 2 === 0 ? d : ''}</span>)}
+          {WEEKDAY_ROWS.map((d, i) => <span key={d}>{d}</span>)}
         </div>
         <div class="heat__grid" role="list" aria-label="Повторения по дням за 12 недель">
           {cols.map((col, w) => (

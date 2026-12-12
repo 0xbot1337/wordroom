@@ -1,11 +1,11 @@
 // Session runner (DESIGN.md §5 session mode): thin top bar (close, progress, counter), one card
 // at a time, answers persisted as they happen, summary at the end.
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CalendarCheck } from 'lucide-preact';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { back } from '../lib/router.js';
 import { registerCloseRequest } from '../lib/ui.js';
-import { progress, settings, getItem } from '../lib/store.js';
+import { progress, settings, getItem, addReview } from '../lib/store.js';
 import { canHear, hasEnglishDeviceVoice, neuralVoiceOn, stop as stopSpeech } from '../lib/speech.js';
 import { getAudio } from '../lib/data.js';
 import { current, isFinished, progressOf } from '../lib/session.js';
@@ -72,6 +72,8 @@ async function poolFor(items, collection) {
  *   rng?, now? — tests
  */
 export function SessionPlayer({ queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
+  const [quiet, setQuiet] = useState(false);
+  const [answered, setAnswered] = useState(null);
   const [source, setSource] = useState(queue);
   const [run, setRun] = useState({ phase: 'loading', session: null, items: null, pool: [], error: null });
   const [sheet, setSheet] = useState(null);
@@ -90,6 +92,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
   useEffect(() => {
     let alive = true;
     pending.current = null;
+    setAnswered(null);
     activeMs.current = 0;
     timeSaved.current = false;
     setRun({ phase: 'loading', session: null, items: null, pool: [], error: null });
@@ -139,8 +142,8 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
     prefetchDetails(session.queue.slice(1, 4).map((e) => items.get(e.key)));
   }, [entry?.uid]);
 
-  // Persist time (and the daily goal) once the session is finished.
-  useEffect(() => {
+  // Persist time (and the daily goal) before displaying the completed session.
+  useLayoutEffect(() => {
     if (phase !== 'done' || timeSaved.current) return;
     timeSaved.current = true;
     persistTime(activeMs.current, { goal: countsAsGoal });
@@ -148,12 +151,13 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
 
   // ------------------------------------------------------------ answering
   const view = useMemo(
-    () => (entry ? stepView(entry, { direction: direction ?? settings.peek().direction, hasAudio: audioFor(entry), rng, allowHint: exercise !== 'spelling' }) : null),
-    [entry?.uid],
+    () => (entry ? stepView(entry, { direction: direction ?? settings.peek().direction, hasAudio: !quiet && audioFor(entry), rng, allowHint: exercise !== 'spelling' }) : null),
+    [entry?.uid, quiet],
   );
 
   const onAnswer = (result) => {
     if (!entry) return;
+    setAnswered(entry.uid);
     pending.current = { uid: entry.uid, result, log: view?.log };
   };
 
@@ -165,6 +169,11 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
     pending.current = null;
     const { session: next, events } = advance(s, p.result, { rng });
     const at = nowFn();
+    // A missed acquisition step has no FSRS review until the word is learned.
+    // Log the first miss too, otherwise it disappears from the error queue.
+    if (e.kind === 'new' && events.some(ev=>ev.type==='step' && !ev.correct)) {
+      addReview({ k:e.key, r:1, mode:p.log, t:new Date(at).getTime(), ms:p.result.ms });
+    }
     persistEvents(events.map((ev) => (ev.mode && p.log ? { ...ev, mode: p.log } : ev)), { mode, now: at });
     activeMs.current += Math.min(ACTIVE_MS_CAP, Math.max(0, Number(p.result?.ms) || 0));
     sessionRef.current = next;
@@ -235,6 +244,13 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
       <SessionBar done={prog.done} total={prog.total} onClose={requestClose} closeLabel={phase === 'done' ? 'Закрыть' : 'Закончить занятие'} />
       <div class="study-stage">
         <h1 class="visually-hidden">{title}</h1>
+        {phase === 'ready' && view?.kind === 'listen' && answered !== entry.uid && (
+          <button type="button" class="ex-link" onClick={() => {
+            if (pending.current) return;
+            stopSpeech();
+            setQuiet(true);
+          }}>Без звука до конца занятия</button>
+        )}
         {phase === 'loading' && (
           <div class="study-stage__wait" aria-busy="true">
             <Skeleton variant="card" height={320} label="Готовим занятие…" />
@@ -263,7 +279,7 @@ export function SessionPlayer({ queue, collection = null, title = 'Заняти�
             onNext={onNext}
             onDetails={() => setSheet(item)}
             rng={rng}
-            autoplay={autoplay}
+            autoplay={autoplay && !quiet}
             now={nowFn()}
           />
         )}
@@ -306,7 +322,7 @@ function Step({ entry, item, view, pool, progressItem, onAnswer, onNext, onDetai
       </div>
     );
   }
-  const common = { item, details, onAnswer, onNext, onDetails };
+  const common = { item, details, onAnswer, onNext, onDetails, autoplay };
   switch (view.kind) {
     case 'intro':
       return <IntroCard {...common} />;

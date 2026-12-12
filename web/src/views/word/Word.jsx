@@ -14,7 +14,7 @@ import { WordDetails, SessionPlayer } from '../../study/index.js';
 import LocalGraph from '../map/LocalGraph.jsx';
 import './word.css';
 
-const COLLECTIONS = ['words', 'phrasal', 'images', 'custom'];
+const COLLECTIONS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 
 /** Pure: which study actions a progress item allows. */
 export function studyActions(p) {

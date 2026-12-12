@@ -90,7 +90,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
 
   // audio prompt always plays; en→ru plays when autoplay is on
   useEffect(() => {
-    if ((audio && autoplay) || (direction === 'en-ru' && settings.peek().autoplay)) say();
+    if ((audio && autoplay) || (autoplay && direction === 'en-ru' && settings.peek().autoplay)) say();
   }, [item?.key]);
 
   const answered = picked != null;
@@ -101,7 +101,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
     const correct = Boolean(options[i].correct);
     feedbackHaptic(correct);
     onAnswer?.({ correct, ms: elapsed(), value: options[i].text });
-    if (direction !== 'en-ru' && settings.peek().autoplay) say();
+    if (autoplay && direction !== 'en-ru' && settings.peek().autoplay) say();
   };
   useHotkeys({
     Space: () => { if (audio || direction === 'en-ru' || answered) say(); },

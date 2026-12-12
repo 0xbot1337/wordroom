@@ -302,7 +302,7 @@ function main() {
     ok(byId.has(head), `colloc ${id}: head ${head} is not a word`);
     ok(LEVELS.includes(level) && FINE.includes(fine) && fine[0] + fine[1] === level, `colloc ${id}: bad level/fine`);
     ok(COLLOC_PATTERNS.includes(pattern), `colloc ${id}: bad pattern ${pattern}`);
-    ok(typeof ex === 'string' && typeof exRu === 'string' && (ex === '') === (exRu === ''), `colloc ${id}: ex/exRu`);
+    ok(typeof ex === 'string' && typeof exRu === 'string' && ex.trim().length > 0 && CYR.test(exRu), `colloc ${id}: ex/exRu`);
     ok(Number.isInteger(n) && n >= 0, `colloc ${id}: bad n`);
   }
   const rel = read(m.files.rel);

@@ -106,7 +106,7 @@ export class MapRenderer {
       settings: {
         itemSizesReference: 'screen',
         autoRescale: 'once',
-        stagePadding: 28,
+        stagePadding: opts.anchorsAlways ? 54 : 28,
         // Labels: few, big and only while the camera rests (hideLabelsOnMove), so panning stays at 60 fps.
         labelDensity: 0.5,
         labelGridCellSize: 110,
@@ -134,6 +134,8 @@ export class MapRenderer {
     s.on('webglContextLost', () => opts.onContextLost?.());
     s.on('webglContextRestored', () => opts.onContextRestored?.());
     // Camera frames only touch the overlay (direct DOM) and flip the «edges» flag at a zoom threshold.
+    this.initialRatio = opts.anchorsAlways ? 1.32 : 1;
+    if (opts.anchorsAlways) s.getCamera().setState?.({ ratio: this.initialRatio });
     this.edgesOn = s.getCamera().ratio < EDGES_BELOW_RATIO;
     this.cameraHandler = () => this.onCamera();
     s.getCamera().on('updated', this.cameraHandler);
@@ -176,6 +178,9 @@ export class MapRenderer {
     const res = { color: this.colors[i], size: (data.size ?? 1) * this.sizeScale, labelColor: palette.ink, labelFont: font, labelSize: 13 };
     if (this.labelRu) res.label = labelOf(this.g, i, true);
     const focus = this.hovered >= 0 ? this.hovered : this.selected;
+    // Keep only particle names in the overview. Base verbs are crowded at
+    // the centre and become useful when zooming or focusing a connection.
+    if (this.opts.anchorsAlways && focus < 0 && this.g.kind?.[i] === 1 && !this.edgesOn) res.labelVisibility = 'hidden';
     if (focus >= 0) {
       if (i === focus || i === this.selected) {
         Object.assign(res, {
@@ -191,7 +196,7 @@ export class MapRenderer {
           backdropPadding: 4,
         });
       } else if (this.focusSet.has(i)) {
-        Object.assign(res, { labelVisibility: 'visible', depth: 'topNodes', zIndex: 1 });
+        Object.assign(res, { ...(this.focusSet.size <= 14 ? { labelVisibility: 'visible' } : {}), depth: 'topNodes', zIndex: 1 });
       } else {
         res.color = this.dimColors[i];
         res.labelVisibility = 'hidden';
@@ -211,7 +216,7 @@ export class MapRenderer {
       if (a === focus || b === focus) return { color: this.edgeColors[type] ?? this.palette.line, size: 1.6, depth: 'topEdges', zIndex: 1 };
       return { visibility: 'hidden' };
     }
-    if (this.edgesOn === false) return { visibility: 'hidden' };
+    if (!this.opts.anchorsAlways && this.edgesOn === false) return { visibility: 'hidden' };
     return { color: this.edgeBase[type] ?? this.palette.line, size: 0.6 };
   }
 
@@ -339,7 +344,7 @@ export class MapRenderer {
 
   zoomOut() { return this.sigma?.getCamera().zoomOut({ duration: duration(200) }); }
 
-  reset() { return this.sigma?.getCamera().animate({ x: 0.5, y: 0.5, ratio: 1, angle: 0 }, { duration: duration(350), easing: 'cubicInOut' }); }
+  reset() { return this.sigma?.getCamera().animate({ x: 0.5, y: 0.5, ratio: this.initialRatio, angle: 0 }, { duration: duration(350), easing: 'cubicInOut' }); }
 
   /** Pans by a fraction of the viewport (keyboard arrows). */
   pan(dx, dy) {

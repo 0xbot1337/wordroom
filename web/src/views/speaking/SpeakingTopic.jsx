@@ -6,6 +6,7 @@ import { theory, updateTheory } from '../../lib/store.js';
 import { getLessonsIndex, getLessonFile } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
+import Recorder from './Recorder.jsx';
 import { pageTitle } from '../../lib/ui.js';
 import { toastSuccess } from '../../lib/toast.js';
 import { Blocks, Md } from '../grammar/blocks.jsx';
@@ -76,6 +77,7 @@ export default function SpeakingTopic({ params = {} }) {
             {data?.summary && <Md as="p" class="gl-head__summary" text={data.summary} />}
             <div class="gl-head__actions"><DoneButton id={id} /></div>
           </header>
+          <div class="gl-section"><Recorder key={entry.id} prompt={'Выбери вопрос из темы «'+entry.title+'». Ответь на него и приведи пример из жизни.'} /></div>
 
           {lesson.loading && <div aria-busy="true"><Skeleton lines={8} /></div>}
 

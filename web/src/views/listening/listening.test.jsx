@@ -314,7 +314,10 @@ describe('Listening view', () => {
     byText(document.body, '.dialog button', 'Закончить').click();
     await until(() => root.querySelector('.listening-setup'));
     // a right answer on a never-studied word does not enrol it (practice policy)
-    expect(store.reviews.value.filter((r) => r.k === `words:${row.id}`)).toHaveLength(0);
+    const logged = store.reviews.value.filter((r) => r.k === `words:${row.id}`);
+    expect(logged).toHaveLength(1);
+    expect(logged[0].r).toBeGreaterThan(1);
+    expect(store.daily.value.reviewsDone).toBe(0);
     expect(store.getItem('words', row.id)?.card ?? null).toBeNull();
   });
 });

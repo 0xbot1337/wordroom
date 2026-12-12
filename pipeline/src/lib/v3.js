@@ -1,6 +1,7 @@
 // Orchestrates the v3 data steps that run after the word entries and their details exist (spec/v3-plan.md §1):
 // phrasal verbs, collocations (+ `coll` in word details), relations, forms, gloss, and the LLM work lists for
 // collocation strings and example translations. Everything works with no or partial answers in agent-data/results.
+import { readFileSync } from 'node:fs';
 import { buildPhrasal } from './phrasal.js';
 import { buildColloc, collocJson } from './colloc.js';
 import { buildRelations } from './relations.js';
@@ -22,6 +23,14 @@ export async function buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, 
   // ---- collocations ----
   const col = await buildColloc({ entries, en, corpus, lemmaForms, lemmatization, pairByText, datamuse, results, requests, lock, inDict, log, caps });
   const rows = col.rows;
+  const examples = Object.assign({}, ...[0, 1, 2, 3].map(i =>
+    JSON.parse(readFileSync(new URL(`../../colloc-examples-${i}.json`, import.meta.url), 'utf8'))));
+  for (const row of rows) {
+    const pair = examples[row.id];
+    if (!pair) continue;
+    [row.ex, row.exRu] = pair;
+    if (pair[2]) row.ru = pair[2];
+  }
   const byWord = new Map();
   const push = (id, r, head) => { let a = byWord.get(id); if (!a) byWord.set(id, (a = [])); a.push({ r, head }); };
   for (const r of rows) for (const id of new Set([r.head, ...r.parts])) push(id, r, id === r.head);
@@ -80,6 +89,9 @@ export async function buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, 
   log(`  examples: ${nExApplied} translations applied, ${nExReq} requests (A1–B2 examples without Russian)`);
 
   // ---- relations, forms, gloss ----
+  // Raw n-grams also contain accidental neighbours. Retain them only in the
+  // source and editorial request queue, never as learner-facing phrases.
+  for (const e of entries) delete e.details.collocations;
   const rel = buildRelations({ entries, oewn, datamuse, collocRows: rows, inDict, log });
   const forms = buildForms({ entries, en, lemmaForms, freq, inDict, corpus, log });
   const gloss = buildGloss({ entries, collocRows: rows, extra: ph.glossMap, log });

@@ -26,7 +26,7 @@ export function ratingOptions(card, { now = new Date(), retention = 0.9 } = {}) 
  *   now?: Date (tests)
  * Keys: Space (or Enter) flips, 1–4 rate once the back is shown.
  */
-export function FlashCard({ item, details, direction = 'en-ru', card = null, onAnswer, onNext, onDetails, now }) {
+export function FlashCard({ autoplay = true, item, details, direction = 'en-ru', card = null, onAnswer, onNext, onDetails, now }) {
   const [flipped, setFlipped] = useState(false);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
@@ -39,7 +39,7 @@ export function FlashCard({ item, details, direction = 'en-ru', card = null, onA
   const flip = () => {
     const next = !flipped;
     setFlipped(next);
-    if (next && ruFirst && settings.peek().autoplay) sayWord();
+    if (next && ruFirst && autoplay && settings.peek().autoplay) sayWord();
   };
   const rate = (rating) => {
     if (!flipped) return;

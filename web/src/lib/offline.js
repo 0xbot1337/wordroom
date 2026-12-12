@@ -15,7 +15,7 @@ export const CACHE_AUDIO = 'wr-offline-audio';
 /** Runtime caches filled while browsing (service worker), cleared by «Удалить скачанное». */
 export const RUNTIME_CACHES = ['wr-data', 'wr-audio'];
 /** Files every offline level needs besides its own: word lookup and the clip index. */
-export const SHARED_FILES = ['search', 'audio'];
+export const SHARED_FILES = ['search', 'audio', 'colloc', 'phrasal', 'forms', 'gloss', 'lessons'];
 
 export const offlineSupported = () => typeof caches !== 'undefined' && typeof fetch !== 'undefined';
 

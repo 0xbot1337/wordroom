@@ -80,7 +80,10 @@ describe('grammar views', () => {
     inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
     inputs[1].value = 'play';
     inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
-    await tick(30);
+    await until(() => root.querySelector('.gp-fb__ok'));
+    expect(inputs[0].disabled).toBe(false);
+    await until(() => root.textContent.includes('Попробуй ещё раз'));
+    expect(root.querySelector('.gp-fb a').href).toContain('/grammar/01-simple');
     byText(root, 'button', 'Проверить').click();
     await until(() => store.theory.value.grammar['01-simple']?.practice?.['01-1']);
     expect(store.theory.value.grammar['01-simple'].practice['01-1']).toMatchObject({ ok: 1, total: 2 });
