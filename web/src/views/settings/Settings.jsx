@@ -206,6 +206,8 @@ export default function Settings() {
         <NameField />
         <div class="field">
           <span class="field__label">Тема</span>
+          <Button href="#/de" onClick={()=>updateSettings({course:'de'})}>Немецкий · перейти к курсу</Button>
+          <Toggle checked={!!s.trilingual} onChange={v=>updateSettings({trilingual:v})} label="Три языка в словаре · RU, EN, DE" />
           <Segmented label="Тема" options={THEME_OPTIONS} value={s.theme || 'system'} onChange={(v) => updateSettings({ theme: v })} class="set-wrap" />
           {isTelegram.value && <p class="field__hint">В Telegram цвета берутся из темы Telegram.</p>}
         </div>

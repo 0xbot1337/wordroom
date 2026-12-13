@@ -87,6 +87,18 @@ export function defaultItem(c, id) {
 
 // ---------------------------------------------------------------- signals
 export const progress = signal(new Map());
+// Independent FSRS cards. Never enter the English queue, counters or review log.
+export const german = signal(new Map());
+export function updateGerman(id, patch) {
+  const key='de:'+id;
+  const previous=german.value.get(id);
+  const value={...previous,...patch,updatedAt:stamp(previous?.updatedAt)};
+  german.value=new Map(german.value).set(id,value);
+  touch(key,{pending:true});
+  emit({key,value,deleted:false,source:'local'});
+  void flush();
+  return value;
+}
 export const settings = signal({ ...DEFAULT_SETTINGS });
 export const daily = signal(defaultDaily());
 export const reviews = signal([]);
@@ -112,7 +124,7 @@ export function parseItemKey(key) {
   return i < 0 ? null : { c: k.slice(0, i), id: k.slice(i + 1) };
 }
 
-export const isSyncedKey = (key) => key.startsWith('p:') || SYNCED_KEYS.includes(key);
+export const isSyncedKey = (key) => key.startsWith('de:') || key.startsWith('p:') || SYNCED_KEYS.includes(key);
 
 // ---------------------------------------------------------------- internals
 let storage = defaultStorage;
@@ -164,6 +176,7 @@ function valueOf(key) {
     case 'sync': return syncMeta.value;
     case 'offline': return offlineMeta.value;
     default:
+      if (key.startsWith('de:')) return german.value.get(key.slice(3));
       if (key.startsWith('p:')) return progress.value.get(key.slice(2));
       return undefined;
   }
@@ -211,10 +224,12 @@ function attachLifecycle() {
 export async function load() {
   const all = await storage.entries();
   const map = new Map();
+  const de = new Map();
   const found = {};
   for (const [k, v] of all) {
     if (typeof k !== 'string' || v == null) continue;
-    if (k.startsWith('p:')) {
+    if (k.startsWith('de:')) de.set(k.slice(3),v);
+    else if (k.startsWith('p:')) {
       const parsed = parseItemKey(k);
       if (!parsed) continue;
       const item = { ...defaultItem(parsed.c, parsed.id), ...v, c: parsed.c, id: parsed.id };
@@ -225,6 +240,7 @@ export async function load() {
   }
   batch(() => {
     progress.value = map;
+    german.value = de;
     settings.value = { ...DEFAULT_SETTINGS, ...(found.settings || {}) };
     daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
@@ -338,6 +354,7 @@ function setSynced(key, sig, patch) {
   const next = { ...prev, ...p, updatedAt: stamp(prev.updatedAt) };
   sig.value = next;
   touch(key, { pending: true });
+  if(key==='settings' && ['course','trilingual','deLevel','deMinutes'].some(k=>k in p)) void flush();
   emit({ key, value: next, deleted: false, source: 'local' });
   return next;
 }
@@ -453,7 +470,12 @@ export function applyRemote(entry, { force = false } = {}) {
     syncMeta.value = { ...meta, pending: meta.pending.filter((k) => k !== key) };
     dirty.add('sync');
   }
-  if (key.startsWith('p:')) {
+  if (key.startsWith('de:')) {
+    const next=new Map(german.value);
+    if(deleted || !value) next.delete(key.slice(3));
+    else next.set(key.slice(3),{...value,updatedAt});
+    german.value=next;
+  } else if (key.startsWith('p:')) {
     const parsed = parseItemKey(key);
     const map = new Map(progress.value);
     if (deleted || value == null) {
@@ -585,6 +607,7 @@ export function __resetStore({ storage: s } = {}) {
   listeners.clear();
   batch(() => {
     progress.value = new Map();
+    german.value = new Map();
     settings.value = { ...DEFAULT_SETTINGS };
     daily.value = defaultDaily();
     focus.value = defaultFocus();

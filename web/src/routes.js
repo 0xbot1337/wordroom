@@ -39,6 +39,7 @@ export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 
 /** Order matters: the first match wins; the catch-all stays last. */
 export const routes = [
+  { path:'/de',name:'german',title:'Немецкий',meta:{bare:true},load:()=>import('./views/german/German.jsx') },
   { path:'/reading', name:'reading', title:'Чтение', load:()=>import('./views/reading/Reading.jsx') },
   { path:'/admin', name:'admin', title:'Управление', load:()=>import('./views/admin/Admin.jsx') },
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },

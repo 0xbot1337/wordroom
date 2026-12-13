@@ -1,4 +1,5 @@
 // Shell chrome: rail (tablet/desktop), top bar + tab bar + «Ещё» sheet (phone).
+import { settings,updateSettings } from '../lib/store.js';
 import { Headphones } from 'lucide-preact';
 import { route, href } from '../lib/router.js';
 import { focusSheetOpen, moreSheetOpen, pageTitle } from '../lib/ui.js';
@@ -43,6 +44,9 @@ function FocusButton({ class: className }) {
   );
 }
 
+function SwitchCourse({small=false}){
+  return <a class="lang-switch" href="#/de" aria-label="Перейти к немецкому" title="Перейти к немецкому" onClick={()=>updateSettings({course:'de'})}>{small?'DE':settings.value.course==='de'?'Вернуться к немецкому':'DE · Немецкий'}</a>
+}
 export function Rail() {
   const path = route.value.path;
   return (
@@ -56,6 +60,7 @@ export function Rail() {
           <FocusModeButton class="rail__zen" />
         </div>
         <div class="rail__scroll">
+          <SwitchCourse/>
           {groupBySection(RAIL_NAV).map((g) => (
             <div key={g.key} class="rail__nav" role="group" aria-label={g.label}>
               <p class="rail__heading" aria-hidden="true">{g.label}</p>
@@ -88,6 +93,7 @@ export function TopBar() {
         <Logo size={28} />
       </a>
       <p class="topbar__title">{title}</p>
+      <SwitchCourse small/>
       <StatusBadge compact />
       <FocusModeButton />
       <FocusButton />

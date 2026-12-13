@@ -26,6 +26,19 @@ describe('sync', { skip: db.skip }, () => {
   };
   const progress = (status, extra = {}) => ({ c: 'words', status, card: null, fav: false, ...extra });
 
+  test('keeps German cards separate across devices and languages',async()=>{
+    const u=await register(app);
+    const laptop=await login(app,u.email,u.password);
+    const items=[
+      { key:'de:Tür:noun',value:{saved:true,tries:2},updatedAt:1000 },
+      { key:'p:words:A1:door',value:progress('known'),updatedAt:1000 },
+    ];
+    await push(u.token,{since:0,items});
+    const result=await pull(laptop);
+    assert.equal(result.items.find(x=>x.key===items[0].key)?.value.tries,2);
+    assert.equal(result.items.find(x=>x.key===items[1].key)?.value.status,'known');
+  });
+
   test('requires a session', async () => {
     assert.equal((await app.inject({ method: 'GET', url: '/api/sync' })).statusCode, 401);
     assert.equal((await app.inject({ method: 'POST', url: '/api/sync', payload: {} })).statusCode, 401);

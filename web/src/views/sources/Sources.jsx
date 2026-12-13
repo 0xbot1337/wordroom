@@ -189,6 +189,7 @@ export default function Sources() {
         </p>
       </Section>
 
+      <Section id="src-de" title="Немецкий язык"><a href="./licenses/GERMAN.md">Викисловарь, Kaikki и FrequencyWords · источники и лицензии</a></Section>
       <Section id="src-legal" title="Документы">
         <p>Какие данные собирает Wordroom и как ими пользоваться — в двух документах:</p>
         <LegalLinks />

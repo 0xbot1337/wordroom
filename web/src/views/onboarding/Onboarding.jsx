@@ -29,8 +29,15 @@ export default function Onboarding({ query = {} }) {
     if (step > 1 || query.step) requestAnimationFrame(() => headRef.current?.focus({ preventScroll: true }));
   }, [step]);
 
+  const [course,choose]=useState(settings.peek().course==='de'?'de':'en');
+  const begin=()=>{
+    updateSettings({course});
+    if(course==='de')navigate('/de',{replace:true});
+    else go(2);
+  };
   const go = (n) => navigate(`/onboarding?step=${n}`);
   const skip = () => {
+    if(step===1 && course==='de')return begin();
     updateSettings({ onboardingDone: true });
     navigate('/', { replace: true });
   };
@@ -47,15 +54,20 @@ export default function Onboarding({ query = {} }) {
         </div>
       )}
       <div class="ob__top">
-        <p class="ob__count" id="ob-step">Шаг {step} из {TOTAL}</p>
-        <ProgressBar class="ob__progress" size="s" value={step} max={TOTAL} label="Знакомство" valueText={`Шаг ${step} из ${TOTAL}`} />
+        <p class="ob__count" id="ob-step">Шаг {step} из {course==='de'?1:TOTAL}</p>
+        <ProgressBar class="ob__progress" size="s" value={step} max={course==='de'?1:TOTAL} label="Знакомство" valueText={`Шаг ${step} из ${course==='de'?1:TOTAL}`} />
         <Button variant="ghost" class="ob__skip" onClick={skip}>Пропустить</Button>
       </div>
 
-      {loaded.error && step === 1 ? (
+      {step===1 && <div class="palette-pick" role="group" aria-label="Язык курса">
+        <strong>Какой язык хочешь учить?</strong>
+        <button type="button" aria-pressed={course==='en'} onClick={()=>choose('en')}>Английский</button>
+        <button type="button" aria-pressed={course==='de'} onClick={()=>choose('de')}>Немецкий</button>
+      </div>}
+      {loaded.error && step === 1 && course==='en' ? (
         <ErrorState error={loaded.error} onRetry={loaded.reload} />
       ) : step === 1 ? (
-        <StepIntro headRef={headRef} manifest={manifest} slow={loaded.slow} onNext={() => go(2)} />
+        <StepIntro headRef={headRef} manifest={manifest} slow={loaded.slow} course={course} onNext={begin} />
       ) : step === 2 ? (
         <StepLevel headRef={headRef} manifest={manifest} placement={placement} onBack={() => go(1)} onNext={() => go(3)} />
       ) : (
@@ -68,7 +80,7 @@ export default function Onboarding({ query = {} }) {
 // ---------------------------------------------------------------- step 1
 import { material,welcome } from '../../lib/content.js';
 import { THEMES } from '../../lib/labels.js';
-function StepIntro({ headRef, manifest, slow, onNext }) {
+function StepIntro({ headRef, manifest, slow, onNext, course }) {
   const intro=material('lesson:welcome',welcome);
   const c = manifest?.counts;
   const items = c
@@ -82,10 +94,11 @@ function StepIntro({ headRef, manifest, slow, onNext }) {
     : null;
   return (
     <section class="ob-step" aria-labelledby="ob-h">
-      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">{intro.title}</h1>
+      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">{course==='de'?'Wordroom · Deutsch':intro.title}</h1>
       <p class="ob-step__lead">
-        {intro.text}
+        {course==='de'?'Выбери тему и начни с короткого занятия или проверки словарного запаса.':intro.text}
       </p>
+      {course==='de'?<p>Немецкие слова с артиклями, озвучка, чтение и отдельная очередь повторений. При желании можно добавить английские подсказки.</p>:<>
       <h2 class="ob-sub">Что внутри</h2>
       {items ? (
         <ul class="ob-facts">
@@ -101,6 +114,7 @@ function StepIntro({ headRef, manifest, slow, onNext }) {
       ) : (
         <div class="ob-facts__skeleton" aria-hidden="true" />
       )}
+      </>}
       <div class="palette-pick" role="group" aria-label="Тема оформления">
         <strong>Выбери тему</strong>
         {Object.entries(THEMES).map(([id,label]) => <button key={id} type="button" data-choice={id}

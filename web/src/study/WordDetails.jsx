@@ -11,6 +11,7 @@ import { useAsync } from '../lib/hooks.js';
 import { normalize } from '../lib/normalize.js';
 import { STATUS, REGISTERS, posLabel, plural, formatNumber } from '../lib/labels.js';
 import { formatDay, relativeDay, dayKey } from '../lib/date.js';
+import { Parallel } from './Parallel.jsx';
 import { href, navigate } from '../lib/router.js';
 import { toast } from '../lib/toast.js';
 import { State } from '../lib/srs.js';
@@ -263,6 +264,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         {d.symbol && <p class="wd-symbol" aria-label={`Символ ${d.symbol}`}>{d.symbol}</p>}
         <p class="wd-head__ru"><Translation text={item.ru} /></p>
         {c!=='custom' && <Report target={c+' · '+item.id+' · '+item.en}/>}
+        <Parallel word={item.en}/>
         <div class="wd-head__actions">
           <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
             {p.fav ? 'В избранном' : 'В избранное'}
