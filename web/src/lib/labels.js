@@ -143,7 +143,7 @@ export const VOICES = {
   bella: 'Bella — выразительный, США',
 };
 
-export const THEMES = { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная' };
+export const THEMES = { system: 'Как в системе', light: 'Светлая', dark: 'Тёмная', 'light-pop': 'Сирень', 'dark-pop': 'Аврора' };
 
 export const DIRECTIONS = {
   'en-ru': 'Английский → русский',

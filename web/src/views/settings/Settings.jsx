@@ -23,6 +23,8 @@ const THEME_OPTIONS = [
   { value: 'system', label: 'Как в системе', icon: Monitor },
   { value: 'light', label: 'Светлая', icon: Sun },
   { value: 'dark', label: 'Тёмная', icon: Moon },
+  { value: 'light-pop', label: 'Сирень', icon: Sun },
+  { value: 'dark-pop', label: 'Аврора', icon: Moon },
 ];
 
 const rateLabel = (r) => (r === 1 ? 'Обычная' : `${String(r).replace('.', ',')}×`);

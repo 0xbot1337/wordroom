@@ -55,6 +55,7 @@ export function dataBase() {
 export const dataUrl = (path) => new URL(path, dataBase()).href;
 
 /** Fetches JSON from data/ with caching and in-flight dedupe. */
+import { applyContent, contentReady } from './content.js';
 export function fetchData(path) {
   const url = dataUrl(path);
   if (cache.has(url)) return Promise.resolve(cache.get(url));
@@ -76,6 +77,10 @@ export function fetchData(path) {
       json = await res.json();
     } catch (err) {
       throw new DataError('parse', MESSAGES.parse, err);
+    }
+    if (path !== 'manifest.json') {
+      await contentReady;
+      applyContent(path,json);
     }
     cache.set(url, json);
     return json;

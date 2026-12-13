@@ -1,5 +1,14 @@
 # Wordroom static hosting (Apache / LiteSpeed on cPanel)
 Options -Indexes
+# Wordroom headers v2
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set Permissions-Policy "camera=(), geolocation=(), microphone=(self), payment=()"
+  <FilesMatch "(^$|\.html$)">
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://telegram.org; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' https://telegram.org; frame-ancestors 'self' https://*.telegram.org; form-action 'self'"
+  </FilesMatch>
+</IfModule>
+# End Wordroom headers
 DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>

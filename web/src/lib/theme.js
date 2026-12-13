@@ -6,6 +6,7 @@ const META_COLORS = { light: '#F4F6F9', dark: '#0C1322' };
 const MIRROR_KEY = 'wr-theme';
 
 export function resolvedTheme(theme) {
+  if (theme === 'light-pop' || theme === 'dark-pop') return theme.split('-')[0];
   if (theme === 'light' || theme === 'dark') return theme;
   if (typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
   return 'light';
@@ -14,9 +15,13 @@ export function resolvedTheme(theme) {
 export function applyTheme(theme = 'system') {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
+  if (theme === 'light-pop' || theme === 'dark-pop') {
+    root.dataset.palette = theme;
+    theme = resolvedTheme(theme);
+  } else delete root.dataset.palette;
   if (theme === 'light' || theme === 'dark') root.dataset.theme = theme;
   else delete root.dataset.theme;
-  try { localStorage.setItem(MIRROR_KEY, theme); } catch { /* storage blocked */ }
+  try { localStorage.setItem(MIRROR_KEY, root.dataset.palette || theme); } catch { /* storage blocked */ }
   updateThemeColor();
 }
 

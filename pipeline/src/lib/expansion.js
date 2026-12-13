@@ -14,9 +14,10 @@ export function readRows(name, width) {
 }
 
 export function extraWords() {
-  return ['life', 'world', 'travel'].flatMap(name => readRows(name, 9)).map(
-    ([level, en, pos, ru, def, ex, exRu, topic, links]) => ({
-      level, en, pos, ru, def, topic, examples: [{en: ex, ru: exRu}],
+  return ['life', 'world', 'travel'].flatMap(name => readRows(name, 9))
+    .concat(['plus0','plus1','plus2','plus3','intensity'].flatMap(name => readRows(name, 11))).map(
+    ([level, en, pos, ru, def, ex, exRu, topic, links, ex2, exRu2]) => ({
+      level, en, pos, ru, def, topic, examples: [{en: ex, ru: exRu}, ...(ex2 ? [{en: ex2, ru: exRu2}] : [])],
       related: links.split(',').map(s => s.trim()),
     })
   );

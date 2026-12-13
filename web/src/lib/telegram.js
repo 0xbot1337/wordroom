@@ -5,7 +5,7 @@
 import { signal } from '@preact/signals';
 import { setTokenOverrides } from './theme.js';
 import { loginTelegram, signInSync } from './auth.js';
-import { isSignedIn } from './store.js';
+import { isSignedIn, settings } from './store.js';
 
 const SDK_URL = 'https://telegram.org/js/telegram-web-app.js';
 
@@ -98,7 +98,7 @@ export function telegramTokens(p = {}) {
 
 /** Maps Telegram themeParams onto our colour tokens (DESIGN.md §2). */
 export function applyTelegramTheme(wa = webApp()) {
-  if (!wa) return;
+  if (!wa || (settings.value.theme && settings.value.theme !== 'system')) return;
   document.documentElement.dataset.theme = wa.colorScheme === 'dark' ? 'dark' : 'light';
   setTokenOverrides(telegramTokens(wa.themeParams || {}));
 }

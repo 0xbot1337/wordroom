@@ -315,6 +315,7 @@ export function Profile() {
 
       <Card padding="l" class="acc-card">
         <h2 class="acc-card__title">Данные аккаунта</h2>
+        {u.admin && <Button href="#/admin">Панель управления</Button>}
         <NameCard u={u} />
         {u.email ? <EmailRow u={u} /> : <AddEmailRow />}
         <TelegramRow u={u} offered={offer.telegram && !isTelegram.value} />

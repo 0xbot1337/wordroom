@@ -169,7 +169,7 @@ export function ZoomControls({ onIn, onOut, onReset, disabled }) {
     <div class="map-zoom" role="group" aria-label="Масштаб карты">
       <IconButton icon={Plus} label="Приблизить" variant="secondary" onClick={onIn} disabled={disabled} />
       <IconButton icon={Minus} label="Отдалить" variant="secondary" onClick={onOut} disabled={disabled} />
-      <IconButton icon={Maximize} label="Показать всю карту" variant="secondary" onClick={onReset} disabled={disabled} />
+      <button type="button" class="map-center" title="Показать всю карту" aria-label="В центр — Показать всю карту" onClick={onReset} disabled={disabled}><Maximize aria-hidden="true" size={16}/> В центр</button>
     </div>
   );
 }

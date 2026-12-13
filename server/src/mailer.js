@@ -17,6 +17,10 @@ export function createMailer({ config, log, onSend }) {
       log.info({ kind: msg.kind }, 'mail sent');
       return;
     }
+    if (msg.kind === 'code_admin') {
+      if (!onSend) throw new Error('Admin email delivery is unavailable');
+      return;
+    }
     if (!config.production) {
       // Development only: the link is needed to test the reset flow without a mail server.
       log.info({ to: msg.to, link: msg.link, code: msg.code }, `mail (SMTP_URL not set, not sent): ${msg.subject}`);
@@ -26,13 +30,14 @@ export function createMailer({ config, log, onSend }) {
   }
 
   const CODE_TEXT = {
+    admin: ['Подтверждение входа в панель Wordroom', 'Запрошен доступ к панели управления. Никому не передавай этот код.'],
     register: ['Код для регистрации в Wordroom', 'Кто-то (надеемся, ты) регистрируется в Wordroom с этим адресом.'],
     link: ['Код для привязки почты к Wordroom', 'Этот адрес привязывают к аккаунту Wordroom.'],
   };
 
   return {
     send,
-    /** @param {string} to @param {string} code 6 digits @param {'register'|'link'} purpose */
+    /** @param {string} to @param {string} code 6 digits @param {'register'|'link'|'admin'} purpose */
     sendCode(to, code, purpose) {
       const [subject, intro] = CODE_TEXT[purpose] ?? CODE_TEXT.register;
       return send({

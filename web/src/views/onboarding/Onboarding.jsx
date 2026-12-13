@@ -66,7 +66,10 @@ export default function Onboarding({ query = {} }) {
 }
 
 // ---------------------------------------------------------------- step 1
+import { material,welcome } from '../../lib/content.js';
+import { THEMES } from '../../lib/labels.js';
 function StepIntro({ headRef, manifest, slow, onNext }) {
+  const intro=material('lesson:welcome',welcome);
   const c = manifest?.counts;
   const items = c
     ? [
@@ -79,9 +82,9 @@ function StepIntro({ headRef, manifest, slow, onNext }) {
     : null;
   return (
     <section class="ob-step" aria-labelledby="ob-h">
-      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">Wordroom — тихая комната для английских слов</h1>
+      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">{intro.title}</h1>
       <p class="ob-step__lead">
-        Каждый день учишь несколько новых слов своего уровня и повторяешь старые как раз тогда, когда начинаешь их забывать.
+        {intro.text}
       </p>
       <h2 class="ob-sub">Что внутри</h2>
       {items ? (
@@ -98,6 +101,12 @@ function StepIntro({ headRef, manifest, slow, onNext }) {
       ) : (
         <div class="ob-facts__skeleton" aria-hidden="true" />
       )}
+      <div class="palette-pick" role="group" aria-label="Тема оформления">
+        <strong>Выбери тему</strong>
+        {Object.entries(THEMES).map(([id,label]) => <button key={id} type="button" data-choice={id}
+          aria-pressed={(settings.value.theme || 'system') === id}
+          onClick={() => updateSettings({theme:id})}>{label}</button>)}
+      </div>
       <div class="ob-actions">
         <Button size="l" onClick={onNext}>Дальше</Button>
       </div>

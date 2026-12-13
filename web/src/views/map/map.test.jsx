@@ -387,7 +387,7 @@ describe('render', () => {
     const onIn = vi.fn();
     render(<ZoomControls onIn={onIn} onOut={() => {}} onReset={() => {}} />, root);
     const labels = [...root.querySelectorAll('button')].map((b) => b.getAttribute('aria-label'));
-    expect(labels).toEqual(['Приблизить', 'Отдалить', 'Показать всю карту']);
+    expect(labels).toEqual(['Приблизить', 'Отдалить', 'В центр — Показать всю карту']);
     root.querySelector('button').click();
     expect(onIn).toHaveBeenCalled();
   });

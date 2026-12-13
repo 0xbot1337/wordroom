@@ -109,12 +109,12 @@ export async function setupTestDb() {
  * Builds an app against the test database. Rate limits are high unless overridden.
  * @param {{pool: pg.Pool, databaseUrl: string}} db
  */
-export async function makeApp(db, { env = {}, config = {}, onMail, mailer, fetchImpl } = {}) {
+export async function makeApp(db, { env = {}, config = {}, onMail, mailer, fetchImpl, testOwnerDigest } = {}) {
   const cfg = loadConfig(
     { NODE_ENV: 'test', DATABASE_URL: db.databaseUrl, WEB_DIST: 'Z:/nonexistent/wordroom-web-dist', ...env },
     { rateLimit: { global: 100_000, auth: 100_000 }, ...config },
   );
-  return buildApp({ config: cfg, pool: db.pool, logger: false, onMail, mailer, fetchImpl });
+  return buildApp({ config: cfg, pool: db.pool, logger: false, onMail, mailer, fetchImpl, testOwnerDigest });
 }
 
 export const bearer = (token) => ({ authorization: `Bearer ${token}` });

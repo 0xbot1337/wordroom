@@ -107,6 +107,7 @@ export function Setup({ config, onChange, counts, onStart, busy = false, error =
       <header class="page-head">
         <div class="page-head__text">
           <h1>Аудирование</h1>
+          <Button href="#/reading?listen=1" variant="secondary">Тексты с вопросами</Button>
           <p class="page-head__lead">Слушай слова и примеры и отвечай. Ошибки вернутся на повторение.</p>
         </div>
       </header>

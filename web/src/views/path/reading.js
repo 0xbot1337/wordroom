@@ -1,4 +1,5 @@
 // Authored story frames. Choose a coherent scene and fill only interchangeable noun slots.
+import { material } from '../../lib/content.js';
 import { moreScenes } from './scenes.js';
 import { LEVELS as levels } from '../../lib/labels.js';
 export { levels };
@@ -85,6 +86,9 @@ export const scenes = [
     ['Where do they spend the evening?', 'At the beach','At the cinema','At home'],['What would they prefer next weekend?', 'An outdoor activity','A film','A shopping trip']],
   ...moreScenes,
 ];
+export function editableScene([title,, ,base,mid,high,q1,q2]) {
+  return {title,paragraphs:[base,mid,high],questions:[{options:q1},{options:q2}]};
+}
 
 export function story({index,items,level,goal,turn=0,picked,seen=[],recent=[],scores=[]}) {
   const rank = Math.max(0,levels.indexOf(level));
@@ -99,7 +103,9 @@ export function story({index,items,level,goal,turn=0,picked,seen=[],recent=[],sc
     return recent.includes(key)?5:status==='known'?3:status==='review'?2:status==='learning'?1:0;
   };
   const rotate=(arr,n)=>arr.slice(n%arr.length).concat(arr.slice(0,n%arr.length));
-  const choices=(picked && scenes.some(s=>s[0]===picked) ? scenes.filter(s=>s[0]===picked) : scenes).map(([title,theme,slot,base,mid,high,q1,q2],i)=>{
+  const choices=(picked && scenes.some(s=>s[0]===picked) ? scenes.filter(s=>s[0]===picked) : scenes).map((scene,i)=>{
+    const [,theme,slot]=scene;
+    const {title,paragraphs:[base,mid,high],questions:[{options:q1},{options:q2}]}=material('story:'+scene[0],editableScene(scene));
     const word=rotate(slot.split(' '),turn).sort((a,b)=>known(b)-known(a))[0];
     const fill=s=>s.replaceAll('@',word).replace(/\ba (article|art|essay|exam|interview|office)\b/g,'an $1');
     const text=fill([base,band>=2?mid:'',band>=4?high:''].filter(Boolean).join(' '));

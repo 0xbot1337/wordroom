@@ -3,6 +3,7 @@
 // Search runs on a precomputed in-memory index (search.js); state lives in the URL query so every
 // view is deep-linkable and Back works.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { Intensity } from '../../study/Intensity.jsx';
 import { Star, Plus, SlidersHorizontal, ArrowDownUp, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine, Shuffle } from 'lucide-preact';
 import {
   AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, Translation, cx,
@@ -101,6 +102,10 @@ export default function Library({ params = {}, query = {}, route }) {
   const queryKey = JSON.stringify(query);
   const [s, setS] = useState(() => stateFromQuery(query, list));
   const [text, setText] = useState(s.q);
+  const [language,setLanguage] = useState(() => {
+    try {return sessionStorage.getItem('wr-lib-lang') || 'en'} catch {return 'en'}
+  });
+  const reverse = language === 'ru';
   const [limit, setLimit] = useState(PAGE_SIZE);
   const wide = useMediaQuery('(min-width: 1024px)');
   const [filtersOpen, setFiltersOpen] = useState(() => activeFilterCount(s) > 0);
@@ -155,7 +160,13 @@ export default function Library({ params = {}, query = {}, route }) {
     });
   }, [entries, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
 
-  const visible = search && !s.mode ? search.results.slice(0, limit) : [];
+  const ordered = useMemo(() => {
+    if (!search || s.mode) return [];
+    if (!reverse || s.sort!=='az') return search.results;
+    const collator = new Intl.Collator('ru');
+    return [...search.results].sort((a,b)=>collator.compare(a._ru,b._ru));
+  },[search,s.mode,s.sort,reverse]);
+  const visible = ordered.slice(0,limit);
 
   // IPA for visible words: from level files that are cheap (precached, offline, the learner's
   // level, or the one level being browsed). Skipped when search.json carries IPA itself.
@@ -190,8 +201,8 @@ export default function Library({ params = {}, query = {}, route }) {
           <p class="page-head__lead">{meta.lead}</p>
         </div>
         <div class="page-head__actions">
-          <Button icon={Plus} variant={list === 'mine' ? 'primary' : 'secondary'} onClick={() => setEdit({ open: true, item: null })}>Добавить слово</Button>
-          <Button icon={ArchiveRestore} variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>
+          <Button icon={Plus} aria-label="Добавить слово" title="Добавить слово" variant={list === 'mine' ? 'primary' : 'secondary'} onClick={() => setEdit({ open: true, item: null })}>Добавить слово</Button>
+          <Button icon={ArchiveRestore} aria-label="Экспорт и импорт" title="Экспорт и импорт" variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>
         </div>
       </header>
 
@@ -206,13 +217,17 @@ export default function Library({ params = {}, query = {}, route }) {
 
       <Segmented label="Как смотреть слова" value={s.mode} onChange={(v) => update({ mode: v })} options={VIEW_OPTIONS} class="lib-views" />
 
+      {!s.mode && <Segmented class="lib-direction" label="Направление словаря" value={language} onChange={v=>{
+        setLanguage(v);
+        try { sessionStorage.setItem('wr-lib-lang',v) } catch { /* private browsing */ }
+      }} options={[{value:'en',label:'EN → RU'},{value:'ru',label:'RU → EN'}]} />}
       <div class="lib-tools">
         <SearchField
           value={text}
           onInput={setText}
           onSubmit={(v) => update({ q: v })}
           label="Поиск по словарю"
-          placeholder={list === 'mine' ? 'Найти в своих словах' : 'Например, opportunity или возможность'}
+          placeholder={list === 'mine' ? 'Найти в своих словах' : reverse ? 'Напиши по-русски, например «возможность»' : 'Например, opportunity или возможность'}
           class="lib-search"
         />
         <div class="lib-tools__row">
@@ -227,7 +242,7 @@ export default function Library({ params = {}, query = {}, route }) {
               <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
             </div>
           )}
-          <Button variant="secondary" icon={Shuffle} onClick={reshuffle} class="lib-shuffle">Перемешать</Button>
+          <Button variant="secondary" icon={Shuffle} aria-label="Перемешать" title="Перемешать" onClick={reshuffle} class="lib-shuffle">Перемешать</Button>
         </div>
       </div>
 
@@ -235,6 +250,7 @@ export default function Library({ params = {}, query = {}, route }) {
         <Segmented label="Раздел" value={s.c} onChange={(v) => update({ c: v })} options={COLLECTION_OPTIONS} class="lib-collections" />
       )}
 
+      {!s.mode && (!reverse || /[a-z]/i.test(debounced)) && <Intensity word={debounced} browse />}
       <div id="lib-filters" class="lib-filters" hidden={!showFilters}>
         <fieldset class="lib-levels">
           <legend class="lib-filters__label">Уровень</legend>
@@ -305,7 +321,7 @@ export default function Library({ params = {}, query = {}, route }) {
 
       {visible.length > 0 && (
         <ul class="lib-list" role="list" aria-label="Слова">
-          {visible.map((e) => <Row key={e.key} e={e} p={items.get(e.key)} onOpen={openEntry} onEdit={(it) => setEdit({ open: true, item: it })} />)}
+          {visible.map((e) => <Row reverse={reverse} key={e.key} e={e} p={items.get(e.key)} onOpen={openEntry} onEdit={(it) => setEdit({ open: true, item: it })} />)}
         </ul>
       )}
       {search && !s.mode && total > visible.length && (
@@ -349,14 +365,14 @@ function ListEmpty({ list, c, onAdd }) {
 const STATUS_TONE = { new: 'new', learning: 'learning', review: 'review', known: 'known', paused: 'paused' };
 
 /** One result row: headword, IPA, translation, level, status, favourite, audio. */
-function Row({ e, p, onOpen, onEdit }) {
+function Row({ e, p, reverse, onOpen, onEdit }) {
   const status = p?.status ?? 'new';
   const fav = Boolean(p?.fav);
   const isWord = e.c === 'words';
   const main = (
     <span class="lib-row__head">
-      <span class="lib-row__en word" lang="en">{e.en}</span>
-      {e.ipa && <span class="lib-row__ipa ipa" lang="en-fonipa">/{e.ipa}/</span>}
+      <span class="lib-row__en word" lang={reverse?'ru':'en'}>{reverse ? e.ru : e.en}</span>
+      {!reverse && e.ipa && <span class="lib-row__ipa ipa" lang="en-fonipa">/{e.ipa}/</span>}
     </span>
   );
   return (
@@ -365,7 +381,7 @@ function Row({ e, p, onOpen, onEdit }) {
         {isWord
           ? <a class="lib-row__main" href={href(`/word/${encodeURIComponent(e.id)}`)}>{main}</a>
           : <button type="button" class="lib-row__main" onClick={() => onOpen(e)}>{main}</button>}
-        <span class="lib-row__ru"><Translation text={e.ru} /></span>
+        <span class="lib-row__ru">{reverse ? <span lang="en">{e.en} {e.ipa && '/'+e.ipa+'/'}</span> : <Translation text={e.ru} />}</span>
       </div>
       <span class="lib-row__meta">
         {e.level ? <LevelChip level={e.level} lsrc={e.lsrc} fine={e.fine} size="s" /> : e.tag ? <span class="chip chip--neutral chip--s"><span class="chip__text">{e.tag}</span></span> : null}

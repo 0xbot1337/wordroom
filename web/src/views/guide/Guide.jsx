@@ -7,7 +7,8 @@ import { href, navigate } from '../../lib/router.js';
 import { useDocumentTitle } from '../../lib/hooks.js';
 import { MAIN_NAV, LISTENING } from '../../shell/nav.js';
 import { restartTour } from './tour.js';
-import { SECTIONS, ROUTINE, SHORTCUTS, REPETITION, HINTS } from './guide-data.js';
+import { material } from '../../lib/content.js';
+import { SECTIONS as baseSections, ROUTINE as baseRoutine, SHORTCUTS, REPETITION as baseRepetition, HINTS as baseHints } from './guide-data.js';
 import './guide.css';
 
 const ICONS = { ...Object.fromEntries([...MAIN_NAV, LISTENING].map((n) => [n.name, n.icon])), stats: ChartColumn };
@@ -28,6 +29,8 @@ function Block({ icon: Icon, title, children, lead }) {
 
 export default function Guide() {
   useDocumentTitle('Гайд');
+  const {sections:SECTIONS,routine:ROUTINE,paragraphs:REPETITION,items:HINTS}=
+    material('lesson:guide',{sections:baseSections,routine:baseRoutine,paragraphs:baseRepetition,items:baseHints});
   const replay = () => { navigate('/'); restartTour(); };
   return (
     <div class="page guide">

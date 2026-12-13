@@ -1,4 +1,5 @@
 // The first successful decision changes the next scene. Alternate replies are genuine, but miss the task.
+import { material } from '../../lib/content.js';
 import { moreScripts } from './scenarios.js';
 import { nuances } from './nuances.js';
 
@@ -48,6 +49,9 @@ export const scripts=[
  ...moreScripts,
 ];
 
+export function editableDialogue(scene){
+  return {lines:[...scene.slice(2),...nuances[scene[1]]]};
+}
 export function conversation(goal,n,level,picked,seen=[]){
   // Visit every situation once per cycle. Alternate a preferred topic with other goals.
   const preferred=scripts.filter(x=>x[0]===goal);
@@ -58,10 +62,12 @@ export function conversation(goal,n,level,picked,seen=[]){
   const recent=new Set(seen.slice(1-scripts.length));
   const order=cycle.slice(n%cycle.length).concat(cycle.slice(0,n%cycle.length));
   const scene=scripts.find(s=>s[1]===picked) || order.find(s=>!recent.has(s[1])) || order[0];
-  const [,title,start,task,answers,hint,yes,no,second,choices,tip,end]=scene;
+  const title=scene[1];
+  const {lines}=material('story:dialogue-'+title,editableDialogue(scene));
+  const [start,task,answers,hint,yes,no,second,choices,tip,end]=lines;
   const questions=[{q:task,line:start,options:answers,hint},{q:second,line:yes,fallback:no,options:choices,hint:tip}];
   if(['B2','C1','C2'].includes(level)){
-    const [line,options,why]=nuances[title];
+    const [line,options,why]=lines.slice(10);
     questions.push({q:level==='B2'?'Что имеет в виду собеседник?':'What does the speaker imply?',line,options,hint:why});
   }
   return {title,end:questions.length===2?end:null,questions:questions.map((x,i)=>{

@@ -133,7 +133,7 @@ export default async function authRoutes(app) {
   app.get(
     '/api/auth/me',
     { preParsing: authenticate, schema: { response: { 200: userResponse } } },
-    async (request) => ({ user: publicUser(request.user) }),
+    async (request) => ({ user: publicUser(request.user, app.ownerDigest) }),
   );
 
   app.post(

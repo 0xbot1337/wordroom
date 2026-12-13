@@ -310,7 +310,7 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
     const r = rendRef.current;
     if (!r) return;
     const map = {
-      '+': () => r.zoomIn(), '=': () => r.zoomIn(), '-': () => r.zoomOut(), _: () => r.zoomOut(), 0: () => r.reset(),
+      '+': () => r.zoomIn(), '=': () => r.zoomIn(), '-': () => r.zoomOut(), _: () => r.zoomOut(), 0: () => { select(-1); r.reset(); },
       ArrowLeft: () => r.pan(-1, 0), ArrowRight: () => r.pan(1, 0), ArrowUp: () => r.pan(0, -1), ArrowDown: () => r.pan(0, 1),
       Escape: () => (selected >= 0 ? select(-1) : false),
     };
@@ -460,7 +460,7 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
         )}
 
         {ready && (
-          <ZoomControls onIn={() => rendRef.current?.zoomIn()} onOut={() => rendRef.current?.zoomOut()} onReset={() => rendRef.current?.reset()} />
+          <ZoomControls onIn={() => rendRef.current?.zoomIn()} onOut={() => rendRef.current?.zoomOut()} onReset={() => { select(-1); rendRef.current?.reset(); }} />
         )}
 
         {panelProps && wide && <Panel {...panelProps} variant="aside" titleId={panelTitleId} />}

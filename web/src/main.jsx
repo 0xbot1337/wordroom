@@ -7,6 +7,10 @@ import './styles/layout.css';
 import './styles/components.css';
 import './styles/controls.css';
 import './styles/shell.css';
+import './styles/finish.css';
+console.info('%c W  /  WORDROOM %c  ✦  serendipity  ·  finding something wonderful by chance',
+  'padding:8px 12px;background:#5636c5;color:#fff;border-radius:8px;font-weight:bold',
+  'color:#089b88;font:italic 15px Georgia');
 
 import { render } from 'preact';
 import * as store from './lib/store.js';
@@ -15,7 +19,8 @@ import { isTelegramUrl, initTelegram, telegramSignIn } from './lib/telegram.js';
 import { effect } from '@preact/signals';
 import { startRouter, route, back, inSession } from './lib/router.js';
 import { requestSessionClose } from './lib/ui.js';
-import { detectServer } from './lib/api.js';
+import { startContent } from './lib/content.js';
+import { detectServer, api } from './lib/api.js';
 import { startSync } from './lib/sync.js';
 import { refreshUser } from './lib/auth.js';
 import { initVoices } from './lib/speech.js';
@@ -67,6 +72,7 @@ async function registerPwa() {
 async function boot() {
   const root = document.getElementById('app');
 
+  startContent();
   try {
     await store.load();
   } catch (err) {
@@ -109,6 +115,16 @@ async function boot() {
     detectServer();
   }
 
+  let lastBeat=0;
+  const heartbeat=()=>{
+    if (!document.hidden && store.isSignedIn.value && navigator.onLine!==false && Date.now()-lastBeat>25000) {
+      lastBeat=Date.now();
+      api.post('/api/presence').catch(()=>{});
+    }
+  };
+  effect(()=>{ if(store.isSignedIn.value) heartbeat(); });
+  document.addEventListener('visibilitychange',heartbeat);
+  setInterval(heartbeat,45000);
   registerPwa();
 }
 

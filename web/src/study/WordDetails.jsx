@@ -216,6 +216,7 @@ function Section({ title, level, children, class: className }) {
  *   onOpenItem?(key) — open a related image material / phrasal entry in place
  *   pageLink: show «Открыть страницу слова» (sheet, words only; default true)
  */
+import { Intensity } from './Intensity.jsx';
 export function WordDetails({ collection = 'words', id, item: given = null, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
   const key = given?.key ?? keyOf(collection, id);
   const { data, error, loading, slow, reload } = useAsync(async () => {
@@ -275,6 +276,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
             </Field>
           </div>
         </div>
+        <Intensity word={item.en}/>
         {page && <RevealAll />}
         <ul class="wd-srs" role="list" aria-label="Интервальное повторение">
           {srsSummary(p).map((line) => <li key={line}>{line}</li>)}

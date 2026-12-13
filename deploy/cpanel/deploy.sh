@@ -20,6 +20,10 @@ if ! grep -q 'Wordroom static hosting' "$DOCROOT/.htaccess" 2>/dev/null; then
   { cat deploy/cpanel/.htaccess; echo; cat "$DOCROOT/.htaccess" 2>/dev/null || true; } > "$DOCROOT/.htaccess.new"
   mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
 fi
+if ! grep -q 'Wordroom headers v2' "$DOCROOT/.htaccess"; then
+  { sed -n '/^# Wordroom headers v2/,/^# End Wordroom headers/p' deploy/cpanel/.htaccess; echo; cat "$DOCROOT/.htaccess"; } > "$DOCROOT/.htaccess.new"
+  mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
+fi
 cd server
 node --env-file=.env scripts/migrate.js
 node scripts/words-from-data.js

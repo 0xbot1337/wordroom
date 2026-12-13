@@ -20,6 +20,7 @@ import statsRoutes from './routes/stats.js';
 import telegramRoutes from './routes/telegram.js';
 import identityRoutes from './routes/identity.js';
 import googleRoutes from './routes/google.js';
+import administration from './routes/admin.js';
 import reports from './routes/reports.js';
 import syncRoutes from './routes/sync.js';
 import wordRoutes from './routes/words.js';
@@ -66,6 +67,7 @@ export async function buildApp(options = {}) {
   const app = Fastify({
     logger: options.logger ?? {
       level: config.logLevel,
+      serializers: { req: req => ({ method:req.method, url:req.url?.split('?')[0], id:req.id }) },
       redact: {
         paths: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]', 'token', 'password'],
         censor: '[redacted]',
@@ -209,11 +211,13 @@ export async function buildApp(options = {}) {
   // NUL characters, lone surrogates and absurd nesting would otherwise reach PostgreSQL and fail with a 500.
   app.addHook('preValidation', rejectBadInput);
 
+  app.decorate('ownerDigest',config.production ? undefined : options.testOwnerDigest);
   await app.register(healthRoutes);
   await app.register(authRoutes);
   await app.register(meRoutes);
   await app.register(syncRoutes);
   await app.register(reports);
+  await app.register(administration);
   await app.register(wordRoutes);
   await app.register(statsRoutes);
   await app.register(identityRoutes);

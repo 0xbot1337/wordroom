@@ -25,7 +25,7 @@ export default async function meRoutes(app) {
           [user.id, cleanName(request.body.name)],
         ));
       }
-      return { user: publicUser(user) };
+      return { user: publicUser(user, app.ownerDigest) };
     },
   );
 

@@ -14,6 +14,7 @@ import { useMediaQuery } from '../../lib/hooks.js';
 import { levelCode, headwordOf } from './graph-data.js';
 import { loadParsedGraph } from './graph-store.js';
 import { MapSearch } from './MapSearch.jsx';
+import { Intensity } from '../../study/Intensity.jsx';
 import { ZoomControls } from './MapControls.jsx';
 import { buildEgo, fallbackEdges, relEdgesOf, layoutEgo, kindsIn, SEM_KINDS, SEM_KIND_KEYS, kindOfType } from './semantic.js';
 
@@ -265,6 +266,7 @@ export default function SemanticMap({ params = {}, query = {} }) {
         </div>
       </div>
       <div class="map-panel__links">
+        {centerInfo?.en && <Intensity word={centerInfo.en} compact/>}
         <h3 class="map-panel__subtitle">Связи</h3>
         {groups.length === 0 && <p class="muted map-panel__none">У этого слова пока нет смысловых связей.</p>}
         <div class="map-conn">

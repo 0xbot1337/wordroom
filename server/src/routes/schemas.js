@@ -20,6 +20,7 @@ export const userSchema = {
     id: { type: 'integer' },
     email: { type: ['string', 'null'] },
     emailVerified: { type: 'boolean' },
+    admin: { type: 'boolean' },
     name: { type: 'string' },
     telegram: {
       type: ['object', 'null'],

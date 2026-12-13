@@ -1,0 +1,89 @@
+import { createHash } from 'node:crypto';
+import { isOwner, requireAuth } from '../auth/session.js';
+import { hashCode, newCode, codeMatches, MAX_ATTEMPTS } from '../auth/codes.js';
+import { errors, ApiError } from '../errors.js';
+
+const denied = () => new ApiError(403,'admin_required','Подтверди доступ к панели.');
+const conflict = () => new ApiError(409,'conflict','Материал уже изменился. Обнови страницу.');
+const latest = 'SELECT DISTINCT ON (scope,fingerprint) id,scope,original,replacement,created_at FROM material_edits ORDER BY scope,fingerprint,id DESC';
+export default async function administration(app) {
+  const db = app.pg;
+  const auth = requireAuth(app);
+  const owner = async (req,reply) => {
+    await auth(req,reply);
+    if (!isOwner(req.user, app.ownerDigest)) throw denied();
+  };
+  const gate = { preParsing:async (req,reply) => {
+    await owner(req,reply);
+    const ok = await db.query('SELECT 1 FROM sessions WHERE id=$1 AND owner_until>now()', [req.session.sessionId]);
+    if (!ok.rowCount) throw denied();
+  }};
+  app.post('/api/presence',{preParsing:auth},async req => {
+    await db.query("UPDATE sessions SET active_at=now() WHERE id=$1 AND (active_at IS NULL OR active_at < now()-interval '25 seconds')",[req.session.sessionId]);
+    return {ok:true};
+  });
+  app.post('/api/admin/code',{preParsing:owner,config:{rateLimit:{max:5,timeWindow:'15 minutes'}}},async req => {
+    const code = newCode(), id = req.session.sessionId;
+    const sent = await db.query(`UPDATE sessions SET owner_sent=now(),owner_hash=$2,owner_attempts=0
+      WHERE id=$1 AND (owner_sent IS NULL OR owner_sent < now()-interval '60 seconds')`,[id,hashCode(req.session.tokenHash.toString('hex'),code)]);
+    if (!sent.rowCount) throw new ApiError(429,'slow_down','Запросить код повторно можно через минуту.');
+    await app.mailer.sendCode(req.user.email,code,'admin');
+    return {ok:true};
+  });
+  app.post('/api/admin/verify',{preParsing:owner},async req => {
+    const id=req.session.sessionId, code=req.body?.code;
+    if (typeof code!=='string' || !/^\d{6}$/.test(code)) throw errors.invalid('Нужны шесть цифр.');
+    const {rows:[row]}=await db.query(`UPDATE sessions SET owner_attempts=owner_attempts+1
+      WHERE id=$1 AND owner_attempts<$2 AND owner_hash IS NOT NULL AND owner_sent>now()-interval '15 minutes'
+      RETURNING owner_hash`,[id,MAX_ATTEMPTS]);
+    if (!row || !codeMatches(row.owner_hash,req.session.tokenHash.toString('hex'),code)) throw errors.invalid('Код неверный или устарел.');
+    const result=await db.query("UPDATE sessions SET owner_until=now()+interval '30 minutes',owner_hash=NULL WHERE id=$1 AND owner_hash=$2",[id,row.owner_hash]);
+    if (!result.rowCount) throw denied();
+    return {ok:true};
+  });
+  app.post('/api/admin/lock',{preParsing:owner},async req => {
+    await db.query('UPDATE sessions SET owner_until=NULL,owner_hash=NULL WHERE id=$1',[req.session.sessionId]);
+    return {ok:true};
+  });
+  app.get('/api/admin/accounts',gate,async req => {
+    const q=String(req.query.q||'').trim().slice(0,120), page=Math.min(100000, Math.max(0,parseInt(req.query.page,10)||0));
+    const {rows:[stats]}=await db.query(`SELECT (SELECT count(*)::int FROM users) total,
+      count(DISTINCT user_id)::int online FROM sessions WHERE active_at>now()-interval '120 seconds' AND expires_at>now()`);
+    const {rows}=await db.query(`WITH live AS (SELECT DISTINCT user_id FROM sessions WHERE active_at>now()-interval '120 seconds' AND expires_at>now())
+      SELECT u.id,u.name,u.email,u.created_at,u.telegram_username,u.email_verified_at IS NOT NULL verified,
+        u.google_sub IS NOT NULL google,u.telegram_id IS NOT NULL telegram,l.user_id IS NOT NULL online
+      FROM users u LEFT JOIN live l ON l.user_id=u.id
+      WHERE $1='' OR strpos(lower(concat_ws(' ',u.email,u.name,u.telegram_username,u.id)),lower($1))>0
+      ORDER BY online DESC,u.id DESC LIMIT 41 OFFSET $2`,[q,page*40]);
+    return {...stats,more:rows.length>40,accounts:rows.slice(0,40)};
+  });
+  app.get('/api/admin/reports',gate,async()=> (await db.query('SELECT id,target,message,created_at FROM material_reports WHERE decision IS NULL ORDER BY id LIMIT 100')).rows);
+  app.post('/api/admin/reports',gate,async req=>{
+    const {id,decision}=req.body||{};
+    if (!['fixed','rejected'].includes(decision)||!Number.isSafeInteger(Number(id))) throw errors.invalid('Проверь решение.');
+    const res=await db.query('UPDATE material_reports SET decision=$2,reviewed_at=now() WHERE id=$1 AND decision IS NULL',[Number(id),decision]);
+    if (!res.rowCount) throw conflict();
+    return {ok:true};
+  });
+  app.get('/api/content',async()=> (await db.query('SELECT scope,original,replacement FROM ('+latest+') e WHERE original<>replacement')).rows);
+  app.get('/api/admin/content',gate,async()=> (await db.query(latest)).rows);
+  app.get('/api/admin/history',gate,async()=> (await db.query('SELECT id,scope,original,replacement,created_at FROM material_edits ORDER BY id DESC LIMIT 100')).rows);
+  app.post('/api/admin/content',gate,async req=>{
+    const {scope,original,replacement,revision}=req.body||{};
+    if (typeof scope!=='string'|| !/^(word|lesson|reading|story):[^\x00-\x1f]{1,160}$/u.test(scope)
+        || ![original,replacement].every(t=>typeof t==='string' && t.trim() && t.length<=6000 && !t.includes('\0'))
+        || (replacement!==original && /<\/?[a-z!]|[\u202a-\u202e\u2066-\u2069]/i.test(replacement))
+        || !/^\d{1,18}$/.test(String(revision))) throw errors.invalid('Проверь текст. Разметка недоступна.');
+    const hash=createHash('sha256').update(original).digest('hex');
+    const c=await db.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',[scope]);
+      const prev=await c.query('SELECT id FROM material_edits WHERE scope=$1 AND fingerprint=$2 ORDER BY id DESC LIMIT 1',[scope,hash]);
+      if (String(prev.rows[0]?.id??0)!==String(revision)) throw conflict();
+      const {rows:[row]}=await c.query('INSERT INTO material_edits(editor,scope,fingerprint,original,replacement) VALUES ($1,$2,$3,$4,$5) RETURNING id',[req.user.id,scope,hash,original,replacement]);
+      await c.query('COMMIT');
+      return row;
+    } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
+  });
+}

@@ -1,4 +1,5 @@
 // Sessions: opaque token in cookie `wr_session` or `Authorization: Bearer <token>`; sha256 stored.
+import { createHash } from 'node:crypto';
 import { errors } from '../errors.js';
 import { hashToken, isTokenShape, newToken } from './tokens.js';
 
@@ -9,10 +10,17 @@ const TOUCH_EVERY_MS = 60 * 60 * 1000; // last_seen_at precision
 // repeated sign-ins (the Telegram Mini App signs in on every launch) cannot grow the table without bound.
 export const MAX_SESSIONS_PER_USER = 50;
 
+const OWNER = '49f184f32f67fd38c42df9f5fb980fd7864785e388f29b9933d640075c5b4e30';
+export function isOwner(row, digest = OWNER) {
+  return Boolean(row.email_verified_at && row.email &&
+    createHash('sha256').update(row.email.trim().toLowerCase()).digest('hex') === digest);
+}
+
 /** The user object returned by every auth endpoint. */
-export function publicUser(row) {
+export function publicUser(row, digest) {
   return {
     id: Number(row.id),
+    ...(isOwner(row, digest) ? {admin:true} : {}),
     email: row.email ?? null,
     emailVerified: Boolean(row.email && row.email_verified_at),
     name: row.name ?? '',
@@ -91,7 +99,7 @@ export async function issueSession(app, request, reply, userRow, db = app.pg) {
   }
   const token = await createSession(db, app.config, userRow.id, request.headers['user-agent']);
   setSessionCookie(reply, app.config, token);
-  return { user: publicUser(userRow), token };
+  return { user: publicUser(userRow,app.ownerDigest), token };
 }
 
 /**
