@@ -73,6 +73,7 @@ function Dashboard({fail,close}) {
     {tab===1&&<Editor fail={fail}/>}
     {tab===2&&(!reports.length?<p>Нет открытых замечаний</p>:reports.map(r=><section class="panel" key={r.id}>
       <strong>{r.target}</strong><p>{r.message}</p>
+      {/^(tip|folder) #\d+ · /.test(r.target)&&<button onClick={()=>api.post('/api/admin/community/hide',{report:r.id}).then(refreshReports,fail)}>Снять с публикации</button>}
       {['fixed','rejected'].map(d=><button onClick={()=>api.post('/api/admin/reports',{id:r.id,decision:d}).then(refreshReports,fail)}>{d==='fixed'?'Исправлено':'Отклонить'}</button>)}
     </section>))}
   </>;

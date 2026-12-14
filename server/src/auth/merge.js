@@ -34,6 +34,15 @@ export async function mergeAccounts(db, fromId, intoId) {
   );
   const { rows: [from] } = await db.query('SELECT name FROM users WHERE id = $1', [fromId]);
   await db.query('UPDATE material_reports SET user_id=$2 WHERE user_id=$1', [fromId,intoId]);
+  const pair=[fromId,intoId];
+  await db.query('UPDATE word_folders SET owner_id=$2 WHERE owner_id=$1',pair);
+  // One publication per slot. Keep the destination account's publication on a collision.
+  await db.query(`UPDATE word_tips t SET owner_id=$2 WHERE t.owner_id=$1 AND NOT EXISTS
+    (SELECT 1 FROM word_tips d WHERE d.owner_id=$2 AND d.word_key=t.word_key AND d.field=t.field)`,pair);
+  await db.query(`INSERT INTO tip_votes(tip_id,voter_id)
+    SELECT v.tip_id,$2 FROM tip_votes v JOIN word_tips t ON t.id=v.tip_id
+    WHERE v.voter_id=$1 AND t.owner_id<>$2 ON CONFLICT DO NOTHING`,pair);
+  await db.query('DELETE FROM tip_votes v USING word_tips t WHERE v.tip_id=t.id AND v.voter_id=$1 AND t.owner_id=$1',[intoId]);
   await db.query('DELETE FROM users WHERE id = $1', [fromId]); // cascades sessions, codes, kv, reviews
   if (from?.name) {
     await db.query("UPDATE users SET name = $2, updated_at = now() WHERE id = $1 AND name = ''", [intoId, from.name]);

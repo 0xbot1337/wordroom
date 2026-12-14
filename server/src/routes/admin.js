@@ -57,6 +57,20 @@ export default async function administration(app) {
       ORDER BY online DESC,u.id DESC LIMIT 41 OFFSET $2`,[q,page*40]);
     return {...stats,more:rows.length>40,accounts:rows.slice(0,40)};
   });
+  app.post('/api/admin/community/hide',gate,async req=>{
+    const {report}=req.body||{};
+    if(!/^\d{1,18}$/.test(String(report)))throw errors.invalid('Проверь номер жалобы.');
+    const {rows:[row]}=await db.query('SELECT target FROM material_reports WHERE id=$1 AND decision IS NULL',[report]);
+    const match=/^(tip|folder) #(\d{1,18}) · ([\s\S]+)$/.exec(row?.target||'');
+    if(!match)throw conflict();
+    const res=await db.query(match[1]==='tip'
+      ?'UPDATE word_tips SET hidden=true WHERE id=$1 AND NOT hidden AND left(body,char_length($2))=$2'
+      :'UPDATE word_folders SET published=false,revision=revision+1 WHERE id=$1 AND published AND name=$2',
+      [match[2],match[3]]);
+    if(!res.rowCount)throw conflict();
+    await db.query("UPDATE material_reports SET decision='fixed',reviewed_at=now() WHERE id=$1",[report]);
+    return {ok:true};
+  });
   app.get('/api/admin/reports',gate,async()=> (await db.query('SELECT id,target,message,created_at FROM material_reports WHERE decision IS NULL ORDER BY id LIMIT 100')).rows);
   app.post('/api/admin/reports',gate,async req=>{
     const {id,decision}=req.body||{};

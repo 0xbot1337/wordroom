@@ -1,6 +1,9 @@
 // Full entry for any word, phrasal verb, image material or custom word: dictionary data plus
 // the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
 // (views/word) and by WordSheet («Подробнее» in exercises).
+import {useTips,Tips} from '../community/Tips.jsx';
+import {FolderButton} from '../community/FolderButton.jsx';
+import {updateGerman} from '../lib/store.js';
 import Report from '../components/Report.jsx';
 import { useEffect, useId, useState } from 'preact/hooks';
 import { Star, Flag, ExternalLink, Plus, X as XIcon, Eye, EyeOff } from 'lucide-preact';
@@ -266,6 +269,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         {c!=='custom' && <Report target={c+' · '+item.id+' · '+item.en}/>}
         <Parallel word={item.en}/>
         <div class="wd-head__actions">
+          {c!=='custom'&&<FolderButton itemKey={item.key} name={item.en}/>}
           <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
             {p.fav ? 'В избранном' : 'В избранное'}
           </Button>
@@ -425,7 +429,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
       )}
 
       <Section title="Мои заметки" level={lvl} class="wd-sec--mine">
-        <NotesEditor c={c} id={item.id} notes={p.notes} />
+        <NotesEditor key={item.key} c={c} id={item.id} notes={p.notes} />
       </Section>
 
       <Section title="Мои списки" level={lvl} class="wd-sec--mine">
@@ -461,6 +465,7 @@ function groupSenses(senses) {
 
 /** The four note fields with one «Сохранить». */
 export function NotesEditor({ c, id, notes }) {
+  const tips=useTips(c==='custom'?null:keyOf(c,id));
   const base = { association: '', memory: '', personalExample: '', source: '', ...(notes ?? {}) };
   const [draft, setDraft] = useState(base);
   const [dirty, setDirty] = useState(false);
@@ -470,22 +475,28 @@ export function NotesEditor({ c, id, notes }) {
   const save = (e) => {
     e.preventDefault();
     const clean = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, String(v ?? '').slice(0, 1000)]));
-    updateItem(c, id, (prev) => ({ notes: { ...(prev.notes ?? {}), ...clean } }));
+    if(c==='de')updateGerman(id,{notes:clean});
+    else updateItem(c, id, (prev) => ({ notes: { ...(prev.notes ?? {}), ...clean } }));
     setDirty(false);
     setSaved(true);
   };
   return (
     <form class="wd-notes" onSubmit={save}>
+      <small>Заметки видишь только ты. Публикация отдельной подсказки не меняет личную запись.</small>
+      {tips.error&&<button type="button" class="comm-link" onClick={tips.refresh}>Подсказки недоступны · повторить</button>}
       {NOTE_FIELDS.map(([k, label, lang]) => (
-        <Field key={k} label={label}>
+       <div key={k}>
+        <Field label={label}>
           <Textarea
             rows={2}
             maxLength={1000}
-            lang={lang}
+            lang={lang==='en'&&c==='de'?'de':lang}
             value={draft[k]}
             onInput={(e) => { setDraft({ ...draft, [k]: e.currentTarget.value }); setDirty(true); setSaved(false); }}
           />
         </Field>
+        {tips.word&&<Tips tips={tips} field={k} text={draft[k]||''} label={label}/>}
+       </div>
       ))}
       <div class="row">
         <Button type="submit" variant="secondary" disabled={!dirty}>Сохранить заметки</Button>

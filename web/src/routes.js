@@ -54,6 +54,7 @@ export const routes = [
     meta: { session: true },
   },
   { path: '/listening', name: 'listening', title: 'Аудирование', load: Listening },
+  { path:'/folders', name:'folders', title:'Подборки', load:()=>import('./community/Folders.jsx') },
   { path: '/library', name: 'library', title: 'Словарь', load: Library },
   { path: `/library/:list(${LIBRARY_LISTS.join('|')})`, name: 'library-list', title: 'Словарь', load: Library },
   { path: '/word/:id', name: 'word', title: 'Слово', load: Word },

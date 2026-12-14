@@ -35,6 +35,16 @@ test('owner verification, session isolation, presence, publication, versioning a
   assert.equal((await call('content',undefined,null)).json()[0].replacement,'kitten');
   await call('admin/content',{...entry,replacement:'cat',revision:saved.json().id});
   assert.deepEqual((await call('content')).json(),[]);
+  const tip={word:'de:Haus:noun',field:'memory',body:'Проверяемая подсказка'};
+  assert.equal((await call('community/tips',tip,other)).statusCode,200);
+  const tips='community/tips?word=de:Haus:noun';
+  const [published]=(await call(tips)).json();
+  await call('reports',{target:'tip #'+published.id+' · '+tip.body,message:'Проверьте текст'});
+  const [report]=(await call('admin/reports')).json();
+  assert.equal((await call('admin/community/hide',{report:report.id},other)).statusCode,403);
+  const hidden=await call('admin/community/hide',{report:report.id});
+  assert.equal(hidden.statusCode,200,hidden.body);
+  assert.deepEqual((await call(tips)).json(),[]);
   await call('admin/lock',{});
   assert.equal((await call('admin/accounts')).statusCode,403);
 });

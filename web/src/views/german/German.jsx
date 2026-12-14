@@ -28,8 +28,8 @@ function Dictionary({words}){
  {results.length>size&&<button onClick={()=>limit(size+15)}>Показать ещё</button>}</section>
 }
 const tabs={home:'Занятие',dictionary:'Словарь',read:'Чтение',grammar:'Грамматика',test:'Тест уровня'};
-export default function German(){
- const [tab,go]=useState('home'),[mode,start]=useState(null),[words,load]=useState(null),[error,fail]=useState(false);
+export default function German({query={}}){
+ const [tab,go]=useState(query.tab==='dictionary'?'dictionary':'home'),[mode,start]=useState(null),[words,load]=useState(null),[error,fail]=useState(false);
  const s=settings.value,level=levels.includes(s.deLevel)?s.deLevel:'A1';
  useEffect(()=>{
   if(settings.peek().course!=='de')updateSettings({course:'de'});
@@ -41,7 +41,7 @@ export default function German(){
  const tries=records.reduce((n,x)=>n+(x.tries||0),0),right=records.reduce((n,x)=>n+(x.right||0),0);
  return <div class="de-school">
  <header class="de-row"><strong>Wordroom · Deutsch</strong>
- <button onClick={()=>{updateSettings({course:'en'});navigate('/')}}>К английскому</button><a href="#/account">Профиль</a></header>
+ <button onClick={()=>{updateSettings({course:'en'});navigate('/')}}>К английскому</button><a href="#/folders?course=de">Подборки</a><a href="#/account">Профиль</a></header>
  <nav class="de-row" aria-label="Немецкий">{Object.entries(tabs).map(([k,t])=><button key={k} aria-pressed={k===tab} onClick={()=>open(k)}>{t}</button>)}</nav>
  <label class="de-row"><input type="checkbox" checked={!!s.trilingual} onChange={e=>updateSettings({trilingual:e.target.checked})}/>Три языка · Deutsch / Русский / English</label>
  {error?<section>Не удалось открыть словарь. <button onClick={()=>location.reload()}>Повторить</button></section>:!words?<p role="status">Открываем немецкий словарь…</p>:

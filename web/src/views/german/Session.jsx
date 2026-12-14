@@ -1,6 +1,8 @@
 import {useEffect,useState,useRef,useLayoutEffect} from 'preact/hooks';
 import {german,updateGerman,settings,updateSettings} from '../../lib/store.js';
 import {Rating,applyRating,isDue} from '../../lib/srs.js';
+import {FolderButton} from '../../community/FolderButton.jsx';
+import {NotesEditor} from '../../study/WordDetails.jsx';
 import {label,levels,shuffle,norm} from './lex.js';
 
 export function speak(text){
@@ -11,14 +13,18 @@ export function speak(text){
  return true;
 }
 export function Entry({w}){
+ const [notesOpen,setNotes]=useState(false);
  const saved=german.value.get(w.id)?.saved;
  return <div class="de-entry">
  <div class="de-row"><strong lang="de">{label(w)}</strong>
  {window.speechSynthesis&&<button onClick={()=>speak(label(w))}>Слушать</button>}
- <button aria-pressed={!!saved} onClick={()=>updateGerman(w.id,{saved:!saved})}>{saved?'★ В избранном':'☆ Сохранить'}</button></div>
+ <button aria-pressed={!!saved} onClick={()=>updateGerman(w.id,{saved:!saved})}>{saved?'★ В избранном':'☆ Сохранить'}</button>
+ <FolderButton itemKey={'de:'+w.id} name={label(w)}/></div>
  <small>{w.level} ≈ {w.ipa} {w.pl&&' · Pl. die '+w.pl}</small>
  <p lang="de">{w.de}</p><p>RU · {w.ru}</p>{settings.value.trilingual&&<p lang="en">EN · {w.en}</p>}
  {w.ex&&<blockquote><span lang="de">{w.ex}</span>{w.exRu&&<div>{w.exRu}</div>}{settings.value.trilingual&&w.exEn&&<div lang="en">{w.exEn}</div>}</blockquote>}
+ <details onToggle={e=>setNotes(e.currentTarget.open)}><summary>Мои заметки и подсказки учеников</summary>
+ {notesOpen&&<NotesEditor key={w.id} c="de" id={w.id} notes={german.value.get(w.id)?.notes}/>}</details>
  </div>
 }
 export function plan(words,progress,level,count,mode){
@@ -50,9 +56,9 @@ function question(w,words,kind){
  }
  return {answer,choices:shuffle([...options])};
 }
-export function Session({words,mode,finish}){
+export function Session({words,mode,finish,selection}){
  const test=mode==='test';
- const [list]=useState(()=>plan(words,german.peek(),settings.peek().deLevel||'A1',(settings.peek().deMinutes||5)*2,mode));
+ const [list]=useState(()=>selection||plan(words,german.peek(),settings.peek().deLevel||'A1',(settings.peek().deMinutes||5)*2,mode));
  const [preview,previewAt]=useState(0);
  const [fresh]=useState(()=>mode==='daily'?list.filter(x=>!german.peek().get(x.id)?.card):[]);
  const [results,set]=useState([]),[picked,pick]=useState(null),[typed,type]=useState(''),[silent,mute]=useState(!window.speechSynthesis);
