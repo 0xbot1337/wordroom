@@ -2,7 +2,18 @@ import {it,expect} from 'vitest';
 import {createSession,answer,wordProgress,current} from '../src/lib/session.js';
 import {levels,loadWords} from '../src/views/german/lex.js';
 import {materialBank} from '../src/views/german/materials.js';
+import {catalog} from '../src/views/german/Texts.jsx';
+import {rules} from '../src/views/german/rules.js';
 import {activeCourses,courses} from '../src/lib/courses.js';
+
+it('provides a rule and a separate example for each German grammar task',()=>{
+ const tasks=catalog.filter(t=>t.kind==='grammar');
+ expect(tasks.length).toBe(36);
+ for(const {title,text} of tasks){
+   expect(rules[title],title).toHaveLength(2);
+   expect(rules[title][1]).not.toBe(text);
+ }
+});
 
 it('keeps 30 distinct daily words when skipping, retrying or practising',()=>{
  let session=createSession({fresh:Array.from({length:30},(_,i)=>({id:String(i),c:'words'}))});

@@ -2,6 +2,7 @@ import {useState,useMemo} from 'preact/hooks';
 import {settings} from '../../lib/store.js';
 import {norm,levels} from './lex.js';
 import {Entry,speak} from './Session.jsx';
+import {rules} from './rules.js';
 
 export const units=[
  ['Am Bahnhof','Mia ist am Bahnhof. Sie hat ein Buch. Der Zug kommt um acht. Mia liest bis acht Uhr.','Wo liest Mia?','Im Zug|Am Bahnhof|In der Schule',1,'Mia wartet am Bahnhof auf den Zug.','Мия ждёт поезд на вокзале.','Mia is waiting for the train at the station.',
@@ -80,6 +81,7 @@ function Exercise({lesson,words,listening,next,pass}){
  const choices=useMemo(()=>shuffle(lesson.options),[lesson]);
  const ok=answer===correct;
  const dialogue=kind==='dialog';
+ const rule=kind==='grammar'&&rules[title];
  const lines=text.split(' / ');
  const play=t=>{if(!speak(t,rate,()=>fail(true)))fail(true)};
  useEffect(()=>()=>window.speechSynthesis?.cancel(),[]);
@@ -92,6 +94,8 @@ function Exercise({lesson,words,listening,next,pass}){
   window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
  });
  return <section><h2>{title}</h2>
+ {rule&&<details class="de-rule"><summary>Правило и пример</summary>
+ <p>{rule[0]}</p><p lang="de">{rule[1]}</p></details>}
  {listening&&<><div class="de-row">
  <button class="de-main" onClick={()=>play(lines.join(' '))}>Прослушать</button>
  <button onClick={()=>window.speechSynthesis?.cancel()}>Стоп</button>
