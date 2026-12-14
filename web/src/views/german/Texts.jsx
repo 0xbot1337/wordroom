@@ -3,7 +3,7 @@ import {settings} from '../../lib/store.js';
 import {norm,levels} from './lex.js';
 import {Entry,speak} from './Session.jsx';
 
-const units=[
+export const units=[
  ['Am Bahnhof','Mia ist am Bahnhof. Sie hat ein Buch. Der Zug kommt um acht. Mia liest bis acht Uhr.','Wo liest Mia?','Im Zug|Am Bahnhof|In der Schule',1,'Mia wartet am Bahnhof auf den Zug.','Мия ждёт поезд на вокзале.','Mia is waiting for the train at the station.',
  'Mia hat ___ Buch.','ein|eine|einen',0,'Buch ist neutral. Im Akkusativ bleibt ein unverändert.','Buch среднего рода. В винительном падеже ein не меняется.','Buch is neuter. The article ein stays the same in the accusative.'],
  ['Der Einkauf','Paul möchte heute Brot kaufen. Die Bäckerei ist schon geschlossen. Deshalb fährt er zum Supermarkt, obwohl der Weg länger ist.','Warum fährt Paul zum Supermarkt?','Das Brot ist billiger.|Die Bäckerei ist zu.|Er arbeitet dort.',1,'Die Bäckerei ist schon geschlossen.','Пекарня уже закрыта.','The bakery is already closed.',
@@ -18,7 +18,7 @@ const units=[
  'Das Schweigen zu deuten, ___ die Umstände zu verkennen.','hießen|hießest|hieße',2,'Die Infinitivgruppe ist ein Subjekt im Singular. Hieße drückt eine hypothetische Folge aus.','Инфинитивная группа выступает подлежащим в единственном числе. Hieße выражает гипотетическое следствие.','The infinitive clause acts as a singular subject. Hieße marks a hypothetical consequence.']
 ];
 const forms={ist:'sein',bin:'sein',bist:'sein',sind:'sein',war:'sein',waren:'sein',hat:'haben',habe:'haben',hatte:'haben',liest:'lesen',kommt:'kommen',fährt:'fahren',geht:'gehen',blieb:'bleiben',stieg:'steigen',möchte:'mögen',kann:'können',wollte:'wollen',hieß:'heißen',wurde:'werden',hatten:'haben',galt:'gelten',fragte:'fragen',stiegen:'steigen',isst:'essen',trinkt:'trinken'};
-function Reader({words,text}){
+export function Reader({words,text}){
  const [word,show]=useState(null);
  const index=useMemo(()=>{
   const map=new Map();
@@ -42,21 +42,69 @@ function Reader({words,text}){
  return w?<button key={i} aria-pressed={word===w} onClick={()=>show(w)}>{token}</button>:token;
  })}</p>{word&&<Entry w={word}/>}</>;
 }
-function Personal({words}){
+export function Personal({words}){
  const [text,edit]=useState('');
  return <details><summary>Читать свой немецкий текст</summary>
  <p>Вставь до 5 000 знаков. Текст остаётся в этой вкладке.</p>
  <textarea rows="5" aria-label="Свой текст" maxLength={5000} value={text} onInput={e=>{window.speechSynthesis?.cancel();edit(e.target.value)}}/>
  {text.trim()&&<Reader key={text} words={words} text={text}/>}</details>;
 }
-export function Texts({level,grammar,words}){
- const [answer,set]=useState(null);
- const unit=units[levels.indexOf(level)];
- const [question,options,correct,de,ru,en]=unit.slice(grammar?8:2);
- return <section><h2>{unit[0]}</h2>
- {!grammar&&<><Personal words={words}/><Reader words={words} text={unit[1]}/></>}
- <h3 lang="de">{question}</h3>
- {options.split('|').map((x,i)=><button key={i} class="de-opt" aria-pressed={i===answer} onClick={()=>set(i)}>{x}</button>)}
- {answer!==null&&<div aria-live="polite"><strong>{correct===answer?'Верно!':'Попробуй ещё раз'}</strong><p lang="de">{de}</p><p>{ru}</p>{settings.value.trilingual&&<p lang="en">{en}</p>}</div>}
+import {materialBank} from './materials.js';
+import {shuffle} from './lex.js';
+import {updateSettings} from '../../lib/store.js';
+import {useEffect} from 'preact/hooks';
+
+export const catalog=[...units.flatMap((u,i)=>[false,true].map(grammar=>{
+ const [q,choices,ix,de,why,en]=u.slice(grammar?8:2);
+ const options=choices.split('|');
+ return {level:levels[i],kind:grammar?'grammar':'read',title:grammar?'Практикум · '+u[0]:u[0],text:grammar?'':u[1],q,options,correct:options[ix],de,why,en};
+})),...materialBank];
+export function Texts({level,tab,words}){
+ const listening=tab==='listen';
+ const lessons=catalog.filter(t=>t.level===level&&(listening?t.kind!=='grammar':t.kind===tab));
+ const [index,select]=useState(0);
+ const current=lessons[index];
+ const done=settings.value.deLessons||{};
+ const key=t=>[level,tab,t.title].join('/');
+ return <>
+ {tab==='read'&&<section><Personal words={words}/></section>}
+ <div class="de-lessons">{lessons.map((t,i)=><button key={i} aria-pressed={i===index} onClick={()=>select(i)}>
+ {done[key(t)]?'✓ ':''}{i+1} · {t.title}</button>)}</div>
+ <Exercise key={key(current)} lesson={current} listening={listening} words={words} next={()=>select((index+1)%lessons.length)}
+  pass={()=>updateSettings(prev=>({deLessons:{...prev.deLessons,[key(current)]:true}}))}/>
+ </>
+}
+function Exercise({lesson,words,listening,next,pass}){
+ const {kind,title,text,q,correct,why,de,en}=lesson;
+ const [answer,set]=useState(null),[shown,reveal]=useState(false),[rate,speed]=useState(.9),[failed,fail]=useState(false);
+ const choices=useMemo(()=>shuffle(lesson.options),[lesson]);
+ const ok=answer===correct;
+ const dialogue=kind==='dialog';
+ const lines=text.split(' / ');
+ const play=t=>{if(!speak(t,rate,()=>fail(true)))fail(true)};
+ useEffect(()=>()=>window.speechSynthesis?.cancel(),[]);
+ const choose=x=>{if(!ok){set(x);if(x===correct)pass()}};
+ useEffect(()=>{
+  function key(e){
+   if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,select,[contenteditable=true]')||document.querySelector('[role=dialog]'))return;
+   if(/^[123]$/.test(e.key))choose(choices[Number(e.key)-1]);
+  }
+  window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
+ });
+ return <section><h2>{title}</h2>
+ {listening&&<><div class="de-row">
+ <button class="de-main" onClick={()=>play(lines.join(' '))}>Прослушать</button>
+ <button onClick={()=>window.speechSynthesis?.cancel()}>Стоп</button>
+ {[.7,.9,1.1].map(n=><button key={n} aria-pressed={n===rate} onClick={()=>speed(n)}>{n}×</button>)}
+ <button onClick={()=>reveal(!shown)}>{shown?'Скрыть текст':'Показать текст'}</button>
+ </div>{failed&&<p role="status">Не удалось озвучить. Проверь немецкий голос на устройстве или открой текст.</p>}</>}
+ {(!listening||shown||ok)&&(dialogue?<><p>Прослушай реплики по очереди и повтори роль B.</p>
+ {lines.map((l,i)=><button key={i} lang="de" class="de-opt" onClick={()=>play(l)}><b>{i%2?'B':'A'} · </b>{l}</button>)}
+ {failed&&<p>Проверь доступность немецкого голоса на устройстве.</p>}</>:kind==='read'?<Reader words={words} text={text}/>:<p class="de-text" lang="de">{text}</p>)}
+ <h3>{q}</h3>
+ {choices.map((x,i)=><button key={i} disabled={ok} class="de-opt" aria-pressed={x===answer} onClick={()=>choose(x)}>{i+1} · {x}</button>)}
+ {answer!==null&&<div aria-live="polite"><strong>{ok?'Верно!':'Попробуй ещё раз'}</strong>
+ {de&&<p lang="de">{de}</p>}<p>{why}</p>{en&&settings.value.trilingual&&<p lang="en">{en}</p>}</div>}
+ <button onClick={next}>Дальше →</button>
  </section>
 }

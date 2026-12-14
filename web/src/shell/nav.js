@@ -89,6 +89,6 @@ export function groupBySection(items, otherLabel = null) {
 /** Is a nav item active for the current path? */
 export function itemActive(item, path) {
   const prefixes = item.match ?? [item.path];
-  if (item.path === '/') return path === '/';
+  if (item.path === '/'||item.path==='/de') return path === item.path;
   return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
 }

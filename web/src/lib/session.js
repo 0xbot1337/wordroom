@@ -192,6 +192,14 @@ export const current = (session) => session?.queue[0] ?? null;
 export const isFinished = (session) => !session || session.queue.length === 0;
 
 /** { done, total, ratio } — total grows when a card is re-queued. */
+// A word counts once on the first answer, even if its later exercises are retried.
+export function wordProgress(session) {
+  const keys = Object.keys(session.words);
+  const seen = new Set(session.log.map(row=>row.key));
+  const done = keys.filter(key=>seen.has(key)||session.words[key].done).length;
+  return { done, total: keys.length, ratio: keys.length ? done/keys.length : 1 };
+}
+
 export function progressOf(session) {
   const remaining = session.queue.reduce((n, e) => n + 1 + stepsAfter(e), 0);
   const total = session.done + remaining;

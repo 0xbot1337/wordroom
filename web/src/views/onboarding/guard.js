@@ -16,7 +16,8 @@ export function hasProgress(progress) {
 }
 
 export default function guard({ route, settings, progress } = {}) {
-  if (!route || route.path==='/de'||route.path==='/folders') return null;
+  if (!route || route.path==='/de'||route.path?.startsWith('/de/')||route.path==='/folders') return null;
+  if(settings?.course==='de' && ['/guide','/settings','/admin'].includes(route.path))return null;
   if (route.path==='/' && settings?.course==='de') return '/de';
   if (settings?.onboardingDone) return null;
   if (hasProgress(progress)) return null;

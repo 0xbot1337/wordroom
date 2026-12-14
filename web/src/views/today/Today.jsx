@@ -40,6 +40,7 @@ const QUICK_LINKS = [
 const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: String(m) }));
 const CHIP_LABEL = { words: 'Слова', phrasal: 'Фразовые', colloc: 'Коллокации', custom: 'Мои слова', images: 'С картинок' };
 
+import {News} from '../guide/News.jsx';
 export default function Today({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
   const today = dayKey(now);
@@ -81,6 +82,7 @@ export default function Today({ now: nowProp } = {}) {
           <p class="page-head__lead">{capitalize(formatWeekday(now, now))}</p>
         </div>
       </header>
+      <News/>
 
       <div class="today__grid">
         <PlanCard

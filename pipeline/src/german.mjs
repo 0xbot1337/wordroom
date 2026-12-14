@@ -13,7 +13,7 @@ for(const lang of ['ru','de','en']){
  const f=createInterface({input:fs.createReadStream('cache/de'+lang+'.gz').pipe(createGunzip()),crlfDelay:Infinity});
  for await(const line of f){
  const x=JSON.parse(line), {word:w,pos:p}=x;
- if(!['noun','verb','adj','adv','prep','pron','conj','intj','num','det','particle'].includes(p)||!/^[a-zäöüß-]{2,28}$/i.test(w)||!rank.has(w.toLowerCase()))continue;
+ if(!['noun','verb','adj','adv','prep','pron','conj','intj','num','det','particle','phrase','proverb'].includes(p)||!/^[a-zäöüß-]{2,28}(?: [a-zäöüß-]+){0,6}$/i.test(w))continue;
  const k=w+':'+p;
  if(lang!=='ru'&&!words.has(k))continue;
  const s=x.senses?.find(s=>!s.form_of&&!s.alt_of&&s.glosses?.length&&!reject.test([...(s.tags||[]),...(s.raw_tags||[]),...(x.tags||[])].join(' '))&&!bad.test(s.glosses[0]));
@@ -21,7 +21,11 @@ for(const lang of ['ru','de','en']){
  const g=clean(s.glosses.at(-1));
  if(!g||g.length>175||/[{}<>]|inflection of|plural of|form of|^Alternative /i.test(g)||bad.test(w+' '+g))continue;
  if(lang==='ru'&&!/[а-яё]/i.test(g))continue;
- const a=words.get(k)||{w,p,r:rank.get(w.toLowerCase())};
+ const a=words.get(k)||{w,p,r:rank.get(w.toLowerCase())??999999};
+ if(lang==='de'){
+  const ru=x.translations?.filter(t=>t.lang_code==='ru'&&t.word).map(t=>t.word);
+  if(ru?.length)a.check=ru.slice(0,8);
+ }
  if(a[lang])continue;
  a[lang]=g;
  const tags=[...(x.tags||[]),...(s.tags||[])];
@@ -43,5 +47,5 @@ for(const lang of ['ru','de','en']){
  console.log(lang,words.size);
 }
 const list=[...words.values()].filter(a=>a.de&&a.ru&&a.en&&(a.p!=='noun'||a.art)&&a.ru.length<=100).sort((a,b)=>a.r-b.r);
-fs.writeFileSync('cache/german.json',JSON.stringify(list));
+fs.writeFileSync('cache/german-all.json',JSON.stringify(list));
 console.log(list.length,list.filter(a=>a.ex).length);

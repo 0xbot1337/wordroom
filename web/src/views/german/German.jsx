@@ -7,7 +7,7 @@ import {Session,Entry} from './Session.jsx';
 import {Texts} from './Texts.jsx';
 import './german.css';
 
-function Dictionary({words}){
+function Dictionary({words,phrases=false}){
  const [query,search]=useState(''),[only,toggle]=useState(false),[size,limit]=useState(15);
  const map=german.value;
  const results=useMemo(()=>{
@@ -20,44 +20,61 @@ function Dictionary({words}){
   }
   return hits.sort((a,b)=>score(a)-score(b));
  },[map,only,query,words]);
- return <section><h2>Словарь</h2><div class="de-row">
+ return <section><div class="de-row">
  <input type="search" aria-label="Поиск" placeholder="Haus, дом, house" value={query} onInput={e=>{search(e.target.value);limit(15)}}/>
  <button aria-pressed={only} onClick={()=>toggle(!only)}>★ Избранное</button></div>
  <p>Найдено · {results.length}</p>
  {results.slice(0,size).map(w=><Entry key={w.id} w={w}/>)}
  {results.length>size&&<button onClick={()=>limit(size+15)}>Показать ещё</button>}</section>
 }
-const tabs={home:'Занятие',dictionary:'Словарь',read:'Чтение',grammar:'Грамматика',test:'Тест уровня'};
-export default function German({query={}}){
- const [tab,go]=useState(query.tab==='dictionary'?'dictionary':'home'),[mode,start]=useState(null),[words,load]=useState(null),[error,fail]=useState(false);
+import {germanSections,germanPath} from '../../lib/courses.js';
+import {News} from '../guide/News.jsx';
+const modes={translate:'DE → RU',reverse:'RU → DE',spell:'Письмо',listen:'На слух',article:'der · die · das',plural:'Множественное число',context:'Слово в контексте',phrases:'Выражения'};
+export default function German({route,query={}}){
+ const tab=route.path.split('/')[2]||(query.tab==='dictionary'?'dictionary':'home');
+ return <Course key={tab} tab={tab}/>;
+}
+function Course({tab}){
+ const [mode,start]=useState(null),[words,load]=useState(null),[error,fail]=useState(false);
  const s=settings.value,level=levels.includes(s.deLevel)?s.deLevel:'A1';
  useEffect(()=>{
   if(settings.peek().course!=='de')updateSettings({course:'de'});
   loadWords().then(load).catch(()=>fail(true));
   return ()=>window.speechSynthesis?.cancel();
  },[]);
- function open(t){window.speechSynthesis?.cancel();start(null);go(t)}
  const records=[...german.value.values()],seen=records.filter(x=>x.card).length;
  const tries=records.reduce((n,x)=>n+(x.tries||0),0),right=records.reduce((n,x)=>n+(x.right||0),0);
- return <div class="de-school">
- <header class="de-row"><strong>Wordroom · Deutsch</strong>
- <button onClick={()=>{updateSettings({course:'en'});navigate('/')}}>К английскому</button><a href="#/folders?course=de">Подборки</a><a href="#/account">Профиль</a></header>
- <nav class="de-row" aria-label="Немецкий">{Object.entries(tabs).map(([k,t])=><button key={k} aria-pressed={k===tab} onClick={()=>open(k)}>{t}</button>)}</nav>
- <label class="de-row"><input type="checkbox" checked={!!s.trilingual} onChange={e=>updateSettings({trilingual:e.target.checked})}/>Три языка · Deutsch / Русский / English</label>
+ const due=records.filter(x=>isDue(x)).length;
+ const levelWords=useMemo(()=>words?.filter(w=>w.level===level)||[],[words,level]);
+ const phrases=useMemo(()=>levelWords.filter(w=>w.p==='phrase'||w.w.includes(' ')),[levelWords]);
+ const home=tab==='home',daily=tab==='learn'||home;
+ const finish=()=>{window.speechSynthesis?.cancel();start(null)};
+ const stats=<section><h2>Мой немецкий</h2><div class="de-metrics">
+ {[[seen,'В работе'],[due,'Повторить'],[right+' / '+tries,'Верных ответов'],[Object.keys(s.deLessons||{}).length,'Материалов пройдено']].map(([n,t])=><div key={t}><strong>{n}</strong><small>{t}</small></div>)}</div></section>;
+ const title=germanSections.find(([k])=>k===tab)?.[1];
+ return <div class="page de-school">
+ <header class="page-head"><div class="page-head__text"><p class="page-head__lead">Deutsch · {level}</p><h1>{title}</h1></div>
+ {!mode&&<label class="de-row"><input type="checkbox" checked={!!s.trilingual} onChange={e=>updateSettings({trilingual:e.target.checked})}/>Три языка</label>}</header>
+ {home&&<News/>}
  {error?<section>Не удалось открыть словарь. <button onClick={()=>location.reload()}>Повторить</button></section>:!words?<p role="status">Открываем немецкий словарь…</p>:
- mode?<><button onClick={()=>open('home')}>← Закончить</button><Session words={words} mode={mode} finish={()=>open('home')}/></>:
- tab==='dictionary'?<Dictionary words={words}/>:tab==='test'?<section><h1>Словарный тест</h1><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
+ mode?<><button onClick={finish}>← Закончить</button><Session words={words} mode={mode} finish={finish}/></>:
+ tab==='dictionary'?<Dictionary words={words}/>:tab==='test'?<section><h2>Словарный тест</h2><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
  <>
  <div class="de-row"><b>Уровень</b>{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{window.speechSynthesis?.cancel();updateSettings({deLevel:l})}}>{l}</button>)}</div>
- {tab==='grammar'&&<div class="de-row"><button onClick={()=>start('article')}>Артикли</button><button onClick={()=>start('plural')}>Множественное число</button></div>}
- {tab==='home'?<>
- <section class="de-hero"><small>DEUTSCH · {level}</small><h1>{seen?'Weiter geht’s!':'Guten Tag!'}</h1>
- <p>{!s.deLevel?'Выбери уровень выше или пройди тест. ':''}Сначала повторим знакомые слова, затем добавим новые.</p>
- <div class="de-row">{[5,10,15,20].map(m=><button key={m} aria-pressed={m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m})}>{m} мин</button>)}</div>
- <button class="de-main" onClick={()=>start('daily')}>Начать занятие →</button></section>
- <div class="de-grid"><section><h2>Тренировки</h2><div class="de-row">{Object.entries({article:'der · die · das',plural:'Множественное число',context:'Слово в контексте',translate:'DE → RU',reverse:'RU → DE',spell:'Письмо'}).map(([k,t])=><button key={k} onClick={()=>start(k)}>{t}</button>)}</div></section>
- <section><h2>Мой немецкий</h2><p>В работе · {seen}</p><p>К повторению · {records.filter(x=>isDue(x)).length}</p><p>Верных ответов · {right} из {tries}</p></section></div></>:<Texts key={tab+level} words={words} level={level} grammar={tab==='grammar'}/>}
+ {daily&&<section class="de-hero"><h2>{seen?'Weiter geht’s!':'Guten Tag!'}</h2>
+ {!s.deLevel&&<p>Выбери уровень выше или <a href="#/de/test">пройди тест</a>.</p>}
+ <p>К повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
+ <div class="de-row">{[5,10,15,20].map(m=><button key={m} aria-pressed={!s.deCount&&m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m,deCount:0})}>{m} мин</button>)}</div>
+ <div class="de-row"><small>Или по числу слов</small>{[10,20,30,50].map(n=><button key={n} aria-pressed={s.deCount===n} onClick={()=>updateSettings({deCount:n})}>{n}</button>)}</div>
+ <button class="de-main" onClick={()=>start('daily')}>Начать занятие →</button></section>}
+ {home&&<div class="de-grid">{[['read','Чтение'],['dialog','Диалоги'],['listen','Аудирование'],['grammar','Грамматика']].map(([k,t])=><a class="panel" key={k} href={'#'+germanPath(k)}><strong>{t}</strong><span>Открыть →</span></a>)}</div>}
+ {(home||tab==='stats')&&stats}
+ {tab==='stats'&&<section><h2>Словарь · {level}</h2><p>В работе {levelWords.filter(w=>german.value.get(w.id)?.card).length} из {levelWords.length}</p>
+ <p>В избранном · {levelWords.filter(w=>german.value.get(w.id)?.saved).length}</p><a href="#/de/learn">К занятию</a></section>}
+ {['practice','grammar','phrases','listen'].includes(tab)&&<div class="de-row">{Object.entries(modes).filter(([k])=>tab==='practice'||(tab==='grammar'?['article','plural'].includes(k):k===tab)).map(([k,t])=><button key={k} onClick={()=>start(k)}>{t}</button>)}</div>}
+ {tab==='phrases'&&<Dictionary key={level} words={phrases} phrases/>}
+ {['read','dialog','grammar','listen'].includes(tab)&&<Texts key={tab+level} words={words} level={level} tab={tab}/>}
  </>}
- <footer>Уровни слов ориентировочные, по частотности. У многозначных слов переводы могут отличаться по смыслу. <a href="./licenses/GERMAN.md">Источники</a></footer>
+ <footer>Уровни слов ориентировочные. Для многозначных слов сверяй перевод с контекстом. <a href="./licenses/GERMAN.md">Источники</a></footer>
  </div>
 }

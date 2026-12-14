@@ -61,8 +61,7 @@ export default function Onboarding({ query = {} }) {
 
       {step===1 && <div class="palette-pick" role="group" aria-label="Язык курса">
         <strong>Какой язык хочешь учить?</strong>
-        <button type="button" aria-pressed={course==='en'} onClick={()=>choose('en')}>Английский</button>
-        <button type="button" aria-pressed={course==='de'} onClick={()=>choose('de')}>Немецкий</button>
+        {activeCourses.map(c=><button key={c.id} type="button" aria-pressed={course===c.id} onClick={()=>choose(c.id)}>{c.title}</button>)}
       </div>}
       {loaded.error && step === 1 && course==='en' ? (
         <ErrorState error={loaded.error} onRetry={loaded.reload} />
@@ -79,6 +78,7 @@ export default function Onboarding({ query = {} }) {
 
 // ---------------------------------------------------------------- step 1
 import { material,welcome } from '../../lib/content.js';
+import {activeCourses} from '../../lib/courses.js';
 import { THEMES } from '../../lib/labels.js';
 function StepIntro({ headRef, manifest, slow, onNext, course }) {
   const intro=material('lesson:welcome',welcome);

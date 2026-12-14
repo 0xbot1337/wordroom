@@ -1,5 +1,6 @@
 // «Настройки» (/settings): name, theme, study plan, retention, direction, voice, onboarding and
 // level test, data (offline, backup, reset). Every change is saved at once through updateSettings.
+import {CourseSwitch} from '../../shell/CourseSwitch.jsx';
 import { useEffect, useId, useLayoutEffect, useState } from 'preact/hooks';
 import { Play, Sun, Moon, Monitor, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, ScrollText, ChartColumn } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Select, Segmented, Toggle, Dialog, LevelPicker } from '../../components/index.js';
@@ -206,7 +207,7 @@ export default function Settings() {
         <NameField />
         <div class="field">
           <span class="field__label">Тема</span>
-          <Button href="#/de" onClick={()=>updateSettings({course:'de'})}>Немецкий · перейти к курсу</Button>
+          <CourseSwitch/>
           <Toggle checked={!!s.trilingual} onChange={v=>updateSettings({trilingual:v})} label="Три языка в словаре · RU, EN, DE" />
           <Segmented label="Тема" options={THEME_OPTIONS} value={s.theme || 'system'} onChange={(v) => updateSettings({ theme: v })} class="set-wrap" />
           {isTelegram.value && <p class="field__hint">В Telegram цвета берутся из темы Telegram.</p>}

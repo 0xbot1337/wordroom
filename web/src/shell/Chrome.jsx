@@ -1,5 +1,7 @@
 // Shell chrome: rail (tablet/desktop), top bar + tab bar + «Ещё» sheet (phone).
-import { settings,updateSettings } from '../lib/store.js';
+import {CourseSwitch as SwitchCourse} from './CourseSwitch.jsx';
+import {germanSections,germanPath,isGerman} from '../lib/courses.js';
+import { settings } from '../lib/store.js';
 import { Headphones } from 'lucide-preact';
 import { route, href } from '../lib/router.js';
 import { focusSheetOpen, moreSheetOpen, pageTitle } from '../lib/ui.js';
@@ -44,9 +46,16 @@ function FocusButton({ class: className }) {
   );
 }
 
-function SwitchCourse({small=false}){
-  return <a class="lang-switch" href="#/de" aria-label="Перейти к немецкому" title="Перейти к немецкому" onClick={()=>updateSettings({course:'de'})}>{small?'DE':settings.value.course==='de'?'Вернуться к немецкому':'DE · Немецкий'}</a>
-}
+const deNav=germanSections.map(([id,label,base])=>{
+ const source=[...RAIL_NAV,...BOTTOM_NAV].find(i=>i.name===base);
+ const path=germanPath(id);
+ return {...source,path,label,match:id==='home'?[]:[path],name:id==='home'?'german':'de-'+id};
+});
+deNav.splice(6,0,{...RAIL_NAV.find(i=>i.name==='folders'),path:'/folders?course=de',match:['/folders']});
+const deTabs=['german','de-learn','de-dictionary','de-grammar'].map(name=>deNav.find(i=>i.name===name));
+const deBottom=[deNav.at(-1),...BOTTOM_NAV.slice(1)];
+const deMore=[...deNav.slice(0,-1).filter(i=>!deTabs.includes(i)),...deBottom];
+const inDe=()=>isGerman(route.value,settings.value);
 export function Rail() {
   const path = route.value.path;
   return (
@@ -61,7 +70,7 @@ export function Rail() {
         </div>
         <div class="rail__scroll">
           <SwitchCourse/>
-          {groupBySection(RAIL_NAV).map((g) => (
+          {groupBySection(inDe()?deNav.slice(0,-1):RAIL_NAV).map((g) => (
             <div key={g.key} class="rail__nav" role="group" aria-label={g.label}>
               <p class="rail__heading" aria-hidden="true">{g.label}</p>
               {g.items.map((item) => (
@@ -75,7 +84,7 @@ export function Rail() {
             <StatusBadge compact />
             <FocusButton />
           </div>
-          {BOTTOM_NAV.map((item) => (
+          {(inDe()?deBottom:BOTTOM_NAV).map((item) => (
             <NavLink key={item.path} item={item} path={path} class="rail__item" labelClass="rail__label" />
           ))}
         </div>
@@ -103,10 +112,11 @@ export function TopBar() {
 
 export function TabBar() {
   const path = route.value.path;
-  const moreActive = !TAB_NAV.some((item) => itemActive(item, path));
+  const tabs=inDe()?deTabs:TAB_NAV;
+  const moreActive = !tabs.some((item) => itemActive(item, path));
   return (
     <nav class="tabbar" aria-label="Основная навигация">
-      {TAB_NAV.map((item) => {
+      {tabs.map((item) => {
         const Icon = item.icon;
         return (
           <a
@@ -118,7 +128,7 @@ export function TabBar() {
             onClick={() => { moreSheetOpen.value = false; }}
           >
             <span class="tabbar__icon"><Icon aria-hidden="true" /></span>
-            <span>{item.label}</span>
+            <span>{item.name==='de-learn'?'Занятие':item.label}</span>
           </a>
         );
       })}
@@ -142,7 +152,7 @@ export function MoreSheet() {
   const close = () => { moreSheetOpen.value = false; };
   return (
     <Sheet open={moreSheetOpen.value} onClose={close} title="Ещё" side="bottom">
-      {groupBySection(MORE_NAV, OTHER_SECTION_LABEL).map((g, gi, all) => (
+      {groupBySection(inDe()?deMore:MORE_NAV, OTHER_SECTION_LABEL).map((g, gi, all) => (
         <section key={g.key} class="menu-group" aria-label={g.label}>
           <h3 class="menu-group__title">{g.label}</h3>
           <ul class="menu-list">

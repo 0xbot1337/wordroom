@@ -8,7 +8,7 @@ import { registerCloseRequest } from '../lib/ui.js';
 import { progress, settings, getItem, addReview } from '../lib/store.js';
 import { canHear, hasEnglishDeviceVoice, neuralVoiceOn, stop as stopSpeech } from '../lib/speech.js';
 import { getAudio } from '../lib/data.js';
-import { current, isFinished, progressOf } from '../lib/session.js';
+import { current, isFinished, wordProgress, progressOf } from '../lib/session.js';
 import { dayKey } from '../lib/date.js';
 import { SessionBar, ConfirmDialog, EmptyState, ErrorState, Button, Skeleton } from '../components/index.js';
 import { resolveItems, loadCollection, mergeCollections } from './adapters.js';
@@ -240,13 +240,14 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
     : null;
 
   // ------------------------------------------------------------ render
-  const prog = session ? progressOf(session) : { done: 0, total: 0 };
+  const wordCount=mode==='daily'||mode==='learn';
+  const prog = session ? (wordCount?wordProgress(session):progressOf(session)) : { done: 0, total: 0 };
   const pathTasks=activities.filter(k=>k!=='sound'||!quiet);
   const practice=phase==='done' && !practiced && pathTasks.length>0;
   const left = session ? Math.max(0, prog.total - prog.done) : 0;
   return (
     <div class="session study-session">
-      <SessionBar done={prog.done} total={prog.total} onClose={requestClose} closeLabel={phase === 'done' ? 'Закрыть' : 'Закончить занятие'} />
+      <SessionBar label={wordCount?'Слова в занятии':'Прогресс занятия'} done={prog.done} total={prog.total} onClose={requestClose} closeLabel={phase === 'done' ? 'Закрыть' : 'Закончить занятие'} />
       <div class="study-stage">
         <h1 class="visually-hidden">{title}</h1>
         {phase === 'ready' && view?.kind === 'listen' && answered !== entry.uid && (
@@ -310,7 +311,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
       <ConfirmDialog
         open={confirm}
         title="Закончить занятие?"
-        text={`Ответы уже сохранены. ${left > 0 ? `Оставшиеся задания (${left}) не пропадут: слова вернутся в следующем занятии.` : ''}`.trim()}
+        text={`Ответы уже сохранены. ${left > 0 ? `Осталось ${left}. Можно продолжить в следующем занятии.` : ''}`.trim()}
         confirmLabel="Закончить"
         cancelLabel="Продолжить"
         onConfirm={exit}

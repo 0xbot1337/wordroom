@@ -1,5 +1,6 @@
 // «Гайд» (/guide): what every section is for, a recommended routine, how repetition works,
 // hidden translations and hover help, keyboard shortcuts. The coach-mark tour restarts from here.
+import {Handbook} from './News.jsx';
 import { useId } from 'preact/hooks';
 import { Play, Lightbulb, Repeat, Languages, Keyboard, MapPin, ChartColumn } from 'lucide-preact';
 import { Button, Card, Kbd } from '../../components/index.js';
@@ -44,6 +45,7 @@ export default function Guide() {
         </div>
       </header>
 
+      <Handbook/>
       <Block icon={Lightbulb} title="Как заниматься" lead="Регулярность важнее длины. Вот спокойный режим, с которым слова остаются надолго.">
         <ol class="guide-routine">
           {ROUTINE.map((r, i) => (

@@ -13,6 +13,7 @@ const Learn = () => import('./views/learn/Learn.jsx');
 const Practice = () => import('./views/practice/Practice.jsx');
 const PracticeRun = () => import('./views/practice/PracticeRun.jsx');
 const Listening = () => import('./views/listening/Listening.jsx');
+import {germanSections,germanPath} from './lib/courses.js';
 const Library = () => import('./views/library/Library.jsx');
 const Word = () => import('./views/word/Word.jsx');
 const WordMap = () => import('./views/map/Map.jsx');
@@ -39,7 +40,7 @@ export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 
 /** Order matters: the first match wins; the catch-all stays last. */
 export const routes = [
-  { path:'/de',name:'german',title:'Немецкий',meta:{bare:true},load:()=>import('./views/german/German.jsx') },
+  ...germanSections.map(([id,title])=>({path:germanPath(id),name:id==='home'?'german':'de-'+id,title,load:()=>import('./views/german/German.jsx')})),
   { path:'/reading', name:'reading', title:'Чтение', load:()=>import('./views/reading/Reading.jsx') },
   { path:'/admin', name:'admin', title:'Управление', load:()=>import('./views/admin/Admin.jsx') },
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },

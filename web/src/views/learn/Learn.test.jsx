@@ -92,7 +92,7 @@ describe('Learn / Review', () => {
     await until(() => text().includes('Уже знаю'));
     expect(root.querySelector('h1').textContent).toBe('Занятие дня');
     expect(text()).toContain('cat');
-    expect(root.querySelector('.session__counter').textContent).toBe('0/8'); // 2 new words × 4 steps
+    expect(root.querySelector('.session__counter').textContent).toBe('0/2'); // 2 distinct words
   });
 
   it('review with nothing due shows an empty state with a way to learn new words', async () => {
@@ -113,7 +113,7 @@ describe('Learn / Review', () => {
     await show('learn', { collection: 'phrasal', scope: 'p:UP' });
     await until(() => text().includes('Уже знаю'));
     expect(text()).toContain('give up');
-    expect(root.querySelector('.session__counter').textContent).toBe('0/8');
+    expect(root.querySelector('.session__counter').textContent).toBe('0/2');
   });
 
   it('«Уже знаю» on every word finishes; «Ещё 5 минут» continues with the next words', async () => {
@@ -130,6 +130,6 @@ describe('Learn / Review', () => {
     expect(store.getItem('words', 'A1:cat').status).toBe('known');
     await act(() => byText('button', 'Ещё 5 минут').click());
     await until(() => text().includes('Уже знаю') && text().includes('house'));
-    expect(root.querySelector('.session__counter').textContent).toBe('0/8'); // 2 new words × 4 steps (dailyNew: 2)
+    expect(root.querySelector('.session__counter').textContent).toBe('0/2'); // 2 distinct words (dailyNew: 2)
   });
 });

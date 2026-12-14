@@ -343,7 +343,7 @@ describe('SessionPlayer', () => {
     const text = root.querySelector('.summary').textContent;
     expect(text).toContain('100 %');
     expect(text).toMatch(/Новых слов выучено\s*1/);
-    expect(root.querySelector('.session__counter').textContent).toBe('4/4');
+    expect(root.querySelector('.session__counter').textContent).toBe('1/1');
 
     const it = store.getItem('words', 'A1:cat');
     expect(it.status).toBe('review');
