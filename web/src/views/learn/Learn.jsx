@@ -7,6 +7,7 @@
 //   ?collection=phrasal|images|custom&scope=<group|deck|list>   one collection / group / deck / list
 //   ?n=10 (no scope)               «Ещё 10 слов» after the daily plan
 // The queue is built here (plan.js → lib/session.js) and run by study/SessionPlayer.
+import { draftForToday } from '../../study/checkpoint.js';
 import { CalendarCheck, Plus } from 'lucide-preact';
 import { useMemo } from 'preact/hooks';
 import { schedule, duration } from '../path/plan.js';
@@ -36,11 +37,12 @@ export default function Learn({ route, query = {} }) {
   const q = parseLearnQuery(query);
   const sig = `${review ? 'r' : 'l'}|${learnQuery(q)}`;
   const title = sessionTitle(review, q);
+  const restored = useMemo(()=>!review&&!q.scoped&&!q.n&&!q.more ? draftForToday() : null,[sig]);
   const tasks=useMemo(()=>review||q.scoped||q.n||q.more||settings.peek().usePath===false?[]:
     schedule(theory.peek().path,settings.peek()).tasks,[sig]);
 
   const plan = useAsync(
-    () => buildLearnPlan({
+    () => restored ? Promise.resolve({queue:restored.session,sessionMode:'daily',goal:true}) : buildLearnPlan({
       mode: review ? 'review' : 'learn',
       query: q,
       items: progress.peek(),
@@ -97,7 +99,9 @@ export default function Learn({ route, query = {} }) {
       title={title}
       mode={sessionMode}
       goal={goal}
-      activities={tasks}
+      resumeDaily={sessionMode==='daily'}
+      restored={restored}
+      activities={restored?.activities??tasks}
       onMore={onMore}
       moreLabel={lesson ? `Ещё ${EXTRA_MINUTES} минут` : `Ещё ${MORE_N} слов`}
       onExit={() => back('/')}

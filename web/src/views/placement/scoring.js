@@ -12,7 +12,7 @@
 //   expected-a-posteriori estimate with the stage-1 result as prior, stop at SE < threshold or at the max.
 // Stage 3 (B1+): the same machinery on collocations / phrasal verbs, when the data has them.
 // Stage 4 (optional): listening cross-check, reported separately.
-// Result: fine level, vocabulary size with a range, per-band shares, confidence.
+// Result: either an internal starting band and model range or insufficient evidence.
 
 import { FINE_LEVELS } from '../../lib/labels.js';
 import { dayKey } from '../../lib/date.js';
@@ -114,7 +114,7 @@ const LEVEL_MID = { A1: 1, A2: 3, B1: 5, B2: 7, C1: 9, C2: 11 }; // d at the mid
 
 /**
  * Normalises item rows: every item gets d (data → fine → rank inside its level → level middle), band, fine.
- * Items without a translation are dropped (they cannot be used for meaning checks).
+ * Items without a translation can still be used for recognition.
  */
 export function normalizeItems(list, { rankWithinLevel = true } = {}) {
   const rows = (Array.isArray(list) ? list : []).filter((it) => it && it.en);
@@ -143,13 +143,39 @@ export function normalizeItems(list, { rankWithinLevel = true } = {}) {
   });
 }
 
-const mcReady = (it) => Boolean(it.ru && Array.isArray(it.distractors) && it.distractors.length >= 3);
+function wrongMeanings(it) {
+  const seen = new Set([norm(firstMeaning(it.ru))]);
+  const wrong = [];
+  for (const d of it.distractors ?? []) {
+    const m = firstMeaning(d);
+    if (!m || seen.has(norm(m))) continue;
+    seen.add(norm(m));
+    wrong.push(m);
+    if (wrong.length === 3) break;
+  }
+  return wrong;
+}
+
+const mcReady = (it) => Boolean(firstMeaning(it.ru) && Array.isArray(it.distractors) && wrongMeanings(it).length === 3);
 
 /** Everything the engine needs from placement.json. */
 export function buildBank(data) {
-  const items = normalizeItems(data?.items);
-  const real = new Set(items.map((it) => norm(it.en)));
-  const pseudo = [...new Set((Array.isArray(data?.pseudo) ? data.pseudo : []).filter((w) => w && !real.has(norm(w))))];
+  // Repeated rows can land in the same block before usedIds is updated.
+  const ids = new Set();
+  const seen = new Set();
+  const items = normalizeItems(data?.items).filter(({ id, en }) => {
+    const key = norm(en);
+    if (!id || !key || ids.has(id) || seen.has(key)) return false;
+    ids.add(id);
+    seen.add(key);
+    return true;
+  });
+  const pseudo = (Array.isArray(data?.pseudo) ? data.pseudo : []).filter((w) => {
+    const key = norm(w);
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
   const byBand = Array.from({ length: BANDS }, () => []);
   for (const it of items) byBand[it.band].push(it);
   const extra = [
@@ -252,13 +278,8 @@ export function ynProgress(s) {
 // ---------------------------------------------------------------- stage 2/3: meaning checks
 function question(it, rng) {
   const right = firstMeaning(it.ru);
-  const wrong = [];
-  for (const d of it.distractors) {
-    const m = firstMeaning(d);
-    if (m && norm(m) !== norm(right) && !wrong.some((w) => norm(w) === norm(m))) wrong.push(m);
-    if (wrong.length === 3) break;
-  }
-  if (wrong.length < 2) return null;
+  const wrong = wrongMeanings(it);
+  if (!right || wrong.length !== 3) return null;
   const options = shuffle([right, ...wrong], rng);
   return { id: it.id, en: it.en, kind: it.kind ?? 'word', d: it.d, band: it.band, options, answer: options.indexOf(right) };
 }
@@ -269,8 +290,7 @@ function question(it, rng) {
  */
 export function createMC(pool, { prior, min, max, seStop, exclude = [], rng = Math.random }) {
   const ex = new Set(exclude);
-  let free = pool.filter((it) => !ex.has(it.id));
-  if (free.length < max) free = pool.slice(); // tiny pools: reuse is better than a short test
+  const free = pool.filter((it) => !ex.has(it.id));
   const s = {
     pool: free, prior, min, max, seStop, answers: [], used: [], current: null,
     theta: prior.mean, se: prior.sd, done: false,
@@ -335,11 +355,49 @@ export function buildListening(bank, theta, n, { rng = Math.random, exclude = []
 }
 
 // ---------------------------------------------------------------- result
+// A narrow posterior can result from hitting a grid boundary. Check the actual
+// evidence first. These are conservative operating rules, not calibrated cutoffs.
+function inverted(answers, key) {
+  const hits = answers.filter((a) => a[key]);
+  const misses = answers.filter((a) => !a[key]);
+  const mean = (rows) => rows.reduce((sum, a) => sum + a.d, 0) / rows.length;
+  return hits.length >= 3 && misses.length >= 3 && mean(hits) - mean(misses) > 1;
+}
+
+const FALSE_ALARM_LIMIT = 0.25;
+function insufficientReason({ yn, mc, variant, counts, fa, se, theta }) {
+  const cfg = VARIANTS[variant];
+  const words = yn.answers.filter((a) => a.kind === 'word');
+  const pseudo = yn.answers.filter((a) => a.kind === 'pseudo');
+  const checks = mc?.answers.filter((a) => a.kind === 'word') ?? [];
+  if (fa >= FALSE_ALARM_LIMIT) return 'falseAlarms';
+  const ids = new Set([...words, ...checks].map((a) => a.id));
+  if (!cfg || !yn.done || !mc?.done || words.length < cfg.yn.minBlocks * cfg.yn.perBlock ||
+      pseudo.length < cfg.yn.minBlocks * cfg.yn.pseudoPerBlock ||
+      new Set(yn.answers.map((a) => norm(a.en))).size !== yn.answers.length ||
+      checks.length < cfg.mc.min || ids.size !== words.length + checks.length ||
+      [...words, ...checks].some((a) => !a.id || !Number.isFinite(a.d)) ||
+      ![theta, se, yn.theta, mc?.theta].every(Number.isFinite) || se <= 0 ||
+      !Array.isArray(counts) || counts.length !== BANDS || !counts.every((n) => Number.isFinite(n) && n > 0)) {
+    return 'sample';
+  }
+  const hits = words.filter((a) => a.yes).length;
+  const hitRate = hits / words.length;
+  const accuracy = checks.filter((a) => a.ok).length / checks.length;
+  if (!hits && !accuracy) return 'unconfirmed';
+  if ((hitRate - fa < 0.15 && accuracy >= 0.7) || (hitRate >= 0.85 && accuracy <= 0.5) ||
+      Math.abs(yn.theta - mc.theta) > 1.5 || inverted(words, 'yes') || inverted(checks, 'ok')) {
+    return 'conflict';
+  }
+  if (hits < 3 || hitRate - fa < 0.15 || accuracy < 0.5) return 'unconfirmed';
+  if (se >= 0.8) return 'spread';
+  return null;
+}
+
+// For compatibility with stored results. Describes only internal model spread.
 export const confidenceOf = (se, fa) => {
-  let c = se < 0.45 ? 2 : se < 0.8 ? 1 : 0;
-  if (fa > 0.25) c -= 1;
-  if (fa > 0.5) c = 0;
-  return ['low', 'medium', 'high'][Math.max(0, c)];
+  if (!(se > 0 && se < 0.8 && fa >= 0 && fa < FALSE_ALARM_LIMIT)) return 'low';
+  return se < 0.45 && fa <= 0.1 ? 'high' : 'medium';
 };
 
 /** Share of a band's words known at ability θ (band centre). */
@@ -349,49 +407,60 @@ export const bandShare = (theta, band) => pKnow(theta, band + 0.5);
  * Final result.
  *   buildResult({ yn, mc, extra, listening: { n, ok } | null, counts: number[12], variant })
  */
-export function buildResult({ yn, mc = null, extra = null, listening = null, counts, variant = 'full' }) {
+export function buildResult({ yn, mc = null, extra = null, listening = null, counts, variant = yn.variant ?? 'full' }) {
   const last = extra && extra.answers.length ? extra : mc && mc.answers.length ? mc : null;
   const theta = clamp(last ? last.theta : yn.theta, 0, 12);
   const se = last ? last.se : yn.se;
   const fa = rawFalseAlarm(yn.answers);
+  const reason = insufficientReason({ yn, mc, variant, counts, fa, se, theta });
+  const observations = {
+    variant, theta, se, fa, reason, sufficient: !reason, warn: Boolean(reason),
+    counts: { yn: yn.answers.length, pseudo: yn.answers.filter((a) => a.kind === 'pseudo').length, mc: mc?.answers.length ?? 0, extra: extra?.answers.length ?? 0 },
+    mcOk: mc?.answers.filter((a) => a.ok).length ?? 0,
+    extra: extra?.answers.length ? { n: extra.answers.length, ok: extra.answers.filter((a) => a.ok).length } : null,
+    listening: listening?.n ? { n: listening.n, ok: listening.ok } : null,
+  };
+  if (reason) {
+    // Keep latent model diagnostics for offline checks only. No plan, estimated
+    // vocabulary, interpolation or level may be inferred from this result.
+    return { ...observations, confidence: 'low', level: null, fine: null, band: null, d: null, size: null, range: null, bands: [] };
+  }
   const faAdj = falseAlarm(yn.answers);
-  const cnt = counts?.length === BANDS ? counts : Array(BANDS).fill(0);
   const bands = FINE_LEVELS.map((fine, b) => {
     const ynw = yn.answers.filter((a) => a.kind === 'word' && a.band === b);
     const yes = ynw.filter((a) => a.yes).length;
     const corrected = ynw.length ? correctedScore(yes / ynw.length, faAdj) : null;
-    const mcs = [...(mc?.answers ?? [])].filter((a) => a.band === b && a.kind === 'word');
+    const mcs = mc.answers.filter((a) => a.band === b && a.kind === 'word');
     const mcOk = mcs.filter((a) => a.ok).length;
     const model = bandShare(theta, b);
     const nObs = ynw.length + mcs.length;
     const measured = nObs >= 3;
     const obs = nObs ? ((corrected ?? 0) * ynw.length + mcOk) / nObs : 0;
     const share = measured ? (obs * nObs + model * 3) / (nObs + 3) : model;
-    return { band: b, fine, n: ynw.length, yes, corrected, mcN: mcs.length, mcOk, share: clamp(share, 0, 1), measured, count: cnt[b] };
+    return { band: b, fine, n: ynw.length, yes, corrected, mcN: mcs.length, mcOk, share: clamp(share, 0, 1), measured, count: counts[b] };
   });
   const size = bands.reduce((a, r) => a + r.share * r.count, 0);
-  const at = (t) => cnt.reduce((a, c, b) => a + c * bandShare(clamp(t, 0, 12), b), 0);
-  const lo = Math.min(size, at(theta - 1.28 * se));
-  const hi = Math.max(size, at(theta + 1.28 * se));
+  // Sensitivity to theta only. Keep the same observed shares and smoothing
+  // at both endpoints as at the centre, including near the scale limits.
+  const at = (t) => bands.reduce((sum, b) => {
+    const weight = b.measured ? 3 / (b.n + b.mcN + 3) : 1;
+    const delta = bandShare(clamp(t, 0, BANDS), b.band) - bandShare(theta, b.band);
+    return sum + b.count * (b.share + weight * delta);
+  }, 0);
+  const lo = at(theta - 1.28 * se);
+  const hi = at(theta + 1.28 * se);
   const band = bandOf(theta);
   const fine = FINE_LEVELS[band];
   return {
-    variant,
-    theta,
+    ...observations,
     d: round1(theta),
-    se,
     band,
     fine,
     level: LEVELS[band >> 1],
     size: roundVocab(size),
     range: [roundVocab(lo), roundVocab(hi)],
     bands,
-    fa,
-    warn: fa > 0.25,
     confidence: confidenceOf(se, fa),
-    counts: { yn: yn.answers.length, pseudo: yn.answers.filter((a) => a.kind === 'pseudo').length, mc: mc?.answers.length ?? 0, extra: extra?.answers.length ?? 0 },
-    extra: extra && extra.answers.length ? { n: extra.answers.length, ok: extra.answers.filter((a) => a.ok).length } : null,
-    listening: listening && listening.n ? { n: listening.n, ok: listening.ok } : null,
   };
 }
 
@@ -405,7 +474,8 @@ export function recommendDaily(band) {
 
 /** settings.placement value: details plus the legacy keys (level, vocab, date) used by Today and Settings. */
 export function toSettingsPlacement(result, now = Date.now(), prev = null) {
-  const entry = { at: now, variant: result.variant, fine: result.fine, d: result.d, size: result.size };
+  if (!result?.sufficient) return prev;
+  const entry = { at: now, variant: result.variant, fine: result.fine, d: result.d, size: result.size, range: result.range };
   const history = [entry, ...(Array.isArray(prev?.history) ? prev.history : [])].slice(0, 10);
   return {
     at: now,

@@ -229,9 +229,10 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
   const events = [];
   const ms = Math.max(0, Math.round(result.ms ?? 0));
   const correct = Boolean(result.correct) || (result.rating != null && Number(result.rating) > 1);
-  const logRow = { uid: entry.uid, key: entry.key, step: entry.step, kind: entry.kind, correct, ms };
+  const logRow = { uid: entry.uid, key: entry.key, step: entry.step, kind: entry.kind, correct, ms, ...(result.hinted ? {hinted:true} : {}), ...(result.retried ? {retried:true} : {}) };
 
   if (entry.kind === 'new') {
+    if(result.hinted || result.retried) w.assisted=true;
     if (entry.step === 'intro') {
       if (result.known) {
         events.push({ type: 'known', c: entry.c, id: entry.id });
@@ -247,7 +248,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
       if (correct) {
         const idx = NEW_STEPS.indexOf(entry.step);
         if (idx >= NEW_STEPS.length - 1) {
-          events.push({ type: 'learned', c: entry.c, id: entry.id, rating: 3, mode: MODE_OF[entry.step], ms });
+          events.push({ type: 'learned', c: entry.c, id: entry.id, rating: w.failures || w.assisted ? 2 : 3, mode: MODE_OF[entry.step], ms });
           w.done = true;
           w.rated = true;
         } else {
@@ -255,7 +256,12 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
         }
       } else {
         w.failures += 1;
-        rest = insertAt(rest, { ...entry, uid: ++seq }, randInt(rng, REQUEUE_GAP));
+        if(w.failures >= 2){
+          // Keep the item in learning, never mark an unanswered step as learned.
+          w.done = w.deferred = logRow.deferred = true;
+        } else {
+          rest = insertAt(rest, { ...entry, uid: ++seq }, randInt(rng, REQUEUE_GAP));
+        }
       }
     }
   } else if (entry.relearn) {

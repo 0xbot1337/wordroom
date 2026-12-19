@@ -1,5 +1,6 @@
 // The first successful decision changes the next scene. Alternate replies are genuine, but miss the task.
 import { material } from '../../lib/content.js';
+import { shuffle } from '../../study/text.js';
 import { moreScripts } from './scenarios.js';
 import { nuances } from './nuances.js';
 
@@ -70,9 +71,8 @@ export function conversation(goal,n,level,picked,seen=[]){
     const [line,options,why]=lines.slice(10);
     questions.push({q:level==='B2'?'Что имеет в виду собеседник?':'What does the speaker imply?',line,options,hint:why});
   }
-  return {title,end:questions.length===2?end:null,questions:questions.map((x,i)=>{
+  return {title,end:questions.length===2?end:null,questions:questions.map(x=>{
     const options=level==='A1'?[x.options[0],x.options[1+(Math.floor(n/scripts.length)%2)]]:x.options;
-    const offset=(i+n+1+Math.floor(n/scripts.length))%options.length;
-    return {...x,answer:options[0],options:options.slice(offset).concat(options.slice(0,offset))};
+    return {...x,answer:options[0],options:shuffle(options)};
   })};
 }

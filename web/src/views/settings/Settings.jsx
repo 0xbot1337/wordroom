@@ -1,3 +1,4 @@
+import {planHelp} from '../../study/checkpoint.js';
 // «Настройки» (/settings): name, theme, study plan, retention, direction, voice, onboarding and
 // level test, data (offline, backup, reset). Every change is saved at once through updateSettings.
 import {CourseSwitch} from '../../shell/CourseSwitch.jsx';
@@ -214,13 +215,18 @@ export default function Settings() {
         </div>
       </Section>
 
-      <Section title="План занятий" lead={`${countLabel(s.dailyNew, WORD_FORMS)} и до ${countLabel(s.dailyReviewMax, REVIEW_FORMS)}, ${dailyEstimate(s.dailyNew, s.dailyReviewMax)}.`}>
+      {s.course==='de'?<Section title="План немецкого">
+        <LevelPicker label="Уровень" value={s.deLevel||'A1'} levels={LEVELS} names={LEVEL_NAMES} onChange={deLevel=>updateSettings({deLevel})}/>
+        <Field label="План на день"><Select value={s.deCount?'n'+s.deCount:'m'+(s.deMinutes||5)} onChange={v=>updateSettings(v.startsWith('n')?{deCount:Number(v.slice(1))}:{deMinutes:Number(v.slice(1)),deCount:0})} options={[...[5,10,15,20].map(n=>({value:'m'+n,label:n+' мин'})),...[10,20,30,40,50].map(n=>({value:'n'+n,label:n+' слов'}))]}/></Field>
+        <a href="#/de/learn">К немецкому занятию</a>
+      </Section>:<Section title="План занятий" lead={`${countLabel(s.dailyNew, WORD_FORMS)} и до ${countLabel(s.dailyReviewMax, REVIEW_FORMS)}, ${dailyEstimate(s.dailyNew, s.dailyReviewMax)}.`}>
         <div class="field">
           <span class="field__label">Уровень</span>
           <LevelPicker label="Уровень" value={s.level} levels={LEVELS} names={LEVEL_NAMES} onChange={(l) => updateSettings({ level: l })} />
           <p class="field__hint">Из этого уровня берутся новые слова. Сомневаешься — пройди тест уровня.</p>
         </div>
         <div class="set-grid">
+          <small class="muted">{planHelp}</small>
           <Field label="Новых слов в день">
             <Select value={String(s.dailyNew)} onChange={(v) => updateSettings({ dailyNew: Number(v) })} options={withCurrent(DAILY_NEW_CHOICES, s.dailyNew).map((n) => ({ value: String(n), label: String(n) }))} />
           </Field>
@@ -239,7 +245,7 @@ export default function Settings() {
           <Select value={s.direction || 'en-ru'} onChange={(v) => updateSettings({ direction: v })} options={Object.entries(DIRECTIONS).map(([value, label]) => ({ value, label }))} />
         </Field>
         <RetentionField />
-      </Section>
+      </Section>}
 
       <Section title="Озвучка">
         <VoiceSection />
@@ -256,13 +262,13 @@ export default function Settings() {
       </Section>
 
       <Section title="Знакомство и уровень">
-        <LinkRow href="#/placement" icon={ClipboardCheck} title="Пройти тест уровня заново" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Покажет, какой уровень тебе подходит.'} />
+        <LinkRow href={s.course==="de"?"#/de/test":"#/placement"} icon={ClipboardCheck} title="Пройти тест уровня заново" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Покажет, какой уровень тебе подходит.'} />
         <LinkRow onClick={restartOnboarding} icon={Compass} title="Пройти знакомство заново" text="Снова выбрать уровень и цель на день. Прогресс не пропадёт." />
         <LinkRow onClick={() => setNewsOpen(true)} icon={Sparkles} title="Что нового в Wordroom 2" />
       </Section>
 
       <Section title="О приложении">
-        <LinkRow href="#/stats" icon={ChartColumn} title="Статистика" text="Повторения по дням, серия и выученные слова." />
+        <LinkRow href={s.course==="de"?"#/de/stats":"#/stats"} icon={ChartColumn} title="Статистика" text="Повторения по дням, серия и выученные слова." />
         <LinkRow href="#/sources" icon={ScrollText} title="Источники и лицензии" text="Откуда взяты слова, примеры, озвучка и картинки." />
       </Section>
 

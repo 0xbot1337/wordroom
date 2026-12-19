@@ -7,6 +7,9 @@ import {
   Play, RotateCcw, Flame, Check, BookOpen, Waypoints, Headphones, Blocks, Plus, Gauge, CalendarCheck, Link2,
 } from 'lucide-preact';
 import { schedule, names, duration } from '../path/plan.js';
+import {draftForToday, planHelp} from '../../study/checkpoint.js';
+import {wordProgress} from '../../lib/session.js';
+import {saveLesson} from '../../lib/store.js';
 import { theory, progress, settings, daily, reviews, updateSettings } from '../../lib/store.js';
 import { getManifest } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
@@ -82,7 +85,7 @@ export default function Today({ now: nowProp } = {}) {
           <p class="page-head__lead">{capitalize(formatWeekday(now, now))}</p>
         </div>
       </header>
-      <News/>
+      {!firstRun&&!draftForToday()&&<News/>}
 
       <div class="today__grid">
         <PlanCard
@@ -196,6 +199,8 @@ export function LessonPickers({ settings: s }) {
 }
 
 function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, started, tomorrow }) {
+  const draft=draftForToday();
+  if(draft) goal={...goal,...wordProgress(draft.session),met:false};
   const line = describePlan(plan.estimate);
   const hasWork = goal.left > 0;
   const ring = (
@@ -223,7 +228,12 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
   let title;
   let text;
   let actions;
-  if (loading && !line) {
+  if(draft) {
+    title='Занятие начато';
+    text=draft.session.queue.length ? 'Продолжим с последнего задания. Твои ответы сохранены.' : 'Слова пройдены. Осталось закрепить материал.';
+    actions=<><Button href="#/learn" size="l" icon={Play}>Продолжить</Button>
+      <button class="link-btn" type="button" onClick={()=>{if(window.confirm('Собрать новый план? Выполненные ответы останутся в истории.'))saveLesson(null)}}>Собрать заново</button></>;
+  } else if (loading && !line) {
     // Candidates are still loading: do not guess «done» or «nothing to do» yet.
     title = firstRun ? 'Первое занятие' : started ? 'Занятие начато' : 'Занятие дня';
     text = null;
@@ -245,11 +255,16 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
     actions = (
       <>
         <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>
-        {plan.counts.reviews > 0 && plan.counts.fresh > 0 && (
-          <Button href="#/review" variant="ghost" icon={RotateCcw}>
-            Только повторение ({plan.counts.reviews})
-          </Button>
-        )}
+        {plan.counts.reviews > 0 && (plan.counts.reviews<=10?
+            <Button href="#/review" variant="ghost" icon={RotateCcw}>Только повторение ({plan.counts.reviews})</Button>:
+            <details class="review-count">
+              <summary>Только повторение · до {plan.counts.reviews}</summary>
+              <p>Сколько слов повторить сейчас?</p>
+              <div class="row">{[10,20,30,40].filter(n=>n<plan.counts.reviews).map(n=>
+                <Button key={n} href={'#/review?n='+n} variant="ghost">{n}</Button>)}
+                <Button href={'#/review?n='+plan.counts.reviews} variant="ghost" icon={RotateCcw}>{plan.counts.reviews}</Button></div>
+            </details>
+          )}
       </>
     );
   } else if (goal.met || goal.started) {
@@ -272,7 +287,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
     <Card padding="l" class="today-plan" aria-labelledby="today-plan-title">
       <div class="today-plan__body">
         <h2 id="today-plan-title" class="today-plan__title">{title}</h2>
-        {loading && !line ? (
+        {!draft && loading && !line ? (
           <Skeleton lines={1} label="Считаем план на сегодня…" />
         ) : (
           text && <p class="today-plan__work" aria-live="polite">{text}</p>
@@ -280,9 +295,10 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
         {error && hasWork && (
           <p class="today-plan__note">Не всё загрузилось, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
         )}
-        <LessonPickers settings={s} />
-        {!goal.met && hasWork && s.pathMinutes>0 && <p class="today-plan__note">Затем практика по маршруту · {s.pathMinutes} мин</p>}
         <div class="today-plan__actions">{actions}</div>
+        {!draft && <LessonPickers settings={s} />}
+        <small class="muted">{planHelp}</small>
+        {!goal.met && hasWork && s.pathMinutes>0 && <p class="today-plan__note">Затем практика по маршруту · {s.pathMinutes} мин</p>}
       </div>
       {!firstRun && !(loading && !line) && (goal.total > 0 || goal.met) && ring}
     </Card>

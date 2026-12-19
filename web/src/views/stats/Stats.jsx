@@ -131,7 +131,8 @@ export default function Stats({ now: nowProp } = {}) {
 
       <div class="stats__two">
         <section class="section" aria-labelledby="stats-accuracy">
-          <h2 id="stats-accuracy" class="section__title">Точность по упражнениям</h2>
+          <h2 id="stats-accuracy" class="section__title">Оценки памяти</h2>
+          {daily.value.attempts?.length>0&&<AttemptTotals rows={daily.value.attempts}/>}
           <Card>
             <AccuracyList byMode={totals.byMode} period={period} />
             <p class="muted">Самооценки в карточках учитываются в повторениях. Точность рассчитывается только по проверяемым ответам.</p>
@@ -284,4 +285,9 @@ function OtherCollections({ other }) {
       ))}
     </ul>
   );
+}
+
+function AttemptTotals({rows}){
+ const first=rows.filter(r=>!r.retry&&!r.helped);
+ return <p>Сегодня · с первой попытки без подсказки {first.filter(r=>r.correct).length} из {first.length} · с подсказкой {rows.filter(r=>r.helped).length} · повторных попыток {rows.filter(r=>r.retry).length}. Ниже — оценки для графика повторений.</p>
 }

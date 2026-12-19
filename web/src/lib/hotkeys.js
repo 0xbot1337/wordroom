@@ -9,7 +9,7 @@
 // Handlers do not fire while typing in a field unless the binding is { handler, allowInInput: true }.
 // Key auto-repeat is ignored unless the binding is { handler, repeat: true }.
 // Returning false from a handler lets the event through (no preventDefault).
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 
 let seq = 0;
 const scopes = [{ id: 0, name: 'app' }];
@@ -97,7 +97,7 @@ export function registerHotkeys(mapOrGetter, scopeId = topScope()) {
 export function useHotkeys(map, { enabled = true } = {}) {
   const ref = useRef(map);
   ref.current = map;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!enabled) return undefined;
     return registerHotkeys(() => ref.current);
   }, [enabled]);

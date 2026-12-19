@@ -76,7 +76,8 @@ It would be premature to conclude that the inventor's account was disingenuous. 
 What is implied about the notebooks?|They may describe a design ideal.|They deliberately conceal the result.|They record measurements of both lenses.|An aspiration rather than a measurement противопоставляет желаемое значение измеренному.
 What role does the technician's intervention play?|It exposes a possible gap between design and practice.|It establishes the inventor's motives.|It rules out all alternative causes.|Подмена линзы демонстрирует возможное расхождение, но не доказывает умысел.
 The salvaged lens belonged to the inventor.|Not given|True|False|Выражение contemporary instrument указывает только на ту же эпоху. Владелец не назван.`;
-export const passages=source.split('\n\n').map((block,i)=>{
+import {longReads} from './long.js';
+const brief=source.split('\n\n').map((block,i)=>{
   const [header,...lines]=block.split('\n');
   const [level,title]=header.split('|');
   const paragraphs=lines.slice(0,2);
@@ -89,3 +90,5 @@ export const passages=source.split('\n\n').map((block,i)=>{
   });
   return {id:'p'+(i+1),level,title,paragraphs,questions};
 });
+
+export const passages=[...brief,...longReads];

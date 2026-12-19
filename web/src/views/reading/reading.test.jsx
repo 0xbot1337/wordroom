@@ -10,7 +10,7 @@ it('has two original texts per level, distinct options, stable keys and feedback
   expect(new Set(passages.map(p=>p.id)).size).toBe(passages.length);
   for(const level of LEVELS)expect(passages.filter(p=>p.level===level).length).toBeGreaterThanOrEqual(2);
   for(const p of passages) {
-    expect(p.paragraphs).toHaveLength(2);
+    expect(p.paragraphs.length).toBeGreaterThanOrEqual(2);
     expect(p.questions.length).toBeGreaterThanOrEqual(2);
     for(const q of p.questions) {
       expect(new Set(q.choices).size).toBe(3);
@@ -22,7 +22,7 @@ it('has two original texts per level, distinct options, stable keys and feedback
 });
 it('limits private documents, handles subtitles and long paragraphs',async()=>{
   expect(pages('hello '.repeat(4000)).length).toBeGreaterThan(10);
-  expect(()=>pages('a'.repeat(300001))).toThrow();
+  expect(pages('a'.repeat(300001)).flat().join('').length).toBe(300001);
   expect(()=>pages('   ')).toThrow();
   expect(await readFile({name:'film.srt',size:10,text:()=> '1\n00 --> 01\nHello'})).toBe('Hello');
   await expect(readFile({name:'a.txt',size:3000000})).rejects.toThrow();

@@ -52,6 +52,9 @@ export function gradeExercise(ex, st) {
   const marks = {};
   (ex.items ?? []).forEach((item, i) => {
     if (!hasKey(item)) return;
+    const choice = ex.kind === 'choice' || item.options?.length;
+    const values=st.vals[i] || [];
+    if (choice ? st.picks[i]==null : Array.from({length:inputCount(item)},(_,j)=>values[j]).some(v=>!v?.trim())) return;
     marks[i] = ex.kind === 'choice' || item.options?.length
       ? st.picks[i] != null && isCorrectOption(item, st.picks[i])
       : checkGaps(st.vals[i] ?? [], item.answers);
@@ -95,6 +98,8 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
   const lastTopics=useRef(new Set());
   const persist = (next) => {
     const { ok, total } = tally(ex, next);
+    if (self && !free && items.some((it,i)=>hasKey(it)&&next.self[i]==null)) return;
+    if (free && !next.free) return;
     updateTheory(t=>{
       const score=setScore(t, lessonId, ex.id, ok, total);
       if(self)return score;
@@ -111,14 +116,21 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
   const setVal = (i, g, v) => setSt((s) => {
     const cur = [...(s.vals[i] ?? Array(inputCount(items[i])).fill(''))];
     cur[g] = v;
-    return { ...s, vals: { ...s.vals, [i]: cur } };
+    return { ...s, partial:null, vals: { ...s.vals, [i]: cur } };
   });
-  const pick = (i, o) => { if (!st.checked) setSt((s) => ({ ...s, picks: { ...s.picks, [i]: o } })); };
+  const pick = (i, o) => { if (!st.checked) setSt((s) => ({ ...s, partial:null, picks: { ...s.picks, [i]: o } })); };
 
   const check = () => {
     const next = { ...st, checked: true, shown: false, manual: {} };
     next.marks = gradeExercise(ex, next);
-    commit(next, true);
+    const answered=Object.keys(next.marks).length;
+    const left=items.filter(hasKey).length-answered;
+    if(left>0){
+      setSettled(next.vals);
+      commit({...next,checked:false,partial:{answered,left,ok:Object.values(next.marks).filter(Boolean).length}});
+      return;
+    }
+    commit({...next,partial:null}, true);
   };
   const reveal = () => commit({ ...st, shown: true });
   const reset = () => {lastTopics.current=new Set();setSt(freshState());};
@@ -127,7 +139,7 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
   const toggleFree = () => commit({ ...st, free: !st.free }, true);
 
   const onKeyDown = (e) => {
-    if (e.key !== 'Enter' || !e.target.matches?.('input.gp-input')) return;
+    if (e.isComposing || e.key !== 'Enter' || !e.target.matches?.('input.gp-input')) return;
     e.preventDefault();
     const inputs = [...rootRef.current.querySelectorAll('input.gp-input:not(:disabled)')];
     const at = inputs.indexOf(e.target);
@@ -330,11 +342,12 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
               </>
             ) : (
               <>
+                {st.partial && !st.shown && <span class="gp-result" role="status">Проверено {st.partial.answered} · верно {st.partial.ok} · осталось {st.partial.left}. Заполни остальные поля.</span>}
                 {!st.checked && <Button icon={Check} onClick={check}>Проверить</Button>}
                 {st.checked && <span class={cx('gp-result', nowTally.ok === nowTally.total && 'is-good')} role="status">Верно {nowTally.ok} из {nowTally.total}</span>}
                 {st.checked && <Button variant="secondary" icon={RotateCcw} onClick={reset}>Ещё раз</Button>}
                 {!st.checked && !st.shown && <Button variant="ghost" icon={Eye} onClick={reveal}>Показать ответы</Button>}
-                {!st.checked && st.shown && <Button variant="ghost" icon={RotateCcw} onClick={reset}>Скрыть ответы</Button>}
+                {!st.checked && st.shown && <Button variant="ghost" icon={RotateCcw} onClick={()=>setSt({...st,shown:false})}>Скрыть ответы</Button>}
               </>
             )}
           </div>

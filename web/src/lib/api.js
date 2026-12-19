@@ -60,6 +60,7 @@ export async function request(method, path, body, { timeout = 15000, signal: out
   if (outer) outer.addEventListener('abort', () => ctrl.abort(outer.reason), { once: true });
   const h = { Accept: 'application/json', ...headers };
   if (body !== undefined) h['Content-Type'] = 'application/json';
+  if(path.startsWith('/api/sync') && auth.peek()?.user?.id)h['X-Wordroom-User']=String(auth.peek().user.id);
   const token = auth.value?.token;
   if (token) h.Authorization = `Bearer ${token}`;
   let res;

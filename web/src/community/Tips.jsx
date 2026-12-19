@@ -49,11 +49,12 @@ export function Tips({tips,field,text,label}){
  </div>)}
  <div class="row">
  {others.length>(body?0:1)&&<button type="button" class="comm-link" onClick={()=>expand(!expanded)}>{expanded?'Свернуть':'Лучшие и новые · '+others.length}</button>}
- {mine&&<small>Опубликовано · {mine.likes} ♥</small>}
- {body&&body!==mine?.body&&(viewer?<button type="button" class="comm-link" disabled={busy} onClick={()=>ask(true)}>{mine?'Обновить публикацию':'Поделиться'}</button>:<a href="#/account">Войти и поделиться</a>)}
+ {mine?.hidden&&<small role="status">Подсказка скрыта модератором. Твоя личная запись сохранена.</small>}
+ {mine&&!mine.hidden&&<small>Опубликовано · {mine.likes} ♥</small>}
+ {!mine?.hidden&&body&&body!==mine?.body&&(viewer?<button type="button" class="comm-link" disabled={busy} onClick={()=>ask(true)}>{mine?'Обновить публикацию':'Поделиться'}</button>:<a href="#/account">Войти и поделиться</a>)}
  {mine&&<button type="button" class="comm-link" disabled={busy} onClick={()=>send('tips',{word,field,body:null})}>Снять с публикации</button>}
  </div>
- {mine&&mine.body!==body&&<details><summary>Что сейчас видят другие</summary><p>{mine.body}</p></details>}
+ {mine&&!mine.hidden&&mine.body!==body&&<details><summary>Что сейчас видят другие</summary><p>{mine.body}</p></details>}
  {error&&<p role="alert">{error}</p>}
  {confirm&&<ConfirmDialog open title={label+' · поделиться?'} text={'Все увидят этот текст без твоего имени. Убери личные данные. '+(mine?'Лайки будут сброшены. ':'')+'«'+body+'»'} confirmLabel="Опубликовать" onClose={()=>ask(false)} onConfirm={()=>{ask(false);send('tips',{word,field,body})}}/>}
  </div>

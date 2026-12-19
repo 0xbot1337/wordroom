@@ -80,6 +80,22 @@ const syncResponse = {
   },
 };
 
+// Merge independent offline grammar exercises even when the older client reconnects last.
+const object = value=>value && typeof value==='object'&&!Array.isArray(value)?value:{};
+export function mergeLessons(previous, latest){
+  const before=object(previous), after=object(latest);
+  const grammar={...object(before.grammar),...object(after.grammar)};
+  for(const [id,current] of Object.entries(object(after.grammar))){
+    const old=Object.hasOwn(object(before.grammar),id)?object(before.grammar[id]):{};
+    const practice={...object(old.practice)};
+    for(const [key,score] of Object.entries(object(current?.practice))){
+      if(!Object.hasOwn(practice,key)||Number(score?.at||0)>=Number(practice[key]?.at||0))
+        Object.defineProperty(practice,key,{enumerable:true,configurable:true,value:score});
+    }
+    grammar[id]={...old,...object(current),practice};
+  }
+  return {...before,...after,grammar,speaking:{...object(before.speaking),...object(after.speaking)}};
+}
 const toItem = (row) => ({ key: row.key, value: row.value, updatedAt: row.updated_at, deleted: row.deleted });
 const toReview = (row) => ({ k: row.k, r: row.r, t: row.t, mode: row.mode, ms: row.ms });
 const reviewId = (k, t) => `${t}\u0000${k}`;
@@ -159,6 +175,8 @@ export default async function syncRoutes(app) {
     },
     async (request) => {
       const userId = request.user.id;
+      const expected = request.headers['x-wordroom-user'];
+      if(expected && String(userId)!==expected) throw new ApiError(401,'unauthorized','Профиль изменён. Войди снова.');
       const since = request.query.since ?? 0;
       return gate.run(userId, () => pull(userId, since));
     },
@@ -201,6 +219,8 @@ export default async function syncRoutes(app) {
     },
     async (request) => {
       const userId = request.user.id;
+      const expected = request.headers['x-wordroom-user'];
+      if(expected && String(userId)!==expected) throw new ApiError(401,'unauthorized','Профиль изменён. Войди снова.');
       const { since = 0, items = [], reviews = [] } = request.body ?? {};
       const latest = Date.now() + MAX_FUTURE_MS;
 
@@ -241,6 +261,19 @@ export default async function syncRoutes(app) {
           for (const r of res.rows) existing.set(r.key, r);
         }
 
+        const lesson=byKey.get('theory');
+        let merged=null;
+        if(lesson && !lesson.deleted && existing.has('theory')){
+          const {rows:[old]}=await db.query("SELECT updated_at,value FROM kv WHERE user_id=$1 AND key='theory' AND NOT deleted",[userId]);
+          if(old && existing.get('theory').rev>since){
+            const parts=Number(old.updated_at)>lesson.updated_at?[lesson.value,old.value]:[old.value,lesson.value];
+            lesson.value=mergeLessons(...parts);
+            lesson.updated_at=Math.max(Number(old.updated_at)+1,lesson.updated_at);
+            lesson.size=Buffer.byteLength(JSON.stringify(lesson.value));
+            if(lesson.size>MAX_VALUE_BYTES)throw new ApiError(413,'value_too_large','История уроков превышает лимит синхронизации.');
+            merged=lesson;
+          }
+        }
         const page = await changesSince(db, userId, since);
 
         let won = new Set();
@@ -326,6 +359,7 @@ export default async function syncRoutes(app) {
 
         // Rows the client just overwrote are stale in `page`: leave them out (the client has the newer value).
         const outItems = page.items.filter((r) => !won.has(r.key)).concat(staleRows).map(toItem);
+        if(merged && won.has('theory'))outItems.push(toItem(merged));
         const outReviews = page.reviews.filter((r) => !sentReviews.has(reviewId(r.k, r.t))).map(toReview);
         // The cursor is taken before the overflow rows get their new revs, so they all lie after it.
         const rev = page.more ? page.boundary : await maxRev(db, userId);

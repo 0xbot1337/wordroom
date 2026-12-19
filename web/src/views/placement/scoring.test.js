@@ -98,6 +98,17 @@ describe('item normalisation', () => {
     expect(bandCounts({ counts: { A1: 1000 } })[0]).toBe(500);
     expect(bandCounts({ counts: { fine: { A1: 300, 'A1+': 700 } } }).slice(0, 2)).toEqual([300, 700]);
   });
+  it('samples each word once and requires three distinct distractors', () => {
+    const item = makeData().items[0];
+    const other = { ...item, id: 'B1:other', en: 'other', distractors: ['дом', 'ДОМ', 'лес'] };
+    const bank = buildBank({
+      items: [item, { ...item }, { ...item, id: 'duplicate', en: item.en.toUpperCase() }, other],
+      pseudo: ['blorp', ' BLORP ', item.en, ' '],
+    });
+    expect(bank.items.map((it) => it.id)).toEqual([item.id, other.id]);
+    expect(bank.mcPool.map((it) => it.id)).toEqual([item.id]);
+    expect(bank.pseudo).toEqual(['blorp']);
+  });
 });
 
 describe('yes/no stage', () => {
@@ -136,6 +147,61 @@ describe('yes/no stage', () => {
     const r = buildResult({ yn, counts: bandCounts({}), variant: 'full' });
     expect(r.warn).toBe(true);
     expect(r.confidence).toBe('low');
+  });
+});
+
+describe.each(['quick', 'full'])('%s evidence checks', (variant) => {
+  const bank = buildBank(makeData());
+  const counts = bandCounts({ counts: COUNTS });
+  function run(yes, correct) {
+    const rng = rngFrom(41);
+    let yn = createYN(bank, { variant, rng });
+    while (!yn.done) yn = ynAnswer(yn, bank, yes(ynCurrent(yn)), rng);
+    let mc = createMC(bank.mcPool, { prior: priorFrom(yn), ...VARIANTS[variant].mc, exclude: yn.usedIds, rng });
+    while (!mc.done) mc = mcAnswer(mc, correct(mcCurrent(mc), mc.answers.length), rng);
+    return { yn, mc, counts };
+  }
+  function rejected(input, reason) {
+    const result = buildResult(input);
+    expect(result).toMatchObject({
+      sufficient: false, reason, confidence: 'low', warn: true, size: null, level: null,
+      fine: null, band: null, range: null, bands: [], d: null,
+    });
+    const previous = { level: 'A2', history: [{ at: 123 }] };
+    expect(toSettingsPlacement(result, 456, previous)).toBe(previous);
+    expect(toSettingsPlacement(result)).toBeNull();
+  }
+  const real = (q) => q.kind === 'word';
+  const consistent = () => run((q) => real(q) && q.d < 6, (q) => q.d < 6);
+  it('withholds a number for all no, all yes with guesses and opposing stages', () => {
+    rejected(run(() => false, () => false), 'unconfirmed');
+    rejected(run(() => true, (_, i) => i % 4 === 0), 'falseAlarms');
+    rejected(run(() => false, () => true), 'conflict');
+    rejected(run(real, () => false), 'conflict');
+  });
+  it('rejects repeated, incomplete or missing evidence even with a narrow model spread', () => {
+    const input = consistent();
+    const { yn, mc } = input;
+    expect(buildResult(input).sufficient).toBe(true);
+    rejected({ ...input, yn: { ...yn, answers: yn.answers.slice(0, 3) } }, 'sample');
+    rejected({ ...input, mc: { ...mc, answers: mc.answers.slice(0, 1) } }, 'sample');
+    rejected({ ...input, mc: { ...mc, answers: mc.answers.map((a) => ({ ...a, id: 'same' })) } }, 'sample');
+    rejected({ ...input, mc: { ...mc, done: false } }, 'sample');
+    rejected({ ...input, counts: [] }, 'sample');
+    rejected({ ...input, mc: { ...mc, se: 0.8 } }, 'spread');
+  });
+  it('rejects a reversed difficulty pattern within one stage', () => {
+    const input = consistent();
+    const answers = input.yn.answers.map((a) => real(a) ? { ...a, d: a.yes ? 9 : 2 } : a);
+    rejected({ ...input, yn: { ...input.yn, answers } }, 'conflict');
+  });
+  it('rejects one in four false recognitions even with strong meaning checks', () => {
+    const input = consistent();
+    const words = input.yn.answers.filter(real);
+    const pseudo = Array.from({ length: variant === 'quick' ? 8 : 12 }, (_, i) => ({
+      kind: 'pseudo', en: 'p' + i, yes: i % 4 === 0,
+    }));
+    rejected({ ...input, yn: { ...input.yn, answers: [...words, ...pseudo] } }, 'falseAlarms');
   });
 });
 

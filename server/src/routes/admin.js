@@ -71,7 +71,7 @@ export default async function administration(app) {
     await db.query("UPDATE material_reports SET decision='fixed',reviewed_at=now() WHERE id=$1",[report]);
     return {ok:true};
   });
-  app.get('/api/admin/reports',gate,async()=> (await db.query('SELECT id,target,message,created_at FROM material_reports WHERE decision IS NULL ORDER BY id LIMIT 100')).rows);
+  app.get('/api/admin/reports',gate,async()=> (await db.query(`SELECT r.id,r.target,r.message,r.created_at,t.word_key,t.field FROM material_reports r LEFT JOIN word_tips t ON r.target LIKE 'tip #% '||'· %' AND split_part(split_part(r.target,' ',2),'#',2)=t.id::text WHERE r.decision IS NULL ORDER BY r.id LIMIT 100`)).rows);
   app.post('/api/admin/reports',gate,async req=>{
     const {id,decision}=req.body||{};
     if (!['fixed','rejected'].includes(decision)||!Number.isSafeInteger(Number(id))) throw errors.invalid('Проверь решение.');
@@ -81,7 +81,29 @@ export default async function administration(app) {
   });
   app.get('/api/content',async()=> (await db.query('SELECT scope,original,replacement FROM ('+latest+') e WHERE original<>replacement')).rows);
   app.get('/api/admin/content',gate,async()=> (await db.query(latest)).rows);
-  app.get('/api/admin/history',gate,async()=> (await db.query('SELECT id,scope,original,replacement,created_at FROM material_edits ORDER BY id DESC LIMIT 100')).rows);
+  app.get('/api/admin/history',gate,async()=> (await db.query('SELECT e.id,e.editor,p.reviewer,e.scope,e.original,e.replacement,e.created_at FROM material_edits e LEFT JOIN material_proposals p ON p.id=e.proposal ORDER BY e.id DESC LIMIT 100')).rows);
+  app.get('/api/admin/proposals',gate,async()=> (await db.query('SELECT id,reviewer,scope,replacement,decision FROM material_proposals ORDER BY id DESC LIMIT 100')).rows);
+  app.get('/api/review',{preParsing:auth},async req=>(await db.query('SELECT id,scope,original,replacement FROM material_proposals WHERE reviewer=$1 AND decision IS NULL ORDER BY id LIMIT 50',[req.user.id])).rows);
+  app.post('/api/review',{preParsing:auth},async req=>{
+    const {id,decision}=req.body||{};
+    if(!/^\d{1,18}$/.test(String(id))||!['approved','rejected','withdrawn'].includes(decision))throw errors.invalid('Проверь решение.');
+    const c=await db.connect();
+    try{
+      await c.query('BEGIN');
+      const {rows:[p]}=await c.query('SELECT * FROM material_proposals WHERE id=$1 AND decision IS NULL FOR UPDATE',[id]);
+      if(!p||!p.editor||String(decision==='withdrawn'?p.editor:p.reviewer)!==String(req.user.id))throw denied();
+      if(decision==='approved'){
+        if(String(p.editor)===String(req.user.id))throw denied();
+        await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',[p.scope]);
+        const prev=await c.query('SELECT id FROM material_edits WHERE scope=$1 AND fingerprint=$2 ORDER BY id DESC LIMIT 1',[p.scope,p.fingerprint]);
+        if(String(prev.rows[0]?.id??0)!==String(p.revision))throw conflict();
+        await c.query('INSERT INTO material_edits(editor,scope,fingerprint,original,replacement,proposal) VALUES ($1,$2,$3,$4,$5,$6)',[p.editor,p.scope,p.fingerprint,p.original,p.replacement,id]);
+      }
+      await c.query('UPDATE material_proposals SET decision=$2,decided_at=now() WHERE id=$1',[id,decision]);
+      await c.query('COMMIT');
+      return {ok:true};
+    }catch(error){await c.query('ROLLBACK');throw error}finally{c.release()}
+  });
   app.post('/api/admin/content',gate,async req=>{
     const {scope,original,replacement,revision}=req.body||{};
     if (typeof scope!=='string'|| !/^(word|lesson|reading|story):[^\x00-\x1f]{1,160}$/u.test(scope)
@@ -95,7 +117,10 @@ export default async function administration(app) {
       await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',[scope]);
       const prev=await c.query('SELECT id FROM material_edits WHERE scope=$1 AND fingerprint=$2 ORDER BY id DESC LIMIT 1',[scope,hash]);
       if (String(prev.rows[0]?.id??0)!==String(revision)) throw conflict();
-      const {rows:[row]}=await c.query('INSERT INTO material_edits(editor,scope,fingerprint,original,replacement) VALUES ($1,$2,$3,$4,$5) RETURNING id',[req.user.id,scope,hash,original,replacement]);
+      const reviewer=String(req.body.reviewer||'');
+      if(!/^\d{1,18}$/.test(reviewer)||reviewer===String(req.user.id))throw errors.invalid('Укажи другого проверяющего.');
+      const {rows:[row]}=await c.query('INSERT INTO material_proposals(editor,scope,fingerprint,original,replacement,revision,reviewer) SELECT $1,$2,$3,$4,$5,$6,id FROM users WHERE id=$7 AND email_verified_at IS NOT NULL AND id<>$1 ON CONFLICT DO NOTHING RETURNING id',[req.user.id,scope,hash,original,replacement,revision,reviewer]);
+      if(!row)throw conflict();
       await c.query('COMMIT');
       return row;
     } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }

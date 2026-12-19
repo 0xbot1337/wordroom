@@ -1,3 +1,4 @@
+import {GermanPack} from './GermanPack.jsx';
 // «Офлайн-режим» (/settings/offline): download a level (level file + detail chunks + neural
 // voice clips) into the caches the service worker reads, watch progress, remove it again;
 // storage used / available; ask the browser to keep the data (persist).
@@ -138,6 +139,7 @@ export default function OfflineSettings() {
     return (
       <div class="page set-page">
         <PageHead />
+      <GermanPack/>
         <EmptyState icon={CloudOff} tone="bad" title="Офлайн-режим недоступен" text="Этот браузер не умеет сохранять данные сайта для работы без интернета. Попробуй свежую версию Chrome, Safari, Firefox или Edge." />
       </div>
     );
@@ -192,6 +194,7 @@ export default function OfflineSettings() {
   return (
     <div class="page set-page">
       <PageHead />
+      <GermanPack/>
 
       {!online.value && <p class="set-notice" role="status">Нет соединения. Скачивать уровни можно, когда интернет появится; уже скачанные работают.</p>}
 

@@ -463,7 +463,7 @@ export async function buildLearnPlan({
     reviewsDone: review ? 0 : done.reviewsDone ?? 0,
     newDone: plain && !n && !extra ? done.newDone ?? 0 : 0,
   };
-  const qs = { ...settings, dailyNew: freshCap };
+  const qs = { ...settings, dailyNew: freshCap, ...(review && n ? {dailyReviewMax:n} : {}) };
   const all = list(items);
 
   let collection;

@@ -4,7 +4,7 @@
 //   → 3 collocations / phrasal verbs (full, B1+, when the data has them) → 4 listening (full, optional)
 // → result (regular page). The logic lives in ./scoring.js.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { TriangleAlert, Check, RotateCcw, Zap, Gauge, Volume2, Info } from 'lucide-preact';
+import { TriangleAlert, Check, RotateCcw, Zap, Gauge, Volume2 } from 'lucide-preact';
 import {
   Button, Card, ConfirmDialog, ErrorState, Skeleton, Kbd, LevelChip, ProgressBar, SessionBar, OptionButton, Toggle,
 } from '../../components/index.js';
@@ -24,20 +24,13 @@ import {
 import './placement.css';
 import './placement-v3.css';
 
-export const LEVEL_MEANING = {
-  A1: 'Ты знаешь самые частые слова: приветствия, числа, семью, еду. Начни с основы — она даёт больше всего пользы в речи и текстах.',
-  A2: 'Слов хватает на простые бытовые разговоры и короткие тексты на знакомые темы: покупки, дорога, работа, свободное время.',
-  B1: 'Ты понимаешь главное в ясной речи об учёбе, работе и отдыхе и можешь рассказать о своих планах и опыте. Дальше — слова для мнений и подробностей.',
-  B2: 'Ты читаешь статьи и обсуждаешь отвлечённые темы. Дальше — слова, которые делают речь точнее и разнообразнее.',
-  C1: 'Ты понимаешь сложные тексты и неявный смысл. Осталась более редкая, книжная и профессиональная лексика.',
-  C2: 'Твой словарный запас близок к запасу образованного носителя. Дальше — редкие слова, термины и идиомы.',
-};
-
 export const VARIANT_LABEL = { quick: 'Быстрый', full: 'Полный' };
-const CONFIDENCE = {
-  high: { label: 'высокая', text: 'Ответов хватило, чтобы определить уровень с точностью до половины уровня.' },
-  medium: { label: 'средняя', text: 'Уровень определён с точностью примерно до одного уровня. Полный тест даст больше точности.' },
-  low: { label: 'низкая', text: 'Данных мало или ответы были непоследовательными. Пройди полный тест и отмечай только слова, значение которых помнишь.' },
+const INSUFFICIENT = {
+  falseAlarms: 'Среди знакомых оказалось много выдуманных слов. Это может завысить оценку.',
+  sample: 'Не хватило разных заданий или данных словаря для расчёта.',
+  conflict: 'Ответы расходятся. По ним трудно подобрать сложность слов для старта.',
+  unconfirmed: 'Слишком мало слов, знание которых удалось подтвердить.',
+  spread: 'Расчёт даёт слишком большой разброс для выбора уровня.',
 };
 const FEEDBACK_MS = 220;
 const STAGE = {
@@ -51,7 +44,6 @@ export default function Placement({ query = {}, rng }) {
   const fromOnboarding = query.from === 'onboarding';
   const loaded = useAsync(() => Promise.all([getPlacement(), getManifest()]), []);
   const [phase, setPhase] = useState('intro'); // intro | yn | mc | extra | listen | result
-  const [variant, setVariant] = useState('full');
   const [withListening, setWithListening] = useState(true);
   const [run, setRun] = useState(null); // { bank, yn, mc, extra, listen: { qs, ok, n } }
   const [result, setResult] = useState(null);
@@ -65,6 +57,12 @@ export default function Placement({ query = {}, rng }) {
 
   const finish = (r) => {
     const res = buildResult({ yn: r.yn, mc: r.mc, extra: r.extra, listening: r.listen ? { n: r.listen.n, ok: r.listen.ok } : null, counts, variant: r.variant });
+    setRun(null);
+    setPhase('result');
+    if (!res.sufficient) {
+      setResult(res);
+      return;
+    }
     // Words that are safe to mark as known: verified by a meaning check, or «знаю» for words well below
     // the level when the learner did not claim pseudowords.
     const known = new Map();
@@ -72,9 +70,7 @@ export default function Placement({ query = {}, rng }) {
     if (res.fa <= 0.15) {
       for (const a of r.yn.answers) if (a.kind === 'word' && a.yes && a.band <= res.band - 2) known.set(a.id, { id: a.id, band: a.band });
     }
-    setRun(r);
     setResult({ ...res, known: [...known.values()] });
-    setPhase('result');
     updateSettings({ placement: toSettingsPlacement(res, Date.now(), settings.value.placement) });
   };
 
@@ -102,8 +98,8 @@ export default function Placement({ query = {}, rng }) {
   };
 
   const start = (v) => {
-    setVariant(v);
     const yn = createYN(bank, { variant: v, rng: random });
+    if (yn.done) { finish({ variant: v, yn }); return; }
     setRun({ variant: v, bank, yn, mc: null, extra: null, listen: null });
     setResult(null);
     setPhase('yn');
@@ -178,7 +174,8 @@ export default function Placement({ query = {}, rng }) {
     }
   }
   if (phase === 'result' && result) {
-    return <ResultView result={result} manifest={manifest} fromOnboarding={fromOnboarding} onRetry={() => { stopSpeech(); setPhase('intro'); }} />;
+    const View = result.sufficient ? ResultView : InsufficientView;
+    return <View result={result} manifest={manifest} fromOnboarding={fromOnboarding} onRetry={() => { stopSpeech(); setPhase('intro'); }} />;
   }
   return (
     <Intro
@@ -223,8 +220,8 @@ function Intro({ loaded, bank, onStart, fromOnboarding, withListening, setWithLi
     <div class="page pl">
       <header class="page-head">
         <div class="page-head__text">
-          <h1>Тест уровня</h1>
-          <p class="page-head__lead">Узнаешь свой уровень от A1 до C2+ с точностью до половины уровня и примерный словарный запас.</p>
+          <h1>Тест уровня лексики</h1>
+          <p class="page-head__lead">Проверь, какие английские слова узнаёшь. Если ответов хватит, предложим, с чего начать в Wordroom. Общий уровень английского по CEFR тест не определяет.</p>
         </div>
       </header>
 
@@ -235,24 +232,23 @@ function Intro({ loaded, bank, onStart, fromOnboarding, withListening, setWithLi
           <div class="pl-variants">
             <VariantCard
               id="quick"
-              title="Быстрый · ≈3 мин"
-              time="около 40 вопросов"
-              lead="Короткая версия: показывает уровень с точностью до одного уровня."
-              points={['≈30 слов: знаешь или нет', '≈10 вопросов: выбери перевод', 'Хорошо, чтобы быстро выбрать, с чего начать']}
+              title="Быстрый"
+              time="Около 3 минут"
+              lead="Для первого знакомства со словарём."
+              points={['Отметь знакомые слова из 28', 'Выбери перевод в 6–10 заданиях']}
               ready={ready}
               loading={!ready && !loaded.slow}
               onStart={() => onStart('quick')}
             />
             <VariantCard
               id="full"
-              title="Полный · ≈12–15 мин"
-              time="самый точный результат"
-              lead="Измеряет словарный запас по 12 полосам сложности и показывает размер запаса с диапазоном."
+              title="Полный"
+              time="Около 12–15 минут"
+              lead="Больше заданий. Сложность зависит от твоих ответов."
               points={[
-                'Слова: знаешь или нет, с выдуманными словами для контроля',
-                'Перевод: вопросы подбираются под твой уровень, пока оценка не станет точной',
-                'Для B1 и выше: коллокации и фразовые глаголы',
-                'По желанию: слушай слово и выбирай его',
+                'Отметь знакомые слова из 40–72',
+                'Выбери перевод в 12–26 заданиях',
+                'Начиная с B1 могут встретиться ещё и выражения',
               ]}
               ready={ready}
               loading={!ready && !loaded.slow}
@@ -266,24 +262,26 @@ function Intro({ loaded, bank, onStart, fromOnboarding, withListening, setWithLi
               checked={withListening}
               onChange={setWithListening}
               label="Проверить на слух в полном тесте"
-              hint="Услышишь слово и выберешь его из четырёх. Нужен звук."
+              hint="Выбери услышанное слово из четырёх. Нужен звук. Этот результат покажем отдельно, на выбор уровня он не влияет."
             />
           )}
 
           <p class="pl-note">
             <TriangleAlert class="pl-note__icon" aria-hidden="true" />
-            <span>Среди слов есть выдуманные. «Знаю» — значит можешь вспомнить, что слово значит. Не угадывай: так результат точнее.</span>
+            <span>Среди слов есть выдуманные. Нажимай «Знаю», только если помнишь значение. Если сомневаешься, выбери «Не знаю». Проходи тест без словаря и подсказок.</span>
           </p>
 
           {history.length > 0 && (
             <section aria-labelledby="pl-history-title">
               <h2 class="section__title" id="pl-history-title">Прошлые результаты</h2>
+              <p class="muted pl-measure">Оценки узнавания записей словаря Wordroom. Знак «+» обозначает внутреннюю ступень сложности.</p>
               <ul class="pl-history">
                 {history.map((h, i) => (
                   <li key={`${h.at}-${i}`} class="pl-history__row">
                     <span class="pl-history__date">{formatDay(h.at)}</span>
                     <LevelChip level={String(h.fine).replace('+', '')} fine={h.fine} size="s" />
-                    <span class="pl-history__size tabular">≈ {formatNumber(h.size ?? 0)} {plural(h.size ?? 0, WORD_FORMS)}</span>
+                    {Array.isArray(h.range) && h.range.length === 2 ? <span class="pl-history__size tabular">{h.range.map(formatNumber).join('–')} записей</span>
+                      : h.size != null && <span class="pl-history__size tabular">≈ {formatNumber(h.size)} {plural(h.size, WORD_FORMS)}</span>}
                     <span class="muted pl-history__variant">{VARIANT_LABEL[h.variant] ?? ''}</span>
                   </li>
                 ))}
@@ -292,7 +290,7 @@ function Intro({ loaded, bank, onStart, fromOnboarding, withListening, setWithLi
           )}
           {history.length === 0 && prev?.level && (
             <p class="muted">
-              Прошлый результат: {prev.level}, {LEVEL_NAMES[prev.level]?.toLowerCase()}, около {countLabel(prev.vocab ?? 0, WORD_FORMS)}.
+              Прошлый ориентир для старта — {prev.level}{prev.vocab ? `, около ${countLabel(prev.vocab, WORD_FORMS)}` : ''}.
             </p>
           )}
 
@@ -357,7 +355,7 @@ function WordsStage({ state, onAnswer, onClose, paused }) {
             <Kbd class="pl-yesno__kbd">2</Kbd>
           </button>
         </div>
-        <p class="pl-hint muted">Не угадывай: выдуманные слова тоже встречаются.</p>
+        <p class="pl-hint muted">Среди слов есть выдуманные. Если сомневаешься, выбери «Не знаю».</p>
       </div>
     </div>
   );
@@ -473,13 +471,45 @@ function ExitDialog({ open, onClose, onConfirm }) {
 // ---------------------------------------------------------------- result
 const pct = (x) => `${Math.round(x * 100)}%`;
 
-function explanation(r) {
-  const parts = [
-    `Тест подбирал слова так, чтобы ты знал примерно половину из них: там уровень виден точнее всего. Твоя оценка — ${r.d.toString().replace('.', ',')} на шкале от 0 (A1) до 12 (C2+). Знак «+» значит верхнюю часть уровня: ${r.fine.includes('+') ? `${r.fine} — это уже уверенный ${r.level}, но до следующего уровня ещё есть что подтянуть.` : `${r.fine} — это нижняя и средняя часть уровня ${r.level}.`}`,
-    `Словарный запас — это сколько слов из словаря Wordroom ты, скорее всего, знаешь. Для каждой полосы мы считаем долю знакомых слов и умножаем на размер полосы. Диапазон показывает, в каких пределах может быть настоящее число.`,
-  ];
-  if (r.fa > 0.25) parts.push('Ты часто отмечал выдуманные слова «знаю», поэтому оценку пришлось сильно поправить вниз.');
-  return parts;
+function Observed({ result: r }) {
+  return (
+    <div class="stack pl-measure">
+      <p>Перевод слов — {r.counts.mc ? `верно ${r.mcOk} из ${r.counts.mc}.` : 'нет данных.'}</p>
+      <p>Коллокации и фразовые глаголы — {r.extra ? `верно ${r.extra.ok} из ${r.extra.n}.` : 'нет данных.'}</p>
+      <p>{r.listening ? `На слух — верно ${r.listening.ok} из ${r.listening.n}.` : 'На слух — нет данных.'} Этот этап на оценку запаса не влияет.</p>
+      <p class="muted">По чтению текстов, самостоятельному употреблению слов и связной речи данных нет.</p>
+    </div>
+  );
+}
+
+function InsufficientView({ result, fromOnboarding, onRetry }) {
+  const headRef = useRef(null);
+  useEffect(() => { headRef.current?.focus(); }, []);
+  const choosing = fromOnboarding || !settings.value.onboardingDone;
+  return (
+    <div class="page pl pl-result">
+      <header class="page-head">
+        <div class="page-head__text">
+          <h1 ref={headRef} tabIndex={-1}>Недостаточно данных для оценки запаса</h1>
+          <p class="page-head__lead">Уровень, план и прошлые результаты остались без изменений.</p>
+        </div>
+      </header>
+      <div class="pl-warn" role="note">
+        <TriangleAlert class="pl-warn__icon" aria-hidden="true" />
+        <div>
+          <p class="pl-warn__title">{INSUFFICIENT[result.reason]}</p>
+          <p>{result.reason === 'sample' ? 'Проверь, загрузился ли словарь, и попробуй снова.' : 'Попробуй другой набор. Если не помнишь значение, выбери «Не знаю».'}</p>
+        </div>
+      </div>
+      <Observed result={result} />
+      <div class="pl-actions pl-actions--result">
+        <Button size="l" icon={RotateCcw} onClick={onRetry}>Пройти ещё раз</Button>
+        <Button size="l" variant="secondary" href={choosing ? '#/onboarding?step=2' : '#/learn'}>
+          {choosing ? 'Выбрать уровень самому' : 'Продолжить по своему плану'}
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 function ResultView({ result, manifest, fromOnboarding, onRetry }) {
@@ -491,7 +521,6 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
   const [marked, setMarked] = useState(null);
   const [applied, setApplied] = useState(false);
   const headRef = useRef(null);
-  const conf = CONFIDENCE[result.confidence];
   useEffect(() => {
     requestAnimationFrame(() => headRef.current?.focus({ preventScroll: true }));
   }, []);
@@ -510,7 +539,6 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
     navigate('/');
   };
   const startDaily = () => {
-    updateSettings({ level });
     navigate(fromOnboarding || !settings.value.onboardingDone ? '/onboarding?step=3' : '/learn');
   };
   const applyRec = () => {
@@ -535,40 +563,36 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
     <div class="page pl pl-result">
       <header class="page-head">
         <div class="page-head__text">
-          <h1 ref={headRef} tabIndex={-1}>Твой уровень — {fine}</h1>
-          <p class="page-head__lead">{names[level]}{fine.includes('+') ? ', верхняя часть уровня' : ''}</p>
+          <h1 ref={headRef} tabIndex={-1}>Для старта рекомендуем {level}</h1>
+          <p class="page-head__lead">Это ориентир для выбора слов в Wordroom. Общий уровень английского по CEFR тест не определяет. Ты можешь оставить текущий уровень.</p>
         </div>
       </header>
 
-      {result.warn && (
-        <div class="pl-warn" role="note">
-          <TriangleAlert class="pl-warn__icon" aria-hidden="true" />
-          <div>
-            <p class="pl-warn__title">Ты отметил несуществующие слова — результат может быть завышен</p>
-            <p>Пройди тест ещё раз и отмечай только слова, значение которых можешь вспомнить.</p>
-          </div>
-        </div>
-      )}
-
       <div class="pl-summary">
         <Card padding="l" class="pl-summary__card">
-          <p class="pl-summary__label">Уровень</p>
+          <p class="pl-summary__label">Ступень Wordroom</p>
           <p class="pl-summary__value">
             <LevelChip level={level} fine={fine} />
             <span class="pl-summary__name">{names[level]}</span>
           </p>
+          <p class="muted pl-summary__range">Знак «+» обозначает внутреннюю ступень сложности, в том числе в C2+.</p>
         </Card>
         <Card padding="l" class="pl-summary__card">
-          <p class="pl-summary__label">Словарный запас</p>
-          <p class="pl-summary__value pl-summary__big tabular">≈ {formatNumber(result.size)} <span class="pl-summary__unit">{plural(result.size, WORD_FORMS)}</span></p>
-          <p class="muted pl-summary__range tabular">скорее всего, от {formatNumber(lo)} до {formatNumber(hi)}</p>
+          <p class="pl-summary__label">Сколько записей словаря ты можешь узнать</p>
+          <p class="pl-summary__value tabular">От {formatNumber(lo)} до {formatNumber(hi)}</p>
+          <p class="muted pl-summary__range">Расчётный диапазон. Реальный результат может выйти за эти границы.</p>
         </Card>
         <Card padding="l" class="pl-summary__card">
-          <p class="pl-summary__label">Надёжность</p>
-          <p class="pl-summary__value"><span class={`pl-conf pl-conf--${result.confidence}`}>{conf.label}</span></p>
-          <p class="muted pl-summary__range">{VARIANT_LABEL[result.variant]} тест, ответов: {result.counts.yn + result.counts.mc + result.counts.extra}</p>
+          <p class="pl-summary__label">{VARIANT_LABEL[result.variant]} тест</p>
+          <p class="pl-summary__value">Проверили {countLabel(result.counts.yn - result.counts.pseudo + result.counts.mc, WORD_FORMS)}</p>
+          <p class="muted pl-summary__range">Сюда входят знакомство со словом по твоей отметке и выбор перевода. Выдуманные слова исключены из числа заданий на лексику.</p>
         </Card>
       </div>
+
+      <section class="section" aria-labelledby="pl-meaning-title">
+        <h2 class="section__title" id="pl-meaning-title">Как ты ответил</h2>
+        <Observed result={result} />
+      </section>
 
       <section class="section" aria-labelledby="pl-levels-title">
         <h2 class="section__title" id="pl-levels-title">По полосам сложности</h2>
@@ -579,7 +603,7 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
               <li key={b.fine} class="pl-bars__row">
                 <span class="pl-bars__level">
                   <LevelChip level={b.fine.replace('+', '')} fine={b.fine} size="s" />
-                  <span class="pl-bars__name">{b.measured ? 'проверено' : 'по оценке'}</span>
+                  <span class="pl-bars__name">{b.measured ? 'с ответами' : 'по модели'}</span>
                 </span>
                 <ProgressBar
                   class={`pl-bars__bar${b.measured ? '' : ' is-model'}`}
@@ -587,31 +611,21 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
                   max={100}
                   tone={b.share >= 0.6 ? 'good' : b.share >= 0.3 ? 'warn' : 'accent'}
                   label={`${b.fine}`}
-                  valueText={`${v}% слов знакомы`}
+                  valueText={`Оценка узнавания — ${v}%`}
                 />
                 <span class="pl-bars__pct tabular" aria-hidden="true">{pct(b.share)}</span>
               </li>
             );
           })}
         </ul>
-        <p class="muted pl-measure pl-small">Доля слов каждой полосы, которые ты, скорее всего, знаешь. Бледные полосы мы не проверяли напрямую, а оценили по остальным ответам.</p>
+        <p class="muted pl-measure pl-small">Все доли узнавания приблизительны. Если на ступени меньше трёх ответов, долю рассчитываем только по модели.</p>
       </section>
 
-      <section class="section" aria-labelledby="pl-meaning-title">
-        <h2 class="section__title" id="pl-meaning-title">Что это значит</h2>
+      <section class="section" aria-labelledby="pl-range-title">
+        <h2 class="section__title" id="pl-range-title">Что означает диапазон</h2>
         <div class="stack pl-measure">
-          <p>{LEVEL_MEANING[level]}</p>
-          {explanation(result).map((t) => <p key={t} class="muted">{t}</p>)}
-          <p class="pl-measure__conf"><Info class="pl-note__icon" aria-hidden="true" /><span>Надёжность {conf.label}. {conf.text}</span></p>
-          {result.extra && (
-            <p class="muted">Коллокации и фразовые глаголы: верно {result.extra.ok} из {result.extra.n}.</p>
-          )}
-          {result.listening && (
-            <p class="muted">
-              На слух: верно {result.listening.ok} из {result.listening.n}.
-              {result.listening.ok / result.listening.n < 0.6 ? ' Слушай английскую речь чаще: на слух слова даются труднее, чем в тексте.' : ' Слова на слух ты узнаёшь уверенно.'}
-            </p>
-          )}
+          <p>По твоим отметкам и выбору перевода оцениваем долю знакомых записей на каждой ступени. Если были задания на выражения, они тоже влияют на расчёт. Каждую словарную статью считаем один раз, даже если у слова несколько значений.</p>
+          <p class="muted">Границы показывают, как меняется расчёт при разбросе оценки внутри модели. Они не учитывают все ошибки подбора слов. Точность на независимой группе пока не проверена. Ориентируйся на результат, если проходил тест без подсказок и угадывания.</p>
         </div>
       </section>
 
@@ -620,14 +634,14 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
         <Card padding="l" class="pl-rec">
           <p>{rec.text}</p>
           <Button variant="secondary" icon={applied ? Check : undefined} disabled={applied} onClick={applyRec}>
-            {applied ? 'Настройки применены' : `Применить: ${rec.minutes} мин в день`}
+            {applied ? 'Настройки применены' : `Выбрать ${rec.minutes} мин в день`}
           </Button>
         </Card>
       </section>
 
       <div class="pl-actions pl-actions--result">
-        <Button size="l" onClick={makeLevel}>Сделать мой уровень {level}</Button>
-        <Button size="l" variant="secondary" onClick={startDaily}>Начать занятие дня</Button>
+        <Button size="l" onClick={makeLevel}>Выбрать уровень {level}</Button>
+        <Button size="l" variant="secondary" onClick={startDaily}>Оставить текущий уровень</Button>
         {below.length > 0 && (
           <Button variant="secondary" size="l" icon={marked != null ? Check : undefined} disabled={marked != null} onClick={markKnown}>
             {marked != null ? `Отмечено: ${countLabel(marked, WORD_FORMS)}` : 'Отметить слова ниже уровня как знакомые'}
@@ -637,7 +651,7 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
       </div>
       {below.length > 0 && marked == null && (
         <p class="muted pl-measure pl-small">
-          Отметим только {countLabel(below.length, WORD_FORMS)}, перевод которых ты выбрал верно на уровнях ниже {level}. Остальные слова уровней останутся в плане.
+          В списке {countLabel(below.length, WORD_FORMS)} с уровней ниже {level}. Ты отметил их как знакомые или верно выбрал перевод. Из плана уберём только новые слова из этого списка.
         </p>
       )}
     </div>

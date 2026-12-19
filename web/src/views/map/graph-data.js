@@ -221,7 +221,7 @@ const statusMatches = (key, group, fav) => {
 
 /**
  * Attaches search.json-derived metadata (Russian gloss, part of speech, fine level) to the parsed
- * graph: g.meta = { ru[], pos Uint8Array, posList[], fine Uint8Array, fineList[] } (255 = unknown).
+ * graph: g.meta = { ru[], translations[], estimated Uint8Array, pos Uint8Array, posList[], fine Uint8Array, fineList[] } (255 = unknown).
  * Safe when the index has no fine / pos column.
  */
 export function attachMeta(g, search) {
@@ -230,6 +230,8 @@ export function attachMeta(g, search) {
   const posList = [];
   const fineList = [];
   const ru = new Array(g.n).fill('');
+  const translations = new Array(g.n);
+  const estimated = new Uint8Array(g.n);
   const pos = new Uint8Array(g.n).fill(255);
   const fine = new Uint8Array(g.n).fill(255);
   const byId = search.byId ?? new Map(search.rows.map((r) => [r[col.id], r]));
@@ -237,6 +239,8 @@ export function attachMeta(g, search) {
     const row = byId.get(g.ids[i]);
     if (!row) continue;
     const r = col.ru != null ? String(row[col.ru] ?? '') : '';
+    translations[i] = r;
+    estimated[i] = row[col.lsrc] === 'freq';
     ru[i] = r.split(/[;,]/)[0].trim();
     if (col.pos != null && row[col.pos]) {
       let p = posList.indexOf(row[col.pos]);
@@ -249,7 +253,7 @@ export function attachMeta(g, search) {
       fine[i] = p;
     }
   }
-  g.meta = { ru, pos, posList, fine, fineList };
+  g.meta = { ru, translations, estimated, pos, posList, fine, fineList };
   return g.meta;
 }
 

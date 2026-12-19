@@ -1,7 +1,7 @@
 // Filters, legend and zoom controls of the word map.
 import { useState } from 'preact/hooks';
 import { Plus, Minus, Maximize, ChevronDown } from 'lucide-preact';
-import { Button, Chip, IconButton, Toggle, Field, Select } from '../../components/index.js';
+import { Button, Chip, IconButton, Toggle, Field, Select, Segmented } from '../../components/index.js';
 import { LEVELS, LEVEL_NAMES, FINE_LEVELS, POS_CODES, posLabel, formatNumber } from '../../lib/labels.js';
 import { EDGE_TYPE_ORDER, EDGE_TYPE_LABELS, STATUS_GROUPS, STATUS_FILTERS, filtersActive, defaultFilters } from './graph-data.js';
 
@@ -12,8 +12,19 @@ const toggleIn = (set, value) => {
   return next.size ? next : null;
 };
 
+// A user's explicit choice survives rotation. On a phone, start without a canvas.
+export const startWithList = () => typeof matchMedia === 'function' && matchMedia('(max-width: 767px)').matches;
+
+export function MapViewSwitch({ list, onChange }) {
+  return (
+    <Segmented label="Вид карты" value={list ? 'list' : 'graph'}
+      options={[{ value: 'graph', label: 'Граф' }, { value: 'list', label: 'Список' }]}
+      onChange={(v) => onChange(v === 'list')} />
+  );
+}
+
 /**
- * Filter form (floating panel on wide screens, a sheet on phones).
+ * Filter form in a sheet.
  * meta: g.meta (fine levels and parts of speech exist once search.json is loaded);
  * variant 'phrasal': no «связи» / «часть речи», the topic select becomes «Частица».
  */
@@ -116,13 +127,13 @@ export function MapLegend({ mode, palette, statusCounts, levelCounts, clusters =
   const title = mode === 'status' ? 'Статус слов' : mode === 'level' ? 'Уровни' : phrasal ? 'Частицы' : 'Темы';
   const pickable = mode === 'cluster' && onPick;
   return (
-    <section class={open ? 'map-legend is-open' : 'map-legend'} aria-label="Легенда карты">
+    <section class={open ? 'map-legend is-open' : 'map-legend'} aria-label="Легенда карты" data-theme="dark">
       <button type="button" class="map-legend__toggle" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <span>Легенда: {title.toLowerCase()}</span>
         <ChevronDown class="map-legend__chev" aria-hidden="true" />
       </button>
       {open && (
-        <div class="map-legend__body">
+        <div class="map-legend__body" tabIndex={0} role="group" aria-label="Обозначения на карте">
           <ul class="map-legend__list" role="list">
             {rows.map((r) => {
               const inner = (

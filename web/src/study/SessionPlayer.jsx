@@ -5,7 +5,8 @@ import { CalendarCheck } from 'lucide-preact';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { back } from '../lib/router.js';
 import { registerCloseRequest } from '../lib/ui.js';
-import { progress, settings, getItem, addReview } from '../lib/store.js';
+import { checkpoint } from './checkpoint.js';
+import { progress, settings, getItem, updateDaily, saveLesson, user } from '../lib/store.js';
 import { canHear, hasEnglishDeviceVoice, neuralVoiceOn, stop as stopSpeech } from '../lib/speech.js';
 import { getAudio } from '../lib/data.js';
 import { current, isFinished, wordProgress, progressOf } from '../lib/session.js';
@@ -73,9 +74,11 @@ async function poolFor(items, collection) {
  *     receives this run's sessionStats (mistakeKeys …)
  *   rng?, now? — tests
  */
-export function SessionPlayer({ activities = [], queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
+export function SessionPlayer({ resumeDaily=false, restored=null, activities = [], queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
   const [practiced,setPracticed]=useState(false);
-  const [quiet, setQuiet] = useState(false);
+  const [quiet, setQuiet] = useState(restored?.quiet??false);
+  const resumeId=useRef(restored?.id || String(user.peek()?.id??'guest')+'-'+Date.now());
+  const committed=useRef(null);
   const [answered, setAnswered] = useState(null);
   const [source, setSource] = useState(queue);
   const [run, setRun] = useState({ phase: 'loading', session: null, items: null, pool: [], error: null });
@@ -87,13 +90,14 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
   const activeMs = useRef(0);
   const timeSaved = useRef(false);
   const sessionRef = useRef(null);
-  sessionRef.current = run.session;
+  if (!committed.current) sessionRef.current = run.session;
   const countsAsGoal = goal ?? (mode === 'daily' || mode === 'learn');
   const nowFn = () => (nowProp ? new Date(nowProp) : new Date());
 
   // ------------------------------------------------------------ load
   useEffect(() => {
     let alive = true;
+    committed.current=null;
     pending.current = null;
     setAnswered(null);
     activeMs.current = 0;
@@ -124,7 +128,11 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
         first ? Promise.race([loadDetails(items.get(first.key)), wait(DETAILS_WAIT)]) : null,
       ]);
       if (!alive) return;
-      setRun({ phase: isFinished(session) ? 'empty' : 'ready', session, items, pool, error: null, hearable });
+      if(restored && source===restored.session && session.queue.length!==source.queue.length)
+        throw new Error('Для продолжения нужны все материалы занятия. Подключись к сети или собери новый план на главной.');
+      if(restored && source===restored.session && isFinished(session)) timeSaved.current=true;
+      if(resumeDaily&&!restored&&!isFinished(session))checkpoint(session,{quiet,activities,id:resumeId.current});
+      setRun({ phase: isFinished(session) ? (restored && source===restored.session ? 'done':'empty') : 'ready', session, items, pool, error: null, hearable });
     })().catch((error) => {
       if (alive) setRun({ phase: 'error', session: null, items: null, pool: [], error });
     });
@@ -159,9 +167,10 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
   );
 
   const onAnswer = (result) => {
-    if (!entry) return;
+    if (!entry || committed.current || pending.current) return;
     setAnswered(entry.uid);
     pending.current = { uid: entry.uid, result, log: view?.log };
+    if (resumeDaily) committed.current=commit();
   };
 
   const commit = () => {
@@ -172,19 +181,30 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
     pending.current = null;
     const { session: next, events } = advance(s, p.result, { rng });
     const at = nowFn();
-    // A missed acquisition step has no FSRS review until the word is learned.
-    // Log the first miss too, otherwise it disappears from the error queue.
-    if (e.kind === 'new' && events.some(ev=>ev.type==='step' && !ev.correct)) {
-      addReview({ k:e.key, r:1, mode:p.log, t:new Date(at).getTime(), ms:p.result.ms });
+    if(e.step!=='intro'&&e.step!=='card' && next.log.length>s.log.length){
+      const row=next.log.at(-1);
+      row.channel=p.log || e.step;
+      const repeated=s.log.some(r=>r.key===e.key && (r.channel||r.step)===row.channel);
+      const attempt={k:e.key,t:+at,channel:row.channel,correct:row.correct,
+        helped:!!row.hinted,retry:!!row.retried||repeated};
+      updateDaily(d=>({attempts:[...(d.attempts||[]),attempt].slice(-300)}));
     }
     persistEvents(events.map((ev) => (ev.mode && p.log ? { ...ev, mode: p.log } : ev)), { mode, now: at });
     activeMs.current += Math.min(ACTIVE_MS_CAP, Math.max(0, Number(p.result?.ms) || 0));
     sessionRef.current = next;
+    if(resumeDaily){
+      if(isFinished(next)){
+        persistTime(activeMs.current,{goal:countsAsGoal});
+        timeSaved.current=true;
+      }
+      checkpoint(next,{quiet,activities,id:resumeId.current});
+    }
     return next;
   };
 
   const onNext = () => {
-    const next = commit();
+    const next = committed.current || commit();
+    committed.current=null;
     if (!next) return;
     stopSpeech();
     setRun((r) => ({ ...r, session: next, phase: isFinished(next) ? 'done' : 'ready' }));
@@ -240,21 +260,33 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
     : null;
 
   // ------------------------------------------------------------ render
+  const lessonPool=useMemo(()=>{
+    if(!resumeDaily||!session)return run.pool;
+    const seen=new Set(session.log.map(r=>r.key));
+    const known=progress.peek();
+    return run.pool.filter(it=>seen.has(it.key)||['known','learning','review'].includes(known.get(it.key)?.status)).map(it=>({...it,familiar:true}));
+  },[run,resumeDaily]);
   const wordCount=mode==='daily'||mode==='learn';
   const prog = session ? (wordCount?wordProgress(session):progressOf(session)) : { done: 0, total: 0 };
   const pathTasks=activities.filter(k=>k!=='sound'||!quiet);
   const practice=phase==='done' && !practiced && pathTasks.length>0;
+  useLayoutEffect(()=>{
+    if(resumeDaily && phase==='done' && !practice) saveLesson(null);
+  },[phase,practice,resumeDaily]);
   const left = session ? Math.max(0, prog.total - prog.done) : 0;
   return (
     <div class="session study-session">
       <SessionBar label={wordCount?'Слова в занятии':'Прогресс занятия'} done={prog.done} total={prog.total} onClose={requestClose} closeLabel={phase === 'done' ? 'Закрыть' : 'Закончить занятие'} />
       <div class="study-stage">
         <h1 class="visually-hidden">{title}</h1>
+        {wordCount && phase==='ready' && prog.total===prog.done && <small class="muted" role="status">Все слова показаны · закрепляем ещё {new Set(session.queue.map(e=>e.key)).size}</small>}
+        {wordCount && phase==='ready' && answered===entry?.uid && committed.current?.log.at(-1)?.deferred && <p role="status">Дадим слову паузу. Открой разбор или перейди дальше. Вернёмся к нему позже.</p>}
         {phase === 'ready' && view?.kind === 'listen' && answered !== entry.uid && (
           <button type="button" class="ex-link" onClick={() => {
-            if (pending.current) return;
+            if (pending.current || committed.current) return;
             stopSpeech();
             setQuiet(true);
+            if(resumeDaily)checkpoint(session,{quiet:true,activities,id:resumeId.current});
           }}>Без звука до конца занятия</button>
         )}
         {phase === 'loading' && (
@@ -279,7 +311,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
             entry={entry}
             item={item}
             view={view}
-            pool={run.pool}
+            pool={lessonPool}
             allowSkip={mode === 'practice'}
             progressItem={progress.value.get(entry.key)}
             onAnswer={onAnswer}
@@ -291,7 +323,7 @@ export function SessionPlayer({ activities = [], queue, collection = null, title
           />
         )}
         {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en}/>}
-        {practice && <Activities tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
+        {practice && <Activities resumeId={resumeDaily?resumeId.current:undefined} tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
         {phase === 'done' && !practice && (
           <SessionSummary
             title={`${title}: готово`}

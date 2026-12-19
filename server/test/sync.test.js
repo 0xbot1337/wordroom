@@ -26,6 +26,16 @@ describe('sync', { skip: db.skip }, () => {
   };
   const progress = (status, extra = {}) => ({ c: 'words', status, card: null, fav: false, ...extra });
 
+  test('offline grammar on two devices converges when older answer arrives last',async()=>{
+    const u=await register(app),other=await login(app,u.email,u.password);
+    const submission=(topic,at)=>({since:0,items:[{key:'theory',updatedAt:at,value:{grammar:{one:{practice:{[topic]:{total:2,ok:1,at}}}}}}]});
+    await push(u.token,submission('verbs',2000));
+    const reply=await push(other,submission('adjectives',1000));
+    const result=await pull(u.token);
+    for(const response of [reply,result])assert.deepEqual(Object.keys(response.items.find(i=>i.key==='theory').value.grammar.one.practice).sort(),['adjectives','verbs']);
+    const denied=await app.inject({method:'GET',url:'/api/sync',headers:{...bearer(u.token),'x-wordroom-user':'-1'}});
+    assert.equal(denied.statusCode,401);
+  });
   test('keeps German cards separate across devices and languages',async()=>{
     const u=await register(app);
     const laptop=await login(app,u.email,u.password);

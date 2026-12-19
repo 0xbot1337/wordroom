@@ -46,12 +46,7 @@ export function TourHost() {
   const bare = inBare.value;
   const path = route.value.path;
   const s = settings.value;
-  // Auto start: once, after onboarding, on the Today page.
-  useEffect(() => {
-    if (tourOpen.peek() || !shouldAutoStart(s, path, bare)) return undefined;
-    const t = setTimeout(() => { if (shouldAutoStart(settings.peek(), route.peek().path, inBare.peek())) startTour(); }, 1200);
-    return () => clearTimeout(t);
-  }, [s.onboardingDone, s.tour?.main, path, bare]);
+  // Only the explicit action in the guide opens the walkthrough.
   return tourOpen.value && !bare ? <Tour /> : null;
 }
 

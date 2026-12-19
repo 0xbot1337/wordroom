@@ -1,4 +1,14 @@
 // Future languages only have metadata. No route, data fetch or progress until enabled.
+// Home routes are activated only after an independent course check.
+export const courseChecks=['dictionary','morphology','search','direction','voice','review'];
+export function readyForLaunch(c,results){
+  return !!c.home && results?.locale===c.locale && results.direction===c.dir &&
+    courseChecks.every(key=>key==='direction'||results[key]===true);
+}
+const approved = {
+  en:{locale:'en-GB',direction:'ltr',dictionary:true,morphology:true,search:true,voice:true,review:true},
+  de:{locale:'de-DE',direction:'ltr',dictionary:true,morphology:true,search:true,voice:true,review:true},
+};
 export const courses = [
  ['en','Английский','English','en-GB','/'],
  ['de','Немецкий','Deutsch','de-DE','/de'],
@@ -13,7 +23,8 @@ export const courses = [
  ['pt','Португальский','Português','pt-PT'],
  ['ar','Арабский','العربية','ar-SA'],
  ['tr','Турецкий','Türkçe','tr-TR']
-].map(([id,title,native,locale,home])=>({id,title,native,locale,home,dir:['he','ar'].includes(id)?'rtl':'ltr'}));
+].map(([id,title,native,locale,home])=>({id,title,native,locale,home,dir:['he','ar'].includes(id)?'rtl':'ltr'}))
+.map(c=>readyForLaunch(c,approved[c.id])?c:{...c,home:undefined});
 export const activeCourses=courses.filter(c=>c.home);
 export const germanSections=[
  ['home','Сегодня','today'],['learn','Занятие дня','learn'],['practice','Упражнения','practice'],

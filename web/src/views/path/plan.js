@@ -1,33 +1,63 @@
-import { dayKey, daysBetween } from '../../lib/date.js';
+import { dayKey, daysBetween, addDays, isValidDayKey } from '../../lib/date.js';
 import { LEVELS as levels } from '../../lib/labels.js';
+import { progress } from '../../lib/store.js';
+import { prompts } from './transfer.js';
 
 export const goals={life:'Общение',travel:'Путешествия',work:'Работа',study:'Учёба и экзамены'};
-export const names={read:'Чтение',talk:'Диалог',sound:'Произношение',fix:'Разбор ошибок'};
+export const names={read:'Чтение',talk:'Диалог',listen:'Ответ на слух',sound:'Звуки и ударение',fix:'Разбор ошибок',transfer:'Слово в новой ситуации'};
 export const minutes = value => value>=30?6:value>=15?4:2;
-export const duration = {read:2,talk:2,sound:2,fix:1};
-export function schedule(data={},settings={},date=dayKey(),quiet=false) {
-  const age=Math.max(0,daysBetween(data.start || date,date));
+export const duration = {read:2,talk:2,listen:2,sound:2,fix:1,transfer:2};
+
+// Keep days independently of the 100 most recent blocks. Older profiles only have history.
+export function activeDates(data) {
+  const dates=data.activeDates ?? (data.history||[]).map(h=>h.date).filter(d=>!data.start || d>=data.start);
+  return [...new Set(dates.filter(isValidDayKey))].sort();
+}
+
+export function nextTransfer(data,items,date) {
+  const cutoff=addDays(date,-7);
+  let next=null;
+  for(const id of Object.keys(prompts)){
+    const item=items.get('words:'+id);
+    if(!['review','known'].includes(item?.status) || !isValidDayKey(item.firstSeen))continue;
+    if(item.firstSeen>cutoff || data.transfers?.[id]?.firstSeen===item.firstSeen)continue;
+    // Give today's D7 priority over the backlog. A missed check stays available.
+    if(!next || item.firstSeen>next.firstSeen)next={id,firstSeen:item.firstSeen};
+  }
+  return next;
+}
+
+export function schedule(data={},settings={},date=dayKey(),quiet=false,items=progress.value) {
+  const dates=activeDates(data).filter(d=>d<=date);
+  const age=dates.filter(d=>d<date).length;
   const history=data.history??[];
-  const week=Math.floor(age/7);
-  const recent=history.slice(-8);
+  const week=Math.floor(dates.length/7);
+  const recent=history.filter(h=>Number.isFinite(h.score)).slice(-8);
   const accuracy=recent.length?recent.reduce((s,x)=>s+x.score,0)/recent.length:null;
   const level=levels.indexOf(settings.level);
   const adjust=accuracy==null?0:accuracy<.55?-1:recent.length>=5 && accuracy>=.85?1:0;
   const phase=Math.min(2,Math.floor(week/4));
-  const order=['read','talk','sound','fix'];
+  const order=['read','talk','listen','fix','sound'];
   const priority={life:'talk',study:'fix',travel:'talk',work:'read'}[data.goal]||'read';
-  const rotation=[...order,priority,phase===2?'talk':'read',phase===1?'sound':priority];
+  const rotation=[...order,priority,age>=56?'talk':age>=28?'sound':'read'];
   const budget=minutes(settings.dailyMinutes??15);
-  const done=history.filter(h=>h.date===date).map(h=>h.kind);
+  const done=dates.includes(date)?history.filter(h=>h.date===date).map(h=>h.task||h.kind):[];
+  const transfer=nextTransfer(data,items,date);
+  const last=dates[age-1];
+  const prior=last && daysBetween(last,date)>1 && history.findLast(h=>h.date<=last &&
+    Object.hasOwn(names,h.kind) && (h.kind!=='transfer' || transfer) && !(quiet && ['sound','listen'].includes(h.kind)));
+  const resume=prior && !done.length?prior.kind:null;
   const trouble=Object.values(data.errors||{}).some(e=>e>0);
   const first=trouble && age%2===1?'fix':rotation[age%7];
   let left=budget;
   const tasks=[];
-  for(const kind of new Set([first,priority,...order])){
-    if(kind==='sound' && quiet)continue;
+  for(const kind of new Set([transfer || done.includes('transfer')?'transfer':null,prior?.kind,first,priority,...order])){
+    if(!kind)continue;
+    if(quiet && (kind==='sound'||kind==='listen'))continue;
     if(duration[kind]<=left){ left-=duration[kind]; if(!done.includes(kind))tasks.push(kind); }
   }
-  return {tasks,budget,week,phase,accuracy,level:levels[Math.min(5,Math.max(0,Math.max(0,level)+adjust))]};
+  return {tasks,budget,week,phase,accuracy,assessed:recent.length,activeDays:dates.length,resume,transfer,
+    level:levels[Math.min(5,Math.max(0,Math.max(0,level)+adjust))]};
 }
 
 export const drills={

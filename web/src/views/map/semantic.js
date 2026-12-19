@@ -102,7 +102,8 @@ export function buildEgo(center, getEdges, { depth = 1, maxFirst = 24, maxSecond
   const allowed = (e) => !kinds || kinds.has(kindOfType(e.type));
   const byWeight = (a, b) => b.w - a.w || String(a.to).localeCompare(String(b.to));
   const first = new Map(); // id → best edge
-  for (const e of getEdges(center).filter(allowed).sort(byWeight)) if (!first.has(e.to) && e.to !== center) first.set(e.to, e);
+  const direct = getEdges(center).filter(allowed).sort(byWeight);
+  for (const e of direct) if (!first.has(e.to) && e.to !== center) first.set(e.to, e);
   // balanced pick: at most perKind per kind, then fill up with the rest by weight
   const picked = [];
   const perCount = {};
@@ -123,13 +124,17 @@ export function buildEgo(center, getEdges, { depth = 1, maxFirst = 24, maxSecond
   const edgeList = [];
   const seenEdge = new Set();
   const pushEdge = (a, b, e) => {
-    const key = a < b ? `${a}\u0001${b}\u0001${e.type}` : `${b}\u0001${a}\u0001${e.type}`;
+    if (a === b) return;
+    const info = TYPE_INFO[e.type] ?? { kind: 'assoc', dir: 0 };
+    const from = info.dir === 1 ? a : info.dir === -1 ? b : null;
+    const key = [a < b ? a : b, a < b ? b : a, info.kind, from].join('\u0001');
     if (seenEdge.has(key)) return;
     seenEdge.add(key);
-    const info = TYPE_INFO[e.type] ?? { kind: 'assoc', dir: 0 };
-    edgeList.push({ a, b, type: e.type, kind: info.kind, from: info.dir === 1 ? a : info.dir === -1 ? b : null, w: e.w });
+    edgeList.push({ a, b, type: e.type, kind: info.kind, from, w: e.w });
   };
-  for (const e of picked) pushEdge(center, e.to, e);
+  // A pair can have several meanings (e.g. synonym and association). Cap
+  // nodes, not the number of named relations shown for a retained pair.
+  for (const e of direct) if (e.to !== center && nodes.has(e.to)) pushEdge(center, e.to, e);
 
   if (depth >= 2) {
     const cand = new Map(); // id → { score, edge, via }

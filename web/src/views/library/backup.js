@@ -7,12 +7,12 @@ import { dayKey } from '../../lib/date.js';
 import { STATUS, posLabel, COLLECTIONS, levelText } from '../../lib/labels.js';
 
 export const BACKUP_APP = 'wordroom';
-export const BACKUP_FORMAT = 2;
+export const BACKUP_FORMAT = 3;
 
 const isObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
 
 /** Pure: backup object from store values. */
-export function buildBackup({ progress, settings, daily, focus, reviews }, now = new Date()) {
+export function buildBackup({ progress, settings, daily, focus, reviews, german = new Map(), theory = store.defaultTheory() }, now = new Date()) {
   const items = {};
   for (const item of progress.values()) items[store.itemKey(item.c, item.id)] = item;
   return {
@@ -20,6 +20,8 @@ export function buildBackup({ progress, settings, daily, focus, reviews }, now =
     format: BACKUP_FORMAT,
     exportedAt: new Date(now).toISOString(),
     items,
+    german: Object.fromEntries(german),
+    theory,
     settings,
     daily,
     focus,
@@ -30,7 +32,7 @@ export function buildBackup({ progress, settings, daily, focus, reviews }, now =
 /** Current store → backup object. */
 export function currentBackup(now = new Date()) {
   return buildBackup({
-    progress: store.progress.value,
+    progress: store.progress.value, german: store.german.value, theory: store.theory.value,
     settings: store.settings.value,
     daily: store.daily.value,
     focus: store.focus.value,
@@ -65,6 +67,10 @@ export function parseBackup(text) {
   }
   if (!isObj(raw) || raw.app !== BACKUP_APP || !isObj(raw.items)) throw new BackupError(BACKUP_MESSAGES.shape);
   if (Number(raw.format) > BACKUP_FORMAT) throw new BackupError(BACKUP_MESSAGES.newer);
+  if (Number(raw.format) === 3 && (!isObj(raw.german) || !isObj(raw.theory) ||
+      !isObj(raw.theory.grammar) || !isObj(raw.theory.speaking))) throw new BackupError(BACKUP_MESSAGES.shape);
+  const german = Object.entries(isObj(raw.german) ? raw.german : {});
+  if (german.some(([id,v])=>!id || id.length>240 || !isObj(v) || !Number.isSafeInteger(v.updatedAt))) throw new BackupError(BACKUP_MESSAGES.shape);
   const items = [];
   for (const [key, value] of Object.entries(raw.items)) {
     if (!key.startsWith('p:') || !isObj(value)) continue;
@@ -79,7 +85,7 @@ export function parseBackup(text) {
     : [];
   return {
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : null,
-    items,
+    items, german, theory: isObj(raw.theory) ? raw.theory : null,
     settings: isObj(raw.settings) ? raw.settings : null,
     daily: isObj(raw.daily) ? raw.daily : null,
     focus: isObj(raw.focus) ? raw.focus : null,
@@ -88,7 +94,7 @@ export function parseBackup(text) {
 }
 
 /** Pure: what an import would change, for the confirmation step. */
-export function previewImport(backup, { progress, settings, daily, focus, reviews }) {
+export function previewImport(backup, { progress, settings, daily, focus, reviews, german=store.german.peek(), theory=store.theory.peek() }) {
   let newer = 0;
   let added = 0;
   let older = 0;
@@ -104,6 +110,9 @@ export function previewImport(backup, { progress, settings, daily, focus, review
   const newReviews = backup.reviews.filter((r) => !seen.has(`${r.k}|${r.t}`)).length;
   const objNewer = (v, local) => Boolean(v && (Number(v.updatedAt) || 0) > (local?.updatedAt || 0));
   return {
+    de: backup.german.length,
+    deChanged: backup.german.filter(([id,v])=>!german.has(id)||v.updatedAt>german.get(id).updatedAt).length,
+    theory: objNewer(backup.theory,theory),
     total: backup.items.length,
     added,
     newer,
@@ -134,6 +143,13 @@ export function applyBackup(backup) {
   if (updates.length) store.updateItems(updates);
   const res = { items: updates.length, settings: false, daily: false, focus: false, reviews: 0 };
   const newer = (v, local) => v && (Number(v.updatedAt) || 0) > (local?.updatedAt || 0);
+  const restored = backup.german.filter(([id,v])=>!store.german.peek().has(id)||v.updatedAt>store.german.peek().get(id).updatedAt);
+  res.de = restored.length;
+  store.restoreGerman(restored);
+  if(newer(backup.theory,store.theory.peek())){
+    store.updateTheory(strip(backup.theory));
+    res.theory=true;
+  }
   if (newer(backup.settings, store.settings.value)) {
     store.updateSettings(() => ({ ...store.DEFAULT_SETTINGS, ...strip(backup.settings) }));
     res.settings = true;

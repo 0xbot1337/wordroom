@@ -38,9 +38,10 @@ export function PhrasalPanel({ g, i, item, statusKey, onSelect, onClose, onLearn
       <div class="map-panel__word">
         <div class="map-panel__head">
           {variant === 'aside'
-            ? <h2 id={titleId} class="map-panel__headword word" lang="en">{name}</h2>
-            : <p class="map-panel__headword word" lang="en" aria-hidden="true">{name}</p>}
+            ? <h2 id={titleId} tabIndex={-1} class="map-panel__headword word" lang="en">{name}</h2>
+            : <p id={titleId} tabIndex={-1} class="map-panel__headword word" lang="en">{name}</p>}
           {entry ? <AudioButton id={entry.id} text={entry.en} variant="soft" /> : null}
+          {variant === 'aside' && <IconButton icon={X} label="Закрыть карточку" class="map-panel__close" onClick={onClose} />}
         </div>
         <div class="map-panel__chips">
           {entry?.level ? <LevelChip level={entry.level} fine={entry.fine} size="s" /> : null}
@@ -83,7 +84,9 @@ export function PhrasalPanel({ g, i, item, statusKey, onSelect, onClose, onLearn
           <h3 class="map-panel__subtitle">{countLabel(related.length, FORMS)}</h3>
           <ul class="map-conn__list" role="list">
             {related.map((r) => (
-              <li key={r.i}><button type="button" class="map-conn__word word" lang="en" onClick={() => onSelect(r.i)} title={r.ru || undefined}>{r.en}</button></li>
+              <li key={r.i}><button type="button" class="map-conn__word word" lang="en" onClick={() => onSelect(r.i)}>
+                {r.en}{r.ru && <span class="map-conn__translation" lang="ru">{r.ru}</span>}
+              </button></li>
             ))}
           </ul>
         </div>
@@ -92,8 +95,8 @@ export function PhrasalPanel({ g, i, item, statusKey, onSelect, onClose, onLearn
   );
   if (variant === 'sheet') return <div class="map-panel map-panel--sheet">{body}</div>;
   return (
-    <aside class="map-panel map-panel--aside" aria-labelledby={titleId}>
-      <IconButton icon={X} label="Закрыть карточку" class="map-panel__close" onClick={onClose} />
+    <aside class="map-panel map-panel--aside" aria-labelledby={titleId}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); onClose(); } }}>
       {body}
     </aside>
   );

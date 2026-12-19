@@ -4,7 +4,7 @@
 import { useEffect } from 'preact/hooks';
 import { route, inSession, inBare } from './lib/router.js';
 import { moreSheetOpen, focusSheetOpen, focusMode } from './lib/ui.js';
-import { settings } from './lib/store.js';
+import { settings,user } from './lib/store.js';
 import { useMediaQuery } from './lib/hooks.js';
 import { ToastHost, cx } from './components/index.js';
 import { GlossHost } from './components/GlossHost.jsx';
@@ -46,7 +46,7 @@ export function App() {
       <div class="app__body">
         {chrome && <TopBar />}
         <main id="main" class="main" tabIndex={-1}>
-          <RouteView />
+          <RouteView key={user.value?.id??'guest'} />
         </main>
       </div>
       {focusColumn && <FocusColumn collapsed={collapsed} />}

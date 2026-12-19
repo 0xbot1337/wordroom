@@ -63,7 +63,7 @@ function isSession(q) {
 /** Keys (collection:id) a queue refers to: daily queue, practice list or a session. */
 export function queueKeys(queue) {
   if (!queue) return [];
-  if (isSession(queue)) return queue.queue.map((e) => e.key);
+  if (isSession(queue)) return Object.keys(queue.words);
   if (Array.isArray(queue)) return queue.map((x) => (typeof x === 'string' ? x : x?.key ?? `${x?.c ?? x?.collection}:${x?.id}`));
   return [...(queue.reviews || []), ...(queue.fresh || [])].map((r) => `${r.c}:${r.id}`);
 }
@@ -195,11 +195,21 @@ export function sessionStats(session, { activeMs = null } = {}) {
   const log = session?.log ?? [];
   const words = Object.values(session?.words ?? {});
   const scored = log.filter((r) => r.step !== 'intro' && r.step !== 'card');
+  const first=new Map();
+  for(const row of scored){
+    const key=row.key+'|'+(row.channel||row.step);
+    if(!first.has(key))first.set(key,row);
+  }
+  const independent=[...first.values()].filter(r=>!r.hinted&&!r.retried);
   const cards = log.filter(r => r.step === 'card');
   const againKeys = [...new Set(cards.filter(r => !r.correct).map(r => r.key))];
   const correct = scored.filter((r) => r.correct).length;
   const mistakeKeys = [...new Set(scored.filter((r) => !r.correct).map((r) => r.key))];
   return {
+    unassisted:independent.length, firstRight:independent.filter(r=>r.correct).length,
+    assisted:scored.filter(r=>r.hinted).length,
+    corrections:scored.filter(r=>r.retried).length+scored.filter(r=>!r.retried).filter(r=>first.get(r.key+'|'+(r.channel||r.step))!==r).length,
+    deferred:words.filter(w=>w.deferred).length,
     selfRatings: cards.length,
     selfRatedWords: new Set(cards.map(r => r.key)).size,
     skipped: session?.skipped || 0,

@@ -19,7 +19,6 @@ export default function Path({query={}}){
   const [theme,setTheme]=useState(data.goal||'life');
   const titles=library==='read'?scenes.filter(s=>s[1]===theme).map(s=>s[0]):scripts.filter(s=>s[0]===theme).map(s=>s[1]);
   const plan=schedule(data,config);
-  const history=data.history||[];
   const cycle=plan.week>=12;
   const [goal,setGoal]=useState(data.goal||'life');
   const [level,setLevel]=useState(config.level);
@@ -29,7 +28,7 @@ export default function Path({query={}}){
   const [showForm,setForm]=useState(!data.goal);
   const save=()=>{
     updateSettings({level,dailyMinutes:Number(time),usePath:active});
-    updateTheory({path:{...data,goal,start:cycle||!data.goal?dayKey():data.start}});
+    updateTheory({path:{...data,goal,start:cycle?dayKey():data.start||dayKey(),...(cycle?{activeDates:[]}: {})}});
     setSaved(true);setForm(false);
   };
   if(tasks)return <div class="page path-wrap"><Activities tasks={tasks} picked={picked} topic={query.topic} onDone={()=>{setPicked(null);setTasks(null);if(query.kind)historyReplace();}}/></div>;
@@ -52,18 +51,24 @@ export default function Path({query={}}){
       {saved && <span role="status">Маршрут сохранён</span>}
     </Card>
     <Card class="path-stack">
-      <h2>{cycle?'Цикл завершён':'Неделя '+(plan.week+1)+' из 12'}</h2>
+      <h2>{cycle?'84 дня практики позади':'Неделя практики '+(plan.week+1)+' из 12'}</h2>
+      <p>Дней с выполненными заданиями — {plan.activeDays}. Семь таких дней составляют неделю маршрута.</p>
+      {plan.resume && <div class="path-stack">
+        <p>После перерыва можно вернуться к последнему навыку.</p>
+        <Button variant="secondary" onClick={()=>setTasks([plan.resume])}>Продолжить · {names[plan.resume]}</Button>
+      </div>}
       <div class="path-grid">{months.map((label,i)=><div class={'path-phase'+(plan.phase===i&&!cycle?' current':'')} key={i}>
         <strong>Недели {i*4+1}–{i*4+4}</strong><p>{label}</p>
       </div>)}</div>
       <p>Практика сегодня · {plan.tasks.map(k=>names[k]).join(' + ')||'выполнена'}</p>
-      <p class="muted">Цель определяет приоритет заданий. Трудные темы возвращаются чаще. {plan.accuracy===null?'После первой практики здесь появится точность.':'Средняя точность за последние '+Math.min(history.length,8)+' блоков — '+Math.round(plan.accuracy*100)+'%. Базовая сложность текстов — '+plan.level+'.'}</p>
+      <p class="muted">Цель определяет приоритет заданий. Трудные темы возвращаются чаще. {plan.accuracy===null?'Точность появится после задания с проверкой.':'Точность в заданиях с проверкой — '+Math.round(plan.accuracy*100)+'% (блоков — '+plan.assessed+'). Базовая сложность текстов — '+plan.level+'.'}</p>
       {plan.tasks.length>0 && <Button onClick={()=>setTasks(plan.tasks)}>Пройти практику отдельно</Button>}
     </Card>
     <h2>Потренироваться ещё</h2>
-    <div class="path-grid">{Object.entries(names).map(([k,label])=><button type="button" class="path-answer" key={k} onClick={()=>setTasks([k])}>
+    <div class="path-grid">{Object.entries(names).filter(([k])=>k!=='transfer'||plan.transfer).map(([k,label])=><button type="button" class="path-answer" key={k} onClick={()=>setTasks([k])}>
       <strong>{label} ↗</strong><p>{duration[k]} мин · Пройдено {data.counts?.[k]||0}</p>
     </button>)}</div>
+    <p class="muted">Через неделю после знакомства с некоторыми словами появится задание «Слово в новой ситуации». Составь свою реплику и сравни её с образцом.</p>
     <Card class="path-stack">
       <h2>Библиотека</h2>
       <div class="path-grid">

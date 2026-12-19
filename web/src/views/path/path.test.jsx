@@ -80,6 +80,13 @@ it('rejects silence and detects dominant sound bands or syllables',()=>{
   expect(cue(sound,false)).toBe(0);
   expect(cue([...Array(5).fill({power:.4,noise:0}),...Array(5).fill({power:0}),...Array(4).fill({power:.18,noise:0})],true)).toBe(0);
 });
+function spokenReply(root){
+  expect(root.querySelector('.path-option')).toBeNull();
+  act(()=>[...root.querySelectorAll('button')].find(x=>x.textContent==='Я ответил вслух').click());
+}
+function rateReply(root){
+  for(const field of root.querySelectorAll('.path-rubric'))act(()=>field.querySelector('input').click());
+}
 it('branches on the restaurant reply and opens the report without sending it',async()=>{
   store.__resetStore({storage:createStorage({memory:true})});
   await store.load();
@@ -89,8 +96,11 @@ it('branches on the restaurant reply and opens the report without sending it',as
   try{
     act(()=>render(<Path query={{kind:'talk'}}/>,root));
     const click=label=>act(()=>[...root.querySelectorAll('button')].find(x=>x.textContent===label || [...x.querySelectorAll("span")].some(s=>s.textContent===label)).click());
+    expect(root.textContent).not.toContain('Does the soup contain nuts?');
+    spokenReply(root);
     click('Could we have the bill?');
     expect(root.textContent).toContain('Does the soup contain nuts?');
+    rateReply(root);
     click('Дальше');
     expect(root.textContent).toContain('Please note that the soup contains nuts.');
     click('Сообщить об ошибке');
@@ -107,6 +117,8 @@ it('accepts number keys once, protects text inputs and advances on Enter', async
     act(()=>render(<Path query={{kind:'talk'}}/>,root));
     const input=document.createElement('input');
     root.appendChild(input);
+    key('1');
+    spokenReply(root);
     expect(root.querySelector('.path-option kbd').textContent).toBe('1');
     key('1',input);
     key('1',document,true);
@@ -115,7 +127,11 @@ it('accepts number keys once, protects text inputs and advances on Enter', async
     expect(root.querySelector('[aria-keyshortcuts="1"]').disabled).toBe(true);
     key('2');
     key('Enter');
+    expect(root.textContent).toContain('Шаг 1');
+    rateReply(root);
+    key('Enter');
     expect(root.textContent).toContain('Шаг 2');
+    spokenReply(root);
     expect(root.querySelector('[aria-keyshortcuts="1"]').disabled).toBe(false);
   }finally{render(null,root);root.remove();}
 });

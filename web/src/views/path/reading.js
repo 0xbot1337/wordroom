@@ -1,5 +1,6 @@
 // Authored story frames. Choose a coherent scene and fill only interchangeable noun slots.
 import { material } from '../../lib/content.js';
+import { shuffle } from '../../study/text.js';
 import { moreScenes } from './scenes.js';
 import { LEVELS as levels } from '../../lib/labels.js';
 export { levels };
@@ -103,7 +104,7 @@ export function story({index,items,level,goal,turn=0,picked,seen=[],recent=[],sc
     return recent.includes(key)?5:status==='known'?3:status==='review'?2:status==='learning'?1:0;
   };
   const rotate=(arr,n)=>arr.slice(n%arr.length).concat(arr.slice(0,n%arr.length));
-  const choices=(picked && scenes.some(s=>s[0]===picked) ? scenes.filter(s=>s[0]===picked) : scenes).map((scene,i)=>{
+  const choices=(picked && scenes.some(s=>s[0]===picked) ? scenes.filter(s=>s[0]===picked) : scenes).map(scene=>{
     const [,theme,slot]=scene;
     const {title,paragraphs:[base,mid,high],questions:[{options:q1},{options:q2}]}=material('story:'+scene[0],editableScene(scene));
     const word=rotate(slot.split(' '),turn).sort((a,b)=>known(b)-known(a))[0];
@@ -116,12 +117,13 @@ export function story({index,items,level,goal,turn=0,picked,seen=[],recent=[],sc
       return {word:t,id:row[index.col.id],rank:levels.indexOf(row[index.col.level])};
     }).filter(t=>t.rank<=band+1 && t.word.length>3).sort((a,b)=>Math.abs(a.rank-band)-Math.abs(b.rank-band));
     const questions=[q1,band>=2?q2:['Which detail is in the story?',word,...slot.split(' ').filter(x=>x!==word).slice(0,2)]]
-      .map(([q,answer,...others],j)=>({q:fill(q),answer,options:rotate([answer,...others].slice(0,band===0?2:3),turn+i+2*j)}));
+      .map(([q,answer,...others])=>({q:fill(q),answer,options:[answer,...others].slice(0,band===0?2:3)}));
     return {title,text,questions,band:levels[band],familiar,targets:targets.slice(0,band%2+1),
       score:familiar.reduce((n,t)=>n+known(t),0)+(theme===goal?4:0)};
   });
   // Cover a full set before repeating. Keep the order stable while the learner answers.
   const ordered=rotate(choices,turn).sort((a,b)=>b.score-a.score);
   const recentTitles=new Set(seen.slice(1-scenes.length));
-  return ordered.find(s=>!recentTitles.has(s.title)) || ordered[turn%ordered.length];
+  const doc=ordered.find(s=>!recentTitles.has(s.title)) || ordered[turn%ordered.length];
+  return {...doc,questions:doc.questions.map(q=>({...q,options:shuffle(q.options)}))};
 }

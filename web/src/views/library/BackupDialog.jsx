@@ -59,7 +59,7 @@ export function BackupDialog({ open, onClose }) {
     try {
       const backup = parseBackup(await file.text());
       const preview = previewImport(backup, {
-        progress: store.progress.value, settings: store.settings.value, daily: store.daily.value, focus: store.focus.value, reviews: store.reviews.value,
+        progress: store.progress.value, german: store.german.value, theory: store.theory.value, settings: store.settings.value, daily: store.daily.value, focus: store.focus.value, reviews: store.reviews.value,
       });
       setPending({ backup, preview, name: file.name });
     } catch (err) {
@@ -73,6 +73,8 @@ export function BackupDialog({ open, onClose }) {
     const res = applyBackup(pending.backup);
     const parts = [];
     if (res.items) parts.push(countLabel(res.items, WORD_FORMS));
+    if (res.de) parts.push('немецких записей — '+res.de);
+    if (res.theory) parts.push('уроки и маршрут');
     if (res.settings) parts.push('настройки');
     if (res.focus) parts.push('заметки «Фокуса»');
     if (res.reviews) parts.push(`${countLabel(res.reviews, REVIEW_LOG_FORMS)} истории`);
@@ -91,7 +93,7 @@ export function BackupDialog({ open, onClose }) {
           <section class="bk-item" aria-labelledby="bk-json">
             <div class="bk-item__text">
               <h3 id="bk-json" class="bk-item__title">Резервная копия</h3>
-              <p class="bk-item__desc">Все слова с прогрессом, заметки, свои слова, настройки и история повторений в одном файле JSON.</p>
+              <p class="bk-item__desc">Прогресс английского и немецкого, свои слова, заметки, грамматика, разговор, маршрут, настройки и история повторений. В JSON нет аккаунта, серверных папок и публикаций, временных черновиков и офлайн-файлов. Храни файл в безопасном месте.</p>
             </div>
             <Button variant="secondary" icon={Download} onClick={exportJson}>Скачать резервную копию</Button>
           </section>
@@ -118,12 +120,15 @@ export function BackupDialog({ open, onClose }) {
           <h3 id="bk-confirm-title" class="bk-item__title">Восстановить из «{pending.name}»?</h3>
           {pending.backup.exportedAt && <p class="muted">Копия от {formatDay(new Date(pending.backup.exportedAt))}.</p>}
           <ul class="bk-summary" role="list">
-            <li>В файле {countLabel(p.total, WORD_FORMS)}{p.custom ? `, из них своих — ${formatNumber(p.custom)}` : ''}.</li>
+            <li>Немецких записей — {p.de}, добавится или обновится {p.deChanged}.</li>
+            {p.theory && <li>Копия уроков и маршрута новее. Текущая история будет заменена.</li>}
+            <li>В файле EN {countLabel(p.total, WORD_FORMS)}{p.custom ? `, из них своих — ${formatNumber(p.custom)}` : ''}.</li>
             <li>Добавятся или обновятся: {countLabel(changes, WORD_FORMS)}. Останутся как на устройстве: {formatNumber(p.older)}.</li>
             {p.reviews > 0 && <li>История повторений: {countLabel(p.reviews, REVIEW_LOG_FORMS)} добавится.</li>}
             {p.settings && <li>Настройки из файла новее и заменят текущие.</li>}
           </ul>
           <div class="row bk-confirm__actions">
+            <Button variant="secondary" onClick={exportJson}>Скачать текущую копию</Button>
             <Button onClick={restore}>Восстановить</Button>
             <Button variant="secondary" onClick={() => setPending(null)}>Отмена</Button>
           </div>

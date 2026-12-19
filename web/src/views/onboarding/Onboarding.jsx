@@ -10,6 +10,7 @@ import { navigate, href, useBareMode } from '../../lib/router.js';
 import { settings, progress, updateSettings } from '../../lib/store.js';
 import { LEVELS, LEVEL_NAMES, countLabel, plural, MINUTE_FORMS, WORD_FORMS } from '../../lib/labels.js';
 import { cx } from '../../components/cx.js';
+import {planHelp} from '../../study/checkpoint.js';
 import { sampleWords, GOALS, goalMinutes } from './samples.js';
 import './onboarding.css';
 
@@ -89,7 +90,7 @@ function StepIntro({ headRef, manifest, slow, onNext, course }) {
       { icon: Blocks, text: `${countLabel(c.phrasal ?? 0, ['фразовый глагол', 'фразовых глагола', 'фразовых глаголов'])} с объяснением частиц` },
       { icon: Image, text: `${countLabel(c.images ?? 0, ['слово или выражение', 'слова и выражения', 'слов и выражений'])} с картинок` },
       { icon: Waypoints, text: `Карта слов: ${countLabel(c.graphEdges ?? 0, ['связь', 'связи', 'связей'])} между синонимами, антонимами и родственными словами` },
-      { icon: WifiOff, text: 'Работает без интернета и без регистрации; прогресс хранится на этом устройстве' },
+      { icon: WifiOff, text: 'Можно заниматься без регистрации. Для занятий без сети скачай материалы в настройках.' },
     ]
     : null;
   return (
@@ -98,8 +99,9 @@ function StepIntro({ headRef, manifest, slow, onNext, course }) {
       <p class="ob-step__lead">
         {course==='de'?'Выбери тему и начни с короткого занятия или проверки словарного запаса.':intro.text}
       </p>
+      <details class="ob-more"><summary>Что внутри курса</summary>
       {course==='de'?<p>Немецкие слова с артиклями, озвучка, чтение и отдельная очередь повторений. При желании можно добавить английские подсказки.</p>:<>
-      <h2 class="ob-sub">Что внутри</h2>
+
       {items ? (
         <ul class="ob-facts">
           {items.map(({ icon: Icon, text }) => (
@@ -115,6 +117,8 @@ function StepIntro({ headRef, manifest, slow, onNext, course }) {
         <div class="ob-facts__skeleton" aria-hidden="true" />
       )}
       </>}
+      <p><a href={course==='de'?'/courses/german.html':'/courses/english.html'}>Посмотреть пробный урок</a></p>
+      </details>
       <div class="palette-pick" role="group" aria-label="Тема оформления">
         <strong>Выбери тему</strong>
         {Object.entries(THEMES).map(([id,label]) => <button key={id} type="button" data-choice={id}
@@ -232,7 +236,7 @@ function StepGoal({ headRef, onBack }) {
   const groupRef = useRef(null);
 
   const finish = () => {
-    updateSettings({ onboardingDone: true, level, dailyNew: goal });
+    updateSettings({ onboardingDone: true, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,Math.ceil(goalMinutes(goal)/5)*5)) });
     navigate('/', { replace: true });
   };
   const onKeyDown = (e) => {
@@ -272,6 +276,7 @@ function StepGoal({ headRef, onBack }) {
           );
         })}
       </div>
+      <p class="ob-goal-note muted">{planHelp}</p>
       <p class="ob-goal-note muted">
         {goal} {plural(goal, ['новое слово', 'новых слова', 'новых слов'])} в день — около {countLabel(goalMinutes(goal), MINUTE_FORMS)} вместе с повторениями.
         {goal >= 20 ? ' Это много: повторений через неделю станет заметно больше.' : ''}

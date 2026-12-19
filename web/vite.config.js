@@ -33,6 +33,14 @@ const PRECACHE = [
 export default defineConfig({
   base: './',
   plugins: [
+    {
+      name:'course-pack',
+      generateBundle(_,bundle){
+        const files=Object.keys(bundle).filter(f=>/^assets\/[ABC][12]-[^/]+\.js$/.test(f));
+        if(files.length!==6) this.error('Не удалось выделить шесть уровней немецкого');
+        this.emitFile({type:'asset',fileName:'de-pack.json',source:JSON.stringify(files)});
+      }
+    },
     preact({ devToolsEnabled: !isTest, prefreshEnabled: !isTest }),
     !isTest &&
       VitePWA({
@@ -62,8 +70,9 @@ export default defineConfig({
           ],
         },
         workbox: {
-          globPatterns: PRECACHE,
-          globIgnores: ['**/audio/**', '**/music/**', '**/photos/**', '**/data/details/**'],
+          globPatterns: [...PRECACHE,'de-pack.json'],
+          importScripts: ['course-worker.js'],
+          globIgnores: ['assets/[ABC][12]-*.js','**/audio/**', '**/music/**', '**/photos/**', '**/data/details/**'],
           // The biggest precached files are the A1/A2 level lists (a few hundred KB each).
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
@@ -75,6 +84,7 @@ export default defineConfig({
           clientsClaim: false,
           skipWaiting: false,
           runtimeCaching: [
+            {urlPattern:/\/assets\/[ABC][12]-[^/]+\.js$/,handler:'CacheFirst',options:{cacheName:'wr-de',plugins:[anyCache]}},
             { urlPattern: /\/api\//, handler: 'NetworkOnly' },
             {
               // Not hashed: always try the network first.

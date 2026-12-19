@@ -89,6 +89,19 @@ export function defaultItem(c, id) {
 export const progress = signal(new Map());
 // Independent FSRS cards. Never enter the English queue, counters or review log.
 export const german = signal(new Map());
+export function restoreGerman(entries) {
+  if (!entries.length) return;
+  const next = new Map(german.peek());
+  const pending = new Set(syncMeta.peek().pending);
+  for (const [id, item] of entries) {
+    next.set(id, {...item,updatedAt:stamp(next.get(id)?.updatedAt)});
+    pending.add('de:'+id);
+    touch('de:'+id);
+  }
+  german.value = next;
+  updateSyncMeta({pending:[...pending]});
+  for (const [id] of entries) emit({key:'de:'+id,value:next.get(id),deleted:false,source:'local'});
+}
 export function updateGerman(id, patch) {
   const key='de:'+id;
   const previous=german.value.get(id);
@@ -106,6 +119,13 @@ export const focus = signal(defaultFocus());
 export const theory = signal(defaultTheory());
 export const auth = signal(null);
 export const syncMeta = signal(defaultSync());
+// Device-only checkpoint. Flush alongside the progress it describes.
+export const lessonDraft = signal(null);
+export function saveLesson(value) {
+  lessonDraft.value = value;
+  touch('lessonDraft');
+  void flush();
+}
 export const offlineMeta = signal({ levels: {} });
 export const online = signal(typeof navigator === 'undefined' ? true : navigator.onLine !== false);
 export const loaded = signal(false);
@@ -128,6 +148,11 @@ export const isSyncedKey = (key) => key.startsWith('de:') || key.startsWith('p:'
 
 // ---------------------------------------------------------------- internals
 let storage = defaultStorage;
+// Legacy keys stay in the original profile. Profiles created later use their own prefix.
+let prefix = '';
+const ownerOf = account => String(account?.user?.id ?? 'guest');
+const scoped = k => k!=='auth' && k!=='offline';
+const profileKey = k => scoped(k) ? prefix+k : k;
 const dirty = new Set();
 let flushTimer = null;
 let flushing = Promise.resolve();
@@ -170,6 +195,7 @@ function valueOf(key) {
     case 'settings': return settings.value;
     case 'daily': return daily.value;
     case 'focus': return focus.value;
+    case 'lessonDraft': return lessonDraft.value;
     case 'theory': return theory.value;
     case 'reviews': return reviews.value;
     case 'auth': return auth.value ?? undefined;
@@ -188,12 +214,13 @@ export function flush() {
   if (!dirty.size) return flushing;
   const keys = [...dirty];
   dirty.clear();
+  const scope=prefix;
   const sets = [];
   const dels = [];
   for (const k of keys) {
     const v = valueOf(k);
-    if (v === undefined || v === null) dels.push(k);
-    else sets.push([k, v]);
+    if (v === undefined || v === null) dels.push(profileKey(k));
+    else sets.push([profileKey(k), v]);
   }
   flushing = flushing
     .then(async () => {
@@ -202,7 +229,7 @@ export function flush() {
     })
     .catch((err) => {
       console.warn('[wordroom] could not save progress', err);
-      for (const k of keys) dirty.add(k);
+      if(scope===prefix)for (const k of keys) dirty.add(k);
     });
   return flushing;
 }
@@ -221,12 +248,27 @@ function attachLifecycle() {
  * Reads everything from storage into the signals. Call once at startup (main.jsx).
  * Safe to call again (re-reads).
  */
-export async function load() {
+export async function load(account = undefined) {
   const all = await storage.entries();
+  const raw=new Map(all);
+  const target=account===undefined ? raw.get('auth') : account;
+  let original=raw.get('profileOwner');
+  if (original==null) {
+    original=String(raw.get('sync')?.syncedUser ?? raw.get('auth')?.user?.id ?? 'guest');
+    await storage.set('profileOwner',original);
+  }
+  const owner=ownerOf(target);
+  const scope=owner===original ? '' : 'profile:'+owner+':';
+  // Never run an old pending write under a different profile.
+  if(dirty.size) await flush();
+  prefix=scope;
   const map = new Map();
   const de = new Map();
   const found = {};
-  for (const [k, v] of all) {
+  for (const [rawKey, v] of all) {
+    if(typeof rawKey!=='string'||rawKey==='profileOwner'||rawKey==='auth')continue;
+    if(rawKey!=='offline' && (scope ? !rawKey.startsWith(scope) : rawKey.startsWith('profile:'))) continue;
+    const k=rawKey==='offline' ? rawKey : rawKey.slice(scope.length);
     if (typeof k !== 'string' || v == null) continue;
     if (k.startsWith('de:')) de.set(k.slice(3),v);
     else if (k.startsWith('p:')) {
@@ -239,6 +281,7 @@ export async function load() {
     }
   }
   batch(() => {
+    lessonDraft.value = found.lessonDraft ?? null;
     progress.value = map;
     german.value = de;
     settings.value = { ...DEFAULT_SETTINGS, ...(found.settings || {}) };
@@ -246,7 +289,7 @@ export async function load() {
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
     theory.value = { ...defaultTheory(), ...(found.theory || {}) };
     reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
-    auth.value = found.auth && found.auth.user ? found.auth : null;
+    auth.value = target?.user ? target : null;
     syncMeta.value = upgradeSyncMeta(found.sync, Array.isArray(found.reviews) ? found.reviews : []);
     offlineMeta.value = { levels: {}, ...(found.offline || {}) };
     loaded.value = true;
@@ -365,7 +408,27 @@ export const updateDaily = (patch) => setSynced('daily', daily, patch);
 export const updateTheory = (patch) => setSynced('theory', theory, patch);
 
 /** Local-only keys. */
+let switching=Promise.resolve();
+export function switchProfile(next) {
+  const run=async()=>{
+    await flush();
+    if(ownerOf(next) !== ownerOf(auth.peek())) await load(next);
+    setAuth(next);
+    await flush();
+    if(typeof BroadcastChannel!=='undefined' && typeof window!=='undefined' && window.BroadcastChannel){
+      const channel=new window.BroadcastChannel('wr-profile');
+      channel.postMessage(ownerOf(next));channel.close();
+    }
+  };
+  switching=switching.then(run,run);
+  return switching;
+}
+
 export function setAuth(value) {
+  if ((value?.user?.id??null)!==(auth.peek()?.user?.id??null)) {
+    lessonDraft.value=null;
+    touch('lessonDraft');
+  }
   auth.value = value && value.user ? value : null;
   touch('auth');
 }
@@ -601,12 +664,14 @@ export function recordDaily(delta) {
 // ---------------------------------------------------------------- testing
 /** Test helper: swap the storage backend and reset all signals. */
 export function __resetStore({ storage: s } = {}) {
+  prefix='';
   if (s) storage = s;
   if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
   dirty.clear();
   listeners.clear();
   batch(() => {
     progress.value = new Map();
+    lessonDraft.value = null;
     german.value = new Map();
     settings.value = { ...DEFAULT_SETTINGS };
     daily.value = defaultDaily();

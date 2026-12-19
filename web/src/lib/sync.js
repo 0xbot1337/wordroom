@@ -20,6 +20,8 @@ export const syncStatus = signal({ state: 'disabled', lastSync: 0, error: null }
 let running = null;
 let again = false;
 let started = false;
+let generation=0;
+function ensureProfile(g){if(g!==generation) throw new Error('Профиль изменён')}
 let intervalTimer = null;
 let retryTimer = null;
 let changeTimer = null;
@@ -69,14 +71,16 @@ function pushableEntries() {
 }
 
 async function pullAll({ first = false } = {}) {
+  const g=generation;
   for (let page = 0; page < MAX_PAGES; page++) {
     const res = await api.get(`/api/sync?since=${encodeURIComponent(store.syncMeta.value.cursor || 0)}`);
-    applyResponse(res, { first });
+    ensureProfile(g);applyResponse(res, { first });
     if (!res.more) break;
   }
 }
 
 async function pushPull() {
+  const g=generation;
   const uid = store.user.value?.id ?? null;
   const meta0 = store.syncMeta.value;
   // First sync of this account on this device: pull before pushing, and let the server's
@@ -84,6 +88,7 @@ async function pushPull() {
   // onboarding, a v1 migration). Otherwise a fresh device would overwrite the learner's settings.
   const first = !meta0.cursor || (meta0.syncedUser != null && meta0.syncedUser !== uid);
   if (first) await pullAll({ first: true });
+  ensureProfile(g);
   let pushedAny = false;
   for (let guard = 0; guard < MAX_PAGES; guard++) {
     const meta = store.syncMeta.value;
@@ -91,13 +96,14 @@ async function pushPull() {
     const reviews = store.pendingReviews(REVIEW_BATCH);
     if (!items.length && !reviews.length) break;
     const res = await api.post('/api/sync', { since: meta.cursor || 0, items, reviews });
-    applyResponse(res);
+    ensureProfile(g);applyResponse(res);
     if (items.length) store.clearPending(items);
     store.markReviewsPushed(reviews);
     pushedAny = true;
   }
   // Pull (again after pushing when the server paged its answer: res.more).
   if ((!pushedAny && !first) || lastMore) await pullAll();
+  ensureProfile(g);
   if (uid != null && store.syncMeta.value.syncedUser !== uid) store.updateSyncMeta({ syncedUser: uid });
 }
 
@@ -122,6 +128,7 @@ export function syncNow(opts) {
   if (!store.online.value) { setStatus({ state: 'offline' }); return Promise.resolve(false); }
   if (paused) return Promise.resolve(false);
   if (running) { again = true; return running; }
+  const g=generation;
   running = (async () => {
     lastMore = false;
     setStatus({ state: 'syncing', error: null });
@@ -129,7 +136,7 @@ export function syncNow(opts) {
       // Re-check unless the server already answered: a first check that failed offline or on a
       // slow network must not switch sync off for the rest of the page session.
       if (!(await detectServer({ force: serverAvailable.value !== true }))) throw new ApiError('no_server');
-      await pushPull();
+      ensureProfile(g);await pushPull();ensureProfile(g);
       failures = 0;
       clearTimeout(retryTimer);
       const now = Date.now();
@@ -137,9 +144,10 @@ export function syncNow(opts) {
       setStatus({ state: 'idle', lastSync: now, error: null });
       return true;
     } catch (err) {
+      if(g!==generation)return false;
       failures++;
       if (err?.code === 'unauthorized') {
-        store.setAuth(null);
+        await store.switchProfile(null);
         setStatus({ state: 'disabled', error: err });
         toast(err.message, { tone: 'error', id: 'sync-auth', duration: 8000 });
         return false;
@@ -157,6 +165,7 @@ export function syncNow(opts) {
       retryTimer = setTimeout(() => syncNow(), backoffDelay(failures));
       return false;
     } finally {
+      if(g!==generation)return false;
       running = null;
       if (again) { again = false; setTimeout(() => syncNow(), 0); }
     }
@@ -188,6 +197,7 @@ export function startSync() {
 
 /** Stops timers (logout). */
 export function stopSync() {
+  generation++; running=null; again=false;
   started = false;
   paused = false;
   clearInterval(intervalTimer);

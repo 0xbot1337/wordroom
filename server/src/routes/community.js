@@ -34,6 +34,10 @@ export default async function community(app){
       row_number() OVER(PARTITION BY field ORDER BY updated_at DESC,id DESC) AS recent FROM scores
    ) SELECT id::text,field,body,mine,likes,liked,rank::int FROM ranked
    WHERE rank<=5 OR recent<=5 OR mine ORDER BY field,rank`,[word,uid]);
+  if(uid){
+   const own=await db.query('SELECT id::text,field,true AS mine,true AS hidden FROM word_tips WHERE word_key=$1 AND owner_id=$2 AND hidden',[word,uid]);
+   rows.push(...own.rows);
+  }
   return rows;
  });
  app.post('/api/community/tips',write,async req=>{

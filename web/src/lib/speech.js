@@ -142,6 +142,7 @@ async function playClip(hash, voice, rate, token, key) {
 }
 
 function pickDeviceVoice(setting) {
+  if (setting && typeof setting==='object') return synth()?.getVoices().find(v=>v.voiceURI===setting.voiceURI && v.localService===setting.localService && v.lang===setting.lang) ?? null;
   const s = synth();
   if (!s) return null;
   const voices = rankVoices(s.getVoices());
@@ -163,6 +164,7 @@ function speakDevice(text, { rate = 1, voice, token, key, onError }) {
   return new Promise((resolve) => {
     const u = new SpeechSynthesisUtterance(clean);
     const v = pickDeviceVoice(voice);
+    if(voice && typeof voice==='object' && !v){ report('Выбранный голос недоступен.',onError);resolve(false);return; }
     if (v) u.voice = v;
     u.lang = v?.lang || 'en-US';
     u.rate = rate;
@@ -221,10 +223,10 @@ export async function playSample({ voice, rate, onError } = {}) {
 }
 
 /** Example sentences always use the device voice (there are no sentence clips). */
-export function playSentence(text, { rate, onError, key } = {}) {
+export function playSentence(text, { rate, onError, key, selectedVoice } = {}) {
   stop();
   const token = serial;
-  const v = settings.value.voice;
+  const v = selectedVoice ?? settings.value.voice;
   return speakDevice(text, { rate: Number(rate ?? settings.value.rate ?? 1) || 1, voice: v, token, key: key ?? text, onError });
 }
 

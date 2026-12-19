@@ -2,7 +2,7 @@
 // cloud sync. The token is kept for Bearer auth (Telegram, cross-origin API); same-origin
 // deployments also get the httpOnly cookie.
 import { api, apiUrl, requireServer } from './api.js';
-import { auth, setAuth, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
+import { auth, setAuth, switchProfile, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
 import { startSync, stopSync, resetSyncCursor, syncNow } from './sync.js';
 
 export { user, isSignedIn };
@@ -12,18 +12,15 @@ let firstSync = Promise.resolve(false);
 /** Resolves when the sync started by the last sign-in has finished (true on success). */
 export const signInSync = () => firstSync;
 
-function accept(res) {
+async function accept(res) {
   if (!res?.user) return null;
-  // Another account on this device: start from the server's state (sync.js pulls first and keeps
-  // the server's settings); the previous account's already-synced data is never pushed here.
-  const syncedUser = syncMeta.value.syncedUser ?? null;
-  if (syncedUser !== null && syncedUser !== res.user.id) resetSyncCursor();
-  setAuth({ token: res.token ?? auth.value?.token ?? null, user: res.user });
+  stopSync();
+  await switchProfile({token:res.token??null,user:res.user});
   // Pull first: stamping settings now would make a fresh device's defaults beat the
   // learner's synced settings (last-writer-wins). Fill the name only if sync brought none.
   firstSync = Promise.resolve(startSync()).catch(() => false);
   firstSync.finally(() => {
-    if (res.user.name && !settings.value.name) updateSettings({ name: res.user.name });
+    if (user.peek()?.id===res.user.id && res.user.name && !settings.value.name) updateSettings({ name: res.user.name });
   });
   return res.user;
 }
@@ -55,20 +52,21 @@ export async function loginTelegram(initData) {
 export async function logout() {
   try { await api.post('/api/auth/logout', {}); } catch { /* offline: still sign out locally */ }
   stopSync();
-  setAuth(null);
-  // The cursor and the record of pushed reviews stay: signing back in to the same account
-  // continues where it stopped; another account resets the cursor in accept().
+  await switchProfile(null);
 }
 
 /** Refreshes the user from /api/auth/me; clears auth on 401. Returns the user or null. */
 export async function refreshUser() {
   if (!auth.value) return null;
+  const previous=user.peek()?.id;
   try {
     const res = await api.get('/api/auth/me');
+    if(user.peek()?.id!==previous)return null;
+    if(res?.user && String(res.user.id)!==String(previous)){stopSync();await switchProfile(null);return null;}
     if (res?.user) setAuth({ ...auth.value, user: res.user });
     return res?.user ?? null;
   } catch (err) {
-    if (err?.code === 'unauthorized') { stopSync(); setAuth(null); }
+    if (err?.code === 'unauthorized' && user.peek()?.id===previous) { stopSync(); await switchProfile(null); }
     return auth.value?.user ?? null;
   }
 }
@@ -91,8 +89,7 @@ export async function updateProfile({ name }) {
 export async function deleteAccount({ password } = {}) {
   await api.del('/api/me', password ? { password } : {});
   stopSync();
-  setAuth(null);
-  resetSyncCursor();
+  await switchProfile(null);
 }
 
 export { syncNow };

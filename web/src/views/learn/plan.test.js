@@ -218,6 +218,13 @@ describe('loaders', () => {
     expect(fetched).toContain('levels/B1.json');
   });
 
+  it.each([10,20,30,40])('review limits each run to %i items',async n=>{
+    const items=toMap(words('A1',50).map(w=>item('words',w.id,'review',{card:card(TODAY)})));
+    const plan=await buildLearnPlan({mode:'review',query:parseLearnQuery({n:String(n)}),items,settings:{dailyReviewMax:150},now:NOW});
+    expect(plan.queue.reviews).toHaveLength(n);
+    expect(plan.queue.fresh).toEqual([]);
+  });
+
   it('review = due reviews only', async () => {
     const items = toMap([item('words', 'A1:w0', 'review', { card: card(TODAY) }), item('phrasal', 'pv-give-up', 'review', { card: card(addDays(TODAY, -1)) })]);
     const plan = await buildLearnPlan({ mode: 'review', query: parseLearnQuery({}), items, settings: { level: 'A1' }, now: NOW });

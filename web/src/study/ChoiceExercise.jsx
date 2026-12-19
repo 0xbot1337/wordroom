@@ -74,7 +74,7 @@ export function ChoiceExercise({ item, details, direction = 'en-ru', options: gi
     () => given ?? buildOptions(item, pool, { field, synonyms: [...(details?.synonyms ?? []), ...extraSyn], rng }),
     [item?.key, direction, given],
   );
-  if (options.length < 2) {
+  if (options.length < 2 || (options.length < 4 && pool.some(it=>it.familiar))) {
     return <TypeExercise item={item} details={details} prompt={direction === 'audio-en' ? 'audio' : 'ru'} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
   }
   return <ChoiceInner item={item} details={details} direction={direction} options={options} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;

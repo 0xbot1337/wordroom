@@ -31,11 +31,12 @@ export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', sy
   const takenEn = new Set([answerEn]);
   const takenGlosses = new Set(answerGlosses);
 
-  const tiers = [[], [], [], []];
+  const tiers = Array.from({length:8},()=>[]);
   for (const it of pool) {
     if (!it || it.key === answer.key || !it.en) continue;
     const t = (it.band != null && it.band === answer.band ? 0 : 2) + (it.pos && it.pos === answer.pos ? 0 : 1);
-    tiers[t === 0 ? 0 : t === 2 ? 1 : t === 1 ? 2 : 3].push(it);
+    const priority = it.familiar ? 0 : 4;
+    tiers[priority + (t === 0 ? 0 : t === 2 ? 1 : t === 1 ? 2 : 3)].push(it);
   }
   // tier indexes above: 0 same band+pos, 1 same pos, 2 same band, 3 rest
   const out = [];

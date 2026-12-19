@@ -61,15 +61,20 @@ export function ConnectionGroups({ g, i, onSelect, linkFor, headingLevel = 3, li
                   {linkFor
                     ? <a class="map-conn__word word" lang="en" href={linkFor(it)}>{it.en}</a>
                     : (
-                      <button type="button" class="map-conn__word word" lang="en" onClick={() => onSelect(it.i)} title={`Показать «${it.en}» на карте`}>
+                      <button type="button" class="map-conn__word word" lang="en" onClick={() => onSelect(it.i)}>
                         {it.en}
+                        {g.meta?.ru[it.i] && <span class="map-conn__translation" lang="ru">{g.meta.ru[it.i]}</span>}
                       </button>
                     )}
                 </li>
               ))}
             </ul>
             {grp.items.length > items.length && (
-              <button type="button" class="map-conn__more" onClick={() => setOpen((o) => ({ ...o, [grp.type]: true }))}>
+              <button type="button" class="map-conn__more" onClick={(event) => {
+                const list = event.currentTarget.previousElementSibling;
+                setOpen((o) => ({ ...o, [grp.type]: true }));
+                requestAnimationFrame(() => list?.children[limit]?.querySelector('.map-conn__word')?.focus());
+              }}>
                 Показать все ({grp.items.length})
               </button>
             )}
@@ -100,9 +105,10 @@ export function WordPanel({ g, i, item, statusKey, levels, onSelect, onClose, on
       <div class="map-panel__word">
         <div class="map-panel__head">
           {variant === 'aside'
-            ? <h2 id={titleId} class="map-panel__headword word" lang="en">{en}</h2>
-            : <p class="map-panel__headword word" lang="en" aria-hidden="true">{en}</p>}
+            ? <h2 id={titleId} tabIndex={-1} class="map-panel__headword word" lang="en">{en}</h2>
+            : <p id={titleId} tabIndex={-1} class="map-panel__headword word" lang="en">{en}</p>}
           <AudioButton id={id} text={word?.en ?? en} clip={word?.audio ?? null} variant="soft" />
+          {variant === 'aside' && <IconButton icon={X} label="Закрыть карточку слова" class="map-panel__close" onClick={onClose} />}
         </div>
         {word?.ipa ? <p class="ipa map-panel__ipa">[{word.ipa}]</p> : null}
         <div class="map-panel__chips">
@@ -112,6 +118,7 @@ export function WordPanel({ g, i, item, statusKey, levels, onSelect, onClose, on
         </div>
         {loading && !word ? <Spinner size={18} label="Загружаем перевод" /> : null}
         {word?.ru || g.meta?.ru?.[i] ? <p class="map-panel__ru" lang="ru">{word?.ru || g.meta.ru[i]}</p> : null}
+        {!loading && !word && !g.meta?.ru?.[i] && <p role="status">Перевод недоступен. Проверь соединение и открой слово ещё раз.</p>}
         <div class="map-panel__actions">
           <Button variant="secondary" icon={BookOpen} href={href(`/word/${encodeURIComponent(id)}`)}>Открыть</Button>
           <Button variant="ghost" icon={Waypoints} href={href(`/map?mode=semantic&w=${encodeURIComponent(id)}`)}>Смысловая карта</Button>
@@ -129,8 +136,8 @@ export function WordPanel({ g, i, item, statusKey, levels, onSelect, onClose, on
 
   if (variant === 'sheet') return <div class="map-panel map-panel--sheet">{body}</div>;
   return (
-    <aside class="map-panel map-panel--aside" aria-labelledby={titleId}>
-      <IconButton icon={X} label="Закрыть карточку слова" class="map-panel__close" onClick={onClose} />
+    <aside class="map-panel map-panel--aside" aria-labelledby={titleId}
+      onKeyDown={(e) => { if (e.key === 'Escape' && !e.defaultPrevented) { e.stopPropagation(); onClose(); } }}>
       {body}
     </aside>
   );

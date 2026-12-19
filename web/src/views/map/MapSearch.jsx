@@ -27,10 +27,10 @@ export function MapSearch({ inGraph, onPick, find = null, placeholder = 'Най�
   };
 
   const results = useMemo(() => {
+    if (dq !== q) return [];
     if (find) return dq ? find(dq) : [];
     return index && dq ? searchWords(index, dq, inGraph, 8) : [];
-  }, [index, dq, inGraph, find]);
-  useEffect(() => { setActive(0); }, [dq]);
+  }, [index, dq, q, inGraph, find]);
 
   const pick = (r) => {
     if (!r) return;
@@ -40,7 +40,7 @@ export function MapSearch({ inGraph, onPick, find = null, placeholder = 'Най�
   };
 
   const onKeyDown = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((a) => Math.min(results.length - 1, a + 1)); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); setActive((a) => open && results.length ? Math.min(results.length - 1, a + 1) : 0); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
     else if (e.key === 'Escape') {
       e.preventDefault();
@@ -53,12 +53,16 @@ export function MapSearch({ inGraph, onPick, find = null, placeholder = 'Най�
   const showList = open && q.trim() !== '';
   const activeId = showList && results[active] ? `${listId}-${active}` : undefined;
 
+  useEffect(() => {
+    if (activeId) document.getElementById(activeId)?.scrollIntoView?.({ block: 'nearest' });
+  }, [activeId]);
+
   return (
     <div class="map-search">
       <SearchField
         value={q}
-        onInput={(v) => { setQ(v); setOpen(true); ensureIndex(); }}
-        onSubmit={() => pick(results[active] ?? results[0])}
+        onInput={(v) => { setQ(v); setActive(0); setOpen(true); ensureIndex(); }}
+        onSubmit={() => { if (open) pick(results[active] ?? results[0]); else setOpen(true); }}
         label={label}
         placeholder={placeholder}
         inputRef={inputRef}
@@ -72,9 +76,9 @@ export function MapSearch({ inGraph, onPick, find = null, placeholder = 'Най�
         onBlur={() => setTimeout(() => setOpen(false), 150)}
       />
       <div class="map-search__pop" hidden={!showList}>
-        {state === 'loading' && <p class="map-search__note"><Spinner size={16} /> Загружаем словарь…</p>}
-        {state === 'error' && <p class="map-search__note">Словарь не загрузился. Проверь соединение и попробуй ещё раз.</p>}
-        {state === 'ready' && dq && !results.length && <p class="map-search__note">Такого слова на карте нет. Проверь написание.</p>}
+        {state === 'loading' && <p class="map-search__note" role="status"><Spinner size={16} /> Загружаем словарь…</p>}
+        {state === 'error' && <p class="map-search__note" role="status">Словарь не загрузился. Проверь соединение и попробуй ещё раз.</p>}
+        {state === 'ready' && dq === q && dq && !results.length && <p class="map-search__note" role="status">Такого слова на карте нет. Проверь написание.</p>}
         <ul id={listId} role="listbox" aria-label="Найденные слова" class="map-search__list">
           {results.map((r, k) => (
             <li

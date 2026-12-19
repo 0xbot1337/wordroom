@@ -1,3 +1,5 @@
+import {saveBook,savedBook,dropBook,position,owner} from './reader-state.js';
+import './book.css';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import {GlossText} from '../../components/index.js';
 import {LEVELS} from '../../lib/labels.js';
@@ -8,7 +10,7 @@ import {material,contentReady} from '../../lib/content.js';
 import {passages} from './passages.js';
 import {pages,readFile} from './import.js';
 
-function Import({open,draft}) {
+function Import({open,draft,erase}) {
   const [text,set]=useState(draft.current?.text||''),[name,title]=useState(draft.current?.name||'Мой текст'),[error,fail]=useState(''),[pending,wait]=useState(false);
   async function file(e){
     const f=e.currentTarget.files?.[0];
@@ -24,21 +26,22 @@ function Import({open,draft}) {
   }
   return <section class="desk panel">
     <h2>Свой текст</h2>
-    <p>Файл обрабатывается в этой вкладке. Для озвучки используется голос устройства. Содержимое не сохраняется в аккаунте.</p>
-    <label>TXT, DOCX, MD, CSV, SRT или VTT до 2 МБ
+    <p>Последняя открытая книга сохраняется только в этом браузере для текущего профиля. Очисти её перед уходом с общего компьютера.</p>
+    <label>TXT, DOCX, MD, CSV, SRT или VTT · для больших книг лучше TXT
       <input type="file" accept=".txt,.docx,.md,.csv,.srt,.vtt" onChange={file} disabled={pending}/>
     </label>
     <textarea rows={7} placeholder="Или вставь английский текст" aria-label="Свой текст" value={text} onInput={e=>{set(e.currentTarget.value); fail('')}}/>
-    <small>{text.length.toLocaleString('ru')} / 300 000 знаков</small>
-    {text&&<button onClick={()=>{draft.current=null;set('');title('Мой текст');fail('')}}>Очистить</button>}
+    <small>{text.length.toLocaleString('ru')} знаков</small>
+    {text&&<button onClick={()=>{erase();draft.current=null;set('');title('Мой текст');fail('')}}>Очистить</button>}
     {error&&<p role="alert">{error}</p>}
     <button class="primary" disabled={!text.trim()||pending} onClick={()=>{
       try {const parts=pages(text);draft.current={text,name};open({title:name,pages:parts})} catch(err){fail(err.message)}
     }}>Открыть текст</button>
   </section>;
 }
-function Check({questions}){
-  const [given,record]=useState([]),[index,move]=useState(0);
+function Check({questions,initial,onChange}){
+  const [given,record]=useState(initial?.given||[]),[index,move]=useState(initial?.index||0);
+  useEffect(()=>{onChange({given,index})},[given,index]);
   const step=questions[index];
   const answer=given[index];
   function pick(i){if(step&&answer==null)record([...given,i])}
@@ -54,36 +57,105 @@ function Check({questions}){
       <button class="primary" onClick={()=>move(index+1)}>{index===questions.length-1?'Итог':'Дальше'} ↵</button></>}
   </section>
 }
+// Keep full paragraphs searchable. Only mount the expensive glossary near the viewport.
+function Leaf({page,n}){
+  const node=useRef(null);
+  const [near,show]=useState(false);
+  useEffect(()=>{
+    if(typeof IntersectionObserver==='undefined'){show(true);return}
+    const io=new IntersectionObserver(([entry])=>show(entry.isIntersecting),{rootMargin:'800px'});
+    io.observe(node.current);
+    return ()=>io.disconnect();
+  },[]);
+  return <section ref={node} class="book-leaf" data-page={n} aria-label={'Страница '+(n+1)}>
+    <small>{n+1}</small>
+    {page.map((p,i)=>near?<GlossText key={i} as="p" text={p} lang="en" focusable/>:<p lang="en" key={i}>{p}</p>)}
+  </section>;
+}
 function Reader({item,listen,close}){
-  const [index,go]=useState(0),[hidden,hide]=useState(listen),[playing,show]=useState(-1),[error,fail]=useState(''),[rate,speed]=useState(settings.value.rate||1);
+  const init=useRef(position()).current;
+  const [continuous,all]=useState(!!init?.continuous);
+  const [book,toggle]=useState(init?.book??!!item.pages);
+  const [local,only]=useState(true),[selected,select]=useState(''),[voices,refresh]=useState([]);
+  const [check,save]=useState(init?.check);
+  const root=useRef(null);
+  const langVoices=voices.filter(v=>/^en[-_]/i.test(v.lang)&&(!local||v.localService===true));
+  const choice=langVoices.find(v=>v.voiceURI===selected)||langVoices[0];
+  const stamp=useRef(owner()).current;
+  useEffect(()=>{
+    const synth=window.speechSynthesis;
+    const sync=()=>refresh(synth?.getVoices()||[]);
+    sync();synth?.addEventListener?.('voiceschanged',sync);
+    return ()=>synth?.removeEventListener?.('voiceschanged',sync);
+  },[]);
+  const [index,go]=useState(Math.min(init?.page||0,(item.pages?.length||1)-1)),[hidden,hide]=useState(init?.hidden??listen),[playing,show]=useState(-1),[error,fail]=useState(''),[rate,speed]=useState(settings.value.rate||1);
   const voice=useRef(0),head=useRef(null);
   const paragraphs=item.pages?.[index]||item.paragraphs;
+  const full=book&&continuous&&!hidden&&!!item.pages;
+  const restored=useRef(false);
+  function jump(n){
+    cancel();
+    if(full)root.current?.querySelector('[data-page="'+n+'"]')?.scrollIntoView({block:'start',behavior:'instant'});
+    go(n);
+  }
+  useEffect(()=>{
+    if(owner()!==stamp)return;
+    const remember=()=>{
+      if(owner()!==stamp)return;
+      const leaf=full&&document.elementFromPoint?.(window.innerWidth/2,window.innerHeight/2)?.closest('[data-page]');
+      const current=leaf?Number(leaf.dataset.page):index;
+      if(leaf&&current!==index&&playing<0)go(current);
+      position({active:item.id||'own',page:current,hidden,listen,check,book,continuous,offset:leaf?leaf.getBoundingClientRect().top:null,scroll:window.scrollY,inner:root.current?.scrollTop||0});
+    };
+    if(!full||!init)remember();document.addEventListener('scroll',remember,true);
+    return ()=>document.removeEventListener('scroll',remember,true);
+  },[index,hidden,listen,check,book,continuous,playing]);
   function cancel(){voice.current++;stop();show(-1)}
   useEffect(()=>{
+    if(restored.current && full)return;
     head.current?.focus({preventScroll:true});
     if (document.scrollingElement) document.scrollingElement.scrollTop=0;
-    return ()=>{voice.current++;stop()};
-  },[index]);
+    const scroll=restored.current?null:init;restored.current=true;
+    const frame=requestAnimationFrame(()=>{
+      if(root.current)root.current.scrollTop=scroll?.inner||0;
+      if(full&&scroll?.offset!=null){
+        const target=root.current?.querySelector('[data-page="'+index+'"]');
+        if(target)window.scrollBy({top:target.getBoundingClientRect().top-scroll.offset,behavior:'instant'});
+      }else if(scroll?.scroll)window.scrollTo(0,scroll.scroll);
+    });
+    return ()=>{cancelAnimationFrame(frame);voice.current++;stop()};
+  },[full?null:index,full]);
+  useEffect(()=>()=>{voice.current++;stop()},[]);
   async function speak(from,until){
-    cancel();fail('');
+    cancel();fail('');if(!choice){fail('Нет доступного голоса');return}
     const current=voice.current;
     for(let i=from;i<until;i++){
       show(i);
       for(const sentence of paragraphs[i].match(/[^.!?]+[.!?]*|[.!?]+/g)||[]){
         if(!sentence.trim())continue;
-        const ok=await playSentence(sentence,{rate,onError:fail});
+        const ok=await playSentence(sentence,{rate,onError:fail,selectedVoice:choice});
         if(current!==voice.current)return;
         if(!ok){show(-1);return}
       }
     }
     show(-1);
   }
-  return <article class="page desk">
+  return <article ref={root} class={"page desk "+(book?"reader-book":"")}>
     <div class="desk-row"><button onClick={close}>← К текстам</button>
       {item.level&&<strong>{item.level}</strong>}</div>
+    <button aria-pressed={book} onClick={()=>toggle(!book)}>{book?'К обычному виду':'Книжный вид'}</button>
+    {item.pages&&book&&!hidden&&<button aria-pressed={full} onClick={()=>{
+      cancel();all(!continuous);
+      if(!continuous)requestAnimationFrame(()=>root.current?.querySelector('[data-page="'+index+'"]')?.scrollIntoView({block:'start',behavior:'instant'}));
+    }}>{full?'Листать по странице':'Показать книгу целиком'}</button>}
     <h1 tabIndex={-1} ref={head}>{item.title}</h1>
+    <details class="reader-voice"><summary>{choice?choice.name+' · '+(choice.localService?'на устройстве':'сетевой голос'):'Нет доступного голоса'} · Настроить</summary>
+      <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>
+      <p>Сетевой голос может отправить текст поставщику синтеза. Для личных файлов оставь локальный режим.</p>
+      {langVoices.length>0&&<select aria-label="Голос чтения" value={choice.voiceURI} onChange={e=>{cancel();select(e.currentTarget.value)}}>{langVoices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.localService?'локальный':'сетевой'}</option>)}</select>}
+    </details>
     <div class="desk-row">
-      <button class="primary" onClick={()=>playing>=0?cancel():speak(0,paragraphs.length)}>{playing>=0?'Остановить':'▶ Слушать '+(item.pages?'страницу':'текст')}</button>
+      <button disabled={!choice} class="primary" onClick={()=>playing>=0?cancel():speak(0,paragraphs.length)}>{playing>=0?'Остановить':'▶ Слушать '+(item.pages?'страницу':'текст')}</button>
       <select aria-label="Скорость чтения" value={rate} onChange={e=>{cancel();speed(Number(e.currentTarget.value))}}>
         {[0.7,0.85,1,1.15,1.3].map(r=><option value={r}>{r}×</option>)}
       </select>
@@ -91,33 +163,61 @@ function Reader({item,listen,close}){
     </div>
     {error&&<p role="alert">Озвучка недоступна. Открой текст и продолжай чтение.</p>}
     {!hidden&&<small>Нажми на слово или наведи курсор, чтобы открыть подсказку.</small>}
-    {paragraphs.map((text,i)=><section key={index+'-'+i} class={'reader-line panel'+(playing===i?' current':'')}>
+    {item.pages&&<nav aria-label="Страницы книги" class="desk-row book-nav">
+      <button disabled={!index} onClick={()=>{jump(index- 1)}}>Назад</button>
+      <label>Страница <input type="number" min="1" max={item.pages.length} key={index} value={index+1} onChange={e=>{jump(Math.min(item.pages.length,Math.max(1,Math.floor(+e.target.value||1)))-1)}}/> из {item.pages.length}</label>
+      <button disabled={index+1===item.pages.length} onClick={()=>{jump(index+ 1)}}>Вперёд</button>
+    </nav>}
+    {full?<div class="book-scroll">{item.pages.map((p,n)=><Leaf key={n} page={p} n={n}/>)}</div>:book&&!hidden?<div class="book-leaf" lang="en">{paragraphs.map((text,i)=><GlossText key={index+'-'+i} as="p" text={text} lang="en" focusable/>)}</div>:paragraphs.map((text,i)=><section key={index+'-'+i} class={'reader-line panel'+(playing===i?' current':'')}>
       {hidden&&<span class="paragraph-title">Абзац {i+1}</span>}
-      <button aria-label={'Абзац '+(i+1)} onClick={()=>playing===i?cancel():speak(i,i+1)}>{playing===i?'■':'▶'} {hidden?(playing===i?'Стоп':'Слушать'):i+1}</button>
+      <button disabled={!choice} aria-label={'Абзац '+(i+1)} onClick={()=>playing===i?cancel():speak(i,i+1)}>{playing===i?'■':'▶'} {hidden?(playing===i?'Стоп':'Слушать'):i+1}</button>
       {!hidden&&<GlossText as="p" text={text} lang="en" focusable/>}
     </section>)}
-    {item.pages&&<div class="desk-row">
-      <button disabled={!index} onClick={()=>{cancel();go(index-1)}}>Назад</button>
+    {item.pages&&!full&&<div class="desk-row">
+      <button disabled={!index} onClick={()=>{jump(index- 1)}}>Назад</button>
       {index+1} / {item.pages.length}
-      <button disabled={index+1===item.pages.length} onClick={()=>{cancel();go(index+1)}}>Вперёд</button>
+      <button disabled={index+1===item.pages.length} onClick={()=>{jump(index+ 1)}}>Вперёд</button>
     </div>}
-    {item.questions&&<Check questions={item.questions}/>}
+    {item.questions&&<Check questions={item.questions} initial={init?.check} onChange={save}/>}
   </article>
 }
 export default function Reading({query={}}){
+  return <Library key={owner()} query={query}/>;
+}
+function Library({query}){
   const draft=useRef(null);
+  const [err,warning]=useState(''), [loaded,loadedBook]=useState(false);
   const [filter,choose]=useState(''),[ready,set]=useState(false),[active,open]=useState(null),[mode,change]=useState(query.listen==='1'?'audio':'read');
   useEffect(()=>{contentReady.then(()=>set(true))},[]);
+  useEffect(()=>{
+    let alive=true;
+    const previous=position();
+    async function resume(){
+      try {draft.current=await savedBook()} catch {}
+      await contentReady;
+      if(!alive)return;
+      if(previous?.active){
+        const id=previous.active;
+        const found=passages.find(it=>it.id===id);
+        change(id==='own'?'own':previous.listen?'audio':'read');
+        if(found)open(material('reading:'+id,found));
+        else if(id==='own'&&draft.current) open({title:draft.current.name,pages:pages(draft.current.text)});
+      }
+      loadedBook(true);
+    }
+    resume();return ()=>{alive=false};
+  },[]);
+  if(!loaded)return <p role="status">Открываем библиотеку…</p>;
   const list=passages.filter(p=>!filter||filter===p.level);
-  if(active)return <Reader item={active} listen={mode==='audio'} close={()=>open(null)}/>;
+  if(active)return <>{err&&<p role="alert">{err}</p>}<Reader item={active} listen={mode==='audio'} close={()=>{position(null);open(null)}}/></>;
   return <section class="page desk">
     <h1>Чтение</h1>
     <div class="desk-row reader-modes">{['Читать','Слушать','Свой текст'].map((l,i)=>{
       const m=['read','audio','own'][i];
       return <button aria-pressed={mode===m} onClick={()=>change(m)}>{l}</button>;
     })}</div>
-    {mode==='own'?<Import open={open} draft={draft}/>:<>
-      <p>{mode==='audio'?'Послушай текст без подсказок. Открой расшифровку, когда будешь готов.':'Прочитай два абзаца и ответь на вопросы. Тренируй поиск деталей и выводы по тексту в стиле SAT и IELTS.'}</p>
+    {mode==='own'?<Import open={item=>{saveBook(draft.current).catch(()=>warning('Места на устройстве недостаточно. Не закрывай вкладку, пока не закончишь чтение.'));open(item)}} draft={draft} erase={()=>{position(null);dropBook().catch(()=>warning('Не удалось удалить локальную копию'))}}/>:<>
+      <p>{mode==='audio'?'Послушай текст без подсказок. Открой расшифровку, когда будешь готов.':'Прочитай материал и ответь на вопросы. Тренируй поиск деталей и выводы по тексту в стиле SAT и IELTS.'}</p>
       <div class="desk-row reader-levels">{['',...LEVELS].map(l=><button aria-pressed={filter===l} onClick={()=>choose(l)}>{l||'Все'}</button>)}</div>
       <div class="reading-grid">{ready&&list.map(item=>{
         const p=material('reading:'+item.id,item);

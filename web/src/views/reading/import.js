@@ -1,6 +1,4 @@
-const limit=300000;
 export function pages(text) {
-  if(text.length>limit) throw Error('Раздели текст на части до 300 000 знаков.');
   if(text.includes('\0')||text.includes('\ufffd')) throw Error('Сохрани файл как текст в UTF-8.');
   const result=[];
   let size=0;
@@ -14,6 +12,7 @@ export function pages(text) {
         if(end<300) end=part.lastIndexOf(' ');
         if(end<100) end=800;
       }
+      if(end<block.length && /[\uD800-\uDBFF]/.test(block[end-1]))end--;
       if(!result.length || size+end>2200 || result.at(-1).length>=30) {result.push([]);size=0}
       result.at(-1).push(block.slice(0,end));
       size+=end;block=block.slice(end).trimStart();
@@ -32,7 +31,7 @@ async function docx(bytes) {
     entry.ondata=(err,chunk,final)=>{
       if(err)throw err;
       size+=chunk.length;
-      if(size>4*1024*1024)throw Error('Слишком большой документ.');
+      if(size>64*1024*1024)throw Error('Слишком большой документ.');
       chunks.push(chunk);complete=final;
     };
     entry.start();
@@ -47,10 +46,13 @@ async function docx(bytes) {
   return [...doc.getElementsByTagNameNS('*','p')].map(p=>[...p.getElementsByTagNameNS('*','t')].map(n=>n.textContent).join('')).join('\n');
 }
 export async function readFile(file) {
-  if(file.size>2*1024*1024)throw Error('Максимальный размер файла — 2 МБ.');
   const ext=file.name.toLowerCase().split('.').pop();
-  if(ext==='docx')return docx(new Uint8Array(await file.arrayBuffer()));
+  if(ext==='docx'){
+    if(file.size>64*1024*1024)throw Error('Для очень большой книги выбери TXT.');
+    return docx(new Uint8Array(await file.arrayBuffer()));
+  }
   if(!['txt','md','csv','srt','vtt'].includes(ext))throw Error('Выбери TXT, DOCX, Markdown, CSV, SRT или VTT.');
+  if(!file.text)throw Error('Нужен текстовый файл.');
   const text=await file.text();
   return ['srt','vtt'].includes(ext)?text.split(/\r?\n/).filter(s=>!/^\d+$|^WEBVTT|-->/.test(s)).join('\n'):text;
 }

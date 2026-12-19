@@ -38,10 +38,11 @@ async function catalog(group) {
 }
 const groups={search:'Словарь',colloc:'Коллокации',phrasal:'Фразовые глаголы',images:'С картинок',grammar:'Грамматика',practice:'Практика',speaking:'Разговор',story:'Сюжеты',dialogue:'Диалоги',reading:'Чтение',site:'Тексты сайта'};
 export default function Editor({fail}) {
+  const [proposals,review]=useState([]),[reviewer,assign]=useState('');
   const [limit,more]=useState(50);
   const [group,groupTo]=useState('search'),[items,list]=useState([]),[edits,set]=useState([]),[history,show]=useState([]);
   const [q,query]=useState(''),[target,choose]=useState(null),[lines,load]=useState([]),[draft,write]=useState(null),[note,say]=useState('');
-  function refresh() {return Promise.all([api.get('/api/admin/content').then(set),api.get('/api/admin/history').then(show)])}
+  function refresh() {return Promise.all([api.get('/api/admin/proposals').then(review),api.get('/api/admin/content').then(set),api.get('/api/admin/history').then(show)])}
   useEffect(()=>{refresh().catch(fail)},[]);
   useEffect(()=>{
     let live=true;
@@ -70,8 +71,8 @@ export default function Editor({fail}) {
     try {
       if(draft.scope.startsWith('story:') && draft.original.split('@').length!==draft.replacement.split('@').length)
         throw Error('Сохрани знак @ для подстановки слова.');
-      await api.post('/api/admin/content',draft);
-      write(null);say('Опубликовано. Изменения появятся при следующем открытии сайта.');
+      await api.post('/api/admin/content',{...draft,reviewer});
+      write(null);say('Правка отправлена на проверку. Она появится на сайте после одобрения.');
       await refresh();
     }catch(err){ fail(err); refresh().catch(fail) }
   }
@@ -85,12 +86,14 @@ export default function Editor({fail}) {
     {draft ? <form onSubmit={save} class="desk">
       <small>{draft.scope}</small><p>Исходный текст</p><blockquote>{draft.original}</blockquote>
       <textarea rows={7} maxLength={6000} required aria-label="Новый текст" value={draft.replacement} onInput={e=>write({...draft,replacement:e.currentTarget.value})}/>
-      <div class="desk-row"><button class="primary">Опубликовать</button>
+      <label>Номер другого проверяющего с подтверждённой почтой из раздела аккаунтов<input required pattern="[0-9]+" value={reviewer} onInput={e=>assign(e.currentTarget.value)}/></label>
+      <div class="desk-row"><button class="primary">Отправить на проверку</button>
       <button type="button" onClick={()=>write({...draft,replacement:draft.original})}>Вернуть исходный текст</button>
       <button type="button" onClick={()=>write(null)}>Отмена</button></div>
     </form> : <>
+      <details><summary>Проверка правок</summary>{proposals.map(p=><p key={p.id}>{p.scope} · {p.replacement} · проверяющий № {p.reviewer} · {p.decision?({approved:'одобрено',rejected:'отклонено',withdrawn:'отозвано'})[p.decision]:<button onClick={()=>api.post('/api/review',{id:p.id,decision:'withdrawn'}).then(refresh).catch(fail)}>Отозвать</button>}</p>)}</details>
       <details><summary>История публикаций · последние 100</summary>
-        {history.map(h=><button key={h.id} onClick={()=>edit(h.scope,h.original,h.replacement)}>{h.scope} · {new Date(h.created_at).toLocaleString('ru')} · {h.replacement}</button>)}
+        {history.map(h=><button key={h.id} onClick={()=>edit(h.scope,h.original,h.replacement)}>Версия {h.id} · автор № {h.editor} · проверка {h.reviewer??"до внедрения"} · {h.scope} · {new Date(h.created_at).toLocaleString('ru')} · {h.replacement}</button>)}
       </details>
       <select aria-label="Тип материала" value={group} onChange={e=>groupTo(e.currentTarget.value)}>{Object.entries(groups).map(([v,n])=><option value={v}>{n}</option>)}</select>
       {!target ? <>

@@ -31,6 +31,10 @@ describe('community',{skip:db.skip},()=>{
   await call('vote',b,vote);
   await call('tips',a,{...tip,body:'edited'});
   assert.equal((await call(list,b)).find(x=>x.id===first.id).likes,0);
+  await db.pool.query('UPDATE word_tips SET hidden=true WHERE id=$1',[first.id]);
+  assert.equal((await call(list,b)).some(t=>t.id===first.id),false);
+  assert.equal((await call(list,null)).some(t=>t.id===first.id),false);
+  assert.deepEqual((await call(list,a)).find(t=>t.id===first.id),{id:first.id,field:'memory',mine:true,hidden:true});
   await call('tips',a,{...tip,body:null});
   assert.equal((await call(list,b)).length,2);
  });

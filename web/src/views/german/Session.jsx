@@ -1,9 +1,15 @@
-import {useEffect,useState,useRef,useLayoutEffect,useMemo} from 'preact/hooks';
-import {german,updateGerman,settings,updateSettings} from '../../lib/store.js';
-import {Rating,applyRating,isDue} from '../../lib/srs.js';
-import {FolderButton} from '../../community/FolderButton.jsx';
-import {NotesEditor} from '../../study/WordDetails.jsx';
-import {label,levels,shuffle,norm} from './lex.js';
+import { useEffect, useState, useRef, useLayoutEffect } from 'preact/hooks';
+import { german, updateGerman, settings, updateSettings, user } from '../../lib/store.js';
+import { Rating, applyRating, isDue } from '../../lib/srs.js';
+import { currentScope, useHotkeys } from '../../lib/hotkeys.js';
+import { dayKey } from '../../lib/date.js';
+import { FolderButton } from '../../community/FolderButton.jsx';
+import { NotesEditor } from '../../study/WordDetails.jsx';
+import { label, levels, shuffle } from './lex.js';
+import { answerError, channelFor, countAnswer, eligible, evaluate, question, wordIndex } from './questions.js';
+import { placementPlan, placementQuestion, placementResult } from './placement.js';
+
+const skills = { recognition: 'Понимание', recall: 'По памяти', form: 'Грамматическая форма' };
 
 export function speak(text,rate=.88,onError){
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
@@ -14,8 +20,9 @@ export function speak(text,rate=.88,onError){
 }
 export function Entry({w}){
  const [notesOpen,setNotes]=useState(false);
- const saved=german.value.get(w.id)?.saved;
- const known=german.value.get(w.id)?.status==='known';
+ const record=german.value.get(w.id);
+ const saved=record?.saved;
+ const known=record?.status==='known';
  return <div class="de-entry">
  <div class="de-row"><strong lang="de">{label(w)}</strong>
  {window.speechSynthesis&&<button onClick={()=>speak(label(w))}>Слушать</button>}
@@ -25,116 +32,321 @@ export function Entry({w}){
  <small>{w.level} ≈ {w.ipa} {w.pl&&' · Pl. die '+w.pl}</small>
  {w.de!=='Wendung'&&<p lang="de">{w.de}</p>}<p>RU · {w.ru}</p>{settings.value.trilingual&&<p lang="en">EN · {w.en}</p>}
  {w.ex&&<blockquote><span lang="de">{w.ex}</span>{w.exRu&&<div>{w.exRu}</div>}{settings.value.trilingual&&w.exEn&&<div lang="en">{w.exEn}</div>}</blockquote>}
+ <div class="de-row">{Object.entries(skills).map(([skill,title])=>{
+   const counts=record?.channels?.[skill];
+   return <small key={skill}>{title} — {counts?.tries ? counts.right+' из '+counts.tries : 'нет попыток'}</small>;
+ })}</div>
  <details onToggle={e=>setNotes(e.currentTarget.open)}><summary>Мои заметки и подсказки учеников</summary>
  {notesOpen&&<NotesEditor key={w.id} c="de" id={w.id} notes={german.value.get(w.id)?.notes}/>}</details>
  </div>
 }
-export function plan(words,progress,level,count,mode){
- const pool=words.filter(w=>{
-  if(mode==='daily'&&progress.get(w.id)?.status==='known')return false;
-  if(mode==='phrases')return w.p==='phrase'||w.w.includes(' ');
-  if(mode==='article')return !!w.art;
-  if(mode==='plural')return !!w.pl&&!!w.art;
-  if(mode==='context')return !!w.ex&&w.ex.split(/[^a-zäöüß-]+/i).some(token=>norm(token)===norm(w.w));
-  return true;
- });
- if(mode!=='test'&&mode!=='daily')return shuffle(pool.filter(w=>w.level===level)).slice(0,count);
- if(mode==='test')return levels.flatMap(l=>shuffle(pool.filter(w=>w.level===l)).slice(0,5));
- const due=pool.filter(w=>isDue(progress.get(w.id))).sort((a,b)=>progress.get(a.id).card.due.localeCompare(progress.get(b.id).card.due));
- const fresh=pool.filter(w=>w.level===level&&!progress.get(w.id)?.card);
- fresh.sort((a,b)=>Number(!!progress.get(b.id)?.saved)-Number(!!progress.get(a.id)?.saved));
- if(mode==='daily'){
-  const single=fresh.filter(w=>w.p!=='phrase'),expressions=fresh.filter(w=>w.p==='phrase');
-  const mixed=due.slice(0,count);
-  let a=0,b=0;
-  while(mixed.length<count&&(a<single.length||b<expressions.length)){
-   mixed.push(b<expressions.length&&(a>=single.length||mixed.length%5===4)?expressions[b++]:single[a++]);
+
+export function plan(words, progress, level, count, mode) {
+  const index = wordIndex(words);
+  if (mode === 'test') return placementPlan(index);
+  const local = index.byLevel.get(level) || [];
+  if (mode !== 'daily') {
+    const pool = shuffle(local.filter(w => eligible(w, mode, index)));
+    // Revisit a missed form without moving the word's meaning review.
+    const channel = channelFor(mode);
+    const missed = w => Number(progress.get(w.id)?.channels?.[channel]?.last === false);
+    return pool.sort((a, b) => missed(b) - missed(a)).slice(0, count);
+  }
+
+  const due = [];
+  for (const [id, record] of progress) {
+    const w = index.byId.get(id);
+    if (w && isDue(record) && eligible(w, mode, index)) due.push(w);
+  }
+  due.sort((a, b) => progress.get(a.id).card.due.localeCompare(progress.get(b.id).card.due));
+  const fresh = local.filter(w => {
+    const record = progress.get(w.id);
+    return !record?.card && !['known', 'paused'].includes(record?.status) && eligible(w, mode, index);
+  });
+  fresh.sort((a, b) => Number(!!progress.get(b.id)?.saved) - Number(!!progress.get(a.id)?.saved));
+  const single = fresh.filter(w => w.p !== 'phrase'), expressions = fresh.filter(w => w.p === 'phrase');
+  const mixed = due.slice(0, count);
+  let a = 0, b = 0;
+  while (mixed.length < count && (a < single.length || b < expressions.length)) {
+    mixed.push(b < expressions.length && (a >= single.length || mixed.length % 5 === 4) ? expressions[b++] : single[a++]);
   }
   return mixed;
- }
- return [...due,...fresh].slice(0,count);
 }
-function question(w,words,kind){
- const key=kind==='reverse'?label:x=>x.ru;
- const answer=kind==='plural'?w.pl:kind==='article'?w.art:(kind==='spell'||kind==='context')?w.w:key(w);
- const options=new Set([answer]);
- if(kind==='article')return {answer,choices:['der','die','das']};
- if(['spell','plural','context'].includes(kind))return {answer,choices:[]};
- for(const x of shuffle(words.filter(x=>x.level===w.level))){
-  if(x.w!==w.w&&x.ru!==w.ru&&x.p===w.p)options.add(key(x));
-  if(options.size===4)break;
- }
- for(const x of words){
-  if(options.size===4)break;
-  if(x.w!==w.w&&x.ru!==w.ru)options.add(key(x));
- }
- return {answer,choices:shuffle([...options])};
+
+function recordAnswer(id, kind, ok, daily) {
+  const previous = german.peek().get(id);
+  const patch = countAnswer(previous, kind, ok);
+  if (channelFor(kind) !== 'form') {
+    if (daily || isDue(previous)) {
+      Object.assign(patch, applyRating(previous, ok ? Rating.Good : Rating.Again, new Date(),
+        { retention: settings.peek().retention }).patch);
+    } else if (!ok && previous?.card && previous.status === 'review') {
+      patch.card = { ...previous.card, due: new Date().toISOString() };
+    }
+  }
+  updateGerman(id, patch);
 }
-export function Session({words,mode,finish,selection}){
- const test=mode==='test';
- const [known,skip]=useState([]);
- const [initial]=useState(()=>selection||plan(words,german.peek(),settings.peek().deLevel||'A1',(mode==='daily'&&settings.peek().deCount)||(settings.peek().deMinutes||5)*2,mode));
- const list=useMemo(()=>initial.filter(w=>!known.includes(w.id)),[initial,known]);
- const [preview,previewAt]=useState(0);
- const [fresh]=useState(()=>mode==='daily'?list.filter(x=>!german.peek().get(x.id)?.card):[]);
- const [results,set]=useState([]),[picked,pick]=useState(null),[typed,type]=useState(''),[silent,mute]=useState(!window.speechSynthesis);
- const lock=useRef(false);
- const i=results.length,w=preview<fresh.length?null:list[i];
- let kind=mode==='daily'?['translate','reverse','listen','spell'][i%4]:mode;
- if(kind==='phrases')kind='translate';
- if(kind==='listen'&&silent)kind='translate';
- const [q,setQ]=useState(null);
- useEffect(()=>{
-  if(!w)return;
-  setQ(question(w,words,kind));lock.current=false;
-  if(kind==='listen'&&!speak(label(w),.88,()=>mute(true)))mute(true);
-  return ()=>window.speechSynthesis?.cancel();
- },[w,kind]);
- function choose(value){
-  if(!q||lock.current)return;
-  lock.current=true;
-  const ok=norm(value)===norm(q.answer);
-  if(!test){
-   const prev=german.peek().get(w.id);
-   const {patch}=applyRating(prev,ok?Rating.Good:Rating.Again);
-   updateGerman(w.id,{...patch,tries:(prev?.tries||0)+1,right:(prev?.right||0)+Number(ok)});
+
+function dailyKind(w, i, record) {
+  const { recognition, recall } = record?.channels || {};
+  if (recognition?.last === false) return 'translate';
+  if (recall?.last === false || (recognition?.last && !recall)) return 'spell';
+  return ['translate', 'reverse', 'listen', 'spell'][(i + (record?.tries || 0)) % 4];
+}
+
+function makeQuestion(w, mode, index, state, familiar) {
+  if (mode === 'test') return placementQuestion(w);
+  const kind = mode === 'daily' ? dailyKind(w, state.results.length, german.peek().get(w.id))
+    : mode === 'phrases' ? 'translate' : mode;
+  const preferred = kind === 'listen' && state.silent ? 'translate' : kind;
+  const q = question(w, preferred, index, familiar);
+  if (q) return q;
+  if (mode === 'daily' || mode === 'reverse') {
+    return question(w, 'spell', index) || question(w, 'translate', index, familiar);
   }
-  pick({value,ok});
- }
- function next(){if(picked){set([...results,picked.ok]);pick(null);type('');setQ(null)}}
- useLayoutEffect(()=>{
-  function key(e){
-   if(!q||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target.closest?.('input,textarea,[contenteditable=true]'))return;
-   if(picked&&e.key==='Enter'&&!e.target.closest?.('button')){e.preventDefault();next()}
-   else if(/^[1-4]$/.test(e.key)&&q.choices[+e.key-1])choose(q.choices[+e.key-1]);
+  return null;
+}
+
+// Prepare one question at a time. Persist its exact order, including the feedback
+// phase, so returning after an answer never submits a second rating.
+function prepare(state, mode, index) {
+  const next = { ...state, typed: '', picked: null, q: null };
+  if (next.preview < next.fresh.length) return next;
+  const familiar = new Set(next.fresh);
+  for (const [id, p] of german.peek()) {
+    if (p.card || p.tries || p.saved || p.status === 'known') familiar.add(id);
   }
-  window.addEventListener('keydown',key);return ()=>window.removeEventListener('keydown',key);
- });
- if(preview<fresh.length)return <section>
- <small>Знакомство · {preview+1} / {fresh.length} · без оценки</small>
- <Entry w={fresh[preview]}/>
- <div class="de-row"><button class="de-main" onClick={()=>previewAt(preview+1)}>{preview+1===fresh.length?'Перейти к практике':'Следующее слово'}</button>
- <button onClick={()=>{
- const id=fresh[preview].id;updateGerman(id,{status:'known'});skip([...known,id]);previewAt(preview+1)
- }}>Уже знаю</button>
- {preview+1<fresh.length&&<button onClick={()=>previewAt(fresh.length)}>Сразу к практике</button>}</div></section>;
- if(!w){
-  let index=0;
-  while(index<5&&results.slice(index*5,index*5+5).filter(Boolean).length>=4)index++;
-  return <section><h2>{i?'Готово · '+results.filter(Boolean).length+' из '+i:'На сегодня всё повторено'}</h2>
-  {mode==='daily'&&<><p>Уже знакомо · {known.length}</p><div class="de-row"><a href="#/de/read">Чтение</a><a href="#/de/dialog">Диалоги</a><a href="#/de/listen">Аудирование</a></div></>}
-  {test&&<p>Ориентир по словарю — {levels[index]}. Начни с этого уровня. Это короткая оценка узнавания слов, без проверки речи и грамматики.</p>}
-  {test&&levels.map((l,j)=><p key={l}>{l} · {results.slice(j*5,j*5+5).filter(Boolean).length} из 5</p>)}
-  <button class="de-main" onClick={()=>{if(test)updateSettings({deLevel:levels[index]});finish()}}>{test?'Выбрать '+levels[index]:'К занятиям'}</button>
-  {!test&&list.filter((x,j)=>!results[j]).map(x=><Entry key={x.id} w={x}/>)}</section>
- }
- if(!q)return null;
- return <section><small>{test?'Словарный тест':'Практика'} · {i+1+known.length} / {initial.length}</small>
- <progress value={i+1+known.length} max={initial.length}/>
- <p>{{listen:'Что ты слышишь?',article:'Выбери артикль',reverse:'Как сказать по-немецки?',context:'Вставь пропущенное слово',plural:'Напиши множественное число без артикля',spell:'Введи по-немецки без артикля'}[kind]||'Выбери перевод'}</p>
- {kind==='listen'?<div class="de-row"><button onClick={()=>speak(label(w))}>Прослушать</button>{!picked&&<button onClick={()=>mute(true)}>Без звука до конца</button>}</div>:<h2>{kind==='context'?w.ex.replace(/[a-zäöüß-]+/gi,t=>norm(t)===norm(w.w)?'___':t):kind==='spell'||kind==='reverse'?w.ru:kind==='article'?w.w:label(w)}</h2>}
- {!q.choices.length?<form class="de-row" onSubmit={e=>{e.preventDefault();if(typed.trim())choose(typed)}}><input autoFocus lang="de" aria-label="Ответ" autoComplete="off" disabled={!!picked} value={typed} onInput={e=>type(e.target.value)}/><button disabled={!!picked}>Проверить</button><button type="button" disabled={!!picked} onClick={()=>choose('')}>Не знаю</button></form>:
- q.choices.map((s,j)=><button class="de-opt" key={s} disabled={!!picked} aria-pressed={picked?.value===s} onClick={()=>choose(s)}>{j+1} · {s}</button>)}
- {picked&&<><p aria-live="polite">{picked.ok?'Верно!':'Правильный ответ — '+q.answer}</p><button class="de-main" ref={el=>el?.focus()} onClick={next}>Дальше ↵</button><Entry w={w}/></>}
- </section>
+  const i = next.results.length;
+  while (i < next.ids.length) {
+    const w = index.byId.get(next.ids[i]);
+    next.q = makeQuestion(w, mode, index, next, familiar);
+    if (next.q) break;
+    next.ids = next.ids.filter(id => id !== w.id);
+    next.omitted++;
+  }
+  return next;
+}
+
+function startRun(mode, index, level, selection) {
+  const s = settings.peek();
+  const count = (mode === 'daily' && s.deCount) || (s.deMinutes || 5) * 2;
+  const progress = german.peek();
+  const words = selection || plan(index.words, progress, level, count, mode);
+  const ids = [...new Set(words.map(w => w.id))].filter(id => index.byId.has(id));
+  const fresh = mode === 'daily' ? ids.filter(id => !progress.get(id)?.card) : [];
+  return prepare({
+    ids, fresh, preview: 0, known: 0, omitted: 0, results: [], followUp: false,
+    silent: !window.speechSynthesis,
+  }, mode, index);
+}
+
+const owner = account => account?.id == null ? 'guest' : 'user-' + account.id;
+const activeLevel = () => levels.includes(settings.value.deLevel) ? settings.value.deLevel : 'A1';
+function draftKey(account, mode, level, selection) {
+  return 'wordroom:de:run:v1:' + JSON.stringify([owner(account), mode, mode === 'test' ? null : level,
+    selection?.map(w => w.id)]);
+}
+
+function readRun(key, mode, index) {
+  try {
+    const s = JSON.parse(localStorage.getItem(key));
+    if (!s || (mode === 'daily' && s.day !== dayKey()) ||
+        !Array.isArray(s.ids) || !s.ids.length || new Set(s.ids).size !== s.ids.length ||
+        !Array.isArray(s.results) || s.results.length >= s.ids.length || !s.results.every(x => typeof x === 'boolean') ||
+        !Array.isArray(s.fresh) || !Number.isInteger(s.preview) || s.preview < 0 || s.preview > s.fresh.length ||
+        typeof s.typed !== 'string' || (index && s.ids.some(id => !index.safe.has(id)))) return null;
+    if (s.preview < s.fresh.length) {
+      if (s.results.length || !s.fresh.slice(s.preview).every(id => s.ids.includes(id))) return null;
+    } else {
+      const q = s.q;
+      if (!q || typeof q.prompt !== 'string' || !Array.isArray(q.answers) || !q.answers.length ||
+          !Array.isArray(q.choices) || ![...q.answers, ...q.choices].every(a => typeof a === 'string') ||
+          (s.picked && evaluate(q, s.picked.value)?.ok !== s.picked.ok)) return null;
+      if (index) {
+        const w = index.byId.get(s.ids[s.results.length]);
+        if (mode === 'test' ? !placementQuestion(w) : !eligible(w, q.kind, index)) return null;
+      }
+    }
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+// Synchronous for German.jsx. Call from render so profile/level changes are tracked.
+export function hasSavedGermanSession(mode = 'daily', level = activeLevel()) {
+  return !!readRun(draftKey(user.value, mode, level), mode);
+}
+
+export function Session({ words, mode, finish, selection }) {
+  const level = activeLevel();
+  const storageKey = draftKey(user.value, mode, level, selection);
+  return <Run key={storageKey} {...{ storageKey, mode, level, selection, finish }} index={wordIndex(words)} />;
+}
+
+const blocked = () => currentScope().id !== 0 || !!document.querySelector('[aria-modal="true"], [role="dialog"], dialog[open]');
+
+function Run({ storageKey, mode, level, selection, finish, index }) {
+  const test = mode === 'test';
+  const [saved] = useState(() => readRun(storageKey, mode, index));
+  const [run, setRun] = useState(() => saved || startRun(mode, index, level, selection));
+  const [resumed, setResumed] = useState(!!saved);
+  const [error, setError] = useState('');
+  const [storageFailed, setStorageFailed] = useState(false);
+  const lock = useRef(false), focus = useRef(null);
+  const { ids, fresh, preview, results, picked, typed, q, known, omitted } = run;
+  const i = results.length, w = index.byId.get(ids[i]);
+  const active = () => storageKey === draftKey(user.peek(), mode, level, selection) && !blocked();
+
+  useLayoutEffect(() => {
+    try {
+      if (w) localStorage.setItem(storageKey, JSON.stringify({ ...run, day: dayKey() }));
+      else localStorage.removeItem(storageKey);
+      setStorageFailed(false);
+    } catch { setStorageFailed(true); }
+  }, [run]);
+
+  useLayoutEffect(() => {
+    lock.current = !!picked;
+    if (!blocked()) focus.current?.focus();
+  }, [q, picked, preview]);
+
+  function mute() {
+    if (picked || lock.current) return;
+    setRun({ ...run, silent: true, q: { ...q, kind: 'translate' } });
+  }
+  useEffect(() => {
+    if (q?.kind !== 'listen' || picked) return;
+    let live = true;
+    if (!speak(label(w), .88, () => { if (live) mute(); })) mute();
+    return () => { live = false; window.speechSynthesis?.cancel(); };
+  }, [q, picked]);
+
+  function choose(value) {
+    if (!active() || !q || picked || lock.current) return;
+    const mark = evaluate(q, value);
+    if (!mark) { setError(answerError(q, value)); return; }
+    lock.current = true;
+    if (!test) recordAnswer(w.id, q.kind, mark.ok, mode === 'daily');
+    setError('');
+    setRun({ ...run, picked: mark });
+  }
+  function advance(patch) {
+    setError('');
+    setResumed(false);
+    setRun(prepare({ ...run, ...patch }, mode, index));
+  }
+  function next() {
+    if (active() && picked) advance({ results: [...results, picked.ok] });
+  }
+  useHotkeys({
+    ...Object.fromEntries((q?.choices || []).map((value, j) => [j + 1, () => choose(value)])),
+    Enter: picked ? next : undefined,
+  });
+
+  const notice = <>
+    {storageFailed && <p role="alert">Не удалось сохранить место в занятии. Заверши его до закрытия страницы.</p>}
+    {resumed && <div class="de-row"><small>Продолжаем с сохранённого места</small>
+      <button onClick={() => {
+        if (!active()) return;
+        setResumed(false);
+        setError('');
+        setRun(startRun(mode, index, level, selection));
+      }}>Начать заново</button></div>}
+  </>;
+  if (preview < fresh.length) {
+    const id = fresh[preview];
+    const last = preview + 1 === fresh.length;
+    return <section>{notice}
+      <p tabIndex={-1} ref={focus}>Знакомство {preview + 1} из {fresh.length} без оценки</p>
+      <Entry key={id} w={index.byId.get(id)} />
+      <div class="de-row">
+        <button class="de-main" onClick={() => active() && advance({ preview: preview + 1 })}>
+          {last ? 'Перейти к практике' : 'Следующее слово'}</button>
+        <button onClick={() => {
+          if (!active()) return;
+          updateGerman(id, { status: 'known' });
+          advance({ preview: preview + 1, known: known + 1, ids: ids.filter(x => x !== id) });
+        }}>Уже знаю</button>
+        {!last && <button onClick={() => active() && advance({
+          fresh: fresh.slice(0, preview + 1), preview: preview + 1,
+        })}>Сразу к практике</button>}
+      </div>
+    </section>;
+  }
+  if (!w) {
+    const list = ids.map(id => index.byId.get(id));
+    if (test) return <TestResult {...{ list, results, finish, index }} followUp={run.followUp}
+      probe={more => advance({ ids: ids.concat(more.map(x => x.id)), followUp: true })} />;
+    return <section>
+      <h2 tabIndex={-1} ref={focus}>{i ? 'Верно ' + results.filter(Boolean).length + ' из ' + i
+        : omitted || mode !== 'daily' ? 'Нет подходящих заданий' : 'На сегодня всё повторено'}</h2>
+      {omitted > 0 && <p>Пропущено без оценки из-за неоднозначной подсказки или нехватки вариантов — {omitted}.</p>}
+      {mode === 'daily' && <><p>Уже знакомо — {known}</p>
+        <div class="de-row"><a href="#/de/read">Чтение</a><a href="#/de/dialog">Диалоги</a><a href="#/de/listen">Аудирование</a></div></>}
+      <button class="de-main" onClick={finish}>К занятиям</button>
+      {list.filter((_, j) => !results[j]).map(x => <Entry key={x.id} w={x} />)}
+    </section>;
+  }
+  const { kind } = q;
+  const total = ids.length + known;
+  return <section>{notice}
+    <small>{test ? run.followUp ? 'Уточняющая проверка' : 'Словарный тест' : 'Практика'} {i + 1 + known} из {total}</small>
+    <progress aria-label="Ход занятия" value={i + 1 + known} max={total} />
+    <p tabIndex={-1} ref={!picked && q.choices.length ? focus : null}>{instructions[kind] || 'Выбери перевод'}</p>
+    {kind === 'listen' ? <div class="de-row">
+      <button onClick={() => speak(label(w), .88, mute)}>Прослушать</button>
+      {!picked && <button onClick={mute}>Без звука до конца</button>}
+    </div> : <h2 lang={['spell', 'reverse'].includes(kind) ? 'ru' : 'de'}>{q.prompt}</h2>}
+    {q.example && <p lang="de">{q.example}</p>}
+    {q.clue && <p>{q.clue}</p>}
+    {!q.choices.length ? <form onSubmit={e => { e.preventDefault(); choose(typed); }}>
+      <label>Ответ
+        <input ref={!picked ? focus : null} lang="de" autoComplete="off" autoCapitalize="off" spellCheck={false}
+          disabled={!!picked} value={typed} aria-invalid={!!error}
+          onInput={e => { setError(''); setRun({ ...run, typed: e.target.value }); }} />
+      </label>
+      {error && <p role="alert">{error}</p>}
+      <div class="de-row"><button disabled={!!picked}>Проверить</button>
+        <button type="button" disabled={!!picked} onClick={() => choose(null)}>Не знаю</button></div>
+    </form> : <>
+      {q.choices.map((s, j) => <button class="de-opt" key={s} disabled={!!picked} aria-pressed={picked?.value === s}
+        aria-keyshortcuts={String(j + 1)} onClick={() => choose(s)}>{j + 1}. <span lang={['article', 'reverse'].includes(kind) ? 'de' : 'ru'}>{s}</span></button>)}
+      {!picked && <button onClick={() => choose(null)}>Не знаю</button>}
+    </>}
+    {picked && <>
+      <p role="status">{picked.ok ? picked.alternate ? 'Верно. Подходит и «' + q.answers[0] + '».' : 'Верно'
+        : 'Правильный ответ — ' + q.answers.join(' или ')}</p>
+      <button class="de-main" ref={focus} onClick={next}>Дальше</button>
+      {!test && <Entry key={w.id} w={w} />}
+    </>}
+  </section>;
+}
+
+const instructions = {
+  test: 'Выбери значение выделенного слова или выражения в этом примере',
+  listen: 'Что ты слышишь?',
+  article: 'Выбери артикль',
+  reverse: 'Как сказать по-немецки?',
+  context: 'Заполни пропуски по порядку. Раздели слова пробелом.',
+  plural: 'Напиши множественное число без артикля',
+  spell: 'Напиши по-немецки. Для существительного артикль не нужен.',
+};
+
+function TestResult({ list, results, finish, index, followUp, probe }) {
+  const { rows, start, range, supported, uneven, probes } = placementResult(list, results);
+  const more = followUp ? [] : placementPlan(index, probes, new Set(list.map(w => w.id)));
+  return <section>
+    <h2>{range ? 'Ориентир по словарю — ' + range.join('–') : 'Уровень пока неясен'}</h2>
+    <p>Это короткая проверка узнавания слов. Она не оценивает речь и грамматику.</p>
+    {rows.map(row => <p key={row.level}>{row.level} — {row.right} из {row.total}</p>)}
+    {uneven && <p>На одном из ранних уровней ошибок больше, чем на следующем. Учитываем ответы по всем уровням.</p>}
+    {start ? <p>Верхняя ступень с устойчивым результатом — {supported}. На ней верны не менее 80 % ответов.
+      Для занятий предлагаем {start}.</p> : <p>Пока недостаточно уверенных ответов на соседних уровнях. Уровень в настройках сохранён.</p>}
+    <div class="de-row">
+      {more.length > 0 && <button class="de-main" onClick={() => probe(more)}>Уточнить результат ({more.length} вопросов)</button>}
+      {start && <button onClick={() => { updateSettings({ deLevel: start }); finish(); }}>Выбрать {start}</button>}
+      <button onClick={finish}>К занятиям</button>
+    </div>
+  </section>;
 }

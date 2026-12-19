@@ -4,6 +4,7 @@ import { relEdgesOf, fallbackEdges, buildEgo, layoutEgo, kindsIn, kindOfType } f
 import { buildPhrasalGraph, searchPhrasal, PHRASAL_KINDS } from './phrasal-data.js';
 import { tabFromQuery, MAP_TABS } from './Map.jsx';
 import { pushTrail } from './SemanticMap.jsx';
+import { nodeSlots, visibleEgo, placeNodes } from './node-layout.js';
 import { placeCard } from './HoverCard.jsx';
 
 const rel = {
@@ -69,6 +70,58 @@ describe('semantic map', () => {
     });
     expect(e.find((x) => x.type === 'syn').to).toBe('A2:gate');
     expect(e.find((x) => x.type === 'colloc').phrase).toBe('open the door');
+  });
+});
+
+describe('responsive semantic layout', () => {
+  const edges = (id) => {
+    if (id === 'root') return Array.from({ length: 24 }, (_, i) => ({ type: 'syn', to: `a${i}`, w: 1 - i / 50 }));
+    return id.startsWith('a') ? [{ type: 'ant', to: `b${id.slice(1)}`, w: 0.9 }] : [];
+  };
+  const full = buildEgo('root', edges, { depth: 2 });
+
+  // Representative drawing areas after subtracting gutters, navigation, card and border.
+  it.each([
+    [360, 326, 382],
+    [768, 642, 710],
+    [1366, 678, 454],
+    [1920, 1206, 766],
+  ])('at %i px, dots and their labels fit and every second step retains its parent', (_, w, h) => {
+    for (const bilingual of [false, true]) {
+      const box = nodeSlots({ w, h }, bilingual);
+      const small = visibleEgo(full, box.slots.length);
+      expect(small.nodes.length).toBeLessThanOrEqual(box.slots.length + 1);
+      expect(small.nodes.some((n) => n.ring === 2)).toBe(true);
+      if (w === 326) expect(small.nodes.length - 1).toBe(4);
+      const preferred = layoutEgo(small);
+      const pos = placeNodes(small.nodes, box, (n) => preferred.get(n.id));
+      expect(pos.get('root')).toEqual({ x: w / 2, y: h / 2 });
+      expect(small.edges.every((e) => pos.has(e.a) && pos.has(e.b))).toBe(true);
+      const bounds = [];
+      for (const n of small.nodes) {
+        if (n.ring === 2) expect(pos.has(n.via)).toBe(true);
+        const { x, y } = pos.get(n.id);
+        const r = [24, 17, 12][n.ring];
+        const left = x - box.width / 2;
+        const right = x + box.width / 2;
+        const top = y - (n.ring ? 22 : 30);
+        const bottom = y + r + 4 + (bilingual && n.ring < 2 ? 48 : 24);
+        expect(left >= 0 && right <= w && top >= 0 && bottom <= h).toBe(true);
+        expect(bounds.every((b) => b.right <= left || right <= b.left || b.bottom <= top || bottom <= b.top)).toBe(true);
+        bounds.push({ left, right, top, bottom });
+      }
+    }
+    expect(full.nodes).toHaveLength(49);
+  });
+
+  it('keeps multiple relation types and merges equivalent reverse directions', () => {
+    const ego = buildEgo('door', (id) => ({
+      door: [{ type: 'assoc', to: 'key', w: 1 }, { type: 'colloc', to: 'key', w: 0.7 }, { type: 'part', to: 'handle', w: 0.6 }],
+      key: [{ type: 'part', to: 'handle', w: 0.8 }],
+      handle: [{ type: 'whole', to: 'key', w: 0.8 }],
+    }[id] ?? []), { depth: 2 });
+    expect(ego.edges.filter((e) => e.a === 'door' && e.b === 'key').map((e) => e.kind)).toEqual(['assoc', 'colloc']);
+    expect(ego.edges.filter((e) => e.from === 'key')).toHaveLength(1);
   });
 });
 

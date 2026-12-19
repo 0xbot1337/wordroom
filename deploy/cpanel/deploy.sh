@@ -11,10 +11,28 @@ DOCROOT="${DOCROOT:-$HOME/wordroom.by}"
 export PATH=/opt/alt/alt-nodejs24/root/usr/bin:$PATH
 export TOKIO_WORKER_THREADS=2 RAYON_NUM_THREADS=2 UV_THREADPOOL_SIZE=2
 cd "$APP"
-git pull --ff-only
+if [[ -n "${WORDROOM_REVISION:-}" ]]; then
+  [[ "$(git rev-parse HEAD)" == "$WORDROOM_REVISION" ]] || { echo "Unexpected release"; exit 1; }
+else
+  git pull --ff-only
+fi
 npm ci --no-audit --no-fund --loglevel=error
 npm run build -w web
-cp -a web/dist/. "$DOCROOT/"
+# WORDROOM_KEEP_DICTIONARY=1 publishes application changes without copying or reseeding vocabulary.
+if [[ "${WORDROOM_KEEP_DICTIONARY:-0}" == 1 ]]; then
+  test -s "$DOCROOT/data/manifest.json"
+  cmp -s web/dist/data/manifest.json "$DOCROOT/data/manifest.json" || { echo "Different dictionary versions, stopping before publication"; exit 1; }
+fi
+(cd server && node --env-file=.env scripts/migrate.js)
+for path in web/dist/*; do
+  [[ "$path" == web/dist/data && "${WORDROOM_KEEP_DICTIONARY:-0}" == 1 ]] && continue
+  [[ "$path" == web/dist/index.html || "$path" == web/dist/sw.js ]] && continue
+  cp -a "$path" "$DOCROOT/"
+done
+cp web/dist/index.html "$DOCROOT/index.html.new"
+mv "$DOCROOT/index.html.new" "$DOCROOT/index.html"
+cp web/dist/sw.js "$DOCROOT/sw.js.new"
+mv "$DOCROOT/sw.js.new" "$DOCROOT/sw.js"
 # Keep the Passenger block cPanel writes into .htaccess: add our rules only once, in front of it.
 if ! grep -q 'Wordroom static hosting' "$DOCROOT/.htaccess" 2>/dev/null; then
   { cat deploy/cpanel/.htaccess; echo; cat "$DOCROOT/.htaccess" 2>/dev/null || true; } > "$DOCROOT/.htaccess.new"
@@ -25,9 +43,10 @@ if ! grep -q 'Wordroom headers v2' "$DOCROOT/.htaccess"; then
   mv "$DOCROOT/.htaccess.new" "$DOCROOT/.htaccess"
 fi
 cd server
-node --env-file=.env scripts/migrate.js
-node scripts/words-from-data.js
-node --env-file=.env scripts/seed-words.js
+if [[ "${WORDROOM_KEEP_DICTIONARY:-0}" != 1 ]]; then
+  node scripts/words-from-data.js
+  node --env-file=.env scripts/seed-words.js
+fi
 mkdir -p tmp && touch tmp/restart.txt
 # LiteSpeed applies restart.txt lazily: end the running app process so the next request starts the new code
 # with the current server/.env (variables saved in the cPanel UI also reach it only after LiteSpeed's own restart).

@@ -3,7 +3,7 @@ import {settings,updateSettings,german} from '../../lib/store.js';
 import {navigate} from '../../lib/router.js';
 import {isDue} from '../../lib/srs.js';
 import {label,levels,loadWords,norm} from './lex.js';
-import {Session,Entry} from './Session.jsx';
+import {Session,Entry,hasSavedGermanSession} from './Session.jsx';
 import {Texts} from './Texts.jsx';
 import './german.css';
 
@@ -55,7 +55,7 @@ function Course({tab}){
  return <div class="page de-school">
  <header class="page-head"><div class="page-head__text"><p class="page-head__lead">Deutsch · {level}</p><h1>{title}</h1></div>
  {!mode&&<label class="de-row"><input type="checkbox" checked={!!s.trilingual} onChange={e=>updateSettings({trilingual:e.target.checked})}/>Три языка</label>}</header>
- {home&&<News/>}
+
  {error?<section>Не удалось открыть словарь. <button onClick={()=>location.reload()}>Повторить</button></section>:!words?<p role="status">Открываем немецкий словарь…</p>:
  mode?<><button onClick={finish}>← Закончить</button><Session words={words} mode={mode} finish={finish}/></>:
  tab==='dictionary'?<Dictionary words={words}/>:tab==='test'?<section><h2>Словарный тест</h2><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
@@ -63,10 +63,12 @@ function Course({tab}){
  <div class="de-row"><b>Уровень</b>{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{window.speechSynthesis?.cancel();updateSettings({deLevel:l})}}>{l}</button>)}</div>
  {daily&&<section class="de-hero"><h2>{seen?'Weiter geht’s!':'Guten Tag!'}</h2>
  {!s.deLevel&&<p>Выбери уровень выше или <a href="#/de/test">пройди тест</a>.</p>}
- <p>К повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
+ <button class="de-main" onClick={()=>start('daily')}>{hasSavedGermanSession()?'Продолжить занятие':'Начать занятие'} →</button>
+ <p>План · {s.deCount?s.deCount+' слов':(s.deMinutes||5)+' мин'} · к повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
  <div class="de-row">{[5,10,15,20].map(m=><button key={m} aria-pressed={!s.deCount&&m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m,deCount:0})}>{m} мин</button>)}</div>
  <div class="de-row"><small>Или по числу слов</small>{[10,20,30,50].map(n=><button key={n} aria-pressed={s.deCount===n} onClick={()=>updateSettings({deCount:n})}>{n}</button>)}</div>
- <button class="de-main" onClick={()=>start('daily')}>Начать занятие →</button></section>}
+ </section>}
+ {home&&seen>0&&<News/>}
  {home&&<div class="de-grid">{[['read','Чтение'],['dialog','Диалоги'],['listen','Аудирование'],['grammar','Грамматика']].map(([k,t])=><a class="panel" key={k} href={'#'+germanPath(k)}><strong>{t}</strong><span>Открыть →</span></a>)}</div>}
  {(home||tab==='stats')&&stats}
  {tab==='stats'&&<section><h2>Словарь · {level}</h2><p>В работе {levelWords.filter(w=>german.value.get(w.id)?.card).length} из {levelWords.length}</p>

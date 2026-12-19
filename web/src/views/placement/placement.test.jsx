@@ -63,6 +63,7 @@ describe('placement view', { timeout: 30000 }, () => {
   const text = () => root.textContent;
   const button = (label) => [...root.querySelectorAll('button, a')].find((b) => b.textContent.includes(label));
   const headword = () => root.querySelector('.headword')?.textContent;
+  const finished = () => Boolean(root.querySelector('.pl-result'));
   const ready = (label) => button(label) && !button(label).disabled && !button(label).getAttribute('aria-busy');
 
   beforeEach(async () => {
@@ -81,9 +82,9 @@ describe('placement view', { timeout: 30000 }, () => {
     button(label).click();
     await until(() => inSession.value === true);
     let steps = 0;
-    while (!text().includes('Твой уровень') && steps++ < 200) {
-      await until(() => text().includes('Твой уровень') || headword());
-      if (text().includes('Твой уровень')) break;
+    while (!finished() && steps++ < 200) {
+      await until(() => finished() || headword());
+      if (finished()) break;
       const en = headword();
       if (text().includes('Знаешь это слово?')) {
         const it = byEn.get(en);
@@ -95,17 +96,18 @@ describe('placement view', { timeout: 30000 }, () => {
         expect(options).toHaveLength(4);
         (knows(it) ? options.find((o) => o.textContent.includes(right)) : options.find((o) => !o.textContent.includes(right))).click();
       }
-      await until(() => text().includes('Твой уровень') || headword() !== en);
+      await until(() => finished() || headword() !== en);
     }
-    await until(() => text().includes('Твой уровень'));
+    await until(finished);
   }
 
   it('intro offers both variants and shows previous results', async () => {
     store.updateSettings({ placement: { level: 'B1', vocab: 4000, history: [{ at: Date.now(), variant: 'quick', fine: 'B1+', d: 5.6, size: 4300 }] } });
     render(<Placement query={{}} rng={rngFrom(5)} />, root);
     await until(() => ready('Начать быстрый тест'));
-    expect(text()).toContain('Быстрый · ≈3 мин');
-    expect(text()).toContain('Полный · ≈12–15 мин');
+    expect(text()).toContain('Около 3 минут');
+    expect(text()).toContain('Около 12–15 минут');
+    expect(text()).not.toContain('с точностью');
     expect(text()).toContain('Прошлые результаты');
     expect(text()).toMatch(/≈ 4\s300 слов/);
   });
@@ -115,18 +117,21 @@ describe('placement view', { timeout: 30000 }, () => {
     await play('Начать быстрый тест', { knows: (it) => it.d < 6 });
     await until(() => inSession.value === false);
     const h1 = root.querySelector('h1').textContent;
-    expect(h1).toMatch(/^Твой уровень — (B1\+|B2)$/);
+    expect(h1).toMatch(/^Для старта рекомендуем (B1|B2)$/);
     expect(root.querySelectorAll('.pl-bars__row')).toHaveLength(12);
-    expect(text()).toContain('Надёжность');
+    expect(text()).toContain('Расчётный диапазон');
+    expect(text()).toContain('Точность на независимой группе пока не проверена');
+    expect(text()).toContain('На слух — нет данных');
     const p = store.settings.value.placement;
     expect(p).toMatchObject({ variant: 'quick' });
     expect(p.bands).toHaveLength(12);
     expect(p.history).toHaveLength(1);
+    expect(p.history[0].range).toEqual(p.range);
     expect(['B1+', 'B2']).toContain(p.fine);
     expect(store.settings.value.level).toBe('A1'); // not changed until the learner accepts
 
     store.updateSettings({ onboardingDone: true });
-    button('Сделать мой уровень').click();
+    button('Выбрать уровень').click();
     expect(store.settings.value.level).toBe(p.level);
     expect(window.location.hash).toBe('#/');
   });
@@ -140,11 +145,11 @@ describe('placement view', { timeout: 30000 }, () => {
     };
     await play('Начать полный тест', { knows });
     expect(sawColloc).toBe(true);
-    expect(root.querySelector('h1').textContent).toMatch(/^Твой уровень — (B2|B2\+|B1\+)$/);
-    expect(text()).toMatch(/Коллокации и фразовые глаголы: верно \d+ из \d+/);
+    expect(root.querySelector('h1').textContent).toMatch(/^Для старта рекомендуем (B2|B1)$/);
+    expect(text()).toMatch(/Коллокации и фразовые глаголы — верно \d+ из \d+/);
     const first = store.settings.value.placement;
     expect(first.variant).toBe('full');
-    button('Применить:').click();
+    button('мин в день').click();
     expect(store.settings.value.dailyMinutes).toBeGreaterThanOrEqual(15);
     const words = store.itemsOf('words').length;
     button('Отметить слова ниже уровня как знакомые').click();
@@ -164,7 +169,7 @@ describe('placement view', { timeout: 30000 }, () => {
     await until(() => ready('Начать полный тест'));
     button('Начать полный тест').click();
     let guard = 0;
-    while (!text().includes('Твой уровень') && guard++ < 300) {
+    while (!finished() && guard++ < 300) {
       await tick(2);
       if (text().includes('Знаешь это слово?')) {
         const it = byEn.get(headword());
@@ -181,17 +186,48 @@ describe('placement view', { timeout: 30000 }, () => {
         await tick(260);
       }
     }
-    await until(() => text().includes('Твой уровень'));
-    expect(text()).toMatch(/На слух: верно \d из \d/);
+    await until(finished);
+    expect(text()).toMatch(/На слух — верно \d из \d/);
+    expect(text()).toContain('Этот этап на оценку запаса не влияет');
+  });
+
+  it('all no keeps the existing plan, progress and last result intact', async () => {
+    store.updateSettings({ onboardingDone: true, level: 'B2', dailyMinutes: 20, placement: { level: 'B1', vocab: 4200 } });
+    const before = store.settings.value;
+    render(<Placement rng={rngFrom(4)} />, root);
+    await play('Начать быстрый тест', { knows: () => false });
+    await until(() => !inSession.value);
+    expect(text()).toContain('Недостаточно данных');
+    expect(text()).toContain('Перевод слов — верно 0 из');
+    expect(text()).not.toMatch(/рекомендуем|Расчётный диапазон|мин в день|Отметить слова|Выбрать уровень/);
+    expect(root.querySelector('.pl-bars')).toBeNull();
+    expect(button('Продолжить по своему плану').getAttribute('href')).toBe('#/learn');
+    expect(store.settings.value).toBe(before);
+    expect(store.itemsOf('words')).toHaveLength(0);
+    button('Пройти ещё раз').click();
+    await until(() => ready('Начать полный тест'));
+    expect(text()).toContain('Прошлый ориентир для старта — B1');
+  });
+
+  it('an empty bank exits to a retry instead of a blank session', async () => {
+    configureData({ base: BASE, fetch: mockFetch({ 'manifest.json': manifest, 'placement.x.json': { items: [], pseudo: [] } }) });
+    render(<Placement />, root);
+    await until(() => ready('Начать быстрый тест'));
+    button('Начать быстрый тест').click();
+    await until(finished);
+    expect(text()).toContain('Не хватило разных заданий');
+    expect(text()).toContain('Перевод слов — нет данных');
+    expect(store.settings.value.placement).toBeNull();
+    expect(inSession.value).toBe(false);
   });
 
   it('warns about pseudo-words', async () => {
     render(<Placement query={{ from: 'onboarding' }} rng={rngFrom(9)} />, root);
     await play('Начать быстрый тест', { knows: () => true, lie: () => true });
-    expect(text()).toContain('Ты отметил несуществующие слова — результат может быть завышен');
-    expect(text()).toContain('низкая');
-    button('Начать занятие дня').click();
-    expect(window.location.hash).toBe('#/onboarding?step=3');
+    expect(text()).toContain('Недостаточно данных');
+    expect(text()).toContain('много выдуманных слов');
+    expect(store.settings.value.placement).toBeNull();
+    expect(button('Выбрать уровень самому').getAttribute('href')).toBe('#/onboarding?step=2');
   });
 
   it('asks before leaving a running test', async () => {
@@ -202,7 +238,7 @@ describe('placement view', { timeout: 30000 }, () => {
     root.querySelector('[aria-label="Прервать тест"]').click();
     await until(() => document.body.textContent.includes('Прервать тест?'));
     [...document.querySelectorAll('button')].find((b) => b.textContent === 'Прервать').click();
-    await until(() => text().includes('Быстрый · ≈3 мин'));
+    await until(() => ready('Начать быстрый тест'));
     await until(() => inSession.value === false);
   });
 

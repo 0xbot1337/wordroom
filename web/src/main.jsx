@@ -75,6 +75,14 @@ async function boot() {
   startContent();
   try {
     await store.load();
+    if(window.BroadcastChannel){
+      const profiles=new BroadcastChannel('wr-profile');
+      profiles.onmessage=async e=>{
+        if(e.data!==String(store.user.peek()?.id??'guest')){
+          await store.flush();location.reload();
+        }
+      };
+    }
   } catch (err) {
     console.error('[wordroom] storage failed', err);
     toastError('Не получилось открыть сохранённый прогресс. Новые ответы сохранятся только до закрытия вкладки.');

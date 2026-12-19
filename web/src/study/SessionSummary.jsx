@@ -44,6 +44,8 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
         {!cardsOnly && Boolean(s.selfRatings || s.skipped) && <p class="summary__lead">
           Самооценок — {s.selfRatings}, пропущено — {s.skipped}. В точность входят только проверяемые ответы.
         </p>}
+        {s.answers>0 && <p class="summary__lead">С первой попытки без помощи — {s.firstRight} из {s.unassisted}. С подсказкой — {s.assisted}. Повторных попыток — {s.corrections}.</p>}
+        {s.deferred>0 && <p class="summary__lead">Перенесли сложные слова на следующее занятие — {s.deferred}. Можешь разобрать их ниже.</p>}
       </div>
       <dl class="summary__stats">
         {tiles.map((tile) => (

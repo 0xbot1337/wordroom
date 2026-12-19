@@ -1,3 +1,4 @@
+import {api as reviewApi} from '../../lib/api.js';
 // Signed-in profile: name, email, Telegram, sync status, password, sign out, delete account.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RefreshCw, LogOut, Trash2, KeyRound, Send, Check, CloudCheck, CloudOff, WifiOff, Cloud } from 'lucide-preact';
@@ -322,6 +323,7 @@ export function Profile() {
         {(u.google || (offer.google && !isTelegram.value)) && <GoogleRow u={u} />}
       </Card>
 
+      <ReviewQueue key={u.id}/>
       <SyncCard />
 
       <Card padding="l" class="acc-card">
@@ -340,7 +342,7 @@ export function Profile() {
           <LogOut class="acc-row__icon" aria-hidden="true" />
           <div class="acc-row__text">
             <p class="acc-row__label">Выйти</p>
-            <p class="muted">Прогресс останется на этом устройстве, синхронизация остановится.{isTelegram.value ? ' В Telegram вход выполнится снова при следующем открытии.' : ''}</p>
+            <p class="muted">Прогресс останется в твоём профиле на этом устройстве. После выхода откроется отдельный гостевой профиль.{isTelegram.value ? ' В Telegram вход выполнится снова при следующем открытии.' : ''}</p>
           </div>
           <Button variant="secondary" icon={LogOut} loading={leaving} onClick={signOut}>Выйти</Button>
         </div>
@@ -358,4 +360,17 @@ export function Profile() {
       <DeleteDialog open={delOpen} onClose={() => setDelOpen(false)} needPassword={hasPassword} />
     </div>
   );
+}
+
+function ReviewQueue(){
+ const [rows,set]=useState([]),[error,fail]=useState('');
+ useEffect(()=>{reviewApi.get('/api/review').then(v=>{if(Array.isArray(v))set(v)}).catch(()=>{})},[]);
+ async function decide(id,decision){
+  try{await reviewApi.post('/api/review',{id,decision});set(rows=>rows.filter(r=>r.id!==id))}
+  catch{fail('Не удалось передать решение. Обнови страницу.')}
+ }
+ if(!rows.length)return null;
+ return <section><h2>Проверка материалов</h2>{error&&<p role="alert">{error}</p>}
+ {rows.map(r=><article key={r.id} class="panel"><h3>{r.scope}</h3><p>Оригинал · {r.original}</p><p>Правка · {r.replacement}</p>
+ <button onClick={()=>decide(r.id,'approved')}>Одобрить и опубликовать</button> <button onClick={()=>decide(r.id,'rejected')}>Отклонить</button></article>)}</section>
 }

@@ -15,6 +15,8 @@ import { __resetGraphStore, loadParsedGraph } from './graph-store.js';
 import { WordPanel, ConnectionGroups, canLearn } from './WordPanel.jsx';
 import { MapFilters, MapLegend, ZoomControls } from './MapControls.jsx';
 import LocalGraph, { viewBox, wordPath } from './LocalGraph.jsx';
+import WordMap from './Map.jsx';
+import { MapSearch } from './MapSearch.jsx';
 import { webglAvailable } from './webgl.js';
 import { pickOption } from '../../../test/select-utils.js';
 
@@ -102,6 +104,23 @@ async function until(fn, timeout = 3000) {
   throw new Error(`condition not met: ${fn}`);
 }
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.includes(text));
+function screenWidth(width) {
+  vi.stubGlobal('matchMedia', (q) => {
+    const [, bound, pixels] = q.match(/(min|max)-width: (\d+)px/) || [];
+    return {
+      matches: bound === 'min' ? width >= Number(pixels) : bound === 'max' && width <= Number(pixels),
+      addEventListener() {}, removeEventListener() {},
+    };
+  });
+}
+function key(el, key) {
+  el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+function type(input, text) {
+  input.focus();
+  input.value = text;
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+}
 const syncSchedule = (fn) => fn(null);
 
 // ------------------------------------------------------------------ pure logic
@@ -302,6 +321,7 @@ describe('render', () => {
   afterEach(() => {
     render(null, root);
     root.remove();
+    vi.unstubAllGlobals();
     document.body.innerHTML = '';
   });
 
@@ -429,30 +449,159 @@ describe('render', () => {
     expect(byText(root, 'button', 'Попробовать ещё раз')).toBeTruthy();
   });
 
-  it('Map view: loads the graph, falls back without WebGL, finds a word and opens it', async () => {
-    const { default: WordMap } = await import('./Map.jsx');
-    render(<WordMap params={{ id: 'A1:happy' }} query={{}} />, root);
+  it('search keeps the active option in sync and submits it from the keyboard', async () => {
+    const pick = vi.fn();
+    render(<MapSearch inGraph={() => true} onPick={pick} />, root);
+    const input = root.querySelector('[role="combobox"]');
+    type(input, 'hap');
+    await until(() => root.querySelectorAll('[role="option"]').length === 2);
+    key(input, 'ArrowDown');
+    await until(() => root.querySelector('[aria-selected="true"]')?.textContent.includes('happen'));
+    expect(input.getAttribute('aria-activedescendant')).toBe(root.querySelector('[aria-selected="true"]').id);
+    root.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(pick).toHaveBeenCalledWith('A1:happen');
+    await until(() => input.getAttribute('aria-expanded') === 'false');
+  });
+
+  it('without graphics, deep links, search by a second translation and filters work in the list', async () => {
+    render(<WordMap params={{ id: 'A1:happy' }} />, root);
     await until(() => root.textContent.includes('Карта не открылась'));
     expect(root.textContent).toContain('WebGL');
     expect(root.textContent).toMatch(/7 слов и 5 связей/);
-    // /map/:id focuses that word: phone width → bottom sheet with the word
-    await until(() => document.querySelector('.map-sheet'));
-    expect(document.querySelector('.map-sheet .sheet__title').textContent).toBe('happy');
-    // close and search
+    expect(root.querySelector('[data-value="list"]').getAttribute('aria-checked')).toBe('true');
+    expect(root.querySelector('.map-stage').hidden).toBe(true);
+    await until(() => document.querySelector('.map-sheet .sheet__title')?.textContent === 'happy');
     document.querySelector('.map-sheet [data-modal-close]').click();
-    await until(() => !document.querySelector('.map-sheet .sheet__title') || document.querySelector('.overlay.is-closing'));
+    await until(() => !document.querySelector('.map-sheet'));
     const input = root.querySelector('input[type="search"]');
-    input.dispatchEvent(new Event('focus'));
-    input.value = 'радост';
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    await until(() => root.querySelector('[role="option"]'));
-    expect(root.querySelector('[role="option"]').textContent).toContain('glad');
-    root.querySelector('form[role="search"]').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-    await until(() => document.querySelector('.map-sheet .sheet__title')?.textContent === 'glad');
-    // filters (phone: sheet)
+    type(input, 'радостн');
+    await until(() => root.querySelectorAll('.map-list__row').length === 1);
+    const row = root.querySelector('.map-list__row');
+    expect(row.textContent).toContain('glad');
+    expect(row.textContent).toContain('радостный');
+    root.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    expect(document.activeElement).toBe(row);
+    row.click();
+    await until(() => document.activeElement?.hasAttribute('data-modal-close'));
+    expect(document.querySelector('.map-sheet .sheet__title').textContent).toBe('glad');
+    key(document.activeElement, 'Escape');
+    await until(() => document.activeElement === row);
     root.querySelector('button[aria-label="Фильтры"]').click();
     await until(() => byText(document.body, '.sheet__title', 'Фильтры'));
     byText(document.body, 'button.chip', 'A2').click();
     await until(() => /1 слово и 0 связей по фильтрам/.test(root.textContent));
+    expect(root.querySelector('.map-list [role="status"]').textContent).toContain('Ничего не найдено');
+    document.querySelector('[data-modal-close]').click();
+    await until(() => !document.querySelector('.sheet'));
+    byText(root, 'button', 'Показать всё').click();
+    await until(() => root.querySelectorAll('.map-list__row').length === 7);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('on a phone the list opens first, supports paging and does not probe for graphics', async () => {
+    screenWidth(360);
+    const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext');
+    try {
+      __resetGraphStore(parseGraph({
+        nodes: Array.from({ length: 28 }, (_, i) => [`A1:word${String(i).padStart(2, '0')}`, i, 0, 1, 0, 0]),
+        edges: [],
+      }));
+      render(<WordMap />, root);
+      await until(() => root.querySelectorAll('.map-list__row').length === 24);
+      expect(getContext).not.toHaveBeenCalled();
+      expect(root.textContent).not.toContain('Карта не открылась');
+      const rows = root.querySelectorAll('.map-list__row');
+      rows[0].focus();
+      key(rows[0], 'ArrowDown');
+      expect(document.activeElement).toBe(rows[1]);
+      key(rows[1], 'End');
+      expect(document.activeElement).toBe(rows[23]);
+      key(rows[23], 'Home');
+      expect(document.activeElement).toBe(rows[0]);
+      byText(root, '.map-list__nav button', 'Дальше').click();
+      await until(() => root.querySelectorAll('.map-list__row').length === 4);
+      expect(document.activeElement).toBe(root.querySelector('.map-list__rows'));
+      expect(root.querySelector('.map-list__nav').textContent).toContain('25–28 из 28');
+      type(root.querySelector('input'), 'word02');
+      await until(() => root.querySelector('.map-list__row')?.textContent.includes('word02'));
+    } finally { getContext.mockRestore(); }
+  });
+
+  it('keeps focus on a new desktop card and returns to the original row on Escape', async () => {
+    screenWidth(1366);
+    render(<WordMap />, root);
+    await until(() => byText(root, '.map-list__row', 'счастливый'));
+    const opener = byText(root, '.map-list__row', 'happy');
+    opener.focus();
+    opener.click();
+    await until(() => document.activeElement?.textContent === 'happy');
+    expect(root.querySelector('.map-workspace.has-panel > .map-panel--aside')).toBeTruthy();
+    expect(opener.getAttribute('aria-current')).toBe('true');
+    const next = byText(root, '.map-conn__word', 'sad');
+    next.focus();
+    next.click();
+    await until(() => document.activeElement?.textContent === 'sad');
+    key(document.activeElement, 'Escape');
+    await until(() => document.activeElement === opener);
+    expect(root.querySelector('.map-panel')).toBeNull();
+  });
+
+  it('opens phrasal entries and particle connections through the phone list', async () => {
+    screenWidth(360);
+    configureData({ base: BASE, fetch: mockFetch({
+      'manifest.json': { ...FILES['manifest.json'], files: { phrasal: 'phrasal.json' } },
+      'phrasal.json': {
+        groups: { particles: { 'p:up': ['up'] }, verbs: { 'v:give': ['give'] } },
+        entries: [{ id: 'pv-give-up', en: 'give up', ru: 'сдаваться', level: 'B1', groups: ['p:up', 'v:give'] }],
+      },
+    }) });
+    render(<WordMap query={{ mode: 'phrasal' }} />, root);
+    await until(() => root.querySelectorAll('.map-list__row').length === 3);
+    const opener = byText(root, '.map-list__row', 'сдаваться');
+    opener.focus();
+    opener.click();
+    await until(() => document.activeElement?.hasAttribute('data-modal-close'));
+    const particle = byText(document, '.map-sheet .map-conn__word', 'up');
+    particle.focus();
+    particle.click();
+    await until(() => document.activeElement?.textContent === 'up');
+    expect(document.querySelector('.map-sheet .map-conn__translation').textContent).toBe('сдаваться');
+    key(document.activeElement, 'Escape');
+    await until(() => document.activeElement === opener);
+  });
+
+  it.each([360, 768, 1366, 1920])('semantic map at %i px keeps controls outside the drawing and provides two steps in the list', async (width) => {
+    screenWidth(width);
+    render(<WordMap query={{ mode: 'semantic', w: 'A1:happy' }} />, root);
+    await until(() => root.querySelector('.map-panel--sem .map-conn__word'));
+    const list = root.querySelector('[data-value="list"]');
+    expect(list.getAttribute('aria-checked')).toBe(String(width === 360));
+    if (width === 360) {
+      expect(root.querySelector('.sem-svg')).toBeNull();
+      root.querySelector('[data-value="graph"]').click();
+    }
+    await until(() => root.querySelector('.sem-svg'));
+    const stage = root.querySelector('.map-stage');
+    for (const selector of ['.map-top', '.map-zoom', '.map-panel', '.map-legend']) {
+      expect(root.querySelector(selector)).toBeTruthy();
+      expect(stage.querySelector(selector)).toBeNull();
+    }
+    const group = root.querySelector('.sem-svg > g');
+    root.querySelector('button[aria-label="Приблизить"]').click();
+    expect(group.getAttribute('transform')).toContain('scale(1.4)');
+    root.querySelector('.map-center').click();
+    expect(group.getAttribute('transform')).toBe('translate(0 0) scale(1)');
+    byText(root, '[role="radio"]', '2 шага').click();
+    await until(() => root.querySelector('.map-conn').textContent.includes('cheerful'));
+    expect(root.querySelectorAll('.map-conn__group').length).toBeGreaterThan(3);
+    list.click();
+    await until(() => !root.querySelector('.sem-svg'));
+    expect(root.querySelector('.map-conn').textContent).toContain('Связи на втором шаге');
+    const link = byText(root, '.map-conn__word', 'cheerful');
+    link.focus();
+    link.click();
+    await until(() => document.activeElement?.textContent === 'cheerful');
+    byText(root, '.map-crumbs__item', 'happy').click();
+    await until(() => document.activeElement?.textContent === 'happy');
   });
 });
