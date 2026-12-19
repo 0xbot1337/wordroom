@@ -72,6 +72,24 @@ describe('grammar views', () => {
     await until(() => store.theory.value.grammar['01-simple']?.read);
   });
 
+  it('preserves unsubmitted answers on a round trip through a word',async()=>{
+    const props={params:{id:'01-simple'}};
+    const field=()=>root.querySelector('input.gp-input');
+    mount(GrammarPractice,props);
+    await until(field);
+    field().value='still drafting';
+    field().dispatchEvent(new Event('input',{bubbles:true}));
+    await new Promise(resolve=>setTimeout(resolve,0));
+    const from=location.href;
+    history.replaceState({},'','#/word/A1%3Abook');
+    render(null,root);
+    history.replaceState({},'',from);
+    mount(GrammarPractice,props);
+    await until(field);
+    expect(field().value).toBe('still drafting');
+    expect(store.theory.peek().grammar).toEqual({});
+  });
+
   it('checks typed answers and saves the score', async () => {
     mount(GrammarPractice, { params: { id: '01-simple' } });
     await until(() => root.querySelector('input.gp-input'));

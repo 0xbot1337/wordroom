@@ -1,9 +1,9 @@
 // «/grammar/:id/practice» — interactive workbook: typed gaps, choice, text gap-fill and self-check
 // exercises. Scores go to the synced kv `theory` (grammar[id].practice[exerciseId] = { ok, total, at }).
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ChevronLeft, ChevronDown, Check, X, Lightbulb, Star, Eye, RotateCcw, Dumbbell, BookText } from 'lucide-preact';
 import { Button, Card, Chip, EmptyState, ErrorState, ProgressBar, Skeleton, cx } from '../../components/index.js';
-import { theory, updateTheory } from '../../lib/store.js';
+import { theory, updateTheory, user } from '../../lib/store.js';
 import { getLessonsIndex, getLessonFile } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
@@ -68,8 +68,14 @@ function gapWidth(item, g) {
   return len > 14 ? 22 : len > 8 ? 15 : 10;
 }
 
-function Exercise({ ex, lessonId, open, onToggle, rule, targeted }) {
-  const [st, setSt] = useState(freshState);
+// An excursion to a word page must not submit or discard an unfinished workbook.
+// Hold only the last workbook in this tab, never in a synced learner record.
+let lastWorkbook = null;
+function Exercise({ ex, lessonId, open, onToggle, rule, targeted, workbook }) {
+  const [st, setSt] = useState(()=>workbook.answers.get(ex.id) ?? freshState());
+  useLayoutEffect(()=>{
+    if (open) workbook.answers.set(ex.id,st);
+  },[workbook,open,st]);
   const rootRef = useRef(null);
   const saved = lessonProgress(theory.value, lessonId).practice[ex.id];
   const self = isSelfCheck(ex);
@@ -363,9 +369,33 @@ export default function GrammarPractice({ params = {}, query = {} }) {
   const entry = idx.data?.grammar?.find((l) => l.id === id) ?? null;
   const reading = useAsync(() => entry?.file ? getLessonFile(entry.file) : null, [entry?.file]);
   const work = useAsync(() => (entry?.practice ? getLessonFile(entry.practice) : null), [entry?.practice]);
-  const [level, setLevel] = useState('');
-  const [complexOnly, setComplexOnly] = useState(false);
-  const [openId, setOpenId] = useState(null);
+  const owner=user.value?.id??'guest';
+  const workbook=useMemo(()=>{
+    const key=JSON.stringify([owner,id,query.exercise??null,window.history.state?.idx??0]);
+    const previous=lastWorkbook;
+    lastWorkbook=null;
+    return previous?.key===key ? previous : {key,answers:new Map()};
+  },[id,owner,query.exercise]);
+  const [level, setLevel] = useState(workbook.level??'');
+  const [complexOnly, setComplexOnly] = useState(workbook.complexOnly??false);
+  const [openId, setOpenId] = useState(workbook.openId??null);
+  useLayoutEffect(()=>{
+    Object.assign(workbook,{openId,level,complexOnly});
+  },[workbook,openId,level,complexOnly]);
+  useLayoutEffect(()=>{
+    const remember=()=>{workbook.scroll=window.scrollY};
+    window.addEventListener('scroll',remember,{passive:true});
+    return ()=>{
+      window.removeEventListener('scroll',remember);
+      if(location.hash.startsWith('#/word/') && (user.peek()?.id??'guest')===owner)lastWorkbook=workbook;
+    };
+  },[workbook]);
+  useEffect(()=>{
+    if(!work.data||!workbook.scroll)return;
+    const top=workbook.scroll;
+    const frame=requestAnimationFrame(()=>window.scrollTo({top,behavior:'instant'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[work.data,workbook]);
   const th = theory.value;
 
   useEffect(() => {
@@ -438,7 +468,7 @@ export default function GrammarPractice({ params = {}, query = {} }) {
               {p.text && <p class="muted gp-part__text"><Md text={p.text} /></p>}
               <div class="gp-list">
                 {p.exercises.map((e) => (
-                  <Exercise key={e.id} ex={e} targeted={String(e.id) === query.exercise}
+                  <Exercise key={e.id} workbook={workbook} ex={e} targeted={String(e.id) === query.exercise}
                     rule={openId === e.id ? ruleFor(reading.data?.sections ?? [], p, e) : null} lessonId={id} open={openId === e.id} onToggle={() => setOpenId(openId === e.id ? null : e.id)} />
                 ))}
               </div>

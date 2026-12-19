@@ -77,6 +77,8 @@ async function poolFor(items, collection) {
 export function SessionPlayer({ resumeDaily=false, restored=null, activities = [], queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
   const [practiced,setPracticed]=useState(false);
   const [quiet, setQuiet] = useState(restored?.quiet??false);
+  const initialOwner=useRef(user.peek()?.id??null);
+  const sameOwner=()=>initialOwner.current===(user.peek()?.id??null);
   const resumeId=useRef(restored?.id || String(user.peek()?.id??'guest')+'-'+Date.now());
   const committed=useRef(null);
   const [answered, setAnswered] = useState(null);
@@ -127,7 +129,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
         poolFor(items, collection).catch(() => [...items.values()]),
         first ? Promise.race([loadDetails(items.get(first.key)), wait(DETAILS_WAIT)]) : null,
       ]);
-      if (!alive) return;
+      if (!alive || !sameOwner()) return;
       if(restored && source===restored.session && session.queue.length!==source.queue.length)
         throw new Error('Для продолжения нужны все материалы занятия. Подключись к сети или собери новый план на главной.');
       if(restored && source===restored.session && isFinished(session)) timeSaved.current=true;
@@ -174,6 +176,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   };
 
   const commit = () => {
+    if(!sameOwner())return null;
     const p = pending.current;
     const s = sessionRef.current;
     const e = s ? current(s) : null;
@@ -240,6 +243,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   const commitRef = useRef(null);
   commitRef.current = commit;
   useEffect(() => () => {
+    if(!sameOwner())return;
     commitRef.current?.();
     if (!timeSaved.current) {
       timeSaved.current = true;
