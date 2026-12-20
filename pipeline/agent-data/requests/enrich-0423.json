@@ -1,0 +1,726 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:vanity",
+   "en": "vanity",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "тщеславие; суета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "feelings of excessive pride",
+     "ru": "тщеславие; суета"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being valueless or futile",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "low table with mirror or mirrors where one sits while dressing or applying makeup",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A washbasin installed into a permanently fixed storage unit, used as an item of bathroom furniture",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "conceit",
+     "self-love"
+    ],
+    "ant": [],
+    "fam": [
+     "vain"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ox",
+   "en": "ox",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "бык; вол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ox is an adult male of the cattle family whose sex organs have been removed",
+     "ru": "бык; вол",
+     "ex": "a yoke of oxen"
+    },
+    {
+     "pos": "noun",
+     "def": "Any bovine animal (genus Bos)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bullock",
+     "steer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:infantry",
+   "en": "infantry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пехота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Infantry are soldiers who fight on land",
+     "ru": "пехота"
+    },
+    {
+     "pos": "noun",
+     "def": "Infantry is the part of an army that consists of infantry soldiers",
+     "ru": "пехота"
+    },
+    {
+     "pos": "noun",
+     "def": "A regiment of infantry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Infants; children",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "foot"
+    ],
+    "ant": [],
+    "fam": [
+     "infantryman"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:blah",
+   "en": "blah",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "балабольство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nonsense, idle, meaningless word",
+     "ru": "балабольство"
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of discomfort, boredom, depression etc",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Dull, uninteresting, boring",
+     "ru": null,
+     "ex": "Well, the new restaurant seems nice, but their menu is a little blah."
+    },
+    {
+     "pos": "adj",
+     "def": "Low in spirit or health; down",
+     "ru": null,
+     "ex": "I decided to go exercise rather than sit around all day feeling blah."
+    },
+    {
+     "pos": "interj",
+     "def": "Imitative of idle, meaningless talk; used sometimes in a slightly derogatory manner to mock or downplay another's words, or to show disinterest in a diatribe",
+     "ru": "бла-бла-бла",
+     "ex": "Yeah, yeah, blah blah blah, Mom, you said this all yesterday."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "rant"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "blah blah blah"
+    ]
+   }
+  },
+  {
+   "key": "B2:parody",
+   "en": "parody",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "пародировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you parody, you make a parody of something",
+     "ru": "пародировать",
+     "ex": "The comedy movie parodied the entire Western genre."
+    },
+    {
+     "pos": "noun",
+     "def": "A parody is a performance that imitates the style of another work with exaggeration",
+     "ru": "пародия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:intro",
+   "en": "intro",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "вступление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An intro is the first or opening part, before the main part",
+     "ru": "вступление"
+    },
+    {
+     "pos": "noun",
+     "def": "The opening sequence at beginning of a film, television program, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small demo produced to promote one's demogroup or for a competition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To introduce",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "introduction",
+     "presentation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wherein",
+   "en": "wherein",
+   "pos": "conj",
+   "level": "B2+",
+   "ru": "там",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "Where, or in which location",
+     "ru": "там"
+    },
+    {
+     "pos": "conj",
+     "def": "During which",
+     "ru": null
+    },
+    {
+     "pos": "conj",
+     "def": "How, or in what way",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "where"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:veterinary",
+   "en": "veterinary",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "ветеринарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Veterinary medicine, care, drugs, etc., are related to the care and treatment of animals by a veterinarian",
+     "ru": "ветеринарный",
+     "ex": "Max used all his veterinary knowledge to save the goose stuck in the fence."
+    },
+    {
+     "pos": "noun",
+     "def": "A veterinary surgeon; a veterinarian",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "veterinarian"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:internally",
+   "en": "internally",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "внутренне; внутри",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a way that relates to the inside of something",
+     "ru": "внутренне"
+    },
+    {
+     "pos": "adv",
+     "def": "With regard to internal affairs",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Inwardly; spiritually",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "externally"
+    ],
+    "fam": [
+     "internal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:oops",
+   "en": "oops",
+   "pos": "interj",
+   "level": "B2+",
+   "ru": "ой",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "You say oops when you make a small mistake, do something by accident, or fall down",
+     "ru": "ой",
+     "ex": "Oops! I left the lid off the ketchup."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to indicate mild surprise or shock",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A minor mistake or unforeseen difficulty",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a mistake; to blunder",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prostitution",
+   "en": "prostitution",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "проституция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Debasement for profit or impure motives",
+     "ru": "проституция",
+     "ex": "The television advertising job was a prostitution of the talents of one of the great writers of the century."
+    },
+    {
+     "pos": "noun",
+     "def": "offering sexual intercourse for pay",
+     "ru": null,
+     "ex": "His addiction brought him to the point that prostitution was the only means he had to survive."
+    },
+    {
+     "pos": "noun",
+     "def": "Engaging in sexual activity with another person in exchange for goods (not necessarily money) or services",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "prostitute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:quartz",
+   "en": "quartz",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кварц",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The most abundant mineral on the earth's surface, of chemical composition silicon dioxide, SiO₂",
+     "ru": "кварц"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "crystal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fetus",
+   "en": "fetus",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "зародыш; плод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An unborn or unhatched vertebrate showing signs of the mature animal",
+     "ru": "зародыш; плод"
+    },
+    {
+     "pos": "noun",
+     "def": "A fetus is a human embryo after 8 weeks of gestation",
+     "ru": null,
+     "ex": "The sequence is: molecules in reproductive systems, then gametes, zygotes, morulas, blastocysts, and then fetuses."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:genital",
+   "en": "genital",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "половой; генитальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "About or related to the outer sex organs (penis and vagina)",
+     "ru": "половой"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the genitalia",
+     "ru": "генитальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to psychosexual development during puberty",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:erosion",
+   "en": "erosion",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "эрозия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The result of having been worn away or eroded, as by a glacier on rock or the sea on a cliff face",
+     "ru": "эрозия"
+    },
+    {
+     "pos": "noun",
+     "def": "The changing of a surface by mechanical action, friction, thermal expansion contraction, or impact",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Destruction by abrasive action of fluids",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The gradual loss of something as a result of an ongoing process",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "wearing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "soil erosion"
+    ]
+   }
+  },
+  {
+   "key": "C1:hassle",
+   "en": "hassle",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "морока; хлопоты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hassle is something that is more difficult than it should be because of problems",
+     "ru": "морока",
+     "ex": "I went through a lot of hassle to be the first to get a ticket."
+    },
+    {
+     "pos": "noun",
+     "def": "disorderly fighting",
+     "ru": "ссора"
+    },
+    {
+     "pos": "noun",
+     "def": "An action which is not worth the difficulty involved",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you hassle someone, you give that person a hard time, annoy or a bother",
+     "ru": "надоедать; донимать",
+     "ex": "The unlucky boy was hassled by a gang of troublemakers on his way home."
+    },
+    {
+     "pos": "verb",
+     "def": "Trying to start a fight",
+     "ru": "спорить; ссориться"
+    },
+    {
+     "pos": "adj",
+     "def": "hassling; hasslesome",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "trouble",
+     "bother",
+     "fuss"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:slate",
+   "en": "slate",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "назначать; планировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "cover with slate",
+     "ru": "назначать; планировать",
+     "ex": "The old church ledgers show that the roof was slated in 1775."
+    },
+    {
+     "pos": "verb",
+     "def": "To expect (something) with a (strong) degree of certainty; to anticipate, to predict",
+     "ru": "предназначать",
+     "ex": "The next version of our software is slated to be the best release ever."
+    },
+    {
+     "pos": "verb",
+     "def": "designate or schedule",
+     "ru": "наметить; намечать",
+     "ex": "The election was slated for November 2nd."
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of such stone, usually cut into a rectangular shape, used as a tile for flooring, roofing, etc",
+     "ru": "шифер; шиферная плита"
+    },
+    {
+     "pos": "noun",
+     "def": "(formerly) a writing tablet made of slate",
+     "ru": "грифельная доска"
+    },
+    {
+     "pos": "adj",
+     "def": "Having the bluish-grey colour of slate (noun etymology 1, noun sense 4)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:conceptual",
+   "en": "conceptual",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "концептуальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A conceptual framework, model, understanding, etc. relates to thinking and ideas",
+     "ru": "концептуальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Existing only in the imagination",
+     "ru": null,
+     "ex": "We defined a conceptual model before designing the real thing."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to conceptualism",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ideal",
+     "imaginary"
+    ],
+    "ant": [],
+    "fam": [
+     "conceptualize",
+     "concept",
+     "conceptually"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:slit",
+   "en": "slit",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "щель; разрез",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A slit is a narrow cut or opening",
+     "ru": "щель; разрез"
+    },
+    {
+     "pos": "verb",
+     "def": "If you slit something, you cut a narrow opening on it",
+     "ru": "разрезать",
+     "ex": "He slit the bag open and the rice began pouring out."
+    },
+    {
+     "pos": "verb",
+     "def": "To split into strips by lengthwise cuts",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a cut narrow opening",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:commandment",
+   "en": "commandment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "заповедь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rule or law that is commanded, often by a god",
+     "ru": "заповедь"
+    },
+    {
+     "pos": "noun",
+     "def": "something that is commanded",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "command"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,704 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:bookshelf",
+   "en": "bookshelf",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "книжная полка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bookshelf is a shelf that hold books",
+     "ru": "книжная полка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "book"
+    ],
+    "coll": [
+     "fill the bookshelf",
+     "small bookshelf",
+     "dusty bookshelf"
+    ]
+   }
+  },
+  {
+   "key": "A2:dressed",
+   "en": "dressed",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "одетый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Wearing clothes; attired (now often with qualifying word)",
+     "ru": "одетый"
+    },
+    {
+     "pos": "adj",
+     "def": "Having been subjected to a preparatory process or treatment; treated, prepared",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Prepared for eating, especially by the addition of specific condiments or dressing",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Wearing a dress",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "robed",
+     "garbed",
+     "attired"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "all dressed",
+     "dressed up",
+     "get dressed",
+     "dressed to kill"
+    ]
+   }
+  },
+  {
+   "key": "A2:chirp",
+   "en": "chirp",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "щебет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pulse of signal whose frequency sweeps through a band of frequencies for the duration of the pulse; the quality of having a such a variation in frequency",
+     "ru": "щебет"
+    },
+    {
+     "pos": "noun",
+     "def": "A chirp is a short, sharp, high-pitched sound by an insect or a small bird",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a short, sharp, cheerful note, as of small birds or crickets; to chitter; to twitter",
+     "ru": "щебетать; чирикать"
+    },
+    {
+     "pos": "verb",
+     "def": "make high-pitched sounds",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:dizzy",
+   "en": "dizzy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "испытывающий головокружение",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Producing giddiness",
+     "ru": "испытывающий головокружение",
+     "ex": "We climbed to a dizzy height."
+    },
+    {
+     "pos": "adj",
+     "def": "having or causing a whirling sensation; liable to falling",
+     "ru": null,
+     "ex": "I stood up too fast and felt dizzy."
+    },
+    {
+     "pos": "adj",
+     "def": "Empty-headed, scatterbrained or frivolous; ditzy",
+     "ru": null,
+     "ex": "My new secretary is a dizzy blonde."
+    },
+    {
+     "pos": "adj",
+     "def": "simple, half-witted",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you dizzy a person, you make them dizzy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "giddy",
+     "woozy"
+    ],
+    "ant": [],
+    "fam": [
+     "dizziness"
+    ],
+    "coll": [
+     "dizzy heights",
+     "dizzy spell",
+     "dizzy with joy"
+    ]
+   }
+  },
+  {
+   "key": "A2:brainstorm",
+   "en": "brainstorm",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "затмение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brainstorm is a sudden thought that solves a problem",
+     "ru": "затмение",
+     "ex": "I had been working on the problem for weeks, and then I had a brainstorm and saw that the solution was easy."
+    },
+    {
+     "pos": "noun",
+     "def": "A brainstorm is a brainstorming session",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brainstorm is an unexpected mental error",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "try to solve a problem by thinking intensely about it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you brainstorm, you engage in a group discussion to think of ideas",
+     "ru": null,
+     "ex": "I need you to brainstorm some suggestions for next week's activity schedule."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "insight"
+    ],
+    "ant": [],
+    "fam": [
+     "brain",
+     "brainstorming"
+    ],
+    "coll": [
+     "brainstorm ideas",
+     "group brainstorm",
+     "brainstorm session"
+    ]
+   }
+  },
+  {
+   "key": "A2:washing machine",
+   "en": "washing machine",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "стиральная машина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A washing machine is a machine that washes clothes",
+     "ru": "стиральная машина",
+     "ex": "She put all the dirty clothes in the washing machine."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "washer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:seaside",
+   "en": "seaside",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "берег моря; побережье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The area by and around the sea; including the beach, promenade or cliffs",
+     "ru": "берег моря; побережье",
+     "ex": "This summer, I'm going to the seaside at Weymouth. I'm very excited about it!"
+    },
+    {
+     "pos": "adj",
+     "def": "At or related to a seaside",
+     "ru": "приморский",
+     "ex": "We stayed in a seaside hotel and ate fresh seafood every night, all week long."
+    },
+    {
+     "pos": "adv",
+     "def": "At the seaside",
+     "ru": null,
+     "ex": "We dined seaside and watched the gulls' antics."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seaboard"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "at the seaside",
+     "seaside resort"
+    ]
+   }
+  },
+  {
+   "key": "A2:blackboard",
+   "en": "blackboard",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "доска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blackboard is a large, flat piece of slate, typically hung in a classroom and written on with erasable chalk",
+     "ru": "доска"
+    },
+    {
+     "pos": "verb",
+     "def": "To use a blackboard to assist in an informal discussion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chalkboard"
+    ],
+    "ant": [],
+    "fam": [
+     "black"
+    ],
+    "coll": [
+     "clean the blackboard",
+     "on the blackboard"
+    ]
+   }
+  },
+  {
+   "key": "A2:olive oil",
+   "en": "olive oil",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "оливковое масло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Olive oil is an oil pressed out of olives, used in cooking and as a dressing",
+     "ru": "оливковое масло"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:banking",
+   "en": "banking",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "банковское дело",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Banking is the job or business of managing a bank",
+     "ru": "банковское дело"
+    },
+    {
+     "pos": "noun",
+     "def": "A horizontal turn",
+     "ru": "крен; вираж"
+    },
+    {
+     "pos": "noun",
+     "def": "The business of managing a bank",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Investment banking",
+     "ru": "банковское дело; банкинг",
+     "ex": "She became an analyst in banking after graduation, choosing that career path over sales and trading."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bank"
+    ],
+    "coll": [
+     "banking house",
+     "banking hours"
+    ]
+   }
+  },
+  {
+   "key": "A2:alarm clock",
+   "en": "alarm clock",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "будильник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An alarm clock is a clock that makes a sound at a certain time. People use alarm clocks to wake up from sleep at a time they choose",
+     "ru": "будильник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alarm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:racket",
+   "en": "racket",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ракетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A racket is a stick with a handle connected to a round frame that is strung with wire, sinew, or plastic cords, and used to hit a ball",
+     "ru": "ракетка",
+     "ex": "He bought a new tennis racket two days ago."
+    },
+    {
+     "pos": "noun",
+     "def": "A racket is a loud noise",
+     "ru": "шум; гам",
+     "ex": "Power tools work quickly, but they sure make a racket."
+    },
+    {
+     "pos": "noun",
+     "def": "A racket is an illegal scheme for profit",
+     "ru": "мошенничество; жульничество"
+    },
+    {
+     "pos": "noun",
+     "def": "A broad wooden shoe or patten for a man or horse, to allow walking on marshy or soft ground",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you racket something, you hit it with a racket",
+     "ru": "вести веселый"
+    },
+    {
+     "pos": "verb",
+     "def": "If you racket, you make a clatterring noise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bat",
+     "paddle"
+    ],
+    "ant": [],
+    "fam": [
+     "racketeer",
+     "racketeering"
+    ],
+    "coll": [
+     "tennis racket"
+    ]
+   }
+  },
+  {
+   "key": "A2:businesswoman",
+   "en": "businesswoman",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бизнесвумен; деловая женщина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A businesswoman is a woman whose profession is business",
+     "ru": "бизнесвумен; деловая женщина"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "successful businesswoman",
+     "busy businesswoman",
+     "young businesswoman"
+    ]
+   }
+  },
+  {
+   "key": "A2:mineral water",
+   "en": "mineral water",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "минеральная вода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "water naturally or artificially impregnated with mineral salts or gasses; often effervescent; often used therapeutically",
+     "ru": "минеральная вода"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:grocery store",
+   "en": "grocery store",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "продуктовый магазин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a marketplace where groceries are sold",
+     "ru": "продуктовый магазин"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grocery",
+     "market"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:swimming costume",
+   "en": "swimming costume",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "купальник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "tight fitting garment worn for swimming",
+     "ru": "купальник"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "swimsuit",
+     "swimwear",
+     "bathing suit"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:cooler",
+   "en": "cooler",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ледник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cooler is a box that is used with ice to help keep things cold",
+     "ru": "ледник"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything which cools",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device for refrigerating dead bodies in a morgue",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an iced drink especially white wine and fruit juice",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cool"
+    ],
+    "coll": [
+     "water cooler",
+     "air cooler",
+     "cooler bag",
+     "wine cooler",
+     "cooler air"
+    ]
+   }
+  },
+  {
+   "key": "A2:surprising",
+   "en": "surprising",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "удивительный; неожиданный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing surprise",
+     "ru": "удивительный; неожиданный",
+     "ex": "A surprising number of people attended the rally."
+    },
+    {
+     "pos": "noun",
+     "def": "A situation in which somebody is surprised",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unsurprising"
+    ],
+    "fam": [
+     "surprisingness"
+    ],
+    "coll": [
+     "not surprising",
+     "surprising discovery"
+    ]
+   }
+  },
+  {
+   "key": "A2:superlative",
+   "en": "superlative",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "превосходная степень; превосходный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the superlative form of an adjective or adverb",
+     "ru": "превосходная степень",
+     "ex": "Daniel is amazing, wonderful, fantastic, and many other superlatives I can’t think of right now!"
+    },
+    {
+     "pos": "noun",
+     "def": "The superlative is the highest level of something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is superlative, it is very good; it is superb",
+     "ru": "величайший; высочайший"
+    },
+    {
+     "pos": "adj",
+     "def": "Having the power to carry something or someone above, over or beyond others",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "height",
+     "peak",
+     "apex",
+     "zenith"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "superlative adjective",
+     "superlative ending",
+     "superlative form"
+    ]
+   }
+  },
+  {
+   "key": "A2:schoolchild",
+   "en": "schoolchild",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ученик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A young person attending school or of an age to attend school",
+     "ru": "ученик"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "pupil",
+     "student"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bright schoolchild",
+     "help a schoolchild",
+     "young schoolchild"
+    ]
+   }
+  }
+ ]
+}

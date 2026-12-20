@@ -1,0 +1,835 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:edible",
+   "en": "edible",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "съедобный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something is called edible if it can be eaten by humans and animals without danger to their health",
+     "ru": "съедобный",
+     "ex": "edible fruit"
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of being eaten without disgust or disrelish",
+     "ru": null,
+     "ex": "Although stale, the bread was edible."
+    },
+    {
+     "pos": "adj",
+     "def": "In which edible plants are grown for human consumption",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An edible is something that you can eat",
+     "ru": "съестное"
+    },
+    {
+     "pos": "noun",
+     "def": "In particular, an edible mushroom",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inedible"
+    ],
+    "fam": [
+     "inedible"
+    ],
+    "coll": [
+     "edible bean",
+     "edible frog",
+     "edible crab",
+     "edible snail"
+    ]
+   }
+  },
+  {
+   "key": "C1:shear",
+   "en": "shear",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "стричь",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To remove the fleece from a sheep etc. by clipping",
+     "ru": "стричь",
+     "ex": "shear the llamas"
+    },
+    {
+     "pos": "verb",
+     "def": "To cut or trim something, especially using scissors or shears (tool)",
+     "ru": "резать; стричь"
+    },
+    {
+     "pos": "verb",
+     "def": "cut with shears",
+     "ru": null,
+     "ex": "shear the afro off someone's head"
+    },
+    {
+     "pos": "verb",
+     "def": "To change in direction or speed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cutting tool similar to scissors, but often larger",
+     "ru": "ножницы"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of shearing, or something removed by shearing",
+     "ru": "стрижка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fleece"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "shear the sheep"
+    ]
+   }
+  },
+  {
+   "key": "C1:intimidate",
+   "en": "intimidate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "запугать; запугивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make fearful; to inspire or affect with fear; to stop or block others by threats",
+     "ru": "запугать; запугивать",
+     "ex": "He's trying to intimidate you. If you ignore him, hopefully he'll stop."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bully",
+     "frighten"
+    ],
+    "ant": [],
+    "fam": [
+     "intimidation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stupidity",
+   "en": "stupidity",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "глупость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Stupidity is the act of being stupid",
+     "ru": "глупость",
+     "ex": "I suppose you can put it down to gross stupidity, but that's not much of an excuse."
+    },
+    {
+     "pos": "noun",
+     "def": "The stupidity of a person is how stupid they are",
+     "ru": "глупость",
+     "ex": "Jimmy's stupidity cost him his car."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "intelligence"
+    ],
+    "fam": [
+     "stupid"
+    ],
+    "coll": [
+     "stupidity tax",
+     "natural stupidity",
+     "artificial stupidity"
+    ]
+   }
+  },
+  {
+   "key": "B1:second language",
+   "en": "second language",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "второй язык",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A language that is spoken by someone but is not their mother tongue",
+     "ru": "второй язык",
+     "ex": "My second languages are Italian and German."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sleeping bag",
+   "en": "sleeping bag",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "спальный мешок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A padded or insulated bag large enough to surround the whole body and which keeps the user warm while sleeping, used as a substitute for bedclothes",
+     "ru": "спальный мешок",
+     "ex": "All students attending the multi-day field trip should bring a sleeping bag suitable for camping in a tent."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yen",
+   "en": "yen",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "иена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the basic unit of money in Japan; equal to 100 sen",
+     "ru": "иена"
+    },
+    {
+     "pos": "noun",
+     "def": "A coin or note worth one yen",
+     "ru": "иена"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong desire, urge, or yearning",
+     "ru": null,
+     "ex": "humankind's yen for knowledge"
+    },
+    {
+     "pos": "verb",
+     "def": "To have a strong desire for",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:oak tree",
+   "en": "oak tree",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дуб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a deciduous tree of the genus Quercus; has acorns and lobed leaves",
+     "ru": "дуб"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "oak"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:retail",
+   "en": "retail",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "розница; розничная продажа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the selling of goods to consumers; usually in small quantities and not for resale",
+     "ru": "розница; розничная продажа",
+     "ex": "She works in retail."
+    },
+    {
+     "pos": "noun",
+     "def": "Retail price; full price; an abbreviated expression, meaning the full suggested price of a particular good or service, before any sale, discount, or other deal",
+     "ru": "розничная цена",
+     "ex": "I never pay retail for clothes."
+    },
+    {
+     "pos": "noun",
+     "def": "The sale of securities or other financial instruments to private investors, as opposed to large institutions",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To retail is to sell in small amounts",
+     "ru": "продавать в розницу"
+    },
+    {
+     "pos": "verb",
+     "def": "To repeat or circulate (news or rumours) to others",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "at a retail price",
+     "ru": "в розницу",
+     "ex": "We've shut shown our reseller unit. We're only selling retail now."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "wholesale"
+    ],
+    "fam": [
+     "retailer"
+    ],
+    "coll": [
+     "retail price",
+     "retail bank",
+     "retail park",
+     "retail credit"
+    ]
+   }
+  },
+  {
+   "key": "B1:formula",
+   "en": "formula",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "формула; рецепт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any mathematical rule expressed symbolically",
+     "ru": "формула; рецепт"
+    },
+    {
+     "pos": "noun",
+     "def": "A formulation; a prescription; a mixture or solution made in a prescribed manner; the identity and quantities of ingredients of such a mixture",
+     "ru": "рецепт",
+     "ex": "The formula of the rocket fuel has not been revealed."
+    },
+    {
+     "pos": "noun",
+     "def": "A symbolic expression of the structure of a compound",
+     "ru": "формула",
+     "ex": "H₂O is the formula for water."
+    },
+    {
+     "pos": "noun",
+     "def": "A plan or method for dealing with a problem or for achieving a result",
+     "ru": null,
+     "ex": "The company's winning formula includes excellent service and quality products."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "expression"
+    ],
+    "ant": [],
+    "fam": [
+     "formulate",
+     "formulary",
+     "formularize",
+     "formulation"
+    ],
+    "coll": [
+     "chemical formula",
+     "structural formula"
+    ]
+   }
+  },
+  {
+   "key": "B1:reduction",
+   "en": "reduction",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "снижение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reduction is how much something is reduced",
+     "ru": "снижение"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of decreasing or reducing something",
+     "ru": null,
+     "ex": "A 5% reduction in robberies"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of rapidly boiling a sauce to concentrate it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A reaction in which electrons are gained and valence is reduced; often by the removal of oxygen or the addition of hydrogen",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decrease",
+     "decline"
+    ],
+    "ant": [
+     "increase",
+     "expansion",
+     "promotion",
+     "supplement"
+    ],
+    "fam": [
+     "reduce"
+    ],
+    "coll": [
+     "reduction set",
+     "tax reduction",
+     "reduction drive",
+     "spot reduction",
+     "harm reduction"
+    ]
+   }
+  },
+  {
+   "key": "B1:sponsor",
+   "en": "sponsor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "спонсор; спонсировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sponsor is someone who gives money to an event or to somebody to do an event, usually in exchange for advertising",
+     "ru": "спонсор",
+     "ex": "And now a word from our sponsor."
+    },
+    {
+     "pos": "noun",
+     "def": "A person or organization with some sort of responsibility for another person or organization, especially where the responsibility has a religious, legal",
+     "ru": null,
+     "ex": "He was my sponsor when I applied to join the club."
+    },
+    {
+     "pos": "noun",
+     "def": "A senior member of a twelve step or similar program chosen to guide an initiate and form a partnership with them",
+     "ru": null,
+     "ex": "My narcotics anonymous sponsor became my best friend when I finally was able to do something about my meth problem."
+    },
+    {
+     "pos": "verb",
+     "def": "If a politician sponsors a law, they officially support it",
+     "ru": "финансировать; спонсировать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "patron",
+     "supporter"
+    ],
+    "ant": [],
+    "fam": [
+     "sponsorship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:behalf",
+   "en": "behalf",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "интерес",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The interest, benefit, or wellbeing of someone or something",
+     "ru": "интерес",
+     "ex": "She appeared on behalf of the U.N. Secretary General at a conference held in behalf of the world's children."
+    },
+    {
+     "pos": "noun",
+     "def": "One's role or rightful place; stead or authority",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "half"
+    ],
+    "coll": [
+     "in behalf of"
+    ]
+   }
+  },
+  {
+   "key": "B1:insight",
+   "en": "insight",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "инсайт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sight or view of the interior of anything; a deep inspection or view; introspection; frequently used with into",
+     "ru": "инсайт"
+    },
+    {
+     "pos": "noun",
+     "def": "Power of acute observation and deduction",
+     "ru": "проницательность; инсайт"
+    },
+    {
+     "pos": "noun",
+     "def": "Knowledge that a company applies in order to make a product or brand perform better and be more appealing to customers",
+     "ru": "инсайт"
+    },
+    {
+     "pos": "noun",
+     "def": "grasping the inner nature of things intuitively",
+     "ru": "интуиция"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "penetration"
+    ],
+    "ant": [],
+    "fam": [
+     "sight",
+     "insightful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:registration",
+   "en": "registration",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "регистрация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Registration is the process of registering something",
+     "ru": "регистрация",
+     "ex": "Complete the registration process."
+    },
+    {
+     "pos": "noun",
+     "def": "That which registers or makes something official, e.g. the form or paper that registers",
+     "ru": "регистрация",
+     "ex": "Did you submit your car registration yet?"
+    },
+    {
+     "pos": "noun",
+     "def": "The location where guests register, especially with a hotel",
+     "ru": "регистратура; ресепшен",
+     "ex": "The elevators are just past registration."
+    },
+    {
+     "pos": "noun",
+     "def": "Alignment, e.g. of colors or other elements in a printing process",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "enrollment",
+     "enrolment"
+    ],
+    "ant": [],
+    "fam": [
+     "register"
+    ],
+    "coll": [
+     "registration number",
+     "registration county",
+     "registration mark"
+    ]
+   }
+  },
+  {
+   "key": "B1:defender",
+   "en": "defender",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "защитник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A defender is someone who defends someone else, usually from violence",
+     "ru": "защитник"
+    },
+    {
+     "pos": "noun",
+     "def": "a fighter who holds out against attack",
+     "ru": "защитник"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the players whose primary task is to prevent the opposition from scoring",
+     "ru": "защитник"
+    },
+    {
+     "pos": "noun",
+     "def": "A defendant in a civil action",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "protector",
+     "guardian"
+    ],
+    "ant": [],
+    "fam": [
+     "defend"
+    ],
+    "coll": [
+     "central defender",
+     "key defender",
+     "ear defender"
+    ]
+   }
+  },
+  {
+   "key": "B1:apparent",
+   "en": "apparent",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "видимый; очевидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of being seen, or easily seen; open to view; visible to the eye; within sight or view",
+     "ru": "видимый; очевидный",
+     "ex": "Her disappointment was apparent to everyone."
+    },
+    {
+     "pos": "adj",
+     "def": "Clear or manifest to the understanding; plain; evident; obvious; known; palpable; indubitable",
+     "ru": "явный; очевидный"
+    },
+    {
+     "pos": "adj",
+     "def": "appearing or seeming to be a certain way",
+     "ru": "кажущийся"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "plain",
+     "evident",
+     "manifest",
+     "patent",
+     "palpable",
+     "unmistakable"
+    ],
+    "ant": [
+     "hidden",
+     "invisible",
+     "latent"
+    ],
+    "fam": [
+     "apparently"
+    ],
+    "coll": [
+     "apparent time",
+     "apparent death",
+     "apparent charge",
+     "apparent temperature"
+    ]
+   }
+  },
+  {
+   "key": "B1:literary",
+   "en": "literary",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "литературный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something literary is something of or related to literature",
+     "ru": "литературный",
+     "ex": "literary fame"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or characteristic of literature",
+     "ru": "писательский; литераторский",
+     "ex": "a literary man"
+    },
+    {
+     "pos": "adj",
+     "def": "Appropriate to literature rather than everyday writing",
+     "ru": "книжный"
+    },
+    {
+     "pos": "adj",
+     "def": "knowledgeable about literature",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "literature"
+    ],
+    "coll": [
+     "literary form",
+     "literary present",
+     "literary science",
+     "literary language",
+     "literary criticism",
+     "literary style"
+    ]
+   }
+  },
+  {
+   "key": "B1:equality",
+   "en": "equality",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "равенство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being equal",
+     "ru": "равенство"
+    },
+    {
+     "pos": "noun",
+     "def": "The equal treatment of all people even if they are different",
+     "ru": "равенство; равноправие"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being equal, of having the same value",
+     "ru": "равенство"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "equivalence",
+     "parity"
+    ],
+    "ant": [
+     "inequality",
+     "difference",
+     "discrimination"
+    ],
+    "fam": [
+     "equal"
+    ],
+    "coll": [
+     "equality sign",
+     "marriage equality",
+     "strict equality",
+     "gender equality"
+    ]
+   }
+  },
+  {
+   "key": "B1:notion",
+   "en": "notion",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "понятие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A notion is an idea about something",
+     "ru": "понятие"
+    },
+    {
+     "pos": "noun",
+     "def": "A sentiment; an opinion",
+     "ru": "мнение; представление"
+    },
+    {
+     "pos": "noun",
+     "def": "An invention; an ingenious device; a knickknack",
+     "ru": null,
+     "ex": "Yankee notions"
+    },
+    {
+     "pos": "noun",
+     "def": "Inclination; intention; predisposition; disposition",
+     "ru": null,
+     "ex": "I have a notion to do it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "feeling",
+     "opinion",
+     "belief",
+     "impression"
+    ],
+    "ant": [],
+    "fam": [
+     "notional"
+    ],
+    "coll": [
+     "primitive notion"
+    ]
+   }
+  }
+ ]
+}

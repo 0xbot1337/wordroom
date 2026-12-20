@@ -1,0 +1,930 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:biology",
+   "en": "biology",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "биология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The study of all life or living matter",
+     "ru": "биология"
+    },
+    {
+     "pos": "noun",
+     "def": "The structure, function, and behavior of an organism or type of organism",
+     "ru": null,
+     "ex": "the biology of the whale"
+    },
+    {
+     "pos": "noun",
+     "def": "the science that studies living organisms",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "biological",
+     "biologist",
+     "biologic"
+    ],
+    "coll": [
+     "molecular biology",
+     "marine biology"
+    ]
+   }
+  },
+  {
+   "key": "A2:shine",
+   "en": "shine",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "сиять; светить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something shines, light comes from it, or it reflects light",
+     "ru": "сиять; светить"
+    },
+    {
+     "pos": "verb",
+     "def": "be distinguished or eminent",
+     "ru": "сиять; блистать",
+     "ex": "My nephew tried other sports before deciding on football, which he shone at right away, quickly becoming the star of his school team."
+    },
+    {
+     "pos": "verb",
+     "def": "If you shine something, you make it shiny; you polish it so that it reflects light",
+     "ru": "сиять; блестеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To be effulgent in splendour or beauty",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Shine is the light from a reflection, or from a source of light",
+     "ru": "свет; сияние"
+    },
+    {
+     "pos": "noun",
+     "def": "Brightness from reflected light",
+     "ru": "блеск; сияние"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "beam",
+     "glow",
+     "reflect",
+     "radiate"
+    ],
+    "ant": [],
+    "fam": [
+     "shining",
+     "shiner",
+     "shiny",
+     "outshine"
+    ],
+    "coll": [
+     "shine at",
+     "shine up",
+     "shine brightly"
+    ]
+   }
+  },
+  {
+   "key": "A2:beg",
+   "en": "beg",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "просить; молить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To request the help of someone, often in the form of money",
+     "ru": "просить; молить",
+     "ex": "He begged on the street corner from passers-by."
+    },
+    {
+     "pos": "verb",
+     "def": "To plead with someone for help, a favor, etc.; to entreat",
+     "ru": "умолять; молить",
+     "ex": "I beg your pardon. I didn’t mean to cause offence."
+    },
+    {
+     "pos": "verb",
+     "def": "To unwillingly provoke a negative, often violent, reaction",
+     "ru": null,
+     "ex": "The way you keep eating raw meat, you're just begging to get tapeworms."
+    },
+    {
+     "pos": "verb",
+     "def": "To obviously lack or be in need of something",
+     "ru": null,
+     "ex": "A captivating novel that just begs for a movie adaptation"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of begging; an imploring request",
+     "ru": "бей"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pray",
+     "implore",
+     "plead"
+    ],
+    "ant": [],
+    "fam": [
+     "beggary"
+    ],
+    "coll": [
+     "beg off",
+     "beg your pardon",
+     "beg for something",
+     "beg someone to help",
+     "beg forgiveness"
+    ]
+   }
+  },
+  {
+   "key": "A2:toe",
+   "en": "toe",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "палец ноги",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one of the digits of the foot",
+     "ru": "палец ноги"
+    },
+    {
+     "pos": "noun",
+     "def": "The equivalent part in an animal",
+     "ru": "палец"
+    },
+    {
+     "pos": "noun",
+     "def": "A toe is a little part of a foot, like a finger. A foot has 5 toes",
+     "ru": "носок; мысок"
+    },
+    {
+     "pos": "noun",
+     "def": "An alignment of the wheels of a road vehicle, either positive (toe in), meaning the wheels are closer together at the front than at the back",
+     "ru": "схождение"
+    },
+    {
+     "pos": "verb",
+     "def": "touch with the toe",
+     "ru": "ударять носком"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "heel"
+    ],
+    "fam": [],
+    "coll": [
+     "big toe",
+     "toe nail"
+    ]
+   }
+  },
+  {
+   "key": "A2:roast",
+   "en": "roast",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "жарить; зажарить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cook food by heating in an oven or over a fire without covering, resulting in a crisp, possibly even slightly charred appearance",
+     "ru": "жарить; зажарить",
+     "ex": "to roast meat on a spit"
+    },
+    {
+     "pos": "verb",
+     "def": "To cook by surrounding with hot embers, ashes, sand, etc",
+     "ru": null,
+     "ex": "to roast a potato in ashes"
+    },
+    {
+     "pos": "verb",
+     "def": "To process by drying through exposure to sun or artificial heat",
+     "ru": null,
+     "ex": "Coffee beans need roasting before use."
+    },
+    {
+     "pos": "verb",
+     "def": "To heat to excess; to heat violently; to burn",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A roast is a piece of meat that is cooked",
+     "ru": "жаркое",
+     "ex": "Serve the roast with gravy and mashed potatoes."
+    },
+    {
+     "pos": "noun",
+     "def": "A meal consisting of roast foods",
+     "ru": "жаркое",
+     "ex": "Come over this weekend for Sunday roast."
+    },
+    {
+     "pos": "adj",
+     "def": "Having been cooked by roasting",
+     "ru": "жареный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "roasting",
+     "roaster"
+    ],
+    "coll": [
+     "pan roast",
+     "roast marshmallows",
+     "roast chicken",
+     "roast beef",
+     "roast a chicken",
+     "roast pork",
+     "roast turkey",
+     "spit roast"
+    ]
+   }
+  },
+  {
+   "key": "A2:businessman",
+   "en": "businessman",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бизнесмен; деловой человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A businessman is a man whose profession is business",
+     "ru": "бизнесмен; деловой человек"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "man of affairs"
+    ],
+    "ant": [],
+    "fam": [
+     "business"
+    ],
+    "coll": [
+     "successful businessman"
+    ]
+   }
+  },
+  {
+   "key": "A2:fry",
+   "en": "fry",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "малёк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fry is a young fish",
+     "ru": "малёк"
+    },
+    {
+     "pos": "noun",
+     "def": "A long, thin fried piece of other foods",
+     "ru": null,
+     "ex": "halloumi fries"
+    },
+    {
+     "pos": "noun",
+     "def": "A long, thin fried piece of cut potato",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A meal of fried sausages, bacon, eggs, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you fry something, you cook it in a pan on a stove with hot oil",
+     "ru": "жарить; поджарить",
+     "ex": "I am frying the eggs."
+    },
+    {
+     "pos": "verb",
+     "def": "To cook in hot fat",
+     "ru": null,
+     "ex": "The eggs are frying."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "kid",
+     "child",
+     "minor",
+     "youngster",
+     "shaver"
+    ],
+    "ant": [],
+    "fam": [
+     "fryer"
+    ],
+    "coll": [
+     "fish fry",
+     "fry cook",
+     "fry bread",
+     "small fry",
+     "fry pan"
+    ]
+   }
+  },
+  {
+   "key": "A2:pacific",
+   "en": "pacific",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "мирный; спокойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Calm, peaceful",
+     "ru": "мирный; спокойный"
+    },
+    {
+     "pos": "adj",
+     "def": "disposed to peace or of a peaceful nature",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "peaceable"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pacific ocean",
+     "pacific intentions",
+     "pacific nation"
+    ]
+   }
+  },
+  {
+   "key": "A2:spoon",
+   "en": "spoon",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ложка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An implement for eating or serving; a scooped utensil whose long handle is straight, in contrast to a ladle",
+     "ru": "ложка"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of metal lure resembling the concave head of a tablespoon",
+     "ru": "блесна"
+    },
+    {
+     "pos": "noun",
+     "def": "An implement for stirring food while being prepared; a wooden spoon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "as much as a spoon will hold",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To serve using a spoon; to transfer (something) with a spoon",
+     "ru": null,
+     "ex": "Sarah spooned some apple sauce onto her plate."
+    },
+    {
+     "pos": "verb",
+     "def": "To flirt; to make advances; to court, to interact romantically or amorously",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spoonful"
+    ],
+    "coll": [
+     "soup spoon",
+     "spoon food",
+     "spoon bread",
+     "sugar spoon",
+     "silver spoon",
+     "wooden spoon"
+    ]
+   }
+  },
+  {
+   "key": "A2:mug",
+   "en": "mug",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кружка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mug is a large cup for hot drinks, with a handle but not used with a saucer",
+     "ru": "кружка"
+    },
+    {
+     "pos": "verb",
+     "def": "To exaggerate a facial expression for communicative emphasis",
+     "ru": "кривляться; корчить рожи",
+     "ex": "The children weren't interested in sitting still for a serious photo; they mugged for the camera."
+    },
+    {
+     "pos": "verb",
+     "def": "To assault for the purpose of robbery",
+     "ru": "грабить; ограбить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mug up",
+     "mug off",
+     "coffee mug"
+    ]
+   }
+  },
+  {
+   "key": "A2:envy",
+   "en": "envy",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зависть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Resentful desire of something possessed by another or others ",
+     "ru": "зависть"
+    },
+    {
+     "pos": "noun",
+     "def": "An object of envious notice or feeling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A red-skinned variety of eating apple",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "feel envious towards; admire enviously",
+     "ru": "завидовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To resentfully or discontentedly desire ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "enviousness"
+    ],
+    "ant": [
+     "kindness"
+    ],
+    "fam": [
+     "envious"
+    ],
+    "coll": [
+     "a pang of envy",
+     "feel envy",
+     "look with envy"
+    ]
+   }
+  },
+  {
+   "key": "A2:skate",
+   "en": "skate",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "коньки; конёк; кататься на коньках",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skate is a type of ray with a flat body",
+     "ru": "коньки; конёк",
+     "ex": "There's time for a quick skate before dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "A runner or blade, usually of steel, with a frame shaped to fit the sole of a shoe, made to be fastened under the foot, and used for gliding on ice",
+     "ru": "конёк"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of roller skating or ice skating",
+     "ru": "катание на коньках",
+     "ex": "The boys had a skate every morning when the lake was frozen."
+    },
+    {
+     "pos": "noun",
+     "def": "A fish of the family Rajidae in the superorder Batoidea (rays) which inhabit most seas",
+     "ru": "скат"
+    },
+    {
+     "pos": "verb",
+     "def": "To skate is to travel using roller skates, ice skates, or a skate board",
+     "ru": "кататься на коньках"
+    },
+    {
+     "pos": "verb",
+     "def": "To skateboard",
+     "ru": "кататься на скейтборде"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the technique of skating",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "skating",
+     "skater"
+    ],
+    "coll": [
+     "ice skating",
+     "roller skating",
+     "roller skate"
+    ]
+   }
+  },
+  {
+   "key": "A2:balcony",
+   "en": "balcony",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "балкон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An accessible structure extending from a building, especially outside a window",
+     "ru": "балкон"
+    },
+    {
+     "pos": "noun",
+     "def": "An accessible structure overlooking a stage or the like",
+     "ru": "балкон"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "balcony bra",
+     "private balcony",
+     "small balcony"
+    ]
+   }
+  },
+  {
+   "key": "A2:loudly",
+   "en": "loudly",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "громко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "with relatively high volume",
+     "ru": "громко",
+     "ex": "He spoke loudly so that his brother could hear him from across the street."
+    },
+    {
+     "pos": "adv",
+     "def": "In a loud manner; gaudily, showily",
+     "ru": null,
+     "ex": "to dress loudly"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "loud",
+     "aloud"
+    ],
+    "ant": [
+     "softly",
+     "quietly",
+     "silently"
+    ],
+    "fam": [],
+    "coll": [
+     "speak loudly",
+     "argue loudly",
+     "curse loudly",
+     "complain loudly",
+     "swear loudly",
+     "fart loudly"
+    ]
+   }
+  },
+  {
+   "key": "A2:chess",
+   "en": "chess",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шахматы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a board game for two players who move their 16 pieces according to specific rules; the object is to checkmate the opponent's king",
+     "ru": "шахматы"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several species of grass in the genus Bromus, generally considered weeds",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the platforms, consisting of two or more planks dowelled together, for the flooring of a temporary military bridge",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cheat",
+     "Bromus secalinus"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "play chess",
+     "chess player",
+     "good chess",
+     "chess tournament"
+    ]
+   }
+  },
+  {
+   "key": "B1:vampire",
+   "en": "vampire",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "вампир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mythological creature (usually humanoid and undead) said to feed on the blood or life energy of the living",
+     "ru": "вампир",
+     "ex": "Bram Stoker's novel Dracula built on centuries-old stories of vampires and also encouraged new growth of the mythology."
+    },
+    {
+     "pos": "noun",
+     "def": "A blood-sucking bat; vampire bat (Desmodus rotundus)",
+     "ru": "вампир"
+    },
+    {
+     "pos": "noun",
+     "def": "A person with habits traditionally ascribed to (literal) vampires, such as heliophobia, being a night owl, having pale skin, and so on",
+     "ru": null,
+     "ex": "Somehow I doubt that Kelly will want to go surfing with us — she's such a vampire that she might recoil from the sun, lol!"
+    },
+    {
+     "pos": "verb",
+     "def": "To drain of energy or resources",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "time vampire",
+     "vampire number",
+     "vampire bat",
+     "vampire movie"
+    ]
+   }
+  },
+  {
+   "key": "B1:jerk",
+   "en": "jerk",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "рывок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sudden, often uncontrolled movement, especially of the human body",
+     "ru": "рывок"
+    },
+    {
+     "pos": "noun",
+     "def": "A jerk is a quick action",
+     "ru": null,
+     "ex": "When I yell \"OK,\" give the mooring line a good jerk!"
+    },
+    {
+     "pos": "noun",
+     "def": "A dance, popular in Western culture in the 1960s, in which the head and upper body is thrown forwards regularly to the beat of the music",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "raising a weight from shoulder height to above the head by straightening the arms",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "pull, or move with a sudden movement",
+     "ru": "вздрогнуть; вздрагивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To give a quick, often unpleasant tug or shake",
+     "ru": "дёргать; дёрнуть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jolt",
+     "dork",
+     "working",
+     "jump",
+     "shake",
+     "shudder"
+    ],
+    "ant": [],
+    "fam": [
+     "jerky"
+    ],
+    "coll": [
+     "jerk around",
+     "clean and jerk"
+    ]
+   }
+  },
+  {
+   "key": "B2:squirrel",
+   "en": "squirrel",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "белка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the rodents of the family Sciuridae",
+     "ru": "белка",
+     "ex": "tree squirrels"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of those distinguished typically by a large bushy tail; any of the tree squirrels of subfamily Sciurinae or phenotypically similar sciurids",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the small rollers of a carding machine which work with the large cylinder",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who displays squirrel-like qualities such as stealing or hoarding objects",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To store in a secretive manner, to hide something for future use",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become distracted",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "squirrel around",
+     "squirrel away",
+     "flying squirrel"
+    ]
+   }
+  },
+  {
+   "key": "A2:entertainment",
+   "en": "entertainment",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "развлечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Entertainment is things that you do, watch, read, or listen to for fun (e.g., movies, TV, music, games, etc.)",
+     "ru": "развлечение"
+    },
+    {
+     "pos": "noun",
+     "def": "A show put on for the enjoyment or amusement of others",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "amusement",
+     "fare"
+    ],
+    "ant": [],
+    "fam": [
+     "entertain"
+    ],
+    "coll": [
+     "entertainment center",
+     "entertainment industry",
+     "entertainment deduction"
+    ]
+   }
+  },
+  {
+   "key": "A2:mainly",
+   "en": "mainly",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "в основном; главным образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "For the most part; almost totally",
+     "ru": "в основном; главным образом"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "principally",
+     "primarily",
+     "chiefly"
+    ],
+    "ant": [],
+    "fam": [
+     "main"
+    ],
+    "coll": [
+     "mainly due"
+    ]
+   }
+  }
+ ]
+}

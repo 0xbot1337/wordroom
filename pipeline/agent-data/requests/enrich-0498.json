@@ -1,0 +1,510 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:gaming",
+   "en": "gaming",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "игра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Playing games, especially betting games",
+     "ru": "игра"
+    },
+    {
+     "pos": "noun",
+     "def": "Careful, strategic use of rules to achieve one's purposes, as one would use the rules of a game",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used in noun compounds to describe anything that is decorated in rainbow colors, in a parody of LED-equipped peripherals marketed as \"gaming mice\", etc",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "play",
+     "gambling"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gaming pc"
+    ]
+   }
+  },
+  {
+   "key": "B2:heartwarming",
+   "en": "heartwarming",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "душевный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "making you feel happy because of the kindness or love shown",
+     "ru": "душевный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dataset",
+   "en": "dataset",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "набор данных",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a collection of data used for analysis",
+     "ru": "набор данных"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:learned",
+   "en": "learned",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "учёный; образованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are learned, then you are highly educated",
+     "ru": "учёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Derived from experience; acquired by learning",
+     "ru": "научный",
+     "ex": "Everyday behavior is an overlay of learned behavior over instinct."
+    },
+    {
+     "pos": "adj",
+     "def": "Scholarly, exhibiting scholarship",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "A courteous description used in various ways to refer to lawyers or judges",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "erudite",
+     "knowledgeable",
+     "educated",
+     "scholarly",
+     "brainy"
+    ],
+    "ant": [
+     "stupid",
+     "thick",
+     "ignorant",
+     "clueless"
+    ],
+    "fam": [
+     "learn"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tailgate",
+   "en": "tailgate",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "ехать вплотную за другой машиной",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to drive too close to the vehicle in front",
+     "ru": "ехать вплотную за другой машиной"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nursing",
+   "en": "nursing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "уход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nursing is the profession of caring for patients as a nurse",
+     "ru": "уход",
+     "ex": "She went into nursing as a career."
+    },
+    {
+     "pos": "noun",
+     "def": "nourishing at the breast",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Referring to nurses",
+     "ru": "сестринский; медсестринский",
+     "ex": "The nursing staff worked overtime at the hospital."
+    },
+    {
+     "pos": "adj",
+     "def": "In the state of suckling young, lactating",
+     "ru": null,
+     "ex": "The nursing bear wouldn't move far until her cubs were older."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nurse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ill-fitting",
+   "en": "ill-fitting",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "плохо сидящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "the wrong size or shape for the person wearing it",
+     "ru": "плохо сидящий"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fur coat",
+   "en": "fur coat",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "шуба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outer garment for the upper body made of furry animal hides",
+     "ru": "шуба"
+    },
+    {
+     "pos": "noun",
+     "def": "a coat made of fur",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:social distancing",
+   "en": "social distancing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "социальное дистанцирование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The practice of maintaining physical distance between people to reduce the spread of communicable diseases by isolating those with such diseases…",
+     "ru": "социальное дистанцирование"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stray dog",
+   "en": "stray dog",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "бродячая собака",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ownerless dog, a roaming wild or half-wild dog",
+     "ru": "бродячая собака"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:down-to-earth",
+   "en": "down-to-earth",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "практичный; простой в общении",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "practical, sensible and easy to talk to",
+     "ru": "практичный; простой в общении"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:face mask",
+   "en": "face mask",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "маска для лица; маска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A diving mask",
+     "ru": "маска для лица"
+    },
+    {
+     "pos": "noun",
+     "def": "A mask made of common textiles worn over the mouth and nose, such as a bandana, handkerchief, or scarf",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dust mask",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A respirator",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:flu shot",
+   "en": "flu shot",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "прививка от гриппа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vaccination against seasonal influenza",
+     "ru": "прививка от гриппа"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bite-sized",
+   "en": "bite-sized",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "на один укус",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "small enough to eat in one bite",
+     "ru": "на один укус"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:break-even point",
+   "en": "break-even point",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "точка безубыточности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the level of sales at which income exactly covers costs",
+     "ru": "точка безубыточности"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:habitat loss",
+   "en": "habitat loss",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "утрата среды обитания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the disappearance of places where animals or plants naturally live",
+     "ru": "утрата среды обитания"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rain gauge",
+   "en": "rain gauge",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дождемер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an instrument that measures how much rain falls in a place",
+     "ru": "дождемер"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:multitasking",
+   "en": "multitasking",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "многозадачность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "doing several tasks at the same time",
+     "ru": "многозадачность"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unimpressed",
+   "en": "unimpressed",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "безразличный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not impressed",
+     "ru": "безразличный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:introvert",
+   "en": "introvert",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "интроверт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who usually feels more comfortable alone or in small groups",
+     "ru": "интроверт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,854 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:neglect",
+   "en": "neglect",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пренебрежение; небрежность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Neglect is the failure of somebody to do a duty",
+     "ru": "пренебрежение; небрежность"
+    },
+    {
+     "pos": "noun",
+     "def": "Habitual lack of care",
+     "ru": "небрежность"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being neglected",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "fail to attend to",
+     "ru": "запускать; забрасывать",
+     "ex": "to neglect duty or business; to neglect to pay debts"
+    },
+    {
+     "pos": "verb",
+     "def": "To omit to notice; to forbear to treat with attention or respect; to slight",
+     "ru": "пренебрегать",
+     "ex": "to neglect strangers"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disregard"
+    ],
+    "ant": [
+     "notice",
+     "regard",
+     "mind",
+     "consideration"
+    ],
+    "fam": [
+     "neglectful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:massacre",
+   "en": "massacre",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бойня; резня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the savage and excessive killing of many people",
+     "ru": "бойня; резня"
+    },
+    {
+     "pos": "noun",
+     "def": "Any overwhelming defeat, as in a game or sport",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "kill a large number of people indiscriminately",
+     "ru": "устраивать резню; устроить резню"
+    },
+    {
+     "pos": "verb",
+     "def": "To win against (an opponent) very decisively",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "slaughter",
+     "carnage",
+     "butchery",
+     "mass murder"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:instruct",
+   "en": "instruct",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "инструктировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you instruct someone, you tell or teach them what to do or how to do something",
+     "ru": "инструктировать",
+     "ex": "Listen carefully when someone instructs you how to assemble the furniture."
+    },
+    {
+     "pos": "verb",
+     "def": "To tell (someone) what they must or should do",
+     "ru": null,
+     "ex": "The doctor instructed me to keep my arm immobilised and begin physiotherapy."
+    },
+    {
+     "pos": "verb",
+     "def": "give instructions or directions for some task",
+     "ru": null,
+     "ex": "If you're not careful, I'm going to instruct a solicitor over this."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "learn",
+     "teach",
+     "guide",
+     "educate"
+    ],
+    "ant": [],
+    "fam": [
+     "instruction",
+     "instructor",
+     "instructive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:revive",
+   "en": "revive",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "оживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "return to consciousness",
+     "ru": "оживать",
+     "ex": "Her grandmother said that if she lost consciousness, she would not want to be revived."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (something) to recover from a state of decline, neglect, oblivion, or obscurity; to make (something) active or lively again",
+     "ru": "оживать; ожить",
+     "ex": "The Manx language has been revived after dying out, and is now taught in some schools on the Isle of Man."
+    },
+    {
+     "pos": "verb",
+     "def": "be brought back to life, consciousness, or strength",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To renew (something) in one's or people's memories or minds; to bring back (something) to (public) attention; to reawaken",
+     "ru": "оживить; оживлять",
+     "ex": "The Harry Potter books and films revived the world’s interest in wizardry."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rescue"
+    ],
+    "ant": [],
+    "fam": [
+     "revival"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:navigation",
+   "en": "navigation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "навигация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The theory, practice and technology of charting a course for a road vehicle, ship, aircraft, or spaceship",
+     "ru": "навигация",
+     "ex": "An ocean-going yachtsman must be competent at night navigation"
+    },
+    {
+     "pos": "noun",
+     "def": "Traffic or travel by vessel, especially commercial shipping",
+     "ru": "плавание; мореплавание"
+    },
+    {
+     "pos": "noun",
+     "def": "A canal; a waterway comprising one or more canals and river stretches in communication with one another",
+     "ru": null,
+     "ex": "the Schuylkill Navigation"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of accessing different components of the user interface of software",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "navigational",
+     "navigate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trader",
+   "en": "trader",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "торговец; трейдер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who earns a living by trading goods or securities",
+     "ru": "торговец; трейдер"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "dealer"
+    ],
+    "ant": [],
+    "fam": [
+     "trade"
+    ],
+    "coll": [
+     "free trader"
+    ]
+   }
+  },
+  {
+   "key": "B2:suppress",
+   "en": "suppress",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "подавить; подавлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To put an end to, especially with force, to crush, do away with; to prohibit, subdue",
+     "ru": "подавить; подавлять",
+     "ex": "Political dissent was brutally suppressed."
+    },
+    {
+     "pos": "verb",
+     "def": "To restrain or repress, such as laughter or an expression",
+     "ru": "подавить; подавлять",
+     "ex": "I struggled to suppress my smile."
+    },
+    {
+     "pos": "verb",
+     "def": "To prevent publication",
+     "ru": "подавить; подавлять",
+     "ex": "The government suppressed the findings of their research about the true state of the economy."
+    },
+    {
+     "pos": "verb",
+     "def": "To stop a flow or stream",
+     "ru": "подавить; подавлять",
+     "ex": "The rescue team managed to suppress the flow of oil by blasting the drilling hole."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "conquer",
+     "subdue",
+     "eliminate",
+     "bury",
+     "squash",
+     "abolish"
+    ],
+    "ant": [],
+    "fam": [
+     "suppression",
+     "suppressor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prevail",
+   "en": "prevail",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "преобладать; господствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be current, widespread, or predominant; to have currency or prevalence",
+     "ru": "преобладать; господствовать",
+     "ex": "In his day and age, such practices prevailed all over Europe."
+    },
+    {
+     "pos": "verb",
+     "def": "If something prevails, it shows that it is superior or better in strength against others",
+     "ru": null,
+     "ex": "Red colour prevails in the Canadian flag."
+    },
+    {
+     "pos": "verb",
+     "def": "If you prevail, you succeed in persuading someone",
+     "ru": "убедить; уговорить",
+     "ex": "I prevailed on him to wait."
+    },
+    {
+     "pos": "verb",
+     "def": "To triumph; to be victorious",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rule",
+     "reign",
+     "dominate"
+    ],
+    "ant": [],
+    "fam": [
+     "prevalence",
+     "prevalent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inspect",
+   "en": "inspect",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "осмотреть; осматривать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you inspect something, you look at it carefully to find problems",
+     "ru": "осмотреть; осматривать",
+     "ex": "Inspect the system for leaks."
+    },
+    {
+     "pos": "verb",
+     "def": "To examine officially",
+     "ru": "инспектировать; проинспектировать",
+     "ex": "The general inspected the troops and their barracks."
+    },
+    {
+     "pos": "verb",
+     "def": "To observe the status or nature of an object beyond what is found obvious upon its initial presentation; to 'view within' the object",
+     "ru": null,
+     "ex": "After talking with and observing his new patient for a few minutes, the doctor began to inspect his charge by means of a formal physical examination."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "examine"
+    ],
+    "ant": [],
+    "fam": [
+     "inspector",
+     "inspection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:distraction",
+   "en": "distraction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "отвлечение; развлечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A distraction is something that makes you pay attention to something different than what you were paying attention to before",
+     "ru": "отвлечение; развлечение",
+     "ex": "We have to reduce distraction in class if we want students to achieve good results."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that distracts",
+     "ru": null,
+     "ex": "Poking one's eye is a good distraction from a hurting toe."
+    },
+    {
+     "pos": "noun",
+     "def": "Mental disarray; a deranged state of mind; insanity",
+     "ru": null,
+     "ex": "The incessant nightmares drove him to distraction."
+    },
+    {
+     "pos": "noun",
+     "def": "Perturbation; disorder; disturbance; confusion",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "distract"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:zoom",
+   "en": "zoom",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A humming noise from something moving very fast",
+     "ru": "зум",
+     "ex": "the zoom of traffic"
+    },
+    {
+     "pos": "noun",
+     "def": "An augmentation of a view, by varying the focal length of a lens, or digitally",
+     "ru": "зум",
+     "ex": "What's the zoom like on your camera?"
+    },
+    {
+     "pos": "noun",
+     "def": "A quick ascent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A big increase",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move fast",
+     "ru": "реветь; прореветь",
+     "ex": "We zoomed along the highway."
+    },
+    {
+     "pos": "verb",
+     "def": "rise rapidly",
+     "ru": "нестись; пронестись"
+    },
+    {
+     "pos": "interj",
+     "def": "Representing a humming sound",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "rapid climb",
+     "rapid growth",
+     "boom",
+     "buzz",
+     "hum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:consequently",
+   "en": "consequently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "следовательно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "The word consequently is used show what happened as a result or consequence of an event",
+     "ru": "следовательно",
+     "ex": "He didn't wake up early. Consequently, he was late to work."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "accordingly"
+    ],
+    "ant": [],
+    "fam": [
+     "consequent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stereotype",
+   "en": "stereotype",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стереотип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a conventional or formulaic conception or image",
+     "ru": "стереотип",
+     "ex": "Not all Zumbetonians wear plimsolls. That's just a stereotype."
+    },
+    {
+     "pos": "noun",
+     "def": "A metal printing plate cast from a matrix moulded from a raised printing surface",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An extensibility mechanism of the Unified Modeling Language, allowing a new element to be derived from an existing one with added specializations",
+     "ru": "стереотип"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is regarded as embodying or conforming to a set image or type",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare for printing in stereotype; to produce stereotype plates of",
+     "ru": null,
+     "ex": "to stereotype the Bible"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a stereotype of someone or something, or characterize someone by a stereotype",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an edition: printed in stereotype",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stereotypical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:obsession",
+   "en": "obsession",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "одержимость; навязчивая идея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality of being obsessed; an unshakeable feeling that one topic or activity must be pursued above other interests",
+     "ru": "одержимость; навязчивая идея",
+     "ex": "My obsession with rugby resulted in me spending years following the sport."
+    },
+    {
+     "pos": "noun",
+     "def": "an unhealthy and compulsive preoccupation with something or someone",
+     "ru": "навязчивая идея; идея-фикс",
+     "ex": "The downfall of the chairman is an obsession that consumes Laura's time."
+    },
+    {
+     "pos": "noun",
+     "def": "Influence or control by evil spirits without possession",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "compulsion"
+    ],
+    "ant": [],
+    "fam": [
+     "obsess",
+     "obsessional"
+    ],
+    "coll": [
+     "celebrity obsession disorder"
+    ]
+   }
+  },
+  {
+   "key": "B2:readily",
+   "en": "readily",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "охотно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When you do something readily, you do it without any doubt about it",
+     "ru": "охотно",
+     "ex": "The suspect readily answered all questions the police officers asked him."
+    },
+    {
+     "pos": "adv",
+     "def": "Without impediment, easily",
+     "ru": null,
+     "ex": "readily available; readily achievable"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ready"
+    ],
+    "coll": [
+     "readily available"
+    ]
+   }
+  },
+  {
+   "key": "B2:competent",
+   "en": "competent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "компетентный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "legally qualified or sufficient",
+     "ru": "компетентный",
+     "ex": "He is a competent skier and an expert snowboarder."
+    },
+    {
+     "pos": "adj",
+     "def": "Having jurisdiction or authority over a particular issue or question",
+     "ru": "компетентный",
+     "ex": "For any disagreements arising from this contract, the competent court shall be the Springfield Circuit Court."
+    },
+    {
+     "pos": "adj",
+     "def": "Adequate for the purpose",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Functionally in order; functioning adequately",
+     "ru": null,
+     "ex": "a competent sphincter; a competent cervix; a competent immune system"
+    },
+    {
+     "pos": "noun",
+     "def": "A catechumen selected for baptism",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "capable",
+     "qualified",
+     "skilled"
+    ],
+    "ant": [
+     "incompetent"
+    ],
+    "fam": [
+     "competency",
+     "competence",
+     "incompetent",
+     "competently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:continually",
+   "en": "continually",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "непрерывно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In regular or repeated succession; very often",
+     "ru": "непрерывно",
+     "ex": "Hecklers continually interrupted my speech."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "continual"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:attain",
+   "en": "attain",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "достигать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to gain with effort",
+     "ru": "достигать",
+     "ex": "To attain such a high level of proficiency requires hours of practice each day."
+    },
+    {
+     "pos": "verb",
+     "def": "To come to or reach (a place) by motion or progression",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "reach a point in time, or a certain state or level",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrive at a certain condition or state, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reach",
+     "accomplish",
+     "achieve"
+    ],
+    "ant": [],
+    "fam": [
+     "attainment",
+     "attainable",
+     "unattainable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hospitality",
+   "en": "hospitality",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "радушие; хлебосольство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or service of welcoming, receiving, hosting, or entertaining guests; an appropriate attitude of openness, respect, and generosity toward guests",
+     "ru": "радушие; хлебосольство",
+     "ex": "Please thank our hosts for their hospitality during the week that we stayed."
+    },
+    {
+     "pos": "noun",
+     "def": "The business of providing catering, lodging and entertainment service",
+     "ru": "обслуживание; гостиничный бизнес",
+     "ex": "After graduating from college, she found a job in hospitality."
+    },
+    {
+     "pos": "noun",
+     "def": "The food, drink, and entertainment given to customers by a company or organization or provided to visitors by a private host",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cordial reception"
+    ],
+    "ant": [
+     "inhospitality"
+    ],
+    "fam": [
+     "hospitable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:supernatural",
+   "en": "supernatural",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сверхъестественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Above nature; beyond or added to nature, often so considered because it is given by a deity or some force beyond that with which humans are born",
+     "ru": "сверхъестественный",
+     "ex": "In Roman Catholic theology, sanctifying grace is considered to be a supernatural addition to human nature."
+    },
+    {
+     "pos": "adj",
+     "def": "Not of the usual; not natural; altered by forces that are not understood fully, if at all",
+     "ru": "сверхъестественный",
+     "ex": "The house is haunted by supernatural forces."
+    },
+    {
+     "pos": "noun",
+     "def": "A supernatural being",
+     "ru": "сверхъестественное"
+    },
+    {
+     "pos": "noun",
+     "def": "supernatural forces and events and beings collectively",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "extraordinary",
+     "unnatural"
+    ],
+    "ant": [
+     "natural",
+     "ordinary",
+     "normal",
+     "typical"
+    ],
+    "fam": [
+     "supernaturalness",
+     "natural"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

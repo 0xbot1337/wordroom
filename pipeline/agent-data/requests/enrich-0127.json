@@ -1,0 +1,843 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:playful",
+   "en": "playful",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "игривый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Enjoying play; sportive; prone to playing frequently, in the manner of a child or young pet (viz. puppy or kitten)",
+     "ru": "игривый",
+     "ex": "Actually, we are pretty playful in our romantic life."
+    },
+    {
+     "pos": "adj",
+     "def": "If a person is playful, they are funny and humorous",
+     "ru": "шутливый",
+     "ex": "John is a playful fellow."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is playful, it is fun, recreational, not serious",
+     "ru": null,
+     "ex": "A brainteaser is a playful puzzle posed as a test of intelligence."
+    },
+    {
+     "pos": "adj",
+     "def": "Experimental",
+     "ru": null,
+     "ex": "He was a rather playful artist."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "play",
+     "playfully"
+    ],
+    "coll": [
+     "playful kitten",
+     "playful mood"
+    ]
+   }
+  },
+  {
+   "key": "A2:curry",
+   "en": "curry",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "карри",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Curry is a dish of meat or vegetables that is cooked in an Indian-style sauce of strong spices and typically served with rice",
+     "ru": "карри",
+     "ex": "beef curry"
+    },
+    {
+     "pos": "noun",
+     "def": "A spiced sauce or relish, especially one flavored with curry powder",
+     "ru": "карри"
+    },
+    {
+     "pos": "noun",
+     "def": "Curry powder",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To beat, thrash; to drub",
+     "ru": "бить"
+    },
+    {
+     "pos": "verb",
+     "def": "To cook or season with curry powder",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "curry house",
+     "curry stuff",
+     "curry plant",
+     "chicken curry",
+     "hot curry",
+     "curry favor",
+     "curry powder"
+    ]
+   }
+  },
+  {
+   "key": "A2:cassette",
+   "en": "cassette",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кассета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cassette is a small flat case that holds the tape that records sounds and pictures",
+     "ru": "кассета"
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar small cartridge, such as for a computer disk or cassette air conditioner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In a camera, the cassette is the lightproof container that holds the film",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A modular DNA sequence encoding one or more genes for a single biochemical function",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To record onto a cassette",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tape"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "blank cassette",
+     "cassette recorder",
+     "play a cassette",
+     "cassette tape"
+    ]
+   }
+  },
+  {
+   "key": "A2:breeze",
+   "en": "breeze",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ветерок; бриз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A breeze is a gentle wind",
+     "ru": "ветерок; бриз",
+     "ex": "The breeze rustled the papers on her desk."
+    },
+    {
+     "pos": "noun",
+     "def": "any undertaking that is easy to do",
+     "ru": "пустяки; пустяк",
+     "ex": "After studying Latin, Spanish was a breeze."
+    },
+    {
+     "pos": "noun",
+     "def": "An excited or ruffled state of feeling; a flurry of excitement; a disturbance; a quarrel",
+     "ru": null,
+     "ex": "The discovery produced a breeze."
+    },
+    {
+     "pos": "noun",
+     "def": "A brief workout for a racehorse",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move casually, in a carefree manner",
+     "ru": "веять"
+    },
+    {
+     "pos": "verb",
+     "def": "To blow gently",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "air",
+     "cinch"
+    ],
+    "ant": [],
+    "fam": [
+     "breezy"
+    ],
+    "coll": [
+     "sea breeze",
+     "breeze block",
+     "fresh breeze",
+     "light breeze",
+     "gentle breeze",
+     "cool breeze"
+    ]
+   }
+  },
+  {
+   "key": "A2:cereal",
+   "en": "cereal",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "хлопья (для завтрака); злак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cereal is a grass whose seeds we use as food, like wheat and oats",
+     "ru": "хлопья (для завтрака)"
+    },
+    {
+     "pos": "noun",
+     "def": "The grains of such a grass",
+     "ru": "крупа"
+    },
+    {
+     "pos": "noun",
+     "def": "Breakfast cereal",
+     "ru": null,
+     "ex": "Would you like some cereal?"
+    },
+    {
+     "pos": "noun",
+     "def": "a brand or type of breakfast cereal",
+     "ru": null,
+     "ex": "The supermarket shelf has many different cereals."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to cereal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cereal bar",
+     "cereal killer",
+     "cereal dust",
+     "cereal leaf beetle",
+     "breakfast cereal",
+     "hot cereal"
+    ]
+   }
+  },
+  {
+   "key": "A2:shop assistant",
+   "en": "shop assistant",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "продавец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An employee in a shop, a shopkeeper",
+     "ru": "продавец"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "clerk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:unforgettable",
+   "en": "unforgettable",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "незабываемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unforgettable, it is very difficult to forget",
+     "ru": "незабываемый",
+     "ex": "The things he subjected me to were horrible and unforgettable."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "memorable",
+     "indelible"
+    ],
+    "ant": [
+     "forgettable"
+    ],
+    "fam": [
+     "forget",
+     "forgettable"
+    ],
+    "coll": [
+     "unforgettable trip",
+     "unforgettable experience"
+    ]
+   }
+  },
+  {
+   "key": "A2:noun",
+   "en": "noun",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "существительное",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A word that functions as the name of a specific object or set of objects, such as person, animal, place, word, thing, phenomenon, substance, quality",
+     "ru": "существительное"
+    },
+    {
+     "pos": "noun",
+     "def": "An object within a user interface to which a certain action or transformation (i.e., verb) is applied",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To convert a word to a noun",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "name",
+     "substantive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "abstract noun"
+    ]
+   }
+  },
+  {
+   "key": "A2:crisp",
+   "en": "crisp",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "чёткий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Crisps are thin, deep-fried potatoes",
+     "ru": "чёткий",
+     "ex": "kale crisps prawn crisp"
+    },
+    {
+     "pos": "noun",
+     "def": "a thin crisp slice of potato fried in deep fat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of baked dessert consisting of fruit topped with a crumbly mixture made with fat, flour, and sugar; a crumble",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The crispy rind of roast pork; crackling",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "(of hair) in small tight curls",
+     "ru": "кудрявый; курчавый",
+     "ex": "crisp hair"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a consistency which is hard yet brittle, and in a condition to break with a sharp fracture; crumbly, friable, short",
+     "ru": "хрупкий",
+     "ex": "The crisp snow crunched underfoot."
+    },
+    {
+     "pos": "verb",
+     "def": "To make (something) firm yet brittle; specifically (cooking), to give (food) a crispy surface through frying, grilling, or roasting",
+     "ru": null,
+     "ex": "to crisp bacon by frying it"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chip"
+    ],
+    "ant": [],
+    "fam": [
+     "crispy"
+    ],
+    "coll": [
+     "cheese crisp",
+     "crisp mint",
+     "chili crisp",
+     "potato crisps",
+     "crisp bread"
+    ]
+   }
+  },
+  {
+   "key": "A2:cafeteria",
+   "en": "cafeteria",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "столовая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cafeteria is a restaurant where people select their food at a counter then carry it on a tray to a table to eat",
+     "ru": "столовая"
+    },
+    {
+     "pos": "noun",
+     "def": "A dining area in an institution where meals may be purchased (as above), provided, or brought in from elsewhere",
+     "ru": "столовая"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "canteen"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cafeteria food",
+     "cafeteria line",
+     "eat in the cafeteria"
+    ]
+   }
+  },
+  {
+   "key": "A2:weekday",
+   "en": "weekday",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "будни",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The weekdays are Monday, Tuesday, Wednesday, Thursday, & Friday",
+     "ru": "будни"
+    },
+    {
+     "pos": "noun",
+     "def": "Monday, Tuesday, Wednesday, Thursday, Friday, or Saturday, but not Sunday. (e.g. in Vietnam)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Sunday, Monday, Tuesday, Wednesday, Thursday or Friday, but not Saturday",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Saturday, Sunday, Monday, Tuesday, Wednesday, Thursday, but not Friday",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "everyday"
+    ],
+    "ant": [
+     "weekend"
+    ],
+    "fam": [
+     "week"
+    ],
+    "coll": [
+     "typical weekday",
+     "on weekdays",
+     "weekday morning"
+    ]
+   }
+  },
+  {
+   "key": "A2:soft drink",
+   "en": "soft drink",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "безалкогольный напиток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A soft drink is a beverage that is carbonated, does not contain alcohol, and is sweet",
+     "ru": "безалкогольный напиток",
+     "ex": "If you'd like a soft drink, we have cola and lemonade."
+    },
+    {
+     "pos": "noun",
+     "def": "Broadly, the term soft drinks can refer to any drinks that do not contain alcohol",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:tablespoon",
+   "en": "tablespoon",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "столовая ложка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A unit of volume, the value of which varies regionally; in the US: three teaspoons or one half fluid ounce or roughly 15 ml",
+     "ru": "столовая ложка"
+    },
+    {
+     "pos": "noun",
+     "def": "A tablespoon is a big spoon that is used for eating food from a bowl",
+     "ru": "ложка; столовая ложка"
+    },
+    {
+     "pos": "noun",
+     "def": "a spoon larger than a dessert spoon; used for serving",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heaped tablespoon",
+     "level tablespoon",
+     "tablespoon of flour"
+    ]
+   }
+  },
+  {
+   "key": "A2:toothbrush",
+   "en": "toothbrush",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зубная щётка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Toothbrush is a brush that is used with a toothpaste to clean the teeth",
+     "ru": "зубная щётка"
+    },
+    {
+     "pos": "verb",
+     "def": "To clean or scrub with a toothbrush",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tooth"
+    ],
+    "coll": [
+     "electric toothbrush",
+     "soft toothbrush"
+    ]
+   }
+  },
+  {
+   "key": "A2:spaceship",
+   "en": "spaceship",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "космический корабль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spaceship is a vehicle that flies through space",
+     "ru": "космический корабль"
+    },
+    {
+     "pos": "noun",
+     "def": "A finite pattern that reappears after a certain number of generations in the same orientation but in a different position",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The operator in certain programming languages, which compares two values and indicates whether the first is lesser than, greater than, or equal to the second",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "starship",
+     "spacecraft"
+    ],
+    "ant": [],
+    "fam": [
+     "space"
+    ],
+    "coll": [
+     "alien spaceship",
+     "fly a spaceship",
+     "land a spaceship"
+    ]
+   }
+  },
+  {
+   "key": "A2:uneasy",
+   "en": "uneasy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "не по себе; беспокойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Restless; disturbed by pain, anxiety",
+     "ru": "не по себе; беспокойный",
+     "ex": "I've been uneasy about your friend ever since I met him. Are you sure we can trust him?"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is rather difficult to do",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not easy in manner; constrained",
+     "ru": null,
+     "ex": "He was behaving in an uneasy way."
+    },
+    {
+     "pos": "adj",
+     "def": "Causing discomfort or constraint",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "easy"
+    ],
+    "fam": [
+     "uneasiness",
+     "easy",
+     "uneasily"
+    ],
+    "coll": [
+     "feel uneasy",
+     "uneasy about something"
+    ]
+   }
+  },
+  {
+   "key": "A2:lemonade",
+   "en": "lemonade",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "лимонад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Lemonade is a cold drink made of lemons, water, and a lot of sugar",
+     "ru": "лимонад"
+    },
+    {
+     "pos": "noun",
+     "def": "A clear, usually carbonated, beverage made from lemon or artificial lemon flavouring, water, and sugar",
+     "ru": "лимонад; газировка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "lemon"
+    ],
+    "coll": [
+     "fresh lemonade",
+     "glass of lemonade"
+    ]
+   }
+  },
+  {
+   "key": "A2:kilogram",
+   "en": "kilogram",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "килограмм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one thousand grams; the basic unit of mass adopted under the Systeme International d'Unites",
+     "ru": "килограмм"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "per kilogram"
+    ]
+   }
+  },
+  {
+   "key": "A2:running",
+   "en": "running",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бег",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action of the verb to run",
+     "ru": "бег",
+     "ex": "His running of the business leaves something to be desired."
+    },
+    {
+     "pos": "noun",
+     "def": "The activity of running as a form of exercise, as a sport, or for any other reason",
+     "ru": "бег",
+     "ex": "Running is good exercise."
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being in operation",
+     "ru": null,
+     "ex": "the first running of a still"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of running errands",
+     "ru": null,
+     "ex": "I'm gonna go out and do my running."
+    },
+    {
+     "pos": "adj",
+     "def": "Moving or advancing at a run",
+     "ru": "бегущий"
+    },
+    {
+     "pos": "adj",
+     "def": "Present, current",
+     "ru": null,
+     "ex": "running month"
+    },
+    {
+     "pos": "adv",
+     "def": "Consecutively; in a row",
+     "ru": "подряд",
+     "ex": "Mom's strawberry jam won the blue ribbon at the Holland County Fair three years running."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "run",
+     "running game",
+     "running play"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "running away",
+     "running back",
+     "running game",
+     "running around",
+     "running low",
+     "running toward"
+    ]
+   }
+  },
+  {
+   "key": "A2:melon",
+   "en": "melon",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "дыня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The large, round to ovoid fruits that have rinds and are of such plants",
+     "ru": "дыня"
+    },
+    {
+     "pos": "noun",
+     "def": "any of various fruit of cucurbitaceous vines including: muskmelons, watermelons, cantaloupes, cucumbers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Genus Citrullus, the watermelon and others",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Benincasa hispida, the winter melon",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a light pinkish orange color, like that of melon flesh",
+     "ru": "дынный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bitter melon",
+     "cut a melon",
+     "ripe melon"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,885 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:grandson",
+   "en": "grandson",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "внук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's grandson is the son of their son or daughter",
+     "ru": "внук"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "grandmother"
+    ],
+    "fam": [],
+    "coll": [
+     "great grandson",
+     "young grandson"
+    ]
+   }
+  },
+  {
+   "key": "A2:perfume",
+   "en": "perfume",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "духи; аромат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A perfume is something that gives out a scent, odor, aroma",
+     "ru": "духи; аромат"
+    },
+    {
+     "pos": "noun",
+     "def": "a distinctive odor that is pleasant",
+     "ru": null,
+     "ex": "She bought a perfume at the airport."
+    },
+    {
+     "pos": "verb",
+     "def": "apply perfume to",
+     "ru": "душить; надушить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "scent",
+     "fragrance",
+     "aroma"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "perfume ball"
+    ]
+   }
+  },
+  {
+   "key": "A2:wooden",
+   "en": "wooden",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "деревянный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A wooden object is made of wood",
+     "ru": "деревянный",
+     "ex": "a wooden boat"
+    },
+    {
+     "pos": "adj",
+     "def": "As if made of wood; moving awkwardly, or speaking with dull lack of emotion",
+     "ru": "деревянный",
+     "ex": "wooden acting"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "woodenness",
+     "wood"
+    ],
+    "coll": [
+     "wooden box",
+     "wooden chair",
+     "wooden house",
+     "wooden furniture",
+     "wooden table",
+     "wooden toy",
+     "wooden spoon",
+     "wooden handles",
+     "wooden bridge",
+     "wooden cross",
+     "wooden fence",
+     "wooden bowls"
+    ]
+   }
+  },
+  {
+   "key": "A2:spaghetti",
+   "en": "spaghetti",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "спагетти",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Spaghetti is a type of pasta made using long thin noodles",
+     "ru": "спагетти",
+     "ex": "Her mother was cooking spaghetti for dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "A dish that has spaghetti (noun 1 sense 1) as a main part of it, such as spaghetti bolognese",
+     "ru": "спагетти"
+    },
+    {
+     "pos": "noun",
+     "def": "Something physically resembling spaghetti (noun 1 sense 1) in appearance or consistency, or in being tangled",
+     "ru": null,
+     "ex": "spaghetti grid spaghetti junction spaghetti limbs spaghetti strap spaghetti stripes"
+    },
+    {
+     "pos": "noun",
+     "def": "Electrical insulating tubing or electrical wiring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (someone or something) to become, or appear to become, longer and thinner; to stretch",
+     "ru": null,
+     "ex": "He spaghettied the referee when he landed on him."
+    },
+    {
+     "pos": "verb",
+     "def": "To serve (someone) spaghetti (noun noun 1 sense 1)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cook spaghetti",
+     "spaghetti sauce",
+     "spaghetti western"
+    ]
+   }
+  },
+  {
+   "key": "A2:polite",
+   "en": "polite",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "вежливый; учтивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Well-mannered, civilized",
+     "ru": "вежливый; учтивый",
+     "ex": "It's not polite to use a mobile phone in a restaurant."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "impolite",
+     "rude"
+    ],
+    "fam": [
+     "politeness",
+     "politely"
+    ],
+    "coll": [
+     "polite bow",
+     "too polite",
+     "be polite to someone",
+     "polite question"
+    ]
+   }
+  },
+  {
+   "key": "B1:accord",
+   "en": "accord",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "согласие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Agreement of opinion, will, or action",
+     "ru": "согласие"
+    },
+    {
+     "pos": "noun",
+     "def": "Agreement or harmony of things in general",
+     "ru": null,
+     "ex": "the accord of light and shade in painting"
+    },
+    {
+     "pos": "noun",
+     "def": "Agreement in pitch and tone; harmony, musical concord",
+     "ru": "гармония; аккорд"
+    },
+    {
+     "pos": "noun",
+     "def": "A distinctive mixture of fragrances or the odor thereof",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To agree or correspond; to be in harmony; to be concordant",
+     "ru": "соответствовать; гармонировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make to agree or correspond; to suit one thing to another; to adjust",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "agreement",
+     "accordance",
+     "conformity",
+     "consent",
+     "assent"
+    ],
+    "ant": [
+     "disagreement"
+    ],
+    "fam": [
+     "accordingly"
+    ],
+    "coll": [
+     "in accord",
+     "accord with",
+     "defence accord",
+     "with one accord"
+    ]
+   }
+  },
+  {
+   "key": "A2:school club",
+   "en": "school club",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "школьный кружок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a group of students who meet to do an activity they enjoy",
+     "ru": "школьный кружок"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spit",
+   "en": "spit",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "плевок; вертел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spit is a rod on which meat is grilled",
+     "ru": "плевок; вертел"
+    },
+    {
+     "pos": "noun",
+     "def": "Saliva, especially when expectorated",
+     "ru": "слюна",
+     "ex": "There was spit all over the washbasin."
+    },
+    {
+     "pos": "noun",
+     "def": "A spit is a narrow, pointed peninsula that usually has sand on it",
+     "ru": "коса"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of spitting; specifically, a light fall of rain or snow",
+     "ru": "плевок"
+    },
+    {
+     "pos": "verb",
+     "def": "To impale on a spit; to pierce with a sharp object",
+     "ru": "насаживать",
+     "ex": "to spit a loin of veal"
+    },
+    {
+     "pos": "verb",
+     "def": "expel or eject (saliva or phlegm or sputum) from the mouth",
+     "ru": "плевать; плюнуть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tongue"
+    ],
+    "ant": [],
+    "fam": [
+     "spitfire"
+    ],
+    "coll": [
+     "spit on",
+     "spit up",
+     "spit out",
+     "spit take",
+     "spit roast",
+     "spit it out",
+     "sand spit"
+    ]
+   }
+  },
+  {
+   "key": "A2:thinking",
+   "en": "thinking",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "мышление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your thinking about a topic is your thoughts, opinions and ideas",
+     "ru": "мышление",
+     "ex": "What is your thinking on this subject?"
+    },
+    {
+     "pos": "noun",
+     "def": "the process of using your mind to consider something carefully",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "thought"
+    ],
+    "ant": [],
+    "fam": [
+     "think"
+    ],
+    "coll": [
+     "smart thinking",
+     "magic thinking",
+     "thinking cap",
+     "critical thinking"
+    ]
+   }
+  },
+  {
+   "key": "C1:stairs",
+   "en": "stairs",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "лестница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A contiguous set of steps connecting two floors",
+     "ru": "лестница",
+     "ex": "There're two cats at the top of the stairs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "steps",
+     "staircase",
+     "stairway"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "climb the stairs",
+     "down the stairs"
+    ]
+   }
+  },
+  {
+   "key": "A2:air conditioner",
+   "en": "air conditioner",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кондиционер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A machine that is used to control temperature and humidity in an enclosed space",
+     "ru": "кондиционер",
+     "ex": "She started the air conditioner for three hours."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:additional",
+   "en": "additional",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "дополнительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Added to what might normally be given or used",
+     "ru": "дополнительный",
+     "ex": "additional charge"
+    },
+    {
+     "pos": "noun",
+     "def": "Something added",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "extra"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "additional time",
+     "additional charge"
+    ]
+   }
+  },
+  {
+   "key": "A2:educational",
+   "en": "educational",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "образовательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is educational, it is related to education",
+     "ru": "образовательный",
+     "ex": "A school is an educational establishment."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is educational, it is instructive or helps to educate",
+     "ru": "образовательный; воспитательный",
+     "ex": "They were shown an educational film about VD."
+    },
+    {
+     "pos": "noun",
+     "def": "A free (or low cost) trip for travel consultants, provided by a travel operator or airline as a means of promoting their service. A fam trip",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An educational seminar, workshop, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "education"
+    ],
+    "coll": [
+     "educational game",
+     "educational program",
+     "educational purpose",
+     "educational background",
+     "educational programs",
+     "educational institution"
+    ]
+   }
+  },
+  {
+   "key": "B1:introduction",
+   "en": "introduction",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "введение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An introduction is a social process for making two people acquainted",
+     "ru": "введение",
+     "ex": "the introduction of a new product into the market"
+    },
+    {
+     "pos": "noun",
+     "def": "A means, such as a personal letter, of presenting one person to another",
+     "ru": "представление",
+     "ex": "David was feeling groggy at his introduction to Sophie, and didn't remember her name."
+    },
+    {
+     "pos": "noun",
+     "def": "An initial section of a book or article, which introduces the subject material",
+     "ru": "введение; предисловие",
+     "ex": "This book features a preface by a well-known botanist, and an introduction by the author's mentor at university."
+    },
+    {
+     "pos": "noun",
+     "def": "A written or oral explanation of what constitutes the basis of an issue",
+     "ru": null,
+     "ex": "ECON 101: introduction to economics"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "entry",
+     "debut",
+     "launching"
+    ],
+    "ant": [],
+    "fam": [
+     "introduce",
+     "introductory"
+    ],
+    "coll": [
+     "introduction agency",
+     "rolling introduction",
+     "need no introduction",
+     "card of introduction",
+     "brief introduction"
+    ]
+   }
+  },
+  {
+   "key": "A2:inner",
+   "en": "inner",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "внутренний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "located or occurring within or closer to a center",
+     "ru": "внутренний",
+     "ex": "inner door; inner room; inner sanctum; inner surface"
+    },
+    {
+     "pos": "adj",
+     "def": "An inner item is located close to the center",
+     "ru": null,
+     "ex": "the inner suburbs"
+    },
+    {
+     "pos": "adj",
+     "def": "inside or closer to the inside of the body",
+     "ru": null,
+     "ex": "inner ear"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the mind or spirit",
+     "ru": null,
+     "ex": "inner confidence; inner strength; inner life; inner child; inner artist; inner peace; inner light"
+    },
+    {
+     "pos": "noun",
+     "def": "A part inside another part",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A forward who plays in or near the center of the field",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "internal",
+     "interior",
+     "inward"
+    ],
+    "ant": [
+     "outer",
+     "external",
+     "exterior"
+    ],
+    "fam": [],
+    "coll": [
+     "inner man",
+     "inner city",
+     "inner class",
+     "inner child",
+     "inner peace",
+     "inner planets",
+     "inner circle",
+     "inner strength",
+     "inner ear",
+     "inner tube",
+     "inner courtyard"
+    ]
+   }
+  },
+  {
+   "key": "A2:exhibition",
+   "en": "exhibition",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "выставка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An exhibition is a public display of objects or products",
+     "ru": "выставка",
+     "ex": "There was an art exhibition on in the town hall."
+    },
+    {
+     "pos": "noun",
+     "def": "An exhibition is a display or demonstration of a skill",
+     "ru": "показ"
+    },
+    {
+     "pos": "noun",
+     "def": "A financial award or prize given to a student (who becomes an exhibitioner) by a school or university, usually on the basis of academic merit",
+     "ru": "стипендия"
+    },
+    {
+     "pos": "noun",
+     "def": "A public display, intentional or otherwise, generally characterised as negative",
+     "ru": null,
+     "ex": "a shameful exhibition"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exhibit",
+     "exhibitionist"
+    ],
+    "coll": [
+     "exhibition match",
+     "exhibition hall",
+     "art exhibition"
+    ]
+   }
+  },
+  {
+   "key": "A2:ray",
+   "en": "ray",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "луч; излучение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A beam of light or radiation",
+     "ru": "луч; излучение",
+     "ex": "I saw a ray of light through the clouds."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the superorder Batoidea of marine fish with flat bodies, large wing-like fins, and whip-like tails",
+     "ru": "скат"
+    },
+    {
+     "pos": "noun",
+     "def": "A ray in math is a line that starts at one point and goes on forever in one direction",
+     "ru": "луч; полупрямая"
+    },
+    {
+     "pos": "noun",
+     "def": "A rib-like reinforcement of bone or cartilage in a fish's fin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "emit as rays",
+     "ru": "излучать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "beam",
+     "shaft",
+     "light beam",
+     "irradiation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beta ray",
+     "heat ray",
+     "moon ray",
+     "alpha ray"
+    ]
+   }
+  },
+  {
+   "key": "A2:drill",
+   "en": "drill",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "дрель; учебная тревога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The portion of a drilling tool that drives the bit",
+     "ru": "дрель; учебная тревога",
+     "ex": "Use a drill with a wire brush to remove any rust or buildup."
+    },
+    {
+     "pos": "noun",
+     "def": "An activity done as an exercise or practice (especially a military exercise), particularly in preparation for some possible future event or occurrence",
+     "ru": "тренировка; муштра",
+     "ex": "fire drill"
+    },
+    {
+     "pos": "noun",
+     "def": "A tool or machine used to remove material so as to create a hole, typically by plunging a rotating cutting bit into a stationary workpiece",
+     "ru": null,
+     "ex": "Wear safety glasses when operating an electric drill."
+    },
+    {
+     "pos": "noun",
+     "def": "A short and highly repeatable sports training exercise designed to hone a particular skill that may be useful in competition",
+     "ru": null,
+     "ex": "At today's practice, the football team performed a variety of goalkeeping drills."
+    },
+    {
+     "pos": "verb",
+     "def": "If you drill a hole, you use a drill to make a hole in something",
+     "ru": "бурить; сверлить",
+     "ex": "Drill a small hole to start the screw in the right direction."
+    },
+    {
+     "pos": "verb",
+     "def": "To practice, especially in (or as in) a military context",
+     "ru": "тренировать; муштровать",
+     "ex": "They drilled daily to learn the routine exactly."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "train"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "drill bit",
+     "drill rig",
+     "drill rod",
+     "burr drill",
+     "fire drill",
+     "electric drill",
+     "drill a hole"
+    ]
+   }
+  },
+  {
+   "key": "A2:portrait",
+   "en": "portrait",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "портрет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portrait is a painting or picture of a person's head and shoulders",
+     "ru": "портрет"
+    },
+    {
+     "pos": "noun",
+     "def": "An accurate depiction of a person, a mood, etc",
+     "ru": "описание; изображение",
+     "ex": "The author painted a good portrait of urban life in New York in his latest book."
+    },
+    {
+     "pos": "noun",
+     "def": "A print orientation where the vertical sides are longer than the horizontal sides",
+     "ru": "портретная ориентация"
+    },
+    {
+     "pos": "adj",
+     "def": "Representing the actual features of an individual; not ideal",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "portrayal",
+     "portraiture",
+     "likeness"
+    ],
+    "ant": [],
+    "fam": [
+     "portray"
+    ],
+    "coll": [
+     "portrait lens",
+     "portrait camera",
+     "portrait painter",
+     "paint a portrait"
+    ]
+   }
+  },
+  {
+   "key": "A2:lane",
+   "en": "lane",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полоса; переулок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A narrow passageway between fences, walls, hedges or trees",
+     "ru": "полоса; переулок",
+     "ex": "There's a shortcut to the shops through this leafy lane."
+    },
+    {
+     "pos": "noun",
+     "def": "A lengthwise division of roadway intended for a single line of vehicles",
+     "ru": "полоса",
+     "ex": "Drivers should overtake in the outside lane"
+    },
+    {
+     "pos": "noun",
+     "def": "a narrow way or road",
+     "ru": null,
+     "ex": "Penny Lane"
+    },
+    {
+     "pos": "noun",
+     "def": "A lane is a small country road, also used in the name of many small roads",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "alley"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "air lane",
+     "bus lane",
+     "sea lane",
+     "fast lane"
+    ]
+   }
+  }
+ ]
+}

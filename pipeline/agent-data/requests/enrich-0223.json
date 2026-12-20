@@ -1,0 +1,676 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:so much for",
+   "en": "so much for",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вот тебе и",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "An expression of dismissiveness, disappointment, disregard, or resignation; something said upon rejecting, giving up on, quitting, or disposing of something",
+     "ru": "вот тебе и",
+     "ex": "For years, Volkswagen cars were designed to cheat on emissions tests. So much for \"German engineering\"."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:good deal",
+   "en": "good deal",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "много; выгодная сделка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Large number, amount, or extent",
+     "ru": "много",
+     "ex": "He made a good deal of trouble for us."
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see good, deal",
+     "ru": null,
+     "ex": "I can offer you a good deal on that van."
+    },
+    {
+     "pos": "interj",
+     "def": "Excellent! Used to indicate approval, or agreement",
+     "ru": null,
+     "ex": "You got everything packed? Good deal!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lot",
+     "deal",
+     "mass",
+     "mountain",
+     "plenty",
+     "mess"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:urine",
+   "en": "urine",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "моча",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Urine is the liquid waste from the bladder, also called piss or wee",
+     "ru": "моча"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "piss",
+     "water",
+     "pee"
+    ],
+    "ant": [],
+    "fam": [
+     "urinary",
+     "urinate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:lie-in",
+   "en": "lie-in",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "возможность поспать подольше",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a morning when you stay in bed longer than usual",
+     "ru": "возможность поспать подольше"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:double-check",
+   "en": "double-check",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "перепроверять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to check something again to make sure it is correct",
+     "ru": "перепроверять"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:migrate",
+   "en": "migrate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "мигрировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "move periodically or seasonally",
+     "ru": "мигрировать",
+     "ex": "Twice a year the geese migrate — from Florida to Canada and back again."
+    },
+    {
+     "pos": "verb",
+     "def": "To change one's geographic pattern of habitation",
+     "ru": "переселяться; мигрировать",
+     "ex": "Many groups had migrated to western Europe from the plains of eastern Europe."
+    },
+    {
+     "pos": "verb",
+     "def": "move from one country or region to another and settle there",
+     "ru": "переселяться; мигрировать",
+     "ex": "To escape persecution, they migrated to a neutral country."
+    },
+    {
+     "pos": "verb",
+     "def": "To move slowly towards, usually in groups",
+     "ru": "мигрировать; кочевать",
+     "ex": "Once the hosts started bickering in the kitchens, the guests began to migrate towards the living room."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "migration",
+     "migrant",
+     "immigrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:economically",
+   "en": "economically",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "экономически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done economically, it is done in a way that uses money or resources carefully, without waste",
+     "ru": "экономически"
+    },
+    {
+     "pos": "adv",
+     "def": "in an economical manner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "economic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:parole",
+   "en": "parole",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "УДО; досрочное освобождение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Parole is the supervised release of a prisoner before the completion of their sentence",
+     "ru": "УДО; досрочное освобождение"
+    },
+    {
+     "pos": "noun",
+     "def": "a promise",
+     "ru": null,
+     "ex": "He will be on parole for nearly two more years."
+    },
+    {
+     "pos": "noun",
+     "def": "A word of honor, especially given by a prisoner of war, to not engage in combat if released",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The permission for a foreigner who does not meet the technical requirements for a visa to be allowed to enter the U.S. on humanitarian grounds",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To release (a prisoner) on the understanding that s/he checks in regularly and obeys the law",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be released on parole",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "word"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "parole board",
+     "parole officer"
+    ]
+   }
+  },
+  {
+   "key": "B1:spring water",
+   "en": "spring water",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "родниковая вода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "water that comes naturally out of the ground",
+     "ru": "родниковая вода"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:deport",
+   "en": "deport",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "депортировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a foreigner is deported, they are expelled from a country",
+     "ru": "депортировать",
+     "ex": "Ask her to deport all illegals living in this town without a green card or the appropriate documents that prove their naturalized citizenship."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deliver"
+    ],
+    "ant": [],
+    "fam": [
+     "deportation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:homemade",
+   "en": "homemade",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "домашний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Homemade bread, sweaters, cookies, etc. are made at home",
+     "ru": "домашний",
+     "ex": "a homemade chicken casserole"
+    },
+    {
+     "pos": "adj",
+     "def": "Made by oneself",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In a simple style as if made at home",
+     "ru": null,
+     "ex": "a homemade aphorism"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "home"
+    ],
+    "coll": [
+     "homemade jam"
+    ]
+   }
+  },
+  {
+   "key": "B2:cart",
+   "en": "cart",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "телега",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small, open vehicle on wheels, pulled or pushed by a person or an animal and usually used for carrying things, not people",
+     "ru": "телега",
+     "ex": "The grocer delivered his goods by cart."
+    },
+    {
+     "pos": "noun",
+     "def": "A small motor vehicle like a car; a go cart",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tape cartridge used for pre-recorded material such as jingles and advertisements",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shopping cart",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To carry goods",
+     "ru": "везти в телеге",
+     "ex": "I've been carting these things around all day."
+    },
+    {
+     "pos": "verb",
+     "def": "To carry or convey in a cart",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trolley",
+     "car",
+     "wagon",
+     "kart",
+     "truck",
+     "carriage"
+    ],
+    "ant": [],
+    "fam": [
+     "carter",
+     "cartwright",
+     "cartwheel"
+    ],
+    "coll": [
+     "cart off",
+     "cart away",
+     "night cart",
+     "hand cart",
+     "golf cart"
+    ]
+   }
+  },
+  {
+   "key": "B2:allowed",
+   "en": "allowed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "дозволенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Permitted, authorized",
+     "ru": "дозволенный",
+     "ex": "Can she come? -She'll be allowed to go later."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "banned",
+     "prohibited",
+     "forbidden"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:robber",
+   "en": "robber",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "грабитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who robs",
+     "ru": "грабитель"
+    },
+    {
+     "pos": "noun",
+     "def": "An animal who robs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "thief"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sushi",
+   "en": "sushi",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "суши",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "rice (with raw fish) wrapped in seaweed",
+     "ru": "суши",
+     "ex": "For the vegetarians, she served cucumber sushi."
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare (a food) as sushi",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sushi train",
+     "sushi grade",
+     "sushi rice"
+    ]
+   }
+  },
+  {
+   "key": "C1:typhoon",
+   "en": "typhoon",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "тайфун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A typhoon is a kind of storm in the Western Pacific Ocean",
+     "ru": "тайфун"
+    },
+    {
+     "pos": "noun",
+     "def": "A severe tropical cyclone; an intense, rotating storm",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To swirl like a hurricane",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hurricane",
+     "cyclone"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "typhoon hunter",
+     "typhoon shelter"
+    ]
+   }
+  },
+  {
+   "key": "B1:car door",
+   "en": "car door",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дверца автомобиля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the door of a car",
+     "ru": "дверца автомобиля"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:in sight",
+   "en": "in sight",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "в поле зрения",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In a place where something can be seen",
+     "ru": "в поле зрения",
+     "ex": "When we rounded the corner, Peter was in sight at the other end of the road."
+    },
+    {
+     "pos": "phrase",
+     "def": "Near or close in either distance or time",
+     "ru": null,
+     "ex": "The end is in sight."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mercury",
+   "en": "mercury",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ртуть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Mercury is a type of metal that is silver in colour. It is liquid at room temperature. Its chemical symbol is Hg",
+     "ru": "ртуть"
+    },
+    {
+     "pos": "noun",
+     "def": "temperature measured by a mercury thermometer",
+     "ru": null,
+     "ex": "The mercury there has averaged 37.6°C, 2.3°C above the February norm."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several plants of the genus Mercurialis; specifically (obsolete), dog's mercury or wild mercury (Mercurialis perennis)",
+     "ru": "пролесник"
+    },
+    {
+     "pos": "noun",
+     "def": "An annual plant, now generally called annual mercury (Mercurialis annua)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To apply or coat (something) with mercury (noun sense 1) or a preparation containing mercury",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To administer to (someone) a medicine containing mercury",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "quicksilver"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "red mercury",
+     "mercury pool",
+     "mercury switch",
+     "mercury arc"
+    ]
+   }
+  },
+  {
+   "key": "C1:out of order",
+   "en": "out of order",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "неисправный; сломанный",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Not functioning properly; not in working order",
+     "ru": "неисправный; сломанный",
+     "ex": "The lift is always out of order."
+    },
+    {
+     "pos": "phrase",
+     "def": "Out of normal sequence",
+     "ru": null,
+     "ex": "You've got my index cards out of order again."
+    },
+    {
+     "pos": "phrase",
+     "def": "Inappropriate or unsuitable",
+     "ru": null,
+     "ex": "I suppose my remarks about his wife were out of order."
+    },
+    {
+     "pos": "phrase",
+     "def": "Not in order: not according with e.g. the procedural rules governing formal meetings of a deliberative body",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

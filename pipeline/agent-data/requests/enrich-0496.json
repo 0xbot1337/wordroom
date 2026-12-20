@@ -1,0 +1,549 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:bacterium",
+   "en": "bacterium",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "бактерия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bacterium are organisms (living things) that have one cell",
+     "ru": "бактерия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bacteria"
+    ],
+    "ant": [],
+    "fam": [
+     "bacterial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:research paper",
+   "en": "research paper",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "научная работа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substantial piece of academic writing, usually done as a requirement for a class",
+     "ru": "научная работа"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sales pitch",
+   "en": "sales pitch",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "презентация товара или услуги",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short talk meant to persuade someone to buy something",
+     "ru": "презентация товара или услуги"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mentoring",
+   "en": "mentoring",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "наставничество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "helping a less experienced person develop skills over time",
+     "ru": "наставничество"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trading",
+   "en": "trading",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "торговля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The carrying on of trade",
+     "ru": "торговля"
+    },
+    {
+     "pos": "adj",
+     "def": "Carrying on trade or commerce; engaged in trade",
+     "ru": null,
+     "ex": "a trading company"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "trade"
+    ],
+    "coll": [
+     "insider trading",
+     "trading partner"
+    ]
+   }
+  },
+  {
+   "key": "C1:wrongdoing",
+   "en": "wrongdoing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "проступок; правонарушение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wrongdoing is an instance of doing wrong",
+     "ru": "проступок; правонарушение"
+    },
+    {
+     "pos": "noun",
+     "def": "Violation of standards of behavior",
+     "ru": null,
+     "ex": "A Chinese proverb goes, \"He who commits wrongdoing repeatedly will come to no good end.\""
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "error"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:voting",
+   "en": "voting",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "голосование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or process of choosing someone or something in an election",
+     "ru": "голосование"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of casting a vote",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having an associated right for the holder to vote as an owner of business",
+     "ru": null,
+     "ex": "The cumulative voting preferred stock remains voting until all cumulative dividends are paid."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vote",
+     "ballot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:state school",
+   "en": "state school",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "государственная школа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A government-funded school, funded by taxes",
+     "ru": "государственная школа"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coo",
+   "en": "coo",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "ворковать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to make a soft low sound like a pigeon",
+     "ru": "ворковать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:brand awareness",
+   "en": "brand awareness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "узнаваемость бренда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "how familiar people are with a particular brand",
+     "ru": "узнаваемость бренда"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:electric circuit",
+   "en": "electric circuit",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "электрическая цепь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a path along which an electric current can flow",
+     "ru": "электрическая цепь"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:faithfully",
+   "en": "faithfully",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "верно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If a person does something faithfully, he or she does it in a faithful or loyal manner",
+     "ru": "верно"
+    },
+    {
+     "pos": "adv",
+     "def": "A conventional formula for ending a letter, used when the salutation addresses the person for whom the letter is intended using an honorific",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "reliably"
+    ],
+    "ant": [],
+    "fam": [
+     "faithful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tear gas",
+   "en": "tear gas",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "слезоточивый газ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any lachrymatory, non-lethal chemical compound that causes the eyes to sting and water and/or irritates the respiratory system",
+     "ru": "слезоточивый газ"
+    },
+    {
+     "pos": "verb",
+     "def": "To use tear gas",
+     "ru": null,
+     "ex": "The riot squad tear gassed the mob."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vouch",
+   "en": "vouch",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "ручаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To affirm or warrant the correctness or truth of (something); also, to affirm or warrant ",
+     "ru": "ручаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To call on (someone) to be a witness to something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "give supporting evidence",
+     "ru": "подтверждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cite or rely on (an authority, a written work, etc.) in support of one's actions or opinions",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "attest",
+     "certify"
+    ],
+    "ant": [],
+    "fam": [
+     "voucher"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rip-off",
+   "en": "rip-off",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "обдираловка; обман",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something that costs far more than it is worth",
+     "ru": "обдираловка; обман"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:budgeting",
+   "en": "budgeting",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "планирование бюджета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "planning how to spend the money available",
+     "ru": "планирование бюджета"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reporting",
+   "en": "reporting",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "освещение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Such creation in business, government, or other kinds of administration",
+     "ru": "освещение",
+     "ex": "The best thing about this database software is how much it automates the reporting."
+    },
+    {
+     "pos": "noun",
+     "def": "Such creation in journalism, as contrasted with other aspects such as analysis and opinion",
+     "ru": null,
+     "ex": "Our reporters do some of the best reporting you'll find anywhere, and some have won Pulitzer prizes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "coverage"
+    ],
+    "ant": [],
+    "fam": [
+     "report"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mayonnaise",
+   "en": "mayonnaise",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "майонез",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Mayonnaise is a condiment. It is often used as a spread or a dressing. It is made of eggs, oil and vinegar or lemon juice",
+     "ru": "майонез"
+    },
+    {
+     "pos": "noun",
+     "def": "Any cold dish with that dressing as an ingredient",
+     "ru": null,
+     "ex": "We served a lobster mayonnaise as a starter."
+    },
+    {
+     "pos": "noun",
+     "def": "egg yolks and oil and vinegar",
+     "ru": null,
+     "ex": "hair mayonnaise"
+    },
+    {
+     "pos": "noun",
+     "def": "Exaggeration",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover or season with mayonnaise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mayo"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:flattered",
+   "en": "flattered",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "польщённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "pleased because someone has shown admiration for you",
+     "ru": "польщённый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:underlie",
+   "en": "underlie",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "лежать в основе",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If x underlies y, x causes y; x is the reason for y",
+     "ru": "лежать в основе",
+     "ex": "A stratum of clay underlies the surface gravel."
+    },
+    {
+     "pos": "verb",
+     "def": "lie underneath",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "be or form the base for",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be subject to; be liable to answer, as a charge or challenge",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

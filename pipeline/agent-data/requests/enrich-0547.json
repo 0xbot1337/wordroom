@@ -1,0 +1,719 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:festivity",
+   "en": "festivity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "веселье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An experience or expression of celebratory feeling, merriment, gaiety",
+     "ru": "веселье"
+    },
+    {
+     "pos": "noun",
+     "def": "A festivity is a lively and enjoyable celebration",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "celebration"
+    ],
+    "ant": [],
+    "fam": [
+     "festive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bridal",
+   "en": "bridal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "свадебный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A bridal gown, part, shop, etc. it is for or related to a bride or wedding",
+     "ru": "свадебный",
+     "ex": "bridal ornaments; a bridal outfit; a bridal chamber"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "spousal"
+    ],
+    "ant": [],
+    "fam": [
+     "bride"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:overdue",
+   "en": "overdue",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "просроченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is overdue, it is has past a deadline for it to be done",
+     "ru": "просроченный",
+     "ex": "his library books were three days overdue; my car is overdue for an oil change; she finally left on a long overdue vacation"
+    },
+    {
+     "pos": "noun",
+     "def": "A borrowed item (such as a library book) that has not been returned on time",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A payment or invoice that is past due",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "delinquent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dilute",
+   "en": "dilute",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "разбавлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you dilute a liquid, you make it thinner or weaker by adding water or another solvent to it",
+     "ru": "разбавлять"
+    },
+    {
+     "pos": "verb",
+     "def": "To weaken, especially by adding a foreign substance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become attenuated, thin, or weak",
+     "ru": null,
+     "ex": "It dilutes easily."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause the value of individual shares or the stake of a shareholder to decrease by increasing the total number of shares",
+     "ru": "размывать"
+    },
+    {
+     "pos": "adj",
+     "def": "A dilute has a low concentration of solute",
+     "ru": "разбавленный; разведённый",
+     "ex": "Clean the panel with a dilute, neutral cleaner."
+    },
+    {
+     "pos": "adj",
+     "def": "Of an animal: having a lighter-coloured coat than is usual",
+     "ru": null,
+     "ex": "a dilute calico"
+    },
+    {
+     "pos": "noun",
+     "def": "An animal having a lighter-coloured coat than is usual",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cut",
+     "reduce",
+     "thin"
+    ],
+    "ant": [
+     "concentrate",
+     "condense"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:acronym",
+   "en": "acronym",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "акроним",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An acronym is an abbreviation usually made by the first letters of a series of words, and which is itself said as a word",
+     "ru": "акроним"
+    },
+    {
+     "pos": "noun",
+     "def": "Exclusively such abbreviations when pronounced as a word (as \"laser\" or \"NATO\")",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An abbreviation formed by the beginning letters or syllables of other words; this sense includes syllabic abbreviations such as Benelux and satnav",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form into an acronym",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:caregiver",
+   "en": "caregiver",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "няня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carer; a person who looks after another person",
+     "ru": "няня"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "carer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:brunch",
+   "en": "brunch",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "бранч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Brunch is a meal that is eaten in the late morning",
+     "ru": "бранч",
+     "ex": "I normally have brunch at the café next to work."
+    },
+    {
+     "pos": "verb",
+     "def": "To eat brunch",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:breadth",
+   "en": "breadth",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ширина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piece of fabric of standard width",
+     "ru": "ширина"
+    },
+    {
+     "pos": "noun",
+     "def": "Scope or range, especially of knowledge or skill",
+     "ru": null,
+     "ex": "expand one’s breadth of marketing"
+    },
+    {
+     "pos": "noun",
+     "def": "The breadth of an object is the distance from side to side, to show how wide an object is",
+     "ru": null,
+     "ex": "The breadth of the corridor is 4.5 metres."
+    },
+    {
+     "pos": "noun",
+     "def": "A style in painting in which details are strictly subordinated to the harmony of the whole composition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "width",
+     "size",
+     "range",
+     "extent",
+     "scope"
+    ],
+    "ant": [
+     "length"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:detonate",
+   "en": "detonate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "взрываться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you detonate a bomb, you cause it to explode",
+     "ru": "взрываться"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to explode",
+     "ru": "взорвать; взрывать",
+     "ex": "The engineers detonated the dynamite and watched the old building collapse."
+    },
+    {
+     "pos": "verb",
+     "def": "To combust or decompose supersonically via shock compression",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To express sudden anger",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "explode",
+     "blast"
+    ],
+    "ant": [],
+    "fam": [
+     "detonation",
+     "detonator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:opium",
+   "en": "opium",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "опиум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Opium is a yellow-brown, addictive drug",
+     "ru": "опиум"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that numbs",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:farmhouse",
+   "en": "farmhouse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "жилой дом на ферме",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A farmhouse is the main house on a farm, where the farmer and their family live",
+     "ru": "жилой дом на ферме"
+    },
+    {
+     "pos": "noun",
+     "def": "house for a farmer and family",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "farm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grunt",
+   "en": "grunt",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "хрюканье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The snorting cry of a pig",
+     "ru": "хрюканье"
+    },
+    {
+     "pos": "noun",
+     "def": "A short snorting sound, often to show disapproval, or used as a reply when one is reluctant to speak",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any fish of the perciform family Haemulidae",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who does ordinary and boring work",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you grunt, you make a low short sound, usually to show your unhappiness about something",
+     "ru": "ворчать; бурчать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a grunt or grunts",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:saver",
+   "en": "saver",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "экономный человек; накопитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who saves",
+     "ru": "экономный человек",
+     "ex": "a saver of souls"
+    },
+    {
+     "pos": "noun",
+     "def": "One who keeps savings more than usual",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A ticket or coupon that offers a discount",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "save"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tenor",
+   "en": "tenor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тенор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tenor is a musical instrument that is higher than a baritone, but lower than an alto",
+     "ru": "тенор"
+    },
+    {
+     "pos": "noun",
+     "def": "A tenor is the highest male vocal range, higher than bass or baritone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lowest tuned in a ring of bells",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Tone, as of a conversation",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the tenor part or range",
+     "ru": null,
+     "ex": "He has a tenor voice."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:old boy",
+   "en": "old boy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "выпускник; старина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An alumnus, especially of a public school",
+     "ru": "выпускник"
+    },
+    {
+     "pos": "noun",
+     "def": "A former member of a group",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An elderly man",
+     "ru": null,
+     "ex": "I got talking to an old boy in the pub, and he told me what the village used to be like in the old days."
+    },
+    {
+     "pos": "noun",
+     "def": "A man with an established network of friends who assist one another in social and business situations; a good old boy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coronary",
+   "en": "coronary",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "венечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is coronary, it is related to or affects arteries that surround and supply blood to the heart muscle",
+     "ru": "венечный"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the coronary vessels; a coronary artery or coronary vein",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small bone in the foot of a horse",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "corona"
+    ],
+    "coll": [
+     "coronary artery"
+    ]
+   }
+  },
+  {
+   "key": "C1:proactive",
+   "en": "proactive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "проактивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Acting in advance to deal with an expected change or difficulty",
+     "ru": "проактивный",
+     "ex": "We can deal with each problem as it pops up, or we can take a proactive stance and try to prevent future problems."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "preventive"
+    ],
+    "ant": [
+     "reactive",
+     "retroactive"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:extravagant",
+   "en": "extravagant",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "неумеренный; чрезмерный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Exceeding the bounds of something; roving; hence, foreign",
+     "ru": "неумеренный; чрезмерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Exorbitant",
+     "ru": "чрезмерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Extreme; wild; excessive; unrestrained",
+     "ru": null,
+     "ex": "extravagant acts, praise, or abuse"
+    },
+    {
+     "pos": "adj",
+     "def": "recklessly wasteful",
+     "ru": null,
+     "ex": "an extravagant man"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "excessive",
+     "exuberant",
+     "prodigal",
+     "wandering",
+     "vagrant",
+     "lavish"
+    ],
+    "ant": [],
+    "fam": [
+     "extravagance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:locus",
+   "en": "locus",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "место",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the scene of any event or action (especially the place of a meeting)",
+     "ru": "место",
+     "ex": "The cafeteria was the locus of activity."
+    },
+    {
+     "pos": "noun",
+     "def": "A passage in writing, especially in a collection of ancient sacred writings arranged according to a theme",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A locus is a set of points that meets some condition",
+     "ru": null,
+     "ex": "A circle is the locus of points from which the distance to the center is a given value, the radius."
+    },
+    {
+     "pos": "noun",
+     "def": "A fixed position on a string of DNA or RNA, especially a chromosome, that may be occupied by one or more genes",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "venue",
+     "locale"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shameless",
+   "en": "shameless",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "бесстыдный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A shameless person is someone who does things without shame",
+     "ru": "бесстыдный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shame",
+     "shamelessly"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

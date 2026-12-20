@@ -1,0 +1,926 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:conventional",
+   "en": "conventional",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "общепринятый; обычный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is conventional is what is generally done, believed, or ordinary",
+     "ru": "общепринятый; обычный",
+     "ex": "They wear conventional clothes, eat conventional food, and keep conventional hours."
+    },
+    {
+     "pos": "adj",
+     "def": "following accepted customs and proprieties",
+     "ru": "общепринятый; конвенционный"
+    },
+    {
+     "pos": "adj",
+     "def": "Banal, trite, hackneyed, unoriginal or clichéd",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Making use of synthetic fertilizers and pesticides",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conventional gilt-edged security, a kind of bond paying the holder a fixed cash payment (or coupon) every six months until maturity",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "typical",
+     "customary",
+     "traditional",
+     "usual",
+     "habitual"
+    ],
+    "ant": [
+     "nuclear",
+     "unconventional"
+    ],
+    "fam": [
+     "conventionality",
+     "conventionally"
+    ],
+    "coll": [
+     "conventional war",
+     "conventional memory",
+     "conventional weapon",
+     "conventional wisdom"
+    ]
+   }
+  },
+  {
+   "key": "B2:resign",
+   "en": "resign",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "уволиться; увольняться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "leave (a job, post, or position) voluntarily",
+     "ru": "уволиться; увольняться",
+     "ex": "I am resigning in protest of the unfair treatment of our employees."
+    },
+    {
+     "pos": "verb",
+     "def": "To give up; to relinquish ownership of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hand over (something to someone), place into the care or control of another",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To submit passively; to give up as hopeless or inevitable",
+     "ru": null,
+     "ex": "He had no choice but to resign the game and let his opponent become the champion."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "quit",
+     "vacate",
+     "renounce"
+    ],
+    "ant": [],
+    "fam": [
+     "resignation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:parliament",
+   "en": "parliament",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "парламент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Parliament is the elected people who work together to make and debate a country's laws",
+     "ru": "парламент"
+    },
+    {
+     "pos": "noun",
+     "def": "a legislative assembly in certain countries",
+     "ru": null,
+     "ex": "Following the general election, Jane Doe took her oath of office as a member of the nation's fifth parliament."
+    },
+    {
+     "pos": "noun",
+     "def": "A formal council summoned (especially by a monarch) to discuss important issues",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A gathering of birds, especially rooks or owls",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "parliamentary",
+     "parliamentarian"
+    ],
+    "coll": [
+     "member of parliament"
+    ]
+   }
+  },
+  {
+   "key": "B2:entrepreneur",
+   "en": "entrepreneur",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "предприниматель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who sets up a business; generally, a person who owns and manages a business and assumes its financial risks",
+     "ru": "предприниматель"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who serves as an intermediary; a middleman; a go-between",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "boss",
+     "employer",
+     "manufacturer",
+     "keeper",
+     "undertaker",
+     "industrialist"
+    ],
+    "ant": [],
+    "fam": [
+     "entrepreneurial",
+     "entrepreneurship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:parade",
+   "en": "parade",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "парад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A public procession, especially one commemorating a holiday or special event or (dated) in protest",
+     "ru": "парад",
+     "ex": "Thanksgiving Day parade"
+    },
+    {
+     "pos": "noun",
+     "def": "a visible display",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The body of promenaders thus assembled",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The body of soldiers thus assembled",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To assemble for inspection, to receive orders, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To parade is to march",
+     "ru": null,
+     "ex": "After the field show, it is customary to parade the stands before exiting the field."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hit parade",
+     "identity parade",
+     "military parade"
+    ]
+   }
+  },
+  {
+   "key": "B2:analyst",
+   "en": "analyst",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "аналитик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A financial analyst; a business analyst",
+     "ru": "аналитик"
+    },
+    {
+     "pos": "noun",
+     "def": "An analyst is a person who researches or studies a topic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is an analytical thinker",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mathematician who studies real analysis",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "analyze"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:corrupt",
+   "en": "corrupt",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "продажный; испорченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is corrupt, they are weak in morals; it is depraved or perverted",
+     "ru": "продажный; испорченный",
+     "ex": "The government here is corrupt, so we'll emigrate to escape them."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is corrupt, it is not correct; it is with lots of errors in it",
+     "ru": "испорченный; повреждённый",
+     "ex": "The text of the manuscript is corrupt."
+    },
+    {
+     "pos": "adj",
+     "def": "Willing to act dishonestly for personal gain; accepting bribes",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If someone or something is corrupt, it is not pure; it is spoiled or tainted",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you corrupt something or someone, you make them corrupt; you change them from good to bad",
+     "ru": "развращать; разлагать",
+     "ex": "Don't you dare corrupt my son with those disgusting pictures!"
+    },
+    {
+     "pos": "verb",
+     "def": "To introduce errors; to place into an invalid state",
+     "ru": null,
+     "ex": "Unplugging a flash drive without dismounting it first can corrupt the data stored on the drive."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "incorrupt"
+    ],
+    "fam": [
+     "corruptness",
+     "corruption"
+    ],
+    "coll": [
+     "corrupt practice",
+     "corrupt officials"
+    ]
+   }
+  },
+  {
+   "key": "B2:backup",
+   "en": "backup",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "резерв; запасной вариант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reserve or substitute",
+     "ru": "резерв; запасной вариант",
+     "ex": "If the goalkeeper is injured, we have a backup."
+    },
+    {
+     "pos": "noun",
+     "def": "A copy of a file or record, stored separately from the original, that can be used to recover the original if it is damaged or destroyed",
+     "ru": "резервная копия; бэкап",
+     "ex": "After the power failure, we had to restore the database from backup."
+    },
+    {
+     "pos": "noun",
+     "def": "an accumulation caused by clogging or a stoppage",
+     "ru": null,
+     "ex": "The accident caused a mile-long backup on the highway."
+    },
+    {
+     "pos": "noun",
+     "def": "Any support or extra help",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Standby, reserve or extra",
+     "ru": "запасной; резервный",
+     "ex": "I am only a backup player."
+    },
+    {
+     "pos": "adj",
+     "def": "Supporting, reinforcing; (music) of or related to accompaniment",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "substitute",
+     "reserve",
+     "spare"
+    ],
+    "ant": [],
+    "fam": [
+     "back up"
+    ],
+    "coll": [
+     "backup man",
+     "backup file",
+     "backup woman",
+     "backup system"
+    ]
+   }
+  },
+  {
+   "key": "B2:toxic",
+   "en": "toxic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "ядовитый; токсичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is toxic, it is harmful to your health, and it is lethal to you if you swallow it",
+     "ru": "ядовитый; токсичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, hateful or strongly antipathetic",
+     "ru": "токсичный",
+     "ex": "It is not good to be around toxic people."
+    },
+    {
+     "pos": "adj",
+     "def": "Severely negative or harmful",
+     "ru": null,
+     "ex": "a toxic environment that promoted bullying"
+    },
+    {
+     "pos": "adj",
+     "def": "Appearing grossly unwell; characterised by serious, potentially life-threatening compromise in the respiratory, circulatory or other body systems",
+     "ru": null,
+     "ex": "The child appeared toxic on arrival at the hospital."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "poisonous",
+     "venomous"
+    ],
+    "ant": [
+     "nontoxic"
+    ],
+    "fam": [
+     "toxin",
+     "toxicity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:squad",
+   "en": "squad",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "команда; отряд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A squad is a group of people",
+     "ru": "команда; отряд",
+     "ex": "He assembled a squad of ten to take on the assassin."
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of tactical military personnel, or of police officers, usually of about ten members",
+     "ru": "команда; отряд"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of potential players from whom a starting team and substitutes are chosen",
+     "ru": "команда"
+    },
+    {
+     "pos": "noun",
+     "def": "A collective noun for a group of squid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as part of, or on behalf of, a squad",
+     "ru": null,
+     "ex": "We squad on the fifth of the month."
+    },
+    {
+     "pos": "verb",
+     "def": "To transport by ambulance",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hit squad"
+    ]
+   }
+  },
+  {
+   "key": "B2:rip",
+   "en": "rip",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "рвать; вырвать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "An act of tearing something",
+     "ru": "рвать; вырвать",
+     "ex": "to rip a garment; to rip up a floor"
+    },
+    {
+     "pos": "verb",
+     "def": "To tear apart; to rapidly become two parts",
+     "ru": "рваться; порваться",
+     "ex": "My shirt ripped when it was caught on a bramble."
+    },
+    {
+     "pos": "verb",
+     "def": "To get by, or as if by, cutting or tearing",
+     "ru": "вырвать; вырывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove violently or wrongly",
+     "ru": null,
+     "ex": "A child untimely ripped from its parents' arms."
+    },
+    {
+     "pos": "noun",
+     "def": "A tear (in paper, etc.)",
+     "ru": "разрыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A tract of broken water (in a river or stream), particularly one which is not as rough as rapids",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pull",
+     "rend",
+     "rive",
+     "tear",
+     "cut",
+     "rent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wolf",
+   "en": "wolf",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "волк; волчица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wolf is a wild animal, similar to a dog",
+     "ru": "волк; волчица"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several related canines that resemble Canis lupus in appearance, especially those of the genus Canis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A man who makes amorous advances to many women",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any very ravenous, rapacious, or destructive person or thing; especially, want; starvation",
+     "ru": null,
+     "ex": "They toiled hard to keep the wolf from the door."
+    },
+    {
+     "pos": "verb",
+     "def": "eat hastily",
+     "ru": "пожрать; пожирать"
+    },
+    {
+     "pos": "verb",
+     "def": "To hunt for wolves",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lone wolf"
+    ]
+   }
+  },
+  {
+   "key": "B2:bully",
+   "en": "bully",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "издеваться; задирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you bully someone, you are mean or nasty and you act aggressively towards them",
+     "ru": "издеваться; задирать",
+     "ex": "You shouldn't bully people for being weak."
+    },
+    {
+     "pos": "verb",
+     "def": "be bossy towards",
+     "ru": "задирать; тиранизировать"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is intentionally physically or emotionally cruel to others",
+     "ru": "забияка; задира",
+     "ex": "A playground bully pushed a girl off the swing."
+    },
+    {
+     "pos": "noun",
+     "def": "A bully is a hired thug",
+     "ru": "головорез"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hector",
+     "strong-arm",
+     "ballyrag"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bully off",
+     "bully your classmates"
+    ]
+   }
+  },
+  {
+   "key": "B2:stab",
+   "en": "stab",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "ударить ножом; колоть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To stab someone is to harm them by poking or piercing",
+     "ru": "ударить ножом; колоть",
+     "ex": "If you stab him in the heart he won't live long enough to retaliate."
+    },
+    {
+     "pos": "verb",
+     "def": "To thrust in a stabbing motion",
+     "ru": "воткнуть; вонзить",
+     "ex": "to stab a dagger into a person"
+    },
+    {
+     "pos": "verb",
+     "def": "To recklessly hit with the tip of a (usually pointed) object, such as a weapon or finger (often used with at)",
+     "ru": "тыкать; ткнуть",
+     "ex": "He stabbed at my face with the twig but luckily kept missing my eyes."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause a sharp, painful sensation (often used with at)",
+     "ru": "колоть; покалывать",
+     "ex": "The snow from the blizzard was stabbing at my face as I skied down the mountain."
+    },
+    {
+     "pos": "noun",
+     "def": "A stab is an act of thrusting or poking with an object to cause harm to someone",
+     "ru": "удар; укол"
+    },
+    {
+     "pos": "noun",
+     "def": "A wound made by stabbing",
+     "ru": "колотая рана"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "knife",
+     "jab",
+     "shiv"
+    ],
+    "ant": [],
+    "fam": [
+     "stabber"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:violate",
+   "en": "violate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "нарушать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To violate means to break something like a law",
+     "ru": "нарушать",
+     "ex": "Drinking-and-driving violates the law."
+    },
+    {
+     "pos": "verb",
+     "def": "To rape",
+     "ru": "изнасиловать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "break"
+    ],
+    "ant": [
+     "comply",
+     "obey"
+    ],
+    "fam": [
+     "violation",
+     "violator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:snap",
+   "en": "snap",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "щёлкать; щёлкнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "An act of breaking something",
+     "ru": "щёлкать; щёлкнуть",
+     "ex": "He snapped his stick in anger."
+    },
+    {
+     "pos": "verb",
+     "def": "To give forth or produce a sharp cracking noise; to crack",
+     "ru": "щёлкать; щёлкнуть",
+     "ex": "Blazing firewood snaps."
+    },
+    {
+     "pos": "verb",
+     "def": "To attempt to seize or bite with the teeth, beak, etc",
+     "ru": "цапнуть; цапать",
+     "ex": "A dog snaps at a passenger. A fish snaps at the bait."
+    },
+    {
+     "pos": "verb",
+     "def": "To speak abruptly or sharply",
+     "ru": "рявкнуть; рявкать",
+     "ex": "He snapped at me for the slightest mistake."
+    },
+    {
+     "pos": "noun",
+     "def": "A quick breaking or cracking sound or the action of producing such a sound",
+     "ru": "треск; щелчок"
+    },
+    {
+     "pos": "noun",
+     "def": "An attempt to seize, bite, attack, or grab",
+     "ru": "хвать; кусь"
+    },
+    {
+     "pos": "interj",
+     "def": "The cry used in a game of snap when winning a hand",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "snapper",
+     "snappy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exclusively",
+   "en": "exclusively",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "исключительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done exclusively, it is exclusive and done only or made for one purpose",
+     "ru": "исключительно",
+     "ex": "These new shoes are made exclusively out of recycled cardboard."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "only",
+     "alone",
+     "entirely",
+     "solely"
+    ],
+    "ant": [],
+    "fam": [
+     "exclusive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:formerly",
+   "en": "formerly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "раньше",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something was done formerly, it was done some time in the past",
+     "ru": "раньше",
+     "ex": "Xenia Robertson, formerly known as Xenia Isaamov, is from Ukraine."
+    },
+    {
+     "pos": "adv",
+     "def": "Previously; once",
+     "ru": null,
+     "ex": "This ranch was formerly owned by slaveholders."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "once",
+     "erstwhile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:popularity",
+   "en": "popularity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "популярность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Popularity is the quality of being either well-liked or common",
+     "ru": "популярность",
+     "ex": "This destination has increased in popularity after great reviews in the guide books."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is popular",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unpopularity"
+    ],
+    "fam": [
+     "popular",
+     "unpopularity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:isolated",
+   "en": "isolated",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "изолированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is isolated it is alone",
+     "ru": "изолированный",
+     "ex": "an isolated tree in the mountains"
+    },
+    {
+     "pos": "adj",
+     "def": "Happening or occurring only once",
+     "ru": null,
+     "ex": "isolated case"
+    },
+    {
+     "pos": "adj",
+     "def": "Affecting ten to twenty percent of a forecast zone",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Such that no pawn of the same color is in an adjacent file",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stray"
+    ],
+    "ant": [],
+    "fam": [
+     "isolate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

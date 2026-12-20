@@ -1,0 +1,913 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:premium",
+   "en": "premium",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "премия; бонус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bonus paid in addition to normal payments",
+     "ru": "премия; бонус"
+    },
+    {
+     "pos": "noun",
+     "def": "A premium is an amount of money paid for insurance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prize or award",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something offered at a reduced price as an inducement to buy something else",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "High-end; belonging to the market segment between mid-market and luxury",
+     "ru": "премиум класса; премиальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Superior in quality; higher in price or value",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:activist",
+   "en": "activist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "активист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An activist is someone who is trying to change a situation, especially one that is political or environmental",
+     "ru": "активист"
+    },
+    {
+     "pos": "noun",
+     "def": "One who is conspicuously active in carrying out any occupational or professional functions",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Behaving as an activist",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "militant"
+    ],
+    "ant": [],
+    "fam": [
+     "activism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:representation",
+   "en": "representation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "изображение; представительство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Representation is the description of someone or something in a certain way",
+     "ru": "изображение; представительство",
+     "ex": "The Venus of Willendorf was an early representation of the female body."
+    },
+    {
+     "pos": "noun",
+     "def": "Representation is the act of speaking or acting on behalf of someone",
+     "ru": null,
+     "ex": "We are no longer happy with your representation of our company at trade events."
+    },
+    {
+     "pos": "noun",
+     "def": "The appearance(s) of a particular demographic group in a piece of media, particularly in regards to how such appearances are treated",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the act of representing; standing in for someone or some group and speaking with authority in their behalf",
+     "ru": null,
+     "ex": "The lack of representation in the British parliament was one of the main factors behind the American Revolution."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "represent",
+     "misrepresentation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:domain",
+   "en": "domain",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "домен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A domain is a large area owned by a person or controlled by a government",
+     "ru": "домен",
+     "ex": "The king ruled his domain harshly."
+    },
+    {
+     "pos": "noun",
+     "def": "A field or sphere of activity, influence or expertise",
+     "ru": "сфера; вотчина",
+     "ex": "Dealing with complaints isn't really my domain: get in touch with customer services."
+    },
+    {
+     "pos": "noun",
+     "def": "A group of related items, topics, or subjects",
+     "ru": "область; ветвь"
+    },
+    {
+     "pos": "noun",
+     "def": "The set of input (argument) values for which a function is defined",
+     "ru": "область определения"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "area",
+     "field",
+     "arena",
+     "orbit",
+     "sphere"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:archive",
+   "en": "archive",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "архив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a depository containing historical records and documents",
+     "ru": "архив"
+    },
+    {
+     "pos": "noun",
+     "def": "The material so stored, considered as a whole",
+     "ru": null,
+     "ex": "His archive of Old High German texts is the most extensive in Britain."
+    },
+    {
+     "pos": "noun",
+     "def": "A natural deposit of material, regarded as a record of environmental changes over time",
+     "ru": null,
+     "ex": "peat archive soil archive"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection, a repository",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place or store in an archive (noun sense 1.1)",
+     "ru": "архивировать",
+     "ex": "I was planning on archiving the documents from 2001."
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer to a storage medium for long-term storage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "file",
+     "chancery"
+    ],
+    "ant": [],
+    "fam": [
+     "archival",
+     "archivist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:petition",
+   "en": "petition",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "петиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a formal message requesting something that is submitted to an authority",
+     "ru": "петиция",
+     "ex": "We're looking to get 10,000 people to sign the petition to have the bird colony given legal protection."
+    },
+    {
+     "pos": "noun",
+     "def": "A prayer or supplication, especially of which is formal or humble and made to a deity, a sovereign, or an authority",
+     "ru": null,
+     "ex": "a petition to aid"
+    },
+    {
+     "pos": "noun",
+     "def": "A formal written application made to a magistrate or court for an order or a suit for divorce",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a petition to (a sovereign or political authority)",
+     "ru": "подавать; ходатайствовать",
+     "ex": "The villagers petitioned the council to demolish the dangerous building."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "request",
+     "suit"
+    ],
+    "ant": [],
+    "fam": [
+     "petitioner",
+     "repetition"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:franchise",
+   "en": "franchise",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "франшиза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A franchise is the authorization given by someone, usually a conglomerate, to sell or distribute its goods or services in a certain area",
+     "ru": "франшиза",
+     "ex": "McDonald’s has exported its franchise."
+    },
+    {
+     "pos": "noun",
+     "def": "A franchise is the right to vote",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A right or privilege officially granted to a person, a group of people, or a company by a government",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An acknowledgment of a corporation's existence and ownership",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "grant a franchise to",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To set free; invest with a franchise or privilege; enfranchise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vote",
+     "suffrage"
+    ],
+    "ant": [],
+    "fam": [
+     "franchisee"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:defensive",
+   "en": "defensive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "оборонительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Defensive positions, weapons, plans, etc. are used to protect against attack",
+     "ru": "оборонительный",
+     "ex": "a defensive perimeter"
+    },
+    {
+     "pos": "adj",
+     "def": "Intended to deter attack",
+     "ru": null,
+     "ex": "a defensive missile system"
+    },
+    {
+     "pos": "adj",
+     "def": "Performed so as to minimise risk",
+     "ru": null,
+     "ex": "defensive driving"
+    },
+    {
+     "pos": "adj",
+     "def": "Displaying an inordinate sensitivity to criticism or intrusion; oversensitive; thin-skinned",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an attitude of defensiveness",
+     "ru": "оборона"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "offensive",
+     "attacking"
+    ],
+    "fam": [
+     "defend",
+     "defense",
+     "defensively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:violation",
+   "en": "violation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "нарушение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A violation of a rule is an act of breaking the rule: going past the limits of the rule",
+     "ru": "нарушение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "infringement",
+     "misdemeanor",
+     "infraction"
+    ],
+    "ant": [
+     "compliance",
+     "obedience"
+    ],
+    "fam": [
+     "violate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:intervention",
+   "en": "intervention",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вмешательство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An intervention is an activity designed to change or stop a situation",
+     "ru": "вмешательство"
+    },
+    {
+     "pos": "noun",
+     "def": "An orchestrated attempt to convince somebody with an addiction or other psychological problem to seek professional help and/or change their behavior",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An action taken or procedure performed; an operation",
+     "ru": "вмешательство; интервенция"
+    },
+    {
+     "pos": "noun",
+     "def": "A legal motion through which a person or entity who has not been named as a party to a case seeks to have the court order that they be made a party",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "intercession"
+    ],
+    "ant": [],
+    "fam": [
+     "intervene"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pregnancy",
+   "en": "pregnancy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "беременность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The period of time this condition prevails",
+     "ru": "беременность"
+    },
+    {
+     "pos": "noun",
+     "def": "A pregnancy when a female is pregnant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The progression of stages from conception to birth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gestation",
+     "maternity"
+    ],
+    "ant": [],
+    "fam": [
+     "pregnant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:removal",
+   "en": "removal",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "удаление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Removal is the process of removing someone or something",
+     "ru": "удаление"
+    },
+    {
+     "pos": "noun",
+     "def": "dismissal from office",
+     "ru": "увольнение",
+     "ex": "The board decided the removal of the branch manager was the best option after his misbehaviour."
+    },
+    {
+     "pos": "noun",
+     "def": "The relocation of a business etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An evening funeral ritual in which the coffin holding the deceased is brought, usually from a funeral home",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "remove"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:rifle",
+   "en": "rifle",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "винтовка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An artillery piece with a rifled barrel",
+     "ru": "винтовка"
+    },
+    {
+     "pos": "noun",
+     "def": "A rifle is a firearm that has a long barrel to improve range and accuracy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of wood covered with emery or a similar material, used for sharpening scythes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rifleman",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To quickly search through many items",
+     "ru": "стрелять (из винтовки)",
+     "ex": "She made a mess when she rifled through the stack of papers, looking for the title document."
+    },
+    {
+     "pos": "verb",
+     "def": "To commit robbery or theft",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rifleman"
+    ],
+    "coll": [
+     "assault rifle"
+    ]
+   }
+  },
+  {
+   "key": "B2:density",
+   "en": "density",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "плотность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A measure of the mass of matter contained by a unit volume",
+     "ru": "плотность"
+    },
+    {
+     "pos": "noun",
+     "def": "The ratio of one quantity, representing something of interest, to another quantity representing space, area",
+     "ru": null,
+     "ex": "The number of particles per unit volume of a specified volume can be considered to be the particle density for the specified volume."
+    },
+    {
+     "pos": "noun",
+     "def": "Stupidity",
+     "ru": null,
+     "ex": "There's only so much density that pedagogy can penetrate."
+    },
+    {
+     "pos": "noun",
+     "def": "the amount per unit size",
+     "ru": "плотность; густота"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dense"
+    ],
+    "coll": [
+     "population density"
+    ]
+   }
+  },
+  {
+   "key": "B1:variable",
+   "en": "variable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "переменный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Able to vary or be varied",
+     "ru": "переменный",
+     "ex": "variable winds or seasons; a variable quantity; a variable resistor"
+    },
+    {
+     "pos": "adj",
+     "def": "Likely to vary",
+     "ru": "переменный; изменчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "marked by diversity or difference",
+     "ru": "переменный; изменчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no fixed quantitative value",
+     "ru": "переменный"
+    },
+    {
+     "pos": "noun",
+     "def": "Something whose value may be dictated or discovered",
+     "ru": "неизвестное",
+     "ex": "There are several variables to consider here."
+    },
+    {
+     "pos": "noun",
+     "def": "A variable is something that may not always be the same",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "invariable",
+     "immutable",
+     "constant",
+     "fixed"
+    ],
+    "fam": [
+     "variability",
+     "variance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:default",
+   "en": "default",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "по умолчанию",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "act of failing to meet a financial obligation",
+     "ru": "по умолчанию",
+     "ex": "He failed to make payments on time, and he is now in default."
+    },
+    {
+     "pos": "noun",
+     "def": "A value used when none has been given; a tentative value or standard that is presumed",
+     "ru": "значение по умолчанию",
+     "ex": "If you don't specify a number of items, the default is 1."
+    },
+    {
+     "pos": "noun",
+     "def": "A loss incurred by failing to compete",
+     "ru": null,
+     "ex": "The team's three losses include one default."
+    },
+    {
+     "pos": "noun",
+     "def": "the original software programming settings as set by the factory",
+     "ru": "по умолчанию"
+    },
+    {
+     "pos": "verb",
+     "def": "To fail to appear and answer a summons and complaint",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lose a competition by failing to compete",
+     "ru": null,
+     "ex": "If you refuse to wear a proper uniform, you will not be allowed to compete and will default this match."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:implementation",
+   "en": "implementation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "осуществление; внедрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Implementation is the process or result of putting a plan into action",
+     "ru": "осуществление; внедрение",
+     "ex": "Now that the requirements are complete we can move on to implementation."
+    },
+    {
+     "pos": "noun",
+     "def": "A result of implementing something; a finished product, system or device",
+     "ru": null,
+     "ex": "His implementation works, but it needs some fine-tuning."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "execution"
+    ],
+    "ant": [],
+    "fam": [
+     "implement"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:upcoming",
+   "en": "upcoming",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "предстоящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of the relatively near future",
+     "ru": "предстоящий",
+     "ex": "We are ready for whatever is upcoming."
+    },
+    {
+     "pos": "adj",
+     "def": "Eggcorn of up-and-coming",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of coming up",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Comeuppance; deserts",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "coming",
+     "approaching",
+     "forthcoming"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:riot",
+   "en": "riot",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "бунт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A riot is a violent disturbance of the public peace by a crowd",
+     "ru": "бунт",
+     "ex": "The protests began peacefully but turned into riots after several days."
+    },
+    {
+     "pos": "noun",
+     "def": "Wanton or unrestrained behavior or emotion",
+     "ru": "беспорядки; бунт"
+    },
+    {
+     "pos": "noun",
+     "def": "A wide and unconstrained variety",
+     "ru": null,
+     "ex": "In summer this flower garden is a riot of colour."
+    },
+    {
+     "pos": "noun",
+     "def": "A humorous or entertaining event or person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you riot, you take part in a riot",
+     "ru": "бунтовать",
+     "ex": "The nuclear protesters rioted outside the military base."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to riot; to throw into a tumult",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disturbance",
+     "turbulence",
+     "row",
+     "noise",
+     "outbreak",
+     "fray"
+    ],
+    "ant": [
+     "peace",
+     "sobriety",
+     "pacification"
+    ],
+    "fam": [
+     "rioter"
+    ],
+    "coll": [
+     "riot police"
+    ]
+   }
+  },
+  {
+   "key": "B1:poll",
+   "en": "poll",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "опрос; голосование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A survey of people, usually statistically analyzed to gauge wider public opinion",
+     "ru": "опрос; голосование"
+    },
+    {
+     "pos": "noun",
+     "def": "A formal vote held in order to ascertain the most popular choice",
+     "ru": null,
+     "ex": "The student council had a poll to see what people want served in the cafeteria."
+    },
+    {
+     "pos": "noun",
+     "def": "A polling place (usually as plural, polling places)",
+     "ru": "избирательный участок; избирательный пункт",
+     "ex": "The polls close at 8 p.m."
+    },
+    {
+     "pos": "noun",
+     "def": "The result of the voting, the total number of votes recorded",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "get the votes of",
+     "ru": "стричь"
+    },
+    {
+     "pos": "adj",
+     "def": "Bred without horns, and thus hornless",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vote",
+     "canvass",
+     "election",
+     "voting"
+    ],
+    "ant": [],
+    "fam": [
+     "pollster",
+     "pollard"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

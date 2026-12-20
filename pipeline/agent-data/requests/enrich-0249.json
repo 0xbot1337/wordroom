@@ -1,0 +1,769 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:mattress",
+   "en": "mattress",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "матрас",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mattress is a fabric case with springs, put on top of a bed",
+     "ru": "матрас"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of retaining wall used to support foundations or an embankment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of lagging, in particular for boilers",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with a thick layer, like a mattress; to blanket",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "down mattress",
+     "air mattress",
+     "mattress cover",
+     "spring mattress"
+    ]
+   }
+  },
+  {
+   "key": "B2:elder",
+   "en": "elder",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "старик; старейшина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An old person",
+     "ru": "старик; старейшина"
+    },
+    {
+     "pos": "noun",
+     "def": "An elder is an older respected person, often a leader",
+     "ru": null,
+     "ex": "Respect your elders."
+    },
+    {
+     "pos": "noun",
+     "def": "A leader or senior member of a tribe or community, often of considerable age, respected as an authority figure, especially in a counselling, consultative",
+     "ru": null,
+     "ex": "We were presented to the village elder."
+    },
+    {
+     "pos": "noun",
+     "def": "One who lived at an earlier period; a predecessor",
+     "ru": "предок"
+    },
+    {
+     "pos": "adj",
+     "def": "Closer to the dealer, i.e. receiving cards earlier than others",
+     "ru": "старший"
+    },
+    {
+     "pos": "verb",
+     "def": "To admonish or reprove for improper conduct by the elders of the meeting",
+     "ru": null,
+     "ex": "I was eldered for directly responding to someone else's message in meeting for worship."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "senior"
+    ],
+    "ant": [
+     "younger",
+     "junior"
+    ],
+    "fam": [],
+    "coll": [
+     "black elder",
+     "ground elder",
+     "box elder",
+     "yellow elder"
+    ]
+   }
+  },
+  {
+   "key": "B2:nitrogen",
+   "en": "nitrogen",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "азот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nitrogen is a colourless gas that has an atomic number of 7 and the symbol N",
+     "ru": "азот",
+     "ex": "By molar fraction, nitric oxide contains equal parts nitrogen and oxygen."
+    },
+    {
+     "pos": "noun",
+     "def": "Molecular nitrogen (diatomic nitrogen), N₂, a colorless, odorless gas at room temperature, which constitutes most of air (78% of it)",
+     "ru": null,
+     "ex": "The air you breathe is mostly nitrogen."
+    },
+    {
+     "pos": "noun",
+     "def": "A specific nitrogen atom within a chemical formula, or a specific isotope of nitrogen",
+     "ru": null,
+     "ex": "The two nitrogens are located next to one another on the ring."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "nitrogen ice",
+     "nitrogen balance",
+     "nitrogen cycle",
+     "liquid nitrogen"
+    ]
+   }
+  },
+  {
+   "key": "B2:lantern",
+   "en": "lantern",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "фонарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "light in a transparent protective case",
+     "ru": "фонарь"
+    },
+    {
+     "pos": "noun",
+     "def": "Especially, a metal casing with lens used to illuminate a stage (e.g. spotlight, floodlight)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An open structure of light material set upon a roof, to give light and air to the interior",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A smaller and secondary cupola crowning a larger one, for ornament, or to admit light",
+     "ru": null,
+     "ex": "the lantern of the cupola of the Capitol at Washington, or that of the Florence cathedral"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with a lantern",
+     "ru": "освещать"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a facial feature, large and squarish in shape as an old-fashioned lantern",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "lamp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dark lantern",
+     "lantern fish",
+     "magic lantern"
+    ]
+   }
+  },
+  {
+   "key": "B2:tow",
+   "en": "tow",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "буксир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something, such as a tugboat, that tows",
+     "ru": "буксир"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of towing and the condition of being towed",
+     "ru": null,
+     "ex": "It isn't the car's battery; I think I need a tow."
+    },
+    {
+     "pos": "noun",
+     "def": "A rope or cable used in towing",
+     "ru": "буксировочный трос"
+    },
+    {
+     "pos": "noun",
+     "def": "An untwisted bundle of fibres such as cellulose acetate, flax, hemp or jute",
+     "ru": "кудель; пакля"
+    },
+    {
+     "pos": "verb",
+     "def": "To pull something behind one, such as by using a line, chain, or tongue",
+     "ru": "тянуть; буксировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To aid someone behind by shielding them from wind resistance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tower"
+    ],
+    "coll": [
+     "in tow",
+     "on tow",
+     "under tow",
+     "tow bar",
+     "tow truck"
+    ]
+   }
+  },
+  {
+   "key": "B2:at hand",
+   "en": "at hand",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "под рукой",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Within easy reach; nearby",
+     "ru": "под рукой",
+     "ex": "I don't have the information at hand, but I can look it up."
+    },
+    {
+     "pos": "phrase",
+     "def": "Near; soon",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "Currently receiving attention",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:daily life",
+   "en": "daily life",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "повседневная жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The activities that make up a person's normal life, as contrasted with unusual or once-in-a-lifetime events",
+     "ru": "повседневная жизнь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:beware",
+   "en": "beware",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "остерегаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Be careful or cautious",
+     "ru": "остерегаться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mind"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gladly",
+   "en": "gladly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "радостно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done gladly, it is done happily or willingly",
+     "ru": "радостно"
+    },
+    {
+     "pos": "adv",
+     "def": "Willingly; certainly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "glad"
+    ],
+    "coll": [
+     "suffer fools gladly"
+    ]
+   }
+  },
+  {
+   "key": "C1:dine",
+   "en": "dine",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "ужинать; поужинать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you dine, then you eat dinner",
+     "ru": "ужинать; поужинать"
+    },
+    {
+     "pos": "verb",
+     "def": "give dinner to; host for dinner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diner"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:frown",
+   "en": "frown",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "хмурить брови; хмурый взгляд",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you frown, you have a frown on your face, usually due to sadness or anger",
+     "ru": "хмурить брови",
+     "ex": "She frowned when I told her the news."
+    },
+    {
+     "pos": "verb",
+     "def": "To repress or repel by expressing displeasure or disapproval; to rebuke with a look",
+     "ru": null,
+     "ex": "Let us frown the impudent fellow into silence."
+    },
+    {
+     "pos": "verb",
+     "def": "When you frown about something, you are not happy about something and do not like it",
+     "ru": null,
+     "ex": "Frank frowned his displeasure with my proposal."
+    },
+    {
+     "pos": "verb",
+     "def": "To manifest displeasure or disapprobation; to look with disfavour or threateningly",
+     "ru": null,
+     "ex": "Noisy gossip in the library is frowned upon."
+    },
+    {
+     "pos": "noun",
+     "def": "A wrinkling of the forehead with the eyebrows brought together, typically indicating displeasure, severity, or concentration",
+     "ru": "нахмуренные брови; насупленные брови"
+    },
+    {
+     "pos": "noun",
+     "def": "a facial expression of dislike or displeasure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lower"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "frown upon"
+    ]
+   }
+  },
+  {
+   "key": "C1:perish",
+   "en": "perish",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "погибать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To die; to cease to live",
+     "ru": "погибать"
+    },
+    {
+     "pos": "verb",
+     "def": "To decay and disappear; to waste away to nothing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To decay in such a way that it cannot be used for its original purpose",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "go",
+     "die",
+     "pass",
+     "exit",
+     "choke",
+     "expire"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:diner",
+   "en": "diner",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вагон-ресторан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a restaurant that resembles a dining car",
+     "ru": "вагон-ресторан"
+    },
+    {
+     "pos": "noun",
+     "def": "A diner is a person who dines",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A car in a railroad train that serves meals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A commemorative currency of Andorra, not legal tender, divided into 100 centims",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:calculus",
+   "en": "calculus",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "исчисление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any formal system in which symbolic expressions are manipulated according to fixed rules",
+     "ru": "исчисление",
+     "ex": "lambda calculus"
+    },
+    {
+     "pos": "noun",
+     "def": "Differential calculus and integral calculus considered as a single subject",
+     "ru": "математический анализ",
+     "ex": "I took calculus in high school."
+    },
+    {
+     "pos": "noun",
+     "def": "A stony concretion that forms in a bodily organ",
+     "ru": "камень"
+    },
+    {
+     "pos": "noun",
+     "def": "A decision-making method, especially one appropriate for a specialised realm",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "calculate"
+    ],
+    "coll": [
+     "utility calculus",
+     "operational calculus",
+     "logical calculus",
+     "differential calculus",
+     "dental calculus"
+    ]
+   }
+  },
+  {
+   "key": "C1:bodyguard",
+   "en": "bodyguard",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "телохранитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bodyguard is a person that is responsible for protecting an individual",
+     "ru": "телохранитель"
+    },
+    {
+     "pos": "verb",
+     "def": "To act as bodyguard for a person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To protect (someone or something)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "escort"
+    ],
+    "ant": [],
+    "fam": [
+     "body"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sober",
+   "en": "sober",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "трезвый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not drunk; not intoxicated",
+     "ru": "трезвый"
+    },
+    {
+     "pos": "adj",
+     "def": "Dull; not bright or colorful",
+     "ru": "тусклый; неяркий"
+    },
+    {
+     "pos": "adj",
+     "def": "Moderate; realistic; serious; not playful; not passionate; cool; self-controlled",
+     "ru": "умеренный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not given to excessive drinking of alcohol",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cause to become sober",
+     "ru": "трезвить",
+     "ex": "His expression sobered."
+    },
+    {
+     "pos": "verb",
+     "def": "To overcome or lose a state of intoxication",
+     "ru": null,
+     "ex": "It took him hours to sober up."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fresh",
+     "realistic",
+     "sensible"
+    ],
+    "ant": [
+     "intoxicated",
+     "drunk"
+    ],
+    "fam": [],
+    "coll": [
+     "sober up",
+     "sober down",
+     "sober house"
+    ]
+   }
+  },
+  {
+   "key": "B1:surprise party",
+   "en": "surprise party",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вечеринка-сюрприз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A preplanned party in which participants secretively gather in a certain location, wait for the arrival of the person they wish to honour and, traditionally",
+     "ru": "вечеринка-сюрприз"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bathtub",
+   "en": "bathtub",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ванна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large container for holding water in which a person may bathe (take a bath)",
+     "ru": "ванна",
+     "ex": "I had a long, leisurely soak in the bathtub."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tub",
+     "bath",
+     "lavatory"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:go without saying",
+   "en": "go without saying",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "само собой разумеется; само собой",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To not need to be said or mentioned; to be obvious, apparent, clear, or already established",
+     "ru": "само собой разумеется; само собой",
+     "ex": "It goes without saying that our volunteers love their work."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:agricultural",
+   "en": "agricultural",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "сельскохозяйственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to agriculture",
+     "ru": "сельскохозяйственный",
+     "ex": "the agricultural class"
+    },
+    {
+     "pos": "adj",
+     "def": "As if played with a scythe",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Clumsy or tactless",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A product or commodity from agriculture",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "agriculture"
+    ],
+    "coll": [
+     "agricultural revolution",
+     "agricultural extension",
+     "agricultural density"
+    ]
+   }
+  }
+ ]
+}

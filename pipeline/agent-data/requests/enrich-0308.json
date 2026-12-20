@@ -1,0 +1,1029 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:version",
+   "en": "version",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "версия; вариант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A translation from one language to another",
+     "ru": "версия; вариант",
+     "ex": "It's only in the King James Version of the Bible."
+    },
+    {
+     "pos": "noun",
+     "def": "A specific form or variation of something",
+     "ru": "версия; вариант"
+    },
+    {
+     "pos": "noun",
+     "def": "An account or description from a particular point of view, especially as contrasted with another account",
+     "ru": "версия",
+     "ex": "He gave another version of the affair."
+    },
+    {
+     "pos": "noun",
+     "def": "A particular revision (of software, firmware, CPU, etc.)",
+     "ru": "версия",
+     "ex": "Upgrade to the latest version for new features and bug fixes."
+    },
+    {
+     "pos": "verb",
+     "def": "To keep track of (a file, document, etc.) in a versioning system",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "edition",
+     "variant"
+    ],
+    "ant": [],
+    "fam": [
+     "subversion"
+    ],
+    "coll": [
+     "new version",
+     "latest version",
+     "original version"
+    ]
+   }
+  },
+  {
+   "key": "B2:god",
+   "en": "god",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бог; божество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A deity or supreme being; a supernatural, typically immortal, being with superior powers, to which personhood is attributed",
+     "ru": "бог; божество",
+     "ex": "The most frequently used name for the Islamic god is Allah."
+    },
+    {
+     "pos": "noun",
+     "def": "A representation of a deity, especially a statue or statuette",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone particularly revered, worshipped, idealized, admired and/or followed",
+     "ru": null,
+     "ex": "Leo Messi is my god!"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is exceptionally skilled in a particular activity",
+     "ru": null,
+     "ex": "He is the god of soccer!"
+    },
+    {
+     "pos": "verb",
+     "def": "To idolize",
+     "ru": "идолизировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To deify",
+     "ru": "обожествлять"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "immortal",
+     "deity",
+     "divinity"
+    ],
+    "ant": [
+     "mortal"
+    ],
+    "fam": [
+     "godless"
+    ],
+    "coll": [
+     "god bless",
+     "only god",
+     "thank god",
+     "God forbid"
+    ]
+   }
+  },
+  {
+   "key": "B2:minister",
+   "en": "minister",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "министр; священник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who is trained to preach, to perform religious ceremonies, and to afford pastoral care at a Protestant church",
+     "ru": "министр; священник",
+     "ex": "The minister said a prayer on behalf of the entire congregation."
+    },
+    {
+     "pos": "noun",
+     "def": "A minister is a politician who is in charge of a part of the government",
+     "ru": "министр",
+     "ex": "He was newly appointed to be Minister of the Interior."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is commissioned to perform some act on behalf of the Catholic Church",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In diplomacy, the rank of diplomat directly below ambassador",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "attend to the wants and needs of others",
+     "ru": "помогать; служить"
+    },
+    {
+     "pos": "verb",
+     "def": "To function as a clergyman or as the officiant in church worship",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pastor",
+     "parson",
+     "rector",
+     "curate"
+    ],
+    "ant": [],
+    "fam": [
+     "ministerial"
+    ],
+    "coll": [
+     "interior minister"
+    ]
+   }
+  },
+  {
+   "key": "B2:damn",
+   "en": "damn",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "блин; чёрт",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Generic intensifier. Fucking; bloody",
+     "ru": "блин; чёрт",
+     "ex": "Shut the damn door!"
+    },
+    {
+     "pos": "verb",
+     "def": "To condemn",
+     "ru": "проклинать; проклясть",
+     "ex": "The official position is that anyone who does this will be damned for all eternity."
+    },
+    {
+     "pos": "verb",
+     "def": "To put out of favor; to ruin; to label negatively",
+     "ru": "осуждать; осудить",
+     "ex": "I’m afraid that if I speak out on this, I’ll be damned as a troublemaker."
+    },
+    {
+     "pos": "noun",
+     "def": "The word \"damn\" employed as a curse",
+     "ru": "проклятие; чёрт побери",
+     "ex": "He said a few damns and left."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "goddamn"
+    ],
+    "ant": [],
+    "fam": [
+     "damnation"
+    ],
+    "coll": [
+     "damn you",
+     "damn it",
+     "damn all"
+    ]
+   }
+  },
+  {
+   "key": "B2:related",
+   "en": "related",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "связанный; родственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If two things are related, they are connected to one another",
+     "ru": "связанный; родственный",
+     "ex": "Electric and magnetic forces are closely related."
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is related to someone else, they are relatives",
+     "ru": "родственный",
+     "ex": "Everyone is related to their parents."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is related, it is narrated or told",
+     "ru": "рассказанный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a relationship with the thing named",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "related to",
+     "allied"
+    ],
+    "ant": [
+     "unrelated"
+    ],
+    "fam": [
+     "relatedness"
+    ],
+    "coll": [
+     "closely related",
+     "be related to"
+    ]
+   }
+  },
+  {
+   "key": "B2:contract",
+   "en": "contract",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "договор; контракт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A contract is a legal agreement to trade goods, services and/or property. It's usually written down",
+     "ru": "договор; контракт",
+     "ex": "sign a contract"
+    },
+    {
+     "pos": "noun",
+     "def": "A period of work agreed to under a temporary contract",
+     "ru": null,
+     "ex": "He worked a six-month contract on an oil rig."
+    },
+    {
+     "pos": "noun",
+     "def": "a binding agreement between two or more persons that is enforceable by law",
+     "ru": "контракт; договор"
+    },
+    {
+     "pos": "noun",
+     "def": "An order, usually given to a hired assassin, to kill someone",
+     "ru": null,
+     "ex": "The mafia boss put a contract out on the man who betrayed him."
+    },
+    {
+     "pos": "verb",
+     "def": "become smaller or draw together",
+     "ru": "сжать; сжимать",
+     "ex": "The snail’s body contracted into its shell."
+    },
+    {
+     "pos": "verb",
+     "def": "If something contracts, it gets smaller",
+     "ru": "заключать договор; заключать соглашение",
+     "ex": "The company contracted with the council to build 200 new houses."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "compact",
+     "pact",
+     "agreement",
+     "treaty",
+     "bargain",
+     "covenant"
+    ],
+    "ant": [],
+    "fam": [
+     "contractual",
+     "contraction",
+     "contractor"
+    ],
+    "coll": [
+     "employment contract",
+     "conclude a contract",
+     "negotiate a contract"
+    ]
+   }
+  },
+  {
+   "key": "B2:campaign",
+   "en": "campaign",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кампания; акция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A series of operations undertaken to achieve a set goal",
+     "ru": "кампания; акция",
+     "ex": "an election campaign"
+    },
+    {
+     "pos": "noun",
+     "def": "A series of play sessions using the same player characters, forming a continuous narrative",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The period during which a blast furnace is continuously in operation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A player or team's efforts during a sporting season",
+     "ru": null,
+     "ex": "His campaign for Hampshire was very good."
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in a campaign",
+     "ru": "участвовать в кампании",
+     "ex": "She campaigned for better social security."
+    },
+    {
+     "pos": "verb",
+     "def": "To consistently ride in races for a racing season",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "run"
+    ],
+    "ant": [],
+    "fam": [
+     "campaigner"
+    ],
+    "coll": [
+     "ad campaign",
+     "campaign hat",
+     "charm campaign",
+     "naval campaign",
+     "advertising campaign",
+     "launch a campaign"
+    ]
+   }
+  },
+  {
+   "key": "B2:conference",
+   "en": "conference",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "конференция; съезд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of consulting together formally; serious conversation or discussion; interchange of views",
+     "ru": "конференция; съезд"
+    },
+    {
+     "pos": "noun",
+     "def": "A multilateral diplomatic negotiation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stated meeting of preachers and others, invested with authority to take cognizance of ecclesiastical matters",
+     "ru": "конференция; съезд"
+    },
+    {
+     "pos": "noun",
+     "def": "An event organized by a for-profit or non-profit organization to discuss a pressing issue, such as a new product, market trend or government regulation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To assess (a student) by one-on-one conversation, rather than an examination",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "confer"
+    ],
+    "coll": [
+     "press conference"
+    ]
+   }
+  },
+  {
+   "key": "B2:user",
+   "en": "user",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пользователь; пользовательница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A user is someone who uses something",
+     "ru": "пользователь; пользовательница"
+    },
+    {
+     "pos": "noun",
+     "def": "A user is someone with an account and username that lets them log in to a computer and do things on the computer",
+     "ru": "пользователь; юзер"
+    },
+    {
+     "pos": "noun",
+     "def": "In land law, meaning either 1. or 2. above or use. Usually in singular form to mean use wherever there is assiduous re-use of precedents and aloof textbooks…",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "use"
+    ],
+    "coll": [
+     "end user",
+     "drug user",
+     "power user",
+     "user interface"
+    ]
+   }
+  },
+  {
+   "key": "B2:particular",
+   "en": "particular",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "особый; частный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A particular thing is a special or great one",
+     "ru": "особый; частный",
+     "ex": "I couldn't find the particular model you asked for, but I hope this one will do."
+    },
+    {
+     "pos": "adj",
+     "def": "unique or specific to a person or thing or category",
+     "ru": "характерный; специфический",
+     "ex": "I don't appreciate your particular brand of cynicism."
+    },
+    {
+     "pos": "adj",
+     "def": "Distinguished in some way; special (often in negative constructions)",
+     "ru": "специальный; особенный",
+     "ex": "My five favorite places are, in no particular order, New York, Chicago, Paris, San Francisco and London."
+    },
+    {
+     "pos": "adj",
+     "def": "exacting especially about details",
+     "ru": "разборчивый; щепетильный",
+     "ex": "He is very particular about his food and if it isn't cooked to perfection he will send it back."
+    },
+    {
+     "pos": "noun",
+     "def": "A small individual part of something larger; a detail, a point",
+     "ru": "деталь"
+    },
+    {
+     "pos": "noun",
+     "def": "a fact about some part (as opposed to general)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "special",
+     "peculiar"
+    ],
+    "ant": [
+     "general"
+    ],
+    "fam": [
+     "particularity",
+     "particle",
+     "particularly"
+    ],
+    "coll": [
+     "in particular",
+     "particular average",
+     "particular integral"
+    ]
+   }
+  },
+  {
+   "key": "B2:commission",
+   "en": "commission",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "комиссия; комиссионные",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An official charge or authority to do something, often used of military officers",
+     "ru": "комиссия; комиссионные",
+     "ex": "David received his commission after graduating from West Point."
+    },
+    {
+     "pos": "noun",
+     "def": "A sending or mission (to do or accomplish something)",
+     "ru": "миссия; поручение"
+    },
+    {
+     "pos": "noun",
+     "def": "A body or group of people, officially tasked with carrying out a particular function",
+     "ru": "комиссия",
+     "ex": "the European Commission"
+    },
+    {
+     "pos": "noun",
+     "def": "A fee charged by an agent or broker for carrying out a transaction",
+     "ru": "комиссия",
+     "ex": "a reseller's commission"
+    },
+    {
+     "pos": "verb",
+     "def": "charge with a task",
+     "ru": null,
+     "ex": "James Bond was commissioned with recovering the secret documents."
+    },
+    {
+     "pos": "verb",
+     "def": "place an order for",
+     "ru": null,
+     "ex": "He commissioned a replica of the Mona Lisa for his living room, but the painter gave up after six months."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "committee"
+    ],
+    "ant": [],
+    "fam": [
+     "commit",
+     "commissioner",
+     "decommission"
+    ],
+    "coll": [
+     "commission plan",
+     "election commission",
+     "fairness commission"
+    ]
+   }
+  },
+  {
+   "key": "B2:employee",
+   "en": "employee",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "работник; сотрудник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An employee is someone who works for a company or another person",
+     "ru": "работник; сотрудник",
+     "ex": "One way to encourage your employees to work harder is by giving them incentives."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "associate",
+     "worker"
+    ],
+    "ant": [
+     "employer"
+    ],
+    "fam": [
+     "employ"
+    ],
+    "coll": [
+     "good employee"
+    ]
+   }
+  },
+  {
+   "key": "B2:trial",
+   "en": "trial",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "испытание; суд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of testing something",
+     "ru": "испытание; суд",
+     "ex": "They will perform the trials for the new equipment next week."
+    },
+    {
+     "pos": "noun",
+     "def": "An occasion on which a person or thing is tested to find out how well they perform or how suitable they are",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An event in which athletes’ or animals’ abilities are tested as they compete for a place on a team, or to move on to the next level of a championship",
+     "ru": null,
+     "ex": "soccer trials; sheepdog trials"
+    },
+    {
+     "pos": "noun",
+     "def": "A trial is a difficult experience",
+     "ru": "испытание; неприятность",
+     "ex": "That boy was a trial to his parents."
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to a trial or test",
+     "ru": "испытательный; пробный"
+    },
+    {
+     "pos": "adj",
+     "def": "Attempted on a provisional or experimental basis",
+     "ru": "экспериментальный; испытательный"
+    },
+    {
+     "pos": "verb",
+     "def": "To carry out a series of tests on (a new product, procedure etc.) before marketing or implementing it",
+     "ru": null,
+     "ex": "The warning system was extensively trialed before being fitted to all our vehicles."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "run",
+     "test"
+    ],
+    "ant": [],
+    "fam": [
+     "try"
+    ],
+    "coll": [
+     "field trial",
+     "fair trial"
+    ]
+   }
+  },
+  {
+   "key": "B2:identify",
+   "en": "identify",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "опознавать; определять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you identify something, you say what it is",
+     "ru": "опознавать; определять",
+     "ex": "It was hard to identify the shoplifter because the CCTV records didn't have a clear image."
+    },
+    {
+     "pos": "verb",
+     "def": "If x identifies y, x makes it easy to know what y is",
+     "ru": null,
+     "ex": "The Associated Press will not identify the suspect of the crime because he is a juvenile."
+    },
+    {
+     "pos": "verb",
+     "def": "To have a strong affinity with; to feel oneself to be modelled on or connected to",
+     "ru": "отождествляться; идентифицироваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To equate or make the same; to unite or combine into one",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "place"
+    ],
+    "ant": [],
+    "fam": [
+     "identity",
+     "identification",
+     "identifiable",
+     "unidentified",
+     "identifier"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:united",
+   "en": "united",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "объединённый; соединённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "involving the joint activity of two or more",
+     "ru": "объединённый; соединённый",
+     "ex": "The two parties stood united against the proposal."
+    },
+    {
+     "pos": "adj",
+     "def": "Joined into a single entity",
+     "ru": "объединённый; соединённый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "joined"
+    ],
+    "ant": [
+     "divided",
+     "separate",
+     "opposed",
+     "separated"
+    ],
+    "fam": [],
+    "coll": [
+     "united nations"
+    ]
+   }
+  },
+  {
+   "key": "B2:reference",
+   "en": "reference",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ссылка; упоминание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reference is something that can be compared to",
+     "ru": "ссылка; упоминание"
+    },
+    {
+     "pos": "noun",
+     "def": "Information about a person, provided by someone (a referee) with whom they are well acquainted",
+     "ru": "рекомендация; поручительство"
+    },
+    {
+     "pos": "noun",
+     "def": "A reference work",
+     "ru": null,
+     "ex": "reference grammar"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of referring or consulting",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "refer to",
+     "ru": "ссылаться",
+     "ex": "You must thoroughly reference your paper before submitting it."
+    },
+    {
+     "pos": "verb",
+     "def": "When you reference something, you cite it as a source",
+     "ru": null,
+     "ex": "Reference the dictionary for word meanings."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "mention"
+    ],
+    "ant": [],
+    "fam": [
+     "refer",
+     "referent",
+     "referential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:investment",
+   "en": "investment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вклад; вложение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Investment is the use of money, time, or effort to make a profit",
+     "ru": "вклад; вложение",
+     "ex": "Giving your children a good education is a wise long-term investment."
+    },
+    {
+     "pos": "noun",
+     "def": "A placement of capital in expectation of deriving income or profit from its use or appreciation",
+     "ru": "вклад; инвестиция"
+    },
+    {
+     "pos": "noun",
+     "def": "A mixture of silica sand and plaster which, by surrounding a wax pattern, creates a negative mold of the form used for casting, among other metals, bronze",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of surrounding, blocking up, or besieging by an armed force, or the state of being so surrounded",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "investing"
+    ],
+    "ant": [],
+    "fam": [
+     "invest"
+    ],
+    "coll": [
+     "good investment"
+    ]
+   }
+  },
+  {
+   "key": "B2:executive",
+   "en": "executive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "исполнительный; руководящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Designed for execution, or carrying into effect",
+     "ru": "исполнительный; руководящий"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, pertaining to, or having responsibility for the day-to-day running of an organisation, business, country, etc",
+     "ru": null,
+     "ex": "executive act"
+    },
+    {
+     "pos": "adj",
+     "def": "Exclusive",
+     "ru": null,
+     "ex": "She works in an office with an executive bathroom."
+    },
+    {
+     "pos": "noun",
+     "def": "A name for the head officer or administrator, especially one who can make important decisions",
+     "ru": "администратор; исполнительный директор"
+    },
+    {
+     "pos": "noun",
+     "def": "The part of government that enforces laws and judicial decisions, and is in charge of running of the state",
+     "ru": "исполнительная власть"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "execute",
+     "execution"
+    ],
+    "coll": [
+     "executive order",
+     "executive control",
+     "executive class",
+     "account executive",
+     "chief executive",
+     "executive director",
+     "executive function"
+    ]
+   }
+  },
+  {
+   "key": "B2:environment",
+   "en": "environment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "окружающая среда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The environment is the natural world: forests, rivers, grasslands, oceans, etc",
+     "ru": "окружающая среда"
+    },
+    {
+     "pos": "noun",
+     "def": "A particular political or social setting, arena or condition",
+     "ru": "среда; окружение"
+    },
+    {
+     "pos": "noun",
+     "def": "The surroundings of, and influences on, a particular item of interest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "All the elements that affect a system or its inputs and outputs",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "environmental"
+    ],
+    "coll": [
+     "protect the environment"
+    ]
+   }
+  },
+  {
+   "key": "B2:multiple",
+   "en": "multiple",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "множественный; многократный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having more than one element, part, component, or function, having more than one instance, occurring more than once",
+     "ru": "множественный; многократный",
+     "ex": "Some states do explicitly prohibit multiple citizenship."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person: displaying or experiencing two or more distinct personalities or selves in one body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A whole number that is obtained by multiplying a specific whole number by another whole number",
+     "ru": "кратное; кратное число"
+    },
+    {
+     "pos": "noun",
+     "def": "One of a set of the same thing; a duplicate",
+     "ru": null
+    },
+    {
+     "pos": "det",
+     "def": "More than one (followed by plural)",
+     "ru": null,
+     "ex": "My Swiss Army knife has multiple blades."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "single"
+    ],
+    "fam": [
+     "multiplicity",
+     "multiverse"
+    ],
+    "coll": [
+     "multiple level",
+     "common multiple",
+     "multiple star",
+     "multiple unit",
+     "multiple sclerosis"
+    ]
+   }
+  }
+ ]
+}

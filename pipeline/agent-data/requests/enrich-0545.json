@@ -1,0 +1,797 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:wrench",
+   "en": "wrench",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "вывёртывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To pull or twist violently",
+     "ru": "вывёртывать",
+     "ex": "With a surge of adrenaline, she wrenched the car door off and pulled out the injured man."
+    },
+    {
+     "pos": "verb",
+     "def": "To injure (a joint) by pulling or twisting",
+     "ru": "вывихнуть",
+     "ex": "Be careful not to wrench your ankle walking along those loose stones!"
+    },
+    {
+     "pos": "verb",
+     "def": "make a sudden twisting motion",
+     "ru": "выкручивать; вывёртывать",
+     "ex": "The plumber wrenched the pipes until they came loose."
+    },
+    {
+     "pos": "verb",
+     "def": "To distort the original meaning of; to misrepresent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A movement that twists or pulls violently; a tug",
+     "ru": "ключ"
+    },
+    {
+     "pos": "noun",
+     "def": "An injury caused by a violent twisting or pulling of a limb; strain, sprain",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "twist"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "monkey wrench"
+    ]
+   }
+  },
+  {
+   "key": "C1:utensil",
+   "en": "utensil",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "посуда; инструмент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An instrument or device for domestic use, especially in the kitchen",
+     "ru": "посуда; инструмент",
+     "ex": "We have convenient storage for all the kitchen/eating utensils."
+    },
+    {
+     "pos": "noun",
+     "def": "A useful small tool, implement, or vessel",
+     "ru": "инструмент; орудие",
+     "ex": "He stocked up on old-style writing utensils."
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, a eating utensil (fork, table knife, or spoon); a piece of flatware or cutlery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:honk",
+   "en": "honk",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "гоготать; гудок",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make the vocal sound of a goose",
+     "ru": "гоготать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you honk, you use the horn of a car",
+     "ru": null,
+     "ex": "They stood and observed how long it took for the other cars to honk."
+    },
+    {
+     "pos": "verb",
+     "def": "use the horn of a car",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The harsh note produced by a typical car horn",
+     "ru": "гудок; клаксон"
+    },
+    {
+     "pos": "noun",
+     "def": "The cry of a goose or similar bird",
+     "ru": "га-га-га"
+    },
+    {
+     "pos": "interj",
+     "def": "Imitation of car horn, used, for example, to clear a path for oneself",
+     "ru": "би; бип"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "beep",
+     "toot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:devastate",
+   "en": "devastate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "опустошать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To ruin many or all things over a large area, such as most or all buildings of a city, or cities of a region, or trees of a forest",
+     "ru": "опустошать"
+    },
+    {
+     "pos": "verb",
+     "def": "To destroy a whole collection of related ideas, beliefs, and strongly held opinions",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To break beyond recovery or repair so that the only options are abandonment or the clearing away of useless remains (if any) and starting over",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To greatly demoralize, to cause to suffer intense grief or dismay",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ravage",
+     "waste",
+     "scourge",
+     "desolate",
+     "destroy",
+     "ruin"
+    ],
+    "ant": [],
+    "fam": [
+     "devastation",
+     "devastating",
+     "devastated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:punctual",
+   "en": "punctual",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "пунктуальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are punctual, you generally do things on time, not late",
+     "ru": "пунктуальный",
+     "ex": "Luis is never late; he's the most punctual person I know."
+    },
+    {
+     "pos": "adj",
+     "def": "Of an event, happening at the appointed time",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Periodic; occasional",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Observing trivial points; punctilious",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "on time"
+    ],
+    "ant": [
+     "late"
+    ],
+    "fam": [
+     "punctuality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ranking",
+   "en": "ranking",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ранжирование; классификация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One’s relative placement in a list, especially to indicate relative quality, size, success etc",
+     "ru": "ранжирование; классификация"
+    },
+    {
+     "pos": "noun",
+     "def": "The placing of something in a list, for comparison with others",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "having a higher rank",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Superior in rank",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rank"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:interim",
+   "en": "interim",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "временный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "temporary",
+     "ru": "временный",
+     "ex": "You are interim manager until he returns from hospital."
+    },
+    {
+     "pos": "adj",
+     "def": "transitional",
+     "ru": null,
+     "ex": "Iraq's government is interim."
+    },
+    {
+     "pos": "noun",
+     "def": "A transitional or temporary period between other events",
+     "ru": "промежуток времени",
+     "ex": "His car is in the shop, but they gave him a rental to drive in the interim."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "temporary",
+     "transient"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:depot",
+   "en": "depot",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "склад; хранилище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A storage facility, in particular, a warehouse",
+     "ru": "склад; хранилище"
+    },
+    {
+     "pos": "noun",
+     "def": "A bus station or railway station",
+     "ru": "депо; автовокзал"
+    },
+    {
+     "pos": "noun",
+     "def": "A storage space for public transport and other vehicles where they can be maintained and from which they are dispatched for service",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place where recruits are assembled before being sent to active units",
+     "ru": "военный лагерь; учебная часть"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "terminal",
+     "terminus",
+     "store",
+     "repository",
+     "depository",
+     "cache"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tenure",
+   "en": "tenure",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "владение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A status of possessing a thing or an office; an incumbency",
+     "ru": "владение"
+    },
+    {
+     "pos": "noun",
+     "def": "A period of time during which something is possessed",
+     "ru": "срок владения"
+    },
+    {
+     "pos": "noun",
+     "def": "A status of having a permanent post with enhanced job security within an academic institution",
+     "ru": "пребывание в должности"
+    },
+    {
+     "pos": "noun",
+     "def": "Tenure is the conditions to hold a piece of land",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you tenure something, you give someone a permanent office or position",
+     "ru": "заключать бессрочный контракт"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:insider",
+   "en": "insider",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "свой человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An insider is person in a position in an organization with special knowledge about it or special influence",
+     "ru": "свой человек"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is within an enclosed space",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "initiate"
+    ],
+    "ant": [
+     "outsider"
+    ],
+    "fam": [],
+    "coll": [
+     "insider trading"
+    ]
+   }
+  },
+  {
+   "key": "B2:arguably",
+   "en": "arguably",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "как можно доказать",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "As can be supported or proven by sound logical deduction, evidence, and precedent, but without absolute certainty",
+     "ru": "как можно доказать"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "possibly"
+    ],
+    "ant": [],
+    "fam": [
+     "arguable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:solicitor",
+   "en": "solicitor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "адвокат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In many areas, such as the UK, Australia, India, and Singapore, a solicitor is a type of lawyer who offers legal services to clients outside of court",
+     "ru": "адвокат",
+     "ex": "Traditional solicitors are still found in the United Kingdom, Ireland, New Zealand, India, Hong Kong, Singapore, and parts of Australia."
+    },
+    {
+     "pos": "noun",
+     "def": "The chief legal officer of a city, town, or similar jurisdiction in some American states",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A lawyer now performing both the role of a traditional solicitor and that of a barrister",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A solicitor is someone trying to sell things, especially door to door",
+     "ru": null,
+     "ex": "Did you see the sign that says 'No Solicitors'?"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "solicit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:finalist",
+   "en": "finalist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "финалист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A finalist is a person that appears in the final stage of a competition",
+     "ru": "финалист"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who believes that natural processes (especially evolution) are tending towards some specific final state; a teleologist",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a contestant who reaches the final stages of a competition",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A university student taking their final examinations, or in the year of study when these are taken",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:freestyle",
+   "en": "freestyle",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вольный стиль; фристайл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The swimming stroke commonly referred to as the front crawl or the Australian crawl",
+     "ru": "вольный стиль; фристайл"
+    },
+    {
+     "pos": "noun",
+     "def": "A swimming event in which the contestants may choose any stroke",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A style of wrestling in which any non-injurious holds are permitted",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cross-country skiing event in which the competitors may choose any style of skiing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To improvise one's own style; to ad-lib",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To improvise one's dance moves; dance freely",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "free"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:omega",
+   "en": "omega",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "омега",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Twenty fourth letter of Greek",
+     "ru": "омега"
+    },
+    {
+     "pos": "noun",
+     "def": "The end; the final, last or ultimate in a sequence",
+     "ru": null,
+     "ex": "alpha and omega"
+    },
+    {
+     "pos": "noun",
+     "def": "Angular velocity; symbol: ω",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A transfinite ordinal number referring to the next position after ordering a countably infinite set",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:drainage",
+   "en": "drainage",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "дренаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "To use a drainage is engage in the action or process of draining something",
+     "ru": "дренаж"
+    },
+    {
+     "pos": "noun",
+     "def": "A system of drains",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A downward wind",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "drain"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fairness",
+   "en": "fairness",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "справедливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The property of being fair or equitable",
+     "ru": "справедливость",
+     "ex": "Some questioned the fairness of the new laws."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "equity"
+    ],
+    "ant": [
+     "unfairness"
+    ],
+    "fam": [
+     "fair",
+     "unfairness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:alteration",
+   "en": "alteration",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "изменение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Alteration is the act of altering or making something different",
+     "ru": "изменение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being altered; a change made in the form or nature of a thing; a changed condition",
+     "ru": "передумывание",
+     "ex": "The doctors don't see any alteration in the patient's condition."
+    },
+    {
+     "pos": "noun",
+     "def": "A minor adjustment to clothing, such as hemming or shortening, to make it fit better",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "modification",
+     "change"
+    ],
+    "ant": [],
+    "fam": [
+     "alter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hitter",
+   "en": "hitter",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "спортсмен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who hits",
+     "ru": "спортсмен",
+     "ex": "The boxer was renowned as a hard hitter."
+    },
+    {
+     "pos": "noun",
+     "def": "One who comes up to bat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The point of 31 in the game of costly colours",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "batter",
+     "slugger"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cater",
+   "en": "cater",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "обслуживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To provide with food, especially for a special occasion as a professional service",
+     "ru": "обслуживать",
+     "ex": "I catered for her bat mitzvah."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide anything required or desired, often (derogatory) to pander",
+     "ru": "обслуживать; угождать",
+     "ex": "I always wanted someone to cater to my every whim."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide, particularly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To tailor something to an intended audience",
+     "ru": null,
+     "ex": "The business caters for young professionals."
+    },
+    {
+     "pos": "adv",
+     "def": "Diagonally",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A method of ringing nine bells in four pairs with a ninth tenor bell",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "provide",
+     "supply"
+    ],
+    "ant": [],
+    "fam": [
+     "caterer"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

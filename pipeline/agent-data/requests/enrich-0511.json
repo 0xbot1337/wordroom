@@ -1,0 +1,858 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:quest",
+   "en": "quest",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "поиск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A quest is a journey to achieve a goal",
+     "ru": "поиск",
+     "ex": "the hero's quest"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of seeking, or looking after anything; attempt to find or obtain; search; pursuit",
+     "ru": "поиск",
+     "ex": "to rove in quest of game, of a lost child, of property, etc."
+    },
+    {
+     "pos": "noun",
+     "def": "A task that a player may complete in order to gain a reward or advance the story",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A short test",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To seek or pursue a goal; to undertake a mission or job",
+     "ru": "искать"
+    },
+    {
+     "pos": "verb",
+     "def": "make a search (for)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "pursuit"
+    ],
+    "ant": [],
+    "fam": [
+     "question"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:discard",
+   "en": "discard",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "отбрасывать; выбрасывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you discard something, you throw away, to get rid of something",
+     "ru": "отбрасывать; выбрасывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To dismiss from employment, confidence, or favour; to discharge",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you discard a playing card, you take the playing card out of your hand",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything discarded",
+     "ru": "отходы"
+    },
+    {
+     "pos": "noun",
+     "def": "One or more discarded playing cards in a card game",
+     "ru": "сброшенная карта"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "toss",
+     "dispose",
+     "fling"
+    ],
+    "ant": [
+     "keep"
+    ],
+    "fam": [
+     "card"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:embark",
+   "en": "embark",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "начинать; начать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you embark on something, you start doing it",
+     "ru": "начинать; начать",
+     "ex": "Phil embarked on his journey yesterday."
+    },
+    {
+     "pos": "verb",
+     "def": "go on board",
+     "ru": "сесть на корабль; садиться на корабль"
+    },
+    {
+     "pos": "verb",
+     "def": "To go aboard a craft or vessel for transportation",
+     "ru": null,
+     "ex": "All passengers please embark now."
+    },
+    {
+     "pos": "verb",
+     "def": "To engage, enlist, or invest (as persons, money, etc.) in any affair",
+     "ru": null,
+     "ex": "He embarked his fortune in trade."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ship"
+    ],
+    "ant": [
+     "disembark"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:adhere",
+   "en": "adhere",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "придерживаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be attached or devoted by personal union, in belief, on principle, etc",
+     "ru": "придерживаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To stick fast or cleave, as a glutinous substance does; to become joined or united",
+     "ru": null,
+     "ex": "Wax adhered to his finger."
+    },
+    {
+     "pos": "verb",
+     "def": "be compatible or in accordance with",
+     "ru": "соблюдать; придерживаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To fasten by adhesion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stick",
+     "cling",
+     "cleave"
+    ],
+    "ant": [],
+    "fam": [
+     "adhesion",
+     "adherent",
+     "adhesive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:plunge",
+   "en": "plunge",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "нырять; прыжок",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To dive, leap or rush (into water or some liquid); to submerge oneself",
+     "ru": "нырять",
+     "ex": "he plunged into the river"
+    },
+    {
+     "pos": "verb",
+     "def": "immerse briefly into a liquid so as to wet, coat, or saturate",
+     "ru": null,
+     "ex": "to plunge the body into water"
+    },
+    {
+     "pos": "verb",
+     "def": "To cast, stab or throw deep and fast into some thing, state, condition or action",
+     "ru": null,
+     "ex": "to plunge a dagger into the breast"
+    },
+    {
+     "pos": "verb",
+     "def": "To fall or rush headlong into some thing, action, state or condition",
+     "ru": null,
+     "ex": "to plunge into debt"
+    },
+    {
+     "pos": "noun",
+     "def": "A dive, leap, rush, or pitch into (into water)",
+     "ru": "прыжок; ныряние",
+     "ex": "to take the water with a plunge"
+    },
+    {
+     "pos": "noun",
+     "def": "A plunge is the act of jumping or diving into water",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "immerse"
+    ],
+    "ant": [],
+    "fam": [
+     "plunger"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:batter",
+   "en": "batter",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "избивать; колотить; тесто",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you batter someone or something, you hit or beat it",
+     "ru": "избивать; колотить",
+     "ex": "The firemen battered down the door."
+    },
+    {
+     "pos": "verb",
+     "def": "To coat with batter (the food ingredient)",
+     "ru": null,
+     "ex": "I prefer it when they batter the cod with breadcrumbs."
+    },
+    {
+     "pos": "verb",
+     "def": "To defeat soundly; to thrash",
+     "ru": null,
+     "ex": "Leeds United battered Charlton 7-0."
+    },
+    {
+     "pos": "verb",
+     "def": "To slope (of walls, buildings etc.)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A batter is a mixture of flour and liquid (usually eggs and water)",
+     "ru": "тесто; кляр",
+     "ex": "To the dismay of his mother, the boy put his finger into the pancake batter."
+    },
+    {
+     "pos": "noun",
+     "def": "A binge; a heavy drinking session",
+     "ru": "запой",
+     "ex": "When he went on a batter, he became very violent."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "buffet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:diminish",
+   "en": "diminish",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "уменьшать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When something diminishes it gets smaller or less important or makes something that way",
+     "ru": "уменьшать"
+    },
+    {
+     "pos": "verb",
+     "def": "To become less or smaller",
+     "ru": "уменьшаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To make appear smaller than in reality; to dismiss as unimportant",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "lessen the authority, dignity, or reputation of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lessen",
+     "decrease",
+     "fall"
+    ],
+    "ant": [
+     "increase",
+     "rise",
+     "improve",
+     "repair"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bribe",
+   "en": "bribe",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "подкупить; давать взятку; взятка",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you bribe someone, you give a reward so that they do something they normally wouldn't",
+     "ru": "подкупить; давать взятку",
+     "ex": "She was accused of trying to bribe the jury into making false statements."
+    },
+    {
+     "pos": "verb",
+     "def": "To gain by a bribe; to induce as by a bribe",
+     "ru": null,
+     "ex": "to bribe somebody's compliance"
+    },
+    {
+     "pos": "noun",
+     "def": "Something (usually money) given in exchange for influence or as an inducement to breaking the law",
+     "ru": "взятка; подкуп"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of offering or paying such a payment: an act of bribery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "buy",
+     "corrupt"
+    ],
+    "ant": [],
+    "fam": [
+     "bribery"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:exploitation",
+   "en": "exploitation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "использование; эксплуатация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of utilizing something; industry",
+     "ru": "использование; эксплуатация",
+     "ex": "the exploitation of natural resources"
+    },
+    {
+     "pos": "noun",
+     "def": "The improper use of something for selfish purposes",
+     "ru": null,
+     "ex": "the exploitation of children in beauty pageants"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or result of forcibly depriving someone of something to which they have a right",
+     "ru": null,
+     "ex": "Undocumented migrants are vulnerable to exploitation."
+    },
+    {
+     "pos": "noun",
+     "def": "The marketing and promotion of a film",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "development"
+    ],
+    "ant": [],
+    "fam": [
+     "exploit",
+     "exploitative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:atmospheric",
+   "en": "atmospheric",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "атмосферный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is atmospheric, it relates to, is made by, or comes from the atmosphere in some way",
+     "ru": "атмосферный",
+     "ex": "atmospheric phenomena"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is atmospheric, it has a particular emotional or aesthetic quality to it",
+     "ru": null,
+     "ex": "a dark atmospheric thriller"
+    },
+    {
+     "pos": "adj",
+     "def": "Translucent or hazy",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "atmosphere"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tract",
+   "en": "tract",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "участок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tract is a large area of land",
+     "ru": "участок",
+     "ex": "an unexplored tract of sea"
+    },
+    {
+     "pos": "noun",
+     "def": "A small booklet such as a pamphlet, often for promotional or informational uses",
+     "ru": "брошюра"
+    },
+    {
+     "pos": "noun",
+     "def": "A brief treatise or discourse on a subject",
+     "ru": "трактат"
+    },
+    {
+     "pos": "noun",
+     "def": "A tract is a system of organs or parts in the body that serve a specific function",
+     "ru": "тракт"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "parcel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:apprentice",
+   "en": "apprentice",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ученица; подмастерье; отдавать в учение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trainee, especially in a skilled trade",
+     "ru": "ученица; подмастерье"
+    },
+    {
+     "pos": "noun",
+     "def": "works for an expert to learn a trade",
+     "ru": "подмастерье"
+    },
+    {
+     "pos": "noun",
+     "def": "One not well versed in a subject; a tyro or newbie",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put under the care and supervision of a master, for the purpose of instruction in a trade or business",
+     "ru": "отдавать в учение",
+     "ex": "His father had apprenticed him to a silk merchant."
+    },
+    {
+     "pos": "verb",
+     "def": "To be an apprentice to",
+     "ru": null,
+     "ex": "Joe apprenticed three different photographers before setting up his own studio."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "learner"
+    ],
+    "ant": [],
+    "fam": [
+     "apprenticeship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:psychiatrist",
+   "en": "psychiatrist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "психиатр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A psychiatrist is a doctor who helps people whose minds are sick",
+     "ru": "психиатр"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shrink"
+    ],
+    "ant": [],
+    "fam": [
+     "psychiatry"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:imagery",
+   "en": "imagery",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "образ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Imagery is the work of a person who makes images or visible representation of objects",
+     "ru": "образ"
+    },
+    {
+     "pos": "noun",
+     "def": "Imitation work",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Images in general, or en masse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The work of the imagination or fancy; false ideas; imaginary phantasms",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "imagination",
+     "imaging"
+    ],
+    "ant": [],
+    "fam": [
+     "image"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inherent",
+   "en": "inherent",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "присущий; свойственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A part of something that is natural and cannot be separated from it",
+     "ru": "присущий; свойственный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "constitutional",
+     "integral",
+     "ingrained",
+     "intrinsic"
+    ],
+    "ant": [
+     "extrinsic",
+     "external",
+     "accidental",
+     "extraneous"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wholly",
+   "en": "wholly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "полностью",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Completely and entirely; to the fullest extent",
+     "ru": "полностью",
+     "ex": "wholly wrong"
+    },
+    {
+     "pos": "adv",
+     "def": "Exclusively and solely",
+     "ru": null,
+     "ex": "A creature wholly given to brawls and wine."
+    },
+    {
+     "pos": "adv",
+     "def": "Very; to a great extent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "completely",
+     "totally",
+     "entirely",
+     "all",
+     "right",
+     "whole"
+    ],
+    "ant": [
+     "partly"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gadget",
+   "en": "gadget",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "гаджет; устройство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Gadget is a name you can call a device or machine when you cannot remember its real name; especially",
+     "ru": "гаджет; устройство",
+     "ex": "He bought a neat new gadget for shredding potatoes."
+    },
+    {
+     "pos": "noun",
+     "def": "Any consumer electronics product",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sequence of machine code instructions crafted as part of an exploit that attempts to divert execution to a memory location chosen by the attacker",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spring clip attached to the end of a punty in order to grasp the foot of a glass without leaving a bullion while finishing the bowl",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "widget",
+     "contraption",
+     "convenience",
+     "appliance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:flourish",
+   "en": "flourish",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "росчерк; процветать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ornamentation",
+     "ru": "росчерк",
+     "ex": "His signature ended with a flourish."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of waving",
+     "ru": null,
+     "ex": "With many flourishes of the captured banner, they marched down the avenue."
+    },
+    {
+     "pos": "noun",
+     "def": "A ceremonious passage such as a fanfare",
+     "ru": "туш; фанфара",
+     "ex": "The trumpets blew a flourish as they entered the church."
+    },
+    {
+     "pos": "noun",
+     "def": "A decorative embellishment on a building",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something flourishes, it thrives or grows well or successfully",
+     "ru": "процветать",
+     "ex": "The barley flourished in the warm weather."
+    },
+    {
+     "pos": "verb",
+     "def": "To make bold, sweeping movements with",
+     "ru": "размахивать",
+     "ex": "They flourished the banner as they stormed the palace."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stabilize",
+   "en": "stabilize",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "стабилизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you stabilize something, you make it stable",
+     "ru": "стабилизировать",
+     "ex": "Jody stabilized the table by putting a book under the short leg."
+    },
+    {
+     "pos": "verb",
+     "def": "If something stabilizes, it becomes stable",
+     "ru": "стабилизироваться",
+     "ex": "The country will stabilize after the next election ends."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "destabilize",
+     "destabilise"
+    ],
+    "fam": [
+     "stabilizer",
+     "stabilization",
+     "destabilize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:protagonist",
+   "en": "protagonist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "главный герой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In a literary work or drama, the protagonist is the main character",
+     "ru": "главный герой"
+    },
+    {
+     "pos": "noun",
+     "def": "A protagonist is a leading person in a contest; a major performer",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "champion",
+     "supporter",
+     "friend",
+     "booster",
+     "admirer",
+     "hero"
+    ],
+    "ant": [
+     "antagonist"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

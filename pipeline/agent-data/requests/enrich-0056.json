@@ -1,0 +1,661 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:dancing",
+   "en": "dancing",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "танцы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The activity of taking part in a dance",
+     "ru": "танцы"
+    },
+    {
+     "pos": "noun",
+     "def": "A dance club in France",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That dances",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dance",
+     "saltation",
+     "terpsichore"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tap dancing",
+     "toe dancing",
+     "clog dancing",
+     "folk dancing",
+     "enjoy dancing",
+     "ballroom dancing"
+    ]
+   }
+  },
+  {
+   "key": "A1:fishing",
+   "en": "fishing",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "рыбалка; рыбная ловля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of catching fish",
+     "ru": "рыбалка; рыбная ловля",
+     "ex": "We had a good day's fishing at the weekend."
+    },
+    {
+     "pos": "noun",
+     "def": "the occupation of catching fish for a living",
+     "ru": null,
+     "ex": "This is good news for the fishing industry."
+    },
+    {
+     "pos": "noun",
+     "def": "A fishery, a place for catching fish",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sportfishing",
+     "fishery"
+    ],
+    "ant": [],
+    "fam": [
+     "fish"
+    ],
+    "coll": [
+     "fishing license",
+     "go fishing",
+     "enjoy fishing",
+     "fly fishing",
+     "fishing boat",
+     "fishing rod"
+    ]
+   }
+  },
+  {
+   "key": "A1:swimming",
+   "en": "swimming",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "плавание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Swimming is the act of propelling oneself through water using the limbs",
+     "ru": "плавание",
+     "ex": "Triathlon competitors take part in open water swimming."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being dizzy or in vertigo",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "swim"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "swimming cap",
+     "swimming bath",
+     "swimming hole",
+     "go swimming",
+     "like swimming",
+     "enjoy swimming",
+     "swimming pool"
+    ]
+   }
+  },
+  {
+   "key": "A1:dining room",
+   "en": "dining room",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "столовая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room, in a home or hotel, where meals are eaten",
+     "ru": "столовая"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dining-room"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:broken",
+   "en": "broken",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "сломанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Fragmented; in separate pieces",
+     "ru": "сломанный",
+     "ex": "One recent morning the team had to replace a broken weather research station."
+    },
+    {
+     "pos": "adj",
+     "def": "Fractured; having the bone in pieces",
+     "ru": "сломанный",
+     "ex": "My arm is broken!"
+    },
+    {
+     "pos": "adj",
+     "def": "Split or ruptured",
+     "ru": null,
+     "ex": "A dog bit my leg and now the skin is broken."
+    },
+    {
+     "pos": "adj",
+     "def": "Dashed; made up of short lines with small gaps between each one and the next",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unbroken"
+    ],
+    "fam": [
+     "broke",
+     "unbroken"
+    ],
+    "coll": [
+     "broken radio",
+     "broken chair",
+     "broken camera",
+     "broken leg",
+     "broken record",
+     "broken glass",
+     "broken heart",
+     "broken English",
+     "broken down car",
+     "broken bones",
+     "broken vase",
+     "broken ankle"
+    ]
+   }
+  },
+  {
+   "key": "A1:glasses",
+   "en": "glasses",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "очки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Spectacles, frames bearing two lenses worn in front of the eyes",
+     "ru": "очки"
+    },
+    {
+     "pos": "noun",
+     "def": "Kinds of glass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "specs",
+     "spectacles",
+     "eyeglasses"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wear glasses",
+     "reading glasses",
+     "new glasses",
+     "thick glasses",
+     "lose your glasses",
+     "remove your glasses",
+     "foggy glasses"
+    ]
+   }
+  },
+  {
+   "key": "A1:snowy",
+   "en": "snowy",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "снежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A snowy plot of land is covered with snow",
+     "ru": "снежный",
+     "ex": "snowy day"
+    },
+    {
+     "pos": "adj",
+     "def": "covered with snow",
+     "ru": null,
+     "ex": "snowy hillside"
+    },
+    {
+     "pos": "adj",
+     "def": "of the white color of snow",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "white"
+    ],
+    "ant": [],
+    "fam": [
+     "snow"
+    ],
+    "coll": [
+     "snowy mountains",
+     "snowy streets",
+     "snowy weather",
+     "snowy landscape",
+     "snowy owl"
+    ]
+   }
+  },
+  {
+   "key": "A1:hers",
+   "en": "hers",
+   "pos": "pron",
+   "level": "A1+",
+   "ru": "её",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "If something is hers, it belongs to her",
+     "ru": "её",
+     "ex": "That handbag is hers. These gloves are also hers."
+    },
+    {
+     "pos": "pron",
+     "def": "Her house or home",
+     "ru": null,
+     "ex": "Let's go over to hers."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "of hers"
+    ]
+   }
+  },
+  {
+   "key": "A1:boring",
+   "en": "boring",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "скучный; нудный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing boredom or tiredness; making one feel tired and impatient",
+     "ru": "скучный; нудный",
+     "ex": "What a boring film that was! I almost fell asleep."
+    },
+    {
+     "pos": "adj",
+     "def": "Suffering from boredom; mildly annoyed and restless through having nothing to do",
+     "ru": null,
+     "ex": "I very boring."
+    },
+    {
+     "pos": "adj",
+     "def": "Used, designed to be used, or able to drill holes",
+     "ru": null,
+     "ex": "boring equipment"
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of penetrating; piercing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of boring holes; such practice as an area of expertise in manufacturing",
+     "ru": "бурение"
+    },
+    {
+     "pos": "noun",
+     "def": "Drilling",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "slow",
+     "dull",
+     "tedious",
+     "tiresome",
+     "wearisome"
+    ],
+    "ant": [
+     "interesting",
+     "exciting"
+    ],
+    "fam": [
+     "boringness"
+    ],
+    "coll": [
+     "really boring",
+     "boring person",
+     "extremely boring",
+     "incredibly boring",
+     "boring film"
+    ]
+   }
+  },
+  {
+   "key": "A1:jeans",
+   "en": "jeans",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "джинсы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Jeans are pants made from denim",
+     "ru": "джинсы",
+     "ex": "Traditionally most jeans are dyed dark blue."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "denim",
+     "blue jeans"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wear jeans",
+     "blue jeans",
+     "black jeans",
+     "skinny jeans",
+     "baggy jeans",
+     "tight jeans"
+    ]
+   }
+  },
+  {
+   "key": "A1:a.m.",
+   "en": "a.m.",
+   "pos": "adv",
+   "level": "A1+",
+   "ru": "до полудня (время суток)",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In the 12-hour period from midnight to noon (the first half of the day) when using the 12-hour clock",
+     "ru": "до полудня (время суток)"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "AM",
+     "ante meridiem",
+     "am"
+    ],
+    "ant": [
+     "p.m."
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Mr.",
+   "en": "Mr.",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "господин (обращение)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a form of address for a man",
+     "ru": "господин (обращение)"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Mister"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Mrs.",
+   "en": "Mrs.",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "госпожа (обращение)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a form of address for a married woman",
+     "ru": "госпожа (обращение)"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:p.m.",
+   "en": "p.m.",
+   "pos": "adv",
+   "level": "A1+",
+   "ru": "после полудня (время суток)",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "between noon and midnight",
+     "ru": "после полудня (время суток)"
+    },
+    {
+     "pos": "adv",
+     "def": "after death",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "post meridiem"
+    ],
+    "ant": [
+     "a.m."
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:T-shirt",
+   "en": "T-shirt",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "футболка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A T-shirt is a light shirt made of cotton and short sleeves and can have a picture or logo",
+     "ru": "футболка",
+     "ex": "Many bands make more money from T-shirt sales than from sale of tickets."
+    },
+    {
+     "pos": "noun",
+     "def": "An undershirt",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jersey",
+     "tee shirt",
+     "tee"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wear a T-shirt",
+     "white T-shirt",
+     "printed T-shirt",
+     "cotton T-shirt"
+    ]
+   }
+  },
+  {
+   "key": "A1:Spain",
+   "en": "Spain",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Испания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a country in southwestern Europe whose capital is Madrid",
+     "ru": "Испания"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Brazil",
+   "en": "Brazil",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Бразилия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the largest country in South America",
+     "ru": "Бразилия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Rome",
+   "en": "Rome",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Рим",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the capital of Italy",
+     "ru": "Рим"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Moscow",
+   "en": "Moscow",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Москва",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the capital of Russia",
+     "ru": "Москва"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:mum",
+   "en": "mum",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "мама",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a British word for your mother",
+     "ru": "мама"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

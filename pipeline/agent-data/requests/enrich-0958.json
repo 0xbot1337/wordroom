@@ -1,0 +1,691 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:arbiter",
+   "en": "arbiter",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "арбитр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person appointed, or chosen, by parties to determine a controversy between them; an arbitrator",
+     "ru": "арбитр"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or object having the power of judging, determining, or ordaining; one whose power of deciding and governing is not limited",
+     "ru": null,
+     "ex": "Television and film, not Vogue and similar magazines, are the arbiters of fashion."
+    },
+    {
+     "pos": "noun",
+     "def": "A component in circuitry that allocates scarce resources",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The person who oversees a chess match and ensures the rules are followed",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as an arbiter",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "arbitrator"
+    ],
+    "ant": [],
+    "fam": [
+     "arbitrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:causeway",
+   "en": "causeway",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дамба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A causeway is a road that is raised above water, or any other low-lying obstacles",
+     "ru": "дамба"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:injector",
+   "en": "injector",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "инжектор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the one or more devices in a fuel injection system that create the spray of fuel",
+     "ru": "инжектор"
+    },
+    {
+     "pos": "noun",
+     "def": "An apparatus by which a stream of water is forced into a steam boiler",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An object that realizes a dependency injection",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "inject"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pantomime",
+   "en": "pantomime",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "пантомима",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A traditional theatrical entertainment, originally based on the commedia dell'arte, but later aimed mostly at children and involving physical comedy",
+     "ru": "пантомима"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of gesturing without speaking; a dumb-show, a mime",
+     "ru": "пантомима"
+    },
+    {
+     "pos": "noun",
+     "def": "The drama in ancient Greece and Rome featuring such performers; or (later) any of various kinds of performance modelled on such work",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make (a gesture) without speaking",
+     "ru": null,
+     "ex": "I pantomimed steering a car; he understood, and tossed the keys to me."
+    },
+    {
+     "pos": "verb",
+     "def": "To entertain others by silent gestures or actions",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "mime"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cardiology",
+   "en": "cardiology",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "кардиология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cardiology is the study of the structure, functions, and disorders of the heart",
+     "ru": "кардиология"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cardiologist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pubic",
+   "en": "pubic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "лобковый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "relating or near the pubis",
+     "ru": "лобковый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:competitively",
+   "en": "competitively",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "конкурентоспособно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done competitively, it is done in a competitive manner",
+     "ru": "конкурентоспособно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "competitive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mortuary",
+   "en": "mortuary",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "погребальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to a funeral",
+     "ru": "погребальный"
+    },
+    {
+     "pos": "noun",
+     "def": "a building (or room) where dead bodies are kept before burial or cremation",
+     "ru": "морг"
+    },
+    {
+     "pos": "noun",
+     "def": "A sort of ecclesiastical heriot, a customary gift claimed by, and due to, the minister of a parish on the death of a parishioner",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:collate",
+   "en": "collate",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "располагать; сопоставлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to assemble in proper sequence",
+     "ru": "располагать; сопоставлять"
+    },
+    {
+     "pos": "verb",
+     "def": "To examine diverse documents and so on, to discover similarities and differences",
+     "ru": null,
+     "ex": "The young attorneys were set the task of collating the contract submitted by the other side with the previous copy."
+    },
+    {
+     "pos": "verb",
+     "def": "To sort multiple copies of printed documents into sequences of individual page order, one sequence for each copy, especially before binding",
+     "ru": null,
+     "ex": "Collating was still necessary because they had to insert foldout sheets and index tabs into the documents."
+    },
+    {
+     "pos": "verb",
+     "def": "To admit a cleric to a benefice; to present and institute in a benefice, when the person presenting is both the patron and the ordinary; followed by to",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:requiem",
+   "en": "requiem",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "реквием",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Mass (especially Catholic) to honor and remember a dead person",
+     "ru": "реквием"
+    },
+    {
+     "pos": "noun",
+     "def": "A musical composition for such a mass",
+     "ru": "реквием"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of music composed to honor a dead person",
+     "ru": "реквием"
+    },
+    {
+     "pos": "noun",
+     "def": "A large or dangerous shark, specifically, (zoology) a member of the family Carcharhinidae",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "lament"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:devolution",
+   "en": "devolution",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "скатывание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rolling down",
+     "ru": "скатывание"
+    },
+    {
+     "pos": "noun",
+     "def": "A descent, especially one that passes through a series of revolutions, or by succession",
+     "ru": "деволюция"
+    },
+    {
+     "pos": "noun",
+     "def": "the delegation of authority",
+     "ru": null,
+     "ex": "The question of whether England should receive devolution like Scotland and Wales have has dogged British politics for years."
+    },
+    {
+     "pos": "noun",
+     "def": "The transference of a right to a successor, or of a power from one body to another",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "degeneration"
+    ],
+    "ant": [
+     "evolution"
+    ],
+    "fam": [
+     "devolve"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:moisturizer",
+   "en": "moisturizer",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "увлажнитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A moisturizer is a liquid or lotion that can be put on an object to make it wet or moist",
+     "ru": "увлажнитель",
+     "ex": "The oil acts as a moisturizer to the wood."
+    },
+    {
+     "pos": "noun",
+     "def": "Moisturising cream, emollient",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:coinage",
+   "en": "coinage",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "чеканка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Coinage is the process of coining money",
+     "ru": "чеканка"
+    },
+    {
+     "pos": "noun",
+     "def": "Coinage is coins taken collectively",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Coinage is the creation of new words or phrases",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The creation of new words, neologizing",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "coin"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sen",
+   "en": "sen",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "сен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Self",
+     "ru": "сен",
+     "ex": "\"Hear all, see all, say nowt. Eyt all, sup all, pay nowt. An if ivver tha does owt fer nowt, mek sure tha does it fer thi sen.\""
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of Japanese currency, worth one hundredth of a yen",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A coin of this value",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of Indonesian currency, worth one hundredth of a rupiah",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stalwart",
+   "en": "stalwart",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "крепкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is stalwart, it is firmly or solidly built",
+     "ru": "крепкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Courageous",
+     "ru": "отважный"
+    },
+    {
+     "pos": "adj",
+     "def": "Determined; staunch",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who has a strong build",
+     "ru": "поборник"
+    },
+    {
+     "pos": "noun",
+     "def": "One who is dependable",
+     "ru": null,
+     "ex": "The party's staunchest stalwarts constitute the President's redoubtable bulwark against the latter bribery accusations."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "stout",
+     "hardy",
+     "sturdy",
+     "firm"
+    ],
+    "ant": [
+     "soft",
+     "weak",
+     "flimsy",
+     "spineless"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mainframe",
+   "en": "mainframe",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "мейнфрейм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large, powerful computer able to manage very many simultaneous tasks and communicate with very many connected terminals",
+     "ru": "мейнфрейм"
+    },
+    {
+     "pos": "noun",
+     "def": "The main frame of a vehicle etc., more commonly main frame",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A computer chassis that hosts and interconnects modules that perform various tasks",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:morn",
+   "en": "morn",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "утро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Morning",
+     "ru": "утро"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "morning"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bluebird",
+   "en": "bluebird",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "лазурная птица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bluebird is any North American bird in the genus Salia. Bluebirds have red and blue feathers",
+     "ru": "лазурная птица"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various African starlings of the genus Lamprotornis, family Sturnidae, having predominantly glossy blue plumage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unexpectedly profitable or large deal that comes to a salesperson with minimal effort",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Sunny and cloudless after a period of snowfall or rain",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Sunny and cloudless generally",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "blue"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:snooker",
+   "en": "snooker",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "облапошивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To play the game of snooker",
+     "ru": "облапошивать"
+    },
+    {
+     "pos": "verb",
+     "def": "fool or dupe",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put (someone) in a difficult situation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to become inebriated",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cue sport, popular in the UK and other Commonwealth of Nations countries",
+     "ru": "бильярд; снукер"
+    },
+    {
+     "pos": "noun",
+     "def": "The situation where the cue ball is in such a position that the player cannot directly hit a legal ball with it",
+     "ru": null,
+     "ex": "She put her opponent in a snooker."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bitch",
+     "pool",
+     "cheat",
+     "hype"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:swami",
+   "en": "swami",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "свами",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Hindu ascetic or religious teacher",
+     "ru": "свами"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,762 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:solely",
+   "en": "solely",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "исключительно; единственно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Alone; exclusively",
+     "ru": "исключительно; единственно",
+     "ex": "The new chef was solely responsible for attending the grill."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "only",
+     "alone",
+     "entirely",
+     "exclusively",
+     "merely",
+     "purely"
+    ],
+    "ant": [],
+    "fam": [
+     "sole"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:warehouse",
+   "en": "warehouse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "склад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A facility for storing large amounts of merchandise or products",
+     "ru": "склад"
+    },
+    {
+     "pos": "noun",
+     "def": "A warehouse is a place where manufacturers and suppliers store their goods before they are sold to a customer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "store in a warehouse",
+     "ru": "хранить"
+    },
+    {
+     "pos": "verb",
+     "def": "To acquire and then shelve, simply to prevent competitors from acquiring it",
+     "ru": null,
+     "ex": "the warehousing of syndicated TV shows"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "store",
+     "vault",
+     "repository"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:partially",
+   "en": "partially",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "частично",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is partially true, it is only true to a certain extent",
+     "ru": "частично"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "partly",
+     "part"
+    ],
+    "ant": [
+     "totally"
+    ],
+    "fam": [
+     "partial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:respective",
+   "en": "respective",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "соответствующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is said to be respective, it is relating to particular persons or things",
+     "ru": "соответствующий",
+     "ex": "They returned to their respective places of abode."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "several",
+     "various",
+     "specific",
+     "relevant",
+     "corresponding"
+    ],
+    "ant": [],
+    "fam": [
+     "respect",
+     "respectively",
+     "irrespective"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:situated",
+   "en": "situated",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "расположенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Located in a specific place",
+     "ru": "расположенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Supplied with money or means",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Embedded or rooted within a culture",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "set",
+     "located",
+     "placed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:recipient",
+   "en": "recipient",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "получатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recipient is someone who receives, such as one who receives money, goods or awards",
+     "ru": "получатель",
+     "ex": "the recipient of money or goods"
+    },
+    {
+     "pos": "noun",
+     "def": "A recipient is person receiving donor organs or tissues",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The part of an alembic or other still in which the distilled liquid is collected",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "receiving",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "receiver"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:subscribe",
+   "en": "subscribe",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "подписать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "mark with one's signature; write one's name (on)",
+     "ru": "подписать",
+     "ex": "Parties subscribe a covenant or contract; a man subscribes a bond."
+    },
+    {
+     "pos": "verb",
+     "def": "To sign up to have copies of a publication, such as a newspaper or a magazine, delivered for a period of time",
+     "ru": "выписывать; подписываться",
+     "ex": "Would you like to subscribe or subscribe a friend to our new magazine, Lexicography Illustrated?"
+    },
+    {
+     "pos": "verb",
+     "def": "To write one's name at the bottom of a document, to sign",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pay for the provision of a service, such as Internet access or a cell phone plan",
+     "ru": null,
+     "ex": "I subscribed to this streaming service years ago."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "subscriber",
+     "subscription",
+     "scribe",
+     "unsubscribe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:consecutive",
+   "en": "consecutive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "последовательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Consecutive events follow one another with no other in between",
+     "ru": "последовательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having some logical sequence",
+     "ru": "последовательный; упорядоченный"
+    },
+    {
+     "pos": "noun",
+     "def": "A sequence of notes or chords that results from repeated shifts in pitch of the same interval",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Consecutive interpretation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "continuous",
+     "simultaneously",
+     "concurrent"
+    ],
+    "fam": [
+     "consecutively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diagnose",
+   "en": "diagnose",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "диагностировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a doctor diagnose someone, they determine which disease is causing a sick person's signs and symptoms",
+     "ru": "диагностировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To determine which disease is causing a sick person's signs and symptoms; to find the diagnosis",
+     "ru": null,
+     "ex": "Flu was diagnosed."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "name"
+    ],
+    "ant": [],
+    "fam": [
+     "diagnosis"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:donor",
+   "en": "donor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "донор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A donor is a person who gives money, food, toys, blood, body parts, etc. to help other people in need. Giving something is called a donation",
+     "ru": "донор",
+     "ex": "The charity raised $2,000 from various donors."
+    },
+    {
+     "pos": "noun",
+     "def": "An object, typically broken beyond repair, that is used for spare parts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group or molecule that donates either a radical, electrons or a moiety in a chemical reaction. Compare acceptor",
+     "ru": null,
+     "ex": "a carbonyl donor molecule"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "presenter",
+     "giver"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "organ donor"
+    ]
+   }
+  },
+  {
+   "key": "B1:indicator",
+   "en": "indicator",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "индикатор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An indicator is a pointer that indicates something",
+     "ru": "индикатор"
+    },
+    {
+     "pos": "noun",
+     "def": "An indicator is the needle or dial on such a meter",
+     "ru": "индикатор"
+    },
+    {
+     "pos": "noun",
+     "def": "The needle or dial on such a meter",
+     "ru": "стрелка; индикатор"
+    },
+    {
+     "pos": "noun",
+     "def": "An indicator is a substance that is used to indicate the concentration of a substance",
+     "ru": "индикатор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "index"
+    ],
+    "ant": [],
+    "fam": [
+     "indicate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:control group",
+   "en": "control group",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "контрольная группа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a group used for comparison that does not receive the treatment being tested",
+     "ru": "контрольная группа"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:array",
+   "en": "array",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "масса; множество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A collection or assortment of things",
+     "ru": "масса; множество",
+     "ex": "We offer a dazzling array of choices."
+    },
+    {
+     "pos": "noun",
+     "def": "Clothing and ornamentation; raiment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A collection laid out to be viewed in full",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an orderly arrangement",
+     "ru": null,
+     "ex": "drawn up in battle array"
+    },
+    {
+     "pos": "verb",
+     "def": "To clothe and ornament; to adorn or attire",
+     "ru": "одевать; облачать",
+     "ex": "He was arrayed in his finest robes and jewels."
+    },
+    {
+     "pos": "verb",
+     "def": "lay out orderly or logically in a line or as if in a line",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:administer",
+   "en": "administer",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "управлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "work in an administrative capacity; supervise or be in charge of",
+     "ru": "управлять"
+    },
+    {
+     "pos": "verb",
+     "def": "To apportion out, distribute",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To minister (to)",
+     "ru": null,
+     "ex": "administering to the sick"
+    },
+    {
+     "pos": "verb",
+     "def": "To give, as an oath",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "administration",
+     "administrative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:propaganda",
+   "en": "propaganda",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "пропаганда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The propagation of the faith by the Catholic Church by means of missionary work etc",
+     "ru": "пропаганда"
+    },
+    {
+     "pos": "noun",
+     "def": "Agitation, publicity, public communication aimed at influencing an audience and furthering an agenda",
+     "ru": null,
+     "ex": "Despite being biased and often untrue, propaganda material can be useful in OSINT analysis."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "propagandist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:underlying",
+   "en": "underlying",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "основной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lying underneath",
+     "ru": "основной",
+     "ex": "We dug down to the underlying rock."
+    },
+    {
+     "pos": "adj",
+     "def": "Basic or fundamental",
+     "ru": null,
+     "ex": "Points and straight lines are underlying elements of geometry."
+    },
+    {
+     "pos": "adj",
+     "def": "Implicit",
+     "ru": null,
+     "ex": "Many nursery rhymes have an underlying meaning."
+    },
+    {
+     "pos": "noun",
+     "def": "The entity from whose performance a derivative derives its value",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inherent"
+    ],
+    "ant": [],
+    "fam": [
+     "underlie"
+    ],
+    "coll": [
+     "underlying cause"
+    ]
+   }
+  },
+  {
+   "key": "B1:clash",
+   "en": "clash",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "лязг; столкновение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loud sound, like the crashing together of metal objects; a crash",
+     "ru": "лязг; столкновение",
+     "ex": "I heard a clash from the kitchen, and rushed in to find the cat had knocked over some pots and pans."
+    },
+    {
+     "pos": "noun",
+     "def": "A skirmish, a hostile encounter",
+     "ru": "столкновение; стычка"
+    },
+    {
+     "pos": "noun",
+     "def": "Opposition; contradiction; such as between differing or contending interests, views, purposes etc",
+     "ru": null,
+     "ex": "clash of beliefs"
+    },
+    {
+     "pos": "noun",
+     "def": "An angry argument",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a clashing sound",
+     "ru": "греметь; грохотать",
+     "ex": "The cymbals clashed."
+    },
+    {
+     "pos": "verb",
+     "def": "To come into violent conflict",
+     "ru": "столкнуться; сталкиваться",
+     "ex": "Fans from opposing teams clashed on the streets after the game."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "crash"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:scrap",
+   "en": "scrap",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "кусочек; клочок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small fragment of something broken off from the whole",
+     "ru": "кусочек; клочок",
+     "ex": "I found a scrap of cloth to patch the hole."
+    },
+    {
+     "pos": "noun",
+     "def": "Discarded objects (especially metal) that may be dismantled to recover their constituent materials, junk",
+     "ru": "лом; металлолом",
+     "ex": "That car isn't good for anything but scrap."
+    },
+    {
+     "pos": "noun",
+     "def": "The smallest amount",
+     "ru": null,
+     "ex": "I don't care a scrap."
+    },
+    {
+     "pos": "noun",
+     "def": "A scrap of food is something that isn't eaten",
+     "ru": null,
+     "ex": "Give the scraps to the animals: any meat to the dogs, and the rest to the hogs."
+    },
+    {
+     "pos": "verb",
+     "def": "To discard; to get rid of",
+     "ru": "списать; списывать"
+    },
+    {
+     "pos": "verb",
+     "def": "When you scrap a project or plan, you stop working on it before it is completed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bit",
+     "chip"
+    ],
+    "ant": [],
+    "fam": [
+     "scrappy",
+     "scrapbook"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:subscription",
+   "en": "subscription",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "подписка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Having access to a resource for a period of time",
+     "ru": "подписка",
+     "ex": "subscription fee"
+    },
+    {
+     "pos": "noun",
+     "def": "The formal acceptance of something, especially when verified with a signature",
+     "ru": "подписка"
+    },
+    {
+     "pos": "noun",
+     "def": "The signing of one's name",
+     "ru": "подпись"
+    },
+    {
+     "pos": "noun",
+     "def": "Available only by means of such access",
+     "ru": null,
+     "ex": "subscription model"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "subscribe",
+     "script"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:taxpayer",
+   "en": "taxpayer",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "налогоплательщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A taxpayer is someone who pays taxes",
+     "ru": "налогоплательщик",
+     "ex": "The bank was bailed out by the taxpayer."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

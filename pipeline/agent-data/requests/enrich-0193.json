@@ -1,0 +1,955 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:radiation",
+   "en": "radiation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "излучение; радиация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Radiation is the emission or transmission of energy in the form of waves or particles through space or through a material medium",
+     "ru": "излучение; радиация"
+    },
+    {
+     "pos": "noun",
+     "def": "The shooting forth of anything from a point or surface, like diverging rays of light",
+     "ru": null,
+     "ex": "The radiation of love from the crowd was addictive to the young singer-songwriters."
+    },
+    {
+     "pos": "noun",
+     "def": "The transfer of energy via radiation",
+     "ru": "излучение"
+    },
+    {
+     "pos": "noun",
+     "def": "Radioactive energy",
+     "ru": "излучение; радиация"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "radiate"
+    ],
+    "coll": [
+     "beta radiation",
+     "alpha radiation",
+     "gamma radiation",
+     "optic radiation",
+     "radiation therapy",
+     "radiation exposure"
+    ]
+   }
+  },
+  {
+   "key": "B1:flavor",
+   "en": "flavor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вкус; привкус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The flavor of something is how it tastes",
+     "ru": "вкус; привкус",
+     "ex": "Flavor was added to the pudding."
+    },
+    {
+     "pos": "noun",
+     "def": "A flavor is something that adds taste to food",
+     "ru": "букет",
+     "ex": "What flavor of bubble gum do you most enjoy?"
+    },
+    {
+     "pos": "noun",
+     "def": "A flavor is a characteristic",
+     "ru": "особенность; привкус",
+     "ex": "the flavor of an experience"
+    },
+    {
+     "pos": "noun",
+     "def": "The quality produced by the sensation of taste or, especially, of taste and smell in combined effect",
+     "ru": null,
+     "ex": "The flavor of this apple pie is delicious."
+    },
+    {
+     "pos": "verb",
+     "def": "When you flavor food or drink, you add a new taste to it",
+     "ru": "приправлять"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "look",
+     "feel",
+     "feeling",
+     "smell",
+     "flavour",
+     "spirit"
+    ],
+    "ant": [],
+    "fam": [
+     "flavorous"
+    ],
+    "coll": [
+     "flavor text",
+     "today's flavor",
+     "flavor burst",
+     "flavor fatigue",
+     "add flavor",
+     "strong flavor"
+    ]
+   }
+  },
+  {
+   "key": "B1:eastern",
+   "en": "eastern",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "восточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, facing, situated in, or related to the east",
+     "ru": "восточный"
+    },
+    {
+     "pos": "adj",
+     "def": "Blowing from the east; easterly",
+     "ru": "восточный"
+    },
+    {
+     "pos": "adj",
+     "def": "Oriental",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "western"
+    ],
+    "fam": [
+     "east"
+    ],
+    "coll": [
+     "eastern hemisphere",
+     "eastern oyster",
+     "Eastern Europe",
+     "eastern cuisine"
+    ]
+   }
+  },
+  {
+   "key": "B1:proof",
+   "en": "proof",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "доказательство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An effort, process, or operation designed to establish or discover a fact or truth; an act of testing; a test; a trial",
+     "ru": "доказательство",
+     "ex": "I need proof of your unconditional love. Lend me some dough."
+    },
+    {
+     "pos": "noun",
+     "def": "Proof is evidence which shows something is correct",
+     "ru": "корректура"
+    },
+    {
+     "pos": "noun",
+     "def": "any factual evidence that helps to establish the truth of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The quality or state of having been proved or tried; firmness or hardness which resists impression, or does not yield to force",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To proofread",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make resistant (to harm)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Firm or successful in resisting",
+     "ru": "прочный; стойкий",
+     "ex": "proof against harm"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cogent evidence"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "want proof"
+    ]
+   }
+  },
+  {
+   "key": "B1:upload",
+   "en": "upload",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "загрузить; загружать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is uploading, it is transferring from one computer to another using an internet connection",
+     "ru": "загрузить; загружать",
+     "ex": "You will have to convert your photograph to a jpg format if you wish to upload it."
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer jurisdiction and responsibility of a government asset or service to a higher level of government",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An upload is the act of uploading a file or the file that is uploaded",
+     "ru": "закачка; закачивание"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "download"
+    ],
+    "fam": [],
+    "coll": [
+     "upload the video",
+     "upload a video",
+     "upload to the internet",
+     "upload a photo",
+     "upload a file"
+    ]
+   }
+  },
+  {
+   "key": "B1:consume",
+   "en": "consume",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "потреблять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To use up",
+     "ru": "потреблять",
+     "ex": "The power plant consumes 30 tons of coal per hour."
+    },
+    {
+     "pos": "verb",
+     "def": "If you consume alcohol, food, etc., you eat or drink it",
+     "ru": "потреблять; поедать",
+     "ex": "Baby birds consume their own weight in food each day."
+    },
+    {
+     "pos": "verb",
+     "def": "To completely occupy the thoughts or attention of",
+     "ru": "занимать; поглощать",
+     "ex": "Desire consumed him."
+    },
+    {
+     "pos": "verb",
+     "def": "To destroy completely",
+     "ru": "поглощать",
+     "ex": "The building was consumed by fire."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "devour",
+     "down",
+     "demolish",
+     "use",
+     "burn",
+     "expend"
+    ],
+    "ant": [
+     "abstain"
+    ],
+    "fam": [
+     "consumer",
+     "consumable",
+     "consumption"
+    ],
+    "coll": [
+     "consume food",
+     "consume time",
+     "consume energy"
+    ]
+   }
+  },
+  {
+   "key": "B1:full stop",
+   "en": "full stop",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "точка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A full stop is a punctuation mark \".\" at the end of a sentence",
+     "ru": "точка"
+    },
+    {
+     "pos": "noun",
+     "def": "A complete stop",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A decisive end to something",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to emphasize the end of an important statement or point when speaking to show something is not up for discussion or debate",
+     "ru": "и точка",
+     "ex": "We need more people to join IRC, full stop."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "period",
+     "point",
+     "dot",
+     "stop"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:gradually",
+   "en": "gradually",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "постепенно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens gradually, it happens in a gradual manner",
+     "ru": "постепенно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gradual"
+    ],
+    "coll": [
+     "gradually typed"
+    ]
+   }
+  },
+  {
+   "key": "B1:repeatedly",
+   "en": "repeatedly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "неоднократно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Done several times or in repetition",
+     "ru": "неоднократно",
+     "ex": "He repeatedly violated the court order, and shall now be punished."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "repeated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:excitement",
+   "en": "excitement",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "азарт; волнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being excited (emotionally aroused)",
+     "ru": "азарт; волнение",
+     "ex": "to get caught up in the excitement"
+    },
+    {
+     "pos": "noun",
+     "def": "Excitement is looking forward to do something, or eager to do something",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "buzz"
+    ],
+    "ant": [],
+    "fam": [
+     "excite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:apology",
+   "en": "apology",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "извинение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An expression of remorse or regret for having said or done something that harmed another: an instance of apologizing (saying that one is sorry)",
+     "ru": "извинение",
+     "ex": "What he said really hurt my feelings, but his apology sounded so sincere that I couldn't help but forgive him."
+    },
+    {
+     "pos": "noun",
+     "def": "A formal justification, defence",
+     "ru": "оправдание; извинение",
+     "ex": "the Apology of Socrates"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything provided as a substitute; a makeshift",
+     "ru": null,
+     "ex": "a poor apology for a hotel room"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "apologia",
+     "regret"
+    ],
+    "ant": [],
+    "fam": [
+     "apologize",
+     "apologise",
+     "apologetic",
+     "apologist"
+    ],
+    "coll": [
+     "my apology",
+     "public apology",
+     "owe someone an apology"
+    ]
+   }
+  },
+  {
+   "key": "B1:pipe",
+   "en": "pipe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "труба; трубка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tube used for smoking",
+     "ru": "труба; трубка"
+    },
+    {
+     "pos": "noun",
+     "def": "A wind instrument consisting of a tube, often lined with holes to allow for adjustment in pitch, sounded by blowing into the tube",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A musical instrument made of a pipe; a flute",
+     "ru": "труба",
+     "ex": "A burst pipe flooded my bathroom."
+    },
+    {
+     "pos": "noun",
+     "def": "A rigid tube that transports water, steam, or other fluid, as used in plumbing and numerous other applications",
+     "ru": "труба"
+    },
+    {
+     "pos": "verb",
+     "def": "play on a pipe",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To shout loudly and at high pitch",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tube",
+     "pipeline"
+    ],
+    "ant": [],
+    "fam": [
+     "piper"
+    ],
+    "coll": [
+     "water pipe",
+     "exhaust pipe"
+    ]
+   }
+  },
+  {
+   "key": "B1:lean",
+   "en": "lean",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "постный; нежирный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a piece of meat is lean, it has little or no fat",
+     "ru": "постный; нежирный",
+     "ex": "lean steak cuts"
+    },
+    {
+     "pos": "adj",
+     "def": "If a person is lean, then he or she is slim and not fat",
+     "ru": "худой; тощий"
+    },
+    {
+     "pos": "adj",
+     "def": "Having little extra or little to spare; scanty; meagre",
+     "ru": "бедный; скудный",
+     "ex": "a lean budget"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a low proportion or concentration of a desired substance or ingredient",
+     "ru": "обеднённый",
+     "ex": "A lean ore hardly worth mining."
+    },
+    {
+     "pos": "verb",
+     "def": "to incline or bend from a vertical position",
+     "ru": "наклоняться",
+     "ex": "a leaning column"
+    },
+    {
+     "pos": "verb",
+     "def": "rely on for support",
+     "ru": "опираться; опереться"
+    },
+    {
+     "pos": "noun",
+     "def": "An inclination away from the vertical",
+     "ru": "наклон",
+     "ex": "The trees had various leans toward gaps in the canopy."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "thin"
+    ],
+    "ant": [
+     "rich"
+    ],
+    "fam": [
+     "leanness"
+    ],
+    "coll": [
+     "lean in",
+     "lean on",
+     "lean into",
+     "lean back",
+     "lean forward"
+    ]
+   }
+  },
+  {
+   "key": "B1:organ",
+   "en": "organ",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "орган; учреждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The larger part of an organism, composed of tissues that perform similar functions",
+     "ru": "орган; учреждение",
+     "ex": "bodily organs"
+    },
+    {
+     "pos": "noun",
+     "def": "A body of an organization dedicated to the performing of certain functions",
+     "ru": "орган; учреждение"
+    },
+    {
+     "pos": "noun",
+     "def": "An official magazine, newsletter, or similar publication of an organization",
+     "ru": "орган"
+    },
+    {
+     "pos": "noun",
+     "def": "An organ is a musical instrument that looks like a piano and blows air through pipes to make sounds",
+     "ru": "орган"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "organic",
+     "organist",
+     "organelle"
+    ],
+    "coll": [
+     "end organ",
+     "cell organ",
+     "hand organ",
+     "organ donor",
+     "organ transplant"
+    ]
+   }
+  },
+  {
+   "key": "A2:elderly",
+   "en": "elderly",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "пожилой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is elderly, they are old",
+     "ru": "пожилой"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an object, being old-fashioned or frail due to aging",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Older people as a whole",
+     "ru": null,
+     "ex": "the elderly"
+    },
+    {
+     "pos": "noun",
+     "def": "An elderly person",
+     "ru": null,
+     "ex": "He lives next door to an elderly."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aged",
+     "senior",
+     "older",
+     "elder",
+     "old"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "elderly care",
+     "elderly parents",
+     "elderly lady"
+    ]
+   }
+  },
+  {
+   "key": "B1:urgent",
+   "en": "urgent",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "срочный; неотложный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is urgent, it needs attention quickly",
+     "ru": "срочный; неотложный",
+     "ex": "An urgent appeal was sent out for assistance."
+    },
+    {
+     "pos": "adj",
+     "def": "Of people: insistent, solicitous",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pressing",
+     "instant",
+     "burning"
+    ],
+    "ant": [
+     "optional"
+    ],
+    "fam": [
+     "urge",
+     "urgency",
+     "urgently"
+    ],
+    "coll": [
+     "urgent business",
+     "urgent matter",
+     "urgent message",
+     "urgent action",
+     "urgent help",
+     "urgent need"
+    ]
+   }
+  },
+  {
+   "key": "B1:spoil",
+   "en": "spoil",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "портить; баловать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To ruin; to damage in such a way as to make undesirable or unusable",
+     "ru": "портить; баловать",
+     "ex": "All this sun spoils me for vacations in the far North."
+    },
+    {
+     "pos": "verb",
+     "def": "To go bad; to become sour or rancid; to decay",
+     "ru": "скиснуть; прокиснуть",
+     "ex": "Make sure you put the milk back in the fridge; otherwise it will spoil."
+    },
+    {
+     "pos": "verb",
+     "def": "To ruin the character of, by overindulgence; to coddle or pamper to excess",
+     "ru": "баловать; избаловать"
+    },
+    {
+     "pos": "verb",
+     "def": "To render (a ballot) invalid by deliberately defacing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Plunder taken from an enemy or victim",
+     "ru": "трофей"
+    },
+    {
+     "pos": "noun",
+     "def": "Material (such as rock or earth) removed in the course of an excavation, or in mining or dredging. Tailings. Such material could be utilised somewhere else",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "blow",
+     "damage",
+     "bumble",
+     "fumble",
+     "fluff",
+     "muff"
+    ],
+    "ant": [],
+    "fam": [
+     "spoiling",
+     "spoiler",
+     "spoilage",
+     "spoilation"
+    ],
+    "coll": [
+     "spoil market",
+     "spoil heap",
+     "spoil the market",
+     "spoil someone rotten",
+     "spoil a child",
+     "spoil food",
+     "spoil your appetite"
+    ]
+   }
+  },
+  {
+   "key": "B1:lung",
+   "en": "lung",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лёгкое",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which supplies oxygen or fresh air, such as trees, parklands, forest, etc., to a place",
+     "ru": "лёгкое"
+    },
+    {
+     "pos": "noun",
+     "def": "Capacity for exercise or exertion; breath",
+     "ru": null,
+     "ex": "He no longer has the lungs to play long rallies like he used to."
+    },
+    {
+     "pos": "noun",
+     "def": "A biological organ of vertebrates that controls breathing and oxygenates the blood",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wet lung",
+     "book lung",
+     "black lung",
+     "lung cancer"
+    ]
+   }
+  },
+  {
+   "key": "B1:eternal",
+   "en": "eternal",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "вечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lasting forever; unending",
+     "ru": "вечный",
+     "ex": "One could say time is eternal."
+    },
+    {
+     "pos": "adj",
+     "def": "Exceedingly great or bad; used as an intensifier",
+     "ru": null,
+     "ex": "some eternal villain"
+    },
+    {
+     "pos": "adj",
+     "def": "Constant; perpetual; ceaseless; ever-present",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Existing outside time; as opposed to sempiternal, existing within time but everlastingly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who lives forever; an immortal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "endless",
+     "everlasting",
+     "perpetual",
+     "unending"
+    ],
+    "ant": [
+     "ephemeral",
+     "momentary",
+     "brief",
+     "transient"
+    ],
+    "fam": [
+     "eternity",
+     "eternally"
+    ],
+    "coll": [
+     "eternal life",
+     "eternal love",
+     "eternal flame",
+     "eternal youth",
+     "eternal optimist"
+    ]
+   }
+  },
+  {
+   "key": "B1:universe",
+   "en": "universe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вселенная; мир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Everything under consideration",
+     "ru": "вселенная; мир",
+     "ex": "In all this universe of possibilities, there is only one feasible option."
+    },
+    {
+     "pos": "noun",
+     "def": "An entity similar to our universe; one component of a larger entity known as the multiverse",
+     "ru": "мир; вселенная"
+    },
+    {
+     "pos": "noun",
+     "def": "everything that exists anywhere",
+     "ru": null,
+     "ex": "Do you think that the universe was created by a life force or a deity?"
+    },
+    {
+     "pos": "noun",
+     "def": "An imaginary collection of worlds; the general imaginary world within which a work of fiction takes place, broader than its immediate setting",
+     "ru": "мир; вселенная",
+     "ex": "The universe in this comic book series is richly imagined."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "world",
+     "existence",
+     "creation",
+     "cosmos"
+    ],
+    "ant": [],
+    "fam": [
+     "universal"
+    ],
+    "coll": [
+     "closed universe",
+     "clockwork universe",
+     "universe of discourse",
+     "parallel universe"
+    ]
+   }
+  }
+ ]
+}

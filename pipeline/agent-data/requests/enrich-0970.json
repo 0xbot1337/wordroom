@@ -1,0 +1,597 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:baldness",
+   "en": "baldness",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "облысение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The condition or state of being (or becoming) bald",
+     "ru": "облысение",
+     "ex": "My baldness was the result of radiotherapy."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alopecia"
+    ],
+    "ant": [],
+    "fam": [
+     "bald"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lustful",
+   "en": "lustful",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "похотливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Full of lust; driven by lust",
+     "ru": "похотливый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "prurient",
+     "amorous"
+    ],
+    "ant": [],
+    "fam": [
+     "lust"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dislocate",
+   "en": "dislocate",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "вывихнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you dislocate a bone, you accidentally move it out from its joint",
+     "ru": "вывихнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To put something out of its usual place",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To emotionally jar, unsettle, or disorient",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "slip",
+     "displace",
+     "disjoint"
+    ],
+    "ant": [],
+    "fam": [
+     "dislocation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yesteryear",
+   "en": "yesteryear",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "в прошлом году",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Past years; time gone by; yore",
+     "ru": "в прошлом году"
+    },
+    {
+     "pos": "adv",
+     "def": "In past years",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "past"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:forthwith",
+   "en": "forthwith",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "немедленно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Without delay; immediately",
+     "ru": "немедленно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "directly",
+     "instantly",
+     "at once",
+     "now",
+     "immediately",
+     "right away"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:irresponsibility",
+   "en": "irresponsibility",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "безответственность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The character or state of being irresponsible; lack of or freedom from responsibility; want of accountability",
+     "ru": "безответственность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "responsibility"
+    ],
+    "fam": [
+     "irresponsible",
+     "responsibility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:asphyxiation",
+   "en": "asphyxiation",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "асфиксия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Death due to lack of oxygen",
+     "ru": "асфиксия"
+    },
+    {
+     "pos": "noun",
+     "def": "An acute lack of oxygen",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "suffocation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:minaret",
+   "en": "minaret",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "минарет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A minaret is the tall slender tower of an Islamic mosque",
+     "ru": "минарет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:soundproof",
+   "en": "soundproof",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "звуконепроницаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is soundproof, it does not allow sound to pass through",
+     "ru": "звуконепроницаемый",
+     "ex": "The contestant was placed in a soundproof booth so he could not receive help from the audience."
+    },
+    {
+     "pos": "verb",
+     "def": "To make resistant to transmitting sound",
+     "ru": null,
+     "ex": "We soundproofed the room so we couldn't hear the road noises; unfortunately we couldn't hear the fire alarm either."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cantaloupe",
+   "en": "cantaloupe",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дыня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cantalupensis Group sensu stricto, with non- or slightly netted rind, also known as true cantaloupe or European cantaloupe, found in the Middle East and Europe",
+     "ru": "дыня"
+    },
+    {
+     "pos": "noun",
+     "def": "An orange colour, like that of cantaloupe flesh",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Reticulatus Group (now merged into Cantalupensis Group), with strongly netted rind, also known as American cantaloupe, muskmelon or rockmelon",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:jiffy",
+   "en": "jiffy",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "миг; мгновение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jiffy is a very short time",
+     "ru": "миг; мгновение",
+     "ex": "I’ll be back in a jiffy."
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of time defined by the frequency of its basic timer – historically, and by convention, 0.01 of a second",
+     "ru": "системный тик"
+    },
+    {
+     "pos": "noun",
+     "def": "The length of an alternating current power cycle (1/60 or 1/50 of a second)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The time taken for light to travel a specified distance in a vacuum, usually one centimetre (approximately 33.3564 picoseconds)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "flash",
+     "instant",
+     "heartbeat",
+     "wink"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yore",
+   "en": "yore",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "былое",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "time long past",
+     "ru": "былое",
+     "ex": "This word comes from the days of yore."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:inebriated",
+   "en": "inebriated",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "нетрезвый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An inebriated person is someone who behaves link a drunkard",
+     "ru": "нетрезвый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "drunk",
+     "intoxicated",
+     "gone",
+     "ripped"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fastidious",
+   "en": "fastidious",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "брезгливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Overly concerned about tidiness and cleanliness",
+     "ru": "брезгливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Difficult to please; quick to find fault",
+     "ru": "прихотливый"
+    },
+    {
+     "pos": "adj",
+     "def": "giving careful attention to detail; hard to please; excessively concerned with cleanliness",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having precise requirements for nutrition and environment (chemical and physical); especially, being difficult to culture because of those requirements",
+     "ru": null,
+     "ex": "fastidious organism"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:antimatter",
+   "en": "antimatter",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "антивещество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Matter that is composed of the antiparticles of those that constitute normal matter",
+     "ru": "антивещество"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of matter that has a key property, such as charge, opposite to that of ordinary matter",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "matter",
+     "anti"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:warmonger",
+   "en": "warmonger",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "поджигатель войны",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mercenary soldier",
+     "ru": "поджигатель войны"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lovebird",
+   "en": "lovebird",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неразлучник; голубки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "small African parrot noted for showing affection for their mates",
+     "ru": "неразлучник; голубки"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the members of an openly affectionate couple",
+     "ru": "голубки"
+    },
+    {
+     "pos": "verb",
+     "def": "To express romantic affection openly",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "love"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:skittish",
+   "en": "skittish",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "пугливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A skittish person is someone who is scared or startled easily.",
+     "ru": "пугливый",
+     "ex": "The dog likes people he knows, but he is skittish around strangers."
+    },
+    {
+     "pos": "adj",
+     "def": "Wanton; changeable; fickle",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Difficult to manage; tricky",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "nervous",
+     "spooky",
+     "flighty",
+     "jumpy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cove",
+   "en": "cove",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "горный проход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small inlet",
+     "ru": "горный проход"
+    },
+    {
+     "pos": "noun",
+     "def": "A hollow in a rock; a cave or cavern",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A concave vault or archway, especially the arch of a ceiling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of prairie extending into woodland",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arch over; to build in a hollow concave form; to make in the form of a cove",
+     "ru": "сооружать свод"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shoebox",
+   "en": "shoebox",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "коробка для обуви",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The box in which shoes are sold",
+     "ru": "коробка для обуви",
+     "ex": "In one shoebox he had a whole collection of seeds he had saved from last year."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shoe"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

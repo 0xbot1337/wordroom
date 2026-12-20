@@ -1,0 +1,616 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:spare room",
+   "en": "spare room",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "гостевая комната",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "guest room",
+     "ru": "гостевая комната"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:business partner",
+   "en": "business partner",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "деловой партнёр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A partner in a business context ",
+     "ru": "деловой партнёр"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "partner"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unknown number",
+   "en": "unknown number",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "неизвестный номер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A phone number that is unfamiliar to the recipient",
+     "ru": "неизвестный номер"
+    },
+    {
+     "pos": "noun",
+     "def": "A phone number that is hidden from the recipient",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see unknown, number",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:repair shop",
+   "en": "repair shop",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "мастерская",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place where vehicles or other materials are repaired or restored",
+     "ru": "мастерская"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:word processor",
+   "en": "word processor",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "текстовый процессор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device similar to a simple computer, designed for word processing",
+     "ru": "текстовый процессор"
+    },
+    {
+     "pos": "noun",
+     "def": "Software that provides word processing functions on a computer, typically including typeface selection, line justification and other formatting, pagination",
+     "ru": "текстовый процессор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:race car driver",
+   "en": "race car driver",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "автогонщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who races in a race car for a living",
+     "ru": "автогонщик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shuttle bus",
+   "en": "shuttle bus",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "челночный автобус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A short-haul minibus, typically privately owned, that shuttles passengers between set locations",
+     "ru": "челночный автобус"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:garbage dump",
+   "en": "garbage dump",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "свалка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A landfill",
+     "ru": "свалка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "dump"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leisure time",
+   "en": "leisure time",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "досуг; свободное время",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Free time",
+     "ru": "досуг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "leisure"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:laundry detergent",
+   "en": "laundry detergent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "стиральный порошок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "detergent used for cleaning dirty laundry",
+     "ru": "стиральный порошок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:alternatively",
+   "en": "alternatively",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "вероятно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Alternatively is used to introduce another choice or possibility",
+     "ru": "вероятно"
+    },
+    {
+     "pos": "adv",
+     "def": "Used to link a pair of opposing possibilities",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "instead"
+    ],
+    "ant": [],
+    "fam": [
+     "alternative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:subdivision",
+   "en": "subdivision",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "подразделение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "such a piece that has been divided",
+     "ru": "подразделение",
+     "ex": "Work on one subdivision at a time."
+    },
+    {
+     "pos": "noun",
+     "def": "a division into smaller pieces of something that has already been divided; to separate something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a group of houses created by the same builder or in the same general area",
+     "ru": null,
+     "ex": "They're putting in a new subdivision out past Black Ranch Road."
+    },
+    {
+     "pos": "noun",
+     "def": "a parcel of land that has been divided into lots",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To separate something into smaller pieces",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "subdivide"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:legislator",
+   "en": "legislator",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "законодатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "especially a member of a legislative body",
+     "ru": "законодатель"
+    },
+    {
+     "pos": "noun",
+     "def": "especially not any individual member of a legislative body but the abstracted author of a statute or statutes relevant for the principles of interpretation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "lawmaker"
+    ],
+    "ant": [],
+    "fam": [
+     "legislate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:functionality",
+   "en": "functionality",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "функциональность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The functionality of something is the ability for it to perform a task or function",
+     "ru": "функциональность"
+    },
+    {
+     "pos": "noun",
+     "def": "In trademark law, the tendency of a product design to serve a function other than the identification of the product",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The presence of a functional group",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "functional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reprint",
+   "en": "reprint",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "переиздание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reprint is a book that has been printed before but is being released again",
+     "ru": "переиздание",
+     "ex": "The reprint is much less expensive than a first edition."
+    },
+    {
+     "pos": "verb",
+     "def": "print anew",
+     "ru": "перепечатывать",
+     "ex": "The novel was printed with an appendix."
+    },
+    {
+     "pos": "verb",
+     "def": "To renew the impression of",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "reissue"
+    ],
+    "ant": [],
+    "fam": [
+     "print"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hourly",
+   "en": "hourly",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "ежечасный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is hourly, then it happens once every hour",
+     "ru": "ежечасный",
+     "ex": "There are hourly express buses."
+    },
+    {
+     "pos": "adj",
+     "def": "Unsalaried, paid by the hour; (by extension) blue-collar",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "every hour; by the hour",
+     "ru": "ежечасно",
+     "ex": "Express buses depart hourly."
+    },
+    {
+     "pos": "noun",
+     "def": "An hourly is something that is made every hour",
+     "ru": null,
+     "ex": "She never reads her hourly report, but let her hourlies be fifteen minutes late and she raises a ruckus."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hour"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:giveaway",
+   "en": "giveaway",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "подарок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that is given away or handed out for free",
+     "ru": "подарок",
+     "ex": "The T-shirt was a giveaway from the company that sells the software."
+    },
+    {
+     "pos": "noun",
+     "def": "An event at which things are given away for free",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An indicator that makes something obvious or apparent",
+     "ru": null,
+     "ex": "The frosting in his beard was a giveaway that he had been munching the cake."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of giving something away for free",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "free of charge, at no cost",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "very low",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gift",
+     "freebie"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:forestry",
+   "en": "forestry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "лесоводство; лесничество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Forestry is the science of planting and growing trees in forests",
+     "ru": "лесоводство; лесничество",
+     "ex": "She studied forestry and environmental management."
+    },
+    {
+     "pos": "noun",
+     "def": "The art and practice of cultivating, exploiting and renewing forests for commercial purposes",
+     "ru": null,
+     "ex": "sustainable forestry"
+    },
+    {
+     "pos": "noun",
+     "def": "The art and practice of planting and growing trees in forests",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A forestry is a tree farm",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "forest"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lastly",
+   "en": "lastly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "в конце концов",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "You use lastly to refer to the last event or step in a list",
+     "ru": "в конце концов",
+     "ex": "Firstly, that's illegal; secondly, it has serious disadvantages; thirdly, it's not necessary; and lastly, did I mention that it's illegal?"
+    },
+    {
+     "pos": "adv",
+     "def": "Used to signal that the speaker is about to yield control of the conversation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "last",
+     "finally"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:deduction",
+   "en": "deduction",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "удержание; вычет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of subtracting (removing a part from the whole)",
+     "ru": "удержание; вычет"
+    },
+    {
+     "pos": "noun",
+     "def": "A sum that can be removed in tax calculations, usually from the taxable amount; something that is written off",
+     "ru": null,
+     "ex": "standard deduction"
+    },
+    {
+     "pos": "noun",
+     "def": "A conclusion; that which is deduced, concluded or figured out",
+     "ru": "заключение; умозаключение",
+     "ex": "He arrived at the deduction that the butler didn't do it."
+    },
+    {
+     "pos": "noun",
+     "def": "The ability or skill to deduce or figure out; the power of reason",
+     "ru": "размышление; дедукция",
+     "ex": "Through his powers of deduction, he realized that the plan would never work."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "deduct",
+     "deduce"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,735 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:nothing special",
+   "en": "nothing special",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ничего особенного",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something ordinary or run-of-the-mill",
+     "ru": "ничего особенного",
+     "ex": "The sandwich was plain old junk food, nothing special."
+    },
+    {
+     "pos": "noun",
+     "def": "Nothing worth discussing; nothing that the speaker wants to mention",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:front row",
+   "en": "front row",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "первый ряд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In an auditorium or sports venue, the line of side-by-side seats closest to the stage, playing field",
+     "ru": "первый ряд"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see front, row",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The forefront; a situation where one is exposed to the latest developments",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The row of players who participate in a scrum with direct contact with the opposing scrum",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:do it yourself",
+   "en": "do it yourself",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сделай сам",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The practice of doing home improvements and maintenance oneself, rather than employing a professional",
+     "ru": "сделай сам"
+    },
+    {
+     "pos": "noun",
+     "def": "The habit or approach of doing something for oneself, rather than for example buying a prepared product",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:minimum wage",
+   "en": "minimum wage",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "минимальная зарплата",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the lowest wage that an employer is allowed to pay; determined by contract or by law",
+     "ru": "минимальная зарплата"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "minimum"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:freedom of speech",
+   "en": "freedom of speech",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "свобода слова",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Freedom of speech is the ability to speak freely, without being silenced or censored",
+     "ru": "свобода слова"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see freedom, speech",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "free speech"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:national anthem",
+   "en": "national anthem",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "государственный гимн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A national anthem is the official song of a country (nation)",
+     "ru": "государственный гимн"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:animation",
+   "en": "animation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "оживление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of animating, or giving life or spirit",
+     "ru": "оживление"
+    },
+    {
+     "pos": "noun",
+     "def": "quality of being active or spirited or alive and vigorous",
+     "ru": null,
+     "ex": "He recited the story with great animation."
+    },
+    {
+     "pos": "noun",
+     "def": "A sequence of still drawings or inanimate objects displayed in rapid succession to create the illusion of movement in motion pictures or computer graphics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the condition of living or the state of being alive",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "life",
+     "living"
+    ],
+    "ant": [],
+    "fam": [
+     "animate"
+    ],
+    "coll": [
+     "suspended animation"
+    ]
+   }
+  },
+  {
+   "key": "B1:constitute",
+   "en": "constitute",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "составлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A constitutes B, it combines to form C",
+     "ru": "составлять"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is being constituted, it is being set up or established",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To appoint, depute, or elect to an office; to make and empower",
+     "ru": "поставить; ставить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "be",
+     "represent",
+     "comprise",
+     "establish",
+     "enact"
+    ],
+    "ant": [],
+    "fam": [
+     "constitution",
+     "constituent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:acceptance",
+   "en": "acceptance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "принятие; одобрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Acceptance is when someone agrees with something or accepts something",
+     "ru": "принятие; одобрение",
+     "ex": "the acceptance of a gift, office, doctrine, etc."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being accepted",
+     "ru": "признание; одобрение"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of that act",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Belief in something; agreement, assent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "credence",
+     "approval",
+     "reception"
+    ],
+    "ant": [
+     "rejection"
+    ],
+    "fam": [
+     "accept"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:declaration",
+   "en": "declaration",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "объявление; декларация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or process of declaring something",
+     "ru": "объявление; декларация"
+    },
+    {
+     "pos": "noun",
+     "def": "A list of items for various legal purposes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An emphatic or formal act of saying, telling or asserting something, by speech or writing; a decisive assertion or proclamation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In common law, the formal document specifying plaintiff's cause of action, including the facts necessary to sustain a proper cause of action",
+     "ru": "заявление; декларация"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "notice",
+     "statement"
+    ],
+    "ant": [],
+    "fam": [
+     "declare"
+    ],
+    "coll": [
+     "customs declaration"
+    ]
+   }
+  },
+  {
+   "key": "B1:appreciation",
+   "en": "appreciation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "благодарность; оценка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fair valuation or estimate of merit, worth, weight, etc.; recognition of excellence; gratitude and esteem",
+     "ru": "благодарность; оценка",
+     "ex": "We give to you this trophy as a token of our appreciation of all your years of service."
+    },
+    {
+     "pos": "noun",
+     "def": "Accurate perception; true estimation",
+     "ru": "оценка",
+     "ex": "an appreciation of the difficulties before us"
+    },
+    {
+     "pos": "noun",
+     "def": "Appreciation is the rise in value of something",
+     "ru": "повышение ценности; вздорожание"
+    },
+    {
+     "pos": "noun",
+     "def": "Appreciation is the feeling of being thankful",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "grasp"
+    ],
+    "ant": [],
+    "fam": [
+     "appreciate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:accessory",
+   "en": "accessory",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "аксессуар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An article that completes one's basic outfit, such as a scarf or gloves",
+     "ru": "аксессуар"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that belongs to part of another main thing; something additional and subordinate, an attachment",
+     "ru": null,
+     "ex": "the accessories of a mobile phone"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is not present at a crime, but contributes to it as an assistant or instigator",
+     "ru": "соучастник"
+    },
+    {
+     "pos": "noun",
+     "def": "Something in a work of art without being indispensably necessary, for example solely ornamental parts",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "aiding and abetting in a crime",
+     "ru": "вспомогательный; добавочный",
+     "ex": "accessory garments"
+    },
+    {
+     "pos": "adj",
+     "def": "Assisting a crime without actually participating in committing the crime itself; being connected as an incident or subordinate to a principal",
+     "ru": "соучаствующий",
+     "ex": "Her actions were clearly accessory because they helped him commit and probably also conceal the crime."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accompaniment",
+     "supplement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:nonetheless",
+   "en": "nonetheless",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "тем не менее",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Nevertheless",
+     "ru": "тем не менее"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "still",
+     "yet",
+     "nevertheless",
+     "however",
+     "notwithstanding",
+     "though"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:isolation",
+   "en": "isolation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "изоляция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "When something is isolated, not together with others, apart, alone, or separated",
+     "ru": "изоляция",
+     "ex": "She lived her final year in complete isolation, not wanting to see anybody."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of isolating",
+     "ru": "изоляция"
+    },
+    {
+     "pos": "noun",
+     "def": "When a country chooses not to trade or relate with other countries",
+     "ru": "изоляция"
+    },
+    {
+     "pos": "noun",
+     "def": "The obtaining of an element from one of its compounds, or of a compound from a mixture",
+     "ru": "изоляция"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "isolate",
+     "isolationist",
+     "isolationism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:minimize",
+   "en": "minimize",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "минимизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you minimize something, you make it as small as possible",
+     "ru": "минимизировать",
+     "ex": "We have to minimize the budget."
+    },
+    {
+     "pos": "verb",
+     "def": "To relegate or assign (something) to a less insignificant status; diminish",
+     "ru": null,
+     "ex": "The insurance adjuster tried to minimize the extent of the damage to lessen the company's exposure to liability."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove (a window) from the main display area, collapsing it to an icon or caption",
+     "ru": "свернуть; сворачивать",
+     "ex": "I didn't close anything, but I minimized all the windows so I could see the desktop."
+    },
+    {
+     "pos": "verb",
+     "def": "make small or insignificant",
+     "ru": null,
+     "ex": "to minimize someone's feelings"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "maximize",
+     "maximise"
+    ],
+    "fam": [
+     "minimization",
+     "minimum"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:allowance",
+   "en": "allowance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "принятие; принятие во внимание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Acknowledgment",
+     "ru": "принятие; принятие во внимание"
+    },
+    {
+     "pos": "noun",
+     "def": "Allowance is an act of allowing or granting of something by someone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Abatement; deduction; the taking into account of mitigating circumstances",
+     "ru": "поправка; принятие во внимание",
+     "ex": "to make allowance for his naivety"
+    },
+    {
+     "pos": "noun",
+     "def": "a sum granted as reimbursement for expenses",
+     "ru": null,
+     "ex": "her meagre allowance of food or drink"
+    },
+    {
+     "pos": "verb",
+     "def": "put on a fixed allowance, as of food",
+     "ru": null,
+     "ex": "The captain was obliged to allowance his crew."
+    },
+    {
+     "pos": "verb",
+     "def": "To supply in a fixed and limited quantity",
+     "ru": null,
+     "ex": "Our provisions were allowanced."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "allow"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:memorable",
+   "en": "memorable",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "памятный; запоминающийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is memorable, it is very important or remarkable and is easy to remember",
+     "ru": "памятный; запоминающийся",
+     "ex": "a memorable holiday"
+    },
+    {
+     "pos": "noun",
+     "def": "Something interesting enough to be remembered",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "memory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:supposedly",
+   "en": "supposedly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "предположительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "A matter of supposition; in the beliefs or according to the claims of some people",
+     "ru": "предположительно",
+     "ex": "People from other planets have supposedly visited Earth in flying saucers."
+    },
+    {
+     "pos": "adv",
+     "def": "Used in place of \"supposed to be,\" often in informal or colloquial speech, as a mispronunciation",
+     "ru": null,
+     "ex": "My parents told me I am supposedly in bed by 10 P.M."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "purportedly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:reproduce",
+   "en": "reproduce",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "воспроизвести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make a copy or equivalent of",
+     "ru": "воспроизвести"
+    },
+    {
+     "pos": "verb",
+     "def": "To produce again; to recreate",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bring something to mind; to recall",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "kill",
+     "destroy"
+    ],
+    "fam": [
+     "reproduction",
+     "reproductive",
+     "reproducible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:logo",
+   "en": "logo",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "логотип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A logo is a symbol used to identify a group or organization",
+     "ru": "логотип"
+    },
+    {
+     "pos": "noun",
+     "def": "An audio recording for the same purpose; a jingle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A corporate customer",
+     "ru": null,
+     "ex": "How many new logos did we close this quarter?"
+    },
+    {
+     "pos": "noun",
+     "def": "An ensign, a badge of office, rank, or power",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

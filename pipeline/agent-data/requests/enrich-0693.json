@@ -1,0 +1,679 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:sly",
+   "en": "sly",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "хитрый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A sly person is someone who is cunning and deceives others",
+     "ru": "хитрый"
+    },
+    {
+     "pos": "adj",
+     "def": "Done with, and marked by, artful and dexterous secrecy; subtle",
+     "ru": "искусный",
+     "ex": "a sly trick"
+    },
+    {
+     "pos": "adj",
+     "def": "Dexterous in performing an action, so as to escape notice",
+     "ru": "ловкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Light or delicate; slight; thin",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Slyly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cunning",
+     "crafty",
+     "wily",
+     "tricky",
+     "slick",
+     "dodgy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:margarine",
+   "en": "margarine",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "маргарин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Margarine is a condiment or spread that is similar to butter. However, it is made of fat or vegetable oil instead of milk",
+     "ru": "маргарин"
+    },
+    {
+     "pos": "verb",
+     "def": "To spread or cover (something) with margarine",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:photogenic",
+   "en": "photogenic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "фотогеничный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A person who is photogenic looks good when they are photographed",
+     "ru": "фотогеничный",
+     "ex": "The company hired the spokesperson for his photogenic face."
+    },
+    {
+     "pos": "adj",
+     "def": "Generated or caused by light",
+     "ru": null,
+     "ex": "The sunbather developed a photogenic melanoma on her back."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is photogenic produces or emits light",
+     "ru": null,
+     "ex": "The photogenic bacteria were visible in the dark room."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "photo"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shrub",
+   "en": "shrub",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кустарник; куст",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shrub is a plant. It is smaller than a tree, usually has many stems from the same base, and looks very much like a bush",
+     "ru": "кустарник; куст"
+    },
+    {
+     "pos": "noun",
+     "def": "A liquor composed of vegetable acid, fruit juice (especially lemon), sugar, sometimes vinegar, and a small amount of spirit as a preservative",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "bush"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:disloyal",
+   "en": "disloyal",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нелояльный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Failing to be loyal",
+     "ru": "нелояльный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "unpatriotic"
+    ],
+    "ant": [
+     "loyal"
+    ],
+    "fam": [
+     "loyal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:countertop",
+   "en": "countertop",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "столешница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the top side of a counter",
+     "ru": "столешница"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "counter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pickpocket",
+   "en": "pickpocket",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "карманник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who steals from the pocket of a passerby, usually by sleight of hand",
+     "ru": "карманник"
+    },
+    {
+     "pos": "verb",
+     "def": "To pick pockets; to steal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mandolin",
+   "en": "mandolin",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мандолина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mandolin is a small musical instrument with eight strings; there are four sets of two strings",
+     "ru": "мандолина"
+    },
+    {
+     "pos": "noun",
+     "def": "A mandolin is a kitchen tool used for slicing vegetables (usually spelled mandoline)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To slice using a mandolin; to julienne",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hardback",
+   "en": "hardback",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "книга в твёрдом переплёте",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A book with a solid binding",
+     "ru": "книга в твёрдом переплёте"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a solid binding",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "hardcover"
+    ],
+    "ant": [],
+    "fam": [
+     "hard"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:conjugation",
+   "en": "conjugation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "спряжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the inflection of verbs",
+     "ru": "спряжение"
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being joined together",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of conjugating a verb",
+     "ru": "спряжение"
+    },
+    {
+     "pos": "noun",
+     "def": "The product of that act: the conjugated forms of a verb, collected into a list or recitation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "conjunction",
+     "junction",
+     "union",
+     "combination"
+    ],
+    "ant": [],
+    "fam": [
+     "conjugate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gloriously",
+   "en": "gloriously",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "великолепно; славно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a glorious manner",
+     "ru": "великолепно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "glorious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:carp",
+   "en": "carp",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "карп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carp is a type of fish",
+     "ru": "карп"
+    },
+    {
+     "pos": "noun",
+     "def": "The common carp, Cyprinus carpio",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of, or speech, complaining or criticizing about a fault, especially for frivolous or petty reasons; a cavil",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To complain about a fault; to harp on",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:braid",
+   "en": "braid",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "коса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A braid is a weave of several strands of fabric or hair that is used for decoration",
+     "ru": "коса"
+    },
+    {
+     "pos": "noun",
+     "def": "A stranded wire composed of a number of smaller wires twisted together",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tubular sheath made of braided strands of metal placed around a central cable for shielding against electromagnetic interference",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Given two sets of n points on corresponding positions on two parallel lines",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you braid something, you arrange hair into a braid or braids",
+     "ru": "плести; сплести"
+    },
+    {
+     "pos": "verb",
+     "def": "To mix, or make uniformly soft, by beating, rubbing, or straining, as in preparing food",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "twist",
+     "plait"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cram",
+   "en": "cram",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "зубрить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To put hastily through an extensive course of memorizing or study, as in preparation for an examination",
+     "ru": "зубрить",
+     "ex": "A pupil is crammed by his tutor."
+    },
+    {
+     "pos": "verb",
+     "def": "To press, force, or drive, particularly in filling, or in thrusting one thing into another; to stuff; to fill to superfluity",
+     "ru": null,
+     "ex": "to cram fruit into a basket; to cram a room with people"
+    },
+    {
+     "pos": "verb",
+     "def": "To fill with food to satiety; to stuff",
+     "ru": "откормить; откармливать",
+     "ex": "The boy crammed himself with cake"
+    },
+    {
+     "pos": "verb",
+     "def": "To eat greedily, and to satiety; to stuff oneself",
+     "ru": "сожрать; пожирать"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of cramming (forcing or stuffing something)",
+     "ru": "давка; толкотня"
+    },
+    {
+     "pos": "noun",
+     "def": "A warp having more than two threads passing through each dent or split of the reed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ram",
+     "jam",
+     "wad"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:marina",
+   "en": "marina",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "причал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A marina is a place where boats are stored, similar to a harbour",
+     "ru": "причал",
+     "ex": "It's a peaceful marina with not too many boats and yachts."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nightstand",
+   "en": "nightstand",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тумбочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small table or cabinet, often with one or more drawers or shelves, placed beside the head of a bed",
+     "ru": "тумбочка",
+     "ex": "He always kept a full glass of water on the nightstand."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "night"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:equator",
+   "en": "equator",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "экватор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an imaginary line around the Earth forming the great circle that is equidistant from the north and south poles",
+     "ru": "экватор"
+    },
+    {
+     "pos": "noun",
+     "def": "The midline of any generally spherical object, such as a fruit or vegetable, that has identifiable poles",
+     "ru": null,
+     "ex": "Slice the onion through the equator."
+    },
+    {
+     "pos": "noun",
+     "def": "The celestial equator",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A similar great circle on any sphere, especially on a celestial body, or on another reasonably symmetrical three-dimensional body",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "equatorial",
+     "equate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mafia",
+   "en": "mafia",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мафия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A crime syndicate",
+     "ru": "мафия"
+    },
+    {
+     "pos": "noun",
+     "def": "An entity which attempts to control a specified arena by violence or threats",
+     "ru": null,
+     "ex": "moral mafia"
+    },
+    {
+     "pos": "noun",
+     "def": "any tightly knit group of trusted associates",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:brownie",
+   "en": "brownie",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "брауни",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brownie is a small, short, chocolate cake that is often cut into squares and sometimes contains nuts",
+     "ru": "брауни",
+     "ex": "Order for the brownie was placed but it took half an hour to prepare it."
+    },
+    {
+     "pos": "noun",
+     "def": "A mythical creature, a helpful elf who would secretly do people's housework for them",
+     "ru": "домовой; брауни"
+    },
+    {
+     "pos": "noun",
+     "def": "A copper coin, brown in colour; a penny, halfpenny, or cent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sweet bread with brown sugar and currants",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "elf",
+     "imp",
+     "gremlin"
+    ],
+    "ant": [],
+    "fam": [
+     "brown"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grammatically",
+   "en": "grammatically",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "грамматически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a grammatical manner",
+     "ru": "грамматически"
+    },
+    {
+     "pos": "adv",
+     "def": "Concerning grammar",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grammatical"
+    ],
+    "coll": [
+     "grammatically correct"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,702 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:dollar bill",
+   "en": "dollar bill",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "долларовая банкнота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A note of currency worth one dollar",
+     "ru": "долларовая банкнота"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dollar",
+     "buck",
+     "clam"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:truck driver",
+   "en": "truck driver",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "водитель грузовика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a truck driver drives trucks",
+     "ru": "водитель грузовика"
+    },
+    {
+     "pos": "noun",
+     "def": "A freestyle skiing aerialist move involving grabbing the front end of one's skis on a jump in a pike position",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A freestyle BMX move involving turning the bicycle handlebar 360-degrees, akin to spinning the steering wheel of a big truck to turn",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stretch out",
+   "en": "stretch out",
+   "pos": "phrasal",
+   "level": "B1+",
+   "ru": "вытянуть; протянуть",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "lie down comfortably",
+     "ru": "вытянуть; протянуть",
+     "ex": "My cat likes stretching out in front of the fire."
+    },
+    {
+     "pos": "phrasal",
+     "def": "thrust or extend out",
+     "ru": null,
+     "ex": "You have to stretch your presentation out another two minutes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stretch",
+     "extend",
+     "unfold"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pierce",
+   "en": "pierce",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "проколоть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "cut or make a way through",
+     "ru": "проколоть",
+     "ex": "The diver pierced the surface of the water with scarcely a splash."
+    },
+    {
+     "pos": "verb",
+     "def": "make a hole into",
+     "ru": "проколоть; прокалывать",
+     "ex": "Can you believe he pierced his tongue?"
+    },
+    {
+     "pos": "verb",
+     "def": "to break or interrupt abruptly",
+     "ru": "прерывать",
+     "ex": "A dreadful scream pierced the silence."
+    },
+    {
+     "pos": "verb",
+     "def": "To get to the heart or crux of (a matter)",
+     "ru": null,
+     "ex": "to pierce a mystery"
+    },
+    {
+     "pos": "noun",
+     "def": "A pierced earring",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:way of thinking",
+   "en": "way of thinking",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "образ мыслей; взгляд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An opinion; a viewpoint",
+     "ru": "образ мыслей"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pickup truck",
+   "en": "pickup truck",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пикап",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pickup truck is a kind of truck that has an open bed for storing cargo",
+     "ru": "пикап"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "pickup"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:amusement park",
+   "en": "amusement park",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "луна-парк; парк аттракционов",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commercially-operated collection of rides, games and other entertainment attractions",
+     "ru": "луна-парк; парк аттракционов"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pair of sunglasses",
+   "en": "pair of sunglasses",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "солнцезащитные очки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pair of glasses with tinted lenses designed to protect the eyes from sunlight",
+     "ru": "солнцезащитные очки"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sunglasses"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:establishment",
+   "en": "establishment",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "основание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Establishment is the state of being established",
+     "ru": "основание",
+     "ex": "Since their establishment of the company in 1984, they have grown into a global business."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of forming or establishing something",
+     "ru": "учреждение; основание",
+     "ex": "The firm celebrated twenty years since their establishment by updating their look."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is established. This can be a government, an organization, business or force",
+     "ru": "учреждение; заведение",
+     "ex": "Pedro's is a fine establishment serving a variety of delicious food."
+    },
+    {
+     "pos": "noun",
+     "def": "The establishment is the ruling class in a society. A person using this word often thinks that the establishment does not want to change the way things are",
+     "ru": "истеблишмент; истэблишмент",
+     "ex": "It was clear that they viewed the British establishment as qualitatively different from the French establishment."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "organization",
+     "constitution",
+     "formation",
+     "organisation",
+     "foundation"
+    ],
+    "ant": [
+     "abolition"
+    ],
+    "fam": [
+     "establish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:occasional",
+   "en": "occasional",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "редкий; случайный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "occurring or appearing at usually irregular intervals",
+     "ru": "редкий; случайный",
+     "ex": "He was mostly solitary, but enjoyed the occasional visitor."
+    },
+    {
+     "pos": "adj",
+     "def": "Created for a specific occasion",
+     "ru": null,
+     "ex": "Elgar's music was not created to be occasional music for high-school graduations."
+    },
+    {
+     "pos": "adj",
+     "def": "Intended for use as the occasion requires",
+     "ru": null,
+     "ex": "What your living room needs are some occasional chairs."
+    },
+    {
+     "pos": "adj",
+     "def": "occurring from time to time",
+     "ru": null,
+     "ex": "He is an occasional writer of letters to the editor."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who does something only occasionally",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "odd",
+     "sometime"
+    ],
+    "ant": [
+     "common",
+     "regular"
+    ],
+    "fam": [
+     "occasion",
+     "occasionally"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:appoint",
+   "en": "appoint",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "назначать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To set, fix or determine by authority or agreement",
+     "ru": "назначать"
+    },
+    {
+     "pos": "verb",
+     "def": "To name (someone to a post or role)",
+     "ru": "назначать; приставлять"
+    },
+    {
+     "pos": "verb",
+     "def": "furnish",
+     "ru": "оборудовать; снаряжать"
+    },
+    {
+     "pos": "verb",
+     "def": "To equip (someone) with (something); to assign (someone) authoritatively (some equipment)",
+     "ru": "предоставлять; жаловать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nominate",
+     "name",
+     "constitute"
+    ],
+    "ant": [],
+    "fam": [
+     "appointee",
+     "appointment"
+    ],
+    "coll": [
+     "appoint chairman",
+     "appoint a guardian"
+    ]
+   }
+  },
+  {
+   "key": "B1:confirmation",
+   "en": "confirmation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "подтверждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An official indicator that things will happen as planned",
+     "ru": "подтверждение",
+     "ex": "We will send you a written confirmation of your hotel booking."
+    },
+    {
+     "pos": "noun",
+     "def": "A verification that something is true or has happened",
+     "ru": "подтверждение",
+     "ex": "The announcement in the newspaper was a confirmation of my suspicions."
+    },
+    {
+     "pos": "noun",
+     "def": "a sacrament admitting a baptized person to full participation in the church",
+     "ru": "конфирмация; миропомазание"
+    },
+    {
+     "pos": "noun",
+     "def": "An act whereby something conditional or voidable is made sure and unavoidable, especially the possession of an estate",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "check",
+     "verification"
+    ],
+    "ant": [],
+    "fam": [
+     "confirm"
+    ],
+    "coll": [
+     "confirmation bias"
+    ]
+   }
+  },
+  {
+   "key": "B2:telecommunication",
+   "en": "telecommunication",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "связь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Telecommunication is the science of sending messages over a distance using radio, television, telegraph, computers, cable and telephone",
+     "ru": "связь"
+    },
+    {
+     "pos": "noun",
+     "def": "A message so transmitted",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Systems used in transmitting such signals",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "telecom"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:extensively",
+   "en": "extensively",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "экстенсивно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done extensively, it is done in an extensive manner",
+     "ru": "экстенсивно",
+     "ex": "He has read and traveled extensively."
+    },
+    {
+     "pos": "adv",
+     "def": "To a great extent",
+     "ru": "обширно",
+     "ex": "He became more extensively involved than he intended."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "extensive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:systematic",
+   "en": "systematic",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "систематический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is done in a systematic way, it is done according to a plan or procedure",
+     "ru": "систематический"
+    },
+    {
+     "pos": "adj",
+     "def": "Methodical; regular and orderly",
+     "ru": "методичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Treating an object as a system or coherent whole",
+     "ru": null,
+     "ex": "the systematic study of religious beliefs"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to taxonomy",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "systematically",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "system",
+     "systematically",
+     "systematics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:devastating",
+   "en": "devastating",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "разрушительный; опустошительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing devastation",
+     "ru": "разрушительный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hopeful",
+   "en": "hopeful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "обнадёживающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Inspiring hope",
+     "ru": "обнадёживающий",
+     "ex": "It looks hopeful that my father will be able to walk again."
+    },
+    {
+     "pos": "adj",
+     "def": "Feeling hope",
+     "ru": null,
+     "ex": "I have been very hopeful."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is hoping for success or victory, especially as a candidate in a political election",
+     "ru": null,
+     "ex": "Several presidential hopefuls are campaigning in New Hampshire this week."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hopeless",
+     "desperate",
+     "dejected"
+    ],
+    "fam": [
+     "hope",
+     "hopefully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:cultivate",
+   "en": "cultivate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "выращивать; возделывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you cultivate land, you grow crops on it",
+     "ru": "выращивать; возделывать",
+     "ex": "Most farmers in this region cultivate maize."
+    },
+    {
+     "pos": "verb",
+     "def": "To nurture; to foster; to tend",
+     "ru": "культивировать",
+     "ex": "They tried to cultivate an interest in learning among their students."
+    },
+    {
+     "pos": "verb",
+     "def": "To turn or stir soil in preparation for planting or as a method of weed control between growing crop plants",
+     "ru": "обрабатывать; возделывать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "work",
+     "crop"
+    ],
+    "ant": [],
+    "fam": [
+     "cultivation",
+     "cultivator",
+     "cultivar"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:viewpoint",
+   "en": "viewpoint",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "точка зрения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The position from which something is observed or considered",
+     "ru": "точка зрения",
+     "ex": "From the top of the hill you get a good viewpoint of the town."
+    },
+    {
+     "pos": "noun",
+     "def": "An angle, outlook or point of view",
+     "ru": null,
+     "ex": "It is my personal viewpoint that veganism should be not only accepted, but actively encouraged by those in power."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stand",
+     "standpoint"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:devotion",
+   "en": "devotion",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "преданность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Devotion is the loyalty, or enthusiasm for a person or activity",
+     "ru": "преданность",
+     "ex": "deep devotion"
+    },
+    {
+     "pos": "noun",
+     "def": "Religious veneration, zeal, or piety",
+     "ru": "преданность; благочестие",
+     "ex": "He showed great devotion to his religious practices."
+    },
+    {
+     "pos": "noun",
+     "def": "A prayer (often found in the plural)",
+     "ru": "молитва"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "dedication"
+    ],
+    "ant": [],
+    "fam": [
+     "devote",
+     "devotional"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

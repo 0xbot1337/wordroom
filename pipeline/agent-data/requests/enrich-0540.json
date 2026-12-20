@@ -1,0 +1,810 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:orient",
+   "en": "orient",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "ориентировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you orient something, you point it in a certain direction",
+     "ru": "ориентировать",
+     "ex": "The workers oriented all the signs to face the road."
+    },
+    {
+     "pos": "verb",
+     "def": "To build or place (something) so as to face eastward",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To align or place (a person or object) so that his, her, or its east side, north side, etc., is positioned toward the corresponding points of the compass",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "familiarize (someone) with new surroundings or circumstances",
+     "ru": "ориентироваться; сориентироваться",
+     "ex": "Give him time to orient himself within the new hierarchy."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of the horizon where the sun first appears in the morning; the east",
+     "ru": "восток"
+    },
+    {
+     "pos": "noun",
+     "def": "The brilliance or colour of a high-quality pearl",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of, facing, or located in the east; eastern, oriental",
+     "ru": "(в архитектуре) восточный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "point",
+     "orientate"
+    ],
+    "ant": [
+     "disorient"
+    ],
+    "fam": [
+     "oriented",
+     "disorient"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:regulatory",
+   "en": "regulatory",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "регулирующий; нормативный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to regulation",
+     "ru": "регулирующий"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "regulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:endorsement",
+   "en": "endorsement",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "одобрение; поддержка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Endorsement is the act of endorsing something",
+     "ru": "одобрение; поддержка",
+     "ex": "The association announced its endorsement of the policy."
+    },
+    {
+     "pos": "noun",
+     "def": "An amendment or annotation to an insurance contract or other official document (such as a driving licence)",
+     "ru": "изменение; поправка",
+     "ex": "Mr. Jones paid extra for the flood damage endorsement on his house insurance."
+    },
+    {
+     "pos": "noun",
+     "def": "Sponsorship, in means of money, by a company, business or enterprise",
+     "ru": "спонсорство",
+     "ex": "After the Olympics, he was hoping to get an endorsement deal."
+    },
+    {
+     "pos": "noun",
+     "def": "Support from an important, renowned figure of a media (celebrity, politics, sports, etc.), to get back up",
+     "ru": "поддержка; эндорсмент",
+     "ex": "I'm not sure whether an endorsement from Donald Trump will help or hurt."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "blurb"
+    ],
+    "ant": [],
+    "fam": [
+     "endorse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:organizational",
+   "en": "organizational",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "организационный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Organizational is relating to the action of organizing something",
+     "ru": "организационный",
+     "ex": "They changed the company's organizational structure."
+    },
+    {
+     "pos": "adj",
+     "def": "Organizational is the way where an organization is set up",
+     "ru": "организационный",
+     "ex": "She lacks organizational skills."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "organization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:plaque",
+   "en": "plaque",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "мемориальная доска; зубной камень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plaque is a piece of flat metal with words on it, and is attached to a building or monument so as to remind people of a person or an event",
+     "ru": "мемориальная доска; зубной камень"
+    },
+    {
+     "pos": "noun",
+     "def": "Any flat, thin piece of clay, ivory, metal, etc., used for ornament, or for painting pictures upon, as a dish, plate, slab, etc., hung upon a wall",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small card representing an amount of money, used for betting in casinos; a sort of gaming chip",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In the Hornbostel–Sachs classification system: any flat, thin musical instrument",
+     "ru": null,
+     "ex": "blown plaques"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stoke",
+   "en": "stoke",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "топить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you stoke a fire, an argument, somebody's anger, etc. you increase it by adding fuel",
+     "ru": "топить"
+    },
+    {
+     "pos": "verb",
+     "def": "To encourage a behavior or emotion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To attend to or supply a furnace with fuel; to act as a stoker or fireman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of poking, piercing, thrusting",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ironically",
+   "en": "ironically",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "иронично",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in an ironic manner",
+     "ru": "иронично",
+     "ex": "My colleague ironically avoids doctors like the plague!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:query",
+   "en": "query",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "запрос; спрашивать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A query is a question",
+     "ru": "запрос",
+     "ex": "The teacher answered the student’s query concerning biosynthesis."
+    },
+    {
+     "pos": "noun",
+     "def": "A set of instructions passed to a database",
+     "ru": "запрос",
+     "ex": "The database admin switched on query logging for debugging purposes."
+    },
+    {
+     "pos": "noun",
+     "def": "A question mark",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you query someone, then you ask them",
+     "ru": "спрашивать; подвергать сомнению"
+    },
+    {
+     "pos": "verb",
+     "def": "To ask, inquire",
+     "ru": "спрашивать; справляться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "question",
+     "inquiry",
+     "interrogation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:realism",
+   "en": "realism",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "реализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Realism is the quality of being real, as opposed to stylized or fictional",
+     "ru": "реализм"
+    },
+    {
+     "pos": "noun",
+     "def": "An artistic representation of reality as it is",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The viewpoint that an external reality exists independent of observation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A doctrine that universals are real: they exist and are distinct from the particulars that instantiate them",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "pragmatism"
+    ],
+    "ant": [],
+    "fam": [
+     "realist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:indefinitely",
+   "en": "indefinitely",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "бесконечно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "For a long time, with no defined end",
+     "ru": "бесконечно"
+    },
+    {
+     "pos": "adv",
+     "def": "If something is done indefinitely, it has no defined end",
+     "ru": null,
+     "ex": "an indefinitely determined fossil"
+    },
+    {
+     "pos": "adv",
+     "def": "Forever",
+     "ru": "вечно; бесконечно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "indefinite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heroine",
+   "en": "heroine",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "героиня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A female hero",
+     "ru": "героиня"
+    },
+    {
+     "pos": "noun",
+     "def": "A female lead character",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of a heroine; heroic",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hero"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:victorious",
+   "en": "victorious",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "победный; победоносный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person or a team is victorious, they are the winner in a contest, war, etc",
+     "ru": "победный; победоносный",
+     "ex": "The team were met with a victorious cheer."
+    },
+    {
+     "pos": "adj",
+     "def": "Being the winner in a contest, struggle, war, etc",
+     "ru": "победивший"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "winning",
+     "triumphant"
+    ],
+    "ant": [],
+    "fam": [
+     "victory",
+     "victoriously"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:malfunction",
+   "en": "malfunction",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "не работать; плохо работать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fail to function",
+     "ru": "не работать; плохо работать"
+    },
+    {
+     "pos": "verb",
+     "def": "When an object (normally machines) malfunction, it functions badly or stop functioning",
+     "ru": null,
+     "ex": "She told him the machine was poorly built, but they both knew that she was the one who had malfunctioned."
+    },
+    {
+     "pos": "noun",
+     "def": "A malfunction is a bad functioning or failure to function",
+     "ru": "сбой; неисправность"
+    },
+    {
+     "pos": "noun",
+     "def": "Failure to function",
+     "ru": "поломка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "function"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:invoice",
+   "en": "invoice",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "партия; счёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The lot or set of goods as shipped or received",
+     "ru": "партия; счёт",
+     "ex": "The merchant receives a large invoice of goods."
+    },
+    {
+     "pos": "noun",
+     "def": "A bill; a commercial document issued by a seller to a buyer indicating the products",
+     "ru": null,
+     "ex": "I've already rendered the invoices for payment."
+    },
+    {
+     "pos": "noun",
+     "def": "The price which a seller or dealer pays the manufacturer for goods to be sold",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of receipt that serves as a tax document and sometimes also as a lottery ticket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "send a bill to",
+     "ru": "выставить счёт",
+     "ex": "I will invoice my supplier tomorrow."
+    },
+    {
+     "pos": "verb",
+     "def": "To make an invoice for (goods or services)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "account",
+     "bill"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hover",
+   "en": "hover",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "болтаться; колебаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To hover is to hang in the air, almost in one place",
+     "ru": "болтаться; колебаться",
+     "ex": "His pen hovered above the paper."
+    },
+    {
+     "pos": "verb",
+     "def": "To remain stationary or float in the air",
+     "ru": null,
+     "ex": "The hummingbird hovered by the plant."
+    },
+    {
+     "pos": "verb",
+     "def": "To keep (something, such as an aircraft) in a stationary state in the air",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of a bird: to shelter (chicks) under its body and wings; (by extension) of a thing: to cover or surround (something)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act, or the state, of remaining stationary in the air or some other place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A flock of birds fluttering in the air in one place",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "vibrate"
+    ],
+    "ant": [],
+    "fam": [
+     "hovercraft"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:insensitive",
+   "en": "insensitive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "бездушный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is insensitive, they do not care about other people's feeling",
+     "ru": "бездушный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not expressing normal physical feeling",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not expressing normal emotional feelings; cold; tactless; undiplomatic",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Unreceptive, indifferent; displaying little openness or receptivity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ruthless"
+    ],
+    "ant": [
+     "sensitive",
+     "compassionate"
+    ],
+    "fam": [
+     "insensitively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:plaster",
+   "en": "plaster",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "штукатурка; пластырь; гипс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Plaster is a mix of lime or gypsum and sand which becomes hard when water is added",
+     "ru": "штукатурка"
+    },
+    {
+     "pos": "noun",
+     "def": "A paste applied to the skin for healing or cosmetic purposes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cast made of plaster of Paris and gauze; a plaster cast",
+     "ru": "гипс"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar material used for exterior walls",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To plaster can mean to cover, hide or stick something completely as if you were using plaster",
+     "ru": null,
+     "ex": "to plaster a wall"
+    },
+    {
+     "pos": "verb",
+     "def": "To plaster is to put a dressing on a wound",
+     "ru": null,
+     "ex": "to plaster a wound"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stucco"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "plaster cast"
+    ]
+   }
+  },
+  {
+   "key": "C1:spacious",
+   "en": "spacious",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "просторный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a place is spacious, it has plenty of empty space",
+     "ru": "просторный",
+     "ex": "The apartment has a spacious bedroom."
+    },
+    {
+     "pos": "adj",
+     "def": "Large in expanse",
+     "ru": "обширный",
+     "ex": "The cabin offers a lovely spacious view of the mountain meadows."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wide",
+     "broad"
+    ],
+    "ant": [],
+    "fam": [
+     "space"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:flatter",
+   "en": "flatter",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "льстить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To compliment someone, sometimes insincerely and sometimes to win favour",
+     "ru": "льстить"
+    },
+    {
+     "pos": "verb",
+     "def": "To portray something in a nice way",
+     "ru": "льстить; выгораживать",
+     "ex": "Her portrait flatters her."
+    },
+    {
+     "pos": "verb",
+     "def": "To enhance someone's vanity by giving them praise",
+     "ru": "льстить; раздувать чьё-либо эго"
+    },
+    {
+     "pos": "verb",
+     "def": "To cheer or please (with the idea that); congratulate oneself, especially when the perception is false",
+     "ru": null,
+     "ex": "Before the results came out, I flattered myself that I had done well on the test. It turned out I was the worst in the class!"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of set tool used by blacksmiths",
+     "ru": "рихтовальный молот"
+    },
+    {
+     "pos": "noun",
+     "def": "A flat-faced fulling hammer",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "puff",
+     "please",
+     "compliment"
+    ],
+    "ant": [
+     "disparage"
+    ],
+    "fam": [
+     "flattery"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:confide",
+   "en": "confide",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "доверять; доверить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you confide to someone, you tell them a secret and you trust them to not tell others",
+     "ru": "доверять; доверить",
+     "ex": "I could no longer keep this secret alone; I had to confide in my brother."
+    },
+    {
+     "pos": "verb",
+     "def": "To entrust (something) to the responsibility of someone",
+     "ru": null,
+     "ex": "I confide this mission to you alone."
+    },
+    {
+     "pos": "verb",
+     "def": "To say (something) in confidence",
+     "ru": null,
+     "ex": "After several drinks, I confided my problems to the barman."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "confidence",
+     "confidant"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

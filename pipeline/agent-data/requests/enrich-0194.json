@@ -1,0 +1,982 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:ambulance",
+   "en": "ambulance",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "скорая помощь; неотложка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ambulance is a kind of van that takes hurt people to the hospital",
+     "ru": "скорая помощь; неотложка"
+    },
+    {
+     "pos": "noun",
+     "def": "a vehicle that takes people to and from hospitals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mobile field hospital",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To transport by ambulance",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ambulance chaser",
+     "call an ambulance",
+     "air ambulance",
+     "ambulance service"
+    ]
+   }
+  },
+  {
+   "key": "B1:faithful",
+   "en": "faithful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "верный; преданный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is faithful, they are loyal to a person or cause",
+     "ru": "верный; преданный",
+     "ex": "My dog is very faithful: he doesn't like to be petted by anybody else."
+    },
+    {
+     "pos": "adj",
+     "def": "Reliable; worthy of trust",
+     "ru": "надёжный; заслуживающий доверия",
+     "ex": "My servant is very faithful."
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is faithful, they have faith in something",
+     "ru": "верующий"
+    },
+    {
+     "pos": "adj",
+     "def": "Consistent with reality",
+     "ru": "верный; точный",
+     "ex": "I would consider that a very faithful reproduction."
+    },
+    {
+     "pos": "noun",
+     "def": "The practicing members of a religion or followers of a cause",
+     "ru": null,
+     "ex": "The faithful pray five times a day."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something that is faithful or reliable",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unfaithful"
+    ],
+    "fam": [
+     "faithfulness",
+     "faith",
+     "faithfully",
+     "unfaithful"
+    ],
+    "coll": [
+     "fully faithful",
+     "be faithful to someone",
+     "faithful fan"
+    ]
+   }
+  },
+  {
+   "key": "B1:ladder",
+   "en": "ladder",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лестница; стремянка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ladder is something you walk up use to get to a higher (or lower) position. There are two parallel sides and steps (rungs) between them",
+     "ru": "лестница; стремянка"
+    },
+    {
+     "pos": "noun",
+     "def": "A length of unravelled fabric in a knitted garment, especially in nylon stockings; a run",
+     "ru": "стрелка"
+    },
+    {
+     "pos": "noun",
+     "def": "The hierarchy or ranking system within an organization, such as the corporate ladder",
+     "ru": "лестница"
+    },
+    {
+     "pos": "noun",
+     "def": "ascending stages by which somebody or something can progress",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange or form into a shape of a ladder",
+     "ru": "влезать"
+    },
+    {
+     "pos": "verb",
+     "def": "Of a knitted garment: to develop a ladder as a result of a broken thread",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rope ladder",
+     "new ladder"
+    ]
+   }
+  },
+  {
+   "key": "B1:miserable",
+   "en": "miserable",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "несчастный; ужасный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Very bad (at something); unskilled, incompetent; hopeless",
+     "ru": "несчастный; ужасный",
+     "ex": "He's good at some sports, like tennis, but he's just miserable at football."
+    },
+    {
+     "pos": "adj",
+     "def": "In a state of misery: very sad, ill, or poor",
+     "ru": "бедный; несчастный"
+    },
+    {
+     "pos": "adj",
+     "def": "of the most contemptible kind",
+     "ru": null,
+     "ex": "a miserable sinner"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the weather, extremely unpleasant due to being cold, wet, overcast, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A miserable person; a wretch",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A state of misery or melancholy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "suffering",
+     "wretched"
+    ],
+    "ant": [],
+    "fam": [
+     "miserableness",
+     "miserably"
+    ],
+    "coll": [
+     "feel miserable",
+     "miserable weather",
+     "miserable failure"
+    ]
+   }
+  },
+  {
+   "key": "B1:nickname",
+   "en": "nickname",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "прозвище; кличка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A familiar, invented name for a person or thing used instead of the actual name of the person or thing, often based on some noteworthy characteristic",
+     "ru": "прозвище; кличка",
+     "ex": "\"The Big Apple\" is a common nickname for New York City."
+    },
+    {
+     "pos": "noun",
+     "def": "A familiar, shortened or diminutive name for a person or thing",
+     "ru": null,
+     "ex": "My name is Jonathan, but I go by my nickname, Johnny."
+    },
+    {
+     "pos": "verb",
+     "def": "If you nickname something, you give it a nickname",
+     "ru": "прозвать; прозывать",
+     "ex": "Gerald, nicknamed \"Jerry\", was usually a very cheerful person."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "moniker",
+     "byname",
+     "cognomen",
+     "sobriquet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cute nickname",
+     "give someone a nickname"
+    ]
+   }
+  },
+  {
+   "key": "B1:adorable",
+   "en": "adorable",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "милый; очаровательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is adorable, they look very cute",
+     "ru": "милый; очаровательный",
+     "ex": "a romantic love song with adorable-sounding drum beats"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lovely",
+     "endearing"
+    ],
+    "ant": [],
+    "fam": [
+     "adore",
+     "adorability",
+     "adorableness"
+    ],
+    "coll": [
+     "absolutely adorable",
+     "adorable puppy",
+     "adorable smile"
+    ]
+   }
+  },
+  {
+   "key": "B1:rough",
+   "en": "rough",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "шершавый; грубый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having small bumps on it. Not smooth",
+     "ru": "шершавый; грубый",
+     "ex": "rough hands"
+    },
+    {
+     "pos": "adj",
+     "def": "Approximate; hasty or careless; not finished",
+     "ru": "примерный; приблизительный",
+     "ex": "a rough copy"
+    },
+    {
+     "pos": "adj",
+     "def": "Turbulent",
+     "ru": "бурный",
+     "ex": "rough sea"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is rough, it is difficult",
+     "ru": "трудный; суровый",
+     "ex": "Being a teenager nowadays can be rough."
+    },
+    {
+     "pos": "verb",
+     "def": "If you rough something, you create it in an approximate form",
+     "ru": "делать грубым",
+     "ex": "Rough in the shape first, then polish the details."
+    },
+    {
+     "pos": "verb",
+     "def": "To break the rules by being excessively violent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The unmowed part of a golf course",
+     "ru": "неровность"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coarse",
+     "abrasive"
+    ],
+    "ant": [
+     "smooth"
+    ],
+    "fam": [
+     "roughness",
+     "roughly"
+    ],
+    "coll": [
+     "in rough",
+     "rough in",
+     "rough it",
+     "rough up",
+     "rough day",
+     "rough guess",
+     "rough sea",
+     "the rough and tumble of",
+     "rough draft",
+     "rough estimate"
+    ]
+   }
+  },
+  {
+   "key": "A2:convenience",
+   "en": "convenience",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "удобство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Convenience is the quality of being easy to get and use",
+     "ru": "удобство",
+     "ex": "Fast food is popular because of its cost and convenience."
+    },
+    {
+     "pos": "noun",
+     "def": "A convenience is something that saves time or work",
+     "ru": "возможность",
+     "ex": "We will come over and begin the work at your convenience."
+    },
+    {
+     "pos": "noun",
+     "def": "Any object that makes life more convenient; a helpful item",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make convenient",
+     "ru": null,
+     "ex": "These are equally viable times and I propose we alternate between the two times in order to convenience as many people as possible."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "amenity"
+    ],
+    "ant": [
+     "inconvenience"
+    ],
+    "fam": [
+     "convenient"
+    ],
+    "coll": [
+     "convenience store"
+    ]
+   }
+  },
+  {
+   "key": "B1:anger",
+   "en": "anger",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гнев; злоба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strong feeling of displeasure, hostility or antagonism towards someone or something, usually combined with an urge to harm",
+     "ru": "гнев; злоба",
+     "ex": "vent one's anger"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause such a feeling of antagonism in",
+     "ru": "злить; сердить",
+     "ex": "He who angers you conquers you."
+    },
+    {
+     "pos": "verb",
+     "def": "If you anger someone you make them feel angry",
+     "ru": "сердиться; рассердиться",
+     "ex": "You anger too easily."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wrath",
+     "ire",
+     "choler",
+     "rage",
+     "fury",
+     "indignation"
+    ],
+    "ant": [
+     "clemency",
+     "calmness",
+     "gentleness"
+    ],
+    "fam": [
+     "angry"
+    ],
+    "coll": [
+     "in anger",
+     "anger room",
+     "anger management",
+     "anger bubble",
+     "hide your anger",
+     "contain your anger",
+     "swell with anger"
+    ]
+   }
+  },
+  {
+   "key": "B1:secretly",
+   "en": "secretly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "тайно; втайне",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done secretly, it is done without anyone knowing",
+     "ru": "тайно; втайне",
+     "ex": "Mary cheated secretly in the test, and never got caught."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "in secret",
+     "on the QT",
+     "on the Q.T."
+    ],
+    "ant": [],
+    "fam": [
+     "secret"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sheet",
+   "en": "sheet",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лист; листок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piece of paper, usually rectangular, that has been prepared for writing, artwork, drafting, wrapping, manufacture of packaging (boxes, envelopes, etc.)",
+     "ru": "лист; листок",
+     "ex": "A sheet of paper measuring eight and one-half inches wide by eleven inches high is a popular item in commerce."
+    },
+    {
+     "pos": "noun",
+     "def": "A flat metal pan, often without raised edge, used for baking",
+     "ru": "противень",
+     "ex": "Place the rolls on the cookie sheet, edges touching, and bake for 10-11 minutes."
+    },
+    {
+     "pos": "noun",
+     "def": "A sheet is a flat cloth that you cover a bed with",
+     "ru": null,
+     "ex": "Use the sheets in the hall closet to make the bed."
+    },
+    {
+     "pos": "noun",
+     "def": "A sheet is a thin flat thing, usually something square or rectangular",
+     "ru": "лист",
+     "ex": "The glazer cut several panes from a large sheet of glass."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover or wrap with cloth, or paper, or other similar material",
+     "ru": null,
+     "ex": "Remember to sheet the floor before you start painting."
+    },
+    {
+     "pos": "verb",
+     "def": "To pour heavily",
+     "ru": null,
+     "ex": "We couldn't go out because the rain was sheeting down all day long."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bed sheet",
+     "fly sheet",
+     "rap sheet",
+     "ice sheet",
+     "balance sheet",
+     "sheet metal"
+    ]
+   }
+  },
+  {
+   "key": "B1:murderer",
+   "en": "murderer",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "убийца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A murderer is someone who kills someone else",
+     "ru": "убийца"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "manslayer",
+     "liquidator"
+    ],
+    "ant": [],
+    "fam": [
+     "murder"
+    ],
+    "coll": [
+     "mass murderer",
+     "serial murderer",
+     "catch a murderer",
+     "convicted murderer",
+     "hire a murderer"
+    ]
+   }
+  },
+  {
+   "key": "A2:composer",
+   "en": "composer",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "композитор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Especially, one who composes music",
+     "ru": "композитор"
+    },
+    {
+     "pos": "noun",
+     "def": "A composer is a person who writes music",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who, or that which, quiets or calms",
+     "ru": "успокоитель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "compose"
+    ],
+    "coll": [
+     "chamber composer"
+    ]
+   }
+  },
+  {
+   "key": "B1:bump",
+   "en": "bump",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "врезаться; удариться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something bumps, it knocks gently against something else, usually making a small noise",
+     "ru": "врезаться; удариться",
+     "ex": "Their car got bumped while they were turning at the junction."
+    },
+    {
+     "pos": "verb",
+     "def": "To move up or down by a step; displace",
+     "ru": null,
+     "ex": "I bumped the font size up to make my document easier to read."
+    },
+    {
+     "pos": "verb",
+     "def": "To post in an Internet forum thread in order to raise the thread's profile by returning it to the top of the list of active threads",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move (a booked passenger) to a later flight because of earlier delays or cancellations",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an impact (as from a collision)",
+     "ru": "удар; столкновение",
+     "ex": "His car had a tiny bump with a moving bus."
+    },
+    {
+     "pos": "noun",
+     "def": "The sound of such a collision",
+     "ru": null,
+     "ex": "He heard a loud bump and saw the front part of his car was broken and the driver of the other car was running to apologise."
+    },
+    {
+     "pos": "interj",
+     "def": "Posted in an Internet forum thread in order to raise the thread's profile by returning it to the top of the list of active threads",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "knock"
+    ],
+    "ant": [],
+    "fam": [
+     "bumper",
+     "bumpy"
+    ],
+    "coll": [
+     "bump up",
+     "bump off",
+     "bump into",
+     "bump around",
+     "speed bump",
+     "fist bump"
+    ]
+   }
+  },
+  {
+   "key": "B1:queue",
+   "en": "queue",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "очередь; стоять в очереди",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A queue is a line, usually of people waiting for something",
+     "ru": "очередь"
+    },
+    {
+     "pos": "noun",
+     "def": "a line of people or vehicles waiting for something",
+     "ru": "очередь"
+    },
+    {
+     "pos": "noun",
+     "def": "A data structure in which objects are added to one end, called the tail, and removed from the other, called the head (in the case of a FIFO queue)",
+     "ru": "очередь; стек"
+    },
+    {
+     "pos": "noun",
+     "def": "a braid of hair at the back of the head",
+     "ru": "коса; косичка"
+    },
+    {
+     "pos": "verb",
+     "def": "To put oneself or itself at the end of a waiting line",
+     "ru": "стоять в очереди; становиться в очередь"
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange themselves into a physical waiting queue",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "stack"
+    ],
+    "fam": [],
+    "coll": [
+     "queue up",
+     "solo queue",
+     "long queue",
+     "join the queue",
+     "queue for tickets"
+    ]
+   }
+  },
+  {
+   "key": "B1:ambitious",
+   "en": "ambitious",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "амбициозный; честолюбивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone who is ambitious always wants to do or to be something positive",
+     "ru": "амбициозный; честолюбивый",
+     "ex": "an ambitious person"
+    },
+    {
+     "pos": "adj",
+     "def": "Resulting from, characterized by, or indicating, ambition",
+     "ru": "показной; претенциозный",
+     "ex": "an ambitious project"
+    },
+    {
+     "pos": "adj",
+     "def": "Very desirous",
+     "ru": "жаждущий"
+    },
+    {
+     "pos": "adj",
+     "def": "Hard to achieve",
+     "ru": null,
+     "ex": "an ambitious goal"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unambitious"
+    ],
+    "fam": [
+     "ambition",
+     "ambitiousness"
+    ],
+    "coll": [
+     "ambitious goal",
+     "ambitious person",
+     "ambitious project"
+    ]
+   }
+  },
+  {
+   "key": "B1:unemployed",
+   "en": "unemployed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "безработный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is unemployed, they want to work but do not have a job",
+     "ru": "безработный",
+     "ex": "The government announced a new initiative to help the unemployed."
+    },
+    {
+     "pos": "adj",
+     "def": "Having no use, not doing work",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The unemployed people of a society or the world, taken collectively",
+     "ru": "безработные"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jobless"
+    ],
+    "ant": [
+     "employed",
+     "working"
+    ],
+    "fam": [],
+    "coll": [
+     "become unemployed",
+     "officially unemployed"
+    ]
+   }
+  },
+  {
+   "key": "B1:cage",
+   "en": "cage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "клетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cage is a structure made with wire or bars, to hold an animal",
+     "ru": "клетка",
+     "ex": "We keep a bird in a cage."
+    },
+    {
+     "pos": "noun",
+     "def": "The passenger compartment of a lift",
+     "ru": "кабина"
+    },
+    {
+     "pos": "noun",
+     "def": "The goal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that hinders freedom",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "confine in a cage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To immobilize an artificial horizon",
+     "ru": null,
+     "ex": "To prevent damage to its gimbal mountings during extreme aerobatic maneuvers, the navball should be caged before the start of a display sequence."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coop"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "iron cage",
+     "mine cage",
+     "batting cage",
+     "bird cage",
+     "gilded cage"
+    ]
+   }
+  },
+  {
+   "key": "A2:rugby",
+   "en": "rugby",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "регби",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Rugby is a football game played with an oval shaped ball. Players can hold or kick the ball",
+     "ru": "регби",
+     "ex": "The scrum is a distinctive element of rugby."
+    },
+    {
+     "pos": "noun",
+     "def": "Rubber cement, contact cement; commonly associated with solvent abuse, as it is often used as an inhalant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The form of the game known as rugby union",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To play rugby",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rugby head",
+     "rugby player",
+     "rugby league",
+     "rugby football",
+     "play rugby",
+     "rugby match",
+     "rugby team"
+    ]
+   }
+  },
+  {
+   "key": "B1:kitten",
+   "en": "kitten",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "котёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A kitten is a young cat",
+     "ru": "котёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A kitten is a young rabbit, rat, squirrel, fox or badger",
+     "ru": "крольчонок; крысёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A moth of the genus Furcula",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment, especially for a woman",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When a cat kittens, it gives birth to kittens",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "kitty",
+     "kit"
+    ],
+    "ant": [
+     "puppy"
+    ],
+    "fam": [],
+    "coll": [
+     "kitten farm",
+     "kitten factory",
+     "dust kitten",
+     "playful kitten"
+    ]
+   }
+  }
+ ]
+}

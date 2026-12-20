@@ -1,0 +1,661 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:complacent",
+   "en": "complacent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "самодовольный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A complacent person is someone who is overly confident or satisfied with their achievements",
+     "ru": "самодовольный",
+     "ex": "He grew complacent as the years rolled on and the money rolled in."
+    },
+    {
+     "pos": "adj",
+     "def": "Unduly unworried or apathetic with regard to a need or problem",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "smug",
+     "proud",
+     "placid",
+     "chuffed"
+    ],
+    "ant": [],
+    "fam": [
+     "complacency"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:repentance",
+   "en": "repentance",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "раскаяние; покаяние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Repentance is a feeling of being sorry for doing something wrong, a feeling that makes someone try to change their behaviour",
+     "ru": "раскаяние; покаяние"
+    },
+    {
+     "pos": "noun",
+     "def": "The action of repenting, an instance of it, atonement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "penance"
+    ],
+    "ant": [],
+    "fam": [
+     "repent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stagnation",
+   "en": "stagnation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "застой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of lacking flow or motion, usually causing a lack of freshness or health; (countable) an instance of this",
+     "ru": "застой",
+     "ex": "Factors known to encourage the growth of harmful bacteria inside cooling systems include the stagnation of the water."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of lacking activity, change or progress, or excitement in an unhealthy manner; inactivity, staleness; (countable) an instance of this",
+     "ru": "застой; стагнация",
+     "ex": "The general concern about industrial stagnation inspired an overhaul of the patent system."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of low or no growth in an economy; (countable) an instance of this",
+     "ru": "стагнация"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stagnate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cubicle",
+   "en": "cubicle",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кабинка; кабина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small enclosure at a swimming pool etc. used to provide personal privacy when changing",
+     "ru": "кабинка; кабина"
+    },
+    {
+     "pos": "noun",
+     "def": "A small separate part or one of the compartments of a room, especially in a work environment",
+     "ru": null,
+     "ex": "Most libraries provide cubicles for quiet study."
+    },
+    {
+     "pos": "noun",
+     "def": "Another word for a bathroom stall, a small enclosure with a toilet for single-person use",
+     "ru": "кабина; кабинка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "cell",
+     "carol"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dispenser",
+   "en": "dispenser",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дозатор; автомат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dispenser is something or someone that dispenses things",
+     "ru": "дозатор; автомат",
+     "ex": "a toilet-paper dispenser"
+    },
+    {
+     "pos": "noun",
+     "def": "a person who dispenses",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who makes up prescriptions, such as an optician or pharmacist",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dispense"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chameleon",
+   "en": "chameleon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хамелеон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chameleon is a lizard that changes color",
+     "ru": "хамелеон"
+    },
+    {
+     "pos": "noun",
+     "def": "A person with inconstant behavior; one able to quickly adjust to new circumstances",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hypothetical scalar particle with a non-linear self-interaction, giving it an effective mass that depends on its environment: the presence of other fields",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That changes or modifies its color",
+     "ru": null,
+     "ex": "The wall was covered with a chameleon paint."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:improvisation",
+   "en": "improvisation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "импровизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or art of composing and making music, poetry, and the like, extemporaneously",
+     "ru": "импровизация",
+     "ex": "He played a quick improvisation on the keyboard."
+    },
+    {
+     "pos": "noun",
+     "def": "Making something better, improving it to make something better",
+     "ru": "импровизация"
+    },
+    {
+     "pos": "noun",
+     "def": "Musical technique, characteristic of blues music",
+     "ru": "импровизация"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of improvising, acting or going about something without planning ahead",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "improvise",
+     "improvisational"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:preventable",
+   "en": "preventable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "предотвратимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is preventable, it can be prevented",
+     "ru": "предотвратимый"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that can be prevented",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:brooch",
+   "en": "brooch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "брошка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brooch is a piece of ornamental jewellery that is attached to clothes",
+     "ru": "брошка"
+    },
+    {
+     "pos": "noun",
+     "def": "A painting all of one colour, such as a sepia painting",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To adorn as with a brooch",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:streetcar",
+   "en": "streetcar",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "трамвай",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tram or light rail vehicle, usually a single car but sometimes multiple cars attached together, operating on city streets; a trolley car",
+     "ru": "трамвай"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tram",
+     "trolley"
+    ],
+    "ant": [],
+    "fam": [
+     "street"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:oat",
+   "en": "oat",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "овёс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Oat is a type of cereal used to make oat bread, flour, cake, etc",
+     "ru": "овёс",
+     "ex": "The oat stalks made good straw."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the numerous species, varieties, or cultivars of any of several similar grain plants in genus Avena",
+     "ru": null,
+     "ex": "The wild red oat is thought to be the ancestor of modern food oats."
+    },
+    {
+     "pos": "noun",
+     "def": "The seeds of the oat, a grain, harvested as a food crop and for animal feed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A simple musical pipe made of oat-straw",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:atrocious",
+   "en": "atrocious",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "отвратительный; жестокий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is atrocious is of a very bad quality or is disgusting",
+     "ru": "отвратительный; жестокий",
+     "ex": "Their taste in clothes is just atrocious."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is atrocious is evil or cruel",
+     "ru": null,
+     "ex": "Prisons have been the sites of atrocious mistreatment of prisoners."
+    },
+    {
+     "pos": "adj",
+     "def": "Offensive or heinous",
+     "ru": "ужасный; гнусный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "monstrous",
+     "grievous",
+     "terrible",
+     "dreadful",
+     "abominable"
+    ],
+    "ant": [
+     "wonderful",
+     "excellent",
+     "superb"
+    ],
+    "fam": [
+     "atrocity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scarecrow",
+   "en": "scarecrow",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "чучело; пугало",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scarecrow is a figure made of straw and dressed in old clothes that scares away crows from eating the crops on a farm",
+     "ru": "чучело; пугало"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that appears terrifying but presents no danger; a paper tiger",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Military equipment or tactics used to scare and deter rather than cause actual damage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a person, their body, etc.) to look awkward and stiff, like a scarecrow (noun sense 1)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To splay (one's arms) away from the body, like the arms of a scarecrow",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "scare"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:walking stick",
+   "en": "walking stick",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "трость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tool, such as a cane, used to ease pressure on the legs, and to aid stability, when walking",
+     "ru": "трость"
+    },
+    {
+     "pos": "noun",
+     "def": "A stick insect (order Phasmida)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:punk rock",
+   "en": "punk rock",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "панк-рок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A genre of rock music associated with short, loud, energetic songs played on electric guitars and drums and employing angry, offensive, and/or political lyrics",
+     "ru": "панк-рок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "punk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:state of mind",
+   "en": "state of mind",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "душевное состояние; состояние души",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the state of a person's cognitive processes",
+     "ru": "душевное состояние; состояние души"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mood",
+     "spirits",
+     "posture"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bad faith",
+   "en": "bad faith",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "намеренная вредность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The misrepresentation of one's own true motive",
+     "ru": "намеренная вредность",
+     "ex": "bad-faith interpretation"
+    },
+    {
+     "pos": "noun",
+     "def": "An intent to deceive or mislead another to gain some advantage; dishonesty or fraud in a transaction ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A malicious motive by a party in a lawsuit, which has an effect on the ability to maintain causes of action and obtain legal remedies",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The existentialist concept of denying one's total freedom of will",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "dishonesty"
+    ],
+    "ant": [
+     "good faith"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:golf club",
+   "en": "golf club",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гольф-клуб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a club of people to play golf",
+     "ru": "гольф-клуб"
+    },
+    {
+     "pos": "noun",
+     "def": "A golf club is what a golfer uses to drive, and putt",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:black belt",
+   "en": "black belt",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "чёрный пояс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The highest belt colour in various martial arts",
+     "ru": "чёрный пояс"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who has attained the black belt in martial arts",
+     "ru": null,
+     "ex": "Raymond is a black belt in karate."
+    },
+    {
+     "pos": "noun",
+     "def": "A figurative belt one earns by sleeping with a black woman for the first time",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Great skill in any field",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grand piano",
+   "en": "grand piano",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рояль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a piano with the strings on a horizontal harp-shaped frame; usually supported by three legs",
+     "ru": "рояль"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

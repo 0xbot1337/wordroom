@@ -1,0 +1,952 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:penalty",
+   "en": "penalty",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "штраф; наказание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A penalty is a legal punishment for committing a crime",
+     "ru": "штраф; наказание",
+     "ex": "The penalty for his crime was to do hard labor."
+    },
+    {
+     "pos": "noun",
+     "def": "A penalty is a punishment for breaking the rules",
+     "ru": "штраф"
+    },
+    {
+     "pos": "noun",
+     "def": "A penalty is a punishment for breaking the rules of the game; usually, being removed from play for a while",
+     "ru": "штрафной бросок; буллит",
+     "ex": "A penalty was called when he tripped up his opponent."
+    },
+    {
+     "pos": "noun",
+     "def": "A disadvantageous consequence of a previous event",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "punishment",
+     "penalisation",
+     "penalization"
+    ],
+    "ant": [
+     "reward"
+    ],
+    "fam": [
+     "penalise"
+    ],
+    "coll": [
+     "penalty box",
+     "death penalty",
+     "penalty free throw",
+     "penalty kick",
+     "incur a penalty"
+    ]
+   }
+  },
+  {
+   "key": "B2:expansion",
+   "en": "expansion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "расширение; экспансия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The fractional change in unit length per unit length per unit temperature change",
+     "ru": "расширение; экспансия",
+     "ex": "Look up the expansion of 1018 steel at stick welding temps and figure out how far this thing's gonna bend once we weld it up."
+    },
+    {
+     "pos": "noun",
+     "def": "A new addition",
+     "ru": "пристройка",
+     "ex": "My new office is in the expansion behind the main building."
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of expanding",
+     "ru": null,
+     "ex": "The expansion of metals and plastics in response to heat is well understood."
+    },
+    {
+     "pos": "noun",
+     "def": "A product to be used with a previous product",
+     "ru": null,
+     "ex": "This expansion requires the original game board."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "enlargement"
+    ],
+    "ant": [
+     "contraction"
+    ],
+    "fam": [
+     "expand",
+     "expansionist"
+    ],
+    "coll": [
+     "expansion bit",
+     "expansion bolt",
+     "expansion slot"
+    ]
+   }
+  },
+  {
+   "key": "B2:operator",
+   "en": "operator",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оператор; телефонист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An operator is a person who operates something",
+     "ru": "оператор; телефонист",
+     "ex": "The drone crashed because of operator error."
+    },
+    {
+     "pos": "noun",
+     "def": "A telecommunications facilitator whose job is to connect or otherwise assist callers",
+     "ru": null,
+     "ex": "To get an international line, you used to have to go through the operator."
+    },
+    {
+     "pos": "noun",
+     "def": "An operator is a symbol that is used to perform a specific operation in maths",
+     "ru": "оператор"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a military special operations unit",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "operate"
+    ],
+    "coll": [
+     "oil operator",
+     "operator gene",
+     "camera operator"
+    ]
+   }
+  },
+  {
+   "key": "B2:personnel",
+   "en": "personnel",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "персонал; личный состав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Personnel refers to the people who are working for a company and the staff that are working in its office",
+     "ru": "персонал; личный состав"
+    },
+    {
+     "pos": "noun",
+     "def": "A human resources department",
+     "ru": null,
+     "ex": "I've just had a letter from personnel."
+    },
+    {
+     "pos": "noun",
+     "def": "A member of an organization such as an army",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "staff",
+     "force"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "military personnel",
+     "personnel records"
+    ]
+   }
+  },
+  {
+   "key": "B2:manufacturing",
+   "en": "manufacturing",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "производство; изготовление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Manufacturing is the transformation of raw materials into finished products",
+     "ru": "производство; изготовление"
+    },
+    {
+     "pos": "noun",
+     "def": "Manufacturing is the industry in which such products are made",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Used in manufacturing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "manufacture",
+     "fabrication"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ban",
+   "en": "ban",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "запрет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ban is a rule that stops something from happening; a prohibition from something",
+     "ru": "запрет"
+    },
+    {
+     "pos": "noun",
+     "def": "A public proclamation or edict; also, a summons by public proclamation, and in early use especially a summons to arms",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The gathering of the (French) king’s vassals for war; the whole body of vassals assembled this way, or liable to be summoned",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pecuniary mulct or penalty laid upon a delinquent for offending against a ban, such as a mulct paid to a bishop by one guilty of sacrilege or other crimes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prohibit; to interdict; to proscribe; to forbid or block from participation",
+     "ru": "запретить; запрещать",
+     "ex": "Bare feet are banned in this establishment."
+    },
+    {
+     "pos": "verb",
+     "def": "ban from a place of residence, as for punishment",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "prohibition"
+    ],
+    "ant": [
+     "let",
+     "permit"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:relief",
+   "en": "relief",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "облегчение; помощь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The removal of stress or discomfort",
+     "ru": "облегчение; помощь",
+     "ex": "I sighed with relief when I found out that my daughter hadn't got lost, but was waiting for me at home."
+    },
+    {
+     "pos": "noun",
+     "def": "The feeling associated with the removal of stress or discomfort",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The person who takes over a shift for another",
+     "ru": null,
+     "ex": "Officer Schmidt can finally go home because his relief has arrived."
+    },
+    {
+     "pos": "noun",
+     "def": "Release from a post or duty, as when replaced by another",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by surface inequalities",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or used in letterpress",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ease",
+     "comfort",
+     "relaxation"
+    ],
+    "ant": [],
+    "fam": [
+     "relieve"
+    ],
+    "coll": [
+     "low relief",
+     "relief map",
+     "disaster relief",
+     "what a relief",
+     "huge relief"
+    ]
+   }
+  },
+  {
+   "key": "B2:therapy",
+   "en": "therapy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лечение; терапия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Attempted remediation of a health problem following a diagnosis, usually synonymous with treatment",
+     "ru": "лечение; терапия",
+     "ex": "inclined bed therapy"
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, psychotherapy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Healing power or quality",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat with a therapy",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To undergo a therapy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "treatment"
+    ],
+    "ant": [],
+    "fam": [
+     "therapist",
+     "therapeutic",
+     "therapeutical"
+    ],
+    "coll": [
+     "play therapy",
+     "group therapy",
+     "family therapy",
+     "radiation therapy"
+    ]
+   }
+  },
+  {
+   "key": "B2:resistance",
+   "en": "resistance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сопротивление; отпор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Resistance is the act of opposing something, usually to oppose a change",
+     "ru": "сопротивление; отпор",
+     "ex": "widespread resistance to the new urban development plans"
+    },
+    {
+     "pos": "noun",
+     "def": "A resistance is an illegal organization that tries to use force to fight for freedom and human rights",
+     "ru": "сопротивление"
+    },
+    {
+     "pos": "noun",
+     "def": "A force that tends to oppose motion",
+     "ru": "сопротивление"
+    },
+    {
+     "pos": "noun",
+     "def": "Resistance is electrical resistance, which is the opposition to the flow of an electrical current",
+     "ru": "сопротивление"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "opposition"
+    ],
+    "ant": [],
+    "fam": [
+     "resist",
+     "resistant"
+    ],
+    "coll": [
+     "least resistance",
+     "passive resistance",
+     "electrical resistance"
+    ]
+   }
+  },
+  {
+   "key": "B2:transition",
+   "en": "transition",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "переход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A transition is a change from one place or situation to another",
+     "ru": "переход"
+    },
+    {
+     "pos": "noun",
+     "def": "A word or phrase connecting one part of a discourse to another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A change of key",
+     "ru": "переход"
+    },
+    {
+     "pos": "noun",
+     "def": "A point mutation in which one base is replaced by another of the same class (purine or pyrimidine); compare transversion",
+     "ru": "транзиция"
+    },
+    {
+     "pos": "verb",
+     "def": "If something transitions, it changes from one place or situation to another",
+     "ru": "переходить",
+     "ex": "The soldier was transitioned from a combat role to a strategic role."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a transition",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "passage"
+    ],
+    "ant": [],
+    "fam": [
+     "transit",
+     "transitional"
+    ],
+    "coll": [
+     "gender transition"
+    ]
+   }
+  },
+  {
+   "key": "B2:circuit",
+   "en": "circuit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "цепь; круг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of moving or revolving around, or as in a circle or orbit; a revolution",
+     "ru": "цепь; круг"
+    },
+    {
+     "pos": "noun",
+     "def": "The circumference of, or distance around, any space; the measure of a line around an area",
+     "ru": "периметр; окружность"
+    },
+    {
+     "pos": "noun",
+     "def": "The space enclosed within a circle, or within limits",
+     "ru": "круг"
+    },
+    {
+     "pos": "noun",
+     "def": "an electrical device that provides a path for electrical current to flow",
+     "ru": "цепь"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "circuitry"
+    ],
+    "coll": [
+     "circuit card",
+     "open circuit",
+     "short circuit"
+    ]
+   }
+  },
+  {
+   "key": "B2:legislation",
+   "en": "legislation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "законодательство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Legislation is the official laws and rules of a government",
+     "ru": "законодательство",
+     "ex": "pass legislation"
+    },
+    {
+     "pos": "noun",
+     "def": "law enacted by a legislative body",
+     "ru": "закон"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "legislate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:thread",
+   "en": "thread",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "нить; тема",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cord formed by spinning or twisting together textile fibers or filaments into one or more continuous strands, typically used in needlework",
+     "ru": "нить; тема"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various natural (as spiderweb, etc.) or manufactured filaments (as glass, plastic, metal, etc.)",
+     "ru": null,
+     "ex": "the threads of a spiderweb"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of yarn, especially said of warps and wefts in a woven fabric",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A slender stream of water",
+     "ru": null,
+     "ex": "a thread of water"
+    },
+    {
+     "pos": "verb",
+     "def": "pass a thread through",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you thread something, then you make a string or thread out of it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "yarn",
+     "string"
+    ],
+    "ant": [],
+    "fam": [
+     "thready"
+    ],
+    "coll": [
+     "golden thread"
+    ]
+   }
+  },
+  {
+   "key": "B2:somewhat",
+   "en": "somewhat",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "немного; отчасти",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "to a small degree or extent",
+     "ru": "немного; отчасти",
+     "ex": "The crowd was somewhat larger than expected, perhaps due to the good weather."
+    },
+    {
+     "pos": "adv",
+     "def": "Very",
+     "ru": null,
+     "ex": "That hat seems somewhat small for him."
+    },
+    {
+     "pos": "noun",
+     "def": "A certain quantity or degree; a part, more or less; something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing of importance; a somebody",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "slightly",
+     "some",
+     "rather"
+    ],
+    "ant": [
+     "absolutely",
+     "quite",
+     "totally",
+     "wholly"
+    ],
+    "fam": [],
+    "coll": [
+     "somewhat confused",
+     "somewhat similar"
+    ]
+   }
+  },
+  {
+   "key": "B2:criticism",
+   "en": "criticism",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "критика; порицание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Critique or the expression thereof",
+     "ru": "критика; порицание",
+     "ex": "The politician received a lot of public criticism for his controversial stance on the issue."
+    },
+    {
+     "pos": "noun",
+     "def": "A critical observation or detailed examination and review",
+     "ru": null,
+     "ex": "The politician received several detailed criticisms of his stance on the issue."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "critique",
+     "unfavorable judgment",
+     "censure"
+    ],
+    "ant": [],
+    "fam": [
+     "critical",
+     "criticise"
+    ],
+    "coll": [
+     "new criticism",
+     "lower criticism",
+     "petty criticism",
+     "higher criticism",
+     "literary criticism",
+     "forestall criticism",
+     "scathing criticism"
+    ]
+   }
+  },
+  {
+   "key": "B2:extension",
+   "en": "extension",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "расширение; продление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extension is short for file extension",
+     "ru": "расширение; продление"
+    },
+    {
+     "pos": "noun",
+     "def": "An extension is the time or part of something that was added to make it longer",
+     "ru": null,
+     "ex": "Next month the house is undergoing an extension."
+    },
+    {
+     "pos": "noun",
+     "def": "A part of a building that has been added onto the original",
+     "ru": "пристройка"
+    },
+    {
+     "pos": "noun",
+     "def": "The space that something occupies",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "flexion",
+     "shortening"
+    ],
+    "fam": [
+     "extend",
+     "extensional"
+    ],
+    "coll": [
+     "extension cord",
+     "extension agent",
+     "extension phone",
+     "extension course",
+     "file extension"
+    ]
+   }
+  },
+  {
+   "key": "B2:acid",
+   "en": "acid",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кислота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sour substance",
+     "ru": "кислота"
+    },
+    {
+     "pos": "noun",
+     "def": "Any compound which yields H+ ions (protons) when dissolved in water; an Arrhenius acid",
+     "ru": "кислота"
+    },
+    {
+     "pos": "noun",
+     "def": "Any corrosive substance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any compound that easily donates protons to a base; a Brønsted acid",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something has an acid taste, it is sour",
+     "ru": "кислый; едкий",
+     "ex": "acid fruits or liquors"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is acid, it is like an acid, from an acid, or acidic",
+     "ru": "кислотный",
+     "ex": "acid soils"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "base",
+     "alkaline",
+     "alkali"
+    ],
+    "fam": [
+     "acidify",
+     "acidulate",
+     "acidity"
+    ],
+    "coll": [
+     "acid dye",
+     "acid head",
+     "acid rain",
+     "acid rock"
+    ]
+   }
+  },
+  {
+   "key": "B2:disorder",
+   "en": "disorder",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "нарушение; расстройство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Absence of order; a condition of not being arranged in an orderly manner",
+     "ru": "нарушение; расстройство",
+     "ex": "After playing the children left the room in disorder."
+    },
+    {
+     "pos": "noun",
+     "def": "A disturbance of civic peace or of public order",
+     "ru": "волнения; беспорядки",
+     "ex": "The class was thrown into disorder when the teacher left the room"
+    },
+    {
+     "pos": "noun",
+     "def": "A physical or psychical dysfunction and, or, malfunction",
+     "ru": "нарушение; расстройство",
+     "ex": "Bulimia is an eating disorder."
+    },
+    {
+     "pos": "verb",
+     "def": "bring disorder to",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To knock out of order or sequence",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "upset",
+     "chaos"
+    ],
+    "ant": [
+     "order"
+    ],
+    "fam": [
+     "order",
+     "disorderly"
+    ],
+    "coll": [
+     "blood disorder",
+     "brain disorder",
+     "manic disorder",
+     "anxiety disorder"
+    ]
+   }
+  },
+  {
+   "key": "B2:formation",
+   "en": "formation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "образование; строй",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of building a group or structure",
+     "ru": "образование; строй"
+    },
+    {
+     "pos": "noun",
+     "def": "Something having structure or form",
+     "ru": "образование; структура"
+    },
+    {
+     "pos": "noun",
+     "def": "The process during which something comes into being and gains its characteristics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A grouping of military units or smaller formations under a command, such as a brigade, division, wing, etc",
+     "ru": "формирование"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "form"
+    ],
+    "coll": [
+     "pair formation",
+     "heat of formation",
+     "military formation"
+    ]
+   }
+  },
+  {
+   "key": "B2:idiot",
+   "en": "idiot",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "идиот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person of subnormal intelligence",
+     "ru": "идиот",
+     "ex": "Only an idiot would fail this exam."
+    },
+    {
+     "pos": "adj",
+     "def": "Idiotic, stupid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "moron",
+     "retard"
+    ],
+    "ant": [],
+    "fam": [
+     "idiotic"
+    ],
+    "coll": [
+     "useful idiot"
+    ]
+   }
+  }
+ ]
+}

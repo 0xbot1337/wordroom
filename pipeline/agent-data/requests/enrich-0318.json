@@ -1,0 +1,971 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:employ",
+   "en": "employ",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "нанимать; использовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To provide (someone) with a new job; to hire",
+     "ru": "нанимать; использовать",
+     "ex": "Yesterday our local garage employed a new mechanic."
+    },
+    {
+     "pos": "verb",
+     "def": "If you employ someone, you pay them to do a job",
+     "ru": "использовать; употреблять",
+     "ex": "The burglar employed a jemmy to get in."
+    },
+    {
+     "pos": "verb",
+     "def": "If you employ something, you use it",
+     "ru": null,
+     "ex": "Our company employs hundreds of people."
+    },
+    {
+     "pos": "verb",
+     "def": "To make busy; to preoccupy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "If you have someone in your employ, you are paying them to do a job",
+     "ru": null,
+     "ex": "The school district has six thousand teachers in its employ."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "use",
+     "hire",
+     "apply",
+     "engage",
+     "utilize"
+    ],
+    "ant": [],
+    "fam": [
+     "employee",
+     "employment",
+     "employer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mill",
+   "en": "mill",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "завод; фабрика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "machinery that processes materials by grinding or crushing",
+     "ru": "завод; фабрика",
+     "ex": "My great-grandfather worked in a mill. He filled the flour sacks and then carried and loaded them."
+    },
+    {
+     "pos": "noun",
+     "def": "A mill is a small machine for grinding",
+     "ru": "фреза",
+     "ex": "a lapidary mill"
+    },
+    {
+     "pos": "noun",
+     "def": "A grinding apparatus for substances such as grains, seeds, etc",
+     "ru": null,
+     "ex": "Pepper has a stronger flavor when it is ground straight from a mill."
+    },
+    {
+     "pos": "verb",
+     "def": "If you mill grain, you grind it at a mill",
+     "ru": "молоть; смолоть",
+     "ex": "to mill flour"
+    },
+    {
+     "pos": "verb",
+     "def": "To shape, polish, dress or finish using a machine",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "factory",
+     "manufactory"
+    ],
+    "ant": [],
+    "fam": [
+     "miller"
+    ],
+    "coll": [
+     "gig mill",
+     "gin mill",
+     "cider mill",
+     "flour mill",
+     "diploma mill"
+    ]
+   }
+  },
+  {
+   "key": "B2:rape",
+   "en": "rape",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "изнасилование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the crime of forcing a person to submit to sexual intercourse against his or her will",
+     "ru": "изнасилование"
+    },
+    {
+     "pos": "noun",
+     "def": "The stalks and husks of grapes from which the must has been expressed in winemaking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the six former administrative divisions of Sussex, England",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A filter containing the stalks and husks of grapes, used for clarifying wine, vinegar, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To force sexual intercourse or other sexual activity upon (someone) without their consent",
+     "ru": "изнасиловать; насиловать"
+    },
+    {
+     "pos": "verb",
+     "def": "To seize by force. (Now often with sexual overtones.)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "colza"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "date rape"
+    ]
+   }
+  },
+  {
+   "key": "B2:tough",
+   "en": "tough",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "трудный; жёсткий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of food, difficult to cut or chew",
+     "ru": "трудный; жёсткий",
+     "ex": "To soften a tough cut of meat, the recipe suggested simmering it for hours."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a material, strong and resilient; sturdy",
+     "ru": null,
+     "ex": "The tent, made of tough canvas, held up to many abuses."
+    },
+    {
+     "pos": "adj",
+     "def": "Of weather, harsh or severe",
+     "ru": "трудный; тяжёлый"
+    },
+    {
+     "pos": "adj",
+     "def": "physically toughened",
+     "ru": null,
+     "ex": "Only a tough species will survive in the desert."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who obtains things by force; a thug or bully",
+     "ru": "хулиган",
+     "ex": "They were doing fine until they encountered a bunch of toughs from the opposition."
+    },
+    {
+     "pos": "verb",
+     "def": "To endure",
+     "ru": "вынести"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bully"
+    ],
+    "ant": [
+     "tender"
+    ],
+    "fam": [
+     "toughness",
+     "toughen"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:corporation",
+   "en": "corporation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "корпорация; акционерное общество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A body corporate, created by law or under authority of law, having a continuous existence independent of the existences of its members",
+     "ru": "корпорация; акционерное общество"
+    },
+    {
+     "pos": "noun",
+     "def": "The municipal governing body of a borough or city",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Fascist Italy, a joint association of employers' and workers' representatives",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "corp"
+    ],
+    "ant": [],
+    "fam": [
+     "corporate"
+    ],
+    "coll": [
+     "corporation law",
+     "close corporation"
+    ]
+   }
+  },
+  {
+   "key": "B2:utility",
+   "en": "utility",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "полезность; коммунальная услуга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something's utility is how useful it is",
+     "ru": "полезность"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is useful",
+     "ru": "полезная вещь"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of a commodity to satisfy needs or wants; the satisfaction experienced by the consumer of that commodity",
+     "ru": "полезность"
+    },
+    {
+     "pos": "noun",
+     "def": "the service provided by a public utility",
+     "ru": null,
+     "ex": "The complex includes the usual utilities (gas and electricity) and amenities like wifi and a gym (toilets with toiletries)."
+    },
+    {
+     "pos": "adj",
+     "def": "Having to do with, or owned by, a service provider",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "containing or intended for any of a building’s often-utility-related commodity transport, such as pipes or wires, or converting equipment, such as furnaces",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "utilitarian",
+     "utilize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:privilege",
+   "en": "privilege",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "привилегия; льгота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a special advantage or immunity or benefit not enjoyed by all",
+     "ru": "привилегия; льгота",
+     "ex": "All first-year professors here must teach four courses a term, yet you're only teaching one! What entitled you to such a privilege?"
+    },
+    {
+     "pos": "noun",
+     "def": "An exemption from certain laws granted by the Pope",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An especially rare or fortunate opportunity; the good fortune (to do something)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The fact of being privileged; the status or existence of (now especially social or economic) benefit or advantage within a given society",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prioritize",
+     "ru": "давать полномочие"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "prerogative",
+     "right",
+     "franchise",
+     "charter",
+     "immunity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "marital communications privilege"
+    ]
+   }
+  },
+  {
+   "key": "B2:essentially",
+   "en": "essentially",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "по существу; в основном",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is essentially true, it is mostly true",
+     "ru": "по существу; в основном",
+     "ex": "The beaver is a social creature, not just occasionally but essentially."
+    },
+    {
+     "pos": "adv",
+     "def": "In essence: in most ways that matter; in all ways that matter",
+     "ru": null,
+     "ex": "A: So you're saying, in other words, that he's greedy? B: Essentially, yes, that's what I'm saying."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "basically",
+     "fundamentally"
+    ],
+    "ant": [
+     "accidentally",
+     "incidentally",
+     "coincidentally",
+     "by chance"
+    ],
+    "fam": [
+     "essential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:innovation",
+   "en": "innovation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инновация; новшество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An innovation is something new and original",
+     "ru": "инновация; новшество"
+    },
+    {
+     "pos": "noun",
+     "def": "Something new, and contrary to established customs, manners, or rites",
+     "ru": "нововведение; инновация"
+    },
+    {
+     "pos": "noun",
+     "def": "A change effected by innovating; a change in customs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A newly formed shoot, or the annually produced addition to the stems of many mosses",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "invention"
+    ],
+    "ant": [],
+    "fam": [
+     "innovate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stroke",
+   "en": "stroke",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "удар; инсульт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of hitting; a blow, a hit",
+     "ru": "удар; инсульт",
+     "ex": "a stroke on the chin"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of striking with a weapon; a blow",
+     "ru": "удар",
+     "ex": "Singapore plans to cane scammers and scam mules, with mandatory caning of at least six strokes for scammers and discretionary caning for mules."
+    },
+    {
+     "pos": "noun",
+     "def": "The hitting of a bell or similar by the clapper or hammer of a clock; the sound thereof; the time when this occurs",
+     "ru": "удар; бой часов",
+     "ex": "on the stroke of midnight"
+    },
+    {
+     "pos": "noun",
+     "def": "A single movement with a tool; also, an impact of a tool on an object",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To draw the horizontal line across the upright part (of the letter t)",
+     "ru": "гладить"
+    },
+    {
+     "pos": "verb",
+     "def": "Followed by out or through: to draw a line or lines through (text) to indicate that it is deleted; to cancel, to strike or strike out",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "shot",
+     "beat",
+     "dash"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cam stroke",
+     "key stroke",
+     "golf stroke",
+     "hair stroke"
+    ]
+   }
+  },
+  {
+   "key": "B2:threaten",
+   "en": "threaten",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "грозить; угрожать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make a threat against someone; to say that you are going to do something harmful to that person",
+     "ru": "грозить; угрожать",
+     "ex": "He threatened me with a knife."
+    },
+    {
+     "pos": "verb",
+     "def": "To menace, or be dangerous",
+     "ru": "угрожать; грозить",
+     "ex": "The rocks threatened the ship's survival."
+    },
+    {
+     "pos": "verb",
+     "def": "To portend, or give a warning of",
+     "ru": "предвещать",
+     "ex": "The black clouds threatened heavy rain."
+    },
+    {
+     "pos": "verb",
+     "def": "To call into question the validity of (a belief, idea, or viewpoint); to challenge",
+     "ru": null,
+     "ex": "The new information threatened our original hypothesis."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "menace",
+     "peril",
+     "jeopardize",
+     "endanger"
+    ],
+    "ant": [],
+    "fam": [
+     "threatening"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:restriction",
+   "en": "restriction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ограничение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A restriction is something that restricts or limits something else",
+     "ru": "ограничение"
+    },
+    {
+     "pos": "noun",
+     "def": "A restriction is a rule or limit that tells you what you cannot do",
+     "ru": "ограничение; рестрикция"
+    },
+    {
+     "pos": "noun",
+     "def": "The mechanism by which a cell degrades foreign DNA material",
+     "ru": "рестрикция"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "limitation"
+    ],
+    "ant": [],
+    "fam": [
+     "restrict"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:evolution",
+   "en": "evolution",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "эволюция; развитие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A manoeuvre of troops or ships",
+     "ru": "эволюция; развитие"
+    },
+    {
+     "pos": "noun",
+     "def": "A turning movement, especially of the body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The opening out of a curve; now more generally, the gradual transformation of a curve by a change of the conditions generating it",
+     "ru": "развитие; эволюция"
+    },
+    {
+     "pos": "noun",
+     "def": "Development; the act or result of developing what was implicit in an idea, argument etc",
+     "ru": null,
+     "ex": "The ongoing evolution of Lolita subculture fashion includes, among other things, the ballet style."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "development"
+    ],
+    "ant": [
+     "devolution"
+    ],
+    "fam": [
+     "evolve",
+     "evolutionary"
+    ],
+    "coll": [
+     "organic evolution"
+    ]
+   }
+  },
+  {
+   "key": "B2:venue",
+   "en": "venue",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "место проведения мероприятия; место встречи",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A venue is the place where organized events such as a concert or sports competition happens",
+     "ru": "место проведения мероприятия; место встречи",
+     "ex": "The metalworking forum is not the venue for this discussion about politics."
+    },
+    {
+     "pos": "noun",
+     "def": "A theater, auditorium, arena, or other area designated for sporting or entertainment events",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of vultures",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the scene of any event or action (especially the place of a meeting)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "locus",
+     "locale",
+     "setting"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:physician",
+   "en": "physician",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "врач; медик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A physician is someone who treats illness and injuries with medication rather than with surgery",
+     "ru": "врач; медик"
+    },
+    {
+     "pos": "noun",
+     "def": "a licensed medical practitioner",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "doctor",
+     "Dr.",
+     "doc",
+     "MD"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "house physician",
+     "primary care physician"
+    ]
+   }
+  },
+  {
+   "key": "B2:polish",
+   "en": "Polish",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "польский язык",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the Slavic language of Poland",
+     "ru": "польский язык"
+    },
+    {
+     "pos": "noun",
+     "def": "A breed of chickens with a large crest of feathers",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Things or people from Poland are Polish",
+     "ru": "польский"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "Poles"
+    ],
+    "coll": [
+     "learn Polish",
+     "nail polish"
+    ]
+   }
+  },
+  {
+   "key": "B2:grand",
+   "en": "grand",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "грандиозный; величественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is grand, it's large and impressive",
+     "ru": "грандиозный; величественный",
+     "ex": "a grand mountain"
+    },
+    {
+     "pos": "adj",
+     "def": "Great in size, and fine or imposing in appearance or impression; illustrious, dignified, magnificent",
+     "ru": "великий",
+     "ex": "a grand monarch"
+    },
+    {
+     "pos": "adj",
+     "def": "Having higher rank or more dignity, size, or importance than other persons or things of the same name",
+     "ru": "великий",
+     "ex": "a grand lodge"
+    },
+    {
+     "pos": "adj",
+     "def": "Large, senior (high-ranking), intense, extreme, or exceptional",
+     "ru": null,
+     "ex": "among the grandest orchestras of our time"
+    },
+    {
+     "pos": "noun",
+     "def": "A thousand of some unit of currency, such as dollars or pounds",
+     "ru": "штука; тонна"
+    },
+    {
+     "pos": "noun",
+     "def": "A thousand RPM",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "great",
+     "heroic",
+     "expansive",
+     "thousand"
+    ],
+    "ant": [],
+    "fam": [
+     "grandness",
+     "grandmaster"
+    ],
+    "coll": [
+     "grand mean",
+     "grand final",
+     "baby grand",
+     "grand action",
+     "grand piano",
+     "grand jury",
+     "in the grand scheme of things"
+    ]
+   }
+  },
+  {
+   "key": "B2:ease",
+   "en": "ease",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лёгкость; непринуждённость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Lack of difficulty; the ability to do something easily",
+     "ru": "лёгкость; непринуждённость",
+     "ex": "He played the ukelele with ease."
+    },
+    {
+     "pos": "noun",
+     "def": "Relaxation, rest and leisure",
+     "ru": "лёгкость; непринуждённость",
+     "ex": "We took our ease on the patio."
+    },
+    {
+     "pos": "noun",
+     "def": "Freedom from pain, hardship, and annoyance, sometimes (derogatory, archaic) idleness, sloth",
+     "ru": null,
+     "ex": "She enjoyed the ease of living in a house where the servants did all the work."
+    },
+    {
+     "pos": "noun",
+     "def": "Freedom from worry and concern; peace; sometimes (derogatory, archaic) indifference",
+     "ru": null,
+     "ex": "The pension set her mind at ease."
+    },
+    {
+     "pos": "verb",
+     "def": "To free or lessen (something) from pain, worry, agitation, etc",
+     "ru": "успокаивать; облегчать",
+     "ex": "He eased his conscience by confessing."
+    },
+    {
+     "pos": "verb",
+     "def": "To give respite to (someone)",
+     "ru": "освобождать",
+     "ex": "The provision of extra staff eased their workload."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "comfort",
+     "simplicity",
+     "facility",
+     "lightness"
+    ],
+    "ant": [
+     "difficulty"
+    ],
+    "fam": [
+     "easement",
+     "unease"
+    ],
+    "coll": [
+     "at ease",
+     "ease up",
+     "relative ease"
+    ]
+   }
+  },
+  {
+   "key": "B2:nerve",
+   "en": "nerve",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "смелость; выдержка; нерв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bundle of neurons with their connective tissue sheaths, blood vessels and lymphatics",
+     "ru": "смелость; выдержка; нерв",
+     "ex": "The nerves can be seen through the skin."
+    },
+    {
+     "pos": "noun",
+     "def": "A neuron",
+     "ru": "нерв"
+    },
+    {
+     "pos": "noun",
+     "def": "the courage to carry on",
+     "ru": "мужество; смелость",
+     "ex": "He had the nerve to enter my house uninvited."
+    },
+    {
+     "pos": "noun",
+     "def": "Patience; stamina; endurance, fortitude",
+     "ru": "терпение; выдержка",
+     "ex": "The web-team found git-sed is really a time and nerve saver when doing mass changes on your repositories"
+    },
+    {
+     "pos": "verb",
+     "def": "To give courage",
+     "ru": "придавать силу",
+     "ex": "May their example nerve us to face the enemy."
+    },
+    {
+     "pos": "verb",
+     "def": "To give strength; to supply energy or vigour",
+     "ru": null,
+     "ex": "The liquor nerved up several of the men after their icy march."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nervous",
+     "nervy"
+    ],
+    "coll": [
+     "nerve end",
+     "motor nerve"
+    ]
+   }
+  },
+  {
+   "key": "B2:ambassador",
+   "en": "ambassador",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "посол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ambassador is an important official who lives in a foreign country and represents his or her own country's interests there",
+     "ru": "посол"
+    },
+    {
+     "pos": "noun",
+     "def": "an informal representative",
+     "ru": "посол"
+    },
+    {
+     "pos": "noun",
+     "def": "A corporate representative, often the public face of the company",
+     "ru": null,
+     "ex": "As front hall porter, you are an ambassador for the hotel."
+    },
+    {
+     "pos": "noun",
+     "def": "A player who is an excellent role-model and who upholds the integrity of the game and thereby contributes to the sport's popularity and growth",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "embassador"
+    ],
+    "ant": [],
+    "fam": [
+     "ambassadorial",
+     "ambassadorship"
+    ],
+    "coll": [
+     "ambassador animal",
+     "goodwill ambassador"
+    ]
+   }
+  }
+ ]
+}

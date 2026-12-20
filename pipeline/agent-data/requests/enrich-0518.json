@@ -1,0 +1,796 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:hedgehog",
+   "en": "hedgehog",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ёжик; ёж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hedgehog is a small insect-eating mammal, whose back is completely covered with short spines",
+     "ru": "ёжик; ёж"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several spiny mammals, such as the porcupine, that are similar to the hedgehog",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of dredging machine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Medicago intertexta, the pods of which are armed with short spines",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make use of a hedgehog barricade as a defensive maneuver",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To array with spiky projections like the quills of a hedgehog",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "urchin",
+     "porcupine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vicious",
+   "en": "vicious",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "порочный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone or something that is vicious is evil, immoral, aggressive, or violent",
+     "ru": "порочный"
+    },
+    {
+     "pos": "adj",
+     "def": "Savage and aggressive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fell",
+     "cruel",
+     "brutal",
+     "savage",
+     "depraved"
+    ],
+    "ant": [],
+    "fam": [
+     "viciously"
+    ],
+    "coll": [
+     "vicious cycle",
+     "vicious circle"
+    ]
+   }
+  },
+  {
+   "key": "C1:timid",
+   "en": "timid",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "робкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is timid, he or she does not have the courage or confidence to complete something",
+     "ru": "робкий",
+     "ex": "John's a very timid person. I doubt he'll be brave enough to face his brother."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shy"
+    ],
+    "ant": [
+     "aggressive",
+     "reckless",
+     "daredevil",
+     "dauntless"
+    ],
+    "fam": [
+     "timidity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:apt",
+   "en": "apt",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "склонный; подходящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "(usually followed by ‘to’) naturally disposed toward",
+     "ru": "склонный; подходящий"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is apt, it is suitable or appropriate in the circumstances",
+     "ru": null,
+     "ex": "an apt metaphor"
+    },
+    {
+     "pos": "adj",
+     "def": "Ready; especially fitted or qualified (to do something); quick to learn",
+     "ru": "способный; понятливый",
+     "ex": "a pupil apt to learn"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "given",
+     "minded",
+     "disposed"
+    ],
+    "ant": [],
+    "fam": [
+     "aptly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bouquet",
+   "en": "bouquet",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "букет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bouquet is a bunch of flowers that are arranged nicely",
+     "ru": "букет",
+     "ex": "For my birthday I received two bouquets."
+    },
+    {
+     "pos": "noun",
+     "def": "A bouquet is the scent of wine or perfume",
+     "ru": "букет",
+     "ex": "This Bordeaux has an interesting bouquet."
+    },
+    {
+     "pos": "noun",
+     "def": "A decoratively arranged bunch of something",
+     "ru": null,
+     "ex": "Each table was adorned with a bouquet of giant balloons."
+    },
+    {
+     "pos": "noun",
+     "def": "The middle note of a perfume",
+     "ru": null,
+     "ex": "The remarkable flower bouquet lasts for hours until it dissolves into a sweet vanilla smell."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "arrangement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:attorney",
+   "en": "attorney",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "адвокат; юрист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An attorney is a lawyer who is appointed to act for a person in business or legal matters",
+     "ru": "адвокат; юрист"
+    },
+    {
+     "pos": "noun",
+     "def": "An agent or representative authorized to act on someone else's behalf in accordance with that person's instructions",
+     "ru": "представитель; поверенный"
+    },
+    {
+     "pos": "noun",
+     "def": "One such who practised in the courts of the common law",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An honorific given to lawyers and notaries public, or those holders by profession who also do other jobs. Usually capitalized or abbreviated as Atty",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a legal attorney",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide with a legal attorney",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lawyer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:ministry",
+   "en": "ministry",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "министерство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ministry is a government department, such as the ministry of defense",
+     "ru": "министерство",
+     "ex": "She works for the ministry of finance."
+    },
+    {
+     "pos": "noun",
+     "def": "a government department under the direction of a minister of state",
+     "ru": "министерство",
+     "ex": "The premier offered his last ministry's resignation to the monarch, and is asked to form a new one in accordance with the election results."
+    },
+    {
+     "pos": "noun",
+     "def": "A ministration",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the work of a minister of religion",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "minister",
+     "ministerial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:combat",
+   "en": "combat",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "бой; битва",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A combat is a fight or a battle",
+     "ru": "бой; битва"
+    },
+    {
+     "pos": "noun",
+     "def": "a struggle for victory",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you combat against someone or something, you fight or take action against it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fight (with); to struggle for victory (against)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "combatant",
+     "combative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:dedicated",
+   "en": "dedicated",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "преданный; специализированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Devoted; loyal; conscientious",
+     "ru": "преданный; специализированный",
+     "ex": "dedicated public servant; dedicated wife and mother"
+    },
+    {
+     "pos": "adj",
+     "def": "Used or intended for a particular purpose; focused",
+     "ru": "специализированный",
+     "ex": "His restaurant is completely dedicated to authentic cooking techniques."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:transaction",
+   "en": "transaction",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "сделка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of conducting or carrying out (business, negotiations, plans)",
+     "ru": "сделка",
+     "ex": "The transaction was made on Friday with the supplier."
+    },
+    {
+     "pos": "noun",
+     "def": "An exchange or trade, as of ideas, money, goods, etc.; personal interaction",
+     "ru": "сделка",
+     "ex": "I made the transaction with the vendor as soon as she showed me the pearls."
+    },
+    {
+     "pos": "noun",
+     "def": "A deal or business agreement",
+     "ru": "сделка"
+    },
+    {
+     "pos": "noun",
+     "def": "A transaction is the act of buying or selling something",
+     "ru": "проводка; транзакция"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "dealing",
+     "dealings"
+    ],
+    "ant": [],
+    "fam": [
+     "transact",
+     "transactional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:commissioner",
+   "en": "commissioner",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "комиссар; представитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commissioner is someone commissioned to perform certain duties",
+     "ru": "комиссар; представитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A commissioner is a member of a commission",
+     "ru": "член комиссии"
+    },
+    {
+     "pos": "noun",
+     "def": "A commissioner is an official in charge of a government department, especially a police force",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An official in charge of a government department, especially a police force",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "commission"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:advocate",
+   "en": "advocate",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "защитник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anyone who argues the case of another; an intercessor",
+     "ru": "защитник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who speaks in support of something, or someone; proponent",
+     "ru": "сторонник; приверженец"
+    },
+    {
+     "pos": "noun",
+     "def": "An advocate is someone who speaks for someone else, especially a lawyer in court",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who supports others to make their voices heard, or ideally for them to speak up for themselves",
+     "ru": null,
+     "ex": "Since she started working with her advocate, she has become much more confident."
+    },
+    {
+     "pos": "verb",
+     "def": "If you advocate something, you recommend it",
+     "ru": "отстаивать; пропагандировать",
+     "ex": "We have been advocating for changes in immigration law."
+    },
+    {
+     "pos": "verb",
+     "def": "To encourage support for something",
+     "ru": null,
+     "ex": "I like trees, but I do not advocate living in them."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "exponent",
+     "proponent"
+    ],
+    "ant": [],
+    "fam": [
+     "advocacy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:boundary",
+   "en": "boundary",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "граница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boundary is the line around something's outside edge",
+     "ru": "граница"
+    },
+    {
+     "pos": "noun",
+     "def": "The bounds, confines, or limits between immaterial things ",
+     "ru": "границы",
+     "ex": "I didn’t mean to push the boundaries by sending my boss a message on Saturday night."
+    },
+    {
+     "pos": "noun",
+     "def": "(of a set) The set of points in the closure of a set S, not belonging to the interior of that set",
+     "ru": "край; граница"
+    },
+    {
+     "pos": "noun",
+     "def": "Commission paid by a bus or jeepney driver to a public transportation operator for taking passengers, or the excess collected fares taken as daily wage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bound",
+     "bounds",
+     "verge",
+     "edge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:amendment",
+   "en": "amendment",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "изменение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An amendment is an addition or change to a document; also the process of making this change",
+     "ru": "изменение",
+     "ex": "The First Amendment guarantees freedom of religion, speech, press, assembly, and petition."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is added; that which is used to increase or supplement something",
+     "ru": "добавка; присадка",
+     "ex": "a soil amendment"
+    },
+    {
+     "pos": "noun",
+     "def": "An alteration or change for the better; correction of a fault or of faults; reformation of life by quitting vices",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In public bodies, any alteration made or proposed to be made in a bill or motion that adds, changes, substitutes, or omits",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "correction"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:civilian",
+   "en": "civilian",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "гражданский; гражданское лицо",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not related to the military, police or other governmental professions",
+     "ru": "гражданский",
+     "ex": "The three detainees were actually army defectors wearing civilian clothing."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who does not belong to a particular group or engage in a particular activity, an outsider",
+     "ru": "гражданский человек; гражданское лицо",
+     "ex": "The bathroom was for employees only, so civilians weren't allowed to use it."
+    },
+    {
+     "pos": "noun",
+     "def": "A person following the pursuits of civil life, especially one who is not an active member of the armed forces",
+     "ru": null,
+     "ex": "Three civilians were apprehended by the soldiers and taken away in a military vehicle."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "military"
+    ],
+    "fam": [
+     "civil"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:accused",
+   "en": "accused",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "обвиняемый",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a defendant in a criminal proceeding",
+     "ru": "обвиняемый"
+    },
+    {
+     "pos": "adj",
+     "def": "Having been accused; being the target of accusations",
+     "ru": "обвиняемый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "accuser"
+    ],
+    "fam": [
+     "accuse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:enforcement",
+   "en": "enforcement",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "осуществление; принуждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A giving force to; a putting in execution",
+     "ru": "осуществление; принуждение"
+    },
+    {
+     "pos": "noun",
+     "def": "Enforcement is the act of making people follow a law, rule, or decision",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which enforces, constraints, gives force, authority, or effect to; constraint; force applied",
+     "ru": "правоприменение"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "enforce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:respectively",
+   "en": "respectively",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "соответственно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in the order given",
+     "ru": "соответственно",
+     "ex": "Serena Williams and Roger Federer won the women's and men's singles titles, respectively, at the 2010 Australian Open."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "respective"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:raid",
+   "en": "raid",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "рейд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A raid is a rapid surprise attack on an enemy",
+     "ru": "рейд",
+     "ex": "a police raid of a narcotics factory"
+    },
+    {
+     "pos": "noun",
+     "def": "A quick hostile or predatory incursion or invasion in a battle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An activity initiated at or towards the end of a live broadcast by the broadcaster that sends its viewers to a different broadcast",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An event involving a group of users, often using bots and scripts, who join a server to harm it or harass its members",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To engage in a raid against",
+     "ru": "налететь; налетать",
+     "ex": "The police raided the gambling den."
+    },
+    {
+     "pos": "verb",
+     "def": "To indulge oneself by taking from",
+     "ru": null,
+     "ex": "I raided the fridge for snacks."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "foray"
+    ],
+    "ant": [],
+    "fam": [
+     "raider"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ratio",
+   "en": "ratio",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "отношение; коэффициент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ratio is the comparison in size or number between two things. It is written x:y and read x to y. It is the same as the fraction x/y",
+     "ru": "отношение; коэффициент"
+    },
+    {
+     "pos": "noun",
+     "def": "the relative magnitudes of two quantities (usually expressed as a quotient)",
+     "ru": "коэффициент"
+    },
+    {
+     "pos": "verb",
+     "def": "To respond to a post or message on social media in a greater number than the number of likes the post receives",
+     "ru": null,
+     "ex": "The politician's post was quickly ratioed due to its controversial nature."
+    },
+    {
+     "pos": "interj",
+     "def": "Indicates disagreement with a post the user disagrees with or dislikes",
+     "ru": null,
+     "ex": "L + ratio"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "golden ratio"
+    ]
+   }
+  }
+ ]
+}

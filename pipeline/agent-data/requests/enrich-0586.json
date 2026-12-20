@@ -1,0 +1,797 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:suppression",
+   "en": "suppression",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "подавление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Suppression is an act of suppressing someone or something",
+     "ru": "подавление"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being suppressed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A subconscious adaptation by a person's brain to eliminate the symptoms of disorders of binocular vision such as strabismus",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(psychology) the conscious exclusion of unacceptable thoughts or desires",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "suppress"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tweak",
+   "en": "tweak",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "щипать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To pinch and pull with a sudden jerk and twist; to twitch",
+     "ru": "щипать",
+     "ex": "to tweak the nose."
+    },
+    {
+     "pos": "verb",
+     "def": "adjust finely",
+     "ru": "настроить; настраивать",
+     "ex": "If we tweak the colors towards blue, it will look more natural."
+    },
+    {
+     "pos": "verb",
+     "def": "To tease, to annoy; to get under the skin of ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "From a catapult, to strike a target with a missile",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sharp pinch or jerk; a twist or twitch",
+     "ru": "щипок",
+     "ex": "a tweak of the nose"
+    },
+    {
+     "pos": "noun",
+     "def": "A slight adjustment or modification",
+     "ru": "настройка; корректировка",
+     "ex": "He is running so many tweaks it is hard to remember how it looked originally."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stakeholder",
+   "en": "stakeholder",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "попечитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person such as a trustee, escrow agent or garnishee, who holds money or assets under trust for another party in a contractual agreement or as part of a claim",
+     "ru": "попечитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or organisation with a legitimate interest (a stake) in a given situation, action or enterprise",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person holding the stakes of bettors, with the responsibility of delivering the pot to the winner of the bet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To involve stakeholders in (a project, process, decision, etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stake"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:congressional",
+   "en": "congressional",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "конгрессный; относящийся к конгрессу",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to congress",
+     "ru": "конгрессный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "congress"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:impairment",
+   "en": "impairment",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "повреждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The result of being impaired",
+     "ru": "повреждение"
+    },
+    {
+     "pos": "noun",
+     "def": "A disability or handicap",
+     "ru": null,
+     "ex": "visual impairment"
+    },
+    {
+     "pos": "noun",
+     "def": "A deterioration or weakening",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A loss or absence of baseline human functioning that may lead to a disability",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "damage",
+     "harm"
+    ],
+    "ant": [],
+    "fam": [
+     "impair"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:honorary",
+   "en": "honorary",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "почётный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Honorary means holding a title or office without payment or undertaking the duties",
+     "ru": "почётный",
+     "ex": "honorary degree; honorary citizen"
+    },
+    {
+     "pos": "adj",
+     "def": "Unofficial; practically. Describes the holder of an unofficial position or title that is assigned as a special honor rather than by normal channels",
+     "ru": null,
+     "ex": "Megsie is an honorary employee because she helps other customers while she shops here."
+    },
+    {
+     "pos": "adj",
+     "def": "Voluntary",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who holds an honorary appointment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of secret society that operates in name only, with membership given to honor some achievement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "honor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:revert",
+   "en": "revert",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "вернуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause to return to a former condition",
+     "ru": "вернуть"
+    },
+    {
+     "pos": "verb",
+     "def": "go back to a previous state",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a property or rights) to return to the previous owner",
+     "ru": "вернуть",
+     "ex": "Sometimes a publisher will automatically revert rights back to an author once a book has gone out of print."
+    },
+    {
+     "pos": "verb",
+     "def": "When you revert, you are undoing an action",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who, or that which, reverts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The skateboard maneuver of rotating the board 180 degrees or more while the wheels remain on the ground",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "return",
+     "restore"
+    ],
+    "ant": [],
+    "fam": [
+     "reversion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fiat",
+   "en": "fiat",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "указ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An arbitrary or authoritative command or order to do something; an effectual decree",
+     "ru": "указ",
+     "ex": "A royal fiat."
+    },
+    {
+     "pos": "noun",
+     "def": "Authorization, permission or (official) sanction",
+     "ru": null,
+     "ex": "A government fiat."
+    },
+    {
+     "pos": "noun",
+     "def": "(Pertaining to) fiat currency",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A warrant of a judge for certain processes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make (something) happen",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To issue a fiat",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "order",
+     "decree",
+     "edict"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:discontinued",
+   "en": "discontinued",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "снятый с производства",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Permanently no longer available for sale",
+     "ru": "снятый с производства"
+    },
+    {
+     "pos": "adj",
+     "def": "Permanently no longer in production",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "continued"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sic",
+   "en": "sic",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "спускать; натравить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "urge to attack someone",
+     "ru": "спускать; натравить",
+     "ex": "He sicced his dog on me!"
+    },
+    {
+     "pos": "verb",
+     "def": "To mark with a bracketed sic",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Thus; as written; used to indicate, for example, that text is being quoted as it is from the source",
+     "ru": "так"
+    },
+    {
+     "pos": "adv",
+     "def": "Used in the manner of scare quotes",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "set"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:obstruction",
+   "en": "obstruction",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "препятствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Obstruction is the act of blocking something",
+     "ru": "препятствие"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of obstructing",
+     "ru": "препятствие",
+     "ex": "The referee stopped play because of an obstruction by the defender."
+    },
+    {
+     "pos": "noun",
+     "def": "The condition of having the natural powers obstructed in their usual course; the arrest of the vital functions; death",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "hindrance",
+     "impediment",
+     "obstacle"
+    ],
+    "ant": [],
+    "fam": [
+     "obstruct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:backdrop",
+   "en": "backdrop",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "задник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A backdrop is a decorated cloth hung at the back of a stage",
+     "ru": "задник"
+    },
+    {
+     "pos": "noun",
+     "def": "An image that serves as a visual background",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The setting or background of an acted performance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The backdrop is the conditions or situation in which something happens",
+     "ru": null,
+     "ex": "Against a backdrop of falling interest rates, the new savings account is looking less appealing."
+    },
+    {
+     "pos": "verb",
+     "def": "If A backdrops B, A serve as a backdrop for B",
+     "ru": null,
+     "ex": "a brilliant sunset backdropping the famous skyline"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "background"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:testosterone",
+   "en": "testosterone",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тестостерон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a potent androgenic hormone produced chiefly by the testes; responsible for the development of male secondary sex characteristics",
+     "ru": "тестостерон"
+    },
+    {
+     "pos": "noun",
+     "def": "Manly behavior, often of an aggressive or foolishly reckless nature",
+     "ru": null,
+     "ex": "Mother encouraged James to rely more on intelligence and less on testosterone to deal with the neighbor's son."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quartet",
+   "en": "quartet",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "квартет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Quartet is a group or set of four",
+     "ru": "квартет"
+    },
+    {
+     "pos": "noun",
+     "def": "four performers or singers who perform together",
+     "ru": "квартет",
+     "ex": "The string quartet played some chamber music."
+    },
+    {
+     "pos": "noun",
+     "def": "a musical composition for four performers",
+     "ru": "квартет",
+     "ex": "He composed a string quartet."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "foursome",
+     "four"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:eject",
+   "en": "eject",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "выгонять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To compel (a person or persons) to leave",
+     "ru": "выгонять",
+     "ex": "The man started a fight and was ejected from the bar."
+    },
+    {
+     "pos": "verb",
+     "def": "To throw out or remove forcefully",
+     "ru": "выгнать; выгонять",
+     "ex": "In other news, a Montreal man was ejected from his car when he was involved in an accident."
+    },
+    {
+     "pos": "verb",
+     "def": "leave an aircraft rapidly, using an ejection seat or capsule",
+     "ru": "катапультироваться",
+     "ex": "The pilot lost control of the plane and had to eject."
+    },
+    {
+     "pos": "verb",
+     "def": "To eject someone can mean to make (a sports player) leave the field because they are behaving in a bad way",
+     "ru": "изгнать; изгонять"
+    },
+    {
+     "pos": "noun",
+     "def": "an inferred object of someone else's consciousness",
+     "ru": "иллюзия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "exclude",
+     "discharge",
+     "expel"
+    ],
+    "ant": [],
+    "fam": [
+     "ejection",
+     "ejector"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gimme",
+   "en": "gimme",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "лёгкая задача",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which is easy to perform or obtain, especially in sports",
+     "ru": "лёгкая задача"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is simply given away for nothing; a freebie",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which is certain; that which is sure to be the case",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tap-in putt, usually a couple inches from the cup",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "A contraction of give me",
+     "ru": null,
+     "ex": "Gimme the ball."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:perennial",
+   "en": "perennial",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "многолетний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is perennial it is there every year, or through many years",
+     "ru": "многолетний",
+     "ex": "a perennial stream"
+    },
+    {
+     "pos": "adj",
+     "def": "Continuing without cessation or intermission for several years, or for an undetermined or infinite period; never-ending or never failing; perpetual, unceasing",
+     "ru": "постоянный; вечный",
+     "ex": "His artwork has a perennial beauty."
+    },
+    {
+     "pos": "adj",
+     "def": "recurring again and again",
+     "ru": "повторяющийся; возвращающийся",
+     "ex": "a perennial candidate in elections"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a plant: active throughout the year, or having a life cycle of more than two growing seasons",
+     "ru": "многолетний"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant that is active throughout the year, or has a life cycle of more than two growing seasons",
+     "ru": "многолетнее растение"
+    },
+    {
+     "pos": "noun",
+     "def": "A thing that lasts forever",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "annual",
+     "biennial"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:psychiatry",
+   "en": "psychiatry",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "психиатрия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Psychiatry is a special type of medicine (health care) that treats people with mental illnesses",
+     "ru": "психиатрия"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychiatric",
+     "psychiatrist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fandom",
+   "en": "fandom",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "поклонники; болельщики",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fandom is the state of being a fan of a sport, activity, or person",
+     "ru": "поклонники; болельщики"
+    },
+    {
+     "pos": "noun",
+     "def": "The subculture of enthusiasts, especially of TV shows",
+     "ru": "субкультура; фэндом"
+    },
+    {
+     "pos": "noun",
+     "def": "The state, quality, or condition of being a fan",
+     "ru": "фанатство"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:moderator",
+   "en": "moderator",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "модератор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A moderator is a person who moderates, a person who enforces rules on people",
+     "ru": "модератор"
+    },
+    {
+     "pos": "noun",
+     "def": "An arbitrator or mediator",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who enforces the rules of a discussion forum by deleting posts, banning users, etc",
+     "ru": "модератор"
+    },
+    {
+     "pos": "noun",
+     "def": "The chair or president of a meeting, etc",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "moderate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,664 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:pant",
+   "en": "pant",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "задыхаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person pants, they breathe shortly and quickly, when running, climbing, etc",
+     "ru": "задыхаться"
+    },
+    {
+     "pos": "verb",
+     "def": "Of the heart, to beat with unnatural violence or rapidity; to palpitate",
+     "ru": "трепетать; колотиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To sigh; to flutter; to languish",
+     "ru": "тосковать; томиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To long eagerly; to desire earnestly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A quick breathing; a catching of the breath; a gasp: the panting of animals such as a dog with their tong hung out- as a form of thermoregulation",
+     "ru": "одышка; пыхтение"
+    },
+    {
+     "pos": "noun",
+     "def": "A pair of pants (trousers or underpants)",
+     "ru": null,
+     "ex": "To commemorate our 50th anniversary we've rolled out a new pant with our signature blue and white seams."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gasp",
+     "puff",
+     "heave"
+    ],
+    "ant": [],
+    "fam": [
+     "panty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:screenwriting",
+   "en": "screenwriting",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сценарное искусство; написание сценариев",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The art of writing screenplays",
+     "ru": "сценарное искусство"
+    },
+    {
+     "pos": "noun",
+     "def": "A screenplay",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "screen"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:muffin",
+   "en": "muffin",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кекс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sweet quick bread baked in a cup-shaped pan",
+     "ru": "кекс"
+    },
+    {
+     "pos": "noun",
+     "def": "A muffin is a round, flat bread that is usually cut in half horizontally, toasted and covered with some kind of spread; an English muffin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Term of endearment",
+     "ru": null,
+     "ex": "I love you, muffin!"
+    },
+    {
+     "pos": "noun",
+     "def": "A charming, attractive young man",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To eat muffins",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To feed muffins to",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gem"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:proofread",
+   "en": "proofread",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "корректировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To check a written text for errors in spelling, grammar, syntax, and punctuation",
+     "ru": "корректировать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "proof"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:synopsis",
+   "en": "synopsis",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "краткое описание; краткий обзор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A synopsis is a brief summary of the major points of a written work",
+     "ru": "краткое описание; краткий обзор"
+    },
+    {
+     "pos": "noun",
+     "def": "A reference work containing brief articles that taken together give an overview of an entire field",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prayer book for use by the laity of the church",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "abstract",
+     "outline"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dispensary",
+   "en": "dispensary",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "диспансер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dispensary is a place where medicine is prepared and distributed",
+     "ru": "диспансер"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dispense"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shortlist",
+   "en": "shortlist",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "включать в шорт-лист; отбирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To place something on a short list",
+     "ru": "включать в шорт-лист"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:incision",
+   "en": "incision",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "разрезание; надрез",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An incision is a cut made to decorate or mark something",
+     "ru": "разрезание; надрез"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of cutting into a substance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cut-back",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "scratch",
+     "dent",
+     "prick",
+     "slit"
+    ],
+    "ant": [],
+    "fam": [
+     "incisive",
+     "incise"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:domestically",
+   "en": "domestically",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "внутри страны",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a domestic manner",
+     "ru": "внутри страны"
+    },
+    {
+     "pos": "adv",
+     "def": "At home, playing in one's home ground",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "domestic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heighten",
+   "en": "heighten",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "повышаться; повысить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a sense, awareness, or risk heightens, it increases or becomes stronger",
+     "ru": "повышаться; повысить",
+     "ex": "to heighten beauty"
+    },
+    {
+     "pos": "verb",
+     "def": "To make high; to raise higher; to elevate",
+     "ru": "повысить; повышать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "rise"
+    ],
+    "ant": [
+     "lower",
+     "lessen"
+    ],
+    "fam": [
+     "height"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fragmentation",
+   "en": "fragmentation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "распад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of fragmenting or something fragmented; disintegration",
+     "ru": "распад"
+    },
+    {
+     "pos": "noun",
+     "def": "the scattering of bomb fragments after the bomb explodes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The breaking up and dispersal of a file into non-contiguous areas of a disk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the dissociation of energetically unstable molecular ions formed from passing the molecules mass spectrum",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fragment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:transatlantic",
+   "en": "transatlantic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "трансатлантический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is transatlantic, it is beyond or crosses to the other side of the Atlantic Ocean",
+     "ru": "трансатлантический"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:compulsion",
+   "en": "compulsion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "принуждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The use of authority, influence, or other power to force (compel) a person or persons to act",
+     "ru": "принуждение"
+    },
+    {
+     "pos": "noun",
+     "def": "An irrational need or irresistible urge to perform some action, often despite negative consequences",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lawful use of violence (i.e. by the administration)",
+     "ru": "принуждение"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "compulsive",
+     "compel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unsustainable",
+   "en": "unsustainable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неустойчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unsustainable, it is not sustainable",
+     "ru": "неустойчивый"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that cannot be sustained",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:effortless",
+   "en": "effortless",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "не делающий усилий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is effortless, it does not need effort",
+     "ru": "не делающий усилий",
+     "ex": "She made the move look completely effortless."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "painless"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:elitist",
+   "en": "elitist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "элитист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An elitist is a person who supports the idea of having an elite to lead organization or society",
+     "ru": "элитист"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to elitism",
+     "ru": "элитный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "egalitarian"
+    ],
+    "fam": [
+     "elitism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:revere",
+   "en": "revere",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "уважать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you revere a person, you admire them with great awe and respect",
+     "ru": "уважать",
+     "ex": "a highly revered musician"
+    },
+    {
+     "pos": "verb",
+     "def": "To honour in a form lesser than worship, e.g., a saint, or an idol",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A revers",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "idolize",
+     "worship",
+     "respect",
+     "esteem"
+    ],
+    "ant": [
+     "despise",
+     "disrespect",
+     "disdain"
+    ],
+    "fam": [
+     "reverence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tactile",
+   "en": "tactile",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "тактильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is tactile, it can be touched",
+     "ru": "тактильный",
+     "ex": "tactile method of reading"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the sense of touch",
+     "ru": null,
+     "ex": "tactile illusion"
+    },
+    {
+     "pos": "adj",
+     "def": "Used for feeling",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Prone to touching people or things",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inert",
+   "en": "inert",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "инертный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is inert, it is unable to move",
+     "ru": "инертный"
+    },
+    {
+     "pos": "adj",
+     "def": "Sluggish or lethargic",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having no therapeutic action",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is inert, it does not react with other elements or compounds",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A substance that does not react chemically",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fill with an inert gas to reduce the risk of explosion",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antiquated",
+   "en": "antiquated",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "устаревший; старомодный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "old-fashioned, out of date",
+     "ru": "устаревший; старомодный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "archaic",
+     "antediluvian",
+     "backward",
+     "outdated"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

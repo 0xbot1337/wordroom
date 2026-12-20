@@ -1,0 +1,814 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:wireless",
+   "en": "wireless",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "радио",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "medium for communication",
+     "ru": "радио",
+     "ex": "Only about a hundred years ago, wireless was a new technology."
+    },
+    {
+     "pos": "noun",
+     "def": "Wireless is way to be connected to a computer network",
+     "ru": null,
+     "ex": "If your wireless stops working, try restarting the router."
+    },
+    {
+     "pos": "adj",
+     "def": "Functioning without an external wired connection",
+     "ru": "радио; беспроводной",
+     "ex": "wireless headphones"
+    },
+    {
+     "pos": "adj",
+     "def": "A device, computer, etc. that is wireless does not have any wires, or communicates without using wires",
+     "ru": "беспроводный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "radio"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wireless phone",
+     "wireless network",
+     "wireless cable",
+     "wireless operator",
+     "wireless headphones"
+    ]
+   }
+  },
+  {
+   "key": "B2:geometry",
+   "en": "geometry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "геометрия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A kind of mathematics that is about shapes and spaces",
+     "ru": "геометрия"
+    },
+    {
+     "pos": "noun",
+     "def": "The observed or specified spatial attributes of an object, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mathematical system that deals with spatial relationships and that is built on a particular set of axioms",
+     "ru": null,
+     "ex": "1975 [Addison-Wesley], Eugene F. Krause, Taxicab Geometry, 1986, Dover, page 64, Entire new geometries are also suggested by real-world cities."
+    },
+    {
+     "pos": "noun",
+     "def": "A mathematical object comprising representations of a space and of its spatial relationships",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "geometrical",
+     "geometric"
+    ],
+    "coll": [
+     "contact geometry",
+     "plane geometry",
+     "absolute geometry",
+     "differential geometry"
+    ]
+   }
+  },
+  {
+   "key": "B2:epic",
+   "en": "epic",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "эпический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to an epic",
+     "ru": "эпический",
+     "ex": "Beowulf is an epic poem."
+    },
+    {
+     "pos": "adj",
+     "def": "Momentously heroic; grand in scale or character",
+     "ru": "эпический",
+     "ex": "The epic defense was rewarded with the highest military decorations"
+    },
+    {
+     "pos": "adj",
+     "def": "Extending beyond the usual or ordinary",
+     "ru": null,
+     "ex": "The after-prom party was truly epic."
+    },
+    {
+     "pos": "adj",
+     "def": "That is an epimorphism",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An extended narrative poem in elevated or dignified language, celebrating the feats of a deity, demigod (heroic epic), other legend or traditional hero",
+     "ru": "эпос",
+     "ex": "The Icelandic epic took all night to recite."
+    },
+    {
+     "pos": "noun",
+     "def": "A series of events considered appropriate to an epic; any work of literature, film, etc. having heroic deeds and adventures as its subject matter",
+     "ru": "эпопея",
+     "ex": "The book was an epic in four volumes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "heroic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "national epic",
+     "epic formula"
+    ]
+   }
+  },
+  {
+   "key": "B2:reopen",
+   "en": "reopen",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "переоткрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reopen something, you open it again",
+     "ru": "переоткрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "open again or anew",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:planner",
+   "en": "planner",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ежедневник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A planner is a person who plans",
+     "ru": "ежедневник",
+     "ex": "Johnny is a good planner. He starts his work in time to get it finished by the deadline."
+    },
+    {
+     "pos": "noun",
+     "def": "a notebook for recording appointments and things to be done, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "plan"
+    ],
+    "coll": [
+     "day planner",
+     "town planner",
+     "personal planner",
+     "meeting planner"
+    ]
+   }
+  },
+  {
+   "key": "B2:veil",
+   "en": "veil",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "завеса; вуаль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something hung up or spread out to hide or protect the face, or hide an object from view; usually of gauze, crepe, or similar diaphanous material",
+     "ru": "завеса; вуаль"
+    },
+    {
+     "pos": "noun",
+     "def": "a garment that covers the head and face",
+     "ru": "вуаль; фата",
+     "ex": "a nun's veil"
+    },
+    {
+     "pos": "noun",
+     "def": "A cover; disguise; a mask; a pretense",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that partially obscures a clear view",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you veil something, you make it hard to see or understand",
+     "ru": "прикрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To dress in, or decorate with, a veil",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "unveiled",
+     "unveil"
+    ],
+    "coll": [
+     "veil dance",
+     "corporate veil",
+     "universal veil",
+     "partial veil"
+    ]
+   }
+  },
+  {
+   "key": "B2:restart",
+   "en": "restart",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "перезагрузить; возобновлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you restart something, you start it again",
+     "ru": "перезагрузить; возобновлять",
+     "ex": "All attempts to restart the engine failed."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of starting something again",
+     "ru": "повторный запуск; перезапуск",
+     "ex": "After the restart of my browser, the problem went away."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "resume",
+     "reboot",
+     "renew"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fortress",
+   "en": "fortress",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "крепость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fortress is a large building, usually in a place difficult to access and with high security",
+     "ru": "крепость"
+    },
+    {
+     "pos": "noun",
+     "def": "A position that, if obtained by the weaker side, will prevent penetration by the opposing side, generally achieving a draw",
+     "ru": "крепость"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with a fortress or with fortresses; to guard, to fortify",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stronghold",
+     "bulwark",
+     "fort",
+     "citadel",
+     "bastion",
+     "fortification"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:squat",
+   "en": "squat",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "присед; приседать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A squat is a position of a person when they bend at the knees while resting on their feet",
+     "ru": "присед"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific exercise in weightlifting performed by bending deeply at the knees and then rising (back squat)",
+     "ru": "присед"
+    },
+    {
+     "pos": "noun",
+     "def": "A building occupied without permission, as practiced by a squatter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place of concealment in which a hare spends time when inactive, especially during the day; a form",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person or animal squats, they bend deeply at the knees while resting on their feet",
+     "ru": "присесть; приседать"
+    },
+    {
+     "pos": "verb",
+     "def": "To occupy or reside in a place without the permission of the owner",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Someone or something that is squat is short and thick in an unattractive way",
+     "ru": "коренастый; приземистый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "squat toilet"
+    ]
+   }
+  },
+  {
+   "key": "B2:dodge",
+   "en": "dodge",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "увёртываться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To avoid (something) by moving suddenly out of the way",
+     "ru": "увёртываться",
+     "ex": "He dodged traffic crossing the street."
+    },
+    {
+     "pos": "verb",
+     "def": "To dodge is to move quickly to avoid being hit",
+     "ru": "увильнуть; увиливать",
+     "ex": "The politician dodged the question with a meaningless reply."
+    },
+    {
+     "pos": "verb",
+     "def": "To elude",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make an area of an image lighter ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of dodging",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dodge is a plan to trick or avoid",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Dodgy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dodgy",
+     "dodger",
+     "dodgeball"
+    ],
+    "coll": [
+     "dodge a bullet"
+    ]
+   }
+  },
+  {
+   "key": "B2:lobster",
+   "en": "lobster",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "омар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lobster is a red colored crustacean known for its meat",
+     "ru": "омар"
+    },
+    {
+     "pos": "noun",
+     "def": "any of several edible marine crustaceans of the families Homaridae and Nephropsidae and Palinuridae",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A squat lobster",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fish for lobsters",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Red-colored, especially from a sunburn",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "white lobster",
+     "true lobster",
+     "land lobster",
+     "common lobster"
+    ]
+   }
+  },
+  {
+   "key": "B1:special forces",
+   "en": "special forces",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "силы особого назначения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Elite military forces engaged in special operations such as guerrilla warfare or counterterrorism",
+     "ru": "силы особого назначения"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:masculine",
+   "en": "masculine",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "мужской",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Belonging to males; typically used by males",
+     "ru": "мужской",
+     "ex": "“John”, “Paul”, and “Jake” are masculine names."
+    },
+    {
+     "pos": "adj",
+     "def": "associated with men and not with women",
+     "ru": "мужской; мужеподобный"
+    },
+    {
+     "pos": "adj",
+     "def": "male (of grammatical gender)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In some languages, masculine is a gender that a word can have",
+     "ru": "мужской",
+     "ex": "The noun Student is masculine in German."
+    },
+    {
+     "pos": "noun",
+     "def": "The masculine gender",
+     "ru": "мужской род"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is masculine",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "feminine",
+     "neuter"
+    ],
+    "fam": [
+     "masculinity"
+    ],
+    "coll": [
+     "masculine ending",
+     "generic masculine",
+     "masculine rhyme"
+    ]
+   }
+  },
+  {
+   "key": "B2:overdose",
+   "en": "overdose",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "передозировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you overdose on a drug, you take too many doses of it",
+     "ru": "передозировать",
+     "ex": "Be careful not to overdose on those pills."
+    },
+    {
+     "pos": "verb",
+     "def": "dose too heavily",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To indulge in something excessively",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:moron",
+   "en": "moron",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "дебил",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hypothetical particle whose existence and configuration can make a moral judgment true",
+     "ru": "дебил"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "idiot",
+     "retard"
+    ],
+    "ant": [
+     "genius"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shove",
+   "en": "shove",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "толкать; засунуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you shove something, you push something or someone hard",
+     "ru": "толкать; засунуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To move off or along by an act of pushing, as with an oar or pole used in a boat; sometimes with off",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put hurriedly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make an all-in bet",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rough push",
+     "ru": "толчок"
+    },
+    {
+     "pos": "noun",
+     "def": "A forward movement of packed river-ice",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "shove it",
+     "shove on",
+     "shove about",
+     "shove up"
+    ]
+   }
+  },
+  {
+   "key": "C1:white wine",
+   "en": "white wine",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "белое вино",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Light-colored wine ",
+     "ru": "белое вино"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:high speed",
+   "en": "high speed",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "высокая скорость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A speed having a large magnitude: great velocity",
+     "ru": "высокая скорость"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reptile",
+   "en": "reptile",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рептилия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reptile is a cold-blooded animal with scales (such as crocodiles or lizards)",
+     "ru": "рептилия"
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of the class Reptilia, including birds",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Grovelling; low; vulgar",
+     "ru": null,
+     "ex": "a reptile race or crew reptile vices"
+    },
+    {
+     "pos": "adj",
+     "def": "Creeping; moving on the belly, or by means of small and short legs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reptilian"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:restless",
+   "en": "restless",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "беспокойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not allowing or affording rest",
+     "ru": "беспокойный",
+     "ex": "The night before his wedding was a restless one."
+    },
+    {
+     "pos": "adj",
+     "def": "Without rest; unable to be still or quiet; uneasy; continually moving",
+     "ru": "беспокойный; неугомонный",
+     "ex": "He was a restless child."
+    },
+    {
+     "pos": "adj",
+     "def": "Not satisfied to be at rest or in peace; averse to repose; eager for change; discontented",
+     "ru": null,
+     "ex": "A restless ambition."
+    },
+    {
+     "pos": "adj",
+     "def": "Deprived of rest or sleep",
+     "ru": null,
+     "ex": "They remained restless, sitting by the window the entire night."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "uneasy"
+    ],
+    "ant": [],
+    "fam": [
+     "restlessness",
+     "rest"
+    ],
+    "coll": [
+     "restless legs",
+     "restless legs syndrome",
+     "restless leg syndrome"
+    ]
+   }
+  }
+ ]
+}

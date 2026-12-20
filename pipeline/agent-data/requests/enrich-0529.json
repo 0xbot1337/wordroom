@@ -1,0 +1,786 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:capitalism",
+   "en": "capitalism",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "капитализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an economic system based on private ownership of capital",
+     "ru": "капитализм"
+    },
+    {
+     "pos": "noun",
+     "def": "Capitalism is an economic system in which ordinary people own land and businesses and use them to increase their wealth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "socialism"
+    ],
+    "fam": [
+     "capitalistic",
+     "capitalist",
+     "capital"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:frustrating",
+   "en": "frustrating",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "тщетный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Discouraging; causing annoyance or anger by excessive difficulty",
+     "ru": "тщетный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scattered",
+   "en": "scattered",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "разбросанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A group of items that are distributed randomly",
+     "ru": "разбросанный"
+    },
+    {
+     "pos": "adj",
+     "def": "Dispersed, spread apart into disunited units",
+     "ru": null,
+     "ex": "scattered applause"
+    },
+    {
+     "pos": "adj",
+     "def": "Affecting 30 percent to 50 percent of a forecast zone",
+     "ru": null,
+     "ex": "Scattered showers."
+    },
+    {
+     "pos": "adj",
+     "def": "Covering three eighths to four eighths of the sky",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:undermine",
+   "en": "undermine",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "подрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To dig underneath (something), to make a passage for destructive or military purposes; to sap",
+     "ru": "подрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To weaken or work against; to hinder, sabotage",
+     "ru": "подорвать; подрывать",
+     "ex": "The war efforts were undermined by the constant bickering between the allies."
+    },
+    {
+     "pos": "verb",
+     "def": "To erode the base or foundation of something, e.g. by the action of water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To regard an object as the sum of the parts that compose it, in object-oriented ontology",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sabotage",
+     "weaken",
+     "counteract",
+     "subvert"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "undermine trust"
+    ]
+   }
+  },
+  {
+   "key": "B2:nest",
+   "en": "nest",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "гнездо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A structure built, or site modified, to incubate eggs, rear young, or shelter a colony",
+     "ru": "гнездо",
+     "ex": "mouse nests, wasp nests, skink nests"
+    },
+    {
+     "pos": "noun",
+     "def": "a structure in which animals lay eggs or give birth to their young",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A snug, comfortable, or cosy residence or job situation",
+     "ru": "гнездо; гнёздышко"
+    },
+    {
+     "pos": "noun",
+     "def": "A retreat, or place of habitual resort",
+     "ru": "убежище; пристанище"
+    },
+    {
+     "pos": "verb",
+     "def": "When an animal builds or stays in its nest, especially when taking care of its babies there",
+     "ru": "гнездиться; гнездоваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To settle into a home",
+     "ru": null,
+     "ex": "We loved the new house and were nesting there in two days!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nestle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dictate",
+   "en": "dictate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "диктовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you dictate a document (something written), you say the words so another person can write or type them",
+     "ru": "диктовать",
+     "ex": "She is dictating a letter to a stenographer."
+    },
+    {
+     "pos": "verb",
+     "def": "To order, command, control",
+     "ru": null,
+     "ex": "Etiquette dictates that wedding invitations should be acknowledged in writing."
+    },
+    {
+     "pos": "verb",
+     "def": "To determine or decisively affect",
+     "ru": null,
+     "ex": "We issue replacements as necessity dictates."
+    },
+    {
+     "pos": "noun",
+     "def": "An order or command",
+     "ru": "диктат; веление",
+     "ex": "I must obey the dictates of my conscience."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "order",
+     "prescribe",
+     "command"
+    ],
+    "ant": [],
+    "fam": [
+     "dictation",
+     "dictator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:militia",
+   "en": "militia",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "милиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A militia is a civilian army that can be called upon in time of need",
+     "ru": "милиция"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "reserves"
+    ],
+    "ant": [],
+    "fam": [
+     "militiaman"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:terminate",
+   "en": "terminate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "прекращать; убить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To end something, especially when left in an incomplete state",
+     "ru": "прекращать; убить",
+     "ex": "to terminate a process before its completion"
+    },
+    {
+     "pos": "verb",
+     "def": "To set or be a limit or boundary to",
+     "ru": "ограничивать",
+     "ex": "to terminate a surface by a line"
+    },
+    {
+     "pos": "verb",
+     "def": "To end the employment contract of an employee; to fire, lay off",
+     "ru": "расторгать"
+    },
+    {
+     "pos": "verb",
+     "def": "To conclude",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a definite and clear limit or boundary; having a determinate size, shape or magnitude",
+     "ru": null,
+     "ex": "Mountains on the Moon cast shadows that are very dark, terminate and more distinct than those cast by mountains on the Earth."
+    },
+    {
+     "pos": "adj",
+     "def": "Terminated; limited; bounded; ended",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "end",
+     "stop"
+    ],
+    "ant": [
+     "continue"
+    ],
+    "fam": [
+     "terminus",
+     "termination"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:architectural",
+   "en": "architectural",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "архитектурный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is architectural, it is related to the design and construction of an architecture",
+     "ru": "архитектурный"
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling architecture in style; seeming to have been designed (by an architect)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "architecture"
+    ],
+    "coll": [
+     "architectural style"
+    ]
+   }
+  },
+  {
+   "key": "B2:explicit",
+   "en": "explicit",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "явный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is explicit, it is clearly said or shown, not hidden or just suggested",
+     "ru": "явный",
+     "ex": "I gave explicit instructions for him to stay here, but he followed me, anyway."
+    },
+    {
+     "pos": "adj",
+     "def": "Containing material (e.g. language or film footage) that might be deemed offensive or graphic through clear and direct expressions",
+     "ru": "откровенный"
+    },
+    {
+     "pos": "noun",
+     "def": "The final few words of a text",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "expressed",
+     "express",
+     "manifest",
+     "overt",
+     "definite"
+    ],
+    "ant": [
+     "implicit",
+     "vague"
+    ],
+    "fam": [
+     "explicitly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:renowned",
+   "en": "renowned",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "знаменитый; известный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is renowned, he or she is famous or well known",
+     "ru": "знаменитый; известный",
+     "ex": "The movie Three Stars is about world-renowned chefs."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "famous",
+     "noted",
+     "celebrated",
+     "notable",
+     "famed",
+     "illustrious"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:viable",
+   "en": "viable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "жизнеспособный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something or someone is viable, it can live or survive on its own",
+     "ru": "жизнеспособный"
+    },
+    {
+     "pos": "adj",
+     "def": "Able to be done, possible, practicable, feasible",
+     "ru": null,
+     "ex": "a viable option"
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of working successfully",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Able to live and develop",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organism that is able to live and develop",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "feasible",
+     "workable",
+     "practicable",
+     "executable",
+     "fertile",
+     "prolific"
+    ],
+    "ant": [
+     "sterile",
+     "untenable",
+     "stillborn",
+     "abortive"
+    ],
+    "fam": [
+     "viability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:explicitly",
+   "en": "explicitly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "явно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you state something explicitly, you make the meaning clear and plain, without hiding or avoiding it",
+     "ru": "явно",
+     "ex": "The fifth amendment to the United States constitution provides explicitly for the protection of private property."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "implicitly"
+    ],
+    "fam": [
+     "explicit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stimulus",
+   "en": "stimulus",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "стимул",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An external phenomenon that has an influence on a system, by triggering or modifying an internal phenomenon",
+     "ru": "стимул",
+     "ex": "an economic stimulus"
+    },
+    {
+     "pos": "noun",
+     "def": "Something external that elicits or influences a physiological or psychological activity or response, or that affects any of the sensory apparatuses",
+     "ru": "стимул",
+     "ex": "to respond to a stimulus"
+    },
+    {
+     "pos": "noun",
+     "def": "A stinging part on the body of a plant or insect",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "input",
+     "stimulation",
+     "stimulant",
+     "influence",
+     "trigger",
+     "impulse"
+    ],
+    "ant": [],
+    "fam": [
+     "stimulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coordinator",
+   "en": "coordinator",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "координатор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An assistant coach responsible for a particular facet of the game, such as defense",
+     "ru": "координатор"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a lexical class of words that joins two or more items (such as words, phrases, or clauses) of equal syntactic importance",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "coordinate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:manifest",
+   "en": "manifest",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "проявлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To manifest is to show; to make things clear",
+     "ru": "проявлять",
+     "ex": "His courage manifested itself through the look on his face."
+    },
+    {
+     "pos": "verb",
+     "def": "To become manifest; to be revealed",
+     "ru": "проявляться; проявиться",
+     "ex": "His osteoporosis first manifested as pain in his hips."
+    },
+    {
+     "pos": "verb",
+     "def": "To will something to exist",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To exhibit the manifests or prepared invoices of; to declare at the customhouse",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Evident to the senses, especially to the sight; apparent; distinctly perceived",
+     "ru": "явный; очевидный"
+    },
+    {
+     "pos": "adj",
+     "def": "Obvious to the understanding; apparent to the mind; easily apprehensible; plain; not obscure or hidden",
+     "ru": "понятный"
+    },
+    {
+     "pos": "noun",
+     "def": "A list or invoice of the passengers or goods being carried by a commercial vehicle or ship",
+     "ru": "манифест",
+     "ex": "ship's manifest"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "attest",
+     "evidence",
+     "demonstrate",
+     "certify",
+     "reveal",
+     "plain"
+    ],
+    "ant": [],
+    "fam": [
+     "manifestation",
+     "manifesto",
+     "manifestly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:documentation",
+   "en": "documentation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "документация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something transposed from a thought to a document; the written account of an idea",
+     "ru": "документация"
+    },
+    {
+     "pos": "noun",
+     "def": "Documentation provides official information or evidence, it may also serve as a form of record",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Documents that explain the operation of a particular machine or software program",
+     "ru": "документация"
+    },
+    {
+     "pos": "noun",
+     "def": "A documentary",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "certification",
+     "corroboration"
+    ],
+    "ant": [],
+    "fam": [
+     "document"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:socialist",
+   "en": "socialist",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "социалистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The level of socialism that a person practices",
+     "ru": "социалистический"
+    },
+    {
+     "pos": "noun",
+     "def": "a political advocate of socialism",
+     "ru": "социалист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "capitalist",
+     "capitalistic"
+    ],
+    "fam": [
+     "socialism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spotlight",
+   "en": "spotlight",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "прожектор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bright, directional light or lamp, especially one used to illuminate the focus or center of attention on a stage",
+     "ru": "прожектор"
+    },
+    {
+     "pos": "noun",
+     "def": "The spotlight is the center of attention, the most important part of something",
+     "ru": "центр внимания",
+     "ex": "Some people enjoy the spotlight."
+    },
+    {
+     "pos": "noun",
+     "def": "The circle of light that a spotlight makes is also called a spotlight",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A showcase",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you spotlight something, you illuminate it with a spotlight",
+     "ru": "освещать",
+     "ex": "We spotlight the star, but the supporting cast has all the great lines in this scene."
+    },
+    {
+     "pos": "verb",
+     "def": "To draw attention to",
+     "ru": null,
+     "ex": "The news series served to spotlight corruption."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "glare",
+     "limelight"
+    ],
+    "ant": [],
+    "fam": [
+     "spot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:loss-making",
+   "en": "loss-making",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "убыточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "costing more to run than it earns",
+     "ru": "убыточный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

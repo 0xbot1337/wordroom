@@ -1,0 +1,665 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:constructor",
+   "en": "constructor",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "конструктор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who, or thing that, constructs",
+     "ru": "конструктор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who creates crossword puzzles",
+     "ru": "конструктор"
+    },
+    {
+     "pos": "noun",
+     "def": "A company which, or individual who, builds racing vehicles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A class method that creates and initializes each instance of an object",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "builder"
+    ],
+    "ant": [],
+    "fam": [
+     "construct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nucleotide",
+   "en": "nucleotide",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "нуклеотид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a phosphoric ester of a nucleoside; the basic structural unit of nucleic acids (DNA or RNA)",
+     "ru": "нуклеотид"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "base"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reprise",
+   "en": "reprise",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "реприза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A repetition of a phrase, a return to an earlier theme, or a second rendition or version of a song in a programme or musical",
+     "ru": "реприза"
+    },
+    {
+     "pos": "noun",
+     "def": "The repeated appearance of an action",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A renewal of a failed attack, after going back into the en garde position",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A taking by way of retaliation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To repeat or resume an action",
+     "ru": "повторять",
+     "ex": "The aging actress played the role she played in her youth, as if to reprise it."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:aerobic",
+   "en": "aerobic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "аэробный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a living thing is aerobic, it needs oxygen to survive",
+     "ru": "аэробный",
+     "ex": "The bacteria require an aerobic environment to grow."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to aerobics",
+     "ru": null,
+     "ex": "She does aerobic exercise three times a week."
+    },
+    {
+     "pos": "adj",
+     "def": "Of exercise, performed while maintaining a sufficient supply of oxygen to meet bodily energy needs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "anaerobic"
+    ],
+    "fam": [
+     "aerobics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:signage",
+   "en": "signage",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "вывески",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "signs collectively",
+     "ru": "вывески",
+     "ex": "The signage at the airport is designed to point the way clearly to important locations."
+    },
+    {
+     "pos": "noun",
+     "def": "A sign, a signboard",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sign"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mammalian",
+   "en": "mammalian",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "как млекопитающее",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Like a mammal",
+     "ru": "как млекопитающее"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, mammals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any mammal",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:radiology",
+   "en": "radiology",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "радиология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Radiology is the specialty of medical imaging (x-rays) and its interpretation for the diagnosis and treatment of disease",
+     "ru": "радиология"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "radiological",
+     "radiologist",
+     "radio"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:salle",
+   "en": "salle",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "фехтовальный зал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fencing school",
+     "ru": "фехтовальный зал"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:federalist",
+   "en": "federalist",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "федералист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Advocate of federalism",
+     "ru": "федералист"
+    },
+    {
+     "pos": "noun",
+     "def": "Supporter of the view that the province of Québec should remain within the Canadian federal system; an opponent of Québec‐based separatism or sovereigns",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A covenantalist",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to federalism, or its advocates",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "federalism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bouncy",
+   "en": "bouncy",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "живой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is bouncy, they are lively; they are energetic",
+     "ru": "живой",
+     "ex": "bouncy music"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is bouncy, it is easy to bounce",
+     "ru": null,
+     "ex": "You can’t play tennis without a bouncy ball."
+    },
+    {
+     "pos": "noun",
+     "def": "An excessively bouncing pitch in kickball",
+     "ru": null,
+     "ex": "Hey! We said no bouncies!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "live",
+     "lively",
+     "resilient"
+    ],
+    "ant": [],
+    "fam": [
+     "bounce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reprisal",
+   "en": "reprisal",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "расправа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of retaliation",
+     "ru": "расправа"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:exponent",
+   "en": "exponent",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "сторонник; степень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who expounds, represents or advocates",
+     "ru": "сторонник; степень"
+    },
+    {
+     "pos": "noun",
+     "def": "The number by which a value (called the base) is said to be raised to a power in exponentiation: for example, the 3 in 2³=8",
+     "ru": "степень; экспонент"
+    },
+    {
+     "pos": "noun",
+     "def": "A phonological manifestation of a morphosyntactic property; in layman's terms, the expression of one or more grammatical properties by sound",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An exponent is the number of times something is multiplied by itself",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "advocate",
+     "proponent"
+    ],
+    "ant": [],
+    "fam": [
+     "exponential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reclamation",
+   "en": "reclamation",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "восстановление; мелиорация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of reclaiming or the state of being reclaimed",
+     "ru": "восстановление"
+    },
+    {
+     "pos": "noun",
+     "def": "The recovery of a wasteland, or of flooded land so it can be cultivated",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "rehabilitation",
+     "renewal"
+    ],
+    "ant": [],
+    "fam": [
+     "reclaim"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:retinal",
+   "en": "retinal",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "сетчаточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is retinal, it is related to the retina",
+     "ru": "сетчаточный"
+    },
+    {
+     "pos": "noun",
+     "def": "either of two yellow to red retinal pigments formed from rhodopsin by the action of light",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "retina"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thermodynamics",
+   "en": "thermodynamics",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "термодинамика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Thermodynamics is the science of the conversions between heat and other forms of energy",
+     "ru": "термодинамика"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "thermodynamic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bistro",
+   "en": "bistro",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "бистро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bistro is a small restaurant",
+     "ru": "бистро"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:delineate",
+   "en": "delineate",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "изображать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "trace the shape of",
+     "ru": "изображать"
+    },
+    {
+     "pos": "verb",
+     "def": "To depict, represent with pictures",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To describe or depict with words or gestures",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To outline or mark out",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "define"
+    ],
+    "ant": [],
+    "fam": [
+     "delineation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:schism",
+   "en": "schism",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "схизма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A split within Christianity whereby a group is no longer in communion with the Church or its ecclesiastical authorities",
+     "ru": "схизма"
+    },
+    {
+     "pos": "noun",
+     "def": "A split or separation within a group or organization, typically caused by discord",
+     "ru": null,
+     "ex": "A schism broke the organization into two rivals."
+    },
+    {
+     "pos": "noun",
+     "def": "A movement or organization that splits off from a larger body",
+     "ru": null,
+     "ex": "He founded a schism that eventually rivaled the original organization in size."
+    },
+    {
+     "pos": "noun",
+     "def": "A formal division or split within a religious body",
+     "ru": "схизма",
+     "ex": "The schism between Sunnis and Shias happened quite early in Islamic history."
+    },
+    {
+     "pos": "verb",
+     "def": "To split, divide (a group or organization)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "split",
+     "division",
+     "separation"
+    ],
+    "ant": [
+     "unity"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thoroughfare",
+   "en": "thoroughfare",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "проход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A passage; a way through",
+     "ru": "проход"
+    },
+    {
+     "pos": "noun",
+     "def": "A thoroughfare is a road that connects one area with another",
+     "ru": "главная дорога; оживлённая дорога"
+    },
+    {
+     "pos": "noun",
+     "def": "An unobstructed waterway allowing passage for ships",
+     "ru": "канал; водный путь"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of going through; passage; travel, transit",
+     "ru": null,
+     "ex": "The sign leading to the other carriage reads: No thoroughfare."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "passage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:deliverance",
+   "en": "deliverance",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "спасение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of setting free or extricating from danger, imprisonment, bondage, evil, etc",
+     "ru": "спасение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of delivering or conveying something",
+     "ru": "доставка; привоз"
+    },
+    {
+     "pos": "noun",
+     "def": "Delivery in childbirth",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "rescue",
+     "delivery",
+     "saving",
+     "release",
+     "liberation"
+    ],
+    "ant": [],
+    "fam": [
+     "deliver"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,651 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:tiredness",
+   "en": "tiredness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "усталость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's tiredness is how tired they are",
+     "ru": "усталость"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "fatigue",
+     "weariness"
+    ],
+    "ant": [],
+    "fam": [
+     "tired"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:humanize",
+   "en": "humanize",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "очеловечить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make more humane",
+     "ru": "очеловечить"
+    },
+    {
+     "pos": "verb",
+     "def": "To make sympathetic or relatable",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make humane",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "dehumanize"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:papaya",
+   "en": "papaya",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "папайя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The fruit of the papaya tree",
+     "ru": "папайя"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of tree that has big, yellow fruit",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Papaya is an orange color that is like that of papaya flesh",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:carpool",
+   "en": "carpool",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "совместная поездка на машине; карпулинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Carpool is an arrangement where people share a car with other passengers to save the cost of operating the car",
+     "ru": "совместная поездка на машине",
+     "ex": "The neighbors decided on a carpool to get their kids to school, so that they wouldn't each have to drive every day."
+    },
+    {
+     "pos": "noun",
+     "def": "The group of people who participate in such a pool",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you carpool, you travel together in via a carpool",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:landlady",
+   "en": "landlady",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "хозяйка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A landlady is a woman who rents out land or a building",
+     "ru": "хозяйка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "land"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ungodly",
+   "en": "ungodly",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "нечестивый; неверующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a person: lacking reverence for God; of an action: not in accordance with God's will or religious teachings",
+     "ru": "нечестивый; неверующий"
+    },
+    {
+     "pos": "adj",
+     "def": "Immoral, sinful, or wicked",
+     "ru": null,
+     "ex": "People often turn to ungodly ideas as an emotional response to trauma."
+    },
+    {
+     "pos": "adj",
+     "def": "Extreme; unreasonable",
+     "ru": null,
+     "ex": "We had to start our journey at an ungodly hour."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "sinful",
+     "irreverent"
+    ],
+    "ant": [
+     "pious",
+     "godly",
+     "observant"
+    ],
+    "fam": [
+     "godly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rosy",
+   "en": "rosy",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "розовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is rosy, its scent or color resembles a rose",
+     "ru": "розовый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of any reddish hue from bright pink to the color of ruddy cheeks in a light-skinned person",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Optimistic",
+     "ru": "розовый; радужный"
+    },
+    {
+     "pos": "adj",
+     "def": "Otherwise resembling a rose, as for example in scent of perfume",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make pinkish in colour",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To present in a deceptively optimistic or positive light",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pink"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:antibacterial",
+   "en": "antibacterial",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "антибактериальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Killing or inhibiting bacteria",
+     "ru": "антибактериальный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bacterial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:recollect",
+   "en": "recollect",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "вспоминать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you recollect something, you collect it again",
+     "ru": "вспоминать",
+     "ex": "I remember the concert clearly, but I can't recollect why I had decided to go there."
+    },
+    {
+     "pos": "verb",
+     "def": "To compose oneself",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "think",
+     "remember",
+     "recall",
+     "retrieve"
+    ],
+    "ant": [],
+    "fam": [
+     "recollection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:antivirus",
+   "en": "antivirus",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "антивирус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A program for a computer that keep computer viruses out the computer. Usually, this program will take viruses out of the computer too",
+     "ru": "антивирус"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scythe",
+   "en": "scythe",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "коса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scythe-shaped blade attached to ancient war chariots",
+     "ru": "коса"
+    },
+    {
+     "pos": "noun",
+     "def": "An instrument for mowing grass, grain, etc. by hand, composed of a long, curving blade with a sharp concave edge, fastened to a long handle called a snath",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The tenth Lenormand card",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cut with a scythe",
+     "ru": "косить; скосить"
+    },
+    {
+     "pos": "verb",
+     "def": "To use a scythe",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:indescribable",
+   "en": "indescribable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неописуемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is too unusual, extreme, or incomprehensible to describe",
+     "ru": "неописуемый",
+     "ex": "He proved it with indescribable mathematics."
+    },
+    {
+     "pos": "adj",
+     "def": "Exceeding all description",
+     "ru": "неописуемый",
+     "ex": "Our hotel had an indescribable view of the Bay of Naples."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unspeakable"
+    ],
+    "ant": [],
+    "fam": [
+     "describe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:thoughtless",
+   "en": "thoughtless",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "бездумный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "showing lack of careful thought",
+     "ru": "бездумный"
+    },
+    {
+     "pos": "adj",
+     "def": "Inconsiderate, inattentive",
+     "ru": null,
+     "ex": "A thoughtless remark."
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking thought or consideration",
+     "ru": null,
+     "ex": "The debate turned into thoughtless bickering."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "careless",
+     "insensitive",
+     "mindless"
+    ],
+    "ant": [
+     "thoughtful"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gymnastic",
+   "en": "gymnastic",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "гимнастический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to gymnastics",
+     "ru": "гимнастический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the gymnasia (ancient Greek schools)",
+     "ru": null,
+     "ex": "gymnastic dialogues"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "athletic",
+     "acrobatic"
+    ],
+    "ant": [],
+    "fam": [
+     "gymnastics",
+     "gymnast"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:caring",
+   "en": "caring",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "заботливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A caring person is a compassionate, kind, and thoughtful person",
+     "ru": "заботливый",
+     "ex": "She's a very caring person; she always has a kind word for everyone."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of one who cares",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:striking",
+   "en": "striking",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "поразительный; впечатляющий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Making a strong impression",
+     "ru": "поразительный; впечатляющий",
+     "ex": "He looked quite striking in his new suit and tie."
+    },
+    {
+     "pos": "adj",
+     "def": "On strike, taking part in industrial action",
+     "ru": null,
+     "ex": "a striking employee"
+    },
+    {
+     "pos": "noun",
+     "def": "The act by which something strikes or is struck",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "dramatic",
+     "spectacular",
+     "arresting"
+    ],
+    "ant": [],
+    "fam": [
+     "strikingness",
+     "strike",
+     "strikingly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:distinguished",
+   "en": "distinguished",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "выдающийся; видный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Celebrated, well-known or eminent because of achievements or rank; prestigious",
+     "ru": "выдающийся; видный",
+     "ex": "The lecture was attended by many distinguished mathematicians."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a dignified appearance or demeanor",
+     "ru": null,
+     "ex": "Her father was a distinguished gentleman, albeit a poor one."
+    },
+    {
+     "pos": "adj",
+     "def": "Specified, noted",
+     "ru": "заданный"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "grand",
+     "imposing"
+    ],
+    "ant": [
+     "mediocre",
+     "despised"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rhinoceros",
+   "en": "rhinoceros",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "носорог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rhinoceros is a large gray mammal with thick skin and a horn on its head",
+     "ru": "носорог"
+    },
+    {
+     "pos": "noun",
+     "def": "An ungulate mammal of the superfamily Rhinocerotoidea, including the hornless Paraceratherium",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rhino"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hemp",
+   "en": "hemp",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "конопля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Hemp is a herb that cannabis is produced from",
+     "ru": "конопля"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:willing",
+   "en": "willing",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "готовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are willing to do something, you are ready to do it",
+     "ru": "готовый",
+     "ex": "If my boyfriend isn't willing to change his drinking habits, I will split up with him."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ready",
+     "prepared"
+    ],
+    "ant": [
+     "unwilling"
+    ],
+    "fam": [
+     "willingness"
+    ],
+    "coll": [
+     "willing and able"
+    ]
+   }
+  }
+ ]
+}

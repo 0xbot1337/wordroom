@@ -1,0 +1,816 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:inseparable",
+   "en": "inseparable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неразлучный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unable to be separated; bound together permanently",
+     "ru": "неразлучный"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that cannot be separated from something else",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "indivisible"
+    ],
+    "ant": [
+     "divisible",
+     "separable"
+    ],
+    "fam": [
+     "separable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:disorganized",
+   "en": "disorganized",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "дезорганизованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking skills for organizing one's affairs",
+     "ru": "дезорганизованный",
+     "ex": "He is quite disorganized and has difficulty planning his day or remembering when his homework is due."
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking order or organization; confused; chaotic",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "lacking order or methodical arrangement or function",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unorganized",
+     "confused",
+     "chaotic"
+    ],
+    "ant": [
+     "organized",
+     "organised"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:setup",
+   "en": "setup",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "установка; обстановка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A setup is an equipment that is designed for a specific use",
+     "ru": "установка; обстановка",
+     "ex": "The laboratory included an elaborate setup for measuring the energy."
+    },
+    {
+     "pos": "noun",
+     "def": "A setup is the way in which something is organized or arranged",
+     "ru": "условия; обстановка",
+     "ex": "The classroom setup was simple and efficient."
+    },
+    {
+     "pos": "noun",
+     "def": "A situation orchestrated to frame someone; a covert effort to place the blame on somebody",
+     "ru": "подстава",
+     "ex": "Trust me, that was a setup!"
+    },
+    {
+     "pos": "noun",
+     "def": "The process or instance of arranging resources for performing a specific operation, as a run of a particular product",
+     "ru": null,
+     "ex": "A simple setup on the bottling line involves reloading bottles and labels; emptying, cleaning, and reloading the tanks; and a test run."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "apparatus"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:finale",
+   "en": "finale",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "финал; заключение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The grand end of something, especially of a show or piece of music",
+     "ru": "финал; заключение"
+    },
+    {
+     "pos": "noun",
+     "def": "The chronological conclusion of a series of narrative works",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "coda"
+    ],
+    "ant": [
+     "premiere"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:operative",
+   "en": "operative",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "действенный; рабочий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Effectual or important",
+     "ru": "действенный; рабочий",
+     "ex": "He's usually in a good mood — the operative word there being \"usually\". Today was a disaster."
+    },
+    {
+     "pos": "adj",
+     "def": "Functional, in working order",
+     "ru": "действующий; работающий"
+    },
+    {
+     "pos": "adj",
+     "def": "being in force or having or exerting force",
+     "ru": null,
+     "ex": "an operative motive"
+    },
+    {
+     "pos": "adj",
+     "def": "effective; producing a desired effect",
+     "ru": null,
+     "ex": "an operative dose, rule, or penalty"
+    },
+    {
+     "pos": "noun",
+     "def": "An operative is an employee with some particular function or skill",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An operative is a spy, secret agent, or detective",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "operate",
+     "operation",
+     "cooperative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cyber",
+   "en": "cyber",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "кибер-",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or having to do with, the Internet; alternative form of cyber-",
+     "ru": "кибер-"
+    },
+    {
+     "pos": "adj",
+     "def": "Cybergoth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Everything having to do with the Internet considered collectively",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Everything having to do with digital threats considered collectively: cybersecurity, cyberterrorism, cyberwarfare, cyberweapons, and so on",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pixel",
+   "en": "pixel",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пиксель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pixel is a unit of a computer image",
+     "ru": "пиксель"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the squares that make up a work of pixel art or a zoomed-in image in a computer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of measure used in screen displays, resolutions, and similar visual media that represents either linear measure or area",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To create computer graphics by editing individual pixels",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cellular",
+   "en": "cellular",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "клеточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is cellular, it is about a cell or cells",
+     "ru": "клеточный"
+    },
+    {
+     "pos": "adj",
+     "def": "Light to mid-weight, having a regular cell-like construction with small perforations, generally woven; (of a garment) made of such a fabric",
+     "ru": null,
+     "ex": "a cellular sports shirt"
+    },
+    {
+     "pos": "adj",
+     "def": "Using cells ",
+     "ru": null,
+     "ex": "cellular network"
+    },
+    {
+     "pos": "adj",
+     "def": "Using such a network",
+     "ru": null,
+     "ex": "cellular phone"
+    },
+    {
+     "pos": "noun",
+     "def": "A mobile phone",
+     "ru": null,
+     "ex": "If there's no answer on his office landline then you should call his cellular."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cell"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:alloy",
+   "en": "alloy",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сплав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An alloy is made by mixing one metal with another metal or a metalloid",
+     "ru": "сплав"
+    },
+    {
+     "pos": "noun",
+     "def": "An admixture; something added which stains, taints etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fusion, marriage or combination",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce the purity of by mixing with a less valuable substance",
+     "ru": "сплавлять металлы",
+     "ex": "to alloy gold with silver or copper, or silver with copper"
+    },
+    {
+     "pos": "verb",
+     "def": "To alloy means to mix metals together to make an alloy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "metal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:authorization",
+   "en": "authorization",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "разрешение; санкция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "authorization is an act of authorising",
+     "ru": "разрешение; санкция"
+    },
+    {
+     "pos": "noun",
+     "def": "An authorization is a permission to do something",
+     "ru": null,
+     "ex": "I've got authorization. Call the office and you'll see."
+    },
+    {
+     "pos": "noun",
+     "def": "An authorization is a document giving formal sanction, permission or warrant",
+     "ru": null,
+     "ex": "Can I see your authorization?"
+    },
+    {
+     "pos": "noun",
+     "def": "Permission, possibly limited, to spend funds for a specific budgetary purpose",
+     "ru": null,
+     "ex": "We've had the authorization for years, but we've never gotten an appropriation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mandate"
+    ],
+    "ant": [],
+    "fam": [
+     "authorize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:crusade",
+   "en": "crusade",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "крестовый поход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the Papally-endorsed military expeditions undertaken by the Christians of Latin Europe in the 11th to 13th centuries to reconquer the Levant…",
+     "ru": "крестовый поход"
+    },
+    {
+     "pos": "noun",
+     "def": "A grand, concerted effort towards some purportedly worthy cause",
+     "ru": "крестовый поход"
+    },
+    {
+     "pos": "noun",
+     "def": "Any war instigated and blessed by the Church for alleged religious ends, (especially) papal-sanctioned military campaigns against infidels or heretics",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a grand concerted effort toward some purportedly worthy cause",
+     "ru": null,
+     "ex": "He crusaded against similar injustices for the rest of his life."
+    },
+    {
+     "pos": "verb",
+     "def": "To go on a military crusade",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "cause",
+     "drive",
+     "campaign",
+     "movement",
+     "effort"
+    ],
+    "ant": [],
+    "fam": [
+     "crusader"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:homeowner",
+   "en": "homeowner",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "домовладелец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A homeowner is someone who owns their home",
+     "ru": "домовладелец"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who does not have the title to a house, but has possession and is paying for it in installments",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "householder"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:continuation",
+   "en": "continuation",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "продолжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A continuation is something that follows or extends an earlier part",
+     "ru": "продолжение"
+    },
+    {
+     "pos": "noun",
+     "def": "That which extends, increases, supplements, or carries on",
+     "ru": null,
+     "ex": "the continuation of a story"
+    },
+    {
+     "pos": "noun",
+     "def": "A representation of an execution state of a program at a certain point in time",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A successful shot that, despite a foul, is made with a single continuous motion beginning before the foul",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "continuance",
+     "propagation"
+    ],
+    "ant": [
+     "termination"
+    ],
+    "fam": [
+     "continue"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:propel",
+   "en": "propel",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "двигать; продвигать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you propel something, you move it in a certain direction",
+     "ru": "двигать; продвигать"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide an impetus for nonphysical change; to cause to arrive to a certain situation or result",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "rest"
+    ],
+    "fam": [
+     "propellant",
+     "propulsion",
+     "propeller"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:countdown",
+   "en": "countdown",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "обратный отсчёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A count backward in fixed units to the time of some event, especially the launch of a space vehicle",
+     "ru": "обратный отсчёт"
+    },
+    {
+     "pos": "noun",
+     "def": "The acts of preparation carried out during this period",
+     "ru": "обратный отсчёт"
+    },
+    {
+     "pos": "noun",
+     "def": "A countdown is an act of counting numbers in reverse until it reaches zero",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:baton",
+   "en": "baton",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "жезл; палочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ceremonial staff of a field marshal or a similar high-ranking military office",
+     "ru": "жезл; палочка"
+    },
+    {
+     "pos": "noun",
+     "def": "A staff or truncheon, used for various purposes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The stick of a conductor in musical performances",
+     "ru": "дирижёрская палочка",
+     "ex": "The conductor raised his baton and the orchestra fell silent."
+    },
+    {
+     "pos": "noun",
+     "def": "A baton is held by a runner during a relay race",
+     "ru": "палочка; эстафетная палочка",
+     "ex": "In the relay race, the runner dropped the baton."
+    },
+    {
+     "pos": "verb",
+     "def": "To strike with a baton",
+     "ru": "бить дубинкой",
+     "ex": "She passed the baton to her successor after retiring."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "wand",
+     "club"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:culminate",
+   "en": "culminate",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "достигать вершины",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something culminates, it is said that it is at the highest point or reached its greatest altitude",
+     "ru": "достигать вершины",
+     "ex": "The tower culminates in a point."
+    },
+    {
+     "pos": "verb",
+     "def": "reach the highest altitude or the meridian, of a celestial body",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "reach the highest or most decisive point",
+     "ru": null,
+     "ex": "Their messy breakup culminated in a restraining order."
+    },
+    {
+     "pos": "verb",
+     "def": "end, especially to reach a final or climactic stage",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the culmen",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Growing upward, as opposed to lateral growth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "climax",
+     "peak"
+    ],
+    "ant": [],
+    "fam": [
+     "culmination"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:satire",
+   "en": "satire",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сатира",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a genre of literature and performing arts, in which shortcomings are held up to ridicule, ideally with the intent of shaming others",
+     "ru": "сатира"
+    },
+    {
+     "pos": "noun",
+     "def": "A satirical work",
+     "ru": null,
+     "ex": "a stinging satire of American politics."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "irony",
+     "sarcasm"
+    ],
+    "ant": [],
+    "fam": [
+     "satirical",
+     "satirist",
+     "satirize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blockade",
+   "en": "blockade",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "блокада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any form of formal isolation or inhibition of something, especially with the force of law or arms",
+     "ru": "блокада"
+    },
+    {
+     "pos": "noun",
+     "def": "The physical blocking or surrounding of a place, especially a port, in order to prevent commerce and traffic in or out",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Inhibition of the activity (function) of chemical messengers or their receptors, such as (often) receptor antagonism",
+     "ru": null,
+     "ex": "beta-blockade"
+    },
+    {
+     "pos": "noun",
+     "def": "A blockade refers to ships or armies used to block a port or city",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "impose a blockade on",
+     "ru": "заблокировать; блокировать"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "block"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:onward",
+   "en": "onward",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "вперёд",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a forward direction",
+     "ru": "вперёд"
+    },
+    {
+     "pos": "adj",
+     "def": "Moving forward",
+     "ru": null,
+     "ex": "There was an onward rush as the gates opened."
+    },
+    {
+     "pos": "adj",
+     "def": "Advanced in a forward direction or toward an end",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To keep going; to progress or persevere",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forth",
+     "forward",
+     "onwards"
+    ],
+    "ant": [
+     "backwards",
+     "backward"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

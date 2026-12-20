@@ -1,0 +1,606 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:sesame",
+   "en": "sesame",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "кунжут",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The seed of this plant",
+     "ru": "кунжут"
+    },
+    {
+     "pos": "noun",
+     "def": "A tropical Asian plant (Sesamum indicum) bearing small flat seeds used as food and as a source of oil",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "benny"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mistakenly",
+   "en": "mistakenly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "ошибочно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "By accident; by mistake; in error (without intention to do so)",
+     "ru": "ошибочно",
+     "ex": "Today I mistakenly took your packed lunch to work."
+    },
+    {
+     "pos": "adv",
+     "def": "Wrongly; erroneously",
+     "ru": null,
+     "ex": "I mistakenly assumed that the shop was still there."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "erroneously"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:doctorate",
+   "en": "doctorate",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "докторская степень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Doctorate is the highest degree available to someone from a college or educational organization",
+     "ru": "докторская степень"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "doctoral"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:peso",
+   "en": "peso",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "песо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A former unit of currency in Spain and Spain's colonies, worth 8 reales; the Spanish dollar",
+     "ru": "песо"
+    },
+    {
+     "pos": "noun",
+     "def": "The circulating currency of various Spanish-speaking American countries and the Philippines",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ancestral",
+   "en": "ancestral",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "потомственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is ancestral, it is related to or derived from an ancestor or ancestors",
+     "ru": "потомственный",
+     "ex": "an ancestral estate"
+    },
+    {
+     "pos": "noun",
+     "def": "An ancestor or forbear",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An elderly relative",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "hereditary"
+    ],
+    "ant": [],
+    "fam": [
+     "ancestor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:responder",
+   "en": "responder",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "спасатель; сотрудник экстренных служб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A responder is a person who responds to an emergency situation",
+     "ru": "спасатель",
+     "ex": "911 responders arrived at the scene within five minutes after the call."
+    },
+    {
+     "pos": "noun",
+     "def": "A responder is a person who responds to something or someone",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "respondent"
+    ],
+    "ant": [],
+    "fam": [
+     "respond"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:jay",
+   "en": "jay",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "сойка; джей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the numerous species of birds belonging to several genera within the family Corvidae, including Garrulus, Cyanocitta, Aphelocoma, Perisoreus",
+     "ru": "сойка; джей"
+    },
+    {
+     "pos": "noun",
+     "def": "The name of the Latin script letter J/j",
+     "ru": "джей; йот"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various other birds of similar appearance and behaviour",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The Indian roller, Coracias benghalensis",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "blue jay"
+    ]
+   }
+  },
+  {
+   "key": "C1:conspire",
+   "en": "conspire",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "сговариваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If people are conspiring, they are making secret plans together, usually to cause harm",
+     "ru": "сговариваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To work together to bring about",
+     "ru": null,
+     "ex": "Rain and sweat conspired to smudge her mascara."
+    },
+    {
+     "pos": "verb",
+     "def": "To agree, to concur to one end",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "conjure",
+     "cabal"
+    ],
+    "ant": [],
+    "fam": [
+     "conspiracy",
+     "conspirator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heartfelt",
+   "en": "heartfelt",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "искренний; сердечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "sincerely earnest",
+     "ru": "искренний; сердечный",
+     "ex": "a heartfelt apology"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dear",
+     "earnest",
+     "devout",
+     "true",
+     "genuine",
+     "sincere"
+    ],
+    "ant": [],
+    "fam": [
+     "heart"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reborn",
+   "en": "reborn",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "возрождённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Revived or regenerated, especially emotionally or spiritually",
+     "ru": "возрождённый"
+    },
+    {
+     "pos": "adj",
+     "def": "If a person is reborn, he is reincarnated",
+     "ru": "воскрешённый; перевоплощённый"
+    },
+    {
+     "pos": "noun",
+     "def": "A manufactured vinyl doll that has been transformed to resemble a human baby with as much realism as possible",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:big time",
+   "en": "big time",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "высший уровень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the highest level of an occupation (especially in entertainment)",
+     "ru": "высший уровень"
+    },
+    {
+     "pos": "adv",
+     "def": "By a large margin; with great significance",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:avert",
+   "en": "avert",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "отводить; отвести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you avert your eyes, your face, or yourself from something, you turn away from it",
+     "ru": "отводить; отвести",
+     "ex": "I averted my eyes while my friend typed in her password."
+    },
+    {
+     "pos": "verb",
+     "def": "To ward off, or prevent, the occurrence or effects of",
+     "ru": "отразить; отражать",
+     "ex": "How can the danger be averted?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "avoid",
+     "deflect"
+    ],
+    "ant": [],
+    "fam": [
+     "aversion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:arid",
+   "en": "arid",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "сухой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If an environment is arid, it is too dry to support plant life",
+     "ru": "сухой",
+     "ex": "The cake was arid."
+    },
+    {
+     "pos": "adj",
+     "def": "Describing a very dry climate. Typically defined as less than 25 cm or 10 inches of rainfall annually",
+     "ru": null,
+     "ex": "Deserts are known for being arid."
+    },
+    {
+     "pos": "adj",
+     "def": "Devoid of value",
+     "ru": null,
+     "ex": "The millionaire viewed his gift as arid."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "wet",
+     "moist",
+     "damp",
+     "drenched"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:solidarity",
+   "en": "solidarity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "солидарность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bond of unity or agreement between individuals, united around a common goal or against a common enemy",
+     "ru": "солидарность",
+     "ex": "A long time union member himself, Phil showed solidarity with the picketing grocery store workers by shopping at a competing, unionized store."
+    },
+    {
+     "pos": "noun",
+     "def": "Willingness to support another person in a difficult position or needs affection",
+     "ru": null,
+     "ex": "Only the solidarity provided by her siblings allowed Margaret to cope with her mother's harrowing death."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:negotiator",
+   "en": "negotiator",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "посредник; переговорщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A diplomat, moderator",
+     "ru": "посредник; переговорщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A negotiator is a person who discuss something with someone to achieve an agreement",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "negotiate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rancher",
+   "en": "rancher",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ранчеро; скотовод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who operates a ranch",
+     "ru": "ранчеро"
+    },
+    {
+     "pos": "noun",
+     "def": "A ranch-style house",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ranch"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:exceedingly",
+   "en": "exceedingly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "чрезвычайно; крайне",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "to an extreme degree",
+     "ru": "чрезвычайно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "extremely",
+     "super",
+     "whopping",
+     "deathly",
+     "extraordinarily"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:town hall",
+   "en": "town hall",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "мэрия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A building that houses the local government offices of a town",
+     "ru": "мэрия"
+    },
+    {
+     "pos": "noun",
+     "def": "The town council",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A widely accessible meeting, particularly where the audience is allowed to interact with the speakers",
+     "ru": null,
+     "ex": "The president plans to speak to a town hall of employees at its headquarters on Monday."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:world record",
+   "en": "world record",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "мировой рекорд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the best record in the whole world",
+     "ru": "мировой рекорд"
+    },
+    {
+     "pos": "noun",
+     "def": "Any characteristic or accomplishment that exceeds all other instances of that characteristic or accomplishment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:international law",
+   "en": "international law",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "международное право",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the body of laws governing relations between nations",
+     "ru": "международное право"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

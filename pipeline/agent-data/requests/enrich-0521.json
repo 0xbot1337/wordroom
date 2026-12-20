@@ -1,0 +1,869 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:diagnosis",
+   "en": "diagnosis",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "диагноз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Diagnosis is the doctor's process of identifying an medical problem",
+     "ru": "диагноз",
+     "ex": "Diagnosis is a challenging art informed by wide-ranging science."
+    },
+    {
+     "pos": "noun",
+     "def": "identifying the nature or cause of some phenomenon",
+     "ru": "диагноз",
+     "ex": "Diagnosis is part of being an automotive mechanic."
+    },
+    {
+     "pos": "noun",
+     "def": "A written description of a species or other taxon serving to distinguish that species from all others; especially a description written and published in Latin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diagnose",
+     "diagnostic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:commentary",
+   "en": "commentary",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "комментарий; репортаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commentary is a series of comments about an event",
+     "ru": "комментарий; репортаж"
+    },
+    {
+     "pos": "noun",
+     "def": "An oral relation of an event, especially broadcast by television or radio, as it occurs",
+     "ru": "репортаж",
+     "ex": "We listened to the football commentary while watching the match."
+    },
+    {
+     "pos": "noun",
+     "def": "A brief account of transactions or events written hastily, as if for a memorandum",
+     "ru": null,
+     "ex": "Caesar's Commentaries on the Gallic War"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "comment"
+    ],
+    "ant": [],
+    "fam": [
+     "commentate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:feminist",
+   "en": "feminist",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "феминистский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to or in accordance with feminism",
+     "ru": "феминистский"
+    },
+    {
+     "pos": "noun",
+     "def": "A feminist is a person who believes in feminism",
+     "ru": "феминист"
+    },
+    {
+     "pos": "noun",
+     "def": "a supporter of feminism",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "feminism",
+     "feminine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:algorithm",
+   "en": "algorithm",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "алгоритм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An algorithm is a set of steps that reliably solve certain types of problems, such as sorting things alphabetically or doing long division",
+     "ru": "алгоритм"
+    },
+    {
+     "pos": "noun",
+     "def": "A flow chart illustrating a decision-making process for human users, especially health care professionals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A software system that makes decisions for end users on a platform; (in particular, social media) the algorithmic curation system on social media feeds",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "algorithmic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:submission",
+   "en": "submission",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "подача; представление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of submitting or yielding; surrender",
+     "ru": "подача; представление"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of submitting or giving e.g. a completed piece of work",
+     "ru": null,
+     "ex": "Any submissions received after Friday will have marks deducted for lateness."
+    },
+    {
+     "pos": "noun",
+     "def": "A submission hold in wrestling, mixed martial arts, or other combat sports",
+     "ru": "захват; сабмишн"
+    },
+    {
+     "pos": "noun",
+     "def": "Submission is the act of accepting that somebody has power over you",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "entry",
+     "concession",
+     "deference",
+     "capitulation"
+    ],
+    "ant": [
+     "control",
+     "rebellion"
+    ],
+    "fam": [
+     "submit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spouse",
+   "en": "spouse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "супруг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person's partner in marriage",
+     "ru": "супруг",
+     "ex": "People should treat their spouses with respect."
+    },
+    {
+     "pos": "verb",
+     "def": "To wed; to espouse",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "partner",
+     "mate"
+    ],
+    "ant": [],
+    "fam": [
+     "spousal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:cluster",
+   "en": "cluster",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "скопление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bunch or group of several discrete items that are close to each other",
+     "ru": "скопление",
+     "ex": "a cluster of islands"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of galaxies, nebulae, or stars that appear to the naked eye to be near each other",
+     "ru": "скопление",
+     "ex": "The Pleiades cluster contains seven bright stars."
+    },
+    {
+     "pos": "noun",
+     "def": "A group of computers that work together",
+     "ru": "кластер"
+    },
+    {
+     "pos": "noun",
+     "def": "A logical data storage unit containing one or more physical sectors)",
+     "ru": "кластер"
+    },
+    {
+     "pos": "verb",
+     "def": "To cover (with clusters); to scatter or strew in clusters (within); to distribute (objects) within such that they form clusters",
+     "ru": "расти вместе",
+     "ex": "The sea is clustered with islands."
+    },
+    {
+     "pos": "verb",
+     "def": "To collect into clusters (noun sense 1)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clump",
+     "bunch",
+     "grow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:interface",
+   "en": "interface",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "интерфейс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interface is a point or means by which two systems, devices, programs, or people interact and communicate",
+     "ru": "интерфейс",
+     "ex": "Public relations firms often serve as the interface between a company and the press."
+    },
+    {
+     "pos": "noun",
+     "def": "In object-oriented programming, a piece of code defining a set of operations that other code must implement",
+     "ru": "интерфейс",
+     "ex": "The Audio and Video classes both implement the IPlayable interface."
+    },
+    {
+     "pos": "noun",
+     "def": "The point of interconnection between systems or subsystems",
+     "ru": "интерфейс",
+     "ex": "The data is sent over the air interface to the remote system."
+    },
+    {
+     "pos": "noun",
+     "def": "The connection between a user and a machine",
+     "ru": "интерфейс",
+     "ex": "The options are selected via the user interface."
+    },
+    {
+     "pos": "verb",
+     "def": "To construct an interface for",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you interface two or more things, you connect, communicate, or interact with each other",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fluent interface",
+     "user interface"
+    ]
+   }
+  },
+  {
+   "key": "B1:grid",
+   "en": "grid",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "сетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grid is a rectangle of squares of equal size",
+     "ru": "сетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A grid is a way of delivering electricity from the power plant to its customers, connected using wire",
+     "ru": "сеть; электросеть"
+    },
+    {
+     "pos": "noun",
+     "def": "A grid is a way of marking off map into areas",
+     "ru": "сетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A tiling of the plane with regular polygons; a honeycomb",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you grid something, you mark it with a grid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enter in a grid",
+     "ru": null,
+     "ex": "On the SAT, to answer a grid-in question, you grid in your answer by filling out the ovals."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "grate"
+    ],
+    "ant": [],
+    "fam": [
+     "gridlock",
+     "gridiron"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:custody",
+   "en": "custody",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "опека; попечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Custody is the act of taking care of something or somebody as it relates to the law, usually children",
+     "ru": "опека; попечение",
+     "ex": "The court awarded custody to the child's father."
+    },
+    {
+     "pos": "noun",
+     "def": "Temporary possession or care of somebody else's property",
+     "ru": "сохранение; хранение",
+     "ex": "I couldn't pay the bill and now my passport is in custody of the hotel management."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being imprisoned or detained, usually pending a trial",
+     "ru": "заключение; арест",
+     "ex": "He was mistreated while in police custody."
+    },
+    {
+     "pos": "noun",
+     "def": "An area under the jurisdiction of a custos within the Order of Friars Minor",
+     "ru": "кустодия",
+     "ex": "The Custody of the Holy Land includes the monasteries of Bethlehem, Nazareth, and Jerusalem."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "detention",
+     "care",
+     "charge",
+     "protection",
+     "defence"
+    ],
+    "ant": [],
+    "fam": [
+     "custodial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:integrity",
+   "en": "integrity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "целостность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Integrity is the quality of being whole, not broken",
+     "ru": "целостность"
+    },
+    {
+     "pos": "noun",
+     "def": "Steadfast adherence to a strict moral or ethical code",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The quality or condition of being complete; pure",
+     "ru": "целостность"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of systems to provide timely warnings to users when they should not be used for navigation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:alien",
+   "en": "alien",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "чуждый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not belonging to the same country, land, or government, or to the citizens or subjects thereof; foreign",
+     "ru": "чуждый",
+     "ex": "alien subjects, enemies, property, or shores"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is alien, it is strange or unfamiliar to you",
+     "ru": null,
+     "ex": "principles alien to our religion"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to extraterrestrial life; typical of an extraterrestrial creature",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An alien is a person, animal, plant or thing that is not part of the group you look at",
+     "ru": "пришелец; чужак"
+    },
+    {
+     "pos": "noun",
+     "def": "Any life form of extraterrestrial or extradimensional origin",
+     "ru": "пришелец; инопланетянин"
+    },
+    {
+     "pos": "verb",
+     "def": "To estrange; to alienate",
+     "ru": "отчуждать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "foreign"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "alien spaceship"
+    ]
+   }
+  },
+  {
+   "key": "B1:portfolio",
+   "en": "portfolio",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "портфель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portfolio is a case for carrying papers, drawings, photographs, maps and other flat documents",
+     "ru": "портфель"
+    },
+    {
+     "pos": "noun",
+     "def": "A portfolio is the post and the responsibilities of a cabinet minister",
+     "ru": "портфель"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of assets; (figurative) any collection of things considered as investments or assets, (rarely) also liabilities",
+     "ru": "портфолио",
+     "ex": "I would like to introduce you to our portfolio of services."
+    },
+    {
+     "pos": "noun",
+     "def": "A portfolio is the collection of such documents",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pledge",
+   "en": "pledge",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "залог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If you made a pledge that means you made promise that you will do something",
+     "ru": "залог"
+    },
+    {
+     "pos": "noun",
+     "def": "A promise to abstain from drinking alcohol",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An asset or person temporarily handed over to guarantee the fulfilment of something promised, under threat of permanent loss of the thing handed over",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A drinking toast",
+     "ru": "тост"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a pledge is to make a serious promise or commitment to someone",
+     "ru": "обещать; пообещать",
+     "ex": "pledge allegiance to the flag"
+    },
+    {
+     "pos": "verb",
+     "def": "To deposit something as a security; to pawn",
+     "ru": "отдать в залог; отдавать в залог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "commitment",
+     "undertaking"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gravity",
+   "en": "gravity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "гравитация; сила тяжести; серьёзность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a manner that is serious and solemn",
+     "ru": "гравитация"
+    },
+    {
+     "pos": "noun",
+     "def": "The gravity of a situation is how serious and worrying it is",
+     "ru": null,
+     "ex": "I hope you appreciate the gravity of the situation."
+    },
+    {
+     "pos": "noun",
+     "def": "The lowness in pitch of a note, a sound, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Dated except in centre of gravity: specific gravity or relative density ”); also, heaviness, weight",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sobriety"
+    ],
+    "ant": [
+     "levity"
+    ],
+    "fam": [
+     "grave",
+     "gravitate",
+     "gravitation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sanction",
+   "en": "sanction",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "санкция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sanction is an approval by an authority that makes something valid",
+     "ru": "санкция",
+     "ex": "The whalers had been operating in the contested waters off the island with sanction from the Japanese government."
+    },
+    {
+     "pos": "noun",
+     "def": "A sanction is a penalty, punishment intended to ensure compliance",
+     "ru": "наказание; санкция",
+     "ex": "The United States enacted a new round of sanctions against the apartheid regime of South Africa."
+    },
+    {
+     "pos": "noun",
+     "def": "A law, treaty, or contract, or a clause within a law, treaty, or contract, specifying any of the above",
+     "ru": "санкция"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is being sanctioned, it was given official authorization or approval",
+     "ru": "санкционировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To ratify; to make valid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "countenance",
+     "endorsement",
+     "warrant",
+     "authorization",
+     "assent",
+     "fiat"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:operational",
+   "en": "operational",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "действующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is operational, it works and is ready to be used",
+     "ru": "действующий"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is operational, it is effective",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Effective or operative",
+     "ru": "действующий"
+    },
+    {
+     "pos": "adj",
+     "def": "Determined by means of practical measures",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "operation",
+     "operationally"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:vulnerable",
+   "en": "vulnerable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "уязвимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is vulnerable, it can be harmed or attacked easily",
+     "ru": "уязвимый",
+     "ex": "You are vulnerable to be bullied by someone at school."
+    },
+    {
+     "pos": "adj",
+     "def": "Open to disclosing one's inner thoughts and feelings, acting in spite of one's instinct to self-preservation",
+     "ru": null,
+     "ex": "It's okay to get vulnerable every now and again."
+    },
+    {
+     "pos": "adj",
+     "def": "at moderate risk of extinction though not quite endangered",
+     "ru": null,
+     "ex": "Welsh is merely a vulnerable language, but Irish and Scottish Gaelic are definitely endangered."
+    },
+    {
+     "pos": "adj",
+     "def": "More likely to be exposed to malicious programs or viruses",
+     "ru": null,
+     "ex": "a vulnerable PC with no antivirus software"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "invulnerable",
+     "strong",
+     "powerful",
+     "durable"
+    ],
+    "fam": [
+     "vulnerability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:opt",
+   "en": "opt",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "решать; выбирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you opt out of something, you choose not to do it",
+     "ru": "решать; выбирать",
+     "ex": "He opted not to go."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "choose",
+     "prefer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:chronic",
+   "en": "chronic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "хронический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Being problematic over an extended period of time",
+     "ru": "хронический",
+     "ex": "chronic unemployment; chronic poverty; chronic anger; chronic life"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, suffering from an affliction that is prolonged or slow to heal",
+     "ru": "хронический",
+     "ex": "Chronic patients must learn to live with their condition."
+    },
+    {
+     "pos": "adj",
+     "def": "Prolonged or slow to heal",
+     "ru": "хронический",
+     "ex": "chronic cough; chronic headache; chronic illness"
+    },
+    {
+     "pos": "adj",
+     "def": "habitual",
+     "ru": null,
+     "ex": "He's a chronic smoker."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is chronic, such as a criminal reoffender or a person with chronic disease",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A condition of extended duration, either continuous or marked by frequent recurrence",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "acute"
+    ],
+    "fam": [
+     "chronically"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

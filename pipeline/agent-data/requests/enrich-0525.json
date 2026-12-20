@@ -1,0 +1,856 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:governance",
+   "en": "governance",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "управление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Governance is the process of governing",
+     "ru": "управление"
+    },
+    {
+     "pos": "noun",
+     "def": "The specific system by which a political system is ruled",
+     "ru": "управление"
+    },
+    {
+     "pos": "noun",
+     "def": "The group of people who make up an administrative body",
+     "ru": "руководство"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being governed",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "administration",
+     "government",
+     "organization",
+     "establishment",
+     "organisation",
+     "brass"
+    ],
+    "ant": [],
+    "fam": [
+     "govern"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:disclose",
+   "en": "disclose",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "раскрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To uncover; physically expose to view",
+     "ru": "раскрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To expose to the knowledge of others; to make known; state openly; reveal (something)",
+     "ru": "раскрывать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reveal",
+     "expose",
+     "divulge",
+     "uncover",
+     "unveil",
+     "break"
+    ],
+    "ant": [
+     "withhold"
+    ],
+    "fam": [
+     "disclosure",
+     "close"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:successor",
+   "en": "successor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "преемник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who inherits some title or office",
+     "ru": "преемник",
+     "ex": "George W. Bush was successor to Bill Clinton as President of the US."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who follows next in order",
+     "ru": "наследник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who inherits a title or office",
+     "ru": "наследник; правопреемник"
+    },
+    {
+     "pos": "noun",
+     "def": "The integer, ordinal number or cardinal number immediately following another",
+     "ru": null,
+     "ex": "A limit ordinal is not the successor of any ordinal."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "replacement"
+    ],
+    "ant": [
+     "predecessor"
+    ],
+    "fam": [
+     "succeed"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:configuration",
+   "en": "configuration",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "конфигурация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The configuration of something is the way its parts are arranged or combined",
+     "ru": "конфигурация"
+    },
+    {
+     "pos": "noun",
+     "def": "The form of a thing, as depending on the relative placement of the parts of a thing's shape",
+     "ru": null,
+     "ex": "The engineers tested several configurations of the new device."
+    },
+    {
+     "pos": "noun",
+     "def": "The aspect of the planets; the face of the horoscope, according to the relative positions of the planets at any time",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The arrangement of electrons in an atom, molecule, or other physical structure like a crystal",
+     "ru": "конфигурация"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "constellation"
+    ],
+    "ant": [],
+    "fam": [
+     "configure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:plea",
+   "en": "plea",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "заявление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which is alleged or pleaded, in defense or in justification",
+     "ru": "заявление"
+    },
+    {
+     "pos": "noun",
+     "def": "An appeal, petition, urgent prayer or entreaty",
+     "ru": null,
+     "ex": "a plea for mercy"
+    },
+    {
+     "pos": "noun",
+     "def": "An excuse; an apology",
+     "ru": "оправдание; предлог"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is alleged by a party in support of his cause",
+     "ru": "иск; жалоба"
+    },
+    {
+     "pos": "verb",
+     "def": "To plead; to argue",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "plea bargain"
+    ]
+   }
+  },
+  {
+   "key": "B2:tolerance",
+   "en": "tolerance",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "терпимость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tolerance is the ability to accept the opinions, beliefs and customs of other people",
+     "ru": "терпимость"
+    },
+    {
+     "pos": "noun",
+     "def": "The variation or deviation from a standard, especially the maximum permitted variation in an engineering measurement",
+     "ru": "допуск",
+     "ex": "Our customers can generally accept ten times the tolerance which we can achieve in our machining operations."
+    },
+    {
+     "pos": "noun",
+     "def": "Resistance to drunkenness",
+     "ru": null,
+     "ex": "Since he hadn't had any alcohol in years, his tolerance was very low, and it only took two drinks for him to get sloshed."
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of the body to accept a tissue graft without rejection",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To design or engineer a material to a specified tolerance",
+     "ru": "устанавливать допуск"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "indulgence"
+    ],
+    "ant": [
+     "intolerance"
+    ],
+    "fam": [
+     "tolerate",
+     "tolerant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:threshold",
+   "en": "threshold",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "порог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A threshold is the bottom part of a door that a person crosses to enter",
+     "ru": "порог"
+    },
+    {
+     "pos": "noun",
+     "def": "The outset of something; the point of entry, or the beginning of an action",
+     "ru": "начало; преддверие",
+     "ex": "on the threshold of maturity"
+    },
+    {
+     "pos": "noun",
+     "def": "An entrance; the door or gate of a house",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any end or boundary",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "doorstep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:comparable",
+   "en": "comparable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "сравнимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If two things are comparable, then they are similar and can be compared to one another",
+     "ru": "сравнимый",
+     "ex": "An elephant is comparable in size to a double-decker bus."
+    },
+    {
+     "pos": "adj",
+     "def": "Similar (to); like",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Constituting a pair in a particular partial order",
+     "ru": null,
+     "ex": "Six and forty-two are comparable in the divides order, but six and nine are not."
+    },
+    {
+     "pos": "adj",
+     "def": "Having comparative and superlative forms",
+     "ru": null,
+     "ex": "\"Big\" is a comparable adjective because it can take the forms \"bigger\" and \"biggest\"; \"unique\" and \"amazing\", in contrast, are not comparable adjectives."
+    },
+    {
+     "pos": "noun",
+     "def": "Something suitable for comparison",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "incomparable"
+    ],
+    "fam": [
+     "compare",
+     "incomparable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:timber",
+   "en": "timber",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "балка; древесина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A heavy wooden beam, generally a whole log that has been squared off and used to provide heavy support for something such as a roof",
+     "ru": "балка; древесина",
+     "ex": "the timbers of a ship"
+    },
+    {
+     "pos": "noun",
+     "def": "Timber is trees and forests used as a source of wood",
+     "ru": null,
+     "ex": "collect timber"
+    },
+    {
+     "pos": "noun",
+     "def": "Wood that has been pre-cut and is ready for use in construction",
+     "ru": "пиломатериалы; лесоматериал"
+    },
+    {
+     "pos": "noun",
+     "def": "Material for any structure",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To timber is to use wood as a support or frame",
+     "ru": "обшивать деревом",
+     "ex": "timbering a roof"
+    },
+    {
+     "pos": "verb",
+     "def": "To light or land on a tree",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used by loggers to warn others that a tree being felled is falling",
+     "ru": "поберегись"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lumber",
+     "forest"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:viral",
+   "en": "viral",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "вирусный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Caused by a virus",
+     "ru": "вирусный",
+     "ex": "viral infection"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is viral, it is related to or caused by a virus",
+     "ru": null,
+     "ex": "viral DNA"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the nature of an informatic virus; able to spread copies of itself to other computers",
+     "ru": "вирусный"
+    },
+    {
+     "pos": "adj",
+     "def": "Spread by word of mouth with minimal intervention, in order to create buzz and interest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A viral is a video, image or text shared on the internet for humorous, political or marketing purposes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "antiviral"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vendor",
+   "en": "vendor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "продавец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vendor is a person or a company that sells things",
+     "ru": "продавец"
+    },
+    {
+     "pos": "noun",
+     "def": "A vending machine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bundle third-party dependencies with the source code for one's own program",
+     "ru": null,
+     "ex": "I distributed my application with a vendored copy of Perl so that it wouldn't use the system copies of Perl where it is installed."
+    },
+    {
+     "pos": "verb",
+     "def": "As the software vendor, to bundle one's own, possibly modified version of dependencies with a standard program",
+     "ru": null,
+     "ex": "Strawberry Perl contains vendored copies of some CPAN modules, designed to allow them to run on Windows."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seller",
+     "marketer"
+    ],
+    "ant": [],
+    "fam": [
+     "vend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:defect",
+   "en": "defect",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "дефект; недостаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fault or malfunction",
+     "ru": "дефект; недостаток",
+     "ex": "a defect in the ear or eye; a defect in timber or iron; a defect of memory or judgment"
+    },
+    {
+     "pos": "noun",
+     "def": "The quantity or amount by which anything falls short",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A part by which a figure or quantity is wanting or deficient",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To abandon or turn against; to cease or change one's loyalty, especially from a military organisation or political party",
+     "ru": "изменять; дезертировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To desert one's army, to flee from combat",
+     "ru": "дезертировать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "flaw",
+     "fault",
+     "red",
+     "damage",
+     "desert",
+     "bug"
+    ],
+    "ant": [],
+    "fam": [
+     "defection",
+     "defector"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:simulation",
+   "en": "simulation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "симуляция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A simulation of an event is when people make something that looks like the event happening, but it isn't real",
+     "ru": "симуляция",
+     "ex": "Despite extensive simulation in the design phase, the aircraft failed to behave as expected."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that simulates a system or environment in order to predict actual behaviour",
+     "ru": null,
+     "ex": "This exercise is a simulation of actual battle conditions."
+    },
+    {
+     "pos": "noun",
+     "def": "Assuming an appearance which is feigned, or not true",
+     "ru": "симуляция"
+    },
+    {
+     "pos": "noun",
+     "def": "A video game designed to convey a more or less realistic experience, as of a sport or warfare",
+     "ru": null,
+     "ex": "Some kids in the classroom will be playing simulations after school."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "simulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:comeback",
+   "en": "comeback",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "возвращение; камбэк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A comeback is a return to a good state or condition",
+     "ru": "возвращение; камбэк",
+     "ex": "That fad went out with the eighties, but I think it's making a comeback."
+    },
+    {
+     "pos": "noun",
+     "def": "A retort or answer, particularly a quick or clever one",
+     "ru": null,
+     "ex": "I wish I had thought of a quick comeback for his comment."
+    },
+    {
+     "pos": "noun",
+     "def": "An occurrence of an athlete or sports team in a competition overcoming a substantial disadvantage in points to win or draw",
+     "ru": "камбэк"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "retort",
+     "return",
+     "counter",
+     "replication"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:communist",
+   "en": "communist",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "коммунистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is communist, it supports the belief of communism",
+     "ru": "коммунистический"
+    },
+    {
+     "pos": "noun",
+     "def": "a socialist who advocates communism",
+     "ru": "коммунист"
+    },
+    {
+     "pos": "noun",
+     "def": "Any revolutionary or subversive radical",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "red"
+    ],
+    "ant": [],
+    "fam": [
+     "communism",
+     "commune"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:momentum",
+   "en": "momentum",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "импульс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the product of a body's mass and its velocity",
+     "ru": "импульс"
+    },
+    {
+     "pos": "noun",
+     "def": "The impetus, either of a body in motion, or of an idea or course of events; a moment",
+     "ru": "импульс; толчок"
+    },
+    {
+     "pos": "noun",
+     "def": "an impelling force or strength",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The surmise of an accelerated price trend in the analysis (technical or fundamental) of an asset",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "impulse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:disclosure",
+   "en": "disclosure",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "раскрытие; разглашение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Disclosure is the act of revealing new information",
+     "ru": "раскрытие; разглашение"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is disclosed; a previously hidden fact or series of facts that is made known",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The making known of a previously hidden fact or series of facts to another party; the act of disclosing",
+     "ru": null,
+     "ex": "get full disclosure"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "revelation",
+     "revealing"
+    ],
+    "ant": [
+     "closure"
+    ],
+    "fam": [
+     "disclose"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:optical",
+   "en": "optical",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "оптический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is optical, it is related to sight, optics or visible light",
+     "ru": "оптический",
+     "ex": "A microscope is an optical instrument."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to visible light",
+     "ru": "оптический",
+     "ex": "Optical telescopes don't work when it is cloudy."
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or using sight",
+     "ru": null,
+     "ex": "Strabismus is an optical defect."
+    },
+    {
+     "pos": "adj",
+     "def": "Incorporating light-sensitive devices",
+     "ru": "оптический",
+     "ex": "An optical switch opens the door automatically."
+    },
+    {
+     "pos": "noun",
+     "def": "Any special effect requiring laboratory work on the film",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "optical illusion"
+    ]
+   }
+  },
+  {
+   "key": "B2:specialized",
+   "en": "specialized",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "специализированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Highly skilled in, or specifically adapted to, a specific field",
+     "ru": "специализированный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lad",
+   "en": "lad",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "парень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boy",
+     "ru": "парень"
+    },
+    {
+     "pos": "noun",
+     "def": "A familiar term of address for a young man",
+     "ru": "молодой человек",
+     "ex": "Come here, lad, and help me shift these boxes."
+    },
+    {
+     "pos": "noun",
+     "def": "A groom who works with horses",
+     "ru": "помощник конюха"
+    },
+    {
+     "pos": "noun",
+     "def": "A hedonistic or irresponsible young man; a Jack the lad",
+     "ru": null,
+     "ex": "I think he reckons he’s a bit of a lad."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fellow",
+     "chap",
+     "bloke",
+     "cuss"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

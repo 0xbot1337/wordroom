@@ -1,0 +1,911 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:shelf",
+   "en": "shelf",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "полка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flat, rigid structure, fixed at right angles to a wall or forming a part of a cabinet, desk, etc., and used to display, store, or support objects",
+     "ru": "полка",
+     "ex": "We keep the old newspapers on the bottom shelf of the cupboard, and our photos on the top shelf."
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity of such an object",
+     "ru": null,
+     "ex": "a shelf of videos"
+    },
+    {
+     "pos": "noun",
+     "def": "A reef, sandbar, or shoal",
+     "ru": "шельф"
+    },
+    {
+     "pos": "noun",
+     "def": "A projecting ledge that resembles such an object",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shelfy",
+     "shelve"
+    ],
+    "coll": [
+     "top shelf",
+     "dust the shelves",
+     "bottom shelf"
+    ]
+   }
+  },
+  {
+   "key": "A1:ribbon",
+   "en": "ribbon",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "лента; бант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "notion consisting of a narrow strip of fine material used for trimming",
+     "ru": "лента; бант"
+    },
+    {
+     "pos": "noun",
+     "def": "a long strip of inked material for making characters on paper with a typewriter",
+     "ru": "лента"
+    },
+    {
+     "pos": "noun",
+     "def": "An awareness ribbon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A narrow strip or shred",
+     "ru": null,
+     "ex": "a steel or magnesium ribbon"
+    },
+    {
+     "pos": "verb",
+     "def": "To decorate with ribbon",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stripe or streak",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "thread",
+     "bow"
+    ],
+    "ant": [],
+    "fam": [
+     "ribbony"
+    ],
+    "coll": [
+     "blue ribbon",
+     "ribbon fern",
+     "ribbon tree",
+     "ribbon worm",
+     "red ribbon",
+     "yellow ribbon"
+    ]
+   }
+  },
+  {
+   "key": "A1:burger",
+   "en": "burger",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "гамбургер; бургер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Short name for a hamburger",
+     "ru": "гамбургер; бургер"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar sandwich or patty",
+     "ru": null,
+     "ex": "She was planning to have a burger for dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "Any sandwich that uses two bread rolls or buns ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hamburger",
+     "beefburger"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "veggie burger",
+     "flip burgers",
+     "beef burger",
+     "burger joint"
+    ]
+   }
+  },
+  {
+   "key": "A1:pardon",
+   "en": "pardon",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "прощение; извинение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pardon is given when someone is forgiven",
+     "ru": "прощение; извинение"
+    },
+    {
+     "pos": "noun",
+     "def": "a warrant granting release from punishment for an offense",
+     "ru": "помилование",
+     "ex": "The President[…]shall have Power to grant Reprieves and Pardons for Offences against the United States, except in Cases of Impeachment."
+    },
+    {
+     "pos": "verb",
+     "def": "When you pardon someone, you forgive them",
+     "ru": "миловать"
+    },
+    {
+     "pos": "verb",
+     "def": "To refrain from exacting as a penalty",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Often used when someone does not understand what another person says",
+     "ru": "что вы сказали; прошу прощения"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "forgiveness",
+     "clemency"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "free pardon",
+     "beg your pardon"
+    ]
+   }
+  },
+  {
+   "key": "A1:supermarket",
+   "en": "supermarket",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "супермаркет; магазин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A supermarket is a big store that sells groceries, as well as other common household things like clothing",
+     "ru": "супермаркет; магазин",
+     "ex": "I went to the supermarket to buy some food."
+    },
+    {
+     "pos": "noun",
+     "def": "A chain of such stores",
+     "ru": "супермаркет"
+    },
+    {
+     "pos": "noun",
+     "def": "A one-stop shop; a place offering a range of products or services",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "market"
+    ],
+    "coll": [
+     "social supermarket",
+     "local supermarket",
+     "big supermarket"
+    ]
+   }
+  },
+  {
+   "key": "A1:bean",
+   "en": "bean",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "фасоль; боб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Beans are the seeds of one family of plants that people often cook and eat",
+     "ru": "фасоль; боб"
+    },
+    {
+     "pos": "noun",
+     "def": "The edible seedpod of such a plant",
+     "ru": "боб",
+     "ex": "Green beans, also called French beans, can be pickled."
+    },
+    {
+     "pos": "noun",
+     "def": "A bean-like seed of some other plants, especially coffee",
+     "ru": "боб; стручок"
+    },
+    {
+     "pos": "noun",
+     "def": "The large edible seed of such a plant ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "hit on the head, especially with a pitched baseball",
+     "ru": null,
+     "ex": "The pitcher beaned the batter, rather than letting him hit another home run."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "beanie"
+    ],
+    "coll": [
+     "bean dip",
+     "goa bean",
+     "pea bean",
+     "wax bean",
+     "coffee beans",
+     "spill the beans",
+     "green beans",
+     "jelly bean"
+    ]
+   }
+  },
+  {
+   "key": "A1:hometown",
+   "en": "hometown",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "родной город",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An individual’s place of birth, childhood home, or place of main residence",
+     "ru": "родной город"
+    },
+    {
+     "pos": "noun",
+     "def": "Designating a decision or judgement that is biased, or perceived to be biased, in favour of local preference",
+     "ru": null,
+     "ex": "hometown decision, hometown verdict"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "small hometown",
+     "leave your hometown",
+     "my hometown",
+     "return to your hometown"
+    ]
+   }
+  },
+  {
+   "key": "A1:grandparent",
+   "en": "grandparent",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "дедушка; бабушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's grandparent is the parent of their parent. It is one's grandmother or grandfather",
+     "ru": "дедушка; бабушка"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "visit your grandparents"
+    ]
+   }
+  },
+  {
+   "key": "A1:rabbit",
+   "en": "rabbit",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кролик; крольчиха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mammal with long ears",
+     "ru": "кролик; крольчиха",
+     "ex": "The pioneers survived by eating the small game they could get: rabbits, squirrels and occasionally a raccoon."
+    },
+    {
+     "pos": "noun",
+     "def": "The meat from this animal",
+     "ru": null,
+     "ex": "She was cooking rabbit stew for dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "the fur of a rabbit",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A runner in a distance race whose goal is mainly to set the pace, either to tire a specific rival so that a teammate can win or to help another break a record",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To flee",
+     "ru": "охотиться на кроликов или зайцев",
+     "ex": "The informant seemed skittish, as if he was about to rabbit."
+    },
+    {
+     "pos": "verb",
+     "def": "hunt rabbits",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coney",
+     "cony",
+     "animal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rabbit meat",
+     "white rabbit",
+     "catch a rabbit",
+     "black rabbit",
+     "pet rabbit",
+     "wild rabbits"
+    ]
+   }
+  },
+  {
+   "key": "A1:pen",
+   "en": "pen",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "ручка; загон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pen is a small area with a fence around it, usually for animals",
+     "ru": "ручка; загон",
+     "ex": "There are two steers in the third pen."
+    },
+    {
+     "pos": "noun",
+     "def": "A tool, originally made from a feather but now usually a small tubular instrument, containing ink used to write or make marks",
+     "ru": "ручка; авторучка",
+     "ex": "He took notes with a pen."
+    },
+    {
+     "pos": "noun",
+     "def": "A writer, or their style",
+     "ru": "перо",
+     "ex": "He has a sharp pen."
+    },
+    {
+     "pos": "noun",
+     "def": "A pen is a writing tool that uses ink",
+     "ru": null,
+     "ex": "He's unhappy because he got pen on his new shirt."
+    },
+    {
+     "pos": "verb",
+     "def": "If you pen something, you compose it and write it down",
+     "ru": "запереть; запирать"
+    },
+    {
+     "pos": "verb",
+     "def": "To write (an article, a book, etc.)",
+     "ru": "писать; написать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cow pen",
+     "pen pal",
+     "sea pen",
+     "fountain pen",
+     "borrow a pen",
+     "red pen",
+     "blue pen"
+    ]
+   }
+  },
+  {
+   "key": "A1:bye",
+   "en": "bye",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пока; до свидания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an automatic advance to the next round in a tournament without playing an opponent",
+     "ru": "пока; до свидания",
+     "ex": "Craig's Crew plays the bye next week."
+    },
+    {
+     "pos": "noun",
+     "def": "An unspecified way or place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An extra scored when the batsmen take runs after the ball has passed the striker without hitting either the bat or the batsman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pass",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Short for goodbye; you say bye when you leave a person or people",
+     "ru": "пока; бай-бай"
+    },
+    {
+     "pos": "adj",
+     "def": "Out of the way; remote",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "goodbye",
+     "pass"
+    ],
+    "ant": [
+     "hello"
+    ],
+    "fam": [],
+    "coll": [
+     "leg bye",
+     "bye bye",
+     "bye for now",
+     "say bye"
+    ]
+   }
+  },
+  {
+   "key": "A1:evening",
+   "en": "evening",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "вечер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The time of day between afternoon and night",
+     "ru": "вечер",
+     "ex": "Toward evening, there was heavy rain."
+    },
+    {
+     "pos": "noun",
+     "def": "Period from dusk to midnight",
+     "ru": "день; вечер"
+    },
+    {
+     "pos": "noun",
+     "def": "a later concluding time period",
+     "ru": "осень жизни; закат жизни",
+     "ex": "It was the evening of the Roman Empire."
+    },
+    {
+     "pos": "noun",
+     "def": "A party or gathering held in the evening",
+     "ru": "вечеринка; суаре"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "even",
+     "eve",
+     "eventide"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "monday evening",
+     "evening reading",
+     "wonderful evening",
+     "whole evening",
+     "good evening",
+     "spend the evening",
+     "rainy evening"
+    ]
+   }
+  },
+  {
+   "key": "A1:thirteen",
+   "en": "thirteen",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "тринадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after twelve and before fourteen: ten and three",
+     "ru": "тринадцать",
+     "ex": "There are thirteen cards of each of the four suits in a deck of playing cards."
+    },
+    {
+     "pos": "noun",
+     "def": "A group of thirteen items",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:candy",
+   "en": "candy",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "конфета; леденец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Crystallized sugar formed by boiling down sugar syrup",
+     "ru": "конфета; леденец"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of confectionery of this kind",
+     "ru": "конфета; сласть"
+    },
+    {
+     "pos": "noun",
+     "def": "An accessory (bracelet, etc.) made from pony beads, associated with the rave scene",
+     "ru": null,
+     "ex": "candy kid; candy raver"
+    },
+    {
+     "pos": "noun",
+     "def": "a rich sweet made of flavored sugar and often combined with fruit or nuts",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To candy a food is to cover it in or cook it in a sugary syrup",
+     "ru": null,
+     "ex": "Fruits preserved in sugar candy over time."
+    },
+    {
+     "pos": "verb",
+     "def": "To cook in or coat with sugar syrup",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "confect"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "eat candy",
+     "cotton candy",
+     "hard candy",
+     "pink candy",
+     "candy bar"
+    ]
+   }
+  },
+  {
+   "key": "A1:daddy",
+   "en": "daddy",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "папочка; папа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Chiefly used as a term of address: a man who is not one's father, often but not necessarily older than oneself",
+     "ru": "папочка; папа",
+     "ex": "Rock ’n’ roll is cool, daddy, and you know it!"
+    },
+    {
+     "pos": "noun",
+     "def": "Also used as a term of address: a father; one's father",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Often in the form the daddy of: the most important or influential man in a field or group; a doyen",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Often in the form the daddy of: the most significant of a number of things; a perfect example",
+     "ru": null,
+     "ex": "the daddy of them all"
+    },
+    {
+     "pos": "verb",
+     "def": "To father (a child); to beget, to sire",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of or resembling a dad or father",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dad",
+     "pop",
+     "papa",
+     "pa",
+     "dada"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sugar daddy",
+     "daddy's girl",
+     "daddy's home",
+     "my daddy",
+     "mommy and daddy"
+    ]
+   }
+  },
+  {
+   "key": "A1:fourteen",
+   "en": "fourteen",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "четырнадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after thirteen and before fifteen",
+     "ru": "четырнадцать"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of fourteen things or persons",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:sailor",
+   "en": "sailor",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "моряк; матрос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who sails; one whose occupation is sailing or navigating ships or other waterborne craft",
+     "ru": "моряк; матрос",
+     "ex": "He's a talented sailor and has spent many years at sea."
+    },
+    {
+     "pos": "noun",
+     "def": "In particular, a member of the crew of a (civilian or military) vessel, as opposed to a captain, admiral, etc.; a mariner; a common seaman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who sails sailing boats as a sport or recreation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various nymphalid butterflies of the genera Neptis, Pseudoneptis and Phaedyma, having white markings on a dark base and commonly flying by gliding",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "seaman"
+    ],
+    "ant": [],
+    "fam": [
+     "sail"
+    ],
+    "coll": [
+     "sailor boy",
+     "sailor cap",
+     "sailor girl",
+     "sailor suit",
+     "old sailor",
+     "young sailor"
+    ]
+   }
+  },
+  {
+   "key": "A1:seventeen",
+   "en": "seventeen",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "семнадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after sixteen and before eighteen, represented in Roman numerals as XVII and in Arabic numerals as 17",
+     "ru": "семнадцать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:nationality",
+   "en": "nationality",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "национальность; гражданство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the status of belonging to a particular nation by birth or naturalization",
+     "ru": "национальность; гражданство",
+     "ex": "By living in the country for five years, you are entitled to get nationality."
+    },
+    {
+     "pos": "noun",
+     "def": "people having common origins or traditions and often comprising a nation",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "national"
+    ],
+    "coll": [
+     "nationality sign",
+     "double nationality",
+     "dual nationality",
+     "British nationality",
+     "Russian nationality",
+     "change nationality"
+    ]
+   }
+  },
+  {
+   "key": "A1:OK",
+   "en": "OK",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "в порядке; нормально",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "All right, acceptable, permitted",
+     "ru": "в порядке; нормально",
+     "ex": "Is it OK if I spend the night?"
+    },
+    {
+     "pos": "adj",
+     "def": "Satisfactory, reasonably good; not exceptional",
+     "ru": "нормально",
+     "ex": "The soup was OK, but the dessert was excellent."
+    },
+    {
+     "pos": "adj",
+     "def": "In good health or a good emotional state",
+     "ru": "быть в порядке; всё в порядке",
+     "ex": "He's not feeling well now, but he should be OK after some rest."
+    },
+    {
+     "pos": "adj",
+     "def": "Satisfied (with); willing to accept a state of affairs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an endorsement",
+     "ru": "добро; одобрение",
+     "ex": "We can start as soon as we get the OK."
+    },
+    {
+     "pos": "noun",
+     "def": "Karaoke",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to indicate acknowledgement or acceptance",
+     "ru": "хорошо; ладно",
+     "ex": "I promise to give it back. – OK."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "allowed",
+     "permissible"
+    ],
+    "ant": [
+     "forbidden"
+    ],
+    "fam": [],
+    "coll": [
+     "feeling ok",
+     "are you OK",
+     "feel OK",
+     "is it OK",
+     "that's OK"
+    ]
+   }
+  }
+ ]
+}

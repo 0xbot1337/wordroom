@@ -1,0 +1,666 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:under control",
+   "en": "under control",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "под контролем",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Being taken care of or being addressed",
+     "ru": "под контролем",
+     "ex": "Don't worry; the police have been called and the situation is under control."
+    },
+    {
+     "pos": "phrase",
+     "def": "Being actively controlled, or able to be actively controlled in its current state",
+     "ru": null,
+     "ex": "Throughout the turbulence encounter, the pilots kept the aircraft under control."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:crane",
+   "en": "crane",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "журавль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a tall bird with long legs and a long neck that often lives near water",
+     "ru": "журавль"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:or so",
+   "en": "or so",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "или около того",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Roughly, approximately",
+     "ru": "или около того",
+     "ex": "How many people came to the party? – Thirty or so."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:there be",
+   "en": "there be",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "есть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Of the specified thing: to exist, physically or abstractly",
+     "ru": "есть",
+     "ex": "Let there be light."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:just in time",
+   "en": "just in time",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "как раз",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "at the last possible moment",
+     "ru": "как раз",
+     "ex": "I very nearly drove into the car in front, but thankfully I managed to stop just in time."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:all the way",
+   "en": "all the way",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "полностью; до конца",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Completely, as much as possible; in full; to the end or full extent",
+     "ru": "полностью",
+     "ex": "We're with you all the way on this issue."
+    },
+    {
+     "pos": "phrase",
+     "def": "With every typical condiment or topping; with every available one",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gone",
+   "en": "gone",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "ушедший; пропавший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Away, having left",
+     "ru": "ушедший",
+     "ex": "Are they gone already?"
+    },
+    {
+     "pos": "adj",
+     "def": "used up or no longer available",
+     "ru": null,
+     "ex": "The days of my youth are gone."
+    },
+    {
+     "pos": "adj",
+     "def": "Used up",
+     "ru": null,
+     "ex": "I'm afraid all the coffee is gone."
+    },
+    {
+     "pos": "adj",
+     "def": "Broken, failed",
+     "ru": null,
+     "ex": "The bulb is gone. Can you put a new one in?"
+    },
+    {
+     "pos": "prep",
+     "def": "Past, after, later than (a time)",
+     "ru": null,
+     "ex": "You'd better hurry up, it's gone four o'clock."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prostitute",
+   "en": "prostitute",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "проститутка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who does, or offers to do, a demeaning or dishonourable activity for money or personal gain",
+     "ru": "проститутка"
+    },
+    {
+     "pos": "noun",
+     "def": "a woman who engages in sexual intercourse for money",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To offer (oneself or someone else) for sexual activity in exchange for money",
+     "ru": "заниматься проституцией"
+    },
+    {
+     "pos": "adj",
+     "def": "Taking part in promiscuous sexual activity, licentious; that is a prostitute",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "whore",
+     "tart",
+     "sellout"
+    ],
+    "ant": [],
+    "fam": [
+     "prostitution"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in general",
+   "en": "in general",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вообще",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In the general case; without further assumption; without qualification; in all respects",
+     "ru": "вообще"
+    },
+    {
+     "pos": "phrase",
+     "def": "As a rule; usually",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prank",
+   "en": "prank",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "розыгрыш; выходка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prank is an act to trick or confuse someone; a mean act",
+     "ru": "розыгрыш; выходка",
+     "ex": "play a prank"
+    },
+    {
+     "pos": "verb",
+     "def": "To trick, to joke someone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a prank call to (someone)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "prankster"
+    ],
+    "coll": [
+     "prank call",
+     "harmless prank",
+     "April Fools' prank"
+    ]
+   }
+  },
+  {
+   "key": "B2:innocence",
+   "en": "innocence",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "невиновность; невинность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Absence of responsibility for a crime, tort, etc",
+     "ru": "невиновность; невинность",
+     "ex": "Her attorney managed to convince the jury of her innocence."
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of understanding about sensitive subjects such as sexuality and crime",
+     "ru": "невинность"
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of ability or intention to harm or damage",
+     "ru": "невинность",
+     "ex": "Tests have demonstrated the innocence of this substance."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "purity"
+    ],
+    "ant": [
+     "guilt",
+     "culpability"
+    ],
+    "fam": [
+     "innocent"
+    ],
+    "coll": [
+     "protest your innocence",
+     "childlike innocence"
+    ]
+   }
+  },
+  {
+   "key": "B2:antibody",
+   "en": "antibody",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "антитело",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A protein produced by B-lymphocytes that binds to a specific antigen",
+     "ru": "антитело"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "antigen"
+    ],
+    "fam": [
+     "body"
+    ],
+    "coll": [
+     "antibodies against a virus",
+     "antibody test",
+     "monoclonal antibody"
+    ]
+   }
+  },
+  {
+   "key": "B2:hen",
+   "en": "hen",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "курица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hen is a female chicken, usually one kept for its eggs",
+     "ru": "курица"
+    },
+    {
+     "pos": "noun",
+     "def": "A hen is a woman",
+     "ru": "баба; тёлка"
+    },
+    {
+     "pos": "noun",
+     "def": "A female fish (especially a salmon or trout) or crustacean",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hen is a female bird",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hen do",
+     "hen house",
+     "hen night",
+     "blue hen"
+    ]
+   }
+  },
+  {
+   "key": "B1:mental health",
+   "en": "mental health",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "душевное здоровье; психическое здоровье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One's emotional well-being, especially with reference to one's outlook on life, ability to cope with stress or the absence of a mental disorder",
+     "ru": "душевное здоровье; психическое здоровье"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "mental illness"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:take for",
+   "en": "take for",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "принимать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To regard as",
+     "ru": "принимать",
+     "ex": "Does he take me for a fool?"
+    },
+    {
+     "pos": "phrasal",
+     "def": "To consider mistakenly",
+     "ru": "принять; принимать",
+     "ex": "Sorry, I took you for someone else."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To defraud; to rip off",
+     "ru": "раскрутить; ободрать",
+     "ex": "Pinkett is angry that George betrayed his trust and took him for $100K."
+    },
+    {
+     "pos": "phrasal",
+     "def": "Bring (a person) to acquire (a thing)",
+     "ru": null,
+     "ex": "Jim took his daughter for ice cream."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "deem"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:semantic",
+   "en": "semantic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "семантический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is semantic it is based on semantics. It is about meaning in language",
+     "ru": "семантический"
+    },
+    {
+     "pos": "adj",
+     "def": "Reflecting intended structure and meaning",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In such writing systems as the Chinese writing system, the portion of a phono-semantic character that provides an indication of its meaning",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "semantic change",
+     "semantic meaning"
+    ]
+   }
+  },
+  {
+   "key": "C1:regardless of",
+   "en": "regardless of",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "независимо от",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Without attention to; without regard for",
+     "ru": "независимо от"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:take it easy",
+   "en": "take it easy",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "не волнуйтесь",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To relax or rest",
+     "ru": "не волнуйтесь",
+     "ex": "I'm going to stay home Saturday and take it easy."
+    },
+    {
+     "pos": "interj",
+     "def": "A farewell",
+     "ru": null,
+     "ex": "I'm going home now. Take it easy."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chill"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:edition",
+   "en": "edition",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "издание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A written work edited and published, as by a certain editor or in a certain manner, or at a certain time",
+     "ru": "издание",
+     "ex": "She wanted a copy of the Clericotes edition, but had to settle for the 1921 edition. She had never liked abridged editions."
+    },
+    {
+     "pos": "noun",
+     "def": "The whole number of copies of a work printed and published at one time",
+     "ru": "выпуск; издание",
+     "ex": "The first edition was soon sold."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of the first or second sense",
+     "ru": null,
+     "ex": "What he had found was a particularly valuable first edition."
+    },
+    {
+     "pos": "noun",
+     "def": "A particular instance of an event",
+     "ru": null,
+     "ex": "The 2014 edition of the Tour de France started in Leeds, Yorkshire."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "first edition",
+     "trade edition",
+     "limited edition",
+     "cabinet edition",
+     "latest edition"
+    ]
+   }
+  },
+  {
+   "key": "B1:regional",
+   "en": "regional",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "региональный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A regional office, centre, director, etc. is the one for that region",
+     "ru": "региональный",
+     "ex": "regional playoffs"
+    },
+    {
+     "pos": "adj",
+     "def": "characteristic of a region",
+     "ru": null,
+     "ex": "regional rainfall patterns"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, one part of the body",
+     "ru": null,
+     "ex": "regional nerve block"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a state or other geographic area, denoting those parts that are not metropolitan but are somewhat densely populated and usually contain a number…",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An entity or event with scope limited to a single region",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "region",
+     "regionally"
+    ],
+    "coll": [
+     "regional power",
+     "regional economics",
+     "regional jet",
+     "regional municipality",
+     "regional airport",
+     "regional differences",
+     "regional government",
+     "regional dialect"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,754 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:substantiate",
+   "en": "substantiate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "засвидетельствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you substantiate, you verify something by providing evidence",
+     "ru": "засвидетельствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To verify something by supplying evidence; to authenticate or corroborate",
+     "ru": null,
+     "ex": "substantiate allegations"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "corroborate",
+     "support",
+     "confirm",
+     "sustain",
+     "affirm"
+    ],
+    "ant": [],
+    "fam": [
+     "unsubstantiated"
+    ],
+    "coll": [
+     "substantiate a claim"
+    ]
+   }
+  },
+  {
+   "key": "C2:hitherto",
+   "en": "hitherto",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "пока; пока что",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Up to this or that time",
+     "ru": "пока; пока что"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "heretofore",
+     "yet",
+     "so far"
+    ],
+    "ant": [
+     "from now on",
+     "anymore",
+     "hereafter",
+     "henceforth"
+    ],
+    "fam": [
+     "hither"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rife",
+   "en": "rife",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "изобилующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Abounding; present in large numbers, plentiful",
+     "ru": "изобилующий",
+     "ex": "Red deer are rife in these woodlands."
+    },
+    {
+     "pos": "adj",
+     "def": "If x is rife with y, then y is common or widespread in x, especially when y is unpleasant or bad",
+     "ru": null,
+     "ex": "Smallpox was rife after the siege had been lifted."
+    },
+    {
+     "pos": "adj",
+     "def": "Full of (mostly unpleasant or harmful things)",
+     "ru": null,
+     "ex": "Many post-colonial governments were rife with lawlessness and corruption."
+    },
+    {
+     "pos": "adv",
+     "def": "Plentifully, abundantly",
+     "ru": "обильно",
+     "ex": "The snowdrops grow rife on the slopes of Mount Pembroke."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dominant",
+     "prevalent",
+     "prevailing",
+     "predominant",
+     "pandemic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:instantaneous",
+   "en": "instantaneous",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "мгновенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "occurring with no delay",
+     "ru": "мгновенный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "instant",
+     "immediate",
+     "present",
+     "flash"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:belligerent",
+   "en": "belligerent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "воинственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be belligerent means to be very eager to fight; aggressive",
+     "ru": "воинственный"
+    },
+    {
+     "pos": "adj",
+     "def": "engaged in war",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "To be belligerent means to be currently in war",
+     "ru": "военный"
+    },
+    {
+     "pos": "noun",
+     "def": "A state or other armed participant in warfare",
+     "ru": "участник конфликта; воюющая сторона",
+     "ex": "The UN sent a treaty proposal to the belligerents."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "aggressive"
+    ],
+    "ant": [
+     "friendly",
+     "peaceful",
+     "conciliatory"
+    ],
+    "fam": [
+     "belligerence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:extracurricular",
+   "en": "extracurricular",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "внеклассный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "outside the regular academic curriculum",
+     "ru": "внеклассный",
+     "ex": "The students enjoy a number of extracurricular activities at weekends."
+    },
+    {
+     "pos": "adj",
+     "def": "outside the regular duties of your job or profession",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Extramarital",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An activity outside the normal academic curriculum",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An activity beyond official duties of a job or profession",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:materialism",
+   "en": "materialism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "материализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Constant concern over material possessions and wealth; a great or excessive regard for worldly concerns",
+     "ru": "материализм"
+    },
+    {
+     "pos": "noun",
+     "def": "The philosophical belief that nothing exists beyond what is physical",
+     "ru": "материализм"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "spirituality"
+    ],
+    "fam": [
+     "materialistic",
+     "materialist",
+     "material"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:meager",
+   "en": "meager",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "худой; тощий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having little flesh; lean; thin",
+     "ru": "худой; тощий"
+    },
+    {
+     "pos": "adj",
+     "def": "deficient in amount or quality or extent",
+     "ru": null,
+     "ex": "A meager piece of cake in one bite."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a set: such that, considered as a subset of a (usually larger) topological space, it is in a precise sense small or negligible",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Dry and harsh to the touch (e.g., as chalk)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make lean",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stingy",
+     "inadequate",
+     "paltry",
+     "measly"
+    ],
+    "ant": [
+     "ample"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tenacious",
+   "en": "tenacious",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "вязкий; упрямый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Clinging to an object or surface; adhesive",
+     "ru": "вязкий; упрямый"
+    },
+    {
+     "pos": "adj",
+     "def": "Unwilling to yield or give up; dogged",
+     "ru": "упрямый; упорный"
+    },
+    {
+     "pos": "adj",
+     "def": "sticking together",
+     "ru": "связующий"
+    },
+    {
+     "pos": "adj",
+     "def": "good at remembering",
+     "ru": "крепкий; цепкий"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "long"
+    ],
+    "ant": [],
+    "fam": [
+     "tenacity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:euphemism",
+   "en": "euphemism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "эвфемизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An euphemism is a word or a phrase used to replace another to make it less offensive",
+     "ru": "эвфемизм"
+    },
+    {
+     "pos": "noun",
+     "def": "A word or phrase that replaces another in this way",
+     "ru": "эвфемизм"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "euphemistic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:habitation",
+   "en": "habitation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "проживание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of inhabiting; state of inhabiting or dwelling, or of being inhabited; occupancy",
+     "ru": "проживание"
+    },
+    {
+     "pos": "noun",
+     "def": "A place to live; a house",
+     "ru": "место жительства; жильё"
+    },
+    {
+     "pos": "noun",
+     "def": "A group, lodge, or company, as of the Primrose League",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A farm, ranch or plantation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:resounding",
+   "en": "resounding",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "звонкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a deep, rich sound; mellow and resonant",
+     "ru": "звонкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Emphatic, noteworthy",
+     "ru": null,
+     "ex": "We had a resounding win against the rival team."
+    },
+    {
+     "pos": "adj",
+     "def": "That causes reverberation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "resonant"
+    ],
+    "ant": [],
+    "fam": [
+     "resoundingly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wallow",
+   "en": "wallow",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "валяться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To roll oneself about in something dirty, for example in mud",
+     "ru": "валяться",
+     "ex": "Pigs wallow in the mud."
+    },
+    {
+     "pos": "verb",
+     "def": "To move lazily or heavily in any medium",
+     "ru": "валяться"
+    },
+    {
+     "pos": "verb",
+     "def": "To immerse oneself in, to occupy oneself with, metaphorically",
+     "ru": "увядать; вянуть",
+     "ex": "She wallowed in her misery."
+    },
+    {
+     "pos": "verb",
+     "def": "To live or exist in filth or in a sickening manner",
+     "ru": "погрязнуть"
+    },
+    {
+     "pos": "noun",
+     "def": "A pool of water or mud in which animals wallow, or the depression left by them in the ground",
+     "ru": "лужа"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of wallowing",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Tasteless, flat",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wrack",
+   "en": "wrack",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "обломок",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To execute vengeance on; avenge",
+     "ru": "обломок"
+    },
+    {
+     "pos": "verb",
+     "def": "To worry; tease; torment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To wreck, especially a ship",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The remains of something; a wreck",
+     "ru": "обломок"
+    },
+    {
+     "pos": "noun",
+     "def": "Ruin; destruction",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "wreck"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:abhorrent",
+   "en": "abhorrent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "отвратительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Detestable or repugnant",
+     "ru": "отвратительный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is abhorrent, people dislike it",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Contrary to something; discordant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repulsive",
+     "detestable",
+     "obscene",
+     "repugnant",
+     "disgusting"
+    ],
+    "ant": [],
+    "fam": [
+     "abhor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:qualm",
+   "en": "qualm",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "тошнота; угрызения совести",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sudden sickly feeling; queasiness",
+     "ru": "тошнота; угрызения совести"
+    },
+    {
+     "pos": "noun",
+     "def": "Qualm is a feeling of apprehension, doubt, fear etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Qualm is a prick of the conscience",
+     "ru": "угрызения совести",
+     "ex": "This lawyer has no qualms about saving people who are on the wrong side of the law."
+    },
+    {
+     "pos": "verb",
+     "def": "To have a sickly feeling",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "scruple"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:plumage",
+   "en": "plumage",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "оперение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The feathers covering the body of a bird collectively",
+     "ru": "оперение"
+    },
+    {
+     "pos": "noun",
+     "def": "A person's dress, especially when elaborate or fine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person's external appearance, especially when showy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "plume"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:resuscitation",
+   "en": "resuscitation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "реанимирование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of resuscitating",
+     "ru": "реанимирование"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "resuscitate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:slither",
+   "en": "slither",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "всунуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to pass or move unobtrusively or smoothly",
+     "ru": "всунуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To slide",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A limestone rubble",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sliver",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "slide"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:resuscitate",
+   "en": "resuscitate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "оживлять; реанимировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "return to consciousness",
+     "ru": "оживлять; реанимировать",
+     "ex": "to resuscitate a drowned person"
+    },
+    {
+     "pos": "verb",
+     "def": "To regain consciousness",
+     "ru": "приходить в сознание; очнуться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "revive"
+    ],
+    "ant": [],
+    "fam": [
+     "resuscitation"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

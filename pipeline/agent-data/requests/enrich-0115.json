@@ -1,0 +1,627 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:grape juice",
+   "en": "grape juice",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "виноградный сок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the juice of grapes",
+     "ru": "виноградный сок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bottled water",
+   "en": "bottled water",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бутилированная вода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "drinking water (often spring water) that is put into bottles and offered for sale",
+     "ru": "бутилированная вода"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tourist attraction",
+   "en": "tourist attraction",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "достопримечательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place of interest where tourists visit, typically for its cultural value, beauty, or historical significance, offering leisure and amusement",
+     "ru": "достопримечательность"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:electric guitar",
+   "en": "electric guitar",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "электрогитара",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a guitar whose sound is amplified by electrical means",
+     "ru": "электрогитара",
+     "ex": "He's playing the electric guitar and she's playing the drums!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:family doctor",
+   "en": "family doctor",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "семейный врач",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A practitioner of family medicine",
+     "ru": "семейный врач"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ice cream cone",
+   "en": "ice cream cone",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "рожок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thin, conical confection baked from crepe batter, sealed at its apex, used to hold ice cream while it is being eaten",
+     "ru": "рожок"
+    },
+    {
+     "pos": "noun",
+     "def": "Such a holder filled with ice cream",
+     "ru": "рожок; трубочка",
+     "ex": "We bought some ice cream cones from the ice cream van in the park."
+    },
+    {
+     "pos": "noun",
+     "def": "An edible holder, usually sweet and usually a baked good, for ice cream",
+     "ru": null,
+     "ex": "They've still got plenty of ice cream left, but they're out of ice cream cones, so they're serving only in paper cups right now."
+    },
+    {
+     "pos": "noun",
+     "def": "Any sweet, edible cone or half-open cylinder which can be used in this fashion; often made with wafer or waffle techniques",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "cone",
+     "poke",
+     "cornet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mountain bike",
+   "en": "mountain bike",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "горный велосипед",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bicycle with a sturdy frame and fat tires; originally designed for riding in mountainous country",
+     "ru": "горный велосипед"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:public holiday",
+   "en": "public holiday",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "общественный праздник; праздник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A national or regional holiday from work on a specific day, usually for cultural reasons or celebrations",
+     "ru": "общественный праздник; праздник"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "national holiday",
+     "pH"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:public library",
+   "en": "public library",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "публичная библиотека; общественная библиотека",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a nonprofit library maintained for public use",
+     "ru": "публичная библиотека; общественная библиотека"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pizzeria",
+   "en": "pizzeria",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "пиццерия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pizzeria is a restaurant that sells pizzas",
+     "ru": "пиццерия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:changing room",
+   "en": "changing room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "раздевалка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room, especially in a gym, sports center, school, swimming pool, etc, designed for people to change their clothes",
+     "ru": "раздевалка",
+     "ex": "We changed into our swimsuits in the changing room next to the pool."
+    },
+    {
+     "pos": "noun",
+     "def": "A room or enclosure, e.g. in a clothes shop, where people try on clothes they are interested in buying",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dressing room",
+     "locker room"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:youth hostel",
+   "en": "youth hostel",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "хостел; общежитие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inexpensive supervised lodging place, primarily for young people",
+     "ru": "хостел; общежитие"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hostel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:swimming trunks",
+   "en": "swimming trunks",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шорты для плавания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "swimsuit worn by men while swimming",
+     "ru": "шорты для плавания",
+     "ex": "After class, Nick changed into his swimming trunks and dived into the pool."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:chart",
+   "en": "chart",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "график",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tabular presentation of data; a table",
+     "ru": "график"
+    },
+    {
+     "pos": "noun",
+     "def": "A map of seas or oceans",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A map illustrating the geography of a specific phenomenon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A ranked listing of competitors, as of recorded music",
+     "ru": "чарт",
+     "ex": "They're at the top of the charts again this week."
+    },
+    {
+     "pos": "verb",
+     "def": "If you chart something, you record it in a chart",
+     "ru": null,
+     "ex": "chart the seas"
+    },
+    {
+     "pos": "verb",
+     "def": "plan in detail",
+     "ru": null,
+     "ex": "Let's chart how we're going to get from here to there."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "graph"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pie chart",
+     "bar chart"
+    ]
+   }
+  },
+  {
+   "key": "A2:contrast",
+   "en": "contrast",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "контраст",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Contrasts are the differences you find when you compare something or someone",
+     "ru": "контраст",
+     "ex": "The red and the orange don't have much contrast between them — I can hardly tell them apart."
+    },
+    {
+     "pos": "noun",
+     "def": "A difference between two objects, people or concepts",
+     "ru": null,
+     "ex": "Israel is a country of many contrasts."
+    },
+    {
+     "pos": "noun",
+     "def": "A control on a television, etc, that adjusts the amount of contrast in the images being displayed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is opposite of or strikingly different from something else",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put in opposition to show or emphasize differences",
+     "ru": "противопоставлять"
+    },
+    {
+     "pos": "verb",
+     "def": "To form a contrast",
+     "ru": null,
+     "ex": "Foreground and background strongly contrast."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "in contrast",
+     "by contrast",
+     "contrast set",
+     "contrast agent",
+     "stark contrast",
+     "sharp contrast",
+     "contrast sharply"
+    ]
+   }
+  },
+  {
+   "key": "A2:commitment",
+   "en": "commitment",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "обязательство; приверженность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Act of assuming a financial obligation at a future date",
+     "ru": "обязательство; приверженность"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of sending a legislative bill to committee for review",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the act of binding yourself (intellectually or emotionally) to a course of action",
+     "ru": "обязательство; приверженность"
+    },
+    {
+     "pos": "noun",
+     "def": "Official consignment sending a person to prison or a mental health institution",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "loyalty",
+     "dedication",
+     "allegiance",
+     "obligation"
+    ],
+    "ant": [],
+    "fam": [
+     "commit"
+    ],
+    "coll": [
+     "commitment ring",
+     "strong commitment",
+     "unwavering commitment"
+    ]
+   }
+  },
+  {
+   "key": "A2:screw",
+   "en": "screw",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "винт; шуруп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A simple machine, a helical inclined plane",
+     "ru": "винт; шуруп"
+    },
+    {
+     "pos": "noun",
+     "def": "a fastener with a tapered threaded shank and a slotted head",
+     "ru": "винт; шуруп"
+    },
+    {
+     "pos": "noun",
+     "def": "A ship's propeller",
+     "ru": "винт; пропеллер"
+    },
+    {
+     "pos": "noun",
+     "def": "An Archimedes screw",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you screw in a screw, you put it into a piece of wood by turning it",
+     "ru": "привинчивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cheat someone or ruin their chances in a game or other situation",
+     "ru": "одурачивать; облапошивать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jailer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cap screw",
+     "lag screw",
+     "screw eye",
+     "screw key",
+     "have a screw loose"
+    ]
+   }
+  },
+  {
+   "key": "A2:elsewhere",
+   "en": "elsewhere",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "в другом месте",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In another place. If something is elsewhere it is somewhere else; it is not here",
+     "ru": "в другом месте"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:successfully",
+   "en": "successfully",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "успешно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a successful way; with success; without failing",
+     "ru": "успешно",
+     "ex": "He successfully climbed the mountain."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "properly",
+     "efficiently",
+     "adequately",
+     "favorably",
+     "satisfactorily"
+    ],
+    "ant": [
+     "unsuccessfully"
+    ],
+    "fam": [
+     "successful"
+    ],
+    "coll": [
+     "successfully completed"
+    ]
+   }
+  },
+  {
+   "key": "A2:angel",
+   "en": "angel",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ангел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An incorporeal and holy or semidivine messenger from a deity or other divine entity, traditionally depicted as a youthful, winged figure in flowing robes",
+     "ru": "ангел"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the lowest order of such beings, below virtues",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is kind or selfless",
+     "ru": null,
+     "ex": "Thanks for making me breakfast in bed, you little angel."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is pure or innocent",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "angelic",
+     "angelical"
+    ],
+    "coll": [
+     "angel cake",
+     "blue angel",
+     "guardian angel"
+    ]
+   }
+  }
+ ]
+}

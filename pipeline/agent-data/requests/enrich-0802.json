@@ -1,0 +1,705 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:clergyman",
+   "en": "clergyman",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "священник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A clergyman is a formal leader within established religions",
+     "ru": "священник"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "layman"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cohesion",
+   "en": "cohesion",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "сцепление; связь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cohesion is the act or state of sticking together",
+     "ru": "сцепление; связь",
+     "ex": "Unit cohesion is important in the military."
+    },
+    {
+     "pos": "noun",
+     "def": "Various intermolecular forces that hold solids and liquids together",
+     "ru": "сцепление; когезия"
+    },
+    {
+     "pos": "noun",
+     "def": "Growing together of normally distinct parts of a plant",
+     "ru": "срастание"
+    },
+    {
+     "pos": "noun",
+     "def": "Degree to which functionally related elements in a system belong together",
+     "ru": "связность"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "coherence"
+    ],
+    "ant": [
+     "adhesion"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:assorted",
+   "en": "assorted",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "разный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is assorted, it is made of different kinds or types of things",
+     "ru": "разный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "mixed",
+     "miscellaneous",
+     "motley",
+     "sundry"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unintended",
+   "en": "unintended",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "непреднамеренный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not intended; unplanned",
+     "ru": "непреднамеренный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "incidental",
+     "unintentional"
+    ],
+    "ant": [
+     "intended"
+    ],
+    "fam": [],
+    "coll": [
+     "unintended consequences"
+    ]
+   }
+  },
+  {
+   "key": "C1:contaminant",
+   "en": "contaminant",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "контаминант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A contaminant is a substance that makes something impure",
+     "ru": "контаминант",
+     "ex": "Put the lid on the jar to keep contaminants out."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "contamination"
+    ],
+    "ant": [],
+    "fam": [
+     "contaminate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rower",
+   "en": "rower",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "гребец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who rows",
+     "ru": "гребец"
+    },
+    {
+     "pos": "noun",
+     "def": "A rowing machine",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "row"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lifeline",
+   "en": "lifeline",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "спасательный трос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A line to which a drowning or falling victim may cling",
+     "ru": "спасательный трос"
+    },
+    {
+     "pos": "noun",
+     "def": "A source of salvation in a crisis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A means or route for transporting indispensable supplies",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "On the deck of a boat, a line to which one can attach oneself to stay aboard on rough seas",
+     "ru": "спасательный трос"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "life"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:undead",
+   "en": "undead",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "нежить",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Pertaining to a corpse, though having qualities of life",
+     "ru": "нежить"
+    },
+    {
+     "pos": "adj",
+     "def": "Being animate, though non-living",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A creature that is undead; that is, dead but still animate",
+     "ru": "нежить"
+    },
+    {
+     "pos": "noun",
+     "def": "Those who are undead",
+     "ru": null,
+     "ex": "In the zombie movie, an army of the undead accosted some unsuspecting teenagers."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dead"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:resell",
+   "en": "resell",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "перепродать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you resell something, you sell it again",
+     "ru": "перепродать"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:remuneration",
+   "en": "remuneration",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "вознаграждение; оплата",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A remuneration is a reward for providing goods or services",
+     "ru": "вознаграждение; оплата"
+    },
+    {
+     "pos": "noun",
+     "def": "A payment for work done; wages, salary, emolument",
+     "ru": "зарплата; заработная плата"
+    },
+    {
+     "pos": "noun",
+     "def": "A recompense for a loss; compensation",
+     "ru": "возмещение; компенсация"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "pay",
+     "wage",
+     "salary",
+     "earnings",
+     "reward"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pulpit",
+   "en": "pulpit",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "кафедра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pulpit is a raised platform in a church where the minister or preacher stands when giving the sermon",
+     "ru": "кафедра"
+    },
+    {
+     "pos": "noun",
+     "def": "Activity associated with or usually performed from a church pulpit; preaching, sermons, religious teaching",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The preaching profession, office, or role in general; the pastorate, the priesthood, the ministry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An individual or particular preaching position or role; a pastorate",
+     "ru": null,
+     "ex": "He seems like too timid a man to fill the pulpit at such a large church."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "podium",
+     "stump"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stopper",
+   "en": "stopper",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пробка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of knot at the end of a rope, to prevent it from unravelling",
+     "ru": "пробка",
+     "ex": "Put a stopper in the knot."
+    },
+    {
+     "pos": "noun",
+     "def": "A stopper is someone or something that stops things",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bung or cork",
+     "ru": null,
+     "ex": "We need a stopper or the boat will sink."
+    },
+    {
+     "pos": "noun",
+     "def": "A train that calls at all or almost all stations between its origin and destination, including very small ones",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To close a container by using a stopper",
+     "ru": "закупоривать",
+     "ex": "He tightly stoppered the decanter, thinking the expensive liqueur had been evaporating."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "plug"
+    ],
+    "ant": [],
+    "fam": [
+     "stop"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:topology",
+   "en": "topology",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "топология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The anatomical structure of part of the body",
+     "ru": "топология"
+    },
+    {
+     "pos": "noun",
+     "def": "The branch of mathematics dealing with those properties of a geometrical object (of arbitrary dimensionality) that are unchanged by continuous deformations ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the configuration of a communication network",
+     "ru": "топология"
+    },
+    {
+     "pos": "noun",
+     "def": "Any collection τ of subsets of a given set X that contains both the empty set and X, and which is closed under finitary intersections and arbitrary unions",
+     "ru": null,
+     "ex": "A set X equipped with a topology #92;tau is called a topological space and denoted (X,#92;tau)."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:morbid",
+   "en": "morbid",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "болезненный; нездоровый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, relating to, or afflicted by disease",
+     "ru": "болезненный; нездоровый"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is morbid, it takes an interest in unhealthy or unwholesome subjects such as death, disease",
+     "ru": null,
+     "ex": "morbid boy"
+    },
+    {
+     "pos": "adj",
+     "def": "Grisly or gruesome",
+     "ru": "омерзительный",
+     "ex": "morbid video"
+    },
+    {
+     "pos": "adj",
+     "def": "suggesting the horror of death and decay",
+     "ru": null,
+     "ex": "morbid poem"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "sick",
+     "unhealthy",
+     "twisted"
+    ],
+    "ant": [],
+    "fam": [
+     "morbidity",
+     "comorbidity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:suede",
+   "en": "suede",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "замша",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a fabric made to resemble suede leather",
+     "ru": "замша"
+    },
+    {
+     "pos": "adj",
+     "def": "Made of suede",
+     "ru": "замшевый"
+    },
+    {
+     "pos": "verb",
+     "def": "To make (leather) into suede",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:blaster",
+   "en": "blaster",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "взрыватель; бластер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anything that, or anyone who blasts",
+     "ru": "взрыватель",
+     "ex": "infrared blaster"
+    },
+    {
+     "pos": "noun",
+     "def": "A device to detonate an explosive, often consisting of a box with a handle to be pressed down",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unspecified powerful hand weapon, usually one that fires an energy pulse or beam",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "blast"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:coincidentally",
+   "en": "coincidentally",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "по совпадению",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a coincidental manner",
+     "ru": "по совпадению"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "incidentally"
+    ],
+    "ant": [],
+    "fam": [
+     "coincidental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:enlargement",
+   "en": "enlargement",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "увеличение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Enlargement is the act or instance of making something larger",
+     "ru": "увеличение"
+    },
+    {
+     "pos": "noun",
+     "def": "a photographic print that has been enlarged",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A making more obvious or serious; exacerbation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Diffuseness of speech or writing; a speaking at length",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "expansion"
+    ],
+    "ant": [],
+    "fam": [
+     "enlarge"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:regroup",
+   "en": "regroup",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "перегруппировывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To group or categorize again",
+     "ru": "перегруппировывать"
+    },
+    {
+     "pos": "verb",
+     "def": "If people regroup, they assemble together again",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reform as a group",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of regrouping",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "reorganize"
+    ],
+    "ant": [],
+    "fam": [
+     "group"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:parse",
+   "en": "parse",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "анализировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you parse a sentence, you name the parts of speech of each word and their relations to each other; you analyze and describe it in grammatical terms",
+     "ru": "анализировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To examine closely; to scrutinize",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To split (a file or other input) into pieces of data that can be easily manipulated or stored",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of a string of code or text, sentence, etc.: to conform to rules of grammar, to be syntactically valid",
+     "ru": null,
+     "ex": "This sentence doesn't parse."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of parsing; a parsing",
+     "ru": "анализ; разбор",
+     "ex": "The parse will fail if the program contains an unrecognised keyword."
+    },
+    {
+     "pos": "noun",
+     "def": "The result of such an act; a parsing",
+     "ru": null,
+     "ex": "This parse is incorrect and indicates a fault in the parser."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "parser"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

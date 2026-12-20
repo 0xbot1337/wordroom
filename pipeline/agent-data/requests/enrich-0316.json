@@ -1,0 +1,968 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:rocket",
+   "en": "rocket",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ракета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rocket is an object that can be sent into space for science experiments",
+     "ru": "ракета"
+    },
+    {
+     "pos": "noun",
+     "def": "A cylindrical projectile that can be fired to a great height through combustion, (specifically) a type of firework of this form",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A blunt lance head used in jousting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An engine operating similarly to the pyrotechnic, generating thrust by the expulsion of hot gases; a rocket engine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To accelerate swiftly and powerfully",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fly vertically",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "projectile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:regardless",
+   "en": "regardless",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "независимо; несмотря на",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Without attention to warnings or indications of bad consequences",
+     "ru": "независимо; несмотря на",
+     "ex": "Tatiana knew the meat had passed its expiry date, but she ate it regardless."
+    },
+    {
+     "pos": "adv",
+     "def": "Anyway; irrespective of what has just been said",
+     "ru": null,
+     "ex": "The proposal may become law, or it may not. Regardless, we will adopt it as a club rule."
+    },
+    {
+     "pos": "adj",
+     "def": "Paying no attention to; ignoring",
+     "ru": "невзирая на"
+    },
+    {
+     "pos": "adj",
+     "def": "Taking insufficient regard of; heedless; careless",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "disregarding",
+     "irrespective",
+     "no matter",
+     "disregardless",
+     "anyway"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:necessarily",
+   "en": "necessarily",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "обязательно; непременно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is not necessarily true, it may or may not be true",
+     "ru": "обязательно; непременно",
+     "ex": "It is not necessarily true that children get their morals from their parents."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "needs",
+     "needfully"
+    ],
+    "ant": [
+     "unnecessarily"
+    ],
+    "fam": [
+     "necessary"
+    ],
+    "coll": [
+     "necessarily mean"
+    ]
+   }
+  },
+  {
+   "key": "B2:consistent",
+   "en": "consistent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "последовательный; согласованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a regularly occurring, dependable nature",
+     "ru": "последовательный; согласованный",
+     "ex": "The consistent use of Chinglish in China can be very annoying, apart from some initial amusement."
+    },
+    {
+     "pos": "adj",
+     "def": "Compatible, accordant",
+     "ru": "соответствующий; согласованный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a set of statements: such that no contradiction logically follows from them",
+     "ru": "совместимый"
+    },
+    {
+     "pos": "noun",
+     "def": "Objects or facts that are coexistent, or in agreement with one another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of penitent who was allowed to assist at prayers, but was not permitted to receive the holy sacraments",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "firm",
+     "steadfast"
+    ],
+    "ant": [
+     "inconsistent",
+     "contradictory",
+     "incompatible"
+    ],
+    "fam": [
+     "consistency",
+     "consistence",
+     "consist",
+     "consistently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mortgage",
+   "en": "mortgage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ипотека",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A legal agreement in which a borrower pledges real property as collateral for a loan used to purchase or refinance that property",
+     "ru": "ипотека"
+    },
+    {
+     "pos": "verb",
+     "def": "To borrow against a property, to obtain a loan for another purpose by giving away the right of seizure to the lender over a fixed property such as a house…",
+     "ru": "закладывать",
+     "ex": "to mortgage a property, an estate, or a shop"
+    },
+    {
+     "pos": "verb",
+     "def": "To pledge and make liable; to make subject to obligation; to achieve an immediate result by paying for it in the long term",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mortgage deed",
+     "mortgage loan",
+     "first mortgage",
+     "mortgage holder"
+    ]
+   }
+  },
+  {
+   "key": "B2:translation",
+   "en": "translation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "перевод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The conversion of text from one language to another",
+     "ru": "перевод",
+     "ex": "This old text needs translation into modern English before it is published."
+    },
+    {
+     "pos": "noun",
+     "def": "The discipline or study of translating written language ",
+     "ru": "перевод"
+    },
+    {
+     "pos": "noun",
+     "def": "The conversion of something from one form or medium to another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a uniform movement without rotation",
+     "ru": "трансляция"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "version",
+     "rendering"
+    ],
+    "ant": [],
+    "fam": [
+     "translate",
+     "translational"
+    ],
+    "coll": [
+     "loan translation",
+     "machine translation"
+    ]
+   }
+  },
+  {
+   "key": "B2:recognition",
+   "en": "recognition",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "узнавание; распознавание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Recognition is the act of recognizing somebody or something",
+     "ru": "узнавание; распознавание",
+     "ex": "He looked at her for ten full minutes before recognition dawned."
+    },
+    {
+     "pos": "noun",
+     "def": "Recognition of something is an acceptance of it",
+     "ru": "признание; одобрение",
+     "ex": "The law was a recognition of their civil rights."
+    },
+    {
+     "pos": "noun",
+     "def": "Honour, favourable note, or attention",
+     "ru": "признание",
+     "ex": "The charity gained plenty of recognition for its efforts, but little money."
+    },
+    {
+     "pos": "noun",
+     "def": "Official acceptance of the status of a new government by that of another country",
+     "ru": "признание"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "identification",
+     "acknowledgement",
+     "acknowledgment"
+    ],
+    "ant": [],
+    "fam": [
+     "recognize"
+    ],
+    "coll": [
+     "face recognition",
+     "facial recognition",
+     "object recognition",
+     "signature recognition"
+    ]
+   }
+  },
+  {
+   "key": "B2:rally",
+   "en": "rally",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "митинг; ралли",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rally is a large meeting where people gather to protest to support or oppose something",
+     "ru": "митинг; ралли",
+     "ex": "a campaign rally"
+    },
+    {
+     "pos": "noun",
+     "def": "An event in which competitors drive through a series of timed special stages at intervals",
+     "ru": "ралли; авторалли"
+    },
+    {
+     "pos": "noun",
+     "def": "A protest or demonstration for or against something, but often with speeches and often without marching, especially in North America",
+     "ru": null,
+     "ex": "a political rally"
+    },
+    {
+     "pos": "noun",
+     "def": "Good-humoured raillery",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To collect, and reduce to order, as troops dispersed or thrown into confusion; to gather again; to reunite",
+     "ru": "сплачивать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you rally, you recover in health or consciousness",
+     "ru": "восстанавливать силы; оправляться"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "mass meeting",
+     "muster",
+     "reunion",
+     "mock",
+     "scoff"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pep rally"
+    ]
+   }
+  },
+  {
+   "key": "B2:blast",
+   "en": "blast",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "взрыв; порыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A violent gust of wind (in windy weather) or apparent wind (around a moving vehicle)",
+     "ru": "взрыв; порыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A forcible stream of gas or liquid from an orifice, for example from a bellows, the tuyeres of a blast furnace, a person's mouth, etc",
+     "ru": "дутьё"
+    },
+    {
+     "pos": "noun",
+     "def": "An explosion, especially for the purpose of destroying a mass of rock, etc",
+     "ru": "взрыв",
+     "ex": "arc blast"
+    },
+    {
+     "pos": "noun",
+     "def": "The continuous blowing to which one charge of ore or metal is subjected in a furnace",
+     "ru": null,
+     "ex": "Many tons of iron were melted at a blast."
+    },
+    {
+     "pos": "verb",
+     "def": "To blast is to make a loud noise",
+     "ru": "греметь; грохотать"
+    },
+    {
+     "pos": "verb",
+     "def": "use explosives on",
+     "ru": "взорвать; взрывать"
+    },
+    {
+     "pos": "interj",
+     "def": "Used to show anger or disappointment: damn",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "blaster"
+    ],
+    "coll": [
+     "blast wave",
+     "bomb blast",
+     "blast trauma"
+    ]
+   }
+  },
+  {
+   "key": "B2:rear",
+   "en": "rear",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "задний; тыльный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Being behind, or in the hindmost part; hindmost",
+     "ru": "задний; тыльный",
+     "ex": "the rear rank of a company"
+    },
+    {
+     "pos": "adj",
+     "def": "(of eggs) Underdone; nearly raw",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "(of meats) Rare",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To breed or raise livestock",
+     "ru": "выращивать; вырастить",
+     "ex": "The family has been rearing cattle for 200 years."
+    },
+    {
+     "pos": "verb",
+     "def": "To educate and care for a young one until maturity",
+     "ru": "воспитывать"
+    },
+    {
+     "pos": "noun",
+     "def": "The back of something; something that is behind",
+     "ru": "задняя часть; задняя сторона"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rearward"
+    ],
+    "ant": [
+     "front"
+    ],
+    "fam": [],
+    "coll": [
+     "rear admiral"
+    ]
+   }
+  },
+  {
+   "key": "B2:clothing",
+   "en": "clothing",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "одежда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a covering designed to be worn on a person's body",
+     "ru": "одежда",
+     "ex": "Marco runs a clothing brand."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of putting clothes on",
+     "ru": null,
+     "ex": "The clothing and unclothing of the idols was of special significance."
+    },
+    {
+     "pos": "noun",
+     "def": "A covering of non-conducting material on the outside of a boiler, or steam chamber, to prevent radiation of heat",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wear",
+     "wearable",
+     "vesture",
+     "habiliment"
+    ],
+    "ant": [],
+    "fam": [
+     "clothe"
+    ],
+    "coll": [
+     "outdoor clothing"
+    ]
+   }
+  },
+  {
+   "key": "B2:output",
+   "en": "output",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "продукция; вывод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Output is what is produced by a worker, machine, computer, etc",
+     "ru": "продукция; вывод",
+     "ex": "The factory increased its output this year."
+    },
+    {
+     "pos": "noun",
+     "def": "Data sent out of the computer, as to output device such as a monitor or printer, or data sent from one program on the computer to another",
+     "ru": "вывод",
+     "ex": "a six-page output; six pages of output"
+    },
+    {
+     "pos": "noun",
+     "def": "production of a certain amount",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The terminal through which the data or power is delivered from the source, output terminal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you output something, you produce it",
+     "ru": null,
+     "ex": "We output 1400 units last year."
+    },
+    {
+     "pos": "verb",
+     "def": "To send data out of a computer, as to an output device such as a monitor or printer, or to send data from one program on the computer to another",
+     "ru": null,
+     "ex": "When I hit enter, it outputs a bunch of numbers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "industrial output"
+    ]
+   }
+  },
+  {
+   "key": "B2:saving",
+   "en": "saving",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "экономия; накопление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reduction in cost or expenditure",
+     "ru": "экономия; накопление",
+     "ex": "The shift of the supplier gave us a saving of 10 percent."
+    },
+    {
+     "pos": "noun",
+     "def": "Something (usually money) that is saved, particularly money that has been set aside for the future",
+     "ru": "накопления; сбережения",
+     "ex": "I invested all my savings in gold."
+    },
+    {
+     "pos": "noun",
+     "def": "The action of the verb to save",
+     "ru": "экономия; бережливость"
+    },
+    {
+     "pos": "adj",
+     "def": "That saves someone from damnation; redemptive",
+     "ru": "экономный"
+    },
+    {
+     "pos": "adj",
+     "def": "Preserving; rescuing",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Without disrespect to",
+     "ru": "кроме"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "economy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "face saving",
+     "daylight saving"
+    ]
+   }
+  },
+  {
+   "key": "C1:mechanism",
+   "en": "mechanism",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "механизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any mechanical means for the conversion or control of motion, or the transmission or control of power",
+     "ru": "механизм"
+    },
+    {
+     "pos": "noun",
+     "def": "A mental, physical, or chemical process",
+     "ru": "механизм"
+    },
+    {
+     "pos": "noun",
+     "def": "Any combination of cams, gears, links, belts, chains and logical mechanical elements",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of entities, such as objects, that interact together",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mechanistic",
+     "mechanical"
+    ],
+    "coll": [
+     "defense mechanism"
+    ]
+   }
+  },
+  {
+   "key": "B2:convert",
+   "en": "convert",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "превращать; переделывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you convert something, you change it so that it has a different function or form",
+     "ru": "превращать; переделывать",
+     "ex": "A kettle converts water into steam."
+    },
+    {
+     "pos": "verb",
+     "def": "change the nature, purpose, or function of something",
+     "ru": "обратить; обращать",
+     "ex": "He converted his garden into a tennis court."
+    },
+    {
+     "pos": "verb",
+     "def": "change religious beliefs, or adopt a religious belief",
+     "ru": "обратить; обращать",
+     "ex": "They converted her to Roman Catholicism on her deathbed."
+    },
+    {
+     "pos": "verb",
+     "def": "To exchange for something of equal value",
+     "ru": "переводить; конвертировать",
+     "ex": "We converted our pounds into euros."
+    },
+    {
+     "pos": "noun",
+     "def": "A convert is a person who changed their beliefs or religion",
+     "ru": "неофит; новообращённый",
+     "ex": "They were all converts to Islam."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is now in favour of something that they previously opposed or disliked",
+     "ru": null,
+     "ex": "I never really liked broccoli before, but now that I've tasted it the way you cook it, I'm a convert!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "convertible",
+     "conversion",
+     "converter",
+     "convertor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:elite",
+   "en": "elite",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "элита",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a group or class of persons enjoying superior intellectual or social or economic status",
+     "ru": "элита",
+     "ex": "constituting an elite"
+    },
+    {
+     "pos": "noun",
+     "def": "An individual member of such a group",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is among the best at a certain task",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Elite is the size of letter in typewriting (12 per inch)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of high birth or social position; aristocratic or patrician",
+     "ru": "элитный"
+    },
+    {
+     "pos": "adj",
+     "def": "selected as the best",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "elite group"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "elite group"
+    ]
+   }
+  },
+  {
+   "key": "B2:colleague",
+   "en": "colleague",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коллега; сотрудник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who is member of one's class or profession",
+     "ru": "коллега; сотрудник"
+    },
+    {
+     "pos": "verb",
+     "def": "To unite or associate with another or with others",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "co-worker",
+     "workfellow",
+     "coworker",
+     "associate"
+    ],
+    "ant": [],
+    "fam": [
+     "collegial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:crack",
+   "en": "crack",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "трещина; щель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thin and usually jagged space opened in a previously solid material",
+     "ru": "трещина; щель",
+     "ex": "A large crack had formed in the roadway."
+    },
+    {
+     "pos": "noun",
+     "def": "a narrow opening",
+     "ru": "щель; расщелина",
+     "ex": "We managed to squeeze through a crack in the rock wall."
+    },
+    {
+     "pos": "noun",
+     "def": "A sharply humorous comment; a wisecrack",
+     "ru": "острота",
+     "ex": "I didn't appreciate that crack about my hairstyle."
+    },
+    {
+     "pos": "noun",
+     "def": "A loud sound like the sound of something breaking",
+     "ru": "треск",
+     "ex": "The crack of the falling branch could be heard for miles."
+    },
+    {
+     "pos": "verb",
+     "def": "To form cracks",
+     "ru": "трескаться; потрескаться",
+     "ex": "It's been so dry, the ground is starting to crack."
+    },
+    {
+     "pos": "verb",
+     "def": "break suddenly and abruptly, as under tension",
+     "ru": "треснуть",
+     "ex": "When I tried to stand on the chair, it cracked."
+    },
+    {
+     "pos": "adj",
+     "def": "Highly trained and competent",
+     "ru": null,
+     "ex": "Even a crack team of investigators would have trouble solving this case."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fissure"
+    ],
+    "ant": [],
+    "fam": [
+     "cracker",
+     "crackle"
+    ],
+    "coll": [
+     "crack shot",
+     "crack addict"
+    ]
+   }
+  },
+  {
+   "key": "B2:racist",
+   "en": "racist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "расист; расистка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A racist is someone who believes that people of difference races should be treated differently",
+     "ru": "расист; расистка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who exhibits hatred or prejudice against a race (species) of beings, such as an alien race or the human race",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Constituting, exhibiting, advocating, or pertaining to racism",
+     "ru": "расистский"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "racialist"
+    ],
+    "ant": [],
+    "fam": [
+     "racism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sensitive",
+   "en": "sensitive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "чувствительный; ранимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Easily offended, upset, or hurt",
+     "ru": "чувствительный; ранимый",
+     "ex": "Max is very sensitive; he cried today because of the bad news."
+    },
+    {
+     "pos": "adj",
+     "def": "Responsive to stimuli",
+     "ru": "чувствительный; чуткий"
+    },
+    {
+     "pos": "adj",
+     "def": "hurting",
+     "ru": "конфиденциальный; щекотливый",
+     "ex": "Religion is often a sensitive topic of discussion and should be avoided when dealing with foreign business associates."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the faculty of sensation; pertaining to the senses",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person with a paranormal sensitivity to something that most cannot perceive",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "insensitive",
+     "resistant",
+     "stoic"
+    ],
+    "fam": [
+     "sensitivity",
+     "insensitive",
+     "sense"
+    ],
+    "coll": [
+     "a sensitive topic"
+    ]
+   }
+  }
+ ]
+}

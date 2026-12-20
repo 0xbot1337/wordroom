@@ -1,0 +1,820 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:deceive",
+   "en": "deceive",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обманывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you deceive someone, you make someone believe something that is not true; you mislead them",
+     "ru": "обманывать",
+     "ex": "It feels painful to begin seeing clearly, that you’ve been deceived by the very people and institutions you trusted to guide you."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "delude",
+     "cozen",
+     "lead on"
+    ],
+    "ant": [
+     "undeceive"
+    ],
+    "fam": [
+     "deception",
+     "deceptive",
+     "deceiver"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bankrupt",
+   "en": "bankrupt",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "разорить; обанкротить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you bankrupt someone, you make them bankrupt",
+     "ru": "разорить; обанкротить"
+    },
+    {
+     "pos": "verb",
+     "def": "to get placed last in Tycoon with the bankruptcy rule",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In a condition of bankruptcy; unable to pay outstanding debts or meet financial obligations; specifically, having been legally declared insolvent",
+     "ru": "обанкротившийся",
+     "ex": "a bankrupt merchant"
+    },
+    {
+     "pos": "adj",
+     "def": "Destitute of, or wholly lacking a good quality, value, etc. one should possess or once possessed",
+     "ru": null,
+     "ex": "a morally bankrupt politician"
+    },
+    {
+     "pos": "noun",
+     "def": "One who becomes unable to pay his or her debts; an insolvent person; a bankruptee",
+     "ru": "банкрот"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "break",
+     "ruin",
+     "smash"
+    ],
+    "ant": [],
+    "fam": [
+     "bankruptcy"
+    ],
+    "coll": [
+     "go bankrupt",
+     "morally bankrupt"
+    ]
+   }
+  },
+  {
+   "key": "B2:olive",
+   "en": "olive",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оливка; маслина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The small oval fruit of an olive tree; olives are eaten ripe (usually black) or unripe (usually green)",
+     "ru": "оливка; маслина"
+    },
+    {
+     "pos": "noun",
+     "def": "The wood of the olive tree",
+     "ru": "олива"
+    },
+    {
+     "pos": "noun",
+     "def": "A tree, Olea europaea, that is grown near the Mediterranean Sea for its fruit and the oil that comes from it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A grayish green color, the color of an unripe olive",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a grayish green color, that of an unripe olive",
+     "ru": "оливковый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "olive oil",
+     "olive tree",
+     "olive branch"
+    ]
+   }
+  },
+  {
+   "key": "B2:postpone",
+   "en": "postpone",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "отложить; отсрочить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you postpone something, it means to cancel a plan or event with the intention of rescheduling at a later date",
+     "ru": "отложить; отсрочить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "table",
+     "defer",
+     "remit",
+     "shelve"
+    ],
+    "ant": [
+     "advance",
+     "expedite",
+     "hasten"
+    ],
+    "fam": [
+     "postponement",
+     "postponer"
+    ],
+    "coll": [
+     "postpone the picnic"
+    ]
+   }
+  },
+  {
+   "key": "B2:brag",
+   "en": "brag",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "хвастун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boast or boasting; bragging; ostentatious pretence or self-glorification",
+     "ru": "хвастун"
+    },
+    {
+     "pos": "noun",
+     "def": "an instance of boastful talk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To boast; to talk with excessive pride about what one has, is able to do, or has done; often as an attempt to popularize oneself",
+     "ru": "хвастаться; хвалиться",
+     "ex": "to brag of one’s exploits, courage, or money"
+    },
+    {
+     "pos": "adj",
+     "def": "Excellent; first-rate",
+     "ru": "великолепный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "boast",
+     "crow",
+     "splurge",
+     "great",
+     "display",
+     "blow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trainer",
+   "en": "trainer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тренер; дрессировщик; кроссовки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trainer is a person who trains other people",
+     "ru": "тренер; дрессировщик; кроссовки"
+    },
+    {
+     "pos": "noun",
+     "def": "A trainer is a running shoe or sneaker",
+     "ru": "кроссовка; сникер"
+    },
+    {
+     "pos": "noun",
+     "def": "A device for encouraging the roots of a plant to grow in a certain direction",
+     "ru": null,
+     "ex": "a root trainer"
+    },
+    {
+     "pos": "noun",
+     "def": "A person responsible for treating injuries sustained by players during matches; a physiotherapist",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coach"
+    ],
+    "ant": [],
+    "fam": [
+     "train"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mercy",
+   "en": "mercy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "милость; милосердие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Relenting; forbearance to cause or allow harm to another",
+     "ru": "милость; милосердие",
+     "ex": "She took mercy on him and quit embarrassing him."
+    },
+    {
+     "pos": "noun",
+     "def": "Forgiveness or compassion, especially toward those less fortunate",
+     "ru": "милосердие; сострадание",
+     "ex": "Have mercy on the poor and assist them if you can."
+    },
+    {
+     "pos": "noun",
+     "def": "A tendency toward forgiveness, pity, or compassion",
+     "ru": "милосердие",
+     "ex": "Mercy is one of his many virtues."
+    },
+    {
+     "pos": "noun",
+     "def": "something for which to be thankful",
+     "ru": "милость",
+     "ex": "It was a mercy that we were not inside when the roof collapsed"
+    },
+    {
+     "pos": "interj",
+     "def": "Expressing surprise or alarm",
+     "ru": null,
+     "ex": "Mercy! Look at the state of you!"
+    },
+    {
+     "pos": "verb",
+     "def": "To feel mercy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clemency",
+     "mercifulness",
+     "ruth",
+     "quarter",
+     "kindness",
+     "leniency"
+    ],
+    "ant": [
+     "cruelty",
+     "ruthlessness"
+    ],
+    "fam": [
+     "merciful",
+     "merciless"
+    ],
+    "coll": [
+     "mercy seat",
+     "have mercy"
+    ]
+   }
+  },
+  {
+   "key": "B2:nightclub",
+   "en": "nightclub",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ночной клуб; дискотека",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nightclub is a place that is open late at night to provide entertainment, food, drink, music and/or dancing",
+     "ru": "ночной клуб; дискотека"
+    },
+    {
+     "pos": "noun",
+     "def": "A strip club",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person nightclubs, they visit a nightclub (or nightclubs)",
+     "ru": null,
+     "ex": "Our first night in the big city we went out nightclubbing. The next morning we stayed in hung over."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "club",
+     "cabaret",
+     "nightspot",
+     "night club"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coma",
+   "en": "coma",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кома",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of unconsciousness from which one may not wake up, usually induced by some form of trauma",
+     "ru": "кома",
+     "ex": "go into a coma"
+    },
+    {
+     "pos": "noun",
+     "def": "A cloud of dust surrounding the nucleus of a comet",
+     "ru": "кома"
+    },
+    {
+     "pos": "noun",
+     "def": "A defect characterized by diffuse, pear-shaped images that in an ideal image would appear as points",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(botany) a usually terminal tuft of bracts (as in the pineapple) or tuft of hairs (especially on certain seeds)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "comatoseness"
+    ],
+    "ant": [],
+    "fam": [
+     "comal"
+    ],
+    "coll": [
+     "diabetic coma"
+    ]
+   }
+  },
+  {
+   "key": "B2:salty",
+   "en": "salty",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "солёный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is salty, it tastes of salt",
+     "ru": "солёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Containing salt",
+     "ru": "соляной; солёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Coarse; provocative; earthy",
+     "ru": "солёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Experienced, especially used to indicate a veteran of the naval services; salty dog (from salt of the sea)",
+     "ru": "бывалый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "piquant"
+    ],
+    "ant": [
+     "fresh"
+    ],
+    "fam": [
+     "salt",
+     "saltiness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:marathon",
+   "en": "marathon",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "марафон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A marathon is a long distance race of exactly 26 miles and 385 yards (or 42.195 kilometers)",
+     "ru": "марафон"
+    },
+    {
+     "pos": "noun",
+     "def": "A marathon is an activity that extends for a long period of time",
+     "ru": "марафон",
+     "ex": "He had a cleaning marathon the night before his girlfriend came over."
+    },
+    {
+     "pos": "verb",
+     "def": "To watch or read a large number of instalments of (a film, book, TV series, etc.) in one sitting",
+     "ru": null,
+     "ex": "We're going to marathon Star Trek next weekend."
+    },
+    {
+     "pos": "verb",
+     "def": "To run a marathon",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "endurance contest"
+    ],
+    "ant": [],
+    "fam": [
+     "marathoner"
+    ],
+    "coll": [
+     "marathon runner",
+     "half marathon"
+    ]
+   }
+  },
+  {
+   "key": "B2:reconsider",
+   "en": "reconsider",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "пересмотреть; передумать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you reconsider something, you think it over again; you think about changing your mind",
+     "ru": "пересмотреть; передумать",
+     "ex": "Is there any way I can get you to reconsider selling your car?"
+    },
+    {
+     "pos": "verb",
+     "def": "consider again; give new consideration to; usually with a view to changing",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reconsideration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:virtue",
+   "en": "virtue",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "добродетель; достоинство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A virtue is a morally good characteristic in a person. For example, honesty, patience, etc",
+     "ru": "добродетель; достоинство"
+    },
+    {
+     "pos": "noun",
+     "def": "Accordance with moral principles; conformity of behaviour or thought with the strictures of morality; good moral conduct",
+     "ru": null,
+     "ex": "Without virtue, there is no freedom."
+    },
+    {
+     "pos": "noun",
+     "def": "The idea of all that is good or excellent (in every sense of those terms) in a human being",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An inherently advantageous or excellent quality of something or someone; a favourable point, an advantage",
+     "ru": "достоинство"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "virtuousness"
+    ],
+    "ant": [
+     "vice"
+    ],
+    "fam": [
+     "virtuous"
+    ],
+    "coll": [
+     "natural virtue",
+     "cardinal virtue",
+     "make a virtue of necessity"
+    ]
+   }
+  },
+  {
+   "key": "B2:unreasonable",
+   "en": "unreasonable",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "неразумный; несправедливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not reasonable; going beyond what could be expected or asked for",
+     "ru": "неразумный; несправедливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Without the ability to reason; unreasoning",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "reasonable"
+    ],
+    "fam": [
+     "reasonable",
+     "unreasonably"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unsure",
+   "en": "unsure",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "неуверенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "uncertain, ambivalent",
+     "ru": "неуверенный",
+     "ex": "I'm still unsure whether to attend the wedding."
+    },
+    {
+     "pos": "adj",
+     "def": "unstable or precarious",
+     "ru": null,
+     "ex": "unsure footing"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shy",
+     "timid",
+     "uncertain"
+    ],
+    "ant": [
+     "sure"
+    ],
+    "fam": [
+     "sure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cottage",
+   "en": "cottage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "домик; коттедж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cottage is a small house, usually in the countryside",
+     "ru": "домик; коттедж"
+    },
+    {
+     "pos": "noun",
+     "def": "A seasonal home of any size or stature, a recreational home or a home in a remote location",
+     "ru": null,
+     "ex": "Most cottages in the area were larger and more elaborate than my home."
+    },
+    {
+     "pos": "verb",
+     "def": "To stay at a seasonal home, to go cottaging",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bungalow",
+     "hut",
+     "cot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cottage pie",
+     "cottage pink",
+     "cottage tulip",
+     "cottage cheese"
+    ]
+   }
+  },
+  {
+   "key": "B2:amaze",
+   "en": "amaze",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "изумлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you amaze somebody, you make them feel very surprised",
+     "ru": "изумлять",
+     "ex": "He was amazed when he found that the girl was a robot."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "amazement",
+     "amazing",
+     "amazed",
+     "amazingly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:roam",
+   "en": "roam",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "скитание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of roaming; a wander; a travel without aim or destination",
+     "ru": "скитание"
+    },
+    {
+     "pos": "verb",
+     "def": "If a person roams around, they wander or travel freely and they do not have a specific destination",
+     "ru": "бродить; скитаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To range or wander over",
+     "ru": null,
+     "ex": "Gangs of thugs roamed the streets."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:refrain",
+   "en": "refrain",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "припев",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A refrain is part of a song. It is also called the chorus. The words (lyrics) of the refrain are the same words sung over and over after each verse in the song",
+     "ru": "припев"
+    },
+    {
+     "pos": "noun",
+     "def": "A much repeated comment, complaint, or saying",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stop oneself from some action or interference; to abstain; to eschew",
+     "ru": "воздерживаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To abstain from (food or drink)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chorus"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trunk",
+   "en": "trunk",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ствол; хобот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The trunk of a tree is the part between the roots and the branches",
+     "ru": "ствол; хобот"
+    },
+    {
+     "pos": "noun",
+     "def": "A large suitcase, chest, or similar receptacle for carrying or storing personal possessions, usually with a hinged, often domed lid, and handles at each end",
+     "ru": "сундук; кофр"
+    },
+    {
+     "pos": "noun",
+     "def": "The conspicuously extended, mobile, nose-like organ of an animal such as a sengi, a tapir or especially an elephant",
+     "ru": "хобот"
+    },
+    {
+     "pos": "noun",
+     "def": "The luggage storage compartment of a sedan/saloon-style car",
+     "ru": "багажник"
+    },
+    {
+     "pos": "verb",
+     "def": "To extract (ores) from the slimes in which they are contained, by means of a trunk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide simultaneous network access to multiple clients by sharing a set of circuits, carriers, channels, or frequencies",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bole",
+     "stock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

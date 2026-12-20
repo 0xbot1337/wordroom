@@ -128,6 +128,44 @@ export const KINDS = {
       if (item.particleMeaning !== undefined && item.particleMeaning !== null) ruField(item.particleMeaning, e, 'particleMeaning', 120, true);
     },
   },
+  // Full word-page enrichment (requests by src/enrich-requests.js; merged by lib/enrich.js). The request file's
+  // "instructions" field is the worker's contract; this checker enforces its shape.
+  enrich: {
+    batch: 20,
+    instructions: ['See the "instructions" field of the request file.', ...COMMON],
+    check(item, req, e) {
+      if (item.skip === true) return;
+      const n = req?.senses?.length ?? 0;
+      if (!Array.isArray(item.senses) || item.senses.length !== n) { e(`senses must be an array of ${n} objects aligned with the request senses`); }
+      else item.senses.forEach((s, i) => {
+        const se = (m) => e(`senses[${i}].${m}`);
+        if (!s || typeof s !== 'object') { se('must be an object'); return; }
+        ruField(s.ru, se, 'ru', 90);
+        if (s.ex != null || s.exRu != null) { enSentence(s.ex, se, 'ex'); ruField(s.exRu, se, 'exRu', 240, true); }
+      });
+      const list = (name, min, max, { pos = false, note = false } = {}) => {
+        const v = item[name];
+        if (!Array.isArray(v)) { e(`${name} must be an array`); return; }
+        if (v.length < min) e(`${name}: at least ${min} expected`);
+        if (v.length > max) e(`${name}: at most ${max}`);
+        v.forEach((x, i) => {
+          const xe = (m) => e(`${name}[${i}].${m}`);
+          if (!x || typeof x !== 'object') { xe('must be {en, ru}'); return; }
+          if (!isStr(x.en) || CYR.test(x.en) || x.en.length > 60) xe('en must be a short English word/phrase');
+          if (req && isStr(x.en) && x.en.toLowerCase() === String(req.en).toLowerCase()) xe('en must differ from the headword');
+          ruField(x.ru, xe, 'ru', 80);
+          if (pos && !isStr(x.pos)) xe('pos missing');
+          if (note && x.note != null) ruField(x.note, xe, 'note', 220, true);
+        });
+      };
+      if (!Array.isArray(item.examples)) e('examples must be an array');
+      else item.examples.forEach((x, i) => { const xe = (m) => e(`examples[${i}].${m}`); enSentence(x?.en, xe, 'en'); ruField(x?.ru, xe, 'ru', 240, true); });
+      list('synonyms', 0, 10); list('antonyms', 0, 6); list('family', 0, 10, { pos: true });
+      list('soundalike', 0, 5, { note: true }); list('similar', 0, 5, { note: true }); list('coll', 0, 10);
+      if (item.tip != null) ruField(item.tip, e, 'tip', 260, true);
+      if (item.hard != null && typeof item.hard !== 'boolean') e('hard must be true/false');
+    },
+  },
   // Wordroom 1 words re-checked for a correct first meaning (requests by src/legacy-ru-requests.js).
   'legacy-ru': {
     batch: 250,
@@ -196,7 +234,7 @@ export function checkResult(res, req) {
     if (!it || typeof it !== 'object') { e('must be an object'); return; }
     const rq = req?.items?.[i];
     if (rq && it.key !== rq.key) e(`key ${JSON.stringify(it.key)} != request key ${JSON.stringify(rq.key)} (same order required)`);
-    if (res.kind !== 'colloc-gen' && it.ru === undefined) e('ru missing (use null for junk)');
+    if (res.kind !== 'colloc-gen' && res.kind !== 'enrich' && it.ru === undefined) e('ru missing (use null for junk)');
     K.check(it, rq, e);
   });
   return errs;
@@ -261,7 +299,7 @@ export class RequestList {
     const answered = new Set(existsSync(RESULTS_DIR) ? readdirSync(RESULTS_DIR).filter((f) => f.endsWith('.json')) : []);
     const kept = [];
     for (const f of readdirSync(REQUESTS_DIR).filter((x) => x.endsWith('.json'))) {
-      if (answered.has(f)) kept.push(f); else unlinkSync(join(REQUESTS_DIR, f));
+      if (answered.has(f) || f.startsWith('enrich-')) kept.push(f); else unlinkSync(join(REQUESTS_DIR, f)); // enrich files come from src/enrich-requests.js
     }
     const written = [];
     for (const [kind, K] of Object.entries(KINDS)) {

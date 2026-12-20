@@ -1,0 +1,764 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:Englishman",
+   "en": "Englishman",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "англичанин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An Englishman is a native or inhabitant of England",
+     "ru": "англичанин"
+    },
+    {
+     "pos": "noun",
+     "def": "A grey partridge ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:choir",
+   "en": "choir",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A choir is a group of singers, especially in church",
+     "ru": "хор",
+     "ex": "The church choir practices Thursday nights."
+    },
+    {
+     "pos": "noun",
+     "def": "One quarter of a cruciform church, or the architectural area of a church, generally used by the choir; often near the apse",
+     "ru": "хоры"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of angels, especially when depicted in art",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Set of strings (one per note) for a harpsichord",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "sing in a choir",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "choral",
+     "chorister"
+    ],
+    "coll": [
+     "choir loft",
+     "choir stall",
+     "choir school",
+     "church choir"
+    ]
+   }
+  },
+  {
+   "key": "B1:mathematician",
+   "en": "mathematician",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "математик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mathematician is a person who studies mathematics",
+     "ru": "математик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mathematics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:brightly",
+   "en": "brightly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "ярко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is shining brightly, it is giving off a lot of light",
+     "ru": "ярко",
+     "ex": "The sun was shining brightly, making me squint."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bright",
+     "brilliantly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "shine brightly"
+    ]
+   }
+  },
+  {
+   "key": "B1:mailbox",
+   "en": "mailbox",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "почтовый ящик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a private box for delivery of mail",
+     "ru": "почтовый ящик"
+    },
+    {
+     "pos": "noun",
+     "def": "A folder or account for the storage of email; an electronic inbox or mailstore",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mail"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:handkerchief",
+   "en": "handkerchief",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "носовой платок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A handkerchief is a cloth, usually white, used to clean one's face of sweat, etc",
+     "ru": "носовой платок",
+     "ex": "He sneezed into his handkerchief during the meeting."
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of cloth shaped like a handkerchief to be worn about the neck; a neckerchief or neckcloth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:shiver",
+   "en": "shiver",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "дрожать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person shivers, they shake when they are cold or frightened",
+     "ru": "дрожать",
+     "ex": "They stood outside for hours, shivering in the frosty air."
+    },
+    {
+     "pos": "verb",
+     "def": "To break into splinters or fragments",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be broken into splinters or fragments",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to shake or tremble, as a sail, by steering close to the wind",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shiver is the act of shivering",
+     "ru": "дрожь; дрожание",
+     "ex": "A shiver went up my spine."
+    },
+    {
+     "pos": "noun",
+     "def": "A fragment or splinter, especially of glass or stone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shudder",
+     "thrill",
+     "shake",
+     "quake",
+     "vibrate",
+     "tremble"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:babysitter",
+   "en": "babysitter",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "няня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A babysitter is someone who looks after young children while their parents are out",
+     "ru": "няня",
+     "ex": "My neighbor is sometimes a babysitter for other mothers’ children."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sitter"
+    ],
+    "ant": [],
+    "fam": [
+     "babysit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ripe",
+   "en": "ripe",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "спелый; зрелый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a fruit, vegetable, seed, etc., ready for reaping or gathering; having attained perfection; mature",
+     "ru": "спелый; зрелый",
+     "ex": "ripe grain"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a food, advanced to the state of fitness for use; mellow",
+     "ru": "выдержанный",
+     "ex": "ripe cheese"
+    },
+    {
+     "pos": "adj",
+     "def": "Having attained its full development; mature; perfected",
+     "ru": "зрелый"
+    },
+    {
+     "pos": "adj",
+     "def": "Ready for action or effect; prepared",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fruit or vegetable which has ripened",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The bank of a river",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To ripen or mature",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mature"
+    ],
+    "ant": [
+     "green"
+    ],
+    "fam": [
+     "ripen"
+    ],
+    "coll": [
+     "ripe banana",
+     "ripe melon"
+    ]
+   }
+  },
+  {
+   "key": "B1:mi",
+   "en": "mi",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ми",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the syllable naming the third (mediant) note of any major scale in solmization",
+     "ru": "ми"
+    },
+    {
+     "pos": "noun",
+     "def": "Sometimes syllable for the seventh",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "mile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:brigade",
+   "en": "brigade",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бригада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brigade is a group of people that have a common purpose, such as a fire brigade for fighting fires",
+     "ru": "бригада",
+     "ex": "a work brigade; a fire brigade"
+    },
+    {
+     "pos": "noun",
+     "def": "A brigade is a military unit that is made up of soldiers from different parts of the army",
+     "ru": "отряд; бригада"
+    },
+    {
+     "pos": "noun",
+     "def": "Coordinated online harassment, disruption or influencing, especially organized by an antagonistic website or community",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you brigade troops, you try to form them into a brigade",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To harass an individual or community online in a coordinated manner",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:admin",
+   "en": "admin",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сисадмин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An admin is a person who has special rights to help moderate or control a website/forum/club etc",
+     "ru": "сисадмин",
+     "ex": "There's a lot of admin involved in the birth of a child."
+    },
+    {
+     "pos": "noun",
+     "def": "An administration ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The administrative or managerial body of a company or other organization",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A systems administrator ",
+     "ru": "сисадмин",
+     "ex": "Our admin has upgraded the server in our office, so we can exchange files faster."
+    },
+    {
+     "pos": "verb",
+     "def": "To serve as an administrator for or of",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scripture",
+   "en": "scripture",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "писание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sacred writing or holy book",
+     "ru": "писание",
+     "ex": "The primary scripture in Zoroastrianism is the Avesta."
+    },
+    {
+     "pos": "noun",
+     "def": "An authoritative statement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A (short) passage or verse from the Bible",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a Hindu liturgical text",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "script"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:believer",
+   "en": "believer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "верующий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A believer is a person with a belief",
+     "ru": "верующий",
+     "ex": "She's a believer in life after death."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unbeliever",
+     "infidel"
+    ],
+    "fam": [
+     "believe"
+    ],
+    "coll": [
+     "true believer"
+    ]
+   }
+  },
+  {
+   "key": "B2:screenshot",
+   "en": "screenshot",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "делать скриншот; делать снимок экрана",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To take a screenshot of something",
+     "ru": "делать скриншот; делать снимок экрана",
+     "ex": "To help to improve the software, make sure to screenshot any bugs you find."
+    },
+    {
+     "pos": "noun",
+     "def": "An image of computer or smartphone screen output at a given moment in time",
+     "ru": "снимок экрана; скриншот",
+     "ex": "I grabbed a screenshot of my desktop."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "screen"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prototype",
+   "en": "prototype",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "прототип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An original form or object which is a basis for other forms or objects (particularly manufactured items), or for its generalizations and models",
+     "ru": "прототип"
+    },
+    {
+     "pos": "noun",
+     "def": "A prototype is an early version of a product that is built for testing",
+     "ru": null,
+     "ex": "The prototype had loose wires and rough edges, but it worked."
+    },
+    {
+     "pos": "noun",
+     "def": "A type of race car, a racing sports car not based on a production car",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of a category or a concept that combines its most representative attributes",
+     "ru": null,
+     "ex": "A robin is a prototype of a bird; a penguin is not."
+    },
+    {
+     "pos": "verb",
+     "def": "If you are prototyping, you are making a prototype",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "image",
+     "paradigm",
+     "epitome",
+     "archetype"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:antenna",
+   "en": "antenna",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "антенна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An antenna is a thin, movable sensory organ on the head of insects and some other animals. It helps them detect touch, smell, movement, and their surroundings",
+     "ru": "антенна"
+    },
+    {
+     "pos": "noun",
+     "def": "An antenna is a device that receives or transmits signals for television, radio, or communication systems",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The faculty of intuitive astuteness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fragment of an oligosaccharide",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aerial"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lime",
+   "en": "lime",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "известь; лайм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Lime is a material containing calcium oxide or calcium hydroxide",
+     "ru": "известь; лайм"
+    },
+    {
+     "pos": "noun",
+     "def": "A lime is a green citrus fruit that has a sour taste, like a lemon but usually smaller",
+     "ru": "зелёный лимон; лайм"
+    },
+    {
+     "pos": "noun",
+     "def": "A limelight; any spotlight",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any gluey or adhesive substance that traps or captures; sometimes a synonym for birdlime",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat with calcium hydroxide or calcium oxide (lime)",
+     "ru": "разбрасывать известь"
+    },
+    {
+     "pos": "verb",
+     "def": "To smear with birdlime",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Containing lime or lime juice",
+     "ru": "лаймовый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "limestone",
+     "limelight"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:socialism",
+   "en": "socialism",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "социализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A system of social and economic equality in which there is no private property",
+     "ru": "социализм"
+    },
+    {
+     "pos": "noun",
+     "def": "The intermediate phase of social development between capitalism and communism in Marxist theory in which the state has control of the means of production",
+     "ru": "социализм"
+    },
+    {
+     "pos": "noun",
+     "def": "a political theory advocating state ownership of industry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an economic system based on state ownership of capital",
+     "ru": "социализм"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "capitalism"
+    ],
+    "fam": [
+     "socialist",
+     "social"
+    ],
+    "coll": [
+     "democratic socialism"
+    ]
+   }
+  },
+  {
+   "key": "B2:vagina",
+   "en": "vagina",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "влагалище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vagina is a tube that goes from the vulva to the uterus of female mammals",
+     "ru": "влагалище"
+    },
+    {
+     "pos": "noun",
+     "def": "The vulva, or the vulva and vaginal passage collectively",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The anus",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A similar organ in some invertebrates and non-mammalian amniotes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "vaginal"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

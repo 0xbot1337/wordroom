@@ -137,6 +137,23 @@ export function srsSummary(p, now = new Date()) {
  * chips: when it is already in memory the chip is a link (or plain text for an unknown lemma);
  * otherwise it is a button that looks the lemma up when pressed.
  */
+/** Sound-alike / easily confused words: word, hidden translation, Russian note on the difference. */
+function NoteList({ items, linkable, onOpenWord }) {
+  return (
+    <ul class="wd-notes-list" role="list">
+      {items.map((x) => (
+        <li key={x.en} class="wd-notes-list__item">
+          <span class="wd-notes-list__head">
+            {linkable ? <LemmaLink lemma={x.en} onOpenWord={onOpenWord} /> : <span class="wd-chip" lang="en">{x.en}</span>}
+            {x.ru && <Translation text={x.ru} label="перевод" />}
+          </span>
+          {x.note && <p class="wd-notes-list__note">{x.note}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function LemmaLink({ lemma, onOpenWord, mine = false }) {
   const [state, setState] = useState(() => peekLemma(lemma)); // row | null | undefined
   const [busy, setBusy] = useState(false);
@@ -370,9 +387,14 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
               <div key={label}>
                 <dt>{label}</dt>
                 <dd class="wd-chips">
-                  {values.map((v) => (linkable
-                    ? <LemmaLink key={v.text} lemma={v.text} onOpenWord={onOpenWord} mine={v.mine} />
-                    : <span key={v.text} class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</span>))}
+                  {values.map((v) => (
+                    <span key={v.text} class="wd-rel" title={d.relRu?.[v.text] || undefined}>
+                      {linkable
+                        ? <LemmaLink lemma={v.text} onOpenWord={onOpenWord} mine={v.mine} />
+                        : <span class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</span>}
+                      {d.relRu?.[v.text] && <Translation class="wd-rel__ru" text={d.relRu[v.text]} label="перевод" />}
+                    </span>
+                  ))}
                 </dd>
               </div>
             ))}
@@ -391,6 +413,24 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
               </li>
             ))}
           </ul>
+        </Section>
+      )}
+
+      {d.similar?.length > 0 && (
+        <Section title="Похожие по смыслу — в чём разница" level={lvl}>
+          <NoteList items={d.similar} linkable={linkable} onOpenWord={onOpenWord} />
+        </Section>
+      )}
+
+      {d.soundalike?.length > 0 && (
+        <Section title="Созвучные — не перепутай" level={lvl}>
+          <NoteList items={d.soundalike} linkable={linkable} onOpenWord={onOpenWord} />
+        </Section>
+      )}
+
+      {d.tip && (
+        <Section title="Совет" level={lvl}>
+          <p class="wd-tip">{d.tip}</p>
         </Section>
       )}
 

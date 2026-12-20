@@ -1,0 +1,614 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:ailment",
+   "en": "ailment",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "болезнь; недомогание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something which ails one; a disease; sickness",
+     "ru": "болезнь; недомогание"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "complaint",
+     "ill"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:defamation",
+   "en": "defamation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "клевета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of injuring another person's reputation by any slanderous communication, written or oral; the wrong of maliciously injuring the good name of another",
+     "ru": "клевета",
+     "ex": "She sued his ex-boyfriend for defamation and is seeking $14,000."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "slander",
+     "libel"
+    ],
+    "ant": [],
+    "fam": [
+     "defame"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fixation",
+   "en": "fixation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "связывание; закрепление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of fixing",
+     "ru": "связывание; закрепление"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of uniting chemically with a solid substance or in a solid form; reduction to a non-volatile condition; -- said of volatile elements",
+     "ru": "связывание"
+    },
+    {
+     "pos": "noun",
+     "def": "To have a fixation with/on someone or something means to have an obsession with someone or something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of ceasing to be fluid and becoming firm",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "regression",
+     "fixing"
+    ],
+    "ant": [
+     "change",
+     "movement"
+    ],
+    "fam": [
+     "fixate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nav",
+   "en": "nav",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "навигация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Navigation. Often used attributively, as in nav beacon",
+     "ru": "навигация"
+    },
+    {
+     "pos": "verb",
+     "def": "to navigate",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mitochondrial",
+   "en": "mitochondrial",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "митохондриальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or relating to mitochondria",
+     "ru": "митохондриальный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:collagen",
+   "en": "collagen",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "коллаген",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Collagen is a group of naturally occurring proteins. In nature, it is found exclusively in animals, especially in the flesh and connective tissues of mammals",
+     "ru": "коллаген"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disparate",
+   "en": "disparate",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "несравнимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If things are disparate, they are made up of different elements that cannot be compared",
+     "ru": "несравнимый",
+     "ex": "The board of the company was decidedly disparate, with no two members from the same social or economic background."
+    },
+    {
+     "pos": "adj",
+     "def": "Essentially different; of different species, unlike but not opposed in pairs",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Utterly unlike; incapable of being compared; having no common ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a group of unequal or dissimilar things",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "disparity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sociological",
+   "en": "sociological",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "социологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to sociology",
+     "ru": "социологический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sociology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:concurrently",
+   "en": "concurrently",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "одновременно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If two things are done concurrently, they are done at the same time",
+     "ru": "одновременно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "concurrent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:commandant",
+   "en": "commandant",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "комендант; командир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commandant is a military officer who commands a specific unit or division",
+     "ru": "комендант; командир"
+    },
+    {
+     "pos": "noun",
+     "def": "A military rank equivalent to major used in some countries, especially when derived from French usage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "lieutenant-colonel",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "commander"
+    ],
+    "ant": [],
+    "fam": [
+     "command"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prequel",
+   "en": "prequel",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "приквел; предыстория",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In a series of works, an installment that is set chronologically before its predecessor",
+     "ru": "приквел; предыстория"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sequel"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lumen",
+   "en": "lumen",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "люмен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In the International System of Units, the derived unit of luminous flux",
+     "ru": "люмен"
+    },
+    {
+     "pos": "noun",
+     "def": "The cavity bounded by a plant cell wall",
+     "ru": "полость"
+    },
+    {
+     "pos": "noun",
+     "def": "a cavity or passage in a tubular organ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The bore of a tube such as a hollow needle or catheter",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:geologic",
+   "en": "geologic",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "геологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is geologic, it is related to geology",
+     "ru": "геологический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "geological"
+    ],
+    "ant": [],
+    "fam": [
+     "geology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:specificity",
+   "en": "specificity",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "специфика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being specific rather than general",
+     "ru": "специфика"
+    },
+    {
+     "pos": "noun",
+     "def": "The probability, in a binary classification test, of a true negative being correctly identified",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being specific to a particular organism",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "specific"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:recon",
+   "en": "recon",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "разведка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hairstyle in which the sides of the head are shaven and the crest is cropped close",
+     "ru": "разведка"
+    },
+    {
+     "pos": "noun",
+     "def": "Recon is the abbreviation of reconnaissance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The smallest genetic unit that is capable of undergoing recombination",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scoreboard",
+   "en": "scoreboard",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "табло; доска счёта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scoreboard is a large board that shows the score of a game",
+     "ru": "табло; доска счёта"
+    },
+    {
+     "pos": "noun",
+     "def": "A listing of various similar entities along with their properties, such as status or rank",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a large board for displaying the score of a contest (and some other information)",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "A taunt that reminds someone that they are losing or have lost",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:locale",
+   "en": "locale",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "место действия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The place where something happens",
+     "ru": "место действия",
+     "ex": "Being near running water and good shade, the explorers decided it was a good locale for setting up camp."
+    },
+    {
+     "pos": "noun",
+     "def": "The set of settings related to the language and region in which a computer program executes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A partially ordered set with the following additional axiomatic properties: any finite subset of it has a meet, any arbitrary subset of it has a join",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "venue",
+     "locus"
+    ],
+    "ant": [],
+    "fam": [
+     "localize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:transplantation",
+   "en": "transplantation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пересадка; переселение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The medicosurgical specialty (field) concerned with such operations",
+     "ru": "пересадка; переселение"
+    },
+    {
+     "pos": "noun",
+     "def": "The uprooting of a tree and planting it in a new location",
+     "ru": "пересаживание"
+    },
+    {
+     "pos": "noun",
+     "def": "The resettlement of a group of people",
+     "ru": "переселение"
+    },
+    {
+     "pos": "noun",
+     "def": "A particular instance of such an operation (a single procedure): a transplant",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "transplant"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tort",
+   "en": "tort",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "деликт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wrongful act, whether intentional or negligent, regarded as non-criminal and unrelated to a contract",
+     "ru": "деликт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pictorial",
+   "en": "pictorial",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "картинный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, relating to, composed of, or illustrated by pictures",
+     "ru": "картинный"
+    },
+    {
+     "pos": "adj",
+     "def": "Described or otherwise represented as if in a picture; graphic or vivid",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Stylistically similar to a painting, especially following the conventions of pictorialism",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a periodical (magazine or newspaper) containing many pictures",
+     "ru": "иллюстрированный журнал",
+     "ex": "Sunday Pictorial"
+    },
+    {
+     "pos": "noun",
+     "def": "An article primarily featuring many photographs, or simply a collection of photographs",
+     "ru": null,
+     "ex": "The budding starlet is featured in a pictorial in a glossy magazine next week."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "picture"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,657 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:square root",
+   "en": "square root",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "квадратный корень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The square root of a number n is a number that, multiplied by itself, is equal to this number n. Its symbol is √. \"The square root of \"n\" is written √n",
+     "ru": "квадратный корень",
+     "ex": "The square roots of 4 are 2 and −2, the square root of 0 is 0, and the square roots of −4 are 2i and −2i."
+    },
+    {
+     "pos": "noun",
+     "def": "The positive number which, when squared, yields another number: the principal square root",
+     "ru": null,
+     "ex": "The square root of 4 is 2. No negative real square roots exist. Negative numbers have no real square roots."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "square"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:harshly",
+   "en": "harshly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "резко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you treat someone harshly, you treat them in a cruel or severe way",
+     "ru": "резко"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "harsh"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unprepared",
+   "en": "unprepared",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "неготовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An unprepared person is someone who has not prepared for something",
+     "ru": "неготовый",
+     "ex": "The castle was unprepared for the assault."
+    },
+    {
+     "pos": "noun",
+     "def": "A black mark given to a pupil who arrives at a lesson without the necessary items or preparation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "prepared"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unthinkable",
+   "en": "unthinkable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "немыслимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "That cannot be believed",
+     "ru": "немыслимый"
+    },
+    {
+     "pos": "adj",
+     "def": "Inconceivable or unimaginable; extremely improbable in a way that goes against common sense",
+     "ru": "немыслимый"
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely improper; extremely at odds with norms of expected behavior",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something, or various things collectively, that one dares not think about or do",
+     "ru": null,
+     "ex": "do the unthinkable"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inconceivable",
+     "incredible",
+     "unbelievable"
+    ],
+    "ant": [],
+    "fam": [
+     "unthinkably"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ahem",
+   "en": "ahem",
+   "pos": "interj",
+   "level": "C1",
+   "ru": "кхм; ахем",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Demanding attention",
+     "ru": "кхм",
+     "ex": "Ahem! Could we please get started?"
+    },
+    {
+     "pos": "interj",
+     "def": "The sound of a quiet cough or of clearing one's throat",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Expresses disapproval or annoyance",
+     "ru": null,
+     "ex": "Ahem! In case you didn't notice, I did my share of the work, too."
+    },
+    {
+     "pos": "interj",
+     "def": "Indicates subtle sarcasm, polite lying, or euphemism",
+     "ru": null,
+     "ex": "I really (ahem!) liked the chocolate broccoli surprise."
+    },
+    {
+     "pos": "verb",
+     "def": "To cough or clear one's throat so as to draw attention",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hey"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:asparagus",
+   "en": "asparagus",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "спаржа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The shoots of the plant Asparagus officinalis eaten as a vegetable",
+     "ru": "спаржа"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various perennial plants of the genus Asparagus having leaflike stems, scalelike leaves, and small flowers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Asparagus is a green color that is like an asparagus",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fire alarm",
+   "en": "fire alarm",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "пожарная тревога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An electromechanical or electronic bell, klaxon, chime, horn, speaker, strobe light or other device which warns people in a building etc",
+     "ru": "пожарная тревога"
+    },
+    {
+     "pos": "noun",
+     "def": "an alarm that is tripped off by fire or smoke",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An emergency response to a fire by the fire department with manpower and equipment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fire"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:drenched",
+   "en": "drenched",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "промокший насквозь",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Completely wet; sodden",
+     "ru": "промокший насквозь",
+     "ex": "The storm's so bad that if you step outside for 20 seconds, you get drenched."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shady",
+   "en": "shady",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "тенистый; подозрительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Overspread with shade; sheltered from the glare of light or sultry heat",
+     "ru": "тенистый; подозрительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not trustworthy; disreputable",
+     "ru": null,
+     "ex": "He is a shady character."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is shady, it is in or full of shade",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Causing shade",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shade"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:werewolf",
+   "en": "werewolf",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "оборотень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A werewolf is a mythical creature that is sometimes human and sometimes a Wolf",
+     "ru": "оборотень"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dirt road",
+   "en": "dirt road",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "грунтовая дорога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An unpaved road consisting solely of subgrade material",
+     "ru": "грунтовая дорога"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cinnamon",
+   "en": "cinnamon",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "корица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "spice from the dried aromatic bark of the Ceylon cinnamon tree; used as rolled strips or ground",
+     "ru": "корица",
+     "ex": "cinnamon toast"
+    },
+    {
+     "pos": "noun",
+     "def": "Several related trees, notably the Indonesian cinnamon (Cinnamomum burmanni) and Chinese cinnamon or cassia ",
+     "ru": "коричник"
+    },
+    {
+     "pos": "noun",
+     "def": "true cinnamon, the product made of Cinnamomum verum",
+     "ru": "корица; коричное дерево"
+    },
+    {
+     "pos": "noun",
+     "def": "A small evergreen tree native to Sri Lanka and southern India, Cinnamomum verum or Cinnamomum zeylanicum, belonging to the family Lauraceae",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Containing cinnamon, or having a cinnamon taste",
+     "ru": "коричный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a yellowish-brown color",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:quench",
+   "en": "quench",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "утолять; тушить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you quench yourself, you drink water to satisfy your thirst",
+     "ru": "утолять; тушить",
+     "ex": "The library quenched her thirst for knowledge."
+    },
+    {
+     "pos": "verb",
+     "def": "put out, as of fires, flames, or lights",
+     "ru": "тушить; потушить"
+    },
+    {
+     "pos": "verb",
+     "def": "If you quench a blade, you cool it rapidly by direct contact with a liquid coolant",
+     "ru": "охлаждать",
+     "ex": "The swordsmith quenched the sword in an oil bath so that it wouldn't shatter."
+    },
+    {
+     "pos": "verb",
+     "def": "To terminate or greatly diminish (a chemical reaction) by destroying or deforming the remaining reagents",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of quenching something; the fact of being quenched",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The abnormal termination of operation of a superconducting magnet, occurring when part of the superconducting coil enters the normal (resistive) state",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "allay",
+     "assuage",
+     "appease"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rum",
+   "en": "rum",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ром",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A similar spirit distilled from similar preparations of sugarbeets, sorghum, etc",
+     "ru": "ром"
+    },
+    {
+     "pos": "noun",
+     "def": "Rum is a kind of brown alcoholic drink that is made from cane sugar and molasses",
+     "ru": null,
+     "ex": "The Royal Navy used to issue a rum ration to sailors."
+    },
+    {
+     "pos": "noun",
+     "def": "A rum is either one shot or one drink of the alcoholic drink",
+     "ru": null,
+     "ex": "Jake tossed down three rums."
+    },
+    {
+     "pos": "noun",
+     "def": "A kind or brand of rum",
+     "ru": null,
+     "ex": "Bundaberg is one of my favourite rums."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bay rum"
+    ]
+   }
+  },
+  {
+   "key": "C2:blizzard",
+   "en": "blizzard",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "буран",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a storm with widespread snowfall accompanied by strong winds",
+     "ru": "буран"
+    },
+    {
+     "pos": "noun",
+     "def": "A large amount of paperwork",
+     "ru": "лавина"
+    },
+    {
+     "pos": "noun",
+     "def": "A large number of similar things; especially, such a group arriving as an inundation, thick and fast",
+     "ru": null,
+     "ex": "a blizzard of political ads"
+    },
+    {
+     "pos": "verb",
+     "def": "To fall in windy conditions",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "snowstorm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pus",
+   "en": "pus",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "гной",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Pus is a thick yellowish substance that is made up of dead white blood cells and dead bacteria. It is normally found in regions of bacterial infection",
+     "ru": "гной",
+     "ex": "Pus was seeping out of the wound."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:commotion",
+   "en": "commotion",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "суматоха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of turbulent motion",
+     "ru": "суматоха"
+    },
+    {
+     "pos": "noun",
+     "def": "An agitated disturbance or a hubbub",
+     "ru": "волнение; суматоха"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disruption",
+     "disturbance",
+     "flutter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unwelcome",
+   "en": "unwelcome",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "нежелательный; нежеланный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not welcome",
+     "ru": "нежелательный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "welcome"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:locked",
+   "en": "locked",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "запертый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having undergone locking; secured by a lock",
+     "ru": "запертый",
+     "ex": "A locked door barred the way."
+    },
+    {
+     "pos": "adj",
+     "def": "Bound to a carrier",
+     "ru": "залоченый"
+    },
+    {
+     "pos": "adj",
+     "def": "Protected by a mutex or other token restricting access to a resource",
+     "ru": null,
+     "ex": "You can't delete a locked computer file."
+    },
+    {
+     "pos": "adj",
+     "def": "Styled into dreadlocks; wearing dreadlocks",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:loved one",
+   "en": "loved one",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "близкий человек; любимый человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loved one is a very close friend or family",
+     "ru": "близкий человек"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

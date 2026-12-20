@@ -1,0 +1,557 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:second opinion",
+   "en": "second opinion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "второе мнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An appraisal or diagnosis by a knowledgeable professional, such as a lawyer or physician",
+     "ru": "второе мнение",
+     "ex": "After my doctor told me that my illness was psychosomatic, I sought a second opinion."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:family business",
+   "en": "family business",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "семейный бизнес",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A business whose owners are all members of the same family",
+     "ru": "семейный бизнес"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:price tag",
+   "en": "price tag",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ценник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a tag showing the price of the article it is attached to",
+     "ru": "ценник"
+    },
+    {
+     "pos": "noun",
+     "def": "The price at which something is offered for sale",
+     "ru": null,
+     "ex": "The new sports car comes with a hefty price tag."
+    },
+    {
+     "pos": "noun",
+     "def": "The amount that something costs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coffee cup",
+   "en": "coffee cup",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кофейная чашка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a cup from which coffee is drunk",
+     "ru": "кофейная чашка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:developed country",
+   "en": "developed country",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "развитая страна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A high-income country with an advanced, industrialized economy",
+     "ru": "развитая страна"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "developing country"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:water supply",
+   "en": "water supply",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "водоснабжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The provision of water by public utilities, commercial organisations, community endeavors or by individuals, usually via a system of pumps and pipes",
+     "ru": "водоснабжение"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see water, supply: any supply of water",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "water"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:solar power",
+   "en": "solar power",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "солнечная энергия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "energy from the sun that is converted into thermal or electrical energy",
+     "ru": "солнечная энергия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:spook",
+   "en": "spook",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "призрак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spook is a ghost or phantom",
+     "ru": "призрак",
+     "ex": "The building was haunted by a couple of spooks."
+    },
+    {
+     "pos": "noun",
+     "def": "A spook is a scare or fright",
+     "ru": null,
+     "ex": "The big spider gave me a spook."
+    },
+    {
+     "pos": "noun",
+     "def": "A spook is a spy",
+     "ru": "шпион"
+    },
+    {
+     "pos": "noun",
+     "def": "A metaphysical manifestation; an artificial distinction or construct",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you spook someone, you frighten or make someone nervous",
+     "ru": "пугать; вспугивать",
+     "ex": "The hunters were spooked when the black cat crossed their path. The movement in the bushes spooked the deer and they ran."
+    },
+    {
+     "pos": "verb",
+     "def": "To become frightened (by something startling)",
+     "ru": null,
+     "ex": "The deer spooked at the sound of the dogs."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "creep",
+     "weirdo"
+    ],
+    "ant": [],
+    "fam": [
+     "spooky"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reading glasses",
+   "en": "reading glasses",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "очки для чтения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any type of spectacles intended chiefly to deal with the effects of presbyopia by magnifying details such as fine text",
+     "ru": "очки для чтения"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:savior",
+   "en": "savior",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "спаситель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who rescues you from harm or danger",
+     "ru": "спаситель"
+    },
+    {
+     "pos": "noun",
+     "def": "A child who is conceived in order to provide an organ or cell transplant to a sibling who has an otherwise fatal disease",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "saviour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:barbaric",
+   "en": "barbaric",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "варварский; дикий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is barbaric, they are uncivilized or uncultured",
+     "ru": "варварский; дикий",
+     "ex": "a barbaric attack on a doctor in a hospital"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "barbarian",
+     "wild",
+     "savage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nonlinear",
+   "en": "nonlinear",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нелинейный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a set of points, not lying on a straight line",
+     "ru": "нелинейный"
+    },
+    {
+     "pos": "adj",
+     "def": "Erratic and unpredictable; tending to jump back and forth",
+     "ru": null,
+     "ex": "a film with a nonlinear plot"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a system, whose output is not directly proportional to its input",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a molecule, whose atoms do not lie in a straight line",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "linear"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:political party",
+   "en": "political party",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "партия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A political party is an organization of people who have similar opinions about how society should work and who try to participate in the government",
+     "ru": "партия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "party"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:business card",
+   "en": "business card",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "визитка; визитная карточка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a card on which are printed the person's name and business affiliation",
+     "ru": "визитка; визитная карточка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blind date",
+   "en": "blind date",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "свидание вслепую",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A date (romantic meeting) between two people who have never met before",
+     "ru": "свидание вслепую"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rock music",
+   "en": "rock music",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a genre of popular music originating in the 1950s; a blend of black rhythm-and-blues with white country-and-western",
+     "ru": "рок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fashion designer",
+   "en": "fashion designer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "модельер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who designs clothing",
+     "ru": "модельер"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "designer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:black car",
+   "en": "black car",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "чёрное такси; заказной автомобиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a black cab, a taxi that is only hailed from the street",
+     "ru": "чёрное такси"
+    },
+    {
+     "pos": "noun",
+     "def": "a taxi that cannot be hailed from the street, but is called by placing a phone-in request; a call cab, a radio taxi",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A large government SUV with blacked-out windows",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A limousine",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kosher",
+   "en": "kosher",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "кошерный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Fit for use or consumption, in accordance with Jewish law (especially relating to food)",
+     "ru": "кошерный",
+     "ex": "Only in New York can you find a good, kosher hamburger!"
+    },
+    {
+     "pos": "adj",
+     "def": "Observant of the rules of kashrut (of a person or establishment)",
+     "ru": null,
+     "ex": "\"Are you kosher?\" \"No, I love to eat scallops.\""
+    },
+    {
+     "pos": "adj",
+     "def": "In accordance with standards or usual practice",
+     "ru": null,
+     "ex": "Is what I have done kosher with Mr. Smith?"
+    },
+    {
+     "pos": "adv",
+     "def": "In a kosher manner; in accordance with kashrut",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To kasher; to prepare (for example, meat) in conformity with the requirements of the Jewish law",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mysteriously",
+   "en": "mysteriously",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "таинственно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done mysteriously, it is done in an unexplainable or puzzling way",
+     "ru": "таинственно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mysterious"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

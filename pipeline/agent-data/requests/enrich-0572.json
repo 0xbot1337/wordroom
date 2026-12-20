@@ -1,0 +1,683 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:physical therapist",
+   "en": "physical therapist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "физиотерапевт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A therapist who treats physical injury or dysfunction, usually with exercise",
+     "ru": "физиотерапевт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "physiotherapist"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:atomic energy",
+   "en": "atomic energy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "атомная энергия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the energy released by a nuclear reaction",
+     "ru": "атомная энергия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nuclear energy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heart and soul",
+   "en": "heart and soul",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "суть; душа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The core of a thing; the most essential or important part",
+     "ru": "суть",
+     "ex": "The heart and soul of any democracy is its electorate."
+    },
+    {
+     "pos": "noun",
+     "def": "Passion; true commitment",
+     "ru": null,
+     "ex": "She put her heart and soul into the project."
+    },
+    {
+     "pos": "adv",
+     "def": "With the utmost earnestness",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gist",
+     "core",
+     "sum",
+     "essence",
+     "heart",
+     "center"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:change of scenery",
+   "en": "change of scenery",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "смена обстановки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A movement from one location to another",
+     "ru": "смена обстановки",
+     "ex": "I've been stuck in this house for too long. I could use a change of scenery. Maybe I'll go to the beach."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tattoo parlor",
+   "en": "tattoo parlor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тату-салон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An establishment where tattooing is performed professionally",
+     "ru": "тату-салон"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:crumpled",
+   "en": "crumpled",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "смятый; помятый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Squeezed into a compact mass by irregular folds",
+     "ru": "смятый",
+     "ex": "The crumpled paper was used as packing material."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vandalized",
+   "en": "vandalized",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "испорченный вандалами",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Damaged by vandalism",
+     "ru": "испорченный вандалами",
+     "ex": "The community worked to clean up the vandalized neighborhood."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:beneficiary",
+   "en": "beneficiary",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "бенефициар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A beneficiary is someone who benefits",
+     "ru": "бенефициар",
+     "ex": "You are the lucky beneficiary of this special offer."
+    },
+    {
+     "pos": "noun",
+     "def": "One who benefits from the distribution, especially out of a trust or estate",
+     "ru": "бенефициар; выгодоприобретатель"
+    },
+    {
+     "pos": "noun",
+     "def": "One who benefits from the payout of an insurance policy",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Bestowed as a gratuity",
+     "ru": null,
+     "ex": "beneficiary gifts"
+    },
+    {
+     "pos": "adj",
+     "def": "Holding some office or valuable possession, in subordination to another; holding under a feudal or other superior; having a dependent and secondary possession",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reminiscent",
+   "en": "reminiscent",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "напоминающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Suggestive of an earlier event or times",
+     "ru": "напоминающий"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is reminiscent, it reminds you of the past",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "serving to bring to mind",
+     "ru": null,
+     "ex": "That painting is very reminiscent of Picasso's later work."
+    },
+    {
+     "pos": "adj",
+     "def": "Remembering; undergoing reminiscence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is addicted to indulging, narrating, or recording reminiscences",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "resonant",
+     "evocative"
+    ],
+    "ant": [],
+    "fam": [
+     "reminiscence",
+     "reminisce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:forfeit",
+   "en": "forfeit",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "сдаваться; сдаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To lose a contest, game, match, or other form of competition by voluntary withdrawal, by failing to attend or participate, or by violation of the rules",
+     "ru": "сдаваться; сдаться",
+     "ex": "Because only nine players were present, the football team was forced to forfeit the game."
+    },
+    {
+     "pos": "verb",
+     "def": "To suffer the loss of something by wrongdoing or non-compliance",
+     "ru": null,
+     "ex": "He forfeited his last chance of an early release from jail by repeatedly attacking another inmate."
+    },
+    {
+     "pos": "verb",
+     "def": "To be guilty of a misdeed; to be criminal; to transgress",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fail to keep an obligation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A penalty for or consequence of a misdemeanor",
+     "ru": "штраф; расплата"
+    },
+    {
+     "pos": "noun",
+     "def": "A thing forfeited; that which is taken from somebody in requital of a misdeed committed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Lost or alienated for an offense or crime; liable to penal seizure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forgo",
+     "waive"
+    ],
+    "ant": [
+     "claim"
+    ],
+    "fam": [
+     "forfeiture"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:accessibility",
+   "en": "accessibility",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "доступность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Accessibility is the property of being accessible",
+     "ru": "доступность"
+    },
+    {
+     "pos": "noun",
+     "def": "Features that increase software usability for users with certain impairments",
+     "ru": "специальные возможности"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "availability"
+    ],
+    "ant": [],
+    "fam": [
+     "accessible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:benign",
+   "en": "benign",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "добрый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Kind; gentle; mild",
+     "ru": "добрый"
+    },
+    {
+     "pos": "adj",
+     "def": "Not posing any serious threat to health; not particularly aggressive or recurrent",
+     "ru": "доброкачественный",
+     "ex": "a benign tumor"
+    },
+    {
+     "pos": "adj",
+     "def": "Not harmful to the environment",
+     "ru": null,
+     "ex": "an ozone-benign refrigerant"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a climate or environment, mild and favorable",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "malignant",
+     "malign"
+    ],
+    "fam": [
+     "benignly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vocalist",
+   "en": "vocalist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вокалист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A singer; a person who likes to sing",
+     "ru": "вокалист",
+     "ex": "lead vocalist"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "singer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trio",
+   "en": "trio",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "трио",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trio is three people or three things who are together or who are the same as each other in some way",
+     "ru": "трио"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of three musicians",
+     "ru": "трио"
+    },
+    {
+     "pos": "noun",
+     "def": "Any cocktail made with a spirit, a liqueur, and a creamy ingredient",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a musical composition for three performers",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "three",
+     "trinity",
+     "threesome",
+     "triad",
+     "leash",
+     "triplet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:elusive",
+   "en": "elusive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "неуловимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Evading capture, comprehension or remembrance",
+     "ru": "неуловимый",
+     "ex": "The elusive criminal was arrested"
+    },
+    {
+     "pos": "adj",
+     "def": "difficult to describe",
+     "ru": "труднодостижимый"
+    },
+    {
+     "pos": "adj",
+     "def": "Rarely seen",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:appalling",
+   "en": "appalling",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "ужасный; страшный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Extremely unfavorable; terrible",
+     "ru": "ужасный; страшный"
+    },
+    {
+     "pos": "adj",
+     "def": "Horrifying and astonishing",
+     "ru": null,
+     "ex": "That was an appalling waste of money."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "terrible"
+    ],
+    "ant": [],
+    "fam": [
+     "appall",
+     "appallingly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:provocative",
+   "en": "provocative",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "провокационный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Serving or tending to elicit a strong, often negative sentiment in another person; exasperating",
+     "ru": "провокационный"
+    },
+    {
+     "pos": "adj",
+     "def": "Provoking or triggering any response",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "provoke",
+     "provocatively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:outset",
+   "en": "outset",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "начало",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An onset; the beginning or initial stage of something",
+     "ru": "начало",
+     "ex": "He agreed and understood from the outset, so don't bother explaining again."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a design element) to extend around the outside of something else, the opposite of being inset",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "first",
+     "start",
+     "beginning",
+     "offset",
+     "commencement",
+     "showtime"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dismay",
+   "en": "dismay",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "тревожить; страх",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something dismays a person, it causes the person to feel concerned or distress",
+     "ru": "тревожить"
+    },
+    {
+     "pos": "verb",
+     "def": "To render lifeless; to subdue; to disquiet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take dismay or fright; to be filled with dismay",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Dismay is the sudden loss of courage when a person faces trouble or danger",
+     "ru": "страх; уныние",
+     "ex": "He looked in dismay at the destruction of the town caused by the hurricane."
+    },
+    {
+     "pos": "noun",
+     "def": "Condition fitted to dismay; ruin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "depress",
+     "terrify"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disdain",
+   "en": "disdain",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "презрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Disdain is a feeling that a person is not worth their consideration or respect",
+     "ru": "презрение",
+     "ex": "The cat viewed the cheap supermarket catfood with disdain and stalked away."
+    },
+    {
+     "pos": "verb",
+     "def": "To disdain is to regard a person with strong contempt",
+     "ru": "презирать; презреть"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "scorn",
+     "contempt",
+     "despite",
+     "condescension"
+    ],
+    "ant": [
+     "respect",
+     "honor",
+     "regard",
+     "esteem"
+    ],
+    "fam": [
+     "disdainful"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,1281 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:there",
+   "en": "there",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "там; туда",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In existence in some place",
+     "ru": "там; туда",
+     "ex": "I know that aliens are there, somewhere."
+    },
+    {
+     "pos": "adv",
+     "def": "to or toward that place; away from the speaker",
+     "ru": null,
+     "ex": "I know Bristol quite well as I used to live there."
+    },
+    {
+     "pos": "adv",
+     "def": "In a notional place where one will provide support or care; see also be there",
+     "ru": null,
+     "ex": "You know that I will always be there for you."
+    },
+    {
+     "pos": "adv",
+     "def": "At that point, stage, etc., visualised as a distinct place",
+     "ru": null,
+     "ex": "He did not stop there, but continued his speech."
+    },
+    {
+     "pos": "pron",
+     "def": "Used as an expletive subject of be in its sense of “exist”, with the semantic, usually indefinite subject being postponed or (occasionally) implied",
+     "ru": null,
+     "ex": "There was just a bed, a wardrobe and some bookshelves."
+    },
+    {
+     "pos": "pron",
+     "def": "Used with other verbs, when raised",
+     "ru": null,
+     "ex": "There aren't supposed to be two people at the post."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express victory or completion",
+     "ru": "вот",
+     "ex": "There! That knot should hold."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "yonder"
+    ],
+    "ant": [
+     "here"
+    ],
+    "fam": [],
+    "coll": [
+     "that there",
+     "be there",
+     "there are",
+     "here and there"
+    ]
+   }
+  },
+  {
+   "key": "A1:which",
+   "en": "which",
+   "pos": "det",
+   "level": "A1",
+   "ru": "который; какой из",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "What, of those mentioned or implied",
+     "ru": "который; какой из",
+     "ex": "Which song shall we play?"
+    },
+    {
+     "pos": "det",
+     "def": "Designates the one(s) previously mentioned",
+     "ru": "который",
+     "ex": "He once owned a painting of the house, which painting would later be stolen."
+    },
+    {
+     "pos": "det",
+     "def": "The/Any... that; whichever",
+     "ru": null,
+     "ex": "Take which one you want."
+    },
+    {
+     "pos": "pron",
+     "def": "What one or ones (of those mentioned or implied)",
+     "ru": "который",
+     "ex": "Which is which?"
+    },
+    {
+     "pos": "pron",
+     "def": "The/Any ones that; whichever",
+     "ru": null,
+     "ex": "Please take which you please."
+    },
+    {
+     "pos": "conj",
+     "def": "And",
+     "ru": null,
+     "ex": "They only offered me five dollars, which I wouldn’t do it for less than fifteen."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "which is which",
+     "every which way"
+    ]
+   }
+  },
+  {
+   "key": "A1:can",
+   "en": "can",
+   "pos": "modal",
+   "level": "A1",
+   "ru": "мочь; уметь",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "You use can to ask somebody to do something (if you know the person well)",
+     "ru": "мочь; уметь",
+     "ex": "She can speak English, French, and German."
+    },
+    {
+     "pos": "modal",
+     "def": "May; to be permitted or enabled to",
+     "ru": "мочь",
+     "ex": "You can go outside and play when you're finished with your homework."
+    },
+    {
+     "pos": "modal",
+     "def": "If someone can do something, they are able to do it",
+     "ru": null,
+     "ex": "Can you remember your fifth birthday?"
+    },
+    {
+     "pos": "modal",
+     "def": "If something can happen, it is possible",
+     "ru": null,
+     "ex": "Can it be Friday already?"
+    },
+    {
+     "pos": "noun",
+     "def": "A can is a metal container, usually for holding food or drink",
+     "ru": "бидон; жбан",
+     "ex": "I keep a can of fuel for emergencies."
+    },
+    {
+     "pos": "noun",
+     "def": "the quantity contained in a can",
+     "ru": "лейка"
+    },
+    {
+     "pos": "interj",
+     "def": "OK, sure; indicates approval or acknowledgment",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tin",
+     "sack"
+    ],
+    "ant": [
+     "cannot"
+    ],
+    "fam": [],
+    "coll": [
+     "can do",
+     "a can of worms"
+    ]
+   }
+  },
+  {
+   "key": "A1:people",
+   "en": "people",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "люди",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Persons forming or belonging to a particular group, such as a nation, class, ethnic group, country, family, etc",
+     "ru": "люди",
+     "ex": "a people apart"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of persons regarded as being servants, followers, companions or subjects of a ruler or leader",
+     "ru": "люди",
+     "ex": "Moses said, \"Let my people go.\""
+    },
+    {
+     "pos": "noun",
+     "def": "A person's ancestors, relatives or family",
+     "ru": "родня",
+     "ex": "My people lived through the Black Plague and the Thirty Years War."
+    },
+    {
+     "pos": "noun",
+     "def": "The mass of a community as distinguished from a special class (elite); the commonalty; the populace; the vulgar; the common crowd; the citizens",
+     "ru": "народ; люд",
+     "ex": "The people have successfully stood up against tyranny and totalitarianism."
+    },
+    {
+     "pos": "verb",
+     "def": "If you people a story, movie, etc. you fill it with people",
+     "ru": "населять"
+    },
+    {
+     "pos": "verb",
+     "def": "fill with people",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "folk",
+     "community",
+     "collective",
+     "congregation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "people think",
+     "people say",
+     "young people",
+     "want people",
+     "old people",
+     "people from",
+     "poor people",
+     "different people",
+     "unlike most people",
+     "connect people",
+     "relate to people",
+     "various people"
+    ]
+   }
+  },
+  {
+   "key": "A1:know",
+   "en": "know",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "знать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To perceive the truth or factuality of; to be certain of; to be certain that",
+     "ru": "знать",
+     "ex": "I know that I’m right and you’re wrong."
+    },
+    {
+     "pos": "verb",
+     "def": "be familiar or acquainted with a person or an object",
+     "ru": "знать",
+     "ex": "I know your mother, but I've never met your father."
+    },
+    {
+     "pos": "verb",
+     "def": "To experience",
+     "ru": "переживать; познавать",
+     "ex": "Their relationship knew ups and downs."
+    },
+    {
+     "pos": "verb",
+     "def": "To be or become aware or cognizant",
+     "ru": null,
+     "ex": "Did you know Michelle and Jack were getting divorced? ― Yes, I knew."
+    },
+    {
+     "pos": "noun",
+     "def": "Knowledge; the state of knowing",
+     "ru": "знание"
+    },
+    {
+     "pos": "particle",
+     "def": "Used at the end of a sentence to draw attention to information one thinks the listener should keep in mind",
+     "ru": null,
+     "ex": "Make sure you water the plants, know…"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "knowing",
+     "knower",
+     "knowable"
+    ],
+    "coll": [
+     "know why",
+     "know exactly",
+     "know better",
+     "know about",
+     "know how",
+     "know the truth",
+     "know the answer",
+     "I don't know",
+     "know how to",
+     "know someone well",
+     "know by heart",
+     "as far as I know"
+    ]
+   }
+  },
+  {
+   "key": "A1:think",
+   "en": "think",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "думать; считать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "have in mind as a purpose",
+     "ru": "думать; считать",
+     "ex": "Idly, the detective thought what his next move should be."
+    },
+    {
+     "pos": "verb",
+     "def": "To communicate to oneself in one's mind, to try to find a solution to a problem",
+     "ru": "думать; подумать",
+     "ex": "I thought for three hours about the problem and still couldn’t find the solution."
+    },
+    {
+     "pos": "verb",
+     "def": "To conceive of something or someone",
+     "ru": "считать; посчитать",
+     "ex": "I tend to think of her as rather ugly."
+    },
+    {
+     "pos": "verb",
+     "def": "judge or regard; look upon; judge",
+     "ru": "думать; полагать",
+     "ex": "I don't think it worth complaining about the leak in the roof, is it?"
+    },
+    {
+     "pos": "noun",
+     "def": "an instance of deliberate thinking",
+     "ru": "размышление; обдумывание",
+     "ex": "I'll have a think about that and let you know."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "believe",
+     "consider",
+     "conceive",
+     "ponder"
+    ],
+    "ant": [],
+    "fam": [
+     "thought",
+     "thinking",
+     "thinker",
+     "rethink",
+     "overthink"
+    ],
+    "coll": [
+     "never thought",
+     "really think",
+     "always thought",
+     "really thought",
+     "think about",
+     "think of",
+     "think over",
+     "think up",
+     "think better of"
+    ]
+   }
+  },
+  {
+   "key": "A1:take",
+   "en": "take",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "брать; взять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "get into one's hands, take physically",
+     "ru": "брать; взять"
+    },
+    {
+     "pos": "verb",
+     "def": "To seize or capture",
+     "ru": null,
+     "ex": "take the guards prisoner"
+    },
+    {
+     "pos": "verb",
+     "def": "To catch or get possession of (fish or game)",
+     "ru": null,
+     "ex": "took ten catfish in one afternoon"
+    },
+    {
+     "pos": "verb",
+     "def": "To receive or accept ",
+     "ru": "взять; брать",
+     "ex": "took third place"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of taking",
+     "ru": "взятие"
+    },
+    {
+     "pos": "noun",
+     "def": "Money that is taken in, (legal or illegal) proceeds, income; (in particular) profits; takings",
+     "ru": null,
+     "ex": "He wants half of the take if he helps with the job."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grab",
+     "seize",
+     "confiscate"
+    ],
+    "ant": [
+     "give"
+    ],
+    "fam": [
+     "taker",
+     "retake",
+     "mistake",
+     "overtake"
+    ],
+    "coll": [
+     "take a break",
+     "take a seat",
+     "take a photo",
+     "take notes",
+     "take off",
+     "take over",
+     "take advantage of",
+     "take up",
+     "take care",
+     "take pictures",
+     "take time",
+     "take a walk"
+    ]
+   }
+  },
+  {
+   "key": "A1:some",
+   "en": "some",
+   "pos": "det",
+   "level": "A1",
+   "ru": "некоторые; немного",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "A nonzero, unspecified proportion of (a bounded set of countable things): at least two",
+     "ru": "некоторые; немного",
+     "ex": "Some people like camping."
+    },
+    {
+     "pos": "det",
+     "def": "Unspecified or unknown",
+     "ru": "некоторый; какой-то",
+     "ex": "I've just met some guy who said he knew you."
+    },
+    {
+     "pos": "det",
+     "def": "A considerable quantity or number of",
+     "ru": "несколько",
+     "ex": "He had edited the paper for some years."
+    },
+    {
+     "pos": "det",
+     "def": "A nonzero, unspecified quantity or number of (an unbounded set of countable things)",
+     "ru": null,
+     "ex": "Would you like some grapes?"
+    },
+    {
+     "pos": "pron",
+     "def": "A certain number (multiple but not all)",
+     "ru": "некоторый",
+     "ex": "Some enjoy spicy food, others prefer it milder."
+    },
+    {
+     "pos": "pron",
+     "def": "An indefinite quantity",
+     "ru": "несколько; немного",
+     "ex": "Can I have some of them?"
+    },
+    {
+     "pos": "adv",
+     "def": "Of a measurement: approximately, roughly",
+     "ru": "около",
+     "ex": "I guess he must have weighed some 90 kilos."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "any"
+    ],
+    "ant": [
+     "many",
+     "no",
+     "much",
+     "numerous"
+    ],
+    "fam": [
+     "sometimes",
+     "somewhere",
+     "somewhat",
+     "somehow",
+     "sometime",
+     "someday",
+     "someplace"
+    ],
+    "coll": [
+     "some time",
+     "some people"
+    ]
+   }
+  },
+  {
+   "key": "A1:also",
+   "en": "also",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "тоже; также",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in addition",
+     "ru": "тоже; также",
+     "ex": "Everyone had eggs for breakfast, but Alice also had toast. Also, she finished hers in under half an hour."
+    },
+    {
+     "pos": "conj",
+     "def": "and in addition",
+     "ru": null,
+     "ex": "It's a pretty dog, also loyal."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "too",
+     "besides",
+     "likewise",
+     "as well"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "also want",
+     "also speak",
+     "also left",
+     "also found"
+    ]
+   }
+  },
+  {
+   "key": "A1:good",
+   "en": "good",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "хороший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Acting in the interest of what is beneficial, ethical, or moral",
+     "ru": "хороший",
+     "ex": "good intentions"
+    },
+    {
+     "pos": "adj",
+     "def": "Competent or talented",
+     "ru": "хороший; умелый",
+     "ex": "a good swimmer"
+    },
+    {
+     "pos": "adj",
+     "def": "Able to be depended on for the discharge of obligations incurred; of unimpaired credit; used with for",
+     "ru": null,
+     "ex": "Can you lend me fifty dollars? You know I'm good for it."
+    },
+    {
+     "pos": "adj",
+     "def": "Useful for a particular purpose; functional",
+     "ru": "хороший; неплохой",
+     "ex": "it’s a good watch; the flashlight batteries are still good"
+    },
+    {
+     "pos": "noun",
+     "def": "The forces or behaviours that are the enemy of evil. Usually consists of helping others and general benevolence",
+     "ru": "добро"
+    },
+    {
+     "pos": "noun",
+     "def": "A result that is positive in the view of the speaker",
+     "ru": "толк; прок"
+    },
+    {
+     "pos": "verb",
+     "def": "To thrive; fatten; prosper; improve",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "satisfactory",
+     "excellent",
+     "great",
+     "wonderful",
+     "unusual",
+     "remarkable"
+    ],
+    "ant": [
+     "bad",
+     "poor",
+     "evil"
+    ],
+    "fam": [
+     "goodness"
+    ],
+    "coll": [
+     "good at English",
+     "a good idea",
+     "good for you",
+     "in good condition",
+     "get better",
+     "good for",
+     "pretty good",
+     "good with",
+     "look good",
+     "good at",
+     "good friend",
+     "good idea"
+    ]
+   }
+  },
+  {
+   "key": "A1:now",
+   "en": "now",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "сейчас; теперь",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "At the present time",
+     "ru": "сейчас; теперь",
+     "ex": "Now I am six."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to introduce a point, a qualification of what has previously been said, a remonstration or a rebuke",
+     "ru": "вот; ну",
+     "ex": "Now, we all want what is best for our children."
+    },
+    {
+     "pos": "adv",
+     "def": "in the immediate past",
+     "ru": null,
+     "ex": "Now I am ready."
+    },
+    {
+     "pos": "adv",
+     "def": "At the time reached within a narration",
+     "ru": null,
+     "ex": "Now he remembered why he had come."
+    },
+    {
+     "pos": "noun",
+     "def": "The present time",
+     "ru": "сейчас",
+     "ex": "Now is the right time."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of not paying attention to the future or the past",
+     "ru": null,
+     "ex": "She is living in the now."
+    },
+    {
+     "pos": "adj",
+     "def": "Fashionable; popular; up to date; current",
+     "ru": null,
+     "ex": "I think this band's sound is very now."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "for now",
+     "now for",
+     "now that",
+     "now on",
+     "right now",
+     "by now",
+     "leave now",
+     "eat now",
+     "busy now",
+     "every now and then",
+     "bye for now"
+    ]
+   }
+  },
+  {
+   "key": "A1:not",
+   "en": "not",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "не",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Negates the meaning of the modified verb",
+     "ru": "не",
+     "ex": "Did you take out the trash? — No, I did not. I do not think it was my turn, was it?"
+    },
+    {
+     "pos": "adv",
+     "def": "To no degree",
+     "ru": null,
+     "ex": "That is not red; it's green."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to indicate the opposite or near opposite, often in a form of understatement",
+     "ru": null,
+     "ex": "After not a few threats, they got what they’d been after for so long."
+    },
+    {
+     "pos": "adv",
+     "def": "Used before a determiner phrase, a pronominal phrase etc. to convey a negative attitude (e.g. denial, sadness, anger) towards something",
+     "ru": null,
+     "ex": "Oh god, not that! Anything but that!"
+    },
+    {
+     "pos": "conj",
+     "def": "And not",
+     "ru": "а не; не",
+     "ex": "I wanted a plate of shrimp, not a bucket of chicken."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "non"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "not again",
+     "not necessarily",
+     "not a word",
+     "not to mention",
+     "not half bad",
+     "believe it or not",
+     "I'm afraid not",
+     "I'm not sure",
+     "not a cent",
+     "pretend not to know",
+     "not cricket",
+     "not surprising"
+    ]
+   }
+  },
+  {
+   "key": "A1:he",
+   "en": "he",
+   "pos": "pron",
+   "level": "A1",
+   "ru": "он",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "A genderless object regarded as masculine, such as certain stars or planets (e.g. Sun, Mercury, Mars, Jupiter) or certain ships",
+     "ru": "он"
+    },
+    {
+     "pos": "pron",
+     "def": "A male person or animal without identifying or describing him. The person is normally identified or described earlier in the text or sentence",
+     "ru": null,
+     "ex": "That friend of your cousin's, he's on the phone."
+    },
+    {
+     "pos": "noun",
+     "def": "The game of tag, or it, in which the player attempting to catch the others is called \"he\"",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A he refers to a male person",
+     "ru": null,
+     "ex": "Is your cat a he or a she?"
+    },
+    {
+     "pos": "interj",
+     "def": "An expression of laughter",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "she"
+    ],
+    "fam": [],
+    "coll": [
+     "he or she"
+    ]
+   }
+  },
+  {
+   "key": "A1:go",
+   "en": "go",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "идти; ехать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you go, you move in space, especially to or through a place",
+     "ru": "идти; ехать",
+     "ex": "Why don’t you go with us?"
+    },
+    {
+     "pos": "verb",
+     "def": "If you go, you move in time, often in your mind",
+     "ru": null,
+     "ex": "Yesterday was the second-wettest day on record; you have to go all the way back to 1896 to find a day when more rain fell."
+    },
+    {
+     "pos": "verb",
+     "def": "If you go, you move on the computer, the internet, or in the memory",
+     "ru": null,
+     "ex": "For the best definitions, go to wiktionary.org"
+    },
+    {
+     "pos": "verb",
+     "def": "If you go, you move a certain distance or a certain way",
+     "ru": null,
+     "ex": "We've only gone twenty miles today."
+    },
+    {
+     "pos": "noun",
+     "def": "A turn at something, or in something (e.g. a game)",
+     "ru": "очередь",
+     "ex": "You’ve been on that pinball machine long enough—now let your brother have a go."
+    },
+    {
+     "pos": "noun",
+     "def": "An attempt, a try",
+     "ru": "попытка",
+     "ex": "I’ll give it a go."
+    },
+    {
+     "pos": "adj",
+     "def": "functioning correctly and ready for action",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "travel",
+     "move",
+     "cross",
+     "draw",
+     "fare",
+     "drift"
+    ],
+    "ant": [
+     "come",
+     "stay",
+     "stop",
+     "remain"
+    ],
+    "fam": [
+     "going",
+     "goer"
+    ],
+    "coll": [
+     "go by train",
+     "go on holiday",
+     "go on",
+     "go with",
+     "go into",
+     "go by",
+     "go over",
+     "go out",
+     "go back",
+     "go swimming",
+     "go shopping",
+     "go fishing"
+    ]
+   }
+  },
+  {
+   "key": "A1:our",
+   "en": "our",
+   "pos": "det",
+   "level": "A1",
+   "ru": "наш",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Belonging to people in general",
+     "ru": "наш",
+     "ex": "As we get older, our reactions get slower."
+    },
+    {
+     "pos": "det",
+     "def": "Belonging to us, excluding the person(s) being addressed (exclusive our)",
+     "ru": null,
+     "ex": "Sorry, you're not invited to our party."
+    },
+    {
+     "pos": "det",
+     "def": "Belonging to us, including the person(s) being addressed (inclusive our)",
+     "ru": null,
+     "ex": "We must try to save our marriage for the sake of our children."
+    },
+    {
+     "pos": "det",
+     "def": "Of, from, or belonging to any entity that the speaker is a part of or identifies with, such as place of employment or education, nation, region, language, etc",
+     "ru": null,
+     "ex": "Our safety record at ABC Widgets is very good."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "our kid",
+     "our era"
+    ]
+   }
+  },
+  {
+   "key": "A1:year",
+   "en": "year",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "год",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A measure of the time taken for the earth to circle the sun - any 12 month period",
+     "ru": "год"
+    },
+    {
+     "pos": "noun",
+     "def": "A period of time akin to the time taken for the Earth to undergo a full cycle of seasons",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The time taken for the Earth to return to the same position along the ecliptic, completing a full cycle of seasons; a tropical year or solar year",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the period of time that it takes for a planet (as, e.g., Earth or Mars) to make a complete revolution around the sun",
+     "ru": "год",
+     "ex": "Mars goes around the sun once in a Martian year, or 1.88 Earth years."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "yr",
+     "twelvemonth",
+     "annum",
+     "sun"
+    ],
+    "ant": [],
+    "fam": [
+     "yearly"
+    ],
+    "coll": [
+     "new year",
+     "good year",
+     "school year",
+     "tough year",
+     "next year",
+     "recent years",
+     "senior year",
+     "all year round",
+     "celebrate New Year"
+    ]
+   }
+  },
+  {
+   "key": "A1:only",
+   "en": "only",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "только; единственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Alone in a category",
+     "ru": "только; единственный",
+     "ex": "He is the only doctor for miles."
+    },
+    {
+     "pos": "adj",
+     "def": "Without sibling; without a sibling of the same gender",
+     "ru": "единственный",
+     "ex": "He is their only son, in fact, an only child."
+    },
+    {
+     "pos": "adj",
+     "def": "Singularly superior; the best",
+     "ru": "наилучший; исключительный"
+    },
+    {
+     "pos": "adv",
+     "def": "without any others being included or involved",
+     "ru": "только; лишь",
+     "ex": "My heart is hers, and hers only."
+    },
+    {
+     "pos": "adv",
+     "def": "no more than; no other than; just",
+     "ru": "только; лишь",
+     "ex": "The cat only sat on the mat. It didn't scratch it."
+    },
+    {
+     "pos": "conj",
+     "def": "Under the condition that; but",
+     "ru": "но",
+     "ex": "You're welcome to borrow my bicycle, only please take care of it."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sole",
+     "lone",
+     "solitary",
+     "lonesome"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "only person",
+     "only thing",
+     "only way",
+     "only hope",
+     "only child",
+     "only if",
+     "only just",
+     "only time will tell",
+     "the only one"
+    ]
+   }
+  },
+  {
+   "key": "A1:need",
+   "en": "need",
+   "pos": "modal",
+   "level": "A1",
+   "ru": "нуждаться; нужно",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "If you need do something, you have to do it",
+     "ru": "нуждаться; нужно",
+     "ex": "Living things need water to survive."
+    },
+    {
+     "pos": "modal",
+     "def": "If you need something, you want it and must have it",
+     "ru": null,
+     "ex": "After ten days of hiking, I needed a shower and a shave."
+    },
+    {
+     "pos": "modal",
+     "def": "require as useful, just, or proper",
+     "ru": null,
+     "ex": "I need not go if I don't want to, need I?"
+    },
+    {
+     "pos": "modal",
+     "def": "To be required; to be necessary",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a condition requiring relief",
+     "ru": "потребность; нужда",
+     "ex": "There's no need to speculate; we can easily find out for sure."
+    },
+    {
+     "pos": "noun",
+     "def": "A desire or craving for the satisfaction of a requirement perceived as essential or primal",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "require",
+     "take",
+     "ask",
+     "demand",
+     "involve",
+     "necessitate"
+    ],
+    "ant": [],
+    "fam": [
+     "needy",
+     "needless",
+     "needlessly",
+     "unneeded"
+    ],
+    "coll": [
+     "need to",
+     "in need",
+     "need not",
+     "no need"
+    ]
+   }
+  },
+  {
+   "key": "A1:after",
+   "en": "after",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "после",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Later in time",
+     "ru": "после",
+     "ex": "We had a few beers after the game."
+    },
+    {
+     "pos": "prep",
+     "def": "Subsequently to and as a result of",
+     "ru": "в результате; из-за",
+     "ex": "Sucess comes after hard work."
+    },
+    {
+     "pos": "prep",
+     "def": "Subsequently to and in spite of",
+     "ru": "после",
+     "ex": "After all that has happened, he is still my friend."
+    },
+    {
+     "pos": "prep",
+     "def": "Subsequently to and considering",
+     "ru": null,
+     "ex": "I’m not putting you in charge again after the last disaster."
+    },
+    {
+     "pos": "adv",
+     "def": "behind or in the rear",
+     "ru": "после; потом",
+     "ex": "I left the room, and the dog bounded after."
+    },
+    {
+     "pos": "adj",
+     "def": "At or towards the stern of a ship or the rear of an aircraft",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "before"
+    ],
+    "fam": [
+     "afternoon"
+    ],
+    "coll": [
+     "after you",
+     "after all",
+     "get after",
+     "right after",
+     "shortly after",
+     "immediately after",
+     "look after",
+     "after school",
+     "after tomorrow",
+     "after dinner",
+     "after lunch",
+     "after dark"
+    ]
+   }
+  },
+  {
+   "key": "A1:into",
+   "en": "into",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "внутрь; в (направление)",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "To or towards the inside of",
+     "ru": "внутрь; в (направление)",
+     "ex": "Mary danced into the house."
+    },
+    {
+     "pos": "prep",
+     "def": "To or towards the region of",
+     "ru": "в; на",
+     "ex": "We left the house and walked into the street."
+    },
+    {
+     "pos": "prep",
+     "def": "Against, especially with force or violence",
+     "ru": "в",
+     "ex": "The car crashed into the tree."
+    },
+    {
+     "pos": "prep",
+     "def": "To the condition or state",
+     "ru": null,
+     "ex": "They lulled us into thinking we still had time."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "from",
+     "out of"
+    ],
+    "fam": [],
+    "coll": [
+     "be into",
+     "back into",
+     "come into",
+     "book into",
+     "get into",
+     "go into",
+     "enter into",
+     "run into",
+     "walk into",
+     "fall into",
+     "turn into",
+     "break into"
+    ]
+   }
+  }
+ ]
+}

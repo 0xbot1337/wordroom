@@ -1,0 +1,587 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:unreported",
+   "en": "unreported",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неучтённый; не сообщённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not reported",
+     "ru": "неучтённый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "reported"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:moped",
+   "en": "moped",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мопед",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lightweight, two-wheeled vehicle equipped with a small motor and pedals, designed to go no faster than some specified speed limit",
+     "ru": "мопед",
+     "ex": "He took his moped into work."
+    },
+    {
+     "pos": "adj",
+     "def": "Melancholic, dejected",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bereaved",
+   "en": "bereaved",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "переживший утрату; осиротевший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are bereaved, your are suffering from the death of a close friend or relative",
+     "ru": "переживший утрату",
+     "ex": "bereaved relatives"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "mourning",
+     "bereft",
+     "tortured",
+     "distraught",
+     "mournful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:riddance",
+   "en": "riddance",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "избавление; освобождение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of ridding, clearance, or removal; elimination",
+     "ru": "избавление"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of removing or getting rid of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The earth thrown up by a burrowing animal",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "elimination"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:firstborn",
+   "en": "firstborn",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "первенец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A firstborn is the first child of a parent or family",
+     "ru": "первенец"
+    },
+    {
+     "pos": "adj",
+     "def": "Born as the first one in a family, flock or the like",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Most excellent; most distinguished or exalted",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "eldest"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:handyman",
+   "en": "handyman",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "умелец; мастер на все руки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a man skilled in various odd jobs and other small tasks",
+     "ru": "умелец; мастер на все руки",
+     "ex": "I complained that the heat was not working, and the landlord sent the handyman to fix it."
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a handyman; to do odd jobs",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:debugging",
+   "en": "debugging",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "отладка программы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "finding and fixing mistakes in software",
+     "ru": "отладка программы"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:capitol",
+   "en": "capitol",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "здание законодательного собрания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A capitol is the building in which the people who make the laws of a U.S. state meet",
+     "ru": "здание законодательного собрания",
+     "ex": "The state capitol is located smack-dab in the middle of the state's capital."
+    },
+    {
+     "pos": "noun",
+     "def": "Any citadel or complex of buildings similar to the Roman Capitol, particularly Italian and Roman citadels including temples to Jupiter, Juno, and Minerva",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dissociate",
+   "en": "dissociate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отмежёвываться; отмежеваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cease associating; To part",
+     "ru": "отмежёвываться",
+     "ex": "After the big fight, the gang totally dissociated from each other."
+    },
+    {
+     "pos": "verb",
+     "def": "part; cease or break association with",
+     "ru": null,
+     "ex": "A number of group members wish to dissociate themselves from the majority."
+    },
+    {
+     "pos": "verb",
+     "def": "If you dissociate yourself from something, you make yourself unrelated to it",
+     "ru": null,
+     "ex": "Gerald checked himself into the hospital because he was dissociating."
+    },
+    {
+     "pos": "verb",
+     "def": "To undergo dissociation",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "divorce",
+     "disjoint"
+    ],
+    "ant": [
+     "associate"
+    ],
+    "fam": [
+     "dissociation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:peer-reviewed",
+   "en": "peer-reviewed",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "прошедший научное рецензирование",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "checked by other experts in the field before publication",
+     "ru": "прошедший научное рецензирование"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bountiful",
+   "en": "bountiful",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "щедрый; обильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is bountiful, it has an amount that is generous or plentiful",
+     "ru": "щедрый",
+     "ex": "They enjoyed a wet summer and a bountiful harvest."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "big",
+     "giving",
+     "liberal",
+     "handsome"
+    ],
+    "ant": [],
+    "fam": [
+     "bounty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ransack",
+   "en": "ransack",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "разграблять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you ransack a place, you thoroughly search through it, usually to steal something",
+     "ru": "разграблять",
+     "ex": "to ransack a house for valuables"
+    },
+    {
+     "pos": "verb",
+     "def": "search thoroughly",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "rifle",
+     "pillage",
+     "strip",
+     "plunder",
+     "foray",
+     "sack"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:empathize",
+   "en": "empathize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сопереживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you empathize someone, you understand and share the feelings of another person with them",
+     "ru": "сопереживать",
+     "ex": "empathize with someone"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "understand",
+     "sympathize"
+    ],
+    "ant": [],
+    "fam": [
+     "empathy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tetanus",
+   "en": "tetanus",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "столбняк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A serious and often fatal disease caused by the infection of an open wound with the anaerobic bacterium Clostridium tetani",
+     "ru": "столбняк"
+    },
+    {
+     "pos": "noun",
+     "def": "a sustained muscular contraction resulting from a rapid series of nerve impulses",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:keyhole",
+   "en": "keyhole",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "замочная скважина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A keyhole is the hole in a door where you put your key to lock or unlock it",
+     "ru": "замочная скважина"
+    },
+    {
+     "pos": "noun",
+     "def": "Any small opening resembling the hole for a key in shape or function; especially, one that gives a vista of, or access to, a space beyond",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small incision through which surgical instruments can reach into an anatomic space beyond",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A circle cut out of a garment as a decorative effect, typically at the front or back neckline of a dress",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To strike a target after wobbling in flight so that the long axis of the bullet does not follow the line of flight",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:licorice",
+   "en": "licorice",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лакрица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a black candy flavored with the dried root of the licorice plant",
+     "ru": "лакрица"
+    },
+    {
+     "pos": "noun",
+     "def": "A black color, named after the licorice",
+     "ru": "лакрица"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant of species Glycyrrhiza glabra, or sometimes in North America, the related American licorice plant Glycyrrhiza lepidota",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A supposed aphrodisiac made in the past from dried roots of Glycyrrhiza glabra and Glycyrrhiza echinata",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:untested",
+   "en": "untested",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "непроверенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not previously tested",
+     "ru": "непроверенный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "young"
+    ],
+    "ant": [
+     "tested"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:uninvited",
+   "en": "uninvited",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "незваный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An uninvited person is someone who is not invited to an event",
+     "ru": "незваный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "uninvited guest"
+    ]
+   }
+  },
+  {
+   "key": "C2:acquaint",
+   "en": "acquaint",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "знакомить (с кем-либо); ознакомить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you acquaint someone with something, you make them familiar with it",
+     "ru": "знакомить (с кем-либо); ознакомить",
+     "ex": "I think you should acquaint him with the realities of the situation."
+    },
+    {
+     "pos": "adj",
+     "def": "Acquainted",
+     "ru": "знакомый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "familiarize",
+     "present",
+     "introduce"
+    ],
+    "ant": [],
+    "fam": [
+     "acquaintance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:meatloaf",
+   "en": "meatloaf",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мясной рулет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a baked loaf of ground meat",
+     "ru": "мясной рулет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

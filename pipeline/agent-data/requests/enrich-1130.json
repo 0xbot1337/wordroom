@@ -1,0 +1,643 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:faux",
+   "en": "faux",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "искусственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is a faux, it is a fake and not real",
+     "ru": "искусственный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "fake",
+     "false",
+     "imitation",
+     "cod",
+     "mock",
+     "artificial"
+    ],
+    "ant": [
+     "genuine",
+     "real",
+     "true"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tertiary",
+   "en": "tertiary",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "третичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of third rank or order; subsequent",
+     "ru": "третичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Possessing some quality in the third degree; especially having been subjected to the substitution of three atoms or radicals",
+     "ru": null,
+     "ex": "a tertiary alcohol, amine, or salt"
+    },
+    {
+     "pos": "adj",
+     "def": "Of quills: growing on the innermost joint of a bird's wing; tertial",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any item considered to be of third order",
+     "ru": "третичная система"
+    },
+    {
+     "pos": "noun",
+     "def": "A tertiary colour",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "third",
+     "3rd"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:conflation",
+   "en": "conflation",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "смешение понятий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the mistake of treating two distinct things as if they were the same",
+     "ru": "смешение понятий"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:begrudgingly",
+   "en": "begrudgingly",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "скрепя сердце; с явной неохотой",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a way that shows reluctance or resentment",
+     "ru": "скрепя сердце; с явной неохотой"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:keystone",
+   "en": "keystone",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "замковый камень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A keystone is the central stone at the top of an arch that holds the other stones in place",
+     "ru": "замковый камень"
+    },
+    {
+     "pos": "noun",
+     "def": "Something on which other things depend for support",
+     "ru": "замковый камень"
+    },
+    {
+     "pos": "noun",
+     "def": "A retail price that is double the cost price; a markup of 100%",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The combination of the shortstop and second baseman",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To distort (an image) by projecting it onto a surface at an angle, which for example causes a square to look like a trapezoid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To double the cost price in order to determine the retail price; to apply a markup of 100%",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "anchor",
+     "backbone",
+     "mainstay"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mara",
+   "en": "mara",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "мара",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nightmare; a spectre or wraith-like creature in Germanic and particularly Scandinavian folklore",
+     "ru": "мара"
+    },
+    {
+     "pos": "noun",
+     "def": "Any caviid rodent of the genus Dolichotis, common in the Patagonian steppes of Argentina",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A Latin American criminal gang",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of god that prevents accomplishment or success",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sartorial",
+   "en": "sartorial",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "относящийся к стилю одежды",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "relating to clothes and the way someone dresses",
+     "ru": "относящийся к стилю одежды"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:marquis",
+   "en": "marquis",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "маркиз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "nobleman (in various countries) ranking above a count",
+     "ru": "маркиз"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various nymphalid butterflies of the Asian genus Bassarona (or Euthalia)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "marquess"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ostracism",
+   "en": "ostracism",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "остракизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "deliberate exclusion of someone from a group or community",
+     "ru": "остракизм"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:zap",
+   "en": "zap",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "ударить током",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you zap someone or something, you strike it with electricity",
+     "ru": "ударить током",
+     "ex": "They spent the whole movie zapping bad guys into oblivion."
+    },
+    {
+     "pos": "verb",
+     "def": "If you zap someone or something, you destroy it or kill them",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use a remote control to repeatedly fast-forward or change channels on a television",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To photocopy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A zap is an electric shock",
+     "ru": null,
+     "ex": "You might feel a little zap touching a metal doorknob when the air is dry."
+    },
+    {
+     "pos": "noun",
+     "def": "A zap is the sound made by a sudden release of electricity",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Representing the sound or action of a zap",
+     "ru": null,
+     "ex": "Then the computer went zap and I lost all my work."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:consort",
+   "en": "consort",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "супруг; супруга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A husband, wife, companion or partner",
+     "ru": "супруг; супруга"
+    },
+    {
+     "pos": "noun",
+     "def": "A ship accompanying another",
+     "ru": "корабль сопровождения"
+    },
+    {
+     "pos": "noun",
+     "def": "A consort is the spouse of a monarch",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A consort is an association or partnership",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "keep company",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be in agreement",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "of a title, by virtue of one's (living) spouse; often contrasted with regnant and dowager",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "spouse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:underemployment",
+   "en": "underemployment",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неполная занятость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a situation in which people have less work than they want or jobs below their skill level",
+     "ru": "неполная занятость"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cloying",
+   "en": "cloying",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "приторный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "so sweet or rich that it becomes unpleasant",
+     "ru": "приторный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dilettante",
+   "en": "dilettante",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дилетант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who takes a superficial interest in an art or subject",
+     "ru": "дилетант"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:boner",
+   "en": "boner",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "стояк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who or that which removes bones",
+     "ru": "стояк"
+    },
+    {
+     "pos": "noun",
+     "def": "A trombonist",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "blunder",
+     "blooper",
+     "bungle",
+     "botch"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sturgeon",
+   "en": "sturgeon",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "осётр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "large primitive fishes valued for their flesh and roe; widely distributed in the North Temperate Zone",
+     "ru": "осётр"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:opal",
+   "en": "opal",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "опал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mineral consisting, like quartz, of silica, but inferior to quartz in hardness and specific gravity, of the chemical formula SiO₂·nH₂O",
+     "ru": "опал"
+    },
+    {
+     "pos": "noun",
+     "def": "The colour of opal: any shade of blue with bright flecks of other colours, such as white, yellow, and red",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various lycaenid butterflies of the genus Nesolycaena",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A precious gem, an iridescent gemstone found in the opal-silica mineral substrate (potch)",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:piquant",
+   "en": "piquant",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "пикантный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having a pleasantly sharp or spicy taste",
+     "ru": "пикантный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:azure",
+   "en": "azure",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "лазурь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Azure is the clear blue color of the sky",
+     "ru": "лазурь"
+    },
+    {
+     "pos": "noun",
+     "def": "The unclouded sky; the blue vault above",
+     "ru": "лазурь"
+    },
+    {
+     "pos": "noun",
+     "def": "A blue colour on a coat of arms, represented in engraving by horizontal parallel lines",
+     "ru": "лазурь"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various widely distributed lycaenid butterflies of the genus Celastrina",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Sky blue; resembling the clear blue colour of the unclouded sky",
+     "ru": "лазурный; небесно-голубой"
+    },
+    {
+     "pos": "adj",
+     "def": "Cloudless",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To colour blue",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "sapphire"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:boardwalk",
+   "en": "boardwalk",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дощатая тропа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boardwalk is a wooden path that goes over sandy or swampy ground. It may also go beside a body of water or beach",
+     "ru": "дощатая тропа"
+    },
+    {
+     "pos": "verb",
+     "def": "To install a boardwalk over",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "promenade"
+    ],
+    "ant": [],
+    "fam": [
+     "board"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

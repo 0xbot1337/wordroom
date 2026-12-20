@@ -1,0 +1,632 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:electronics",
+   "en": "electronics",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "электроника; электронная аппаратура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Electronics is the branch of physics that uses electrical devices that operate by controlling the flow of electrons",
+     "ru": "электроника; электронная аппаратура",
+     "ex": "Electronics is a popular subject."
+    },
+    {
+     "pos": "noun",
+     "def": "Devices which require the flow of electrons through conductors and semiconductors in order to perform their function",
+     "ru": "электроника; электронная аппаратура",
+     "ex": "Look at all the electronics in this room!"
+    },
+    {
+     "pos": "noun",
+     "def": "Electronics are the circuits and devices made from transistors and silicon chips, used in things like radios, TVs, and computers",
+     "ru": null,
+     "ex": "The electronics is the difference between a modern and an old-fashioned thermostat."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "electronic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:graphics",
+   "en": "graphics",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "графика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Graphics is images produced and displayed by a computer",
+     "ru": "графика"
+    },
+    {
+     "pos": "noun",
+     "def": "The art or visual representations displayed by a computer",
+     "ru": null,
+     "ex": "This game is really fun, but the graphics aren't very good."
+    },
+    {
+     "pos": "noun",
+     "def": "The making of architectural or design drawings",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The pictorial representation and manipulation of data; the process by which a computer displays data",
+     "ru": "графика"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "art",
+     "artwork"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "graphics card"
+    ]
+   }
+  },
+  {
+   "key": "B2:polar bear",
+   "en": "polar bear",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "белый медведь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A polar bear is a big, white bear that lives in the Arctic",
+     "ru": "белый медведь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:subplot",
+   "en": "subplot",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кладка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plot within a story, subsidiary to the main plot",
+     "ru": "кладка"
+    },
+    {
+     "pos": "noun",
+     "def": "A subdivision of a plot of land, especially one used for an agricultural experiment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide (a story) with a subplot",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "plot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fire brigade",
+   "en": "fire brigade",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пожарная команда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A group of people within a corporation or industrial site, organized for the purpose of extinguishing fires, usually in addition to their normal job",
+     "ru": "пожарная команда"
+    },
+    {
+     "pos": "noun",
+     "def": "An organization, often part of a local government, whose purpose is preventing and putting out fires",
+     "ru": "пожарные; пожарная команда"
+    },
+    {
+     "pos": "noun",
+     "def": "A trained unit that can be rapidly deployed to deal with any difficult situation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gravestone",
+   "en": "gravestone",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "надгробие; надгробный камень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gravestone is a stone on a grave, usually with the name of the dead person written on it",
+     "ru": "надгробие"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "tombstone",
+     "headstone"
+    ],
+    "ant": [],
+    "fam": [
+     "grave"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tablecloth",
+   "en": "tablecloth",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "скатерть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piece of cloth or plastic put over a table. A tablecloth keeps the table clean and is also to make it nice to look at",
+     "ru": "скатерть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "table"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:innocently",
+   "en": "innocently",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "невинно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In an innocent way",
+     "ru": "невинно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "innocent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:regrettably",
+   "en": "regrettably",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "к сожалению",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a manner inspiring or deserving regret",
+     "ru": "к сожалению",
+     "ex": "Your exam results are regrettably poor: you should regretfully reflect on all the time wasted reading comics."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unfortunately",
+     "alas",
+     "regretfully"
+    ],
+    "ant": [],
+    "fam": [
+     "regrettable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:Shakespearean",
+   "en": "Shakespearean",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "шекспировский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A Shakespearean actor, play, character, etc., is one by or associated with Shakespeare",
+     "ru": "шекспировский"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to William Shakespeare or his works",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Composed of Shakespearean sonnets",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a Shakespearean scholar",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shortness",
+   "en": "shortness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "краткость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the property of being shorter than average stature",
+     "ru": "краткость",
+     "ex": "the shortness of a stubby pencil"
+    },
+    {
+     "pos": "noun",
+     "def": "The property of being short or terse",
+     "ru": null,
+     "ex": "I was chastened by the shortness of her reply."
+    },
+    {
+     "pos": "noun",
+     "def": "The result or product of being short",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "short"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:apostrophe",
+   "en": "apostrophe",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "апостроф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The text character ’, which serves as a punctuation mark in various languages and as a diacritical mark in certain rare contexts",
+     "ru": "апостроф"
+    },
+    {
+     "pos": "noun",
+     "def": "address to an absent or imaginary person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An arrangement of chlorophyll grains perpendicular to the outer surface of plant cells, as opposed to epistrophe (an arrangement on the outer surface)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:balanced",
+   "en": "balanced",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "сбалансированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Containing elements in appropriate proportion; proportionately weighted on all dimensions and therefore unlikely to tip over",
+     "ru": "сбалансированный",
+     "ex": "He believed he rarely got sick because of his balanced diet."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unbalanced"
+    ],
+    "fam": [],
+    "coll": [
+     "balanced diet"
+    ]
+   }
+  },
+  {
+   "key": "B2:mogul",
+   "en": "mogul",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "магнат; бугор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mogul is a rich or powerful person",
+     "ru": "магнат; бугор",
+     "ex": "a Silicon Valley tech mogul"
+    },
+    {
+     "pos": "noun",
+     "def": "A hump or bump on a skiing piste",
+     "ru": "бугор"
+    },
+    {
+     "pos": "noun",
+     "def": "A larger-sized (39 mm diameter) screw base used for large, high-power light bulbs, known as mogul (screw) base light bulbs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A machine that forms shaped candies from syrups or gels",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To ski over a course of humps or bumps",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "tycoon",
+     "magnate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:categorization",
+   "en": "categorization",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "категоризация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Categorization is the action of placing things into groups or categories",
+     "ru": "категоризация"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of things arranged by category",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "classification",
+     "typing"
+    ],
+    "ant": [],
+    "fam": [
+     "categorize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:overcoat",
+   "en": "overcoat",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пальто",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An overcoat is a heavy garment that is worn over other clothes to protect you from cold or weather",
+     "ru": "пальто"
+    },
+    {
+     "pos": "noun",
+     "def": "An outer coat, an outer coating (of paint, etc)",
+     "ru": null,
+     "ex": "Wait 24 hours before applying an overcoat."
+    },
+    {
+     "pos": "verb",
+     "def": "If you overcoat something, you apply an exterior coating to",
+     "ru": null,
+     "ex": "Wait 24 hours before overcoating with either this product or a clearcoat."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:astonishment",
+   "en": "astonishment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "удивление; изумление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Astonishment is the state or feeling of being deeply surprised",
+     "ru": "удивление; изумление",
+     "ex": "The class looked on in astonishment as their teacher proceeded to tear the pages out of the textbook."
+    },
+    {
+     "pos": "noun",
+     "def": "An astonishment a situation or event that causes deep surprise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "amazement",
+     "wonder"
+    ],
+    "ant": [],
+    "fam": [
+     "astonish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:undersea",
+   "en": "undersea",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "подводный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "beneath the surface of the sea",
+     "ru": "подводный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "submarine",
+     "underwater"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leek",
+   "en": "leek",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "лук-порей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vegetable of variety Allium ampeloprasum, having edible leaves and an onion-like bulb but with a milder flavour than the onion",
+     "ru": "лук-порей"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several species of Allium, broadly resembling the domesticated plant in appearance in the wild",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:botany",
+   "en": "botany",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ботаника",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Botany is the science of learning about plants",
+     "ru": "ботаника"
+    },
+    {
+     "pos": "noun",
+     "def": "The plant life of a geographical area; flora",
+     "ru": null,
+     "ex": "the botany of Greenland"
+    },
+    {
+     "pos": "noun",
+     "def": "The properties and life phenomena exhibited by a plant, plant type, or plant group",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A botanical treatise or study, especially of a particular system of botany or that of a particular place",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vegetation",
+     "flora"
+    ],
+    "ant": [],
+    "fam": [
+     "botanical",
+     "botanist",
+     "botanic"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

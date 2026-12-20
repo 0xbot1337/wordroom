@@ -1,0 +1,838 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:peace and quiet",
+   "en": "peace and quiet",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "покой; тишина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tranquility; freedom from stress or interruptions",
+     "ru": "покой"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:segment",
+   "en": "segment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сегмент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A length of some object",
+     "ru": "сегмент",
+     "ex": "a segment of rope"
+    },
+    {
+     "pos": "noun",
+     "def": "a part of something",
+     "ru": null,
+     "ex": "a segment of an orange; a segment of a compound or divided leaf"
+    },
+    {
+     "pos": "noun",
+     "def": "A straight path between two points that is the shortest distance between them; a line segment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The part of a circle between its circumference and a chord (usually other than the diameter)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you segment something, you make it into segments or parts",
+     "ru": "делить; разделять",
+     "ex": "Segment the essay by topic."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "section"
+    ],
+    "ant": [],
+    "fam": [
+     "segmentation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ballot",
+   "en": "ballot",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бюллетень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ballot is a piece of paper or a card that is used in voting",
+     "ru": "бюллетень"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of voting, especially in secret; a round of voting",
+     "ru": "голосование; волеизъявление"
+    },
+    {
+     "pos": "noun",
+     "def": "The total of all the votes cast in an election",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A list of candidates running for office; a ticket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you ballot, you draw lots",
+     "ru": "тянуть жребий"
+    },
+    {
+     "pos": "verb",
+     "def": "If you ballot, you vote or decide by ballot",
+     "ru": null,
+     "ex": "to ballot for a candidate"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:attendance",
+   "en": "attendance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "посещаемость; присутствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If you are attending something, you are in attendance for that event",
+     "ru": "посещаемость; присутствие",
+     "ex": "Attendance at the meeting is required."
+    },
+    {
+     "pos": "noun",
+     "def": "A tally or listing of the persons present",
+     "ru": null,
+     "ex": "The class sat down so that the teacher could take attendance."
+    },
+    {
+     "pos": "noun",
+     "def": "the frequency with which a person is present",
+     "ru": null,
+     "ex": "John's attendance for the conventions was not good."
+    },
+    {
+     "pos": "noun",
+     "def": "Maid service",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "attending"
+    ],
+    "ant": [],
+    "fam": [
+     "attendant",
+     "attend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hybrid",
+   "en": "hybrid",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "гибридный; гибрид",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a car, running on both fuel (gasoline or diesel) and electricity (battery or energy from the sun)",
+     "ru": "гибридный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or composed of mixed origin or composition",
+     "ru": null,
+     "ex": "a hybrid mix of jazz and punk"
+    },
+    {
+     "pos": "adj",
+     "def": "Involving both 2D and 3D animation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hybrid is an offspring of two different organisms of different species or varieties",
+     "ru": "гибрид; помесь"
+    },
+    {
+     "pos": "noun",
+     "def": "a composite of mixed origin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hybridization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:allegation",
+   "en": "allegation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обвинение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An assertion, especially an accusation, not necessarily based on facts",
+     "ru": "обвинение",
+     "ex": "She put forth several allegations regarding her partner in hopes of discrediting his actions."
+    },
+    {
+     "pos": "noun",
+     "def": "An allegation is a claim or a statement that is not proven and may or may not be true",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accusation"
+    ],
+    "ant": [],
+    "fam": [
+     "allege"
+    ],
+    "coll": [
+     "refute an allegation"
+    ]
+   }
+  },
+  {
+   "key": "B2:availability",
+   "en": "availability",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наличие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Availability is the state or quality of being available",
+     "ru": "наличие",
+     "ex": "What is your availability this week?"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is available",
+     "ru": null,
+     "ex": "We have several availabilities."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accessibility"
+    ],
+    "ant": [
+     "unavailability"
+    ],
+    "fam": [
+     "available"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:firearm",
+   "en": "firearm",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "огнестрельное оружие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A personal weapon that uses explosive powder to propel a projectile often made of lead",
+     "ru": "огнестрельное оружие",
+     "ex": "David was arrested for illegal possession of firearms."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "piece",
+     "gun",
+     "iron"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:consensus",
+   "en": "consensus",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "консенсус; согласие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If there is consensus among people, they generally agree on something",
+     "ru": "консенсус; согласие",
+     "ex": "reach consensus"
+    },
+    {
+     "pos": "noun",
+     "def": "A process of decision-making that seeks widespread agreement among group members",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Average projected value, as in the finance term consensus forecast",
+     "ru": null,
+     "ex": "a financial consensus forecast"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement on some data value that is needed during computation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To seek consensus; to hold discussions with the aim of reaching mutual agreement",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "consensual"
+    ],
+    "coll": [
+     "reach a consensus"
+    ]
+   }
+  },
+  {
+   "key": "B2:erect",
+   "en": "erect",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "прямой; вертикальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is erect is upright or vertical",
+     "ru": "прямой; вертикальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Rigid, firm; standing out perpendicularly, especially as the result of stimulation",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Watchful; alert",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Elevated, as the tips of wings, heads of serpents, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put up by the fitting together of materials or parts",
+     "ru": "устанавливать; сооружать",
+     "ex": "to erect a house or a fort"
+    },
+    {
+     "pos": "verb",
+     "def": "cause to rise up",
+     "ru": "выпрямлять; распрямлять"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vertical",
+     "upright",
+     "hard",
+     "stiff"
+    ],
+    "ant": [
+     "flaccid"
+    ],
+    "fam": [
+     "erection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:enroll",
+   "en": "enroll",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "записывать; записать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you enroll in a group, organization, school, or club, you become a member of it",
+     "ru": "записывать; записать",
+     "ex": "They were eager to enroll new recruits."
+    },
+    {
+     "pos": "verb",
+     "def": "To enter (a name, etc.) in a register, roll or list",
+     "ru": "записаться; записываться"
+    },
+    {
+     "pos": "verb",
+     "def": "To enlist oneself (in something) or become a member (of something)",
+     "ru": null,
+     "ex": "Have you enrolled in classes yet for this term?"
+    },
+    {
+     "pos": "verb",
+     "def": "register formally as a participant or member",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "enter",
+     "raise",
+     "recruit",
+     "enlist",
+     "subscribe"
+    ],
+    "ant": [],
+    "fam": [
+     "enrollment",
+     "roll"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reasonably",
+   "en": "reasonably",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "разумно; умеренно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done reasonably, it is done in a reasonable way",
+     "ru": "разумно; умеренно",
+     "ex": "They were able handle their disagreements reasonably."
+    },
+    {
+     "pos": "adv",
+     "def": "Fairly; satisfactorily; not extremely",
+     "ru": "справедливо; умеренно",
+     "ex": "The shoes were reasonably priced."
+    },
+    {
+     "pos": "adv",
+     "def": "Quite; to some extent",
+     "ru": null,
+     "ex": "That car goes reasonably fast."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pretty",
+     "somewhat",
+     "fairly",
+     "jolly",
+     "moderately"
+    ],
+    "ant": [
+     "unreasonably"
+    ],
+    "fam": [
+     "reasonable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:preservation",
+   "en": "preservation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сохранение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Preservation means the act of preserving something, to protect it and prevent damage or destruction from happening to it",
+     "ru": "сохранение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being preserved, how something has survived",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "saving"
+    ],
+    "ant": [],
+    "fam": [
+     "preserve",
+     "preservationist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:transparent",
+   "en": "transparent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "прозрачный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that can be seen through is transparent",
+     "ru": "прозрачный",
+     "ex": "The waters of the lake were transparent until the factory dumped waste there."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is easy to understand is transparent",
+     "ru": "прозрачный; ясный",
+     "ex": "His reasons for the decision were transparent."
+    },
+    {
+     "pos": "adj",
+     "def": "Open, public; having the property that theories and practices are publicly visible, thereby reducing the chance of corruption",
+     "ru": "прозрачный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a graphical image or animated GIF, having parts that allow the background to show through",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is transparent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A transgender or transsexual parent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "crystalline",
+     "clear",
+     "lucid",
+     "sheer"
+    ],
+    "ant": [
+     "opaque",
+     "obscure"
+    ],
+    "fam": [
+     "transparency",
+     "transparently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:metric",
+   "en": "metric",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "метрический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is metric, it is related to the metric system",
+     "ru": "метрический"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is metric, it is related to distance",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the meter of a piece of music",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to distance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a system of related measures that facilitates the quantification of some particular characteristic",
+     "ru": "метрика",
+     "ex": "What metric should be used for performance evaluation?"
+    },
+    {
+     "pos": "noun",
+     "def": "A metric is a measure for something",
+     "ru": "метрика"
+    },
+    {
+     "pos": "verb",
+     "def": "To measure or analyse statistical data concerning the quality or effectiveness of a process",
+     "ru": null,
+     "ex": "We need to metric the status of software documentation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pH",
+   "en": "pH",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "водородный показатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Measure of the acidity (low pH) or basicity (high pH) of an aqueous solution, equal to the negative logarithm of the concentration of hydronium ions in molars",
+     "ru": "водородный показатель"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:biography",
+   "en": "biography",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "биография",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A biography is the story of a person's life that is written by someone else",
+     "ru": "биография",
+     "ex": "There are many biographies of Benjamin Franklin."
+    },
+    {
+     "pos": "noun",
+     "def": "The art of writing this kind of story",
+     "ru": null,
+     "ex": "She is best known for biography and history, but she is also a novelist."
+    },
+    {
+     "pos": "verb",
+     "def": "To write a biography of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "life"
+    ],
+    "ant": [],
+    "fam": [
+     "biographical",
+     "biographer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:isolate",
+   "en": "isolate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "изолировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "set apart from others",
+     "ru": "изолировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To place in quarantine or isolation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To insulate, or make free of external influence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To insulate an electrical component from a source of electricity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An isolate is a language that has no known relatives",
+     "ru": "изолят"
+    },
+    {
+     "pos": "adj",
+     "def": "isolated",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "insulate",
+     "quarantine",
+     "island",
+     "separate"
+    ],
+    "ant": [],
+    "fam": [
+     "isolation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:browser",
+   "en": "browser",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "браузер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A browser is a person or an animal that browses",
+     "ru": "браузер"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who examines goods for sale but purchases nothing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any other type of information browser",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "browse"
+    ],
+    "coll": [
+     "web browser"
+    ]
+   }
+  },
+  {
+   "key": "B2:anchor",
+   "en": "anchor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "якорь; диктор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tool used to moor a vessel to the bottom of a sea or river to resist movement",
+     "ru": "якорь; диктор"
+    },
+    {
+     "pos": "noun",
+     "def": "An anchorman or anchorwoman",
+     "ru": "ведущий; телеведущий"
+    },
+    {
+     "pos": "noun",
+     "def": "A marked point in a document that can be the target of a hyperlink",
+     "ru": "якорь"
+    },
+    {
+     "pos": "noun",
+     "def": "Any instrument serving a purpose like that of a ship's anchor, such as an arrangement of timber to hold a dam fast",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cast anchor; to come to anchor",
+     "ru": "бросать якорь (бросить якорь)",
+     "ex": "Our ship (or the captain) anchored in the stream."
+    },
+    {
+     "pos": "verb",
+     "def": "To connect an object, especially a ship or a boat, to a fixed point",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "anchorage",
+     "anchorman",
+     "anchorperson"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

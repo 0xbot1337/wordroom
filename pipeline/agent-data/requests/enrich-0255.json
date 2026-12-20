@@ -1,0 +1,898 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:oppression",
+   "en": "oppression",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "угнетение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of oppressing someone or something",
+     "ru": "угнетение",
+     "ex": "Extreme freedom is followed by extreme oppression, said Plato."
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being kept down by unjust use of force or authority:",
+     "ru": "угнетение; гнёт"
+    },
+    {
+     "pos": "noun",
+     "def": "a feeling of being oppressed",
+     "ru": null,
+     "ex": "Our oppression was lifted by the reappearance of the sun."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "oppress"
+    ],
+    "coll": [
+     "triple oppression",
+     "silence is oppression"
+    ]
+   }
+  },
+  {
+   "key": "B1:worthy",
+   "en": "worthy",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "достойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is worthy, it has value or worth",
+     "ru": "достойный"
+    },
+    {
+     "pos": "adj",
+     "def": "Deserving, or having sufficient worth",
+     "ru": "заслуженный; достопочтенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Admirable or honourable",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Suited; suitable; befitting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a good, wise and virtuous person",
+     "ru": null,
+     "ex": "Confucius and Mencius are revered as the sages and worthies of Confucianism."
+    },
+    {
+     "pos": "noun",
+     "def": "A distinguished or eminent person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To render or treat as worthy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unworthy",
+     "worthless"
+    ],
+    "fam": [
+     "worth",
+     "worthiness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:summarize",
+   "en": "summarize",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "обобщать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you summarize something, you prepare a brief list of the main points discussed",
+     "ru": "обобщать",
+     "ex": "Jim was asked to summarize the document by Wednesday."
+    },
+    {
+     "pos": "verb",
+     "def": "To give a recapitulation of the salient facts; to recapitulate or review",
+     "ru": "обобщить; обобщать",
+     "ex": "After the meeting, Jim summarized the major decisions made."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "resume",
+     "brief"
+    ],
+    "ant": [],
+    "fam": [
+     "summary"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:classify",
+   "en": "classify",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "классифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you classify something, you sort it into different classes or categories",
+     "ru": "классифицировать",
+     "ex": "Should we classify \"make up\" as an idiom or as a phrasal verb?"
+    },
+    {
+     "pos": "verb",
+     "def": "When someone classifies something, they declare it to be a secret, especially for a government secret",
+     "ru": "засекречивать",
+     "ex": "They decided to classify that information."
+    },
+    {
+     "pos": "verb",
+     "def": "To make classy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sort",
+     "class",
+     "separate",
+     "categorize"
+    ],
+    "ant": [
+     "declassify"
+    ],
+    "fam": [
+     "classification",
+     "classifier",
+     "reclassify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:irregular",
+   "en": "irregular",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неправильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Nonstandard; not conforming to rules or expectations",
+     "ru": "неправильный"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is not standard or regular",
+     "ru": "неравномерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a surface, rough",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a word, not following the regular or expected patterns of inflection in a given language",
+     "ru": "неправильный",
+     "ex": "\"Calves\", \"cacti\", and \"children\" are irregular plurals."
+    },
+    {
+     "pos": "noun",
+     "def": "A soldier who is not a member of an official military force and who may not use regular army tactics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who does not regularly attend a venue",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "abnormal",
+     "anomalous"
+    ],
+    "ant": [
+     "regular"
+    ],
+    "fam": [
+     "irregularity",
+     "regular",
+     "irregularly"
+    ],
+    "coll": [
+     "irregular prime",
+     "irregular galaxy",
+     "irregular warfare"
+    ]
+   }
+  },
+  {
+   "key": "A2:harmony",
+   "en": "harmony",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "гармония",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Agreement or accord",
+     "ru": "гармония"
+    },
+    {
+     "pos": "noun",
+     "def": "A pleasing combination of elements, or arrangement of sounds",
+     "ru": "гармония; созвучие"
+    },
+    {
+     "pos": "noun",
+     "def": "The academic study of chords",
+     "ru": "гармония"
+    },
+    {
+     "pos": "noun",
+     "def": "Two or more notes played simultaneously to produce a chord",
+     "ru": "гармония; созвучие"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "harmonious",
+     "harmonize",
+     "harmonic"
+    ],
+    "coll": [
+     "close harmony",
+     "negative harmony",
+     "tense harmony"
+    ]
+   }
+  },
+  {
+   "key": "B1:swarm",
+   "en": "swarm",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large number of insects or other bugs (e.g. centipedes), especially when in motion or (for bees) migrating to a new colony",
+     "ru": "рой"
+    },
+    {
+     "pos": "noun",
+     "def": "A crowd of people or animals moving in a chaotic way",
+     "ru": null,
+     "ex": "a swarm of meteorites"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of nodes sharing the same torrent in a BitTorrent network",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A number of small earthquakes (or other seismic events) occurring, with no clear cause, in a specific area within a relatively short space of time",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move as a swarm",
+     "ru": "роиться; кишеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To teem, or be overrun with insects, people, etc",
+     "ru": "кишеть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "drove",
+     "horde"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fax",
+   "en": "fax",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "факс; посылать факс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fax is a document that is sent from one fax machine to another, which is then printed out by the receiving fax machine",
+     "ru": "факс",
+     "ex": "I've just received the fax you sent me."
+    },
+    {
+     "pos": "noun",
+     "def": "A fax is a machine that sends a letter or document through a telephone line; a fax machine",
+     "ru": null,
+     "ex": "You can send it via email or fax. You can use an online fax service where you upload a PDF and then send it to a fax number."
+    },
+    {
+     "pos": "noun",
+     "def": "The face",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To send a document via a fax machine",
+     "ru": "посылать факс; передавать факс"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "facsimile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fax number",
+     "fax bomb",
+     "fax democracy"
+    ]
+   }
+  },
+  {
+   "key": "B1:genetically",
+   "en": "genetically",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "генетически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens genetically, it happens in a way that relates to genes or heredity",
+     "ru": "генетически",
+     "ex": "Genetically modified crops."
+    },
+    {
+     "pos": "adv",
+     "def": "In terms of origin or development",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "By being members of the same linguistic family",
+     "ru": null,
+     "ex": "German and Danish are genetically related."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "genetic"
+    ],
+    "coll": [
+     "genetically modified",
+     "genetically engineered",
+     "genetically manipulated"
+    ]
+   }
+  },
+  {
+   "key": "B1:fashionable",
+   "en": "fashionable",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "модный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is fashionable, it is the latest popular style or fashion",
+     "ru": "модный",
+     "ex": "a fashionable dress"
+    },
+    {
+     "pos": "adj",
+     "def": "Established or favoured by custom or use; current; prevailing at a particular time",
+     "ru": null,
+     "ex": "the fashionable philosophy"
+    },
+    {
+     "pos": "noun",
+     "def": "A fashionable person; a fop",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stylish"
+    ],
+    "ant": [
+     "unfashionable",
+     "basic",
+     "dated",
+     "elderly"
+    ],
+    "fam": [
+     "unfashionable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:alike",
+   "en": "alike",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "похожий; одинаковый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having resemblance or similitude; similar; without difference",
+     "ru": "похожий; одинаковый",
+     "ex": "Twins are physically alike, that is, similar-looking people on the outside."
+    },
+    {
+     "pos": "adv",
+     "def": "equally",
+     "ru": "подобно; одинаково",
+     "ex": "We are all alike concerned in religion."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "like",
+     "similar"
+    ],
+    "ant": [
+     "unalike",
+     "unlike"
+    ],
+    "fam": [
+     "alikeness"
+    ],
+    "coll": [
+     "lot alike"
+    ]
+   }
+  },
+  {
+   "key": "B1:admiration",
+   "en": "admiration",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "восхищение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a feeling of delighted approval and liking",
+     "ru": "восхищение",
+     "ex": "admiration of a war hero"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "adoration",
+     "wonder",
+     "esteem",
+     "approval",
+     "worship",
+     "appreciation"
+    ],
+    "ant": [],
+    "fam": [
+     "admire"
+    ],
+    "coll": [
+     "mark of admiration",
+     "note of admiration",
+     "mutual admiration society"
+    ]
+   }
+  },
+  {
+   "key": "B1:inevitable",
+   "en": "inevitable",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неизбежный; неминуемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is inevitable, you cannot avoid or prevent it",
+     "ru": "неизбежный; неминуемый",
+     "ex": "We were going so fast that the collision was inevitable."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is predictable or always happens",
+     "ru": "неизбежный; неминуемый",
+     "ex": "My outburst met with the inevitable punishment."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is predictable, necessary, or cannot be avoided",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "necessary",
+     "natural",
+     "inescapable"
+    ],
+    "ant": [
+     "evitable",
+     "impossible",
+     "incidental",
+     "preventable"
+    ],
+    "fam": [
+     "inevitability",
+     "inevitableness",
+     "inevitably"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:salmon",
+   "en": "salmon",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "лосось; сёмга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A yellowish pink colour, the colour of cooked salmon",
+     "ru": "лосось; сёмга"
+    },
+    {
+     "pos": "noun",
+     "def": "flesh of any of various marine or freshwater fish of the family Salmonidae",
+     "ru": null,
+     "ex": "grilled salmon"
+    },
+    {
+     "pos": "noun",
+     "def": "The meat of a salmon fish",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "canned fish, usually mackerel",
+     "ru": "лосось; сёмга"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a pale pinkish-orange colour",
+     "ru": "оранжево-розовый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "red salmon",
+     "salmon oil",
+     "chum salmon",
+     "atlantic salmon"
+    ]
+   }
+  },
+  {
+   "key": "B1:humid",
+   "en": "humid",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "влажный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If the air is humid, it has a lot of water vapor in it",
+     "ru": "влажный",
+     "ex": "humid earth"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "moist",
+     "damp"
+    ],
+    "ant": [],
+    "fam": [
+     "humidity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:minus",
+   "en": "minus",
+   "pos": "prep",
+   "level": "B1+",
+   "ru": "минус",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Made less or reduced by ",
+     "ru": "минус",
+     "ex": "Seven minus two is five."
+    },
+    {
+     "pos": "prep",
+     "def": "Without; deprived of",
+     "ru": null,
+     "ex": "I walked out minus my coat."
+    },
+    {
+     "pos": "noun",
+     "def": "A downside or disadvantage",
+     "ru": "минус; недостаток"
+    },
+    {
+     "pos": "noun",
+     "def": "A minus sign, negative sign, or minus is the symbol \"－\". It is used in more than one situation:",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Being a negative quantity; pertaining to a deficit or reduction",
+     "ru": "отрицательный",
+     "ex": "a minus number"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "less"
+    ],
+    "ant": [
+     "plus"
+    ],
+    "fam": [],
+    "coll": [
+     "check minus",
+     "minus sign",
+     "plus minus"
+    ]
+   }
+  },
+  {
+   "key": "B1:riddle",
+   "en": "riddle",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "разгадывать; загадка",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To solve or answer a riddle or question",
+     "ru": "разгадывать",
+     "ex": "Riddle me this."
+    },
+    {
+     "pos": "verb",
+     "def": "To put something through a sieve",
+     "ru": "просеивать",
+     "ex": "You have to riddle the gravel before you lay it on the road."
+    },
+    {
+     "pos": "verb",
+     "def": "To fill with holes",
+     "ru": "изрешечивать"
+    },
+    {
+     "pos": "verb",
+     "def": "speak in riddles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A verbal puzzle, mystery, or other problem of an intellectual nature",
+     "ru": "загадка; ребус",
+     "ex": "Here's a riddle: It's black, and white, and red all over. What is it?"
+    },
+    {
+     "pos": "noun",
+     "def": "An ancient verbal, poetic, or literary form, in which, rather than a rhyme scheme, there are parallel opposing expressions with a hidden meaning",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "riddler"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:farewell",
+   "en": "farewell",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "прощание; расставание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A farewell is when a person says \"farewell\" to someone else. This means to wish for happiness and safety",
+     "ru": "прощание; расставание",
+     "ex": "He bid farewell to all of his fans."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of departing politely",
+     "ru": "прощание"
+    },
+    {
+     "pos": "interj",
+     "def": "Goodbye",
+     "ru": "прощай",
+     "ex": "He said \"Farewell!\" and left."
+    },
+    {
+     "pos": "adj",
+     "def": "Parting, valedictory, final",
+     "ru": "прощальный",
+     "ex": "a farewell discourse; the band's farewell tour"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "leave",
+     "word of farewell",
+     "goodbye",
+     "vale",
+     "adieu"
+    ],
+    "ant": [],
+    "fam": [
+     "fare"
+    ],
+    "coll": [
+     "word of farewell"
+    ]
+   }
+  },
+  {
+   "key": "B1:fasten",
+   "en": "fasten",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "привязывать; закреплять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "attach to",
+     "ru": "привязывать; закреплять",
+     "ex": "The sailor fastened the boat to the dock with a half-hitch."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to take close effect; to make to tell; to land",
+     "ru": null,
+     "ex": "to fasten a blow"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fix",
+     "secure"
+    ],
+    "ant": [
+     "undo"
+    ],
+    "fam": [
+     "fastener",
+     "fast"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sunrise",
+   "en": "sunrise",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "восход солнца; рассвет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "It is the part of the day when the sun appears on the eastern horizon",
+     "ru": "восход солнца; рассвет",
+     "ex": "I'll meet you at the docks at sunrise."
+    },
+    {
+     "pos": "noun",
+     "def": "The change in color of the sky at dawn",
+     "ru": "заря; рассвет",
+     "ex": "Did you see the beautiful sunrise this morning?"
+    },
+    {
+     "pos": "noun",
+     "def": "Any great awakening",
+     "ru": null,
+     "ex": "It was the sunrise of her spirit."
+    },
+    {
+     "pos": "verb",
+     "def": "To phase in",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To awake",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "daybreak",
+     "dawn",
+     "morning",
+     "aurora"
+    ],
+    "ant": [
+     "sunset",
+     "sundown",
+     "dark",
+     "dusk"
+    ],
+    "fam": [],
+    "coll": [
+     "sunrise service",
+     "sunrise problem",
+     "sunrise period",
+     "sunrise industry"
+    ]
+   }
+  }
+ ]
+}

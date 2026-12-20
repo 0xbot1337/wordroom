@@ -1,0 +1,488 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:window seat",
+   "en": "window seat",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "место у окна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bench or similar seat built into a window recess",
+     "ru": "место у окна"
+    },
+    {
+     "pos": "noun",
+     "def": "A seat beside a window in public transport, as in a bus, train or passenger aircraft",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "window"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:take a break",
+   "en": "take a break",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "сделать перерыв; отдохнуть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To have a short rest period in one's work, studies, or other activities (This entry is a translation hub.)",
+     "ru": "сделать перерыв",
+     "ex": "She took a break from studying to eat a snack."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fitting room",
+   "en": "fitting room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "примерочная",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room in a store for trying on clothes before purchase",
+     "ru": "примерочная"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "changing room"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chocolate milk",
+   "en": "chocolate milk",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шоколадное молоко",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "milk flavored with chocolate syrup",
+     "ru": "шоколадное молоко"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:musical instrument",
+   "en": "musical instrument",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "музыкальный инструмент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A musical instrument is a tool for making music",
+     "ru": "музыкальный инструмент"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "instrument"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:video camera",
+   "en": "video camera",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "видеокамера; камера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device for recording video footage, often a portable one used by amateurs; also as a fixed installation for surveillance purposes",
+     "ru": "видеокамера; камера"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "camcorder"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:day trip",
+   "en": "day trip",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "однодневная поездка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An excursion that lasts most of the day",
+     "ru": "однодневная поездка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:love song",
+   "en": "love song",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "песня о любви",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a song about love or expressing love for another person",
+     "ru": "песня о любви"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:school life",
+   "en": "school life",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "школьная жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see school, life",
+     "ru": "школьная жизнь",
+     "ex": "His dyslexia made school life difficult."
+    },
+    {
+     "pos": "noun",
+     "def": "A genre which has the majority of the storyline taking place in a school",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:driving license",
+   "en": "driving license",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "водительские права",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "American spelling of driving licence",
+     "ru": "водительские права"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "driver's license"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shopping cart",
+   "en": "shopping cart",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "тележка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a handcart that holds groceries or other goods while shopping",
+     "ru": "тележка"
+    },
+    {
+     "pos": "noun",
+     "def": "The stored list of items that a person has chosen to purchase during an online shopping session but has not yet confirmed",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tomato sauce",
+   "en": "tomato sauce",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "томатный соус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tomato ketchup, used as a condiment",
+     "ru": "томатный соус"
+    },
+    {
+     "pos": "noun",
+     "def": "A thick sauce made from tomatoes for pasta etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:belly button",
+   "en": "belly button",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "пупок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The navel",
+     "ru": "пупок"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "navel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vacuum cleaner",
+   "en": "vacuum cleaner",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "пылесос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device that uses suction, and often agitation, in order to remove dirt and other debris from carpets and hard floors",
+     "ru": "пылесос"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vacuum",
+     "hoover",
+     "sweeper"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tennis racket",
+   "en": "tennis racket",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "теннисная ракетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of bat used to strike the ball in tennis; it has an oval frame with a taut interlaced network of strings",
+     "ru": "теннисная ракетка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boarding pass",
+   "en": "boarding pass",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "посадочный талон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A document or card, similar to a ticket, needed in order to board an airplane or other mode of transport",
+     "ru": "посадочный талон"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:potato salad",
+   "en": "potato salad",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "картофельный салат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of various salads having chopped potatoes as the base",
+     "ru": "картофельный салат"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hair dryer",
+   "en": "hair dryer",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "фен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A handheld electric device for drying hair by blowing hot air on it",
+     "ru": "фен"
+    },
+    {
+     "pos": "noun",
+     "def": "A device usually located in a hair salon to sit under for drying hair by blowing hot air on it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hair"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:iced tea",
+   "en": "iced tea",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "чай со льдом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cold tea, a beverage",
+     "ru": "чай со льдом",
+     "ex": "Could you bring me some iced tea please?"
+    },
+    {
+     "pos": "noun",
+     "def": "A serving of cold tea",
+     "ru": null,
+     "ex": "I would like an iced tea with my sandwich, please."
+    },
+    {
+     "pos": "noun",
+     "def": "Sweetened iced tea, flavoured with lemon",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sore throat",
+   "en": "sore throat",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "боль в горле; больное горло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "inflammation of the fauces and pharynx",
+     "ru": "боль в горле; больное горло"
+    },
+    {
+     "pos": "noun",
+     "def": "The same, as a common symptom for many viral and bacterial infections",
+     "ru": "больное горло; ангина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

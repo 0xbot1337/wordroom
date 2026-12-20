@@ -1,0 +1,953 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:castle",
+   "en": "castle",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "замок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a large and stately mansion",
+     "ru": "замок"
+    },
+    {
+     "pos": "noun",
+     "def": "In chess, the castle is another name for the rook",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small tower, as on a ship, or an elephant's back",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To house or keep in a castle",
+     "ru": "рокироваться"
+    },
+    {
+     "pos": "verb",
+     "def": "move the king two squares toward a rook and in the same move the rook to the square next past the king",
+     "ru": "рокироваться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "palace",
+     "fortress",
+     "keep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "old castle",
+     "sand castle",
+     "build a castle",
+     "medieval castle"
+    ]
+   }
+  },
+  {
+   "key": "A2:duck",
+   "en": "duck",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "утка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A duck is a bird that swims and says \"quack!\". It has a flat bill and webbed feet",
+     "ru": "утка"
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, an adult female duck; contrasted with drake and with duckling",
+     "ru": "утка"
+    },
+    {
+     "pos": "noun",
+     "def": "The flesh of a duck used as food",
+     "ru": "утка"
+    },
+    {
+     "pos": "noun",
+     "def": "A cave passage containing water with low, or no, airspace",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to move (the head or body) quickly downwards or away",
+     "ru": "пригнуться; пригибаться"
+    },
+    {
+     "pos": "verb",
+     "def": "submerge or plunge suddenly",
+     "ru": "окунуть; окунать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "drake"
+    ],
+    "ant": [],
+    "fam": [
+     "duckling"
+    ],
+    "coll": [
+     "sea duck",
+     "dead duck",
+     "duck down",
+     "feed the ducks",
+     "rubber duck"
+    ]
+   }
+  },
+  {
+   "key": "A2:mushroom",
+   "en": "mushroom",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гриб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mushroom is a fungus that grows on soil or on dying wood",
+     "ru": "гриб"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the fleshy fruiting bodies of fungi typically produced above ground on soil or on their food sources (such as decaying wood)",
+     "ru": null,
+     "ex": "Some mushrooms are edible whereas others are poisonous, and sometimes they are difficult to tell apart."
+    },
+    {
+     "pos": "noun",
+     "def": "Champignon or Agaricus bisporus, the mushroom species most commonly used in cooking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the mushroom-shaped pegs in bar billiards",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To gather mushrooms",
+     "ru": null,
+     "ex": "We used to go mushrooming in the forest every weekend."
+    },
+    {
+     "pos": "verb",
+     "def": "To grow quickly to a large size or rapidly increase in scope or scale",
+     "ru": null,
+     "ex": "The town’s population mushroomed from 10,000 to 110,000 in five years."
+    },
+    {
+     "pos": "adj",
+     "def": "Having characteristics like those of a mushroom, for example in shape or appearance, speed of growth, or texture",
+     "ru": "грибовидный",
+     "ex": "mushroom cloud"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mushroom party",
+     "mushroom body",
+     "field mushroom",
+     "wild mushrooms",
+     "mushroom soup"
+    ]
+   }
+  },
+  {
+   "key": "A2:sweat",
+   "en": "sweat",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "потеть; вспотеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To emit sweat",
+     "ru": "потеть; вспотеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To work hard",
+     "ru": "вкалывать; горбатиться",
+     "ex": "I've been sweating over my essay all day."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to perspire",
+     "ru": null,
+     "ex": "His physicians attempted to sweat him by most powerful sudorifics."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to excrete moisture through skin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fluid that exits the body through pores in the skin usually due to physical stress and/or high temperature for the purpose of regulating body temperature…",
+     "ru": "пот; испарина"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of one who is sweating; diaphoresis",
+     "ru": null,
+     "ex": "Just thinking about the interview tomorrow puts me into a nervous sweat."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sudate",
+     "perspire"
+    ],
+    "ant": [],
+    "fam": [
+     "sweater",
+     "sweating",
+     "sweaty",
+     "sweatshirt",
+     "sweatpants",
+     "sweatshop"
+    ],
+    "coll": [
+     "sweat off",
+     "no sweat",
+     "sweat like a pig"
+    ]
+   }
+  },
+  {
+   "key": "A2:pronounce",
+   "en": "pronounce",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "произносить; объявлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To declare formally, officially or ceremoniously",
+     "ru": "произносить; объявлять",
+     "ex": "I hereby pronounce you man and wife."
+    },
+    {
+     "pos": "verb",
+     "def": "To declare authoritatively, or as a formal expert opinion",
+     "ru": "объявить; объявлять",
+     "ex": "The doctor pronounced them legally dead."
+    },
+    {
+     "pos": "verb",
+     "def": "To pass judgment",
+     "ru": "объявить; объявлять",
+     "ex": "The judge had pronounced often before, but never in front of such a crowd."
+    },
+    {
+     "pos": "verb",
+     "def": "To sound out (a word or phrase); to articulate",
+     "ru": "произносить"
+    },
+    {
+     "pos": "noun",
+     "def": "Eggcorn of pronouns",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "say",
+     "articulate"
+    ],
+    "ant": [],
+    "fam": [
+     "pronouncement",
+     "pronounced"
+    ],
+    "coll": [
+     "pronounce your name",
+     "pronounce a word"
+    ]
+   }
+  },
+  {
+   "key": "A2:dessert",
+   "en": "dessert",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "десерт; сладкое",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dessert is a sweet food dish usually served at the end of a meal",
+     "ru": "десерт; сладкое",
+     "ex": "Trifle is a favourite dessert of the English, but rivalled by pavlova in Australia and New Zealand."
+    },
+    {
+     "pos": "noun",
+     "def": "a dish served as the last course of a meal",
+     "ru": null,
+     "ex": "I ordered hummus for a starter, a steak as the main course, and chocolate cake for dessert."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sweet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "have dessert",
+     "the dessert menu",
+     "serve dessert",
+     "tasty dessert"
+    ]
+   }
+  },
+  {
+   "key": "A2:honey",
+   "en": "honey",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "мёд; милая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sweet yellow liquid produced by bees",
+     "ru": "мёд; милая",
+     "ex": "The honey in the pot should last for years."
+    },
+    {
+     "pos": "noun",
+     "def": "An affectionate term",
+     "ru": "душенька; голубушка",
+     "ex": "Honey, would you take out the trash?"
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of this substance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Nectar",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Involving or resembling honey",
+     "ru": "медовый"
+    },
+    {
+     "pos": "adj",
+     "def": "of something having the color of honey",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "sweeten with honey",
+     "ru": "льстить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "darling",
+     "sweetie"
+    ],
+    "ant": [],
+    "fam": [
+     "honeycomb"
+    ],
+    "coll": [
+     "put honey",
+     "pure honey",
+     "honey bee"
+    ]
+   }
+  },
+  {
+   "key": "A2:done",
+   "en": "done",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "сделанный; готовый",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Used in forming the perfective aspect; have",
+     "ru": "сделанный; готовый",
+     "ex": "I woke up and found out she done left."
+    },
+    {
+     "pos": "adj",
+     "def": "When something is done, it is completed and finished",
+     "ru": "готовый; завершённый",
+     "ex": "He pushed his empty plate away, sighed and pronounced \"I am done.\""
+    },
+    {
+     "pos": "adj",
+     "def": "When something is done, it is fully cooked",
+     "ru": "готовый",
+     "ex": "As soon as the potatoes are done we can sit down and eat."
+    },
+    {
+     "pos": "interj",
+     "def": "Expresses that a task has been completed",
+     "ru": "готово"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "done for",
+     "have done",
+     "not done",
+     "done up",
+     "said and done",
+     "well done",
+     "no sooner said than done",
+     "easier said than done"
+    ]
+   }
+  },
+  {
+   "key": "B1:witch",
+   "en": "witch",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ведьма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Wiccan",
+     "ru": "ведьма"
+    },
+    {
+     "pos": "noun",
+     "def": "A woman who does witchcraft (magic) or has magical powers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who exercises more-than-common power of attraction; a charming or bewitching person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One given to mischief, especially a woman or child",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To dowse for water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bewitch",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sorceress"
+    ],
+    "ant": [],
+    "fam": [
+     "witchcraft"
+    ],
+    "coll": [
+     "witch house",
+     "white witch",
+     "black witch",
+     "old witch",
+     "wicked witch",
+     "witch hunt"
+    ]
+   }
+  },
+  {
+   "key": "A2:Swiss",
+   "en": "Swiss",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "швейцарский; швейцарец; швейцарка",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "from or connected with Switzerland or its people",
+     "ru": "швейцарский"
+    },
+    {
+     "pos": "noun",
+     "def": "a person from Switzerland",
+     "ru": "швейцарец; швейцарка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:family friend",
+   "en": "family friend",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "друг семьи",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who is a friend of several people in a family",
+     "ru": "друг семьи"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:spotted",
+   "en": "spotted",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "пятнистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "covered with small marks of a different colour",
+     "ru": "пятнистый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:summer vacation",
+   "en": "summer vacation",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "летние каникулы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a school break in summer between school years and the break in the school academic year",
+     "ru": "летние каникулы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:operate",
+   "en": "operate",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "управлять; работать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To perform a work or labour; to exert power or strength, physical or mechanical; to act",
+     "ru": "управлять; работать",
+     "ex": "Could someone explain how this meeting operates?"
+    },
+    {
+     "pos": "verb",
+     "def": "To produce an effect",
+     "ru": "работать; действовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To act or produce an effect on the mind; to exert moral power or influence",
+     "ru": "влиять; оказывать влияние"
+    },
+    {
+     "pos": "verb",
+     "def": "To bring about as an effect; to cause",
+     "ru": "вызывать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "run"
+    ],
+    "ant": [],
+    "fam": [
+     "operation",
+     "operator",
+     "operative",
+     "operant"
+    ],
+    "coll": [
+     "operate immediately",
+     "operate a company",
+     "operate a machine",
+     "operate at night"
+    ]
+   }
+  },
+  {
+   "key": "A2:budget",
+   "en": "budget",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бюджет; смета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The amount of money or resources earmarked for a particular institution, activity or timeframe",
+     "ru": "бюджет; смета",
+     "ex": "limited budget"
+    },
+    {
+     "pos": "noun",
+     "def": "a summary of intended expenditures along with proposals for how to meet them",
+     "ru": "бюджет; смета"
+    },
+    {
+     "pos": "noun",
+     "def": "A relatively small amount of available money",
+     "ru": null,
+     "ex": "We're on a budget, so we can't afford to eat at that restaurant."
+    },
+    {
+     "pos": "verb",
+     "def": "make a budget",
+     "ru": null,
+     "ex": "Budgeting is even harder in times of recession"
+    },
+    {
+     "pos": "adj",
+     "def": "Appropriate to a restricted budget",
+     "ru": "бюджетный",
+     "ex": "We flew on a budget airline."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "budgetary"
+    ],
+    "coll": [
+     "budget cut",
+     "budget items",
+     "budget deficit",
+     "balanced budget",
+     "tight budget",
+     "defense budget",
+     "approve the budget"
+    ]
+   }
+  },
+  {
+   "key": "A2:display",
+   "en": "display",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "показ; дисплей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A display is an exhibition, an arrangement, or a show",
+     "ru": "показ; дисплей",
+     "ex": "The trapeze artist put on an amazing acrobatic display."
+    },
+    {
+     "pos": "noun",
+     "def": "a visual representation of something",
+     "ru": null,
+     "ex": "Pupils are expected to produce a wall display about a country of their choice."
+    },
+    {
+     "pos": "noun",
+     "def": "A device, furniture or marketing-oriented bulk packaging for visual presentation for sales promotion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An electronic screen that shows graphics or text",
+     "ru": "дисплей; монитор"
+    },
+    {
+     "pos": "verb",
+     "def": "To show conspicuously; to exhibit; to demonstrate; to manifest",
+     "ru": "показывать; отображать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you display something, you arrange it so that people can see it. Display means to exhibit, or to show",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "show",
+     "exhibit",
+     "demonstration"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "display case",
+     "display board",
+     "display panel",
+     "video display",
+     "digital display"
+    ]
+   }
+  },
+  {
+   "key": "A2:stadium",
+   "en": "stadium",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "стадион",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stadium is a venue where sporting events, like the Olympics, are held",
+     "ru": "стадион",
+     "ex": "He is going for a cricket match at the stadium."
+    },
+    {
+     "pos": "noun",
+     "def": "An Ancient Greek racecourse, especially, the Olympic course for foot races",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of telemeter for measuring the distance of an object of known dimensions, by observing the angle it subtends",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A graduated rod used to measure the distance of the place where it stands from an instrument having a telescope",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "arena",
+     "bowl"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "stadium rock",
+     "stadium horn",
+     "stadium mustard"
+    ]
+   }
+  },
+  {
+   "key": "A2:ruin",
+   "en": "ruin",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "портить; испортить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause the fiscal ruin of; to bankrupt or drive out of business",
+     "ru": "портить; испортить",
+     "ex": "With all these purchases, you surely mean to ruin us!"
+    },
+    {
+     "pos": "verb",
+     "def": "reduce to ruins",
+     "ru": "уничтожать; разрушать"
+    },
+    {
+     "pos": "verb",
+     "def": "To destroy or render something no longer usable or operable",
+     "ru": null,
+     "ex": "He ruined his new white slacks by accidentally spilling oil on them."
+    },
+    {
+     "pos": "verb",
+     "def": "To upset or overturn the plans or progress of, or to have a disastrous effect on something",
+     "ru": null,
+     "ex": "My car breaking down just as I was on the road ruined my vacation."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being a ruin, destroyed or decayed",
+     "ru": "разруха",
+     "ex": "The monastery has fallen into ruin."
+    },
+    {
+     "pos": "noun",
+     "def": "The remains of a destroyed or dilapidated construction, such as a house or castle",
+     "ru": "руина; развалина"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "destroy"
+    ],
+    "ant": [],
+    "fam": [
+     "ruining",
+     "ruination",
+     "ruiner",
+     "ruinous"
+    ],
+    "coll": [
+     "ruin dinner",
+     "ancient ruins",
+     "ruin a holiday",
+     "ruin the surprise",
+     "ruin your reputation"
+    ]
+   }
+  },
+  {
+   "key": "B1:instruction",
+   "en": "instruction",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "инструкция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of instructing, teaching, or providing with information or knowledge",
+     "ru": "инструкция",
+     "ex": "Students receive instruction in the arts and sciences."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of the information or knowledge so furnished",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An order or command",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The directions given by a client to their lawyer in relation to a particular legal matter, which govern the purpose and scope of their work",
+     "ru": "указание; инструкция",
+     "ex": "I cannot act until I have taken instructions from my client."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "direction"
+    ],
+    "ant": [],
+    "fam": [
+     "instructional",
+     "instruct"
+    ],
+    "coll": [
+     "instruction time",
+     "machine instruction",
+     "instruction cycle",
+     "absolute instruction"
+    ]
+   }
+  },
+  {
+   "key": "A2:unlike",
+   "en": "unlike",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "в отличие от",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "marked by dissimilarity",
+     "ru": "в отличие от",
+     "ex": "The brothers are quite unlike each other."
+    },
+    {
+     "pos": "adj",
+     "def": "Unequal",
+     "ru": null,
+     "ex": "They contributed in unlike amounts."
+    },
+    {
+     "pos": "prep",
+     "def": "In contrast with; as opposed to",
+     "ru": "в отличие от"
+    },
+    {
+     "pos": "prep",
+     "def": "not the same as; different from",
+     "ru": null,
+     "ex": "The disgust I felt after watching last weekend's horror movie was unlike anything I had felt before."
+    },
+    {
+     "pos": "verb",
+     "def": "To cancel a \"like\" action",
+     "ru": null,
+     "ex": "I unliked the post after I found out the author was racist."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "different",
+     "dissimilar"
+    ],
+    "ant": [
+     "like"
+    ],
+    "fam": [
+     "unlikeness"
+    ],
+    "coll": [
+     "quite unlike",
+     "unlike me",
+     "unlike most people"
+    ]
+   }
+  }
+ ]
+}

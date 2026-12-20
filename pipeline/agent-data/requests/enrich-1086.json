@@ -1,0 +1,629 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:flyby",
+   "en": "flyby",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "пролёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flight past a celestial object in order to make observations",
+     "ru": "пролёт",
+     "ex": "The upcoming flyby of Halley's comet is expected to provide new information on the nature of the comet."
+    },
+    {
+     "pos": "noun",
+     "def": "A low-level ceremonial flight, typically in connection with an airshow or a military parade",
+     "ru": "пролёт"
+    },
+    {
+     "pos": "noun",
+     "def": "A brief visit",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sailby performed by a hydrofoil vessel while hydrofoiling",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vagueness",
+   "en": "vagueness",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неопределённость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Vagueness is the condition of being unclear",
+     "ru": "неопределённость"
+    },
+    {
+     "pos": "noun",
+     "def": "Something which is vague, or an instance or example of vagueness",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ambiguity"
+    ],
+    "ant": [],
+    "fam": [
+     "vague"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:garish",
+   "en": "garish",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "кричащий; показной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is garish, it is overly ostentatious",
+     "ru": "кричащий; показной",
+     "ex": "The dress fits her well, but the pattern is rather garish."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gaudy",
+     "flashy",
+     "cheap",
+     "loud",
+     "flash",
+     "tacky"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:crummy",
+   "en": "crummy",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "никудышный; дрянной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is crummy, it is bad or of poor quality",
+     "ru": "никудышный; дрянной",
+     "ex": "Do not bother buying crummy knives if you are serious about cooking."
+    },
+    {
+     "pos": "noun",
+     "def": "A small van, bus, or railway car used to transport loggers or other resource workers to and from the worksite",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cow with a crumpled horn",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "cheap",
+     "punk",
+     "bum",
+     "cheesy",
+     "sleazy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:interminable",
+   "en": "interminable",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "бесконечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Existing or occurring without interruption or end; ceaseless, unending",
+     "ru": "бесконечный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "endless",
+     "eternal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:injurious",
+   "en": "injurious",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "вредный; оскорбительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing physical harm or injury; harmful, hurtful",
+     "ru": "вредный; оскорбительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Causing harm to one's reputation; invidious, defamatory, libelous, slanderous",
+     "ru": "оскорбительный; клеветнический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hurtful",
+     "deleterious"
+    ],
+    "ant": [],
+    "fam": [
+     "injury"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:miffed",
+   "en": "miffed",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "разозлённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Somewhat indignant, irritated, angry, in a snit, put out or annoyed",
+     "ru": "разозлённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Confused; unable to understand",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "pissed",
+     "annoyed",
+     "irritated"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:diplomatically",
+   "en": "diplomatically",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "дипломатически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a diplomatic manner",
+     "ru": "дипломатически",
+     "ex": "He dealt with the problem very diplomatically"
+    },
+    {
+     "pos": "adv",
+     "def": "From the perspective of diplomacy",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diplomatic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:apogee",
+   "en": "apogee",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "апогей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The point, in an orbit about the Earth, that is farthest from the Earth: the apoapsis of an Earth orbiter",
+     "ru": "апогей"
+    },
+    {
+     "pos": "noun",
+     "def": "The highest point",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "culmination"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:congenial",
+   "en": "congenial",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "дружелюбный; подходящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A congenial person is someone who is friendly or sociable",
+     "ru": "дружелюбный; подходящий",
+     "ex": "The congenial bartender makes the Hog’s Head an inviting place to hang out during the weekends."
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is congenial, they have a similar personality, habits or interests as you",
+     "ru": "сходный; родственный"
+    },
+    {
+     "pos": "adj",
+     "def": "suitable to your needs",
+     "ru": "подходящий; благоприятный"
+    },
+    {
+     "pos": "adj",
+     "def": "Agreeable to one's disposition",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:perceptible",
+   "en": "perceptible",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "ощутимый; заметный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Able to be perceived, sensed, or discerned",
+     "ru": "ощутимый; заметный",
+     "ex": "Her voice was barely perceptible over the noise, but her gestures made her meaning clear."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that can be perceived",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "imperceptible"
+    ],
+    "fam": [
+     "perceive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:remoteness",
+   "en": "remoteness",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дальность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The remoteness of something is how remote it is",
+     "ru": "дальность"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "remote"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:despotic",
+   "en": "despotic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "деспотический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to a despot or tyrant",
+     "ru": "деспотический",
+     "ex": "This despotic age of the empire ended in a revolt."
+    },
+    {
+     "pos": "adj",
+     "def": "Acting or ruling as a despot, tyrannical",
+     "ru": "деспотичный",
+     "ex": "The despotic king dissolved the parliament, and took personal control of the country."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "despot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:masterfully",
+   "en": "masterfully",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "мастерски",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a skillfully masterful manner; with the skill of a master",
+     "ru": "мастерски"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "masterful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unspoiled",
+   "en": "unspoiled",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "неиспорченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unspoiled, it is not spoilt",
+     "ru": "неиспорченный",
+     "ex": "tourists descending on unspoiled areas"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "good"
+    ],
+    "ant": [
+     "spoiled",
+     "spoilt"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:spigot",
+   "en": "spigot",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "кран; пробка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The plug of a faucet, tap or cock",
+     "ru": "кран; пробка"
+    },
+    {
+     "pos": "noun",
+     "def": "A pin or peg used to stop the vent in a cask",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A water tap: a faucet or sillcock",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To block with a spigot",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To insert (a spigot)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "tap"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hurtle",
+   "en": "hurtle",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "мчаться; нестись",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To move rapidly, violently, or without control, especially in a noisy manner",
+     "ru": "мчаться; нестись",
+     "ex": "The car hurtled down the hill at 90 miles per hour."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of colliding with or hitting; a collision",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rapid or uncontrolled movement; a dash, a rush",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hurt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sentinel",
+   "en": "sentinel",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "охранять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To watch over as a guard",
+     "ru": "охранять",
+     "ex": "He sentineled the north wall."
+    },
+    {
+     "pos": "verb",
+     "def": "To post a guard for",
+     "ru": null,
+     "ex": "He sentineled the north wall with just one man."
+    },
+    {
+     "pos": "noun",
+     "def": "A sentry, watch, or guard",
+     "ru": "часовой; караульный"
+    },
+    {
+     "pos": "noun",
+     "def": "A sentinel crab",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:asinine",
+   "en": "asinine",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "ослиный; глупый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Very foolish; failing to exercise intelligence or judgement or rationality",
+     "ru": "ослиный; глупый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, pertaining to, or characteristic of donkeys",
+     "ru": "ослиный"
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of an ass (an asshole): objectionably inconsiderate or jerky",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "inane",
+     "foolish",
+     "obstinate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:encyclopedic",
+   "en": "encyclopedic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "энциклопедический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is encyclopedic, then it is related to an encyclopedia or in the style of one",
+     "ru": "энциклопедический"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to or containing descriptive information rather than only linguistic or lexical information; about facts and concepts, and not only a word or term",
+     "ru": "энциклопедический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

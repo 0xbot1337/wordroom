@@ -1,0 +1,971 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:picnic",
+   "en": "picnic",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пикник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a day devoted to an outdoor social gathering",
+     "ru": "пикник",
+     "ex": "We went out for a picnic in the forest."
+    },
+    {
+     "pos": "noun",
+     "def": "A picnic is a meal that is eaten outside, usually not at home or at a restaurant",
+     "ru": "пикник"
+    },
+    {
+     "pos": "noun",
+     "def": "An easy or pleasant task",
+     "ru": "приятное времяпрепровождение",
+     "ex": "We remind the guests that dealing with this problem is no picnic, and to be patient."
+    },
+    {
+     "pos": "noun",
+     "def": "A cut of pork from the shoulder area (above the front leg) of a pig",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone picnics, they eat a picnic",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "outing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "picnic ham",
+     "picnic area",
+     "picnic ground",
+     "picnic shoulder",
+     "enjoy the picnic",
+     "cancel the picnic",
+     "postpone the picnic",
+     "have a picnic",
+     "family picnic",
+     "picnic basket"
+    ]
+   }
+  },
+  {
+   "key": "A1:notebook",
+   "en": "notebook",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "блокнот; тетрадь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a book with blank pages for recording notes or memoranda",
+     "ru": "блокнот; тетрадь"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of user interface in literate programming, allowing calculations to be interspersed with human-readable comments, diagrams, etc",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "journal",
+     "notepad"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new notebook",
+     "shut your notebook",
+     "small notebook",
+     "spiral notebook"
+    ]
+   }
+  },
+  {
+   "key": "A1:sofa",
+   "en": "sofa",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "диван; софа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an upholstered seat for more than one person",
+     "ru": "диван; софа",
+     "ex": "He bought a big sofa two days before his relatives arrived."
+    },
+    {
+     "pos": "noun",
+     "def": "A slave soldier who served in the army of the Mali Empire",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with one or more sofas",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To seat or lay down on a sofa",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "couch",
+     "lounge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sofa bed"
+    ]
+   }
+  },
+  {
+   "key": "A1:volleyball",
+   "en": "volleyball",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "волейбол; волейбольный мяч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Volleyball is a ball game for two teams of six players across a high net, they hit a large ball with their hands to touch it on the opposite court",
+     "ru": "волейбол; волейбольный мяч"
+    },
+    {
+     "pos": "noun",
+     "def": "A volleyball refers to the ball that is used in a game of Volleyball",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "volley ball",
+     "volleyball game"
+    ],
+    "ant": [],
+    "fam": [
+     "volley"
+    ],
+    "coll": [
+     "play volleyball",
+     "beach volleyball",
+     "volleyball player",
+     "volleyball game"
+    ]
+   }
+  },
+  {
+   "key": "A1:piano",
+   "en": "piano",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пианино; рояль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piano is a large musical instrument that has hammers connected to 88 keys",
+     "ru": "пианино; рояль",
+     "ex": "The piano in his house takes up a lot of space."
+    },
+    {
+     "pos": "verb",
+     "def": "To play the piano",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move (the fingers) up and down on, similar to the motions of a pianist playing the piano",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Softly, as a dynamic in a piece of music",
+     "ru": "пиано"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pianoforte",
+     "forte-piano"
+    ],
+    "ant": [],
+    "fam": [
+     "pianist",
+     "pianistic"
+    ],
+    "coll": [
+     "play piano",
+     "play the piano",
+     "move the piano",
+     "grand piano",
+     "piano lessons",
+     "piano teacher"
+    ]
+   }
+  },
+  {
+   "key": "A1:eighty",
+   "en": "eighty",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "восемьдесят",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after seventy-nine and before eighty-one, represented in Roman numerals as LXXX and in Arabic numerals as 80",
+     "ru": "восемьдесят"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:biscuit",
+   "en": "biscuit",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "печенье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small, flat, baked good which is either hard and crisp or else soft but firm; a cookie",
+     "ru": "печенье"
+    },
+    {
+     "pos": "noun",
+     "def": "any of various small flat sweet cakes",
+     "ru": "галета"
+    },
+    {
+     "pos": "noun",
+     "def": "A cracker",
+     "ru": null,
+     "ex": "cheese and biscuits"
+    },
+    {
+     "pos": "noun",
+     "def": "A biscuit is a small bread usually made with baking soda, similar to a scone, but usually not sweet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fire (pottery) in a kiln, without a ceramic glaze",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in the sport of tubing, riding down a river on an inner tube",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a chocolate biscuit",
+     "a biscuit tin",
+     "tea and biscuits",
+     "chocolate biscuit",
+     "biscuit tin"
+    ]
+   }
+  },
+  {
+   "key": "A1:bucket",
+   "en": "bucket",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "ведро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bucket is a container used for carrying things like water or sand",
+     "ru": "ведро",
+     "ex": "The horse drank a whole bucket of water."
+    },
+    {
+     "pos": "noun",
+     "def": "A container made of rigid material, often with a handle, used to carry liquids or small items",
+     "ru": null,
+     "ex": "I need a bucket to carry the water from the well."
+    },
+    {
+     "pos": "noun",
+     "def": "the quantity contained in a bucket",
+     "ru": "ковш"
+    },
+    {
+     "pos": "noun",
+     "def": "A large amount of liquid",
+     "ru": null,
+     "ex": "It rained buckets yesterday."
+    },
+    {
+     "pos": "verb",
+     "def": "put into a bucket",
+     "ru": null,
+     "ex": "to bucket water"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pail"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bucket list",
+     "bucket seat",
+     "bucket shop",
+     "wine bucket",
+     "fill the bucket",
+     "kick the bucket",
+     "pour a bucket",
+     "dump a bucket"
+    ]
+   }
+  },
+  {
+   "key": "A1:tennis",
+   "en": "tennis",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "теннис",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tennis is a sport where players use a racquet to hit a ball over a net. It can be played by two or four people",
+     "ru": "теннис"
+    },
+    {
+     "pos": "noun",
+     "def": "A match in this sport",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To play tennis",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To drive backward and forward like a tennis ball",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lawn tennis"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "play tennis",
+     "table tennis",
+     "tennis player",
+     "good tennis",
+     "professional tennis",
+     "tennis racket",
+     "tennis match",
+     "tennis court",
+     "tennis tournament",
+     "tennis ball"
+    ]
+   }
+  },
+  {
+   "key": "A1:left",
+   "en": "left",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "левый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "One of the two directions, the opposite of right. This arrow is pointing left: ←",
+     "ru": "левый",
+     "ex": "The left side."
+    },
+    {
+     "pos": "adj",
+     "def": "Left-wing; pertaining to the political left",
+     "ru": "левый; либеральный"
+    },
+    {
+     "pos": "adj",
+     "def": "Anticlockwise, particularly when describing a change in direction or orientation",
+     "ru": null,
+     "ex": "The road up ahead contains a left bend."
+    },
+    {
+     "pos": "adj",
+     "def": "being or located on or directed toward the side of the body to the west when facing north",
+     "ru": null,
+     "ex": "The Eiffel Tower is on the left bank of the Seine."
+    },
+    {
+     "pos": "noun",
+     "def": "The left-wing political parties as a group; citizens holding left-wing views as a group",
+     "ru": "левый",
+     "ex": "The Left left workers behind, thinking they had a winning demographic coalition. It hasn't really worked out for them yet."
+    },
+    {
+     "pos": "noun",
+     "def": "The left side",
+     "ru": "левый"
+    },
+    {
+     "pos": "adv",
+     "def": "Towards the left side",
+     "ru": "налево; влево",
+     "ex": "Turn left at the corner. NO! Your other left."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "port",
+     "sinister"
+    ],
+    "ant": [
+     "right",
+     "center",
+     "dexter"
+    ],
+    "fam": [
+     "lefty",
+     "left-hand"
+    ],
+    "coll": [
+     "left hand",
+     "left leg",
+     "left arm",
+     "left side",
+     "left for",
+     "left before",
+     "left early",
+     "left alone",
+     "far left",
+     "left behind",
+     "left wing",
+     "left over"
+    ]
+   }
+  },
+  {
+   "key": "A1:purple",
+   "en": "purple",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "фиолетовый цвет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a color between red and blue",
+     "ru": "фиолетовый цвет"
+    },
+    {
+     "pos": "noun",
+     "def": "(in ancient Rome) position of imperial status",
+     "ru": null,
+     "ex": "to put on the imperial purple"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various species of mollusks from which Tyrian purple dye was obtained, especially the common dog whelk",
+     "ru": "багрянка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any non-spectral colour on the line of purples on a colour chromaticity diagram or a colour wheel between violet and red",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not predominantly red or blue, but having a mixture of Democrat and Republican support",
+     "ru": "фиолетовый",
+     "ex": "purple state"
+    },
+    {
+     "pos": "adj",
+     "def": "coloured purple",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "become purple",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "purpleness",
+     "violet"
+    ],
+    "ant": [],
+    "fam": [
+     "purpurate"
+    ],
+    "coll": [
+     "purple pea",
+     "purple sage",
+     "deep purple",
+     "bright purple",
+     "purple dress"
+    ]
+   }
+  },
+  {
+   "key": "A1:blank",
+   "en": "blank",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "пустой; чистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Free from writing, printing, or marks; having an empty space to be filled in",
+     "ru": "пустой; чистый",
+     "ex": "blank paper"
+    },
+    {
+     "pos": "adj",
+     "def": "without comprehension",
+     "ru": "белый; бледный",
+     "ex": "a blank glassy look"
+    },
+    {
+     "pos": "adj",
+     "def": "complete and absolute",
+     "ru": null,
+     "ex": "a blank refusal to cooperate"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking characteristics which give variety; uniform",
+     "ru": null,
+     "ex": "a blank desert; a blank wall; blank unconsciousness"
+    },
+    {
+     "pos": "noun",
+     "def": "A space to be filled in on a form or template",
+     "ru": "пустое место",
+     "ex": "Write your answers in the blanks."
+    },
+    {
+     "pos": "noun",
+     "def": "The white spot in the centre of a target; hence (figuratively) the object to which anything is directed or aimed, the range of such aim",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make void; to erase",
+     "ru": "стереть; стирать",
+     "ex": "I blanked out my previous entry."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "white",
+     "clean"
+    ],
+    "ant": [
+     "used"
+    ],
+    "fam": [
+     "blankness",
+     "blankly"
+    ],
+    "coll": [
+     "blank out",
+     "point blank",
+     "blank look",
+     "blank paper",
+     "draw a blank",
+     "blank page",
+     "blank check",
+     "blank verse",
+     "blank DVD",
+     "blank cassette",
+     "blank cheque"
+    ]
+   }
+  },
+  {
+   "key": "A1:classmate",
+   "en": "classmate",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "одноклассник; одноклассница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Classmate is a person (a student) who studies in the same class as you (in a school)",
+     "ru": "одноклассник; одноклассница",
+     "ex": "Danny and I have been classmates for five years, but I've never spoken to him outside of lessons."
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a different sort of class, such as locomotives etc",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "schoolmate",
+     "class fellow",
+     "schoolfellow"
+    ],
+    "ant": [],
+    "fam": [
+     "class"
+    ],
+    "coll": [
+     "old classmate",
+     "bully your classmates"
+    ]
+   }
+  },
+  {
+   "key": "A1:banana",
+   "en": "banana",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "банан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A long fruit with smooth yellow skin",
+     "ru": "банан",
+     "ex": "Jimmy had a banana for breakfast."
+    },
+    {
+     "pos": "noun",
+     "def": "The tropical tree-like plant which bears clusters of bananas, a plant of the genus Musa , which has large, elongated leaves",
+     "ru": "банан; банановое дерево"
+    },
+    {
+     "pos": "noun",
+     "def": "A yellow colour, like the colour of a banana",
+     "ru": "банановый"
+    },
+    {
+     "pos": "noun",
+     "def": "In particular, the sweet, yellow fruit of the Cavendish banana cultivar, which may be eaten raw, as distinct from e.g. a plantain for cooking",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Curved like a banana, especially of a ball in flight",
+     "ru": "банановый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "banana tree"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "banana oil",
+     "top banana",
+     "banana boat",
+     "banana peel",
+     "eat a banana",
+     "peel the banana",
+     "ripe banana"
+    ]
+   }
+  },
+  {
+   "key": "A1:hobby",
+   "en": "hobby",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "хобби",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hobby is an activity that a person likes to do with their extra time",
+     "ru": "хобби",
+     "ex": "I like to collect stamps from different countries as a hobby."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of four species of small falcons in the genus Falco, especially Falco subbuteo",
+     "ru": "чеглок"
+    },
+    {
+     "pos": "noun",
+     "def": "Painting and building miniatures (as opposed to playing the game)",
+     "ru": null,
+     "ex": "I'm more into the competitive part than the hobby part of this game."
+    },
+    {
+     "pos": "noun",
+     "def": "An extinct breed of horse native to the British Isles, also known as the Irish Hobby",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pursuit",
+     "sideline",
+     "by-line",
+     "avocation",
+     "pastime"
+    ],
+    "ant": [],
+    "fam": [
+     "hobbyist"
+    ],
+    "coll": [
+     "expensive hobby",
+     "favorite hobby",
+     "popular hobby"
+    ]
+   }
+  },
+  {
+   "key": "A1:rainy",
+   "en": "rainy",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "дождливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If it is rainy, it is a wet day with rain",
+     "ru": "дождливый",
+     "ex": "Due to the rainy weather, we decided not to play in the park."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "showery"
+    ],
+    "ant": [],
+    "fam": [
+     "rain"
+    ],
+    "coll": [
+     "rainy day",
+     "rainy season",
+     "rainy evening",
+     "rainy weather"
+    ]
+   }
+  },
+  {
+   "key": "A1:ninety",
+   "en": "ninety",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "девяносто",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after eighty-nine and before ninety-one, represented in Roman numerals as XC and in Arabic numerals as 90",
+     "ru": "девяносто"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:haircut",
+   "en": "haircut",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "стрижка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of cutting the hair",
+     "ru": "стрижка"
+    },
+    {
+     "pos": "noun",
+     "def": "A haircut the style in which someone's hair is cut",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A partial loss, financially: thus, in a bankruptcy proceeding, the proportional reduction in the debt that will be paid to each creditor",
+     "ru": null,
+     "ex": "to take a haircut"
+    },
+    {
+     "pos": "noun",
+     "def": "The difference between the value of a loan and the value of its collateral",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce the value assigned to an asset",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hair"
+    ],
+    "coll": [
+     "new haircut",
+     "short haircut",
+     "great haircut"
+    ]
+   }
+  },
+  {
+   "key": "A1:corn",
+   "en": "corn",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кукуруза; зерно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A single seed of a food crop, especially a cereal grass crop",
+     "ru": "кукуруза; зерно",
+     "ex": "He paid her the nominal fee of two corns of barley."
+    },
+    {
+     "pos": "noun",
+     "def": "Any cereal plant (or its grain) that is the main crop or staple of a country or region",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small, hard particle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Maize, a grain crop of the species Zea mays",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To granulate; to form (a substance) into grains",
+     "ru": null,
+     "ex": "to corn gunpowder"
+    },
+    {
+     "pos": "verb",
+     "def": "feed (cattle) with corn",
+     "ru": null,
+     "ex": "Corn the horses."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "maize",
+     "Zea mays",
+     "Indian corn",
+     "grain",
+     "cereal"
+    ],
+    "ant": [],
+    "fam": [
+     "corny"
+    ],
+    "coll": [
+     "corn cob",
+     "corn beef",
+     "grow corn",
+     "plant corn",
+     "harvest your corn",
+     "sweet corn"
+    ]
+   }
+  },
+  {
+   "key": "A1:waiter",
+   "en": "waiter",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "официант; кельнер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person whose occupation is to serve at table (as in a restaurant)",
+     "ru": "официант; кельнер",
+     "ex": "Waiter! There's a fly in my soup."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who waits or awaits",
+     "ru": "ожидающий; ждущий"
+    },
+    {
+     "pos": "noun",
+     "def": "A person working as an attendant at the London Stock Exchange",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a waiter",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "server"
+    ],
+    "ant": [],
+    "fam": [
+     "wait"
+    ],
+    "coll": [
+     "wine waiter",
+     "tip the waiter",
+     "call a waiter",
+     "young waiter"
+    ]
+   }
+  }
+ ]
+}

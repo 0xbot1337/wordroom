@@ -1,0 +1,546 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:insincere",
+   "en": "insincere",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неискренний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An insincere person is someone who expresses words or behaviors that they do not genuinely feel",
+     "ru": "неискренний",
+     "ex": "Janice's furious glare showed that her apology was insincere."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "soapy"
+    ],
+    "ant": [
+     "sincere"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quantifiable",
+   "en": "quantifiable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "измеримый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "able to be expressed in numbers",
+     "ru": "измеримый"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:appealing",
+   "en": "appealing",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "привлекательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having appeal; attractive",
+     "ru": "привлекательный"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of making an appeal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "appeal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:drought-resistant",
+   "en": "drought-resistant",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "засухоустойчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "able to survive long periods with very little water",
+     "ru": "засухоустойчивый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gravel",
+   "en": "gravel",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гравий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Gravel is small stones that are used in construction",
+     "ru": "гравий"
+    },
+    {
+     "pos": "noun",
+     "def": "A type or grade of small rocks, differentiated by mineral type, size range, or other characteristics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A lameness in the foot of a horse, usually caused by an abscess",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A particle from 2 to 64 mm in diameter, following the Wentworth scale",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To apply a layer of gravel to the surface of a road, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To puzzle or annoy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gravelly"
+    ],
+    "coll": [
+     "gravel driveway"
+    ]
+   }
+  },
+  {
+   "key": "C2:raisin",
+   "en": "raisin",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "изюм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A raisin is a dried grape",
+     "ru": "изюм"
+    },
+    {
+     "pos": "verb",
+     "def": "Of fruit: to dry out; to become like raisins",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To flavor (an alcoholic beverage) with fruit that has raisined",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hippopotamus",
+   "en": "hippopotamus",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бегемот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hippopotamus is a big plant-eating animal found in Africa that lives mostly in water",
+     "ru": "бегемот"
+    },
+    {
+     "pos": "noun",
+     "def": "The common hippopotamus (Hippopotamus amphibius)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:damaging",
+   "en": "damaging",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "вредный; разрушительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing damage; harmful, injurious",
+     "ru": "вредный; разрушительный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "detrimental",
+     "prejudicial"
+    ],
+    "ant": [
+     "beneficial"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:troubled",
+   "en": "troubled",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обеспокоенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Anxious, worried, careworn",
+     "ru": "обеспокоенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Afflicted by difficulties",
+     "ru": null,
+     "ex": "The troubled Internet company announced another round of layoffs last week."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:trafficking",
+   "en": "trafficking",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "движение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The illegal trade or exchange of goods",
+     "ru": "движение"
+    },
+    {
+     "pos": "noun",
+     "def": "The movement of an enzyme (or other protein) through tissue",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:byline",
+   "en": "byline",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "подпись автора статьи",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a line giving the name of an article's author",
+     "ru": "подпись автора статьи"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dire",
+   "en": "dire",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "жуткий; зловещий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Expressing bad consequences: dreadful; dismal",
+     "ru": "жуткий; зловещий",
+     "ex": "dire consequences; to be in dire straits"
+    },
+    {
+     "pos": "adj",
+     "def": "Warning of bad consequences: ill-boding; portentous",
+     "ru": null,
+     "ex": "dire omens"
+    },
+    {
+     "pos": "adj",
+     "def": "Requiring action to prevent bad consequences: urgent, pressing",
+     "ru": "экстренный; неотложный",
+     "ex": "dire need (of)"
+    },
+    {
+     "pos": "adj",
+     "def": "Bad in quality, awful, terrible",
+     "ru": "некачественный; дрянной",
+     "ex": "His dire blunder allowed her to checkmate him with her next move."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "desperate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stave",
+   "en": "stave",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "посох; палка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one of several thin slats of wood forming the sides of a barrel or bucket",
+     "ru": "посох; палка"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the bars or rounds of a rack, rungs of a ladder, etc; one of the cylindrical bars of a lantern wheel",
+     "ru": "палка; шест"
+    },
+    {
+     "pos": "noun",
+     "def": "A metrical portion; a stanza; a staff",
+     "ru": "стих; строфа"
+    },
+    {
+     "pos": "noun",
+     "def": "A staff or walking stick",
+     "ru": "посох; трость"
+    },
+    {
+     "pos": "verb",
+     "def": "furnish with staves",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "burst or force (a hole) into something",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "staff"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:voter turnout",
+   "en": "voter turnout",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "явка избирателей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the share of eligible voters who vote in an election",
+     "ru": "явка избирателей"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:seaward",
+   "en": "seaward",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "в сторону моря",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "towards the sea",
+     "ru": "в сторону моря"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:truancy",
+   "en": "truancy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "прогулы занятий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the practice of staying away from school without permission",
+     "ru": "прогулы занятий"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:desertification",
+   "en": "desertification",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "опустынивание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the process by which dry land loses its ability to support plant life",
+     "ru": "опустынивание"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:windswept",
+   "en": "windswept",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "продуваемый всеми ветрами",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "exposed to strong winds with little shelter",
+     "ru": "продуваемый всеми ветрами"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kinetic energy",
+   "en": "kinetic energy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кинетическая энергия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "energy that an object has because it is moving",
+     "ru": "кинетическая энергия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:threadbare",
+   "en": "threadbare",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "истёртый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "worn so thin that the threads show",
+     "ru": "истёртый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

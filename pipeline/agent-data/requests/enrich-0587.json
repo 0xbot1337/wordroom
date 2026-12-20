@@ -1,0 +1,745 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:redirect",
+   "en": "redirect",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "перенаправлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you redirect something, you give it a new direction or change the direction of it",
+     "ru": "перенаправлять",
+     "ex": "We need to redirect the traffic along Forest Road."
+    },
+    {
+     "pos": "verb",
+     "def": "If you redirect someone, you instruct them to go or inquire elsewhere",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To gently shift a behavior or thought pattern to a healthier end",
+     "ru": null,
+     "ex": "When he starts ruminating like that, try to redirect him to use his coping skills."
+    },
+    {
+     "pos": "verb",
+     "def": "If you redirect something, you substitute an address to a new location",
+     "ru": null,
+     "ex": "You will be redirected shortly."
+    },
+    {
+     "pos": "noun",
+     "def": "A redirect is the substitution of one address or identifier for another one to navigate to a different location",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An examination of a witness, following cross-examination, by the party that conducted the direct examination, re-examination",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "redirection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pep",
+   "en": "pep",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "энергия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Energy, high spirits",
+     "ru": "энергия"
+    },
+    {
+     "pos": "verb",
+     "def": "To inject with energy and enthusiasm",
+     "ru": "оживлять"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "energy",
+     "ginger",
+     "quicken"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inbox",
+   "en": "inbox",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "почтовый ящик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inbox is an electronic folder that messages can go in",
+     "ru": "почтовый ящик"
+    },
+    {
+     "pos": "noun",
+     "def": "A container in which papers to be dealt with are put",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The aggregate of items that demand one's attention or effort",
+     "ru": null,
+     "ex": "The kids, my ex, my parents, the job, bills — my inbox is full."
+    },
+    {
+     "pos": "verb",
+     "def": "To put (something) in someone's inbox",
+     "ru": null,
+     "ex": "I just inboxed you the presentation."
+    },
+    {
+     "pos": "verb",
+     "def": "To communicate with (a person) by writing to their electronic inbox",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:acclaim",
+   "en": "acclaim",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "провозглашать; приветствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone or something is acclaimed, they are praised enthusiastically",
+     "ru": "провозглашать; приветствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To express great approval (for)",
+     "ru": null,
+     "ex": "a highly-acclaimed novel"
+    },
+    {
+     "pos": "verb",
+     "def": "To elect (a politician, etc.) to an office automatically because no other candidates run; elect by acclamation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Acclaim is public praise for someone or something",
+     "ru": "шумное приветствие"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hail",
+     "herald"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:redefine",
+   "en": "redefine",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "переопределять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To redefine something is to give it a new definition or meaning",
+     "ru": "переопределять"
+    },
+    {
+     "pos": "verb",
+     "def": "To define again or differently",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "give a new or different definition to",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:abuser",
+   "en": "abuser",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тот, кто злоупотребляет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An abuser is a person who abuses anything",
+     "ru": "тот, кто злоупотребляет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "abuse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pellet",
+   "en": "pellet",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "окатыш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small, compressed, hard chunk of matter",
+     "ru": "окатыш",
+     "ex": "a pellet of wood, paper, or ore"
+    },
+    {
+     "pos": "noun",
+     "def": "Compressed byproduct of digestion regurgitated by owls and many other birds of prey",
+     "ru": "погадка"
+    },
+    {
+     "pos": "noun",
+     "def": "A lead projectile used as ammunition in rifled air guns",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the short conductive tubes in a Pelletron particle accelerator",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form into pellets",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To strike with pellets",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:eyeball",
+   "en": "eyeball",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "глазное яблоко",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An eyeball is the entire round part of an eye, including the hidden part",
+     "ru": "глазное яблоко",
+     "ex": "You'll change your mind about not bothering with safety glasses once you've injured your eyeball. That's called closing the barn door after the horse gets out."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of eyeballing something",
+     "ru": null,
+     "ex": "Give this report an eyeball, will you please?"
+    },
+    {
+     "pos": "noun",
+     "def": "A readership or viewership",
+     "ru": null,
+     "ex": "We need compelling content for the new Web site so we can attract more eyeballs."
+    },
+    {
+     "pos": "noun",
+     "def": "Surveillance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you eyeball something, you estimate or judge it; you look at it",
+     "ru": null,
+     "ex": "A good cook can often just eyeball the correct quantities of ingredients."
+    },
+    {
+     "pos": "verb",
+     "def": "To stare at intently",
+     "ru": null,
+     "ex": "Are you eyeballing my girl?"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "eye",
+     "orb",
+     "globe"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:powerhouse",
+   "en": "powerhouse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "источник активности; мотор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A powerhouse is the source of power, energy, or strength",
+     "ru": "источник активности; мотор",
+     "ex": "The company has been a powerhouse in its industry for many years."
+    },
+    {
+     "pos": "noun",
+     "def": "A powerhouse is the building housing a power station",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The muscles that give stability to the human torso and its relationship to the limb movements",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A very good hand of cards, likely to win",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fireball"
+    ],
+    "ant": [],
+    "fam": [
+     "power"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:yearbook",
+   "en": "yearbook",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ежегодник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reference book, published annually",
+     "ru": "ежегодник"
+    },
+    {
+     "pos": "noun",
+     "def": "a book published annually by the graduating class of a high school or college usually containing photographs of faculty and graduating students",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A school subject in which students learn journalistic skills by compiling a yearbook",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "year"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:famously",
+   "en": "famously",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "отлично; прекрасно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a celebrated manner",
+     "ru": "отлично"
+    },
+    {
+     "pos": "adv",
+     "def": "Really well, having great rapport",
+     "ru": null,
+     "ex": "The new roommates got on famously."
+    },
+    {
+     "pos": "adv",
+     "def": "Indicates that the act, state, or occurrence described by the sentence is famous",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "famous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:minion",
+   "en": "minion",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "приспешник; верный слуга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loyal servant of another, usually a more powerful being",
+     "ru": "приспешник; верный слуга",
+     "ex": "The archvillain deployed his minions to simultaneously rob every bank in the city."
+    },
+    {
+     "pos": "noun",
+     "def": "A sycophantic follower",
+     "ru": "холуй"
+    },
+    {
+     "pos": "noun",
+     "def": "The size of type between nonpareil and brevier, standardized as 7-point",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "disciple"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:adventurer",
+   "en": "adventurer",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "авантюрист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An adventurer is someone who goes on an adventure, especially someone who frequently goes on adventures",
+     "ru": "авантюрист"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who seeks a fortune in new and possibly risky enterprises",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A soldier of fortune",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A speculator",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adventure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cleanup",
+   "en": "cleanup",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "уборка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of making something clean",
+     "ru": "уборка",
+     "ex": "the cost of environmental cleanup after an oil spill"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of finishing something off",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fourth in the batting order; a cleanup hitter",
+     "ru": null,
+     "ex": "Jones will be batting cleanup in tonight's game."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "killing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:primate",
+   "en": "primate",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "примат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mammal of the order Primates, comprising of apes (including humans), monkeys, lemurs, tarsiers, lorisids, and galagos",
+     "ru": "примат",
+     "ex": "Primates range from lemurs to gorillas."
+    },
+    {
+     "pos": "noun",
+     "def": "A primate is the highest ranking bishop in a country",
+     "ru": "епископ; архиепископ"
+    },
+    {
+     "pos": "noun",
+     "def": "In the Catholic Church, a rare title conferred to or claimed by the sees of certain archbishops, or the highest-ranking bishop of a present or historical",
+     "ru": null,
+     "ex": "The Archbishop of Quebec is the primate of Canada."
+    },
+    {
+     "pos": "noun",
+     "def": "An anthropoid; ape including human",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pinpoint",
+   "en": "pinpoint",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "точно определять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you pinpoint something, you identify or locate it with great accuracy",
+     "ru": "точно определять",
+     "ex": "The investigators tried to pinpoint the source of the flames."
+    },
+    {
+     "pos": "noun",
+     "def": "A pinpoint is a tiny point",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something infinitesimal; a tiny point",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely precise or specific, especially regarding location",
+     "ru": "(очень) точный",
+     "ex": "The machine assembles parts at high speed and with pinpoint accuracy."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nail"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:epilepsy",
+   "en": "epilepsy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "эпилепсия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Epilepsy is a medical condition in which a person experiences seizures and blackouts",
+     "ru": "эпилепсия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "epileptic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:trot",
+   "en": "trot",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "рысь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a gait faster than a walk; diagonally opposite legs strike the ground together",
+     "ru": "рысь",
+     "ex": "The mare started at a walk before breaking into a trot."
+    },
+    {
+     "pos": "noun",
+     "def": "a slow run; a jog",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brisk journey or progression",
+     "ru": null,
+     "ex": "We often take the car and have a trot down to the beach."
+    },
+    {
+     "pos": "noun",
+     "def": "A moderately rapid dance",
+     "ru": "трот"
+    },
+    {
+     "pos": "verb",
+     "def": "to cause an animal (usually a horse) to move at a trot, faster than a walk, slower than a canter",
+     "ru": "спешить; торопиться"
+    },
+    {
+     "pos": "verb",
+     "def": "run at a moderately swift pace",
+     "ru": null,
+     "ex": "I didn't want to miss my bus, so I trotted the last few hundred yards to the stop."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jog"
+    ],
+    "ant": [],
+    "fam": [
+     "trotter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:brothel",
+   "en": "brothel",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "бордель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brothel is a building where many prostitutes gather",
+     "ru": "бордель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ascertain",
+   "en": "ascertain",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "удостоверяться; устанавливать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are trying to ascertain the cause of an accident, you are trying to find out or confirm the reason to why it happened",
+     "ru": "удостоверяться; устанавливать",
+     "ex": "As soon as we ascertain what the situation is, we can plan how to proceed."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "determine",
+     "establish",
+     "discover",
+     "see",
+     "find",
+     "learn"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

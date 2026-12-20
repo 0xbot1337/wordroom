@@ -1,0 +1,997 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:rival",
+   "en": "rival",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "соперник; конкурент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your rival is someone who is competing or fighting with you for the same thing; a competitor",
+     "ru": "соперник; конкурент",
+     "ex": "Chris is my biggest rival in the 400-metre race."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something with similar quality or distinction as another; an equal",
+     "ru": "равный",
+     "ex": "As a social historian, he has no rival."
+    },
+    {
+     "pos": "verb",
+     "def": "To oppose or compete with",
+     "ru": "конкурировать; соперничать",
+     "ex": "to rival somebody in love"
+    },
+    {
+     "pos": "verb",
+     "def": "To equal or surpass another",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the same pretensions or claims; standing in competition for superiority",
+     "ru": null,
+     "ex": "rival lovers"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "competition",
+     "challenger",
+     "competitor",
+     "contender",
+     "opponent"
+    ],
+    "ant": [],
+    "fam": [
+     "rivalrous",
+     "rivalry",
+     "unrivalled",
+     "unrivaled"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fundamental",
+   "en": "fundamental",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "основной; существенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Related to a foundation, base, or basis; serving as a foundation",
+     "ru": "основной; существенный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is fundamental, it is basic and important",
+     "ru": null,
+     "ex": "a fundamental truth; a fundamental axiom; a fundamental element; fundamental principle; fundamental law"
+    },
+    {
+     "pos": "noun",
+     "def": "A basic truth, elementary concept, principle, rule, or law. An individual fundamental will often serve as a building block used to form a complex idea",
+     "ru": "основы; принцип"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of essential component ideas that are often grouped together to serve as the foundational basis of a complex idea",
+     "ru": null,
+     "ex": "one of the fundamentals of linear algebra"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "key",
+     "central",
+     "cardinal",
+     "primal",
+     "underlying"
+    ],
+    "ant": [],
+    "fam": [
+     "fundamentally",
+     "fundamentalist",
+     "fundamentalism"
+    ],
+    "coll": [
+     "fundamental right",
+     "fundamental group",
+     "fundamental data",
+     "fundamental force",
+     "fundamental theorem",
+     "fundamental flaw"
+    ]
+   }
+  },
+  {
+   "key": "B2:outfit",
+   "en": "outfit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наряд; комплект одежды",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outfit is a set of clothing",
+     "ru": "наряд; комплект одежды",
+     "ex": "She wore a fashionable outfit with matching purse and shoes."
+    },
+    {
+     "pos": "noun",
+     "def": "gear consisting of a set of articles or tools for a specified purpose",
+     "ru": "снаряжение"
+    },
+    {
+     "pos": "noun",
+     "def": "A business or firm",
+     "ru": "компания; фирма",
+     "ex": "Should we buy it here, or do you think the outfit across town will have a better deal?"
+    },
+    {
+     "pos": "noun",
+     "def": "any cohesive unit such as a military company",
+     "ru": "группа; подразделение"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide with, usually for a specific purpose",
+     "ru": "снаряжать; укомплектовывать",
+     "ex": "The expedition was outfitted with proper clothing, food, and other necessities."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "kit",
+     "rig",
+     "ensemble",
+     "equip",
+     "set",
+     "equipment"
+    ],
+    "ant": [],
+    "fam": [
+     "outfitter"
+    ],
+    "coll": [
+     "cute outfit"
+    ]
+   }
+  },
+  {
+   "key": "B2:database",
+   "en": "database",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "база данных",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A database is a collection of information arranged neatly",
+     "ru": "база данных",
+     "ex": "I have a database of all my contacts in my personal organizer."
+    },
+    {
+     "pos": "noun",
+     "def": "A software program (application) for storing, retrieving and manipulating such a structured data set",
+     "ru": "база данных",
+     "ex": "Which database do you use: MySQL or Oracle?"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of tables and other objects (queries, reports, forms) in the form of a structured data set",
+     "ru": null,
+     "ex": "The \"books\" database will have three tables, and the \"customers\" database will have two tables."
+    },
+    {
+     "pos": "noun",
+     "def": "A combination of such data sets and the programs for using them",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enter (data) into a database",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "data"
+    ],
+    "coll": [
+     "on-line database",
+     "computer database",
+     "database management",
+     "electronic database"
+    ]
+   }
+  },
+  {
+   "key": "B2:revenue",
+   "en": "revenue",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "доход; выручка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The income returned by an investment",
+     "ru": "доход; выручка"
+    },
+    {
+     "pos": "noun",
+     "def": "The total income received from a given source",
+     "ru": "доход; прибыль"
+    },
+    {
+     "pos": "noun",
+     "def": "government income due to taxation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The total sales; turnover",
+     "ru": "доход; выручка"
+    },
+    {
+     "pos": "verb",
+     "def": "To generate revenue",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To supply with revenue",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "gross",
+     "receipts",
+     "turnover"
+    ],
+    "ant": [
+     "costs",
+     "expenditure"
+    ],
+    "fam": [],
+    "coll": [
+     "gross revenue"
+    ]
+   }
+  },
+  {
+   "key": "B2:potentially",
+   "en": "potentially",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "потенциально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something has a chance of potentially happening, there is a chance for it to happen",
+     "ru": "потенциально"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "potential"
+    ],
+    "coll": [
+     "potentially dangerous"
+    ]
+   }
+  },
+  {
+   "key": "B2:radical",
+   "en": "radical",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "радикал; радикальный сторонник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A quantity expressed as a root of another quantity. (e.g., √4)",
+     "ru": "радикал; радикальный сторонник"
+    },
+    {
+     "pos": "noun",
+     "def": "a character conveying the lexical meaning of a logogram",
+     "ru": "ключ; радикал"
+    },
+    {
+     "pos": "noun",
+     "def": "In Semitic languages, any one of the set of consonants (typically three) that make up a root",
+     "ru": "корень; радикал"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of atoms, joined by covalent bonds, that take part in reactions as a single unit",
+     "ru": "радикал"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or about a root",
+     "ru": "корневой"
+    },
+    {
+     "pos": "adj",
+     "def": "Favoring fundamental change, or change at the root cause of a matter",
+     "ru": "коренной; радикальный",
+     "ex": "His beliefs are radical."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "group"
+    ],
+    "ant": [],
+    "fam": [
+     "radically",
+     "radicalism",
+     "radicalization",
+     "radicalize"
+    ],
+    "coll": [
+     "free radical"
+    ]
+   }
+  },
+  {
+   "key": "B2:fraud",
+   "en": "fraud",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мошенничество; афера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any act of deception carried out for the purpose of unfair, undeserved or unlawful gain",
+     "ru": "мошенничество; афера"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who performs any such trick",
+     "ru": "мошенник; жулик"
+    },
+    {
+     "pos": "noun",
+     "def": "The crime of stealing or otherwise illegally obtaining money by use of deception tactics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The assumption of a false identity to such deceptive end",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cheat",
+     "fiddle",
+     "trick",
+     "deception",
+     "deceit"
+    ],
+    "ant": [],
+    "fam": [
+     "fraudulent",
+     "fraudulently",
+     "defraud"
+    ],
+    "coll": [
+     "mail fraud",
+     "legal fraud",
+     "fraud in law",
+     "fraud in fact"
+    ]
+   }
+  },
+  {
+   "key": "B2:tackle",
+   "en": "tackle",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "браться за; решать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To face or deal with, attempting to overcome or fight down",
+     "ru": "браться за; решать",
+     "ex": "The government's measures to tackle crime were insufficient."
+    },
+    {
+     "pos": "verb",
+     "def": "To force a person to the ground with the weight of one's own body, usually by jumping on top or slamming one's weight into them",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To \"hit on\" or pursue a person that one is interested in",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you tackle a person in soccer, you take the ball from them",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device for grasping an object and an attached means of moving it, as a rope and hook",
+     "ru": "инструмент"
+    },
+    {
+     "pos": "noun",
+     "def": "A block and tackle is a system of ropes and pulleys used to lift heavy weights",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "undertake",
+     "take on"
+    ],
+    "ant": [],
+    "fam": [
+     "tackler"
+    ],
+    "coll": [
+     "high tackle",
+     "body tackle"
+    ]
+   }
+  },
+  {
+   "key": "B2:variation",
+   "en": "variation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вариация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A related but distinct thing",
+     "ru": "вариация",
+     "ex": "When the process didn't work, we tried a variation."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of varying; a partial change in the form, position, state, or qualities of a thing",
+     "ru": "изменение; варьирование"
+    },
+    {
+     "pos": "noun",
+     "def": "A line of play that differs from the original",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A technique where material is repeated with alterations to the melody, harmony, rhythm, timbre, texture, counterpoint or orchestration",
+     "ru": "вариация"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fluctuation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:withdraw",
+   "en": "withdraw",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "снять; снимать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "pull back or move away or backward",
+     "ru": "снять; снимать"
+    },
+    {
+     "pos": "verb",
+     "def": "take back what one has said",
+     "ru": "брать назад; забирать"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove (someone or (reflexive, archaic) oneself) from a position or situation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take (one's eyes) off something; to look away",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "retire",
+     "retreat",
+     "recede"
+    ],
+    "ant": [
+     "deposit"
+    ],
+    "fam": [
+     "withdrawal",
+     "withdrawer",
+     "withdrawn"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:assess",
+   "en": "assess",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "оценивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you assess a person, idea, skill, process, etc., you judge or measure them",
+     "ru": "оценивать",
+     "ex": "He assessed the situation."
+    },
+    {
+     "pos": "verb",
+     "def": "To impose or charge, especially as punishment for an infraction",
+     "ru": "обложить; облагать",
+     "ex": "The referee assessed a penalty for delaying the game."
+    },
+    {
+     "pos": "verb",
+     "def": "To calculate and demand (the tax money due) from a person or entity",
+     "ru": null,
+     "ex": "Once you've submitted a tax return, the Tax Department will assess the amount of tax you still owe."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "value",
+     "measure",
+     "evaluate"
+    ],
+    "ant": [],
+    "fam": [
+     "assessment",
+     "assessor",
+     "assessee",
+     "assessable",
+     "reassess"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:valid",
+   "en": "valid",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "обоснованный; веский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is valid, it is correct, appropriate, and acceptable",
+     "ru": "обоснованный; веский",
+     "ex": "A valid format for the date is DD/MM/YY."
+    },
+    {
+     "pos": "adj",
+     "def": "Well-grounded or justifiable, pertinent",
+     "ru": null,
+     "ex": "I will believe him as soon as he offers a valid answer."
+    },
+    {
+     "pos": "adj",
+     "def": "Related to the current topic, or presented within context, relevant",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an argument: whose conclusion is always true whenever its premises are true",
+     "ru": null,
+     "ex": "An argument is valid if and only if the set consisting of both (1) all of its premises and (2) the contradictory of its conclusion is inconsistent."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "legitimate",
+     "legit"
+    ],
+    "ant": [
+     "invalid"
+    ],
+    "fam": [
+     "validity",
+     "validness"
+    ],
+    "coll": [
+     "valid passport"
+    ]
+   }
+  },
+  {
+   "key": "B2:consult",
+   "en": "consult",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "консультироваться; советоваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To seek the opinion or advice of another; to take counsel; to deliberate together; to confer; to advise",
+     "ru": "консультироваться; советоваться"
+    },
+    {
+     "pos": "verb",
+     "def": "advise professionally",
+     "ru": "советовать; консультировать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you consult with someone, you ask them their opinion or for advice",
+     "ru": "советоваться; консультироваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a consultant or contractor rather than as a full-time employee of a firm",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": ": A visit or a consultation",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "refer",
+     "see"
+    ],
+    "ant": [],
+    "fam": [
+     "consultant",
+     "consultation",
+     "consultive",
+     "consultative",
+     "consultancy"
+    ],
+    "coll": [
+     "consult a dictionary"
+    ]
+   }
+  },
+  {
+   "key": "B2:costume",
+   "en": "costume",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "костюм; наряд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outfit or a disguise worn as fancy dress etc",
+     "ru": "костюм; наряд",
+     "ex": "We wore gorilla costumes to the party."
+    },
+    {
+     "pos": "noun",
+     "def": "the prevalent fashion of dress",
+     "ru": "костюм; наряд"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of clothes appropriate for a particular occasion or season",
+     "ru": "костюм; наряд",
+     "ex": "The bride wore a grey going-away costume."
+    },
+    {
+     "pos": "noun",
+     "def": "A swimming costume",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you costume yourself, you dress up with a costume",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pirate costume"
+    ]
+   }
+  },
+  {
+   "key": "B2:seal",
+   "en": "seal",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тюлень; печать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pinniped (Pinnipedia), particularly an earless seal (true seal) or eared seal",
+     "ru": "тюлень; печать",
+     "ex": "The seals in the harbor looked better than they smelled."
+    },
+    {
+     "pos": "noun",
+     "def": "A stamp used to impress a design on a soft substance such as wax",
+     "ru": "печать"
+    },
+    {
+     "pos": "noun",
+     "def": "A facsimile of an impression of such stamp that is a mark or symbol of an office or organisation",
+     "ru": "печать; клеймо",
+     "ex": "The front of the podium bore the presidential seal."
+    },
+    {
+     "pos": "noun",
+     "def": "Something which will be visibly damaged if a covering or container is opened, and which may or may not bear an official design",
+     "ru": "печать; пломба",
+     "ex": "The result was declared invalid, as the seal on the meter had been broken."
+    },
+    {
+     "pos": "verb",
+     "def": "close with or as if with a seal",
+     "ru": "запечатывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To fasten (something) so that it cannot be opened without visible damage",
+     "ru": "запечатывать",
+     "ex": "The cover is sealed. If anyone tries to open it, we'll know about it."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sealing wax"
+    ],
+    "ant": [],
+    "fam": [
+     "sealant"
+    ],
+    "coll": [
+     "hair seal",
+     "harp seal",
+     "monk seal"
+    ]
+   }
+  },
+  {
+   "key": "B2:transmission",
+   "en": "transmission",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коробка передач; передача",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A transmission is a signal, such as TV or radio, that is sent from one place to another",
+     "ru": "коробка передач; передача"
+    },
+    {
+     "pos": "noun",
+     "def": "the gears that transmit power from an automobile engine via the driveshaft to the live axle",
+     "ru": "трансмиссия; коробка переключения передач",
+     "ex": "Any vehicle with an internal combustion engine needs a transmission that can alter the gear ratio (engine RPM to wheel RPM) as the vehicle's speed changes."
+    },
+    {
+     "pos": "noun",
+     "def": "The fact of being transmitted",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Transmission is the sending of something from one place to another, usually something like electricity, a message or a disease",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "transmitting",
+     "transmittal"
+    ],
+    "ant": [],
+    "fam": [
+     "transmit"
+    ],
+    "coll": [
+     "manual transmission",
+     "automatic transmission"
+    ]
+   }
+  },
+  {
+   "key": "B2:mature",
+   "en": "mature",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "зрелый; взрослый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is mature, it is fully developed",
+     "ru": "зрелый; взрослый",
+     "ex": "She is quite mature for her age."
+    },
+    {
+     "pos": "adj",
+     "def": "Profound; careful",
+     "ru": "разумный; зрелый",
+     "ex": "The headmaster decided to expel the boy after a mature consideration."
+    },
+    {
+     "pos": "adj",
+     "def": "Brought to a state of complete readiness",
+     "ru": null,
+     "ex": "a mature plan"
+    },
+    {
+     "pos": "verb",
+     "def": "If something matures, it becomes fully developed",
+     "ru": "созревать"
+    },
+    {
+     "pos": "verb",
+     "def": "To proceed toward maturity: full development or completion ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ripe",
+     "adult",
+     "mellow"
+    ],
+    "ant": [
+     "immature",
+     "childish"
+    ],
+    "fam": [
+     "maturity",
+     "matureness",
+     "maturation",
+     "premature"
+    ],
+    "coll": [
+     "mature student",
+     "mature minor",
+     "mature adults"
+    ]
+   }
+  },
+  {
+   "key": "B2:blade",
+   "en": "blade",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лезвие; клинок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blade is something with a long, sharp edge. Things like knives, swords and razors have blades",
+     "ru": "лезвие; клинок"
+    },
+    {
+     "pos": "noun",
+     "def": "The flat functional end or piece of a propeller, oar, hockey stick, chisel, screwdriver, skate, etc",
+     "ru": "лопасть"
+    },
+    {
+     "pos": "noun",
+     "def": "A sword or knife",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The narrow leaf of a grass or cereal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person blades, they skate on rollerblades",
+     "ru": "кататься на роликовых коньках",
+     "ex": "Want to go blading with me later in the park?"
+    },
+    {
+     "pos": "verb",
+     "def": "If you blade someone, you stab them with a blade",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fan blade",
+     "leaf blade",
+     "shoulder blade"
+    ]
+   }
+  },
+  {
+   "key": "B2:genuine",
+   "en": "genuine",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "настоящий; подлинный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not fake or counterfeit",
+     "ru": "настоящий; подлинный",
+     "ex": "a genuine text; a genuine production; genuine materials; genuine friendship"
+    },
+    {
+     "pos": "adj",
+     "def": "Belonging to, or proceeding from the original stock; native",
+     "ru": "родной"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "real",
+     "true",
+     "authentic"
+    ],
+    "ant": [
+     "counterfeit",
+     "fake",
+     "artificial"
+    ],
+    "fam": [
+     "genuineness",
+     "genuinely"
+    ],
+    "coll": [
+     "genuine article",
+     "genuine fake",
+     "genuine leather",
+     "a genuine compliment"
+    ]
+   }
+  }
+ ]
+}

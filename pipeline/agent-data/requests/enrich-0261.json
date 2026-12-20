@@ -1,0 +1,746 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:crust",
+   "en": "crust",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "корка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the firm outer layer of a loaf of bread",
+     "ru": "корка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:by far",
+   "en": "by far",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "намного; значительно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To a considerably large extent, easily",
+     "ru": "намного",
+     "ex": "Paris is by far the largest city in France."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sold out",
+   "en": "sold out",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "распродан",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Completely sold; of which no more is in stock",
+     "ru": "распродан"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bleach",
+   "en": "bleach",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "отбеливатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bleach is a chemical used to make things white",
+     "ru": "отбеливатель"
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of bleach",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of bleaching; exposure to the sun",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Bleaching something means to make it become white or even colorless",
+     "ru": "белить; отбеливать"
+    },
+    {
+     "pos": "verb",
+     "def": "make whiter or lighter",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bleacher"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:keyword",
+   "en": "keyword",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ключевое слово",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any word used as the key to a code",
+     "ru": "ключевое слово"
+    },
+    {
+     "pos": "noun",
+     "def": "Any word used in a reference work to link to other words or other information",
+     "ru": "ключевое слово"
+    },
+    {
+     "pos": "noun",
+     "def": "A keyword is an important word or phrase that helps describe or find information",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A reserved word used to identify a specific command, function, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To tag with keywords, as for example to facilitate searching",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "password",
+     "passcode"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pastry",
+   "en": "pastry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "выпечка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The food group formed by the various kinds of pastries",
+     "ru": "выпечка",
+     "ex": "That pastry shop sells not just pastry, but all kinds of baked goods."
+    },
+    {
+     "pos": "noun",
+     "def": "A pastry is a mixture of flour, fat, and water",
+     "ru": null,
+     "ex": "That pastry shop sells not just pastries, but all kinds of baked goods."
+    },
+    {
+     "pos": "noun",
+     "def": "The act or art of making pastry",
+     "ru": null,
+     "ex": "He learned pastry from the great Gaston Lenôtre."
+    },
+    {
+     "pos": "noun",
+     "def": "a dough of flour and water and shortening",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "paste"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:road trip",
+   "en": "road trip",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "поездка на машине",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recreational or impromptu excursion in a car, usually at long distances from one's home",
+     "ru": "поездка на машине",
+     "ex": "On their road trip they found a gem of a classic diner."
+    },
+    {
+     "pos": "noun",
+     "def": "A series of games played by a team away from its home field",
+     "ru": null,
+     "ex": "On their road trip they racked up the best streak of wins they'd had in years."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:meteor",
+   "en": "meteor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "метеор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A meteor is a flash of light in the night sky that happens when matter from space enters Earths' atmosphere",
+     "ru": "метеор"
+    },
+    {
+     "pos": "noun",
+     "def": "An atmospheric or meteorological phenomenon. These were sometimes classified as aerial or airy meteors (winds), aqueous or watery meteors",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prop similar to poi balls, in that it is twirled at the end of a cord or cable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A striking weapon resembling a track and field hammer consisting of a weight swung at the end of a cable or chain",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move at great speed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "meteorology",
+     "meteorite"
+    ],
+    "coll": [
+     "meteor steel",
+     "meteor storm",
+     "meteor strike",
+     "meteor shower"
+    ]
+   }
+  },
+  {
+   "key": "C1:restrain",
+   "en": "restrain",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "сдерживать; сдержать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To control or keep in check",
+     "ru": "сдерживать; сдержать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you restrain someone, you prevent the person from moving or from doing something",
+     "ru": "сдержать; сдерживать",
+     "ex": "He was restrained by the straitjacket."
+    },
+    {
+     "pos": "verb",
+     "def": "To deprive of liberty",
+     "ru": "заключать; задерживать"
+    },
+    {
+     "pos": "verb",
+     "def": "To strain again",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "confine",
+     "constrain",
+     "check"
+    ],
+    "ant": [],
+    "fam": [
+     "restraint"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:periodic",
+   "en": "periodic",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "периодический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having repeated cycles",
+     "ru": "периодический"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is periodic happens regularly",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Occurring at regular intervals",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Periodical",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "periodical",
+     "cyclic"
+    ],
+    "ant": [],
+    "fam": [
+     "periodicity",
+     "period",
+     "periodically"
+    ],
+    "coll": [
+     "periodic system",
+     "periodic law",
+     "periodic month",
+     "periodic table"
+    ]
+   }
+  },
+  {
+   "key": "B1:personal life",
+   "en": "personal life",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "личная жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The part of an individual's life regarded as private and separate from his or her persona",
+     "ru": "личная жизнь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "work life"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rinse",
+   "en": "rinse",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "полоскать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rinse something, you wash it with only water and no soap",
+     "ru": "полоскать",
+     "ex": "You'd better rinse that stain before putting the shirt in the washing machine."
+    },
+    {
+     "pos": "verb",
+     "def": "If you rinse something, you remove soap from it using water",
+     "ru": "смывать; полоскать",
+     "ex": "Rinse the dishes after you wash them."
+    },
+    {
+     "pos": "verb",
+     "def": "To drink and hangout with friends",
+     "ru": null,
+     "ex": "Let's Rinse later tonight at my house."
+    },
+    {
+     "pos": "verb",
+     "def": "To swish (a liquid) around the inside of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The action of rinsing",
+     "ru": null,
+     "ex": "I'll just give this knife a quick rinse."
+    },
+    {
+     "pos": "noun",
+     "def": "A liquid used to rinse, now particularly a hair dye",
+     "ru": null,
+     "ex": "I had a henna rinse yesterday."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:freshly",
+   "en": "freshly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "свеже",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is freshly done, it is done recently or not long ago",
+     "ru": "свеже",
+     "ex": "The freshly picked flowers will wilt in a few days but for now are still fragrant."
+    },
+    {
+     "pos": "adv",
+     "def": "In a rude or impertinent manner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "newly",
+     "new",
+     "fresh",
+     "lately"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blackmail",
+   "en": "blackmail",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "шантаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Blackmail is an offence whereby someone extorts money or benefits in return of not revealing compromising or damaging information about them",
+     "ru": "шантаж"
+    },
+    {
+     "pos": "noun",
+     "def": "Compromising material that can be used to extort someone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of roleplay where the submissive shares information that may be exploited by the dominant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Black rent; rent paid in corn, meat, or the lowest coin, as opposed to white rent, which was paid in silver",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To extort money or favors from (a person) by exciting fears of injury other than bodily harm, such as injury to reputation, distress of mind",
+     "ru": "шантажировать; вымогать",
+     "ex": "He blackmailed a businesswoman by threatening to expose an alleged fraud."
+    },
+    {
+     "pos": "verb",
+     "def": "To speak ill of someone; to defame someone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "black"
+    ],
+    "coll": [
+     "emotional blackmail"
+    ]
+   }
+  },
+  {
+   "key": "C1:outgoing",
+   "en": "outgoing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "общительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is outgoing, they are talkative, friendly, and social, especially when meeting new people easily and comfortably",
+     "ru": "общительный",
+     "ex": "Tom is very outgoing and enjoys meeting people; his brother, on the other hand, is painfully shy."
+    },
+    {
+     "pos": "adj",
+     "def": "(not comparable): Going out, on its way out",
+     "ru": null,
+     "ex": "Is there any outgoing post?"
+    },
+    {
+     "pos": "adj",
+     "def": "Being replaced in office ",
+     "ru": null,
+     "ex": "The outgoing politician wasn't too disappointed he'd lost the election; he was tired of political infighting."
+    },
+    {
+     "pos": "noun",
+     "def": "Outgoing is the act of leaving or going out",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Money that leaves one's possession; expenditure, outlay, expense",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "incoming",
+     "quiet",
+     "reserved",
+     "shy"
+    ],
+    "fam": [
+     "going"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:not guilty",
+   "en": "not guilty",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "невиновный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A formal plea by a defendant of not being culpable for the crime with which the defendant is charged",
+     "ru": "невиновный",
+     "ex": "If you do not plead, a plea of not guilty will be entered for you."
+    },
+    {
+     "pos": "noun",
+     "def": "A verdict or formal finding by the legal system that a defendant is not culpable for the crime with which the defendant was charged",
+     "ru": "невиновный"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a jury or tribunal supporting acquittal, or a vote cast in support of acquittal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who has been acquitted of a crime",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, legally innocent of a crime which they have been accused of in a court of law",
+     "ru": null,
+     "ex": "He was found not guilty because there was a reasonable doubt."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "innocent"
+    ],
+    "ant": [
+     "guilty"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:odor",
+   "en": "odor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "запах",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something's odor is its smell, usually a bad smell",
+     "ru": "запах"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong, pervasive quality",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Esteem",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "smell",
+     "odour",
+     "scent",
+     "aroma",
+     "perfume",
+     "flair"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:maid",
+   "en": "maid",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "горничная",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An adult or adolescent female servant or cleaner (short for maidservant)",
+     "ru": "горничная"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bedtime",
+   "en": "bedtime",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "время ложиться спать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The bedtime is the time when someone goes to bed",
+     "ru": "время ложиться спать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:slipper",
+   "en": "slipper",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "тапочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A slipper is a type of shoe that can be slipped on and off easily",
+     "ru": "тапочка"
+    },
+    {
+     "pos": "noun",
+     "def": "low footwear that can be slipped on and off easily; usually worn indoors",
+     "ru": null,
+     "ex": "Get out of bed, put on your slippers, and come downstairs."
+    },
+    {
+     "pos": "noun",
+     "def": "A person or creature that slips",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of apron or pinafore for children",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spank with a plimsoll as corporal punishment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "slip"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

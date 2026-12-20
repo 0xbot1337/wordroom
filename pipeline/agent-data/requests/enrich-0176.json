@@ -1,0 +1,626 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:in touch",
+   "en": "in touch",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на связи",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In contact, or in communication",
+     "ru": "на связи",
+     "ex": "Let's stay in touch."
+    },
+    {
+     "pos": "phrase",
+     "def": "outside the playing area or touching the touchlines of the playing area",
+     "ru": null,
+     "ex": "Kick the ball in touch."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wear out",
+   "en": "wear out",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "изнашивать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To cause (something) to become damaged, useless, or ineffective through continued use, especially hard, heavy, or careless use",
+     "ru": "изнашивать",
+     "ex": "You're going to wear out that game if you keep playing so rough with it."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To deteriorate or become unusable or ineffective due to continued use, exposure, or strain",
+     "ru": "изнашиваться",
+     "ex": "The old tractor finally wore out."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To exhaust; to cause or contribute to another's exhaustion, fatigue, or weariness, as by continued strain or exertion",
+     "ru": "изматывать; изнурять",
+     "ex": "You kids are wearing me out!"
+    },
+    {
+     "pos": "phrasal",
+     "def": "exhaust or get tired through overuse or great strain or stress",
+     "ru": "уставать; утомляться",
+     "ex": "I'm wearing out, guys. Time to go to sleep."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wear",
+     "tire",
+     "fatigue",
+     "jade",
+     "weary"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:or something",
+   "en": "or something",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "что ли",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Or something like that. Used to indicate the possibility that the preceding word or phrase is vague or not exactly correct in its applicability",
+     "ru": "что ли",
+     "ex": "I think she's a lawyer or something."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:as well as",
+   "en": "as well as",
+   "pos": "conj",
+   "level": "B1",
+   "ru": "к тому же; а также",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "And, in addition; not forgetting",
+     "ru": "к тому же; а также",
+     "ex": "It is to be promoted as a leisure activity, as well as as a social distinction."
+    },
+    {
+     "pos": "conj",
+     "def": "Used other than figuratively or idiomatically: see as, well",
+     "ru": null,
+     "ex": "As well as I recollect, he was about six feet tall."
+    },
+    {
+     "pos": "prep",
+     "def": "In addition to; further to",
+     "ru": "в дополнение к",
+     "ex": "As well as the obvious financial benefits, the merger will allow us some breathing room with regards to R&D."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:no doubt",
+   "en": "no doubt",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "несомненно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "without a doubt; surely",
+     "ru": "несомненно",
+     "ex": "No doubt you can provide a better definition//that is, there's no doubt that you can."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sup",
+   "en": "sup",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "поужинать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To sip; to take a small amount of food or drink into the mouth, especially with a spoon",
+     "ru": "поужинать"
+    },
+    {
+     "pos": "verb",
+     "def": "To eat supper",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a small amount of liquid food",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Superintendent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:you know what",
+   "en": "you know what",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "знаешь что",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Used, often as a question, to get someone's attention before announcing something",
+     "ru": "знаешь что"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:on purpose",
+   "en": "on purpose",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "нарочно; специально",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "On purpose means intentionally; deliberately, not by accident",
+     "ru": "нарочно; специально",
+     "ex": "That wasn't an accident! You did it on purpose!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:too bad",
+   "en": "too bad",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "жаль",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "That's a pity",
+     "ru": "жаль",
+     "ex": "You can't come to the party? Too bad."
+    },
+    {
+     "pos": "phrase",
+     "def": "You use too bad to show that you are sorry or sad about something",
+     "ru": "к сожалению",
+     "ex": "Too bad you can't come to the party."
+    },
+    {
+     "pos": "phrase",
+     "def": "A mocking expression of uncaring or schadenfreude as an answer to someone when upset",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:old lady",
+   "en": "old lady",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "старуха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An elderly woman",
+     "ru": "старуха",
+     "ex": "The door was opened by a little old lady."
+    },
+    {
+     "pos": "noun",
+     "def": "One's mother",
+     "ru": "старуха; мамаша",
+     "ex": "My old lady was fond of corporal punishment."
+    },
+    {
+     "pos": "noun",
+     "def": "One's girlfriend, wife or female significant other",
+     "ru": "баба",
+     "ex": "His wife was asking where their savings account balance had gone, but the way he put it was that his old lady was ragging him about his pay rate."
+    },
+    {
+     "pos": "noun",
+     "def": "The Bank of England, sometimes referred to as the “Old Lady of Threadneedle Street” or simply “The Old Lady”",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "old man"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:be going to",
+   "en": "be going to",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "собираться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Expresses the prospective aspect relative to a given time frame: something that will happen, or is intended, at the time, to happen",
+     "ru": "собираться",
+     "ex": "I’m going to throw out the milk if nobody’s going to drink it."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see be, going, to",
+     "ru": null,
+     "ex": "It's getting late; I must be going to my grandma's."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:get to know",
+   "en": "get to know",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "познакомиться",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To become acquainted with (someone or something); to meet someone",
+     "ru": "познакомиться"
+    },
+    {
+     "pos": "phrasal",
+     "def": "Used other than figuratively or idiomatically: see get, know",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:human being",
+   "en": "human being",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A human being is a person; said to be a large, bipedal \"primate\", with less hair than others of that order, of the species Homo sapiens",
+     "ru": "человек"
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of the genus Homo, including extinct species",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "human",
+     "man",
+     "homo"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:catch up",
+   "en": "catch up",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "догнать; догонять",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To reach something that had been ahead",
+     "ru": "догнать; догонять",
+     "ex": "Rose was three seconds behind, but managed to catch up with the race leader and eventually won."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To entangle (something)",
+     "ru": null,
+     "ex": "The speaker wires have got caught up with the wires from the lights."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To pick up suddenly",
+     "ru": null
+    },
+    {
+     "pos": "phrasal",
+     "def": "To involve in (something); to embroil",
+     "ru": null,
+     "ex": "That's why she got caught up in addiction."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sperm",
+   "en": "sperm",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сперма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sperm is semen",
+     "ru": "сперма"
+    },
+    {
+     "pos": "noun",
+     "def": "A sperm is a single reproductive cell of a male animal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Sperm oil; whale oil from a sperm whale; spermaceti",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sperm cell",
+     "sperm count",
+     "sperm whale",
+     "low sperm count",
+     "sperm and egg",
+     "sperm production"
+    ]
+   }
+  },
+  {
+   "key": "B2:got it",
+   "en": "got it",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "понял; понятно",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Do you understand?",
+     "ru": "понял",
+     "ex": "Keep away from my wife and children. Got it?"
+    },
+    {
+     "pos": "interj",
+     "def": "I understand",
+     "ru": "я понимаю",
+     "ex": "\"Turn right onto Beachfront Avenue, and it's the large white house on the left.\" — \"Got it.\""
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ever since",
+   "en": "ever since",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "с тех пор",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Continuously since a specified time or event",
+     "ru": "с тех пор"
+    },
+    {
+     "pos": "prep",
+     "def": "Continuously since",
+     "ru": null,
+     "ex": "The people have been rejoicing ever since the election."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:have sex",
+   "en": "have sex",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "заниматься сексом; заняться сексом",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To engage in any sexual act",
+     "ru": "заниматься сексом; заняться сексом",
+     "ex": "Two Eagles fans were arrested for having sex in the restroom stall."
+    },
+    {
+     "pos": "phrase",
+     "def": "To engage in sex",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "know",
+     "love",
+     "fuck",
+     "bed",
+     "bang",
+     "jazz"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lie down",
+   "en": "lie down",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "ложиться; лечь",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "assume a reclining position",
+     "ru": "ложиться; лечь",
+     "ex": "Lie down on the bed until you feel better."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To be lazy or remiss",
+     "ru": null,
+     "ex": "He never got promoted because he was always lying down on the job."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To submit passively",
+     "ru": null,
+     "ex": "I'm not going to lie down and take this!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lie"
+    ],
+    "ant": [
+     "arise"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:little one",
+   "en": "little one",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "малыш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A young child",
+     "ru": "малыш",
+     "ex": "The toy store was full of little ones."
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment, especially toward a child",
+     "ru": "детка; крошка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

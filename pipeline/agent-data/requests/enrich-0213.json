@@ -1,0 +1,979 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:distant",
+   "en": "distant",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "далёкий; дальний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Emotionally unresponsive or unwilling to express genuine feelings",
+     "ru": "далёкий; дальний",
+     "ex": "Ever since our argument, she has been totally distant toward me."
+    },
+    {
+     "pos": "adj",
+     "def": "Far off (physically, logically or mentally)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Imported into a cable television system from a different market ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "remote",
+     "far"
+    ],
+    "ant": [
+     "close",
+     "near"
+    ],
+    "fam": [
+     "distance"
+    ],
+    "coll": [
+     "distant relative",
+     "distant sound",
+     "distant memory",
+     "distant future",
+     "distant cousins"
+    ]
+   }
+  },
+  {
+   "key": "B1:pause",
+   "en": "pause",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пауза; делать паузу",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a time interval during which there is a temporary cessation of something",
+     "ru": "пауза"
+    },
+    {
+     "pos": "noun",
+     "def": "A pause is a short time for stopping a work and doing some other work",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In writing and printing, a mark indicating the place and nature of an arrest of voice in reading; a punctuation mark",
+     "ru": null,
+     "ex": "Teach the pupil to mind the pauses."
+    },
+    {
+     "pos": "noun",
+     "def": "Hesitation; suspense; doubt",
+     "ru": null,
+     "ex": "to take pause"
+    },
+    {
+     "pos": "verb",
+     "def": "To take a temporary rest, take a break for a short period after an effort",
+     "ru": "делать перерыв; сделать перерыв"
+    },
+    {
+     "pos": "verb",
+     "def": "To interrupt an activity and wait",
+     "ru": "делать паузу; сделать паузу",
+     "ex": "When telling the scary story, he paused for effect."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "break",
+     "recess",
+     "suspension",
+     "interruption",
+     "intermission",
+     "hiatus"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "give pause",
+     "general pause",
+     "hit pause",
+     "press pause",
+     "brief pause"
+    ]
+   }
+  },
+  {
+   "key": "B1:HIV",
+   "en": "HIV",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ВИЧ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The infection caused by HIV",
+     "ru": "ВИЧ"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "HIV prevention",
+     "hiv positive",
+     "hiv infection"
+    ]
+   }
+  },
+  {
+   "key": "B1:accuse",
+   "en": "accuse",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "винить; обвинить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make an accusation against someone",
+     "ru": "винить; обвинить"
+    },
+    {
+     "pos": "verb",
+     "def": "To find fault with, blame, censure",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To charge with having committed a crime or offence",
+     "ru": null,
+     "ex": "For the U.S. President to be impeached, he must be accused of a high crime or misdemeanor."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incriminate",
+     "impeach",
+     "criminate"
+    ],
+    "ant": [],
+    "fam": [
+     "accusation",
+     "accuser",
+     "accusal",
+     "accusive",
+     "accusative"
+    ],
+    "coll": [
+     "accuse someone of something",
+     "accuse someone of murder"
+    ]
+   }
+  },
+  {
+   "key": "B1:absorb",
+   "en": "absorb",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "поглощать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "assimilate or take in",
+     "ru": "поглощать"
+    },
+    {
+     "pos": "verb",
+     "def": "suck or take up or in",
+     "ru": "поглотить; поглощать"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is absorbed, it is sucked or soaked up (usually a liquid)",
+     "ru": null,
+     "ex": "The drops of water slowly absorbed into the dry sponge."
+    },
+    {
+     "pos": "verb",
+     "def": "To engross or engage wholly; to occupy fully",
+     "ru": "поглотить; поглощать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "assimilate",
+     "incorporate",
+     "overwhelm"
+    ],
+    "ant": [],
+    "fam": [
+     "absorption",
+     "absorbent",
+     "absorber"
+    ],
+    "coll": [
+     "absorb oneself in",
+     "absorb information",
+     "absorb energy"
+    ]
+   }
+  },
+  {
+   "key": "B1:attach",
+   "en": "attach",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "прикрепить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fasten, to join to (literally and figuratively)",
+     "ru": "прикрепить",
+     "ex": "You need to attach the carabiner to your harness."
+    },
+    {
+     "pos": "verb",
+     "def": "To include an attachment with a communication ",
+     "ru": null,
+     "ex": "I've attached the contract to this email."
+    },
+    {
+     "pos": "verb",
+     "def": "If a quality such as importance is attached to something, people think the thing has that quality",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To come into legal operation in connection with anything; to vest",
+     "ru": null,
+     "ex": "Dower will attach."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "detach",
+     "disengage",
+     "separate",
+     "disconnect"
+    ],
+    "fam": [
+     "attachment"
+    ],
+    "coll": [
+     "attach a file",
+     "attach a photo"
+    ]
+   }
+  },
+  {
+   "key": "B1:wizard",
+   "en": "wizard",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "колдовской",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Fine, superb (originally RAF slang)",
+     "ru": "колдовской"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is very talented in one area or more",
+     "ru": "волшебник; колдун",
+     "ex": "He was a financial wizard, capable of predicting the movements of the stock markets."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who uses magic, who has magical powers",
+     "ru": null,
+     "ex": "The wizard conjured up a large fireball."
+    },
+    {
+     "pos": "verb",
+     "def": "To practice wizardry",
+     "ru": "колдовать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "magic",
+     "magical",
+     "charming"
+    ],
+    "ant": [],
+    "fam": [
+     "wizardry"
+    ],
+    "coll": [
+     "white wizard",
+     "wizard rock",
+     "grand wizard",
+     "wizard mode"
+    ]
+   }
+  },
+  {
+   "key": "B1:moral",
+   "en": "moral",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мораль; поучение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The ethical significance or practical lesson",
+     "ru": "мораль; поучение",
+     "ex": "The moral of The Boy Who Cried Wolf is that if you repeatedly lie, people won't believe you when you tell the truth."
+    },
+    {
+     "pos": "noun",
+     "def": "Moral practices or teachings: modes of conduct",
+     "ru": "мораль; нравственность",
+     "ex": "a candidate with strong morals"
+    },
+    {
+     "pos": "noun",
+     "def": "A depiction of good or heroic actions",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to principles of right and wrong in behaviour, especially conforming to principles of rectitude",
+     "ru": "моральный; нравоучительный",
+     "ex": "moral judgments; a moral poem"
+    },
+    {
+     "pos": "adj",
+     "def": "Conforming to a given standard of right behaviour",
+     "ru": "моральный; нравственный",
+     "ex": "a moral action"
+    },
+    {
+     "pos": "verb",
+     "def": "To moralize",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lesson"
+    ],
+    "ant": [],
+    "fam": [
+     "morality"
+    ],
+    "coll": [
+     "moral force",
+     "moral sense",
+     "moral hazard",
+     "moral certainty",
+     "moral choice",
+     "moral lesson",
+     "moral support",
+     "moral values",
+     "moral dilemma",
+     "moral courage",
+     "moral panic",
+     "moral philosophy"
+    ]
+   }
+  },
+  {
+   "key": "B1:stall",
+   "en": "stall",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "киоск; ларёк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A compartment for a single animal in a stable or cattle shed",
+     "ru": "киоск; ларёк"
+    },
+    {
+     "pos": "noun",
+     "def": "A small open-fronted shop, for example in a market, food court, etc",
+     "ru": "палатка; ларёк"
+    },
+    {
+     "pos": "noun",
+     "def": "A small partitioned space or roomlet used for a shower or a toilet",
+     "ru": "кабинка; душевая кабинка"
+    },
+    {
+     "pos": "noun",
+     "def": "A stable; a place for cattle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put into, or keep in, a stall",
+     "ru": "сваливаться",
+     "ex": "to stall an ox"
+    },
+    {
+     "pos": "verb",
+     "def": "To fatten",
+     "ru": null,
+     "ex": "to stall cattle"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "delay"
+    ],
+    "ant": [],
+    "fam": [
+     "forestall"
+    ],
+    "coll": [
+     "stall bar",
+     "choir stall",
+     "coffee stall",
+     "shower stall",
+     "bathroom stall",
+     "stall for time"
+    ]
+   }
+  },
+  {
+   "key": "B1:wrist",
+   "en": "wrist",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "запястье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's wrist is a part of their body where the arm joins the hand",
+     "ru": "запястье",
+     "ex": "With a flick of the wrist, he threw the frisbee to a team-mate."
+    },
+    {
+     "pos": "noun",
+     "def": "A stud or pin which forms a journal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hit a wrist shot",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "carpus",
+     "wrist joint",
+     "radiocarpal joint",
+     "articulatio radiocarpea"
+    ],
+    "ant": [],
+    "fam": [
+     "wristband",
+     "wristwatch"
+    ],
+    "coll": [
+     "wrist pad",
+     "wrist pin",
+     "wrist band",
+     "wrist bone",
+     "sprain your wrist",
+     "fracture your wrist"
+    ]
+   }
+  },
+  {
+   "key": "B1:sword",
+   "en": "sword",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "меч; сабля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sword is a weapon made of metal which is long, thin and sharp, like a very long knife",
+     "ru": "меч; сабля"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the end bars by which the lay of a hand loom is suspended",
+     "ru": "меченосец"
+    },
+    {
+     "pos": "noun",
+     "def": "A suit in certain playing card decks, particularly those used in Spain and Italy, or those used for divination",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A card of this suit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stab or cut with a sword",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "steel",
+     "brand",
+     "blade"
+    ],
+    "ant": [],
+    "fam": [
+     "swordfish"
+    ],
+    "coll": [
+     "sword bean",
+     "sword cane",
+     "sword fern",
+     "sharp sword",
+     "a double-edged sword"
+    ]
+   }
+  },
+  {
+   "key": "B1:sculpture",
+   "en": "sculpture",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "скульптура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sculpture is a three-dimensional work of art that is created by shaping malleable objects and then chipping away pieces from it",
+     "ru": "скульптура"
+    },
+    {
+     "pos": "noun",
+     "def": "Works of art created by sculpting, as a group",
+     "ru": "скульптура; ваяние"
+    },
+    {
+     "pos": "noun",
+     "def": "a three-dimensional work of plastic art",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fashion something into a three-dimensional figure",
+     "ru": "ваять (изваять)"
+    },
+    {
+     "pos": "verb",
+     "def": "To represent something in sculpture",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sculpt",
+     "sculptural"
+    ],
+    "coll": [
+     "light sculpture",
+     "living sculpture",
+     "soft sculpture",
+     "modern sculpture",
+     "bronze sculpture"
+    ]
+   }
+  },
+  {
+   "key": "B1:surprisingly",
+   "en": "surprisingly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "удивительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a very surprising way or to a very surprising level",
+     "ru": "удивительно",
+     "ex": "The house was surprisingly small for such a numerous family."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unusually",
+     "unexpectedly"
+    ],
+    "ant": [
+     "unsurprisingly",
+     "predictably"
+    ],
+    "fam": [
+     "surprising"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tile",
+   "en": "tile",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "плитка; черепица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tile is a hard flat building material, usually made of clay or glass",
+     "ru": "плитка; черепица"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various flat cuboid playing pieces used in certain games, such as dominoes, Scrabble, or mahjong",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stiff hat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rectangular graphic",
+     "ru": null,
+     "ex": "Each tile within the map consists of 256 × 256 pixels."
+    },
+    {
+     "pos": "verb",
+     "def": "If you tile a surface, you cover it with tiles",
+     "ru": null,
+     "ex": "The handyman tiled the kitchen."
+    },
+    {
+     "pos": "verb",
+     "def": "To protect from the intrusion of the uninitiated",
+     "ru": null,
+     "ex": "to tile a Masonic lodge"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tile saw",
+     "tile red",
+     "field tile",
+     "rest tile"
+    ]
+   }
+  },
+  {
+   "key": "B1:depression",
+   "en": "depression",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "депрессия; уныние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of mind producing serious, long-term lowering of enjoyment of life or inability to visualize a happy future",
+     "ru": "депрессия; уныние",
+     "ex": "I used to suffer from depression, but now I'm mostly content with my life."
+    },
+    {
+     "pos": "noun",
+     "def": "An area that is lower in topography than its surroundings",
+     "ru": "воронка; впадина"
+    },
+    {
+     "pos": "noun",
+     "def": "an air mass of lower pressure; often brings precipitation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A period of major economic contraction",
+     "ru": "депрессия"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "elation"
+    ],
+    "fam": [
+     "depress"
+    ],
+    "coll": [
+     "manic depression",
+     "natural depression",
+     "agitated depression",
+     "clinical depression"
+    ]
+   }
+  },
+  {
+   "key": "B1:intermediate",
+   "en": "intermediate",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "промежуточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is intermediate, it is between other things",
+     "ru": "промежуточный"
+    },
+    {
+     "pos": "noun",
+     "def": "An intermediate is something that is intermediate",
+     "ru": "промежуточное звено"
+    },
+    {
+     "pos": "noun",
+     "def": "An intermediate is someone who acts between other people",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange, in the manner of a broker",
+     "ru": null,
+     "ex": "Central banks need to regulate the entities that intermediate monetary transactions."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "average",
+     "medium",
+     "middle",
+     "moderate",
+     "mild",
+     "medial"
+    ],
+    "ant": [
+     "terminal"
+    ],
+    "fam": [],
+    "coll": [
+     "intermediate results",
+     "intermediate student"
+    ]
+   }
+  },
+  {
+   "key": "B1:traditionally",
+   "en": "traditionally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "традиционно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done traditionally it is done in a way that is traditional",
+     "ru": "традиционно"
+    },
+    {
+     "pos": "adv",
+     "def": "From the beginning",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "traditional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:superior",
+   "en": "superior",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "высший; верхний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having a higher rank",
+     "ru": "высший; верхний",
+     "ex": "Rebecca had always thought shorts were far superior to pants, as they didn't constantly make her legs itch."
+    },
+    {
+     "pos": "adj",
+     "def": "If x is superior to y, x is better than y",
+     "ru": "превосходный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of high standard or quality",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Greater in size or power",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The senior person in a monastic community",
+     "ru": "начальник"
+    },
+    {
+     "pos": "noun",
+     "def": "the head of a religious community",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "higher"
+    ],
+    "ant": [
+     "inferior"
+    ],
+    "fam": [
+     "superiority"
+    ],
+    "coll": [
+     "superior good",
+     "general superior",
+     "superior general",
+     "superior court",
+     "superior officer"
+    ]
+   }
+  },
+  {
+   "key": "B1:severe",
+   "en": "severe",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "суровый; тяжёлый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone who is severe gets angry easily or frequently punishes people; they are harsh or strict",
+     "ru": "суровый; тяжёлый",
+     "ex": "a severe taskmaster"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is severe is very bad",
+     "ru": "тяжёлый; суровый"
+    },
+    {
+     "pos": "adj",
+     "def": "Sober, plain in appearance, austere",
+     "ru": "строгий; суровый",
+     "ex": "a severe old maiden aunt"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "terrible",
+     "wicked"
+    ],
+    "ant": [
+     "lenient"
+    ],
+    "fam": [
+     "severity",
+     "severeness",
+     "severely"
+    ],
+    "coll": [
+     "severe gale",
+     "severe acute respiratory syndrome",
+     "severe cold",
+     "severe headache",
+     "severe pain",
+     "severe punishment",
+     "severe storm",
+     "severe shortage"
+    ]
+   }
+  },
+  {
+   "key": "B1:stripe",
+   "en": "stripe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "полоса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A long, thin part of something which is a different colour from the parts beside it",
+     "ru": "полоса"
+    },
+    {
+     "pos": "noun",
+     "def": "The badge worn by certain officers in the military or other forces",
+     "ru": "шеврон; нашивка"
+    },
+    {
+     "pos": "noun",
+     "def": "A long region of a single colour in a repeating pattern of similar regions",
+     "ru": null,
+     "ex": "zebra stripes"
+    },
+    {
+     "pos": "noun",
+     "def": "Distinguishing characteristic; sign; likeness; sort",
+     "ru": null,
+     "ex": "persons of the same political stripe"
+    },
+    {
+     "pos": "verb",
+     "def": "To mark with stripes",
+     "ru": "наносить полосы"
+    },
+    {
+     "pos": "verb",
+     "def": "To lash with a whip or strap",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "band"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "racing stripe",
+     "charity stripe",
+     "railroad stripe",
+     "tiger stripe"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,853 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:meaningful",
+   "en": "meaningful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "значимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having a meaning or purpose",
+     "ru": "значимый",
+     "ex": "I think we made a meaningful contribution to this project today."
+    },
+    {
+     "pos": "adj",
+     "def": "Full of implication; heavy with unstated meaning",
+     "ru": null,
+     "ex": "\"So you enjoyed yourself, did you,\" she said, with a meaningful smile."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "meaningless",
+     "inane"
+    ],
+    "fam": [
+     "meaning",
+     "meaningfully"
+    ],
+    "coll": [
+     "deep and meaningful"
+    ]
+   }
+  },
+  {
+   "key": "B1:modify",
+   "en": "modify",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "модифицировать; изменять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To change part of",
+     "ru": "модифицировать; изменять",
+     "ex": "Her publisher advised her to modify a few parts of the book to make it easier to read."
+    },
+    {
+     "pos": "verb",
+     "def": "To be or become modified",
+     "ru": "изменяться; модифицироваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To set bounds to; to moderate",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To qualify the meaning of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "modification",
+     "modifier"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:probability",
+   "en": "probability",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вероятность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being probable",
+     "ru": "вероятность"
+    },
+    {
+     "pos": "noun",
+     "def": "An event that is likely to occur",
+     "ru": "вероятность"
+    },
+    {
+     "pos": "noun",
+     "def": "The relative likelihood of an event happening",
+     "ru": "вероятность"
+    },
+    {
+     "pos": "noun",
+     "def": "A number, between 0 and 1, expressing the precise likelihood of an event happening",
+     "ru": "вероятность",
+     "ex": "The probability of an event A occurring is denoted P(A)."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chance"
+    ],
+    "ant": [],
+    "fam": [
+     "probabilistic",
+     "probable"
+    ],
+    "coll": [
+     "probability process",
+     "probability space",
+     "probability paper",
+     "probability box"
+    ]
+   }
+  },
+  {
+   "key": "B1:vein",
+   "en": "vein",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vein is a tube in the body that carries blood back to the heart",
+     "ru": "вена",
+     "ex": "The nurse hovered her vein finder to locate the veins in the patient's body."
+    },
+    {
+     "pos": "noun",
+     "def": "A stripe or streak of a different colour or composition in materials such as wood, cheese, marble or other rocks",
+     "ru": "прожилка"
+    },
+    {
+     "pos": "noun",
+     "def": "The entrails of a shrimp",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In leaves, a thickened portion of the leaf containing the vascular bundle",
+     "ru": "жилка"
+    },
+    {
+     "pos": "verb",
+     "def": "To mark with veins or a vein-like pattern",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "artery"
+    ],
+    "fam": [],
+    "coll": [
+     "blue vein",
+     "gate vein",
+     "tail vein"
+    ]
+   }
+  },
+  {
+   "key": "B1:sphere",
+   "en": "sphere",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сфера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An object which appears to be bounded by a sphere; a round object, a ball",
+     "ru": "сфера"
+    },
+    {
+     "pos": "noun",
+     "def": "A surface in three dimensions consisting of all points equidistant from a center.",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The region in which something or someone is active; one's province, domain",
+     "ru": "сфера",
+     "ex": "sphere of influence"
+    },
+    {
+     "pos": "noun",
+     "def": "the geographical area in which one nation is very influential",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place in a sphere, or among the spheres; to ensphere",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make round or spherical; to perfect",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "orb",
+     "area",
+     "field",
+     "arena",
+     "domain",
+     "orbit"
+    ],
+    "ant": [],
+    "fam": [
+     "spherical"
+    ],
+    "coll": [
+     "sphere packing",
+     "sphere of interest",
+     "sphere of knowledge",
+     "sphere of influence"
+    ]
+   }
+  },
+  {
+   "key": "B1:regain",
+   "en": "regain",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "вернуть; восстановить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you regain something, you get it back after losing it",
+     "ru": "вернуть"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of regaining something",
+     "ru": "восстановление"
+    },
+    {
+     "pos": "noun",
+     "def": "The amount of width a woven cloth grows by when the fibers swell, used to determine the width of the reed to use in weaving",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "recover",
+     "find",
+     "retrieve",
+     "resume",
+     "restore"
+    ],
+    "ant": [],
+    "fam": [
+     "gain"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:derive",
+   "en": "derive",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "происходить; произойти",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To originate or stem (from)",
+     "ru": "происходить; произойти",
+     "ex": "Her excellent organisation skills derive from her time as a secretary in the army."
+    },
+    {
+     "pos": "verb",
+     "def": "obtain",
+     "ru": null,
+     "ex": "Reading books is the best way to derive knowledge."
+    },
+    {
+     "pos": "verb",
+     "def": "To deduce (a conclusion) by reasoning",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To turn the course of (water, etc.); to divert and distribute into subordinate channels",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "infer",
+     "deduct",
+     "deduce"
+    ],
+    "ant": [],
+    "fam": [
+     "derivation",
+     "derivative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hearing",
+   "en": "hearing",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "слух; слушание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sense used to perceive sound",
+     "ru": "слух; слушание",
+     "ex": "My hearing isn't what it used to be, but I still heard that noise."
+    },
+    {
+     "pos": "noun",
+     "def": "A proceeding at which discussions are heard",
+     "ru": "разбирательство; слушание",
+     "ex": "There will be a public hearing to discuss the new traffic light."
+    },
+    {
+     "pos": "noun",
+     "def": "The distance or physical region within which something may be heard; earshot",
+     "ru": null,
+     "ex": "She moved out of hearing and I lost the end of the sentence."
+    },
+    {
+     "pos": "noun",
+     "def": "Something heard; a report or piece of news",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Able to hear, as opposed to deaf",
+     "ru": "слышащий",
+     "ex": "Deaf people often must deal with hearing people."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "audition"
+    ],
+    "ant": [
+     "deaf"
+    ],
+    "fam": [
+     "hear"
+    ],
+    "coll": [
+     "hearing aid",
+     "fair hearing",
+     "hearing loss"
+    ]
+   }
+  },
+  {
+   "key": "B1:philosopher",
+   "en": "philosopher",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "философ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A philosopher is a person who studies philosophy and discusses philosophical ideas",
+     "ru": "философ"
+    },
+    {
+     "pos": "noun",
+     "def": "A lover of wisdom",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A scholar or expert engaged in or contributing to philosophical inquiry",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "philosophy",
+     "philosophical"
+    ],
+    "coll": [
+     "fire philosopher",
+     "philosopher king",
+     "natural philosopher",
+     "philosopher of fire"
+    ]
+   }
+  },
+  {
+   "key": "B1:haunt",
+   "en": "haunt",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "притон; привидение; преследовать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A haunt is a place where someone is regularly found at",
+     "ru": "притон; привидение",
+     "ex": "The shopping mall is a popular haunt of the local teenagers in this town."
+    },
+    {
+     "pos": "noun",
+     "def": "A ghost",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A lair or feeding place of animals in the wild",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a ghost haunts a place, it visits and appears at the place frequently",
+     "ru": "посещать; навещать",
+     "ex": "A couple of ghosts haunt the old, burnt-down house."
+    },
+    {
+     "pos": "verb",
+     "def": "To make uneasy, restless",
+     "ru": "преследовать",
+     "ex": "The memory of his past failures haunted him."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repair",
+     "resort",
+     "hangout"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "home haunt"
+    ]
+   }
+  },
+  {
+   "key": "B1:prejudice",
+   "en": "prejudice",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "предрассудок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A preconception, any preconceived opinion or feeling, whether positive or negative",
+     "ru": "предрассудок",
+     "ex": "Morality is but a prejudice."
+    },
+    {
+     "pos": "noun",
+     "def": "An adverse judgment or opinion formed beforehand or without knowledge of the facts",
+     "ru": "предубеждение; предрассудок"
+    },
+    {
+     "pos": "noun",
+     "def": "an unreasonable hatred for a group, usually a race or a religion, etc",
+     "ru": null,
+     "ex": "I am free of all prejudices. I hate everyone equally."
+    },
+    {
+     "pos": "verb",
+     "def": "To have a negative impact on (someone's position, chances etc.)",
+     "ru": "предубеждать (предубедить)"
+    },
+    {
+     "pos": "verb",
+     "def": "Prejudicing means to cause a prejudice or to commit prejudiced judgement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bias"
+    ],
+    "ant": [],
+    "fam": [
+     "prejudicial"
+    ],
+    "coll": [
+     "with prejudice",
+     "without prejudice",
+     "extreme prejudice",
+     "in prejudice of"
+    ]
+   }
+  },
+  {
+   "key": "B1:moisture",
+   "en": "moisture",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "влага",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Moisture is a small amount of liquid that makes something wet",
+     "ru": "влага",
+     "ex": "drops / beads of moisture"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being moist",
+     "ru": "влажность; влага"
+    },
+    {
+     "pos": "noun",
+     "def": "Skin moisture noted as dry, moist, clammy, or diaphoretic as part of the skin signs assessment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wet"
+    ],
+    "ant": [],
+    "fam": [
+     "moisturize",
+     "moisten"
+    ],
+    "coll": [
+     "moisture equivalent",
+     "moisture scan",
+     "soil moisture deficit"
+    ]
+   }
+  },
+  {
+   "key": "B1:cod",
+   "en": "cod",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "треска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cod is a large marine fish that is commonly eaten as food. It has white, flaky flesh and lives in cold ocean waters",
+     "ru": "треска"
+    },
+    {
+     "pos": "noun",
+     "def": "A sea fish of the genus Gadus, inclusive of Atlantic cod (Gadus morhua), Pacific cod (Gadus macrocephalus), and Greenland cod ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An Atlantic cod (Gadus morhua)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Other not closely related fish which are similarly important to regional fisheries, as the hapuku and cultus cod",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the character of imitation; jocular",
+     "ru": null,
+     "ex": "cod psychology"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pod"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "black cod",
+     "common cod"
+    ]
+   }
+  },
+  {
+   "key": "B1:spectator",
+   "en": "spectator",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "зритель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who observes, sees, or views something; an observer",
+     "ru": "зритель"
+    },
+    {
+     "pos": "noun",
+     "def": "One who watches an event; especially, an event held outdoors",
+     "ru": null,
+     "ex": "The cheering spectators watched the fireworks."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "witness",
+     "viewer",
+     "watcher",
+     "observer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "spectator sport",
+     "spectator chair",
+     "spectator ion"
+    ]
+   }
+  },
+  {
+   "key": "B1:capsule",
+   "en": "capsule",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "капсула",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A capsule is a membrane that surrounds the eyeball",
+     "ru": "капсула"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of simple, dehiscent, dry fruit (seed-case) produced by many species of flowering plants, such as poppy, lily, orchid, willow and cotton",
+     "ru": "коробочка"
+    },
+    {
+     "pos": "noun",
+     "def": "A detachable part of a rocket or spacecraft (usually in the nose) containing the crew's living space",
+     "ru": "капсула"
+    },
+    {
+     "pos": "noun",
+     "def": "A capsule is a small container containing a dose of medicine",
+     "ru": "капсула"
+    },
+    {
+     "pos": "verb",
+     "def": "enclose in a capsule",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To encapsulate or summarize",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "time capsule",
+     "baby capsule",
+     "space capsule",
+     "sense capsule",
+     "capsule hotel"
+    ]
+   }
+  },
+  {
+   "key": "B1:settler",
+   "en": "settler",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "поселенец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A settler is someone who settles in a new location",
+     "ru": "поселенец",
+     "ex": "the first settlers of New England"
+    },
+    {
+     "pos": "noun",
+     "def": "A settler is someone who decides a debate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which settles or finishes, such as a blow that decides a contest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a clerk in a betting shop who calculates the winnings",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "settle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:disagreement",
+   "en": "disagreement",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "разногласие; несогласие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An argument or debate",
+     "ru": "разногласие; несогласие",
+     "ex": "They had a bit of a disagreement about what color to paint the bedroom, but they have reached a compromise."
+    },
+    {
+     "pos": "noun",
+     "def": "When something does not agree with something else",
+     "ru": "несоответствие; несогласие",
+     "ex": "The theory shows considerable disagreement with the data."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dissonance",
+     "rift"
+    ],
+    "ant": [
+     "agreement"
+    ],
+    "fam": [
+     "disagree",
+     "agreement"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:steadily",
+   "en": "steadily",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "неуклонно; постоянно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done steadily, it is done in a steady way",
+     "ru": "неуклонно; постоянно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "steady"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:message board",
+   "en": "message board",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "форум; доска объявлений",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A system by which users may send, read and reply to public messages; an electronic bulletin board or forum",
+     "ru": "форум; доска объявлений"
+    },
+    {
+     "pos": "noun",
+     "def": "A board on which messages may be posted, especially one in a public space",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A communication board",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unrelated",
+   "en": "unrelated",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "несвязанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not connected by kinship",
+     "ru": "несвязанный",
+     "ex": "The holiday started with two unrelated mishaps."
+    },
+    {
+     "pos": "adj",
+     "def": "If A and B are unrelated, they are not related to each other",
+     "ru": null,
+     "ex": "He had the same surname as me, but we were unrelated."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "related"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

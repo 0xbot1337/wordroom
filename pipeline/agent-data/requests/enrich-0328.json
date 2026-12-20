@@ -1,0 +1,980 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:sustain",
+   "en": "sustain",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "получать; выдерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is sustained, it is maintained",
+     "ru": "получать; выдерживать",
+     "ex": "The professor had trouble sustaining students’ interest until the end of her lectures."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide for or nourish (something)",
+     "ru": "содержать; обеспечивать",
+     "ex": "provisions to sustain an army"
+    },
+    {
+     "pos": "verb",
+     "def": "If something sustains (an injury etc.), it experiences or suffers (from an injury etc.)",
+     "ru": null,
+     "ex": "The building sustained major damage in the earthquake."
+    },
+    {
+     "pos": "verb",
+     "def": "To encourage or sanction (something)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mechanism which can be used to hold a note, as the right pedal on a piano",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "prolong"
+    ],
+    "ant": [],
+    "fam": [
+     "sustainable",
+     "sustenance",
+     "sustainer",
+     "sustainment",
+     "sustainability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:await",
+   "en": "await",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "ждать; ожидать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you await something, you wait for it",
+     "ru": "ждать; ожидать",
+     "ex": "I await your reply to my letter."
+    },
+    {
+     "pos": "verb",
+     "def": "To be in store for; to be ready or in waiting for",
+     "ru": "ожидать"
+    },
+    {
+     "pos": "verb",
+     "def": "To expect",
+     "ru": "ожидать"
+    },
+    {
+     "pos": "verb",
+     "def": "To serve or attend; to wait on, wait upon",
+     "ru": "обслуживать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "look",
+     "wait",
+     "expect"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lower",
+   "en": "lower",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "снижать; снизить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To let descend by its own weight, as something suspended; to let down",
+     "ru": "снижать; снизить",
+     "ex": "lower a bucket into a well"
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce the height of",
+     "ru": "снизить; снижать",
+     "ex": "lower a fence or wall"
+    },
+    {
+     "pos": "verb",
+     "def": "To depress as to direction",
+     "ru": "опустить; опускать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make less elevated",
+     "ru": "снизить; снижать",
+     "ex": "to lower one's ambition, aspirations, or hopes"
+    },
+    {
+     "pos": "adj",
+     "def": "the bottom one of two",
+     "ru": "нижний"
+    },
+    {
+     "pos": "adj",
+     "def": "Situated on lower ground, nearer a coast, or more southerly",
+     "ru": null,
+     "ex": "Lower Manhattan"
+    },
+    {
+     "pos": "noun",
+     "def": "A bicycle suspension fork component",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "raise"
+    ],
+    "fam": [
+     "low"
+    ],
+    "coll": [
+     "lower oneself",
+     "lower your voice"
+    ]
+   }
+  },
+  {
+   "key": "B2:completion",
+   "en": "completion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "завершение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Completion is the action from the verb complete",
+     "ru": "завершение",
+     "ex": "The fundraising campaign was successfully stewarded to completion on time."
+    },
+    {
+     "pos": "noun",
+     "def": "The conclusion of an act of conveyancing concerning the sale of a property",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(American football) a successful forward pass in football",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of making a metric space complete by adding points",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "complete"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:regulate",
+   "en": "regulate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "регулировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To adjust (a mechanism) for accurate and proper functioning",
+     "ru": "регулировать",
+     "ex": "to regulate a watch, i.e. adjust its rate of running so that it will keep approximately standard time"
+    },
+    {
+     "pos": "verb",
+     "def": "To dictate policy",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To control or direct according to rule, principle, or law",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put or maintain in order",
+     "ru": null,
+     "ex": "to regulate the disordered state of a nation or its finances"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "modulate"
+    ],
+    "ant": [],
+    "fam": [
+     "regulation",
+     "regulatory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:slap",
+   "en": "slap",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "шлепок; оплеуха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a blow from a flat object (as an open hand)",
+     "ru": "шлепок; оплеуха",
+     "ex": "He gave me a friendly slap on the back as a sign of camaraderie."
+    },
+    {
+     "pos": "noun",
+     "def": "A sharp percussive sound like that produced by such a blow",
+     "ru": "хлопок; шлепок",
+     "ex": "the slap of my feet on the bathroom tiles"
+    },
+    {
+     "pos": "noun",
+     "def": "Makeup; cosmetics",
+     "ru": "штукатурка"
+    },
+    {
+     "pos": "noun",
+     "def": "The percussive sound produced in slap bass playing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "hit with something flat, like a paddle or the open hand",
+     "ru": "шлёпать",
+     "ex": "She slapped him in response to the insult."
+    },
+    {
+     "pos": "verb",
+     "def": "To place, to put carelessly",
+     "ru": "шлёпать; шлёпнуть",
+     "ex": "We'd better slap some fresh paint on that wall."
+    },
+    {
+     "pos": "adv",
+     "def": "Exactly, precisely",
+     "ru": null,
+     "ex": "He tossed the file down slap in the middle of the table."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "smack"
+    ],
+    "ant": [],
+    "fam": [
+     "slapstick"
+    ],
+    "coll": [
+     "back slap"
+    ]
+   }
+  },
+  {
+   "key": "C1:dominant",
+   "en": "dominant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "преобладающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Ruling; governing; prevailing",
+     "ru": "преобладающий",
+     "ex": "The dominant party controlled the government."
+    },
+    {
+     "pos": "adj",
+     "def": "Predominant, common, prevalent, of greatest importance",
+     "ru": "доминирующий; преобладающий",
+     "ex": "The dominant plants of the Carboniferous were lycopods and early conifers."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a body part, preferred and used with greater dexterity than the other, as the right hand of a right-handed person or the left hand of a left-handed one",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Designating the follicle which will survive atresia and permit ovulation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dominant is the fifth note of a musical scale of eight notes",
+     "ru": "доминанта"
+    },
+    {
+     "pos": "noun",
+     "def": "A species or organism that is dominant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "imposing"
+    ],
+    "ant": [
+     "subordinate",
+     "recessive",
+     "rebellious",
+     "submissive"
+    ],
+    "fam": [
+     "dominance",
+     "dominate",
+     "dominantly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:legendary",
+   "en": "legendary",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "легендарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "celebrated in fable or legend",
+     "ru": "легендарный"
+    },
+    {
+     "pos": "adj",
+     "def": "Appearing (solely) in legends",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having unimaginable greatness; excellent to such an extent to evoke stories",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A legendary Pokémon",
+     "ru": "сборник легенд"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "legend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rub",
+   "en": "rub",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "тереть; потереть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "move over something with pressure",
+     "ru": "тереть; потереть",
+     "ex": "I rubbed the cloth over the glass."
+    },
+    {
+     "pos": "verb",
+     "def": "To be rubbed against something",
+     "ru": "тереть; потереть",
+     "ex": "My shoes are beginning to rub."
+    },
+    {
+     "pos": "verb",
+     "def": "To spread a substance thinly over; to smear",
+     "ru": null,
+     "ex": "meat rubbed with spices before barbecuing"
+    },
+    {
+     "pos": "verb",
+     "def": "To move or pass with difficulty",
+     "ru": null,
+     "ex": "to rub through woods, as huntsmen"
+    },
+    {
+     "pos": "noun",
+     "def": "A difficulty or problem",
+     "ru": "загвоздка; затруднение"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of rubbing or wiping",
+     "ru": "растирание",
+     "ex": "a heat rub intended for muscular strains"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rubbing"
+    ],
+    "coll": [
+     "rub your temples"
+    ]
+   }
+  },
+  {
+   "key": "B2:whip",
+   "en": "whip",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "сечь; пороть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you whip something, you hit it with a whip",
+     "ru": "сечь; пороть",
+     "ex": "The rider whipped the horse."
+    },
+    {
+     "pos": "verb",
+     "def": "To hit with any flexible object",
+     "ru": null,
+     "ex": "I whipped her with a newspaper."
+    },
+    {
+     "pos": "verb",
+     "def": "To mix in a rapid aerating fashion, especially food",
+     "ru": null,
+     "ex": "to whip eggs or cream"
+    },
+    {
+     "pos": "verb",
+     "def": "To urge into action or obedience",
+     "ru": null,
+     "ex": "He whipped the department into shape."
+    },
+    {
+     "pos": "noun",
+     "def": "an instrument with a handle and a flexible lash that is used for whipping",
+     "ru": "кнут; хлыст",
+     "ex": "I had to use the whip to get the sheep's attention."
+    },
+    {
+     "pos": "noun",
+     "def": "The same instrument used to strike a person or animal for corporal punishment or torture",
+     "ru": null,
+     "ex": "Once he ran out of appeals, he knew he would soon feel the sting of the whip."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "strap",
+     "slash",
+     "lash",
+     "lather",
+     "flog",
+     "welt"
+    ],
+    "ant": [],
+    "fam": [
+     "whipping",
+     "whipper",
+     "whiplash"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:instantly",
+   "en": "instantly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "сразу",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done instantly, it is done without delay",
+     "ru": "сразу",
+     "ex": "When the neighbours' dog barked, ours instantly replied with a howl."
+    },
+    {
+     "pos": "conj",
+     "def": "As soon as, directly",
+     "ru": null,
+     "ex": "I phoned instantly I heard you were back."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "now",
+     "immediately",
+     "directly",
+     "straightaway",
+     "instantaneously"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:actively",
+   "en": "actively",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "активно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done actively, it is done in a way that is active",
+     "ru": "активно",
+     "ex": "He was actively listening."
+    },
+    {
+     "pos": "adv",
+     "def": "in an active manner",
+     "ru": null,
+     "ex": "a word used actively"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "passively"
+    ],
+    "fam": [
+     "active"
+    ],
+    "coll": [
+     "engage actively",
+     "participate actively"
+    ]
+   }
+  },
+  {
+   "key": "B2:incentive",
+   "en": "incentive",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стимул; поощрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that motivates, rouses, or encourages",
+     "ru": "стимул; поощрение",
+     "ex": "I have no incentive to do housework right now."
+    },
+    {
+     "pos": "noun",
+     "def": "A bonus or reward, often monetary, to work harder",
+     "ru": "премия; поощрение",
+     "ex": "Management offered the sales team a $500 incentive for each car sold."
+    },
+    {
+     "pos": "adj",
+     "def": "Inciting; encouraging or moving; rousing to action; stimulating",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Serving to kindle or set on fire",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "motivator",
+     "carrot"
+    ],
+    "ant": [],
+    "fam": [
+     "incentivize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:confront",
+   "en": "confront",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "столкнуться; противостоять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are confronted with something, you come face to face with it",
+     "ru": "столкнуться; противостоять",
+     "ex": "It is important that police officers learn to deescalate situations in which someone confronts them aggressively."
+    },
+    {
+     "pos": "verb",
+     "def": "To deal with",
+     "ru": "иметь дело",
+     "ex": "confront a problem"
+    },
+    {
+     "pos": "verb",
+     "def": "To come up against; to encounter",
+     "ru": "столкнуться; сталкиваться",
+     "ex": "Inter Milan are to confront Juventus in the final."
+    },
+    {
+     "pos": "verb",
+     "def": "be face to face with",
+     "ru": null,
+     "ex": "We should confront him about the missing money."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "face",
+     "challenge",
+     "oppose"
+    ],
+    "ant": [
+     "avoid"
+    ],
+    "fam": [
+     "confrontation",
+     "confrontational"
+    ],
+    "coll": [
+     "confront one's demons"
+    ]
+   }
+  },
+  {
+   "key": "B2:rebel",
+   "en": "rebel",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бунтарь; бунтарка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who resists an established authority, often violently",
+     "ru": "бунтарь; бунтарка",
+     "ex": "A group of rebels defied the general's orders and split off from the main army."
+    },
+    {
+     "pos": "verb",
+     "def": "To resist or become defiant toward an authority",
+     "ru": "бунтовать; взбунтоваться",
+     "ex": "to rebel against the system"
+    },
+    {
+     "pos": "verb",
+     "def": "To forcefully subvert the law of the land in an attempt to replace it with another form of government",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "insurgent",
+     "freedom fighter",
+     "insurrectionist",
+     "renegade"
+    ],
+    "ant": [],
+    "fam": [
+     "rebellion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:skip",
+   "en": "skip",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "пропускать; пропустить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To move by hopping on alternate feet",
+     "ru": "пропускать; пропустить",
+     "ex": "She will skip from one end of the sidewalk to the other."
+    },
+    {
+     "pos": "verb",
+     "def": "To disregard, miss or omit part of a continuation (some item or stage)",
+     "ru": "пропускать",
+     "ex": "My heart will skip a beat."
+    },
+    {
+     "pos": "verb",
+     "def": "Not to attend ",
+     "ru": "пропускать; прогуливать",
+     "ex": "Yeah, I really should go to the quarterly meeting but I think I'm going to skip it."
+    },
+    {
+     "pos": "verb",
+     "def": "To skim, ricochet or bounce over a surface",
+     "ru": null,
+     "ex": "The rock will skip across the pond."
+    },
+    {
+     "pos": "noun",
+     "def": "A leaping or jumping movement; the action of one who skips",
+     "ru": "пропуск"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of passing over an interval from one thing to another; an omission of a part",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jump"
+    ],
+    "ant": [],
+    "fam": [
+     "skipper"
+    ],
+    "coll": [
+     "skip breakfast"
+    ]
+   }
+  },
+  {
+   "key": "B2:legitimate",
+   "en": "legitimate",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "законный; правомерный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "in accordance with recognized or accepted standards or principles",
+     "ru": "законный; правомерный",
+     "ex": "legitimate reasoning; a legitimate standard or method"
+    },
+    {
+     "pos": "adj",
+     "def": "authorized, sanctioned by, or in accordance with law",
+     "ru": "законный; легальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Authentic, real, genuine",
+     "ru": "настоящий",
+     "ex": "legitimate poems of Chaucer; legitimate inscriptions"
+    },
+    {
+     "pos": "adj",
+     "def": "of marriages and offspring; recognized as lawful",
+     "ru": "законнорождённый"
+    },
+    {
+     "pos": "verb",
+     "def": "To make legitimate, lawful, or valid; especially, to put in the position or state of a legitimate person before the law, by legal means",
+     "ru": "узаконивать"
+    },
+    {
+     "pos": "noun",
+     "def": "A person born to a legally married couple",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lawful",
+     "legal"
+    ],
+    "ant": [
+     "illegitimate",
+     "bastard"
+    ],
+    "fam": [
+     "legitimacy",
+     "legitimately"
+    ],
+    "coll": [
+     "legitimate interest",
+     "legitimate drama",
+     "legitimate theater"
+    ]
+   }
+  },
+  {
+   "key": "B2:province",
+   "en": "province",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "провинция; область",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A province is a major subdivision of a country",
+     "ru": "провинция; область"
+    },
+    {
+     "pos": "noun",
+     "def": "A region of the earth or of a continent; a district or country",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An area under the jurisdiction of an archbishop, typically comprising a number of adjacent dioceses",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An area outside Italy which is administered by a Roman governor or prefect",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "state",
+     "route",
+     "circuit"
+    ],
+    "ant": [],
+    "fam": [
+     "provincial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prospect",
+   "en": "prospect",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "перспектива; надежда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The region which the eye overlooks at one time; a view; a scene; an outlook",
+     "ru": "перспектива; надежда"
+    },
+    {
+     "pos": "noun",
+     "def": "A picturesque or panoramic view; a landscape; hence, a sketch of a landscape",
+     "ru": "вид"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of looking forward; foresight; anticipation",
+     "ru": "ожидание"
+    },
+    {
+     "pos": "noun",
+     "def": "The potential things that may come to pass, often favorable",
+     "ru": "перспектива"
+    },
+    {
+     "pos": "verb",
+     "def": "If you prospect for something valuable, such as gold or oil, you search an area for it",
+     "ru": "искать"
+    },
+    {
+     "pos": "verb",
+     "def": "To determine which minerals or metals are present in a location",
+     "ru": "разведка"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "chance"
+    ],
+    "ant": [],
+    "fam": [
+     "prospector"
+    ],
+    "coll": [
+     "frightening prospect"
+    ]
+   }
+  },
+  {
+   "key": "B2:sue",
+   "en": "sue",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "судиться; подавать в суд",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "institute legal proceedings against; file a suit against",
+     "ru": "судиться; подавать в суд",
+     "ex": "sue someone for selling a faulty product"
+    },
+    {
+     "pos": "verb",
+     "def": "To seek by request; to make application; to petition; to entreat; to plead",
+     "ru": null,
+     "ex": "The king of Bimsa sued for peace after Nynal's armies overran his territory; he knew any further resistance would only harm the common people."
+    },
+    {
+     "pos": "verb",
+     "def": "To clean (the beak, etc.)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To leave high and dry on shore",
+     "ru": null,
+     "ex": "to sue a ship"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "action",
+     "process",
+     "litigate"
+    ],
+    "ant": [],
+    "fam": [
+     "suit",
+     "suer"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,687 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:sociable",
+   "en": "sociable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "общительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A sociable person is friendly and likes to be with other people",
+     "ru": "общительный",
+     "ex": "He's normally pretty quiet, but he gets much more sociable around women."
+    },
+    {
+     "pos": "adj",
+     "def": "Offering opportunities for conversation; characterized by much conversation",
+     "ru": null,
+     "ex": "a sociable party"
+    },
+    {
+     "pos": "noun",
+     "def": "A sociable person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bicycle or tricycle for two persons side by side",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "outgoing",
+     "friendly",
+     "inviting",
+     "congenial"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:challenging",
+   "en": "challenging",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "испытывающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Difficult, hard to do",
+     "ru": "испытывающий"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of making a challenge",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ambitious"
+    ],
+    "ant": [],
+    "fam": [
+     "challenge"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:blurt",
+   "en": "blurt",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "брякнуть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An abrupt outburst",
+     "ru": "брякнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "If you blurt something out, then you are speaking quickly without thinking",
+     "ru": "сболтнуть; выпалить",
+     "ex": "Please think about your reply and don't just blurt out the first thing that comes to mind."
+    },
+    {
+     "pos": "verb",
+     "def": "To spurt",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:overstep",
+   "en": "overstep",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "переступать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "pass beyond (limits or boundaries)",
+     "ru": "переступать",
+     "ex": "That color scheme really oversteps the bounds of good taste."
+    },
+    {
+     "pos": "verb",
+     "def": "To take a step in which the foot touches ground too far forward",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move with a gait such that the hind foot touches the ground forward of the point where the front foot touches the ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A gait in which the hind foot touches ground in front of where the front foot touches the ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A movement in which one oversteps",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "transgress",
+     "trespass"
+    ],
+    "ant": [],
+    "fam": [
+     "step"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cannonball",
+   "en": "cannonball",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пушечное ядро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spherical projectile fired from a smoothbore cannon",
+     "ru": "пушечное ядро"
+    },
+    {
+     "pos": "noun",
+     "def": "An explosive-filled hollow iron sphere fused through a hole and intended to explode at a calculated distance rather than explode on impact",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of jumping (typically into a swimming pool) with the legs bent and the arms wrapped around the knees to create a large splash",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A served ball that travels with great speed and describes little or no arc in flight",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To jump or dive into water, performing a cannonball landing",
+     "ru": null,
+     "ex": "He cannonballed into the pool, drenching us all."
+    },
+    {
+     "pos": "verb",
+     "def": "To career; to move rapidly",
+     "ru": null,
+     "ex": "The car cannonballed past."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "ball"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:foolishly",
+   "en": "foolishly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "глупо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a foolish way",
+     "ru": "глупо",
+     "ex": "He dressed foolishly to entertain the children."
+    },
+    {
+     "pos": "adv",
+     "def": "Without good judgment",
+     "ru": null,
+     "ex": "Foolishly, he had decided that, because a home was the best investment, two homes were even better."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "wisely"
+    ],
+    "fam": [
+     "foolish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hospitable",
+   "en": "hospitable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "гостеприимный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "cordial and generous towards guests",
+     "ru": "гостеприимный",
+     "ex": "hospitable family"
+    },
+    {
+     "pos": "adj",
+     "def": "having an open mind",
+     "ru": "открытый; непредвзятый"
+    },
+    {
+     "pos": "adj",
+     "def": "favorable",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "favorable to life and growth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inhospitable",
+     "uninhabitable"
+    ],
+    "fam": [
+     "hospitality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cruelly",
+   "en": "cruelly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "жестоко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done cruelly, it is done in a cruel manner",
+     "ru": "жестоко"
+    },
+    {
+     "pos": "adv",
+     "def": "with cruelty",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cruel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:anchorage",
+   "en": "anchorage",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "опора",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fee charged for anchoring",
+     "ru": "опора",
+     "ex": "the anchorages of the Brooklyn Bridge"
+    },
+    {
+     "pos": "noun",
+     "def": "a fee for anchoring",
+     "ru": "якорная стоянка",
+     "ex": "Anchorage is five pounds a night outside the harbour."
+    },
+    {
+     "pos": "noun",
+     "def": "A harbor, river, or other area that can hold a ship while it is anchored",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the act of anchoring",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "anchor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:oversize",
+   "en": "oversize",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "слишком большой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is oversize, it is larger than normal; excessively large",
+     "ru": "слишком большой"
+    },
+    {
+     "pos": "adj",
+     "def": "Excessively large",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something is oversize, its size is larger than normal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make larger, or too large",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An oversize is the increased size of a bore when it is rebored",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "oversized"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hyperbole",
+   "en": "hyperbole",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "гипербола; преувеличение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Deliberate overstatement, particularly extreme overstatement",
+     "ru": "гипербола; преувеличение"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance or example of such overstatement",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "exaggeration",
+     "overstatement"
+    ],
+    "ant": [
+     "understatement"
+    ],
+    "fam": [
+     "hyperbolic",
+     "hype"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:communicative",
+   "en": "communicative",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "общительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to communication",
+     "ru": "общительный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "communicate",
+     "communication"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:typhoid",
+   "en": "typhoid",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "брюшной тиф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Characterised by or relating to typhus",
+     "ru": "брюшной тиф"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "typhus"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ecologist",
+   "en": "ecologist",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "эколог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ecologist is a person who studies ecology",
+     "ru": "эколог"
+    },
+    {
+     "pos": "noun",
+     "def": "An environmentalist ",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ecology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:politeness",
+   "en": "politeness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "вежливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Politeness is how polite you are to someone else",
+     "ru": "вежливость"
+    },
+    {
+     "pos": "noun",
+     "def": "A polite act",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "civility",
+     "courtesy",
+     "grace",
+     "etiquette"
+    ],
+    "ant": [
+     "rudeness"
+    ],
+    "fam": [
+     "polite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unjustly",
+   "en": "unjustly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "несправедливо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done unjustly, it is done in a way that is not just or fair",
+     "ru": "несправедливо",
+     "ex": "unjustly punished"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unfairly"
+    ],
+    "ant": [
+     "justly",
+     "fairly"
+    ],
+    "fam": [
+     "unjust",
+     "justly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cardigan",
+   "en": "cardigan",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кардиган",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "knitted jacket that is fastened up the front with buttons or a zipper",
+     "ru": "кардиган"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:furthermore",
+   "en": "furthermore",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "к тому же; кроме того",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "You use furthermore to add more information to what was already said or written",
+     "ru": "к тому же; кроме того",
+     "ex": "He skillfully took charge of the event, and furthermore, he stayed late after it to clean up."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "moreover",
+     "in addition",
+     "also",
+     "additionally"
+    ],
+    "ant": [],
+    "fam": [
+     "further"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:posh",
+   "en": "posh",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "шикарный; роскошный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Posh is something that is high class, elegant and fashionable",
+     "ru": "шикарный; роскошный",
+     "ex": "She talks with a posh accent."
+    },
+    {
+     "pos": "adj",
+     "def": "Stylish; elegant; exclusive; luxurious; expensive",
+     "ru": "шикарный",
+     "ex": "After the performance, they went out to a very posh restaurant."
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden and heavy fall or gush of rain or water",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fragments produced by an impact",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "An exclamation expressing derision",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "classy",
+     "swish"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stubbornly",
+   "en": "stubbornly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "упрямо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a stubborn manner",
+     "ru": "упрямо",
+     "ex": "He stubbornly refused to quit trying, even after failing 20 times."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stubborn"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

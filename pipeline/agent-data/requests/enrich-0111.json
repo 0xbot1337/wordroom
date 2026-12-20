@@ -1,0 +1,593 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:at first",
+   "en": "at first",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "сначала",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Initially; at the start; originally",
+     "ru": "сначала",
+     "ex": "If at first you don't succeed, try, try again."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:semi",
+   "en": "semi",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "одноквартирный дом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A semifinal",
+     "ru": "одноквартирный дом"
+    },
+    {
+     "pos": "noun",
+     "def": "A semi is a semi-detached house",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A semi is a kind of trailer that has no front wheels. Also, a truck pulling this kind of trailer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An intermediate in the production of end-use goods",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Somewhat; to some extent",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "semifinal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "reach the semi-final",
+     "semi-detached house",
+     "semi-professional club",
+     "semi final"
+    ]
+   }
+  },
+  {
+   "key": "B1:not yet",
+   "en": "not yet",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "ещё нет",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Not at the moment nor anytime before it, although expected or possible later",
+     "ru": "ещё нет"
+    },
+    {
+     "pos": "phrase",
+     "def": "Not quite; not exactly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A skill that one is learning but has not yet acquired",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "already"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:a bit",
+   "en": "a bit",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "немного; чуть-чуть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To a small extent; in a small amount",
+     "ru": "немного",
+     "ex": "Could you move that up a bit?"
+    },
+    {
+     "pos": "phrase",
+     "def": "Slightly; rather",
+     "ru": null,
+     "ex": "Isn't that hat a bit small for him?"
+    },
+    {
+     "pos": "phrase",
+     "def": "Very",
+     "ru": null,
+     "ex": "That hat seems a bit small for him."
+    },
+    {
+     "pos": "phrase",
+     "def": "A lot",
+     "ru": null,
+     "ex": "It rained a bit last night."
+    },
+    {
+     "pos": "pron",
+     "def": "A small amount",
+     "ru": null,
+     "ex": "Q: Care for some cake? A: Argh, you've twisted my arm — I'll have just a bit, thank you."
+    },
+    {
+     "pos": "pron",
+     "def": "A large amount",
+     "ru": null,
+     "ex": "Q: How much trouble did you stir up last night? A: Just a bit."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "somewhat"
+    ],
+    "ant": [
+     "absolutely",
+     "widely",
+     "bone",
+     "horribly"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:close to",
+   "en": "close to",
+   "pos": "prep",
+   "level": "A2+",
+   "ru": "рядом с; близко к",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Near",
+     "ru": "рядом с",
+     "ex": "The chair was close to the window."
+    },
+    {
+     "pos": "adv",
+     "def": "Approximately",
+     "ru": null,
+     "ex": "It lasted close to an hour."
+    },
+    {
+     "pos": "adv",
+     "def": "Nearly; almost",
+     "ru": null,
+     "ex": "The project is close to finished."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ask for",
+   "en": "ask for",
+   "pos": "phrasal",
+   "level": "A2+",
+   "ru": "просить",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To request; to order",
+     "ru": "просить",
+     "ex": "I asked for a glass of water."
+    },
+    {
+     "pos": "phrasal",
+     "def": "increase the likelihood of",
+     "ru": "напрашиваться; напроситься",
+     "ex": "If you keep on speeding, you are asking for trouble."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "request",
+     "invite"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:anime",
+   "en": "anime",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "аниме",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anime is an artistic style related to Japanese animation",
+     "ru": "аниме"
+    },
+    {
+     "pos": "noun",
+     "def": "An anime is an animated movie or video, usually in a Japanese style",
+     "ru": null,
+     "ex": "I can draw an anime version of you, if you want."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pseudo anime",
+     "anime character",
+     "anime series"
+    ]
+   }
+  },
+  {
+   "key": "B1:make friends",
+   "en": "make friends",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "подружиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To form friendships with others",
+     "ru": "подружиться",
+     "ex": "He hasn't made friends easily at his new school."
+    },
+    {
+     "pos": "phrase",
+     "def": "To befriend",
+     "ru": "подружиться; сдружиться",
+     "ex": "He made friends with his new neighbour."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "make"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:anything else",
+   "en": "anything else",
+   "pos": "pron",
+   "level": "A2+",
+   "ru": "что-нибудь ещё",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "Any other thing. (This entry is a translation hub.)",
+     "ru": "что-нибудь ещё",
+     "ex": "Would you like anything else?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:be born",
+   "en": "be born",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "родиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "come into existence through birth",
+     "ru": "родиться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "die"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:all the time",
+   "en": "all the time",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "всё время",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Always; constantly; for the complete duration",
+     "ru": "всё время"
+    },
+    {
+     "pos": "phrase",
+     "def": "Very often; frequently",
+     "ru": "часто; всё время"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:get married",
+   "en": "get married",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "жениться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "take in marriage; married",
+     "ru": "жениться",
+     "ex": "After a five-year engagement he finally decided to get married to Ash."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "marry",
+     "wed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:headphones",
+   "en": "headphones",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "наушники",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pair of cushioned speakers worn over or in the ears so only the wearer can hear the sound",
+     "ru": "наушники",
+     "ex": "Circumaural headphones enclose the ear, supra-aural headphones rest on the ear's surface, and earbuds are placed inside the ear."
+    },
+    {
+     "pos": "noun",
+     "def": "A pair of cushioned speakers worn over or on the ears",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wireless headphones",
+     "noise-cancelling headphones"
+    ]
+   }
+  },
+  {
+   "key": "B2:spend time",
+   "en": "spend time",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "проводить время; провести время",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To dedicate time to an activity",
+     "ru": "проводить время; провести время",
+     "ex": "These days, many people spend time surfing social networking sites."
+    },
+    {
+     "pos": "phrase",
+     "def": "To accompany someone for leisure; to hang out",
+     "ru": null,
+     "ex": "It's my day off today - let's spend some time together. Parents should spend more time with their children."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:selfie",
+   "en": "selfie",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "селфи",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A photographic self-portrait, especially one taken manually (not using a timer, tripod etc.) with a small camera or mobile phone",
+     "ru": "селфи",
+     "ex": "take a selfie"
+    },
+    {
+     "pos": "verb",
+     "def": "To take a selfie",
+     "ru": "делать селфи; селфиться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "selfie stick"
+    ]
+   }
+  },
+  {
+   "key": "B2:only child",
+   "en": "only child",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "единственный ребёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who has no siblings; a person raised as the sole child in a household",
+     "ru": "единственный ребёнок",
+     "ex": "An only child is often stereotyped as spoiled."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wrong number",
+   "en": "wrong number",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "неправильный номер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A telephone number dialled by mistake, for example, by transposing digits",
+     "ru": "неправильный номер"
+    },
+    {
+     "pos": "noun",
+     "def": "A telephone call received from an unfamiliar caller, due to a mistake in the number dialled",
+     "ru": null,
+     "ex": "- Who was that on the phone? - It was just a wrong number."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:national park",
+   "en": "national park",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "национальный парк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An area of land that is not built upon, but reserved by the national government for conservation of nature and usually also for recreational use",
+     "ru": "национальный парк"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:first of all",
+   "en": "first of all",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "прежде всего",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "before anything else",
+     "ru": "прежде всего"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "first",
+     "firstly",
+     "foremost"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:business trip",
+   "en": "business trip",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "командировка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Travel for business purposes, often paid for at least partially by the employer",
+     "ru": "командировка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

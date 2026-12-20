@@ -1,0 +1,827 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:hull",
+   "en": "hull",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "корпус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The body of a vessel such as a ship or plane",
+     "ru": "корпус"
+    },
+    {
+     "pos": "noun",
+     "def": "The outer covering of a fruit or seed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any covering",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The smallest set that possesses a particular property (such as convexity) and contains every point of A",
+     "ru": null,
+     "ex": "The orthogonal convex hull of an orthogonal polygon is the smallest orthogonally convex polygon that encloses the original polygon."
+    },
+    {
+     "pos": "verb",
+     "def": "To take the covering off of a fruit or vegetable",
+     "ru": "чистить; почистить",
+     "ex": "She sat on the back porch hulling peanuts."
+    },
+    {
+     "pos": "verb",
+     "def": "To hit (a ship) in the hull with cannon fire etc",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shell",
+     "peel",
+     "husk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:annex",
+   "en": "annex",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "приложение; прибавка; аннексировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An appendix to a book or document",
+     "ru": "приложение; прибавка"
+    },
+    {
+     "pos": "noun",
+     "def": "An addition, an extension",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An addition or extension to a building",
+     "ru": "флигель; пристройка"
+    },
+    {
+     "pos": "noun",
+     "def": "An addition to the territory of a country or state, from a neighboring country or state, normally by military force",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To incorporate (territory) into the domain of a city, country, or state",
+     "ru": "присоединять; аннексировать",
+     "ex": "The ancient city of Petra was annexed by Rome."
+    },
+    {
+     "pos": "verb",
+     "def": "To attach as an attribute, condition, or consequence",
+     "ru": null,
+     "ex": "to annex a penalty to a prohibition, or punishment to guilt"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wing",
+     "extension",
+     "addition"
+    ],
+    "ant": [
+     "separate"
+    ],
+    "fam": [
+     "annexation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:interrogation",
+   "en": "interrogation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "допрос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Interrogation is the process of asking someone questions to get information from them",
+     "ru": "допрос"
+    },
+    {
+     "pos": "noun",
+     "def": "an instance of questioning",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A question mark",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "question",
+     "questioning"
+    ],
+    "ant": [],
+    "fam": [
+     "interrogate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hypothetical",
+   "en": "hypothetical",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "гипотетический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is hypothetical, it is based on a hypothesis or a guess",
+     "ru": "гипотетический"
+    },
+    {
+     "pos": "adj",
+     "def": "Conditional; contingent upon some hypothesis/antecedent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hypothetical situation",
+     "ru": null,
+     "ex": "These hypotheticals serve no purpose until we have more information."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "supposed"
+    ],
+    "ant": [
+     "actual"
+    ],
+    "fam": [
+     "hypothesis",
+     "hypothetically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:equilibrium",
+   "en": "equilibrium",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "равновесие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "When something is at equilibrium, it is balanced and different types of influences are the same, hence having no net change",
+     "ru": "равновесие"
+    },
+    {
+     "pos": "noun",
+     "def": "Mental balance",
+     "ru": "равновесие"
+    },
+    {
+     "pos": "noun",
+     "def": "a chemical reaction and its reverse proceed at equal rates",
+     "ru": "равновесие"
+    },
+    {
+     "pos": "noun",
+     "def": "When an object is at equilibrium, it is at rest or continuous motion and all the forces acting on it cancels out to become zero",
+     "ru": "равновесие"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "balance",
+     "stability"
+    ],
+    "ant": [
+     "instability",
+     "imbalance"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nostalgia",
+   "en": "nostalgia",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "ностальгия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "longing for something past",
+     "ru": "ностальгия",
+     "ex": "an alumnus' feelings of nostalgia for his/her years in high school"
+    },
+    {
+     "pos": "noun",
+     "def": "A longing for home or familiar surroundings; homesickness",
+     "ru": null,
+     "ex": "Seeing food at camp similar to his mother's cooking sent a wave of nostalgia through him."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nostalgic",
+     "nostalgically"
+    ],
+    "coll": [
+     "evoke nostalgia"
+    ]
+   }
+  },
+  {
+   "key": "C2:legion",
+   "en": "legion",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "легион",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A legion is a part of the Roman army with 3000 to 6000 soldiers",
+     "ru": "легион"
+    },
+    {
+     "pos": "noun",
+     "def": "A legion is large number",
+     "ru": null,
+     "ex": "Their complicated affairs are managed by a legion of accountants."
+    },
+    {
+     "pos": "noun",
+     "def": "association of ex-servicemen",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a large military unit",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Numerous; vast; very great in number",
+     "ru": null,
+     "ex": "Russia’s labor and capital resources are woefully inadequate to overcome the state’s needs and vulnerabilities, which are legion."
+    },
+    {
+     "pos": "verb",
+     "def": "To form into legions",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "host"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:emulate",
+   "en": "emulate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "копировать; подражать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you emulate a person, you copy or imitate them",
+     "ru": "копировать; подражать",
+     "ex": "People are endlessly fascinating, even if you'd never want to emulate them."
+    },
+    {
+     "pos": "verb",
+     "def": "of a program or device: to imitate another program or device",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "copy",
+     "imitate"
+    ],
+    "ant": [],
+    "fam": [
+     "emulation",
+     "emulator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:disperse",
+   "en": "disperse",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "рассеять; распространять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To scatter in different directions",
+     "ru": "рассеять; распространять",
+     "ex": "The Jews are dispersed among all nations."
+    },
+    {
+     "pos": "verb",
+     "def": "To break up and disappear; to dissipate",
+     "ru": "разогнать; разгонять"
+    },
+    {
+     "pos": "verb",
+     "def": "To disseminate",
+     "ru": "распространять"
+    },
+    {
+     "pos": "verb",
+     "def": "distribute loosely",
+     "ru": "распространять"
+    },
+    {
+     "pos": "adj",
+     "def": "Scattered or spread out",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "scatter",
+     "dust",
+     "dot",
+     "sprinkle",
+     "dissipate"
+    ],
+    "ant": [],
+    "fam": [
+     "dispersion",
+     "dispersal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:proportional",
+   "en": "proportional",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "пропорциональный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having a constant ratio",
+     "ru": "пропорциональный"
+    },
+    {
+     "pos": "adj",
+     "def": "If A is proportional with B, they are similar in size or amount",
+     "ru": "пропорциональный; соразмерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a typeface, having characters with natural (non-uniform) width (in contrast to monospace typefaces)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "relative"
+    ],
+    "ant": [],
+    "fam": [
+     "proportionality",
+     "proportionally"
+    ],
+    "coll": [
+     "directly proportional"
+    ]
+   }
+  },
+  {
+   "key": "C2:authenticity",
+   "en": "authenticity",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "подлинность; достоверность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Authenticity is the quality of being authentic; the quality of being true and genuine",
+     "ru": "подлинность; достоверность",
+     "ex": "I hereby certify the authenticity of this copy."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "legitimacy"
+    ],
+    "ant": [
+     "forgery"
+    ],
+    "fam": [
+     "authentic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:additive",
+   "en": "additive",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "присадка; добавка; аддитивный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An additive is a substance which is added to another substance to improve its quality",
+     "ru": "присадка; добавка",
+     "ex": "Oil may be used as an additive in gasoline to improve the lubrication of a small engine."
+    },
+    {
+     "pos": "noun",
+     "def": "A word or phrase that adds something, such as also, even, or nor",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is additive, it involves addition",
+     "ru": "аддитивный"
+    },
+    {
+     "pos": "adj",
+     "def": "That is distributive over addition",
+     "ru": null,
+     "ex": "Matrix multiplication is additive, in that M#92;vecv#43;M#92;vecw#61;M(#92;vecv#43;#92;vecw)."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "temper"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lament",
+   "en": "lament",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "оплакивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To express great sorrow or regret over; to bewail",
+     "ru": "оплакивать"
+    },
+    {
+     "pos": "verb",
+     "def": "If a person laments, they express grief, suffering or regret",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Lament is an expression of grief, suffering or regret",
+     "ru": "причитание; стенание"
+    },
+    {
+     "pos": "noun",
+     "def": "A song expressing grief",
+     "ru": "элегия; причитание"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "keen"
+    ],
+    "ant": [],
+    "fam": [
+     "lamentation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grievance",
+   "en": "grievance",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "жалоба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A formal complaint, especially in the context of a unionized workplace",
+     "ru": "жалоба",
+     "ex": "If you want the problem fixed, you'll have to file a grievance with the city."
+    },
+    {
+     "pos": "noun",
+     "def": "Something which causes grief",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A wrong or hardship suffered, which is the grounds of a complaint",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Feelings of being wronged; outrage; resentment, bitterness or anger",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "score",
+     "grudge"
+    ],
+    "ant": [],
+    "fam": [
+     "grieve"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:standing",
+   "en": "standing",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "продолжительность; статус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The standing of a person is the duration they have been in a position",
+     "ru": "продолжительность; статус",
+     "ex": "a member of long standing"
+    },
+    {
+     "pos": "noun",
+     "def": "The standing of a person is the position or reputation they have in a society or profession",
+     "ru": "положение; статус",
+     "ex": "He does not have much of a standing as a chemist."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of a person who stands, or a place where someone stands",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Room in which to park a vehicle or vehicles",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Erect, not cut down",
+     "ru": "стоящий"
+    },
+    {
+     "pos": "adj",
+     "def": "Performed from an erect position",
+     "ru": null,
+     "ex": "standing ovation"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stand",
+     "outstanding",
+     "upstanding"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mercenary",
+   "en": "mercenary",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "наёмник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person employed to fight in an armed conflict who is not a member of the state or military group for which they are fighting and whose primary motivation…",
+     "ru": "наёмник"
+    },
+    {
+     "pos": "noun",
+     "def": "One motivated by gain, especially monetary",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One hired to engage in a figurative battle, as a corporate takeover, a lawsuit, or a political campaign",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Motivated by personal gain",
+     "ru": "корыстный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:combustion",
+   "en": "combustion",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "горение; возбуждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Combustion is the act or process of burning",
+     "ru": "горение; возбуждение"
+    },
+    {
+     "pos": "noun",
+     "def": "Combustion is the process where two chemicals are combined to produce heat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Violent agitation, tumult",
+     "ru": "возбуждение; волнение"
+    },
+    {
+     "pos": "noun",
+     "def": "a process in which a substance reacts with oxygen to give heat and light",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "burning",
+     "cremation"
+    ],
+    "ant": [],
+    "fam": [
+     "combust"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:residual",
+   "en": "residual",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "остаточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is residual, it is related to or is remaining as a residue",
+     "ru": "остаточный"
+    },
+    {
+     "pos": "noun",
+     "def": "A remainder left over at the end of some process",
+     "ru": "остаток"
+    },
+    {
+     "pos": "noun",
+     "def": "Payments made to performers, writers and directors when a recorded broadcast is repeated",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "left",
+     "remaining",
+     "odd"
+    ],
+    "ant": [],
+    "fam": [
+     "residue"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:eminent",
+   "en": "eminent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "выдающийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is noteworthy, remarkable, great",
+     "ru": "выдающийся",
+     "ex": "His eminent good sense has been a godsend to this project."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, distinguished, important, noteworthy",
+     "ru": "видный; именитый",
+     "ex": "In later years, the professor became known as an eminent historian."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "high"
+    ],
+    "ant": [],
+    "fam": [
+     "eminence",
+     "eminently",
+     "preeminent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:prolong",
+   "en": "prolong",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "продлевать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you prolong something, you lengthen it in time",
+     "ru": "продлевать",
+     "ex": "Complaining prolongs one’s pain."
+    },
+    {
+     "pos": "verb",
+     "def": "To extend in space or length",
+     "ru": "продлить; продлевать"
+    },
+    {
+     "pos": "verb",
+     "def": "To put off to a distant time; to postpone",
+     "ru": "отложить; откладывать",
+     "ex": "The government shouldn't prolong deciding on this issue any further."
+    },
+    {
+     "pos": "verb",
+     "def": "To become longer; lengthen",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "extend"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

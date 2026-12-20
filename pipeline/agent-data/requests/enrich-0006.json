@@ -1,0 +1,1291 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:day",
+   "en": "day",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "день; сутки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The time when the Sun is above the horizon and it lights the sky",
+     "ru": "день; сутки",
+     "ex": "day and night; I work at night and sleep during the day."
+    },
+    {
+     "pos": "noun",
+     "def": "Period of 24 hours, from midnight to next midnight",
+     "ru": "день; сутки",
+     "ex": "I've been here for two days and a bit."
+    },
+    {
+     "pos": "noun",
+     "def": "a point or period in time",
+     "ru": "день; сутки",
+     "ex": "The day begins at midnight."
+    },
+    {
+     "pos": "noun",
+     "def": "The time taken for the Sun to seem to be in the same place in the sky twice; a solar day",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spend a day (in a place)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "daylight",
+     "daytime",
+     "solar day"
+    ],
+    "ant": [
+     "night",
+     "nighttime"
+    ],
+    "fam": [
+     "daily"
+    ],
+    "coll": [
+     "whole day",
+     "busy day",
+     "first day",
+     "bad day",
+     "rainy day",
+     "nice day",
+     "sunny day",
+     "have a nice day",
+     "school day",
+     "what day is it",
+     "all day long",
+     "every other day"
+    ]
+   }
+  },
+  {
+   "key": "A1:family",
+   "en": "family",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "семья",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A family is a group of people with a blood or marriage relation",
+     "ru": "семья",
+     "ex": "Our family lives in town."
+    },
+    {
+     "pos": "noun",
+     "def": "An extended family: a group of people who are related to one another by blood or marriage",
+     "ru": "семья; семейство"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of related animals, usually a mother and offspring, a mating pair or larger lineages in some species",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A nuclear family: a mother and father who are married and cohabiting and their child or children",
+     "ru": null,
+     "ex": "The cultural struggle is for the survival of family values against all manner of atheistic amorality."
+    },
+    {
+     "pos": "adj",
+     "def": "Suitable for children and adults",
+     "ru": "семейный",
+     "ex": "It's not good for a date, it's a family restaurant."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "home",
+     "house",
+     "household"
+    ],
+    "ant": [],
+    "fam": [
+     "familial"
+    ],
+    "coll": [
+     "large family",
+     "whole family",
+     "big family",
+     "wealthy family",
+     "entire family",
+     "royal family",
+     "rich family",
+     "family members",
+     "family business",
+     "family photo",
+     "young family",
+     "family picnic"
+    ]
+   }
+  },
+  {
+   "key": "A1:under",
+   "en": "under",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "под; ниже",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Below the surface of",
+     "ru": "под; ниже"
+    },
+    {
+     "pos": "prep",
+     "def": "Less than",
+     "ru": "под; ниже",
+     "ex": "Interest rates are now under 1%."
+    },
+    {
+     "pos": "prep",
+     "def": "Beneath; below; at or to the bottom of, or the area covered or surmounted by",
+     "ru": null,
+     "ex": "We found some shade under a tree."
+    },
+    {
+     "pos": "prep",
+     "def": "From one side of to the other, passing beneath",
+     "ru": null,
+     "ex": "I crawled under the fence."
+    },
+    {
+     "pos": "adv",
+     "def": "down below",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Less than what is necessary to be adequate or suitable; insufficient",
+     "ru": null,
+     "ex": "The plants were underwatered."
+    },
+    {
+     "pos": "adj",
+     "def": "Lower; beneath something",
+     "ru": null,
+     "ex": "This treatment protects the under portion of the car from rust."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "below",
+     "beneath",
+     "underneath"
+    ],
+    "ant": [
+     "over",
+     "above"
+    ],
+    "fam": [],
+    "coll": [
+     "under the sun",
+     "under the weather",
+     "under the influence",
+     "under way",
+     "hide under",
+     "under control",
+     "under pressure",
+     "under arrest",
+     "under construction",
+     "under investigation",
+     "under attack",
+     "under oath"
+    ]
+   }
+  },
+  {
+   "key": "A1:run",
+   "en": "run",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "бегать; управлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To go at a fast pace; to move quickly",
+     "ru": "бегать; управлять",
+     "ex": "I have been running all over the building looking for him."
+    },
+    {
+     "pos": "verb",
+     "def": "To move forward quickly upon two feet by alternately making a short jump off either foot",
+     "ru": null,
+     "ex": "Run, and you might still catch the train!"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to move quickly or lightly",
+     "ru": "гнать; гонять",
+     "ex": "Every day I run my dog across the field and back."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover (a course or a distance) by running",
+     "ru": null,
+     "ex": "I can run a mile, but I can't run the cross-country course."
+    },
+    {
+     "pos": "noun",
+     "def": "Act or instance of running, of moving rapidly using the feet",
+     "ru": "бег; пробежка",
+     "ex": "I just got back from my morning run."
+    },
+    {
+     "pos": "noun",
+     "def": "Act or instance of hurrying (to or from a place) (not necessarily on foot); dash or errand, trip",
+     "ru": null,
+     "ex": "I need to make a run to the store."
+    },
+    {
+     "pos": "adj",
+     "def": "In a liquid state; melted or molten",
+     "ru": null,
+     "ex": "Put some run butter on the vegetables."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "walk",
+     "stop",
+     "stroll"
+    ],
+    "fam": [
+     "runner",
+     "running"
+    ],
+    "coll": [
+     "run a race",
+     "run a business",
+     "run late",
+     "run smoothly",
+     "run into",
+     "run over",
+     "run after",
+     "run through",
+     "run fast",
+     "long run",
+     "run out",
+     "run short"
+    ]
+   }
+  },
+  {
+   "key": "A1:show",
+   "en": "show",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "показывать; показать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To indicate; to convey facts that lead to a conclusion",
+     "ru": "показывать; показать",
+     "ex": "The record shows that you have been late twelve times this year."
+    },
+    {
+     "pos": "verb",
+     "def": "To display, convey or exhibit; to have something available for others to see; to direct attention to something",
+     "ru": null,
+     "ex": "The king showed great wisdom in his decisions."
+    },
+    {
+     "pos": "verb",
+     "def": "show in, or as in, a picture",
+     "ru": null,
+     "ex": "Could you please show him on his way. He has overstayed his welcome."
+    },
+    {
+     "pos": "verb",
+     "def": "To display on offer",
+     "ru": "показать; показывать",
+     "ex": "The store on Eighth Street is showing the new spring collection in the window."
+    },
+    {
+     "pos": "noun",
+     "def": "A play, dance, or other entertainment",
+     "ru": "шоу; представление",
+     "ex": "There were a thousand people at the show."
+    },
+    {
+     "pos": "noun",
+     "def": "A broadcast program, especially a light entertainment program",
+     "ru": "программа; телепрограмма",
+     "ex": "radio show; television show"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "demonstrate",
+     "prove",
+     "exhibit",
+     "present",
+     "demo"
+    ],
+    "ant": [
+     "hide",
+     "mask",
+     "refute",
+     "disprove"
+    ],
+    "fam": [
+     "showing",
+     "showy",
+     "shower"
+    ],
+    "coll": [
+     "please show",
+     "secretly showed",
+     "show up",
+     "enjoy the show",
+     "drag show",
+     "show signs",
+     "show a film",
+     "steal the show",
+     "fashion show",
+     "TV show",
+     "musical show",
+     "circus show"
+    ]
+   }
+  },
+  {
+   "key": "A1:how",
+   "en": "how",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "как; каким образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In what manner",
+     "ru": "как; каким образом"
+    },
+    {
+     "pos": "adv",
+     "def": "To what degree or extent",
+     "ru": null,
+     "ex": "How often do you practice?"
+    },
+    {
+     "pos": "adv",
+     "def": "By what means",
+     "ru": null,
+     "ex": "How do you solve this puzzle? –Sorry, I can't remember how."
+    },
+    {
+     "pos": "adv",
+     "def": "With overtones of why, for what reason",
+     "ru": null,
+     "ex": "How should I know whether he likes raisins or not? Ask him!"
+    },
+    {
+     "pos": "conj",
+     "def": "Used to state that something is in a certain way or state",
+     "ru": "как",
+     "ex": "She told me how her father was a doctor."
+    },
+    {
+     "pos": "noun",
+     "def": "The means by which something is accomplished",
+     "ru": null,
+     "ex": "I am not interested in the why, but in the how."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "and how",
+     "how so",
+     "how about",
+     "how do",
+     "know how",
+     "learn how",
+     "see how",
+     "wonder how",
+     "how old",
+     "how far",
+     "how about you",
+     "how much is it"
+    ]
+   }
+  },
+  {
+   "key": "A1:week",
+   "en": "week",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "неделя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A week is a period of time that lasts seven days",
+     "ru": "неделя"
+    },
+    {
+     "pos": "noun",
+     "def": "any period of seven consecutive days",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A period of five days beginning with Monday",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "The squeal of a pig",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hebdomad"
+    ],
+    "ant": [],
+    "fam": [
+     "weekly",
+     "weekend"
+    ],
+    "coll": [
+     "busy week",
+     "long week",
+     "tough week",
+     "whole week",
+     "next week",
+     "times a week",
+     "week after"
+    ]
+   }
+  },
+  {
+   "key": "A1:leave",
+   "en": "leave",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "уходить; оставить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "leave unchanged or undisturbed or refrain from taking",
+     "ru": "уходить; оставить",
+     "ex": "I left my car at home and took a bus to work."
+    },
+    {
+     "pos": "verb",
+     "def": "move out of or depart from",
+     "ru": "оставить; оставлять",
+     "ex": "His bow and arrow never leaves him."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause, to result in",
+     "ru": null,
+     "ex": "The lightning left her dazzled for several minutes."
+    },
+    {
+     "pos": "verb",
+     "def": "To end one's membership in (a group); to terminate one's affiliation with (an organization); to stop participating in (a project)",
+     "ru": "покинуть; покидать",
+     "ex": "I left the band."
+    },
+    {
+     "pos": "noun",
+     "def": "Permission to be absent; time away from one's work",
+     "ru": "разрешение; позволение",
+     "ex": "I've just been given three weeks' leave by my boss — I don't think I still have some leave owing to me."
+    },
+    {
+     "pos": "noun",
+     "def": "The action of the batsman not attempting to play at the ball",
+     "ru": null,
+     "ex": "He made 45 leaves in his innings of 64."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "arrive",
+     "furlough"
+    ],
+    "fam": [
+     "leaver"
+    ],
+    "coll": [
+     "never leave",
+     "please leave",
+     "left alone",
+     "leave early",
+     "leave for",
+     "leave without",
+     "leave behind",
+     "train leaves",
+     "turn left",
+     "leave the house",
+     "leave the room",
+     "leave home"
+    ]
+   }
+  },
+  {
+   "key": "A1:become",
+   "en": "become",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "становиться; стать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "begin to be; turn into (often with permanent states)",
+     "ru": "становиться; стать",
+     "ex": "She became a doctor when she was 25."
+    },
+    {
+     "pos": "verb",
+     "def": "To be appropriate for",
+     "ru": "идти; годиться"
+    },
+    {
+     "pos": "verb",
+     "def": "come into existence",
+     "ru": null,
+     "ex": "What became of him after he was let go?"
+    },
+    {
+     "pos": "verb",
+     "def": "Of an adornment, piece of clothing etc.: to look attractive on (someone)",
+     "ru": null,
+     "ex": "That dress really becomes you."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "get",
+     "go",
+     "turn",
+     "come",
+     "fall",
+     "grow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "become famous",
+     "become rich",
+     "possibly become",
+     "become increasingly",
+     "become clear",
+     "become a teacher",
+     "become a doctor",
+     "become better",
+     "become a lawyer",
+     "become popular",
+     "become a member",
+     "become a professional"
+    ]
+   }
+  },
+  {
+   "key": "A1:group",
+   "en": "group",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "группа; коллектив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A number of things or persons being in some relation to one another",
+     "ru": "группа; коллектив",
+     "ex": "there is a group of houses behind the hill; he left town to join a Communist group"
+    },
+    {
+     "pos": "noun",
+     "def": "When more than 2 things or people are together, they make a group",
+     "ru": "группа",
+     "ex": "Did you see the new jazz group?"
+    },
+    {
+     "pos": "noun",
+     "def": "a set that is closed, associative, has an identity element and every element has an inverse",
+     "ru": "группа"
+    },
+    {
+     "pos": "noun",
+     "def": "A small number (up to about fifty) of galaxies that are near each other",
+     "ru": "группа"
+    },
+    {
+     "pos": "verb",
+     "def": "To put people or things together to make a group",
+     "ru": "группировать; сгруппировать",
+     "ex": "group the dogs by hair colour"
+    },
+    {
+     "pos": "verb",
+     "def": "form a group or group together",
+     "ru": "сгруппироваться; группироваться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grouping",
+     "set",
+     "collection",
+     "collect",
+     "gather"
+    ],
+    "ant": [
+     "individual"
+    ],
+    "fam": [],
+    "coll": [
+     "group leader",
+     "join your group",
+     "ethnic groups",
+     "small group",
+     "age group",
+     "diverse group",
+     "focus group",
+     "musical group",
+     "terrorist group",
+     "group brainstorm",
+     "group of chimpanzees",
+     "group of pilgrims"
+    ]
+   }
+  },
+  {
+   "key": "A1:number",
+   "en": "number",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "число; номер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A symbol that that is used to describe quantity; a numeral",
+     "ru": "число; номер",
+     "ex": "Any number of people can be reading from a given repository at a time."
+    },
+    {
+     "pos": "noun",
+     "def": "An abstract entity used to describe quantity",
+     "ru": "число; номер",
+     "ex": "Zero, one, −1, 2.5, and pi are all numbers."
+    },
+    {
+     "pos": "noun",
+     "def": "A numeral: a symbol for a non-negative integer",
+     "ru": "число; цифра",
+     "ex": "The number 8 is usually made with a single stroke."
+    },
+    {
+     "pos": "noun",
+     "def": "A sequence of digits and letters used to register people, automobiles, and various other items",
+     "ru": "номер",
+     "ex": "Her passport number is C01X864TN."
+    },
+    {
+     "pos": "verb",
+     "def": "To total or count; to amount to",
+     "ru": "исчисляться; насчитывать",
+     "ex": "I don’t know how many books are in the library, but they must number in the thousands."
+    },
+    {
+     "pos": "verb",
+     "def": "To label objects with numbers",
+     "ru": "нумеровать",
+     "ex": "Number the baskets so that we can find them easily."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "figure"
+    ],
+    "ant": [],
+    "fam": [
+     "numerical",
+     "numb"
+    ],
+    "coll": [
+     "phone number",
+     "telephone number",
+     "wrong number",
+     "passport number",
+     "large number",
+     "decimal number",
+     "pick a number"
+    ]
+   }
+  },
+  {
+   "key": "A1:again",
+   "en": "again",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "опять; снова",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Another time: indicating a repeat of an action",
+     "ru": "опять; снова",
+     "ex": "I enjoyed it so much I went again the next day."
+    },
+    {
+     "pos": "adv",
+     "def": "Back (to a former place or state)",
+     "ru": "назад; обратно",
+     "ex": "We need to bring the old customs to life again."
+    },
+    {
+     "pos": "adv",
+     "def": "Tell me again, say again; used in asking a question to which one may have already received an answer that one cannot remember",
+     "ru": "говорите",
+     "ex": "What's that called again?"
+    },
+    {
+     "pos": "adv",
+     "def": "Over and above a factor of one",
+     "ru": null,
+     "ex": "This stick is quite long, but that other one is half as long again."
+    },
+    {
+     "pos": "prep",
+     "def": "Against",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "once more",
+     "once again",
+     "over again"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "not again",
+     "there again",
+     "over again",
+     "think again",
+     "over and over again",
+     "could you say that again"
+    ]
+   }
+  },
+  {
+   "key": "A1:please",
+   "en": "please",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "пожалуйста",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "We say \"please\" when we want to ask someone politely to do something",
+     "ru": "пожалуйста",
+     "ex": "Please, pass the bread."
+    },
+    {
+     "pos": "verb",
+     "def": "give pleasure to or be pleasing to",
+     "ru": "радовать; угождать",
+     "ex": "Her presentation pleased the executives."
+    },
+    {
+     "pos": "interj",
+     "def": "Used as an affirmative to an offer",
+     "ru": "пожалуйста",
+     "ex": "May I help you? —(Yes,) please."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pleasure",
+     "pleasant",
+     "pleasing",
+     "displease"
+    ],
+    "coll": [
+     "please tell",
+     "please give",
+     "please take",
+     "please wait",
+     "please sit down",
+     "please let",
+     "please help",
+     "please stop",
+     "please call",
+     "please keep",
+     "please write",
+     "please turn right"
+    ]
+   }
+  },
+  {
+   "key": "A1:each",
+   "en": "each",
+   "pos": "det",
+   "level": "A1",
+   "ru": "каждый",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "all or every one in a group separately",
+     "ru": "каждый",
+     "ex": "Make sure you wash each bowl well."
+    },
+    {
+     "pos": "adv",
+     "def": "For one; apiece; per",
+     "ru": null,
+     "ex": "The apples cost 50 cents each."
+    },
+    {
+     "pos": "adv",
+     "def": "Individually; separately; used in a sentence with a plural subject to indicate that the action or state described by the verb applies to all members…",
+     "ru": null,
+     "ex": "We ordered half a chicken each, but we each got a whole one."
+    },
+    {
+     "pos": "pron",
+     "def": "Every one/thing individually or one by one",
+     "ru": "каждый",
+     "ex": "I'm going to give each of you a chance to win."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "every"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:must",
+   "en": "must",
+   "pos": "modal",
+   "level": "A1",
+   "ru": "должен; необходимо",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "To do as a requirement; indicates that the sentence subject is required as an imperative or directive to execute the sentence predicate",
+     "ru": "должен; необходимо",
+     "ex": "You must arrive in class on time."
+    },
+    {
+     "pos": "modal",
+     "def": "Used to indicate that something is very likely, probable, or certain to be true",
+     "ru": "наверное; должно быть",
+     "ex": "The children must be asleep by now."
+    },
+    {
+     "pos": "modal",
+     "def": "To do with certainty; indicates that the speaker is certain that the subject will have executed the predicate",
+     "ru": null,
+     "ex": "If it has rained all day, it must be very wet outside."
+    },
+    {
+     "pos": "modal",
+     "def": "To make musty",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is mandatory, required or recommended",
+     "ru": "маст",
+     "ex": "If you're trekking all day, a map is a must."
+    },
+    {
+     "pos": "noun",
+     "def": "grape juice before or during fermentation",
+     "ru": "муст",
+     "ex": "The guide then explained that the must drains from the cider press and runs into the vats where it will ferment."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "musty"
+    ],
+    "coll": [
+     "must needs",
+     "needs must",
+     "must watch"
+    ]
+   }
+  },
+  {
+   "key": "A1:sure",
+   "en": "sure",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "уверенный; верный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When you are sure about something, you are certain",
+     "ru": "уверенный; верный",
+     "ex": "This investment is a sure thing."
+    },
+    {
+     "pos": "adj",
+     "def": "certain not to fail",
+     "ru": "уверенный",
+     "ex": "Are you sure to succeed, as polls say? —Well, I am at least certain of making it to the podium this time."
+    },
+    {
+     "pos": "interj",
+     "def": "Yes; of course",
+     "ru": "конечно",
+     "ex": "\"Could you tell me where the washrooms are?\" \"Sure, they're in the corner over there.\""
+    },
+    {
+     "pos": "interj",
+     "def": "Yes; I guess; you could say that; a weak or noncommittal positive response",
+     "ru": null,
+     "ex": "\"Do you like cats?\" \"Sure.\""
+    },
+    {
+     "pos": "adv",
+     "def": "Without doubt, certainly",
+     "ru": null,
+     "ex": "Sure he's coming! Why wouldn't he?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "certain",
+     "reliable"
+    ],
+    "ant": [
+     "unsure",
+     "uncertain"
+    ],
+    "fam": [
+     "sureness",
+     "surely",
+     "unsure",
+     "surety"
+    ],
+    "coll": [
+     "sure as shooting",
+     "pretty sure",
+     "exactly sure",
+     "absolutely sure",
+     "fairly sure",
+     "I'm sure",
+     "I'm not sure",
+     "dead sure"
+    ]
+   }
+  },
+  {
+   "key": "A1:let",
+   "en": "let",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "позволять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To allow the release of (a fluid)",
+     "ru": "позволять",
+     "ex": "The physicians let about a pint of his blood, but to no avail."
+    },
+    {
+     "pos": "verb",
+     "def": "To allow possession of (a property etc.) in exchange for rent",
+     "ru": "сдать в аренду; сдавать в аренду",
+     "ex": "I decided to let the farmhouse to a couple while I was working abroad."
+    },
+    {
+     "pos": "verb",
+     "def": "To allow to, not to prevent (+ infinitive, but usually without to)",
+     "ru": null,
+     "ex": "After he knocked for hours, I decided to let him come in."
+    },
+    {
+     "pos": "verb",
+     "def": "To allow to be or do without interference; to not disturb or meddle with; to leave alone",
+     "ru": null,
+     "ex": "Let me be!"
+    },
+    {
+     "pos": "noun",
+     "def": "The allowing of possession of a property etc. in exchange for rent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The hindrance caused by the net during serve, only if the ball falls legally",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "allow",
+     "permit"
+    ],
+    "ant": [
+     "prevent",
+     "stop",
+     "bar",
+     "ban"
+    ],
+    "fam": [
+     "letter",
+     "lessor"
+    ],
+    "coll": [
+     "never let",
+     "please let",
+     "let out",
+     "let alone",
+     "let in",
+     "let down",
+     "let your children"
+    ]
+   }
+  },
+  {
+   "key": "A1:open",
+   "en": "open",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "открытый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Able to have something pass through or along it",
+     "ru": "открытый",
+     "ex": "Come in – the door's open."
+    },
+    {
+     "pos": "adj",
+     "def": "Not covered, sealed, etc.; having an opening or aperture showing what is inside",
+     "ru": null,
+     "ex": "The jewellery box was lying open."
+    },
+    {
+     "pos": "adj",
+     "def": "Not physically drawn together, folded or contracted",
+     "ru": null,
+     "ex": "She greeted them with open arms."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a space, free of objects and obstructions",
+     "ru": null,
+     "ex": "It was a large, open room."
+    },
+    {
+     "pos": "verb",
+     "def": "become open",
+     "ru": "открыться; открываться",
+     "ex": "You can open your eyes now!"
+    },
+    {
+     "pos": "verb",
+     "def": "To make or become accessible or clear for passage by moving from a shut position",
+     "ru": null,
+     "ex": "Turn the doorknob to open the door."
+    },
+    {
+     "pos": "noun",
+     "def": "Open or unobstructed space; an exposed location",
+     "ru": null,
+     "ex": "I can't believe you left the lawnmower out in the open when you knew it was going to rain this afternoon!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "opening"
+    ],
+    "ant": [
+     "shut",
+     "closed",
+     "close"
+    ],
+    "fam": [
+     "openness",
+     "reopen"
+    ],
+    "coll": [
+     "already open",
+     "please open",
+     "always open",
+     "open heart",
+     "wide open",
+     "open the door",
+     "mouth open",
+     "store open",
+     "bottle opener",
+     "open the window",
+     "open your eyes",
+     "open your mouth"
+    ]
+   }
+  },
+  {
+   "key": "A1:talk",
+   "en": "talk",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "говорить; разговаривать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "express in speech",
+     "ru": "говорить; разговаривать",
+     "ex": "Let's sit down and talk."
+    },
+    {
+     "pos": "verb",
+     "def": "To discuss; to talk about",
+     "ru": null,
+     "ex": "They sat down to talk business."
+    },
+    {
+     "pos": "verb",
+     "def": "to speak; any sound from a person's mouth",
+     "ru": null,
+     "ex": "We talk French sometimes."
+    },
+    {
+     "pos": "verb",
+     "def": "Used to emphasise the importance, size, complexity etc. of the thing mentioned",
+     "ru": null,
+     "ex": "Are you interested in the job? They're talking big money."
+    },
+    {
+     "pos": "noun",
+     "def": "A conversation or discussion; usually serious, but informal",
+     "ru": "разговор; беседа",
+     "ex": "We need to have a talk about your homework."
+    },
+    {
+     "pos": "noun",
+     "def": "A talk is a lecture or a speech",
+     "ru": "лекция; нотация",
+     "ex": "There is a talk on Shakespeare tonight."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "speak"
+    ],
+    "ant": [
+     "keep quiet"
+    ],
+    "fam": [
+     "talkative",
+     "talker"
+    ],
+    "coll": [
+     "talk to a friend",
+     "talk about work",
+     "talk things over",
+     "talk about",
+     "talk with",
+     "stop talking",
+     "start talking",
+     "keep talking",
+     "enjoy talking",
+     "careless talk"
+    ]
+   }
+  },
+  {
+   "key": "A1:happen",
+   "en": "happen",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "случаться; происходить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To occur or take place",
+     "ru": "случаться; происходить",
+     "ex": "Let me tell you how it happened."
+    },
+    {
+     "pos": "verb",
+     "def": "To do or occur by chance or unexpectedly",
+     "ru": null,
+     "ex": "Take an umbrella in case it happens to rain."
+    },
+    {
+     "pos": "verb",
+     "def": "To encounter by chance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become popular or trendy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pass",
+     "occur"
+    ],
+    "ant": [],
+    "fam": [
+     "happening"
+    ],
+    "coll": [
+     "really happening",
+     "usually happens",
+     "happening outside",
+     "happen often",
+     "happen next",
+     "happen today",
+     "happen before",
+     "happen between",
+     "as it happens"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,930 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:realistic",
+   "en": "realistic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "реалистичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "representing what is real; not abstract or ideal",
+     "ru": "реалистичный",
+     "ex": "A realistic appraisal of the situation."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the representation of objects, actions or conditions as they actually are or were",
+     "ru": "реалистичный",
+     "ex": "A realistic novel about the Victorian poor."
+    },
+    {
+     "pos": "adj",
+     "def": "Possible or practical to achieve; based on what is real or practical",
+     "ru": null,
+     "ex": "a realistic goal"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "raw"
+    ],
+    "ant": [
+     "unrealistic",
+     "idealistic",
+     "utopian"
+    ],
+    "fam": [
+     "realist",
+     "realism",
+     "realistically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:endure",
+   "en": "endure",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "вынести; терпеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To continue or carry on, despite obstacles or hardships; to persist",
+     "ru": "вынести; терпеть",
+     "ex": "The singer's popularity endured for decades."
+    },
+    {
+     "pos": "verb",
+     "def": "put up with something or somebody unpleasant",
+     "ru": "терпеть; вытерпеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To last",
+     "ru": null,
+     "ex": "Our love will endure forever."
+    },
+    {
+     "pos": "verb",
+     "def": "To suffer patiently",
+     "ru": null,
+     "ex": "He endured years of pain."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tolerate",
+     "bear",
+     "abide",
+     "brook",
+     "support",
+     "stand"
+    ],
+    "ant": [],
+    "fam": [
+     "endurance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:motive",
+   "en": "motive",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "причина; мотив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motive is a reason to do something",
+     "ru": "причина; мотив",
+     "ex": "What would his motive be for burning down the cottage?"
+    },
+    {
+     "pos": "noun",
+     "def": "An incentive to act in a particular way; a reason or emotion that makes one want to do something; anything that prompts a choice of action",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One's plans for the day or night",
+     "ru": null,
+     "ex": "What's the motive for tonight, lads?"
+    },
+    {
+     "pos": "noun",
+     "def": "A party, gathering, or get-together",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "causing or able to cause motion",
+     "ru": "движущий",
+     "ex": "a motive argument"
+    },
+    {
+     "pos": "verb",
+     "def": "To prompt or incite by a motive or motives; to move",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "need",
+     "motivation"
+    ],
+    "ant": [],
+    "fam": [
+     "motivate"
+    ],
+    "coll": [
+     "motive power",
+     "ethical motive",
+     "rational motive",
+     "irrational motive"
+    ]
+   }
+  },
+  {
+   "key": "B1:pace",
+   "en": "pace",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "шаг; темп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the distance covered by a step",
+     "ru": "шаг; темп",
+     "ex": "Even at the duel, standing 10 paces apart, he could have satisfied Aaron’s honor."
+    },
+    {
+     "pos": "noun",
+     "def": "A step taken with the foot",
+     "ru": "шаг"
+    },
+    {
+     "pos": "noun",
+     "def": "The pace of something is how fast it moves",
+     "ru": "походка; поступь",
+     "ex": "We set off at a round pace."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various gaits of a horse, specifically a 2-beat, lateral gait",
+     "ru": "аллюр; иноходь"
+    },
+    {
+     "pos": "verb",
+     "def": "Walk back and forth in a small space",
+     "ru": "шагать; расхаживать"
+    },
+    {
+     "pos": "verb",
+     "def": "Set the speed in a race",
+     "ru": "задавать темп",
+     "ex": "I helped her train for the marathon by pacing her on a bike."
+    },
+    {
+     "pos": "prep",
+     "def": "With all due respect to",
+     "ru": "при всём уважении; при всём моём уважении"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "step",
+     "gait"
+    ],
+    "ant": [],
+    "fam": [
+     "pacer",
+     "pacemaker",
+     "outpace"
+    ],
+    "coll": [
+     "own pace",
+     "steady pace"
+    ]
+   }
+  },
+  {
+   "key": "B1:guilt",
+   "en": "guilt",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вина; виновность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If someone feels guilt, they feel responsibility for doing something wrong",
+     "ru": "вина; виновность"
+    },
+    {
+     "pos": "noun",
+     "def": "Regret for having done wrong",
+     "ru": "вина; чувство вины"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of having been found guilty or admitted guilt in legal proceedings",
+     "ru": "вина; виновность"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause someone to feel guilt, particularly in order to influence their behaviour",
+     "ru": null,
+     "ex": "He didn't want to do it, but his wife guilted him into it."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "guiltiness"
+    ],
+    "ant": [
+     "innocence"
+    ],
+    "fam": [
+     "guilty"
+    ],
+    "coll": [
+     "guilt pang",
+     "guilt trip",
+     "guilt feelings",
+     "admit guilt"
+    ]
+   }
+  },
+  {
+   "key": "B1:obstacle",
+   "en": "obstacle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "препятствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that impedes, stands in the way of, or holds up progress, either physically or figuratively",
+     "ru": "препятствие",
+     "ex": "A big obstacle to understanding the manual was that it had been poorly translated from the Japanese."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "obstruction",
+     "barrier",
+     "hurdle",
+     "complication",
+     "snag",
+     "impediment"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:habitat",
+   "en": "habitat",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "среда обитания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A habitat is a natural place that a plant or an animal lives in",
+     "ru": "среда обитания"
+    },
+    {
+     "pos": "noun",
+     "def": "Conditions suitable for an organism or population of organisms to live",
+     "ru": null,
+     "ex": "This park offers important amphibian habitat and breeding area."
+    },
+    {
+     "pos": "noun",
+     "def": "A range; a place where a species naturally occurs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A terrestrial or aquatic area distinguished by geographic, abiotic and biotic features, whether entirely natural or semi-natural",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "habitat loss"
+    ]
+   }
+  },
+  {
+   "key": "B1:gesture",
+   "en": "gesture",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "жест",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motion of the limbs or body, especially one made to emphasize speech",
+     "ru": "жест",
+     "ex": "The middle-finger gesture is really a nonverbal swear."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or a remark that serves as a formality or as a sign of attitude",
+     "ru": "поступок; жест",
+     "ex": "We took flowers as a gesture of sympathy."
+    },
+    {
+     "pos": "noun",
+     "def": "A motion made with a pointing device, or on a touchscreen, that is recognised by the system as a command",
+     "ru": null,
+     "ex": "This Web browser can be controlled with mouse gestures."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a gesture or gestures",
+     "ru": "жестикулировать",
+     "ex": "My dad told me never to gesture with my hands when I talk."
+    },
+    {
+     "pos": "verb",
+     "def": "To express (something) by a gesture or gestures",
+     "ru": null,
+     "ex": "He gestured his disgust."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gesticulate"
+    ],
+    "coll": [
+     "facial gesture"
+    ]
+   }
+  },
+  {
+   "key": "B1:severely",
+   "en": "severely",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "сильно; сурово",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done severely, it is done in a strict manner",
+     "ru": "сильно; сурово"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seriously",
+     "badly",
+     "heavily"
+    ],
+    "ant": [],
+    "fam": [
+     "severe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:suspicion",
+   "en": "suspicion",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "подозрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the state of being suspected",
+     "ru": "подозрение"
+    },
+    {
+     "pos": "noun",
+     "def": "A trace, or slight indication",
+     "ru": null,
+     "ex": "a suspicion of a smile"
+    },
+    {
+     "pos": "noun",
+     "def": "Suspicion is a feeling of doubt",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To suspect; to have suspicions",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hunch",
+     "intuition"
+    ],
+    "ant": [],
+    "fam": [
+     "suspect",
+     "suspicious"
+    ],
+    "coll": [
+     "sneaky suspicion",
+     "index of suspicion",
+     "arouse suspicion"
+    ]
+   }
+  },
+  {
+   "key": "B1:tragic",
+   "en": "tragic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "трагический; трагичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When an event is tragic, it is causing a lot of pain and suffering for those involved in that event. We would call such event a tragedy as well",
+     "ru": "трагический; трагичный",
+     "ex": "Her father's early death was tragic."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to tragedy in a literary work",
+     "ru": "трагический"
+    },
+    {
+     "pos": "adj",
+     "def": "Cringeworthy; tryhard; unhip; embarrassing; hopeless; indicative of (or having) a chronic lack of self-awareness",
+     "ru": null,
+     "ex": "That dress is tragic."
+    },
+    {
+     "pos": "adj",
+     "def": "Having been the victim of a tragedy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An obsessive fan, a superfan",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tragical"
+    ],
+    "ant": [],
+    "fam": [
+     "tragedy"
+    ],
+    "coll": [
+     "tragic story"
+    ]
+   }
+  },
+  {
+   "key": "B1:idol",
+   "en": "idol",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кумир; идол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A graven image or representation of anything that is revered, or believed to convey spiritual power",
+     "ru": "кумир; идол"
+    },
+    {
+     "pos": "noun",
+     "def": "A popular entertainer, usually young, captivating and attractive, and often female, with an image of being close to fans",
+     "ru": "идол; айдол",
+     "ex": "Tom Cruise is his idol."
+    },
+    {
+     "pos": "noun",
+     "def": "A cultural icon, or especially popular person",
+     "ru": "идол; кумир"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "god"
+    ],
+    "ant": [],
+    "fam": [
+     "idolize",
+     "idolise",
+     "idolatry"
+    ],
+    "coll": [
+     "idol worship",
+     "matinee idol"
+    ]
+   }
+  },
+  {
+   "key": "B1:horn",
+   "en": "horn",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рог; гудок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hard growth of keratin that protrudes from the top of the head of certain animals, usually paired",
+     "ru": "рог; гудок"
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar real or imaginary growth or projection such as the elongated tusk of a narwhal, the eyestalk of a snail",
+     "ru": "рог"
+    },
+    {
+     "pos": "noun",
+     "def": "The hard substance from which animals' horns are made, sometimes used by man as a material for making various objects",
+     "ru": "рог",
+     "ex": "an umbrella with a handle made of horn"
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel made from a horn, to contain drink, ink, gunpowder, etc",
+     "ru": "рог; рожок"
+    },
+    {
+     "pos": "verb",
+     "def": "Of an animal, to assault with the horns",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with horns",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "horny"
+    ],
+    "coll": [
+     "air horn",
+     "car horn",
+     "horn fly",
+     "bass horn"
+    ]
+   }
+  },
+  {
+   "key": "B1:disappointment",
+   "en": "disappointment",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "разочарование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Disappointment is the feeling you have when something isn't as good as you expected",
+     "ru": "разочарование",
+     "ex": "Even a trip to beautiful California can cause disappointment."
+    },
+    {
+     "pos": "noun",
+     "def": "A disappointment is someone or something that isn't as good as you expected",
+     "ru": "разочарование; неприятность",
+     "ex": "The disappointment with our trip to California caused bickering."
+    },
+    {
+     "pos": "noun",
+     "def": "an act (or failure to act) that disappoints someone",
+     "ru": null,
+     "ex": "Even a trip to beautiful California can be a disappointment."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "disappoint"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:slight",
+   "en": "slight",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "Пренебрежение; незначительный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of ignoring or snubbing; a deliberate act of neglect or discourtesy",
+     "ru": "Пренебрежение"
+    },
+    {
+     "pos": "adj",
+     "def": "Minor; small in amount",
+     "ru": "незначительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Gentle or weak, not aggressive or powerful",
+     "ru": null,
+     "ex": "give it a slight kick"
+    },
+    {
+     "pos": "verb",
+     "def": "To treat as unimportant or not worthy of attention; to make light of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "neglect"
+    ],
+    "ant": [
+     "respect"
+    ],
+    "fam": [
+     "slightly"
+    ],
+    "coll": [
+     "slight headache"
+    ]
+   }
+  },
+  {
+   "key": "A2:weekly",
+   "en": "weekly",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "еженедельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something happens weekly, it happens once a week",
+     "ru": "еженедельный",
+     "ex": "He's going for his weekly check-up at the hospital."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to a week",
+     "ru": "недельный"
+    },
+    {
+     "pos": "adv",
+     "def": "Once every week",
+     "ru": "раз в неделю",
+     "ex": "She visits her mother weekly."
+    },
+    {
+     "pos": "adv",
+     "def": "Every week",
+     "ru": "еженедельно"
+    },
+    {
+     "pos": "noun",
+     "def": "A weekly is a magazine or newspaper that you get once a week",
+     "ru": "еженедельник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "week"
+    ],
+    "coll": [
+     "weekly magazine"
+    ]
+   }
+  },
+  {
+   "key": "B1:brass",
+   "en": "brass",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "латунь; гильза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Spent cartridge casings (usually made of brass): the part of the cartridge left over after bullets or shells have been fired",
+     "ru": "латунь; гильза"
+    },
+    {
+     "pos": "noun",
+     "def": "a memorial made of brass",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the section of a band or orchestra that plays brass instruments",
+     "ru": "духовой; медные духовые инструменты",
+     "ex": "A few measures later, the brass comes in strong!"
+    },
+    {
+     "pos": "noun",
+     "def": "an ornament or utensil made of brass",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made of brass, of or pertaining to brass",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of the color of brass",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To coat with brass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "brassy"
+    ],
+    "coll": [
+     "brass hat",
+     "low brass",
+     "red brass",
+     "top brass"
+    ]
+   }
+  },
+  {
+   "key": "B1:indirect",
+   "en": "indirect",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "косвенный; непрямой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not direct",
+     "ru": "косвенный; непрямой",
+     "ex": "While not mentioning any of their competitors by name, the CEO made some indirect statements that they were acting immorally."
+    },
+    {
+     "pos": "adj",
+     "def": "Not of obvious or immediate cause, but as a secondary result",
+     "ru": null,
+     "ex": "The direct result of socialising every day in the bars may be happiness and meeting new people, but the indirect results could be addiction, or even poverty."
+    },
+    {
+     "pos": "adj",
+     "def": "Not involving the quickest, shortest, or most convenient path; oblique",
+     "ru": null,
+     "ex": "In an effort to beat the traffic jams, they opted to take an indirect route to their destination."
+    },
+    {
+     "pos": "adj",
+     "def": "Not focused straight at the target or subject; whose true aim appears secondary or obscure",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An indirect cost",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An indirect radiator",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To access by means of indirection; to dereference",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "oblique",
+     "crooked",
+     "roundabout"
+    ],
+    "ant": [
+     "direct"
+    ],
+    "fam": [
+     "indirectly"
+    ],
+    "coll": [
+     "indirect question",
+     "indirect report",
+     "indirect fire",
+     "indirect cost"
+    ]
+   }
+  },
+  {
+   "key": "B1:air force",
+   "en": "air force",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ВВС",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An air force is the branch of a country's military which fights in the air",
+     "ru": "ВВС",
+     "ex": "When you're in the air force you have to be prepared to launch missiles at people from the air."
+    },
+    {
+     "pos": "noun",
+     "def": "A unit in the U.S. Air Force larger than a division but smaller than a command",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:miracle",
+   "en": "miracle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "чудо; диво",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An event that appears inexplicable by the laws of nature and so is held to be supernatural in origin",
+     "ru": "чудо; диво",
+     "ex": "Many religious beliefs are based on miracles."
+    },
+    {
+     "pos": "noun",
+     "def": "An awesome and exceptional example of something",
+     "ru": "чудо; диво",
+     "ex": "economic miracle"
+    },
+    {
+     "pos": "noun",
+     "def": "A fortunate outcome that prevails despite overwhelming odds against it",
+     "ru": "чудо"
+    },
+    {
+     "pos": "verb",
+     "def": "To affect by a miracle; to work a miracle upon",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "miraculous",
+     "miraculously"
+    ],
+    "coll": [
+     "miracle man",
+     "miracle woman"
+    ]
+   }
+  }
+ ]
+}

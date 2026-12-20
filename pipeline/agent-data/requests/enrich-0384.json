@@ -1,0 +1,795 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:ballet dancer",
+   "en": "ballet dancer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "балетный танцовщик; балерина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who performs ballet",
+     "ru": "балетный танцовщик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:versus",
+   "en": "versus",
+   "pos": "prep",
+   "level": "B2",
+   "ru": "против; в сравнении с",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "When we say one thing versus another thing, it means the two things are on different sides, going in different directions, or against each other",
+     "ru": "против; в сравнении с",
+     "ex": "It is the Packers versus the Steelers in the Super Bowl."
+    },
+    {
+     "pos": "prep",
+     "def": "Compared with, as opposed to",
+     "ru": "по сравнению с; в сравнении с"
+    },
+    {
+     "pos": "prep",
+     "def": "Interacting with, especially to record reactions",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Bringing a legal action against, as used in the title of a court case in which the first party indicates the plaintiff (or appellant or the like)",
+     "ru": null,
+     "ex": "Brown v. Board of Education of Topeka, Kans."
+    },
+    {
+     "pos": "verb",
+     "def": "To face in competition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fight",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nomination",
+   "en": "nomination",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "номинация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act or instance of nominating",
+     "ru": "номинация",
+     "ex": "Her nomination for the award came as a pleasant surprise."
+    },
+    {
+     "pos": "noun",
+     "def": "A device or means by which a person or thing is nominated",
+     "ru": "выдвижение; номинация"
+    },
+    {
+     "pos": "noun",
+     "def": "The result of such a nomination act",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nominate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:legislature",
+   "en": "legislature",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "законодательная власть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A legislature is a governmental body with the power to make, amend and repeal laws",
+     "ru": "законодательная власть",
+     "ex": "state legislature"
+    },
+    {
+     "pos": "noun",
+     "def": "The legislative assembly of a province or territory, as opposed to the federal parliament",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A legislative building",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "legislate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:editorial",
+   "en": "editorial",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "передовица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An editorial is an article of a magazine or newspaper that shows the opinion of the editors",
+     "ru": "передовица"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar commentary on radio or television",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or characteristic of an editor",
+     "ru": "редакционный; редакторский",
+     "ex": "editorial labours; editorial remarks"
+    },
+    {
+     "pos": "adj",
+     "def": "Appropriate for high fashion magazines",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "column"
+    ],
+    "ant": [],
+    "fam": [
+     "editor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:withdrawal",
+   "en": "withdrawal",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "снятие; вывод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Receiving from someone's care what one has earlier entrusted to them. Usually refers to money",
+     "ru": "снятие; вывод"
+    },
+    {
+     "pos": "noun",
+     "def": "Withdrawal' is an act of withdrawing from a place",
+     "ru": "вывод; снятие"
+    },
+    {
+     "pos": "noun",
+     "def": "The sum of money taken from a bank account",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "backdown"
+    ],
+    "ant": [
+     "deposit"
+    ],
+    "fam": [
+     "withdraw"
+    ],
+    "coll": [
+     "withdrawal symptom"
+    ]
+   }
+  },
+  {
+   "key": "B2:corresponding",
+   "en": "corresponding",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "соответствующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "that have a similar relationship",
+     "ru": "соответствующий"
+    },
+    {
+     "pos": "noun",
+     "def": "A correspondence; the situation where things correspond or match",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "correspond"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:speculation",
+   "en": "speculation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "спекуляция; размышление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An investment involving higher-than-normal risk in order to obtain a higher-than-normal return",
+     "ru": "спекуляция; размышление"
+    },
+    {
+     "pos": "noun",
+     "def": "Speculation is the process of thinking about the truth when you don't have all the important information",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conclusion to which the mind comes by speculating; mere theory; notion; conjecture",
+     "ru": "предположение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or practice of buying land, goods, shares, etc., in expectation of selling at a higher price",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "conjecture",
+     "guess",
+     "hypothesis",
+     "thought",
+     "reflection",
+     "contemplation"
+    ],
+    "ant": [],
+    "fam": [
+     "speculate"
+    ],
+    "coll": [
+     "fuel speculation"
+    ]
+   }
+  },
+  {
+   "key": "B2:prosecute",
+   "en": "prosecute",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "преследовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To start criminal proceedings against",
+     "ru": "преследовать",
+     "ex": "to prosecute a man for trespass, or for a riot"
+    },
+    {
+     "pos": "verb",
+     "def": "To seek to obtain by legal process",
+     "ru": null,
+     "ex": "to prosecute a right or a claim in a court of law"
+    },
+    {
+     "pos": "verb",
+     "def": "When you prosecute something (such as a scheme), you are carrying out or pursuing it to the end",
+     "ru": null,
+     "ex": "to prosecute a scheme, hope, or an investigation"
+    },
+    {
+     "pos": "verb",
+     "def": "To charge, try",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "defend"
+    ],
+    "fam": [
+     "prosecutor",
+     "prosecution"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:concede",
+   "en": "concede",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "уступать; признавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To yield or suffer; to surrender; to grant",
+     "ru": "уступать; признавать",
+     "ex": "I have to concede the argument."
+    },
+    {
+     "pos": "verb",
+     "def": "be willing to concede",
+     "ru": "признавать"
+    },
+    {
+     "pos": "verb",
+     "def": "admit (to a wrongdoing)",
+     "ru": "признавать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you concede, you admit to something after resisting it",
+     "ru": "уступить; уступать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "confess",
+     "profess"
+    ],
+    "ant": [],
+    "fam": [
+     "concession"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:conjunction",
+   "en": "conjunction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "союз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A conjunction is a word used to join words, phrases, clauses, or sentences",
+     "ru": "союз"
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being joined together",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Cooccurrence; coincidence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The alignment of two bodies in the solar system such that they have the same longitude when seen from Earth",
+     "ru": "конъюнкция"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "coincidence",
+     "union",
+     "connection",
+     "combination"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:abolish",
+   "en": "abolish",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "отменять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To end a law, system, institution, custom or practice",
+     "ru": "отменять",
+     "ex": "Slavery was abolished in the nineteenth century."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cancel",
+     "repeal",
+     "dissolve",
+     "revoke",
+     "nullify"
+    ],
+    "ant": [
+     "establish",
+     "found"
+    ],
+    "fam": [
+     "abolition"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:misleading",
+   "en": "misleading",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "вводящий в заблуждение",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is misleading, it is leading you to a lie. It is false and deceptive",
+     "ru": "вводящий в заблуждение"
+    },
+    {
+     "pos": "noun",
+     "def": "A deception that misleads",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deceptive",
+     "confusing"
+    ],
+    "ant": [
+     "clear"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shooting",
+   "en": "shooting",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стрельба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shooting is the event of a person shooting another with a gun",
+     "ru": "стрельба",
+     "ex": "Police are hunting the people who carried out the shootings last week."
+    },
+    {
+     "pos": "noun",
+     "def": "the sport or activity of firing a gun or other weapon",
+     "ru": "стрельба",
+     "ex": "I take part in shooting at the local archery club."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of one who, or that which, shoots",
+     "ru": null,
+     "ex": "the shooting of rays of light"
+    },
+    {
+     "pos": "noun",
+     "def": "a district in which people have the right to kill game with firearms",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Moving or growing quickly",
+     "ru": null,
+     "ex": "Shooting beams of light played over the sea."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a pain, sudden and darting",
+     "ru": null,
+     "ex": "I often feel a shooting pain in my arm."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shot"
+    ],
+    "ant": [],
+    "fam": [
+     "shoot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:breakthrough",
+   "en": "breakthrough",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "прорыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any major progress; such as a great innovation or discovery that overcomes a significant obstacle",
+     "ru": "прорыв",
+     "ex": "Albert Einstein is credited with making some of the greatest breakthroughs in modern physics."
+    },
+    {
+     "pos": "noun",
+     "def": "An advance through and past enemy lines",
+     "ru": "прорыв"
+    },
+    {
+     "pos": "noun",
+     "def": "The penetration of the opposition's defence",
+     "ru": "прорыв"
+    },
+    {
+     "pos": "noun",
+     "def": "The penetration of a separating wall or the remaining distance to an adjacent hollow (a crosscut in mining) or between two parts of a tunnel build from both…",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by major progress or overcoming some obstacle",
+     "ru": "прорывной",
+     "ex": "a breakthrough technological advance"
+    },
+    {
+     "pos": "adj",
+     "def": "Involving the contraction of a disease by a person with a decreased susceptibility, such as a person who has been vaccinated to help prevent that disease",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "find",
+     "discovery"
+    ],
+    "ant": [],
+    "fam": [
+     "break"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:abundance",
+   "en": "abundance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обилие; изобилие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large quantity; many",
+     "ru": "обилие; изобилие",
+     "ex": "Due to the abundance of art material, the class made a giant collage."
+    },
+    {
+     "pos": "noun",
+     "def": "An overflowing fullness or ample sufficiency; profusion; copious supply; superfluity; plentifulness",
+     "ru": "изобилие"
+    },
+    {
+     "pos": "noun",
+     "def": "Wealth; affluence; plentiful amount of resources",
+     "ru": "богатство"
+    },
+    {
+     "pos": "noun",
+     "def": "Frequency, amount, ratio of something within a given environment or sample",
+     "ru": "обилие; избыток"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "scarcity"
+    ],
+    "fam": [
+     "abundant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:symbolic",
+   "en": "symbolic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "символический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is symbolic, it has or is used as a symbol",
+     "ru": "символический"
+    },
+    {
+     "pos": "adj",
+     "def": "Implicitly representing or referring to another thing",
+     "ru": null,
+     "ex": "a symbolic gesture"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "emblematic"
+    ],
+    "ant": [],
+    "fam": [
+     "symbol",
+     "symbolism",
+     "symbolically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:refusal",
+   "en": "refusal",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "отказ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A refusal to do something is also when you are not willing to do it",
+     "ru": "отказ",
+     "ex": "Your refusal to carry out your duties resulted in your sacking."
+    },
+    {
+     "pos": "noun",
+     "def": "Depth or point at which well or borehole drilling cannot continue",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "refuse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:broadly",
+   "en": "broadly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "широко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Widely and openly",
+     "ru": "широко"
+    },
+    {
+     "pos": "adv",
+     "def": "If you do something broadly, you do so over a wide area",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "generally",
+     "loosely"
+    ],
+    "ant": [
+     "narrowly"
+    ],
+    "fam": [
+     "broad"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:blur",
+   "en": "blur",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "размазать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make dim or indistinct",
+     "ru": "размазать",
+     "ex": "to blur a photograph (by moving the camera while taking it)"
+    },
+    {
+     "pos": "verb",
+     "def": "To smear, stain or smudge",
+     "ru": null,
+     "ex": "to blur a manuscript (by handling it while damp)"
+    },
+    {
+     "pos": "verb",
+     "def": "To become indistinct",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause imperfection of vision in; to dim; to darken",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a hazy or indistinct representation",
+     "ru": "пятно",
+     "ex": "The surroundings went by in a blur."
+    },
+    {
+     "pos": "noun",
+     "def": "A smear, smudge or blot",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking awareness; clueless or confused",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "smooth",
+     "fuzz"
+    ],
+    "ant": [
+     "focus",
+     "sharpen"
+    ],
+    "fam": [
+     "blurry"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,828 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:dangerously",
+   "en": "dangerously",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "опасно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done dangerously, it is done in a dangerous manner",
+     "ru": "опасно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "safely"
+    ],
+    "fam": [
+     "dangerous"
+    ],
+    "coll": [
+     "dangerously thin"
+    ]
+   }
+  },
+  {
+   "key": "B1:inconvenient",
+   "en": "inconvenient",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неудобный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not convenient",
+     "ru": "неудобный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "convenient"
+    ],
+    "fam": [
+     "inconvenience"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:onstage",
+   "en": "onstage",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "находящийся на сцене",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "On the part of a stage that is visible to the audience",
+     "ru": "находящийся на сцене"
+    },
+    {
+     "pos": "adv",
+     "def": "on the stage",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "offstage"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:underage",
+   "en": "underage",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "несовершеннолетний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not of legal age",
+     "ru": "несовершеннолетний",
+     "ex": "underage drinking"
+    },
+    {
+     "pos": "adj",
+     "def": "Not yet a legal adult; still a minor",
+     "ru": "несовершеннолетний; малолетний",
+     "ex": "underage offender"
+    },
+    {
+     "pos": "adj",
+     "def": "Limited to players below a certain age; junior",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A deficit or shortfall in funds, inventory, or capacity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "minor"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:orderly",
+   "en": "orderly",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "опрятный; спокойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is orderly is neat and organized",
+     "ru": "опрятный; спокойный",
+     "ex": "He has always kept an orderly kitchen, with nothing out of place."
+    },
+    {
+     "pos": "adj",
+     "def": "Methodical or systematic",
+     "ru": "упорядоченный; методичный",
+     "ex": "We live in an orderly universe, where rules govern both the movements of planets and the binding of molecules."
+    },
+    {
+     "pos": "adj",
+     "def": "Peaceful; well-behaved",
+     "ru": "мирный; спокойный",
+     "ex": "An orderly gathering of citizens stood on the corner awaiting the bus."
+    },
+    {
+     "pos": "adj",
+     "def": "Being on duty; keeping order; conveying orders",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hospital attendant given a variety of non-medical duties",
+     "ru": "санитар; санитарка"
+    },
+    {
+     "pos": "noun",
+     "def": "a soldier who serves as an attendant to a superior officer",
+     "ru": "ординарец; вестовой"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "regular"
+    ],
+    "ant": [
+     "disorderly"
+    ],
+    "fam": [
+     "order",
+     "disorderly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:navy blue",
+   "en": "navy blue",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "синий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a navy blue color",
+     "ru": "синий"
+    },
+    {
+     "pos": "noun",
+     "def": "A dark blue color",
+     "ru": "синий"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:handy",
+   "en": "handy",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "удобный; полезный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is handy, it is easy to use, or useful",
+     "ru": "удобный; полезный",
+     "ex": "Some people regard duct tape as a handy fix-all."
+    },
+    {
+     "pos": "adj",
+     "def": "Dexterous, skilful. (of a person)",
+     "ru": "ловкий; искусный",
+     "ex": "She's very handy: she made all her own kitchen cupboards."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is handy, then it is close by, or within reach",
+     "ru": null,
+     "ex": "You wouldn’t have a screwdriver handy, would you?"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a freight ship: having a small cargo capacity (less than 40,000 DWT); belonging to the handysize class",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The hand",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(mostly used by Germans) Synonym of mobile phone",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ready to hand"
+    ],
+    "ant": [
+     "awkward"
+    ],
+    "fam": [
+     "handiness",
+     "hand",
+     "handyman",
+     "handily"
+    ],
+    "coll": [
+     "come in handy"
+    ]
+   }
+  },
+  {
+   "key": "B1:skyscraper",
+   "en": "skyscraper",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "небоскрёб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skyscraper is a very tall building",
+     "ru": "небоскрёб"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything very tall or high",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:jug",
+   "en": "jug",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кувшин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jug is a large container for liquids, usually with a wide mouth",
+     "ru": "кувшин"
+    },
+    {
+     "pos": "noun",
+     "def": "The amount that a jug can hold",
+     "ru": "кувшин"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of large, high-powered vacuum tube",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An upright electric kettle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "stew in an earthenware jug",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To utter a sound like \"jug\", as certain birds do, especially the nightingale",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pocket money",
+   "en": "pocket money",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "карманные деньги",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small sum of money given to a child, by a parent or guardian; an allowance",
+     "ru": "карманные деньги"
+    },
+    {
+     "pos": "noun",
+     "def": "cash for day-to-day spending on incidental expenses",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "allowance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:concerned",
+   "en": "concerned",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "озабоченный; обеспокоенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be concerned about something means to be worried about something",
+     "ru": "озабоченный; обеспокоенный",
+     "ex": "There was a concerned expression on her face as I told her the news."
+    },
+    {
+     "pos": "adj",
+     "def": "To be concerned with something means to be interested in or involved with something",
+     "ru": "причастный",
+     "ex": "The people concerned have been punished."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "worried",
+     "anxious"
+    ],
+    "ant": [
+     "unconcerned",
+     "serene",
+     "tranquil",
+     "placid"
+    ],
+    "fam": [
+     "unconcerned"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ginger",
+   "en": "ginger",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "имбирь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The pungent aromatic rhizome of a tropical Asian herb, Zingiber officinale, used as a spice and as a stimulant and acarminative",
+     "ru": "имбирь"
+    },
+    {
+     "pos": "noun",
+     "def": "The plant that produces this rhizome",
+     "ru": "имбирь"
+    },
+    {
+     "pos": "noun",
+     "def": "Other species belonging to the same family, Zingiberaceae, especially those of the genus Zingiber",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A ginger is someone with reddish brown hair",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having hair or fur of this color",
+     "ru": "имбирный",
+     "ex": "a ginger tomcat"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a reddish-brown color",
+     "ru": "рыжий"
+    },
+    {
+     "pos": "verb",
+     "def": "To add ginger to",
+     "ru": "приправлять имбирём"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gingerbread"
+    ],
+    "coll": [
+     "ginger ale",
+     "ginger nut",
+     "ginger pop",
+     "red ginger"
+    ]
+   }
+  },
+  {
+   "key": "B1:moss",
+   "en": "moss",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "мох",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Moss is a kind of plant that grows on the ground or other kind of surface and is usually green",
+     "ru": "мох"
+    },
+    {
+     "pos": "noun",
+     "def": "Any alga, lichen, bryophyte, or other plant of seemingly simple structure",
+     "ru": null,
+     "ex": "Spanish moss"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind or species of such plants",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bog; a fen",
+     "ru": null,
+     "ex": "the mosses of the Scottish border"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is mossed, it becomes covered in moss",
+     "ru": "покрывать мхом",
+     "ex": "An oak whose boughs were mossed with age."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover (something) with moss",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mossy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:handshake",
+   "en": "handshake",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рукопожатие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The grasping of hands by two people when greeting, leave-taking, or making an agreement",
+     "ru": "рукопожатие"
+    },
+    {
+     "pos": "noun",
+     "def": "An exchange of signals between two devices when communications begin in order to ensure synchronization",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform a handshake; to shake hands",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform a handshake with another device",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shake"
+    ],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": [
+     "firm handshake"
+    ]
+   }
+  },
+  {
+   "key": "B1:jade",
+   "en": "jade",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "нефрит; жадеит",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A semiprecious stone, either nephrite or jadeite, generally green or white in color, often used for carving figurines",
+     "ru": "нефрит; жадеит"
+    },
+    {
+     "pos": "noun",
+     "def": "an old or over-worked horse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Jade is a slightly bluish or greyish green colour, similar to polished jade stones",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Jade is a succulent plant (Crassula ovata)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fatigue, tire, or weary (someone or something)",
+     "ru": "утомлять"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a grayish shade of green, typical of jade stones",
+     "ru": "нефритовый"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "nag"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "jade vine",
+     "jade green"
+    ]
+   }
+  },
+  {
+   "key": "B1:chariot",
+   "en": "chariot",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "колесница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A two-wheeled horse-drawn vehicle, used in Bronze Age and Early Iron Age warfare",
+     "ru": "колесница",
+     "ex": "The warriors rode into battle on a horse-drawn chariot."
+    },
+    {
+     "pos": "noun",
+     "def": "a light four-wheel horse-drawn ceremonial carriage",
+     "ru": "карета"
+    },
+    {
+     "pos": "noun",
+     "def": "The rook piece",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you are charioting, you are riding in a chariot",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "transport in a chariot",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "car"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:inscribe",
+   "en": "inscribe",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "начертать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you inscribe onto something, you write or cut words onto a stone or other surface",
+     "ru": "начертать",
+     "ex": "I inscribed the book with a message for Kate."
+    },
+    {
+     "pos": "verb",
+     "def": "To dedicate to someone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enter on a document or list; to enroll",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To draw a circle, sphere, etc. inside a polygon, polyhedron, etc. and tangent to all its sides",
+     "ru": "вписать; вписывать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "grave",
+     "scratch"
+    ],
+    "ant": [],
+    "fam": [
+     "inscription"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:turning",
+   "en": "turning",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "поворот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "At hockey, a foul committed by a player attempting to hit the ball who interposes their body between the ball and an opposing player trying to do the same",
+     "ru": "поворот"
+    },
+    {
+     "pos": "noun",
+     "def": "A turn or deviation from a straight course",
+     "ru": null,
+     "ex": "Take the second turning on the left."
+    },
+    {
+     "pos": "noun",
+     "def": "The cutting of wood or metal on a lathe to shape it as needed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the four eras, each lasting for about 21 years, that make up a saeculum according to the Strauss-Howe generational theory",
+     "ru": null,
+     "ex": "Howe and Strauss predicted that in the Fourth Turning, Millennials would unite behind their president."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "turn"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "turning away",
+     "table turning",
+     "turning point"
+    ]
+   }
+  },
+  {
+   "key": "B1:hearty",
+   "en": "hearty",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "сердечный; душевный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Cheerful; vivacious",
+     "ru": "сердечный; душевный",
+     "ex": "a hearty fellow"
+    },
+    {
+     "pos": "adj",
+     "def": "Exhibiting strength; firm; courageous",
+     "ru": "здоровый; крепкий",
+     "ex": "a hearty handshake; a hearty timber"
+    },
+    {
+     "pos": "adj",
+     "def": "Warm and cordial towards another person",
+     "ru": null,
+     "ex": "a hearty welcome; hearty in supporting the government."
+    },
+    {
+     "pos": "adj",
+     "def": "Promoting strength; nourishing",
+     "ru": "обильный; сытный",
+     "ex": "hearty food"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "heart",
+     "heartily"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:misery",
+   "en": "misery",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "страдание; горе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Misery is great unhappiness or sadness",
+     "ru": "страдание; горе",
+     "ex": "Ever since his wife left him you can see the misery on his face."
+    },
+    {
+     "pos": "noun",
+     "def": "A misery is an event that causes misery; a disaster",
+     "ru": "невзгоды"
+    },
+    {
+     "pos": "noun",
+     "def": "poverty",
+     "ru": "бедность; нищета"
+    },
+    {
+     "pos": "noun",
+     "def": "A bodily ache or pain",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "wretchedness",
+     "miserableness",
+     "grief"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mountain misery",
+     "misery index",
+     "misery porn",
+     "misery lit"
+    ]
+   }
+  }
+ ]
+}

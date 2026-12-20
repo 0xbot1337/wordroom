@@ -1,0 +1,1137 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:option",
+   "en": "option",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вариант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An option is a choice",
+     "ru": "вариант"
+    },
+    {
+     "pos": "noun",
+     "def": "The freedom or right to choose",
+     "ru": "выбор"
+    },
+    {
+     "pos": "noun",
+     "def": "the right to buy or sell property at an agreed price; the right is purchased and if it is not exercised by a stated date the money is forfeited",
+     "ru": "опцион"
+    },
+    {
+     "pos": "noun",
+     "def": "The acquiring or retention of a nationality through personal choice as a right, bypassing selective legal mechanisms for naturalization",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To purchase an option on something",
+     "ru": null,
+     "ex": "The new novel was optioned by the film studio, but they'll probably never decide to make a movie from it."
+    },
+    {
+     "pos": "verb",
+     "def": "To configure, by setting an option",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "choice",
+     "alternative"
+    ],
+    "ant": [],
+    "fam": [
+     "opt",
+     "optional"
+    ],
+    "coll": [
+     "best option",
+     "first option",
+     "third option",
+     "consider an option"
+    ]
+   }
+  },
+  {
+   "key": "B1:treatment",
+   "en": "treatment",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A treatment is an action, usually by a doctor, to make somebody healthy",
+     "ru": "лечение",
+     "ex": "He still has nightmares resulting from the abusive treatment he received from his captors."
+    },
+    {
+     "pos": "noun",
+     "def": "Medical care for an illness or injury",
+     "ru": "лечение; терапия",
+     "ex": "A treatment or cure is applied after a medical problem has already started."
+    },
+    {
+     "pos": "noun",
+     "def": "The use of a substance or process to preserve or give particular properties to something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A treatise; a formal written description or characterization of a subject",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "intervention"
+    ],
+    "ant": [],
+    "fam": [
+     "treat"
+    ],
+    "coll": [
+     "full treatment",
+     "shock treatment",
+     "beauty treatment",
+     "silent treatment",
+     "medical treatment",
+     "receive treatment",
+     "effective treatment"
+    ]
+   }
+  },
+  {
+   "key": "B1:content",
+   "en": "content",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "содержание; суть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Content is the feeling of being happy and satisfied",
+     "ru": "содержание; суть",
+     "ex": "They were in a state of sleepy content after supper."
+    },
+    {
+     "pos": "noun",
+     "def": "Subject matter; semantic information (or a portion or body thereof); that which is contained in writing, speech, video, etc",
+     "ru": "содержание; сущность",
+     "ex": "Although eloquently delivered, the content of the speech was objectionable."
+    },
+    {
+     "pos": "noun",
+     "def": "The contents of a container, such as a bag, a file, a book etc., are the things that are in it",
+     "ru": "содержание"
+    },
+    {
+     "pos": "noun",
+     "def": "That which contents or satisfies; that which if attained would make one happy",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make content",
+     "ru": "удовлетворять",
+     "ex": "You can't have any more. You'll have to content yourself with what you already have."
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is content, they are happy and satisfied",
+     "ru": "довольный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "contents",
+     "pleasure",
+     "satisfaction"
+    ],
+    "ant": [],
+    "fam": [
+     "contentment",
+     "discontent"
+    ],
+    "coll": [
+     "heat content",
+     "latent content",
+     "cognitive content",
+     "fat content",
+     "alcoholic content"
+    ]
+   }
+  },
+  {
+   "key": "B1:measure",
+   "en": "measure",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A limit that cannot be exceeded; a bound. (Now chiefly in set phrases.)",
+     "ru": "мера",
+     "ex": "Mom's rage has no measure."
+    },
+    {
+     "pos": "noun",
+     "def": "A receptacle or vessel of a standard size, capacity etc. as used to deal out specific quantities of some substance",
+     "ru": "мера; мерка",
+     "ex": "a measure of salt"
+    },
+    {
+     "pos": "noun",
+     "def": "An (unspecified) portion or quantity",
+     "ru": "количество; мера"
+    },
+    {
+     "pos": "noun",
+     "def": "A measure of something is a way to judge or assess it",
+     "ru": "критерий; мерило",
+     "ex": "By what measure should we judge the performance of our teachers?"
+    },
+    {
+     "pos": "verb",
+     "def": "To ascertain the quantity of a unit of material via calculated comparison with respect to a standard",
+     "ru": "измерять; мерить",
+     "ex": "We measured the temperature with a thermometer."
+    },
+    {
+     "pos": "verb",
+     "def": "have certain dimensions",
+     "ru": null,
+     "ex": "The window measured two square feet."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "step"
+    ],
+    "ant": [],
+    "fam": [
+     "measurement",
+     "measurable",
+     "countermeasure"
+    ],
+    "coll": [
+     "dry measure",
+     "long measure",
+     "tape measure",
+     "yard measure",
+     "extreme measures",
+     "beyond measure",
+     "measure the length",
+     "measure the diameter"
+    ]
+   }
+  },
+  {
+   "key": "B1:percent",
+   "en": "percent",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "процент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "You use percent show the number of parts out of a hundred. The symbol for percent is %",
+     "ru": "процент"
+    },
+    {
+     "pos": "noun",
+     "def": "A percentage, a proportion (especially per hundred)",
+     "ru": null,
+     "ex": "only a small percent attain the top ranks"
+    },
+    {
+     "pos": "noun",
+     "def": "The percent sign, %",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An annuity or security with a certain fixed and guaranteed annual percentage rate of return or percentage dividend",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "For every hundred ",
+     "ru": null,
+     "ex": "10 percent off all swimwear this week!"
+    },
+    {
+     "pos": "phrase",
+     "def": "Per hundred",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "percentage",
+     "pct",
+     "per centum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "one percent",
+     "ten percent",
+     "percent sign",
+     "fifty percent"
+    ]
+   }
+  },
+  {
+   "key": "B1:contain",
+   "en": "contain",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "содержать; вмещать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To hold inside",
+     "ru": "содержать; вмещать",
+     "ex": "The brown box contains three stacks of books."
+    },
+    {
+     "pos": "verb",
+     "def": "To include as a part",
+     "ru": "содержать",
+     "ex": "Most of the meals they offer contain meat."
+    },
+    {
+     "pos": "verb",
+     "def": "To put constraints upon; to restrain; to confine; to keep within bounds",
+     "ru": "сдержать; сдерживать",
+     "ex": "I'm so excited, I can hardly contain myself!"
+    },
+    {
+     "pos": "verb",
+     "def": "To have as an element or subset",
+     "ru": null,
+     "ex": "A group contains a unique inverse for each of its elements."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hold",
+     "comprise",
+     "incorporate",
+     "enclose",
+     "include",
+     "accommodate"
+    ],
+    "ant": [],
+    "fam": [
+     "content",
+     "continent",
+     "container",
+     "containment"
+    ],
+    "coll": [
+     "contain oneself",
+     "contain nutrients",
+     "contain the damage",
+     "contain the spread",
+     "contain your anger"
+    ]
+   }
+  },
+  {
+   "key": "B1:benefit",
+   "en": "benefit",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "польза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An advantage; help or aid from something",
+     "ru": "польза",
+     "ex": "She can't read, so the voice recording was made for her benefit."
+    },
+    {
+     "pos": "noun",
+     "def": "A payment made in accordance with an insurance policy or a public assistance scheme",
+     "ru": "пособие; социальная помощь"
+    },
+    {
+     "pos": "noun",
+     "def": "a performance to raise money for a charitable cause",
+     "ru": "бенефис"
+    },
+    {
+     "pos": "noun",
+     "def": "Intended audience (as for the benefit of)",
+     "ru": null,
+     "ex": "The whole scene was staged for his benefit, and it completely fooled him."
+    },
+    {
+     "pos": "verb",
+     "def": "If you benefit from something, you get something good from it",
+     "ru": "пойти на пользу"
+    },
+    {
+     "pos": "verb",
+     "def": "be beneficial for",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "help",
+     "advantage",
+     "aid",
+     "assistance",
+     "percentage",
+     "boon"
+    ],
+    "ant": [
+     "detriment",
+     "harm",
+     "obstacle",
+     "disadvantage"
+    ],
+    "fam": [
+     "beneficial"
+    ],
+    "coll": [
+     "tax benefit",
+     "sick benefit",
+     "benefit album",
+     "death benefit",
+     "fringe benefit",
+     "the benefit of the doubt"
+    ]
+   }
+  },
+  {
+   "key": "B1:supply",
+   "en": "supply",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "запас; припасы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A supply is an amount of something that you can use when you need it",
+     "ru": "запас; припасы",
+     "ex": "A supply of good drinking water is essential."
+    },
+    {
+     "pos": "noun",
+     "def": "Supply is the act or system of supplying something",
+     "ru": "снабжение; поставка"
+    },
+    {
+     "pos": "noun",
+     "def": "Provisions",
+     "ru": "припасы",
+     "ex": "They are busy laying in supplies for the coming winter."
+    },
+    {
+     "pos": "noun",
+     "def": "An amount of money provided, as by Parliament or Congress, to meet the annual national expenditures",
+     "ru": null,
+     "ex": "to vote supplies"
+    },
+    {
+     "pos": "verb",
+     "def": "If you supply something, you make it available, usually regularly",
+     "ru": "снабжать; снабдить",
+     "ex": "to supply money for the war"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish or equip with",
+     "ru": "снабжать; снабдить",
+     "ex": "to supply a furnace with fuel; to supply soldiers with ammunition"
+    },
+    {
+     "pos": "adv",
+     "def": "In a supple way",
+     "ru": "гибко"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "furnish"
+    ],
+    "ant": [
+     "demand"
+    ],
+    "fam": [
+     "supplier",
+     "resupply"
+    ],
+    "coll": [
+     "supply line",
+     "supply ship",
+     "money supply",
+     "water supply"
+    ]
+   }
+  },
+  {
+   "key": "B1:growth",
+   "en": "growth",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рост; развитие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of growing (getting bigger); an increase in size, number, value, or strength",
+     "ru": "рост; развитие",
+     "ex": "Nanoelectronics is one of the area's few growth industries."
+    },
+    {
+     "pos": "noun",
+     "def": "An increase in psychological strength or resilience; an increased ability to overcome adversity",
+     "ru": null,
+     "ex": "Struggle, disappointment, and criticism all contribute to a person's growth."
+    },
+    {
+     "pos": "noun",
+     "def": "something grown or growing",
+     "ru": "рост; прирост"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that grows or has grown; a mass that is not normal, such as a tumor",
+     "ru": "отросток; поросль"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "growing",
+     "increase",
+     "development",
+     "maturation",
+     "expansion",
+     "enlargement"
+    ],
+    "ant": [
+     "reduction",
+     "decrease",
+     "contraction"
+    ],
+    "fam": [
+     "grow",
+     "undergrowth",
+     "outgrowth"
+    ],
+    "coll": [
+     "economic growth",
+     "personal growth",
+     "rapid growth",
+     "growth rate",
+     "encourage growth"
+    ]
+   }
+  },
+  {
+   "key": "B1:launch",
+   "en": "launch",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "запускать; запустить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "propel with force",
+     "ru": "запускать; запустить"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a vessel) to move or slide from the land or a larger vessel into the water; to set afloat",
+     "ru": null,
+     "ex": "The navy launched another ship."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to begin its flight upward from the ground",
+     "ru": null,
+     "ex": "NASA launched several unmanned rockets before launching any of the Mercury astronauts."
+    },
+    {
+     "pos": "verb",
+     "def": "To send out; to start (someone) on a mission or project; to give a start to (something); to put in operation",
+     "ru": null,
+     "ex": "Our business launched a new project."
+    },
+    {
+     "pos": "noun",
+     "def": "The movement of a vessel from land into the water; especially, the sliding on ways from the stocks on which it is built. (Compare: to splash a ship.)",
+     "ru": "спуск"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or fact of launching ",
+     "ru": "запуск"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "found",
+     "establish",
+     "set up"
+    ],
+    "ant": [],
+    "fam": [
+     "launcher",
+     "relaunch"
+    ],
+    "coll": [
+     "launch time",
+     "launch into",
+     "launch game",
+     "book launch",
+     "launch pad",
+     "launch a campaign"
+    ]
+   }
+  },
+  {
+   "key": "B1:resource",
+   "en": "resource",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ресурс; ресурсы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that one uses to achieve an objective, e.g. raw materials or personnel",
+     "ru": "ресурс; ресурсы"
+    },
+    {
+     "pos": "noun",
+     "def": "A person's capacity to deal with difficulty",
+     "ru": null,
+     "ex": "a man or woman of resource"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that can be used to help achieve an aim, especially a book, equipment, etc. that provides information for teachers and students",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Hardware or software that is accessible by a computer, network, or another object connected to a computer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you resource something, you source it again",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To source anew or differently; to find or provide a new source for",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "source",
+     "resourceful"
+    ],
+    "coll": [
+     "resource energy",
+     "resource fair",
+     "natural resources",
+     "human resources"
+    ]
+   }
+  },
+  {
+   "key": "B1:disease",
+   "en": "disease",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "болезнь; заболевание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If a person, animal, or plant is ill, it has a disease",
+     "ru": "болезнь; заболевание",
+     "ex": "The tomato plants had some kind of disease that left their leaves splotchy and their fruit withered."
+    },
+    {
+     "pos": "noun",
+     "def": "A lack of ease; uneasiness; trouble; vexation; disquiet",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any abnormal or harmful condition, as of society, people's attitudes, way of living etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To infect with a disease",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "illness",
+     "sickness",
+     "disorder",
+     "ailment"
+    ],
+    "ant": [
+     "health",
+     "wellness"
+    ],
+    "fam": [
+     "ease"
+    ],
+    "coll": [
+     "eye disease",
+     "tin disease",
+     "leaf disease",
+     "loco disease",
+     "heart disease",
+     "infectious disease",
+     "deadly disease",
+     "disease vector",
+     "prevent disease"
+    ]
+   }
+  },
+  {
+   "key": "B1:potential",
+   "en": "potential",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "потенциал; возможности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A currently unrealized ability ",
+     "ru": "потенциал; возможности",
+     "ex": "Even from a young age it was clear that she had the potential to become a great musician."
+    },
+    {
+     "pos": "noun",
+     "def": "the difference in electrical charge between two points in a circuit expressed in volts",
+     "ru": "потенциал"
+    },
+    {
+     "pos": "noun",
+     "def": "The gravitational potential: the radial (irrotational, static) component of a gravitational field",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A verbal construction or form stating something is possible or probable",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "existing in possibility",
+     "ru": "возможный; потенциальный"
+    },
+    {
+     "pos": "adj",
+     "def": "irrotational",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "potency",
+     "potentiality",
+     "possible"
+    ],
+    "ant": [
+     "matter",
+     "phenomenon"
+    ],
+    "fam": [
+     "potent",
+     "potentially"
+    ],
+    "coll": [
+     "potential drop",
+     "potential unit",
+     "action potential",
+     "full potential",
+     "great potential",
+     "potential buyer"
+    ]
+   }
+  },
+  {
+   "key": "B1:reduce",
+   "en": "reduce",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "сокращать; уменьшать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To bring down the size, quantity, quality, value or intensity of something; to diminish, to lower",
+     "ru": "сокращать; уменьшать",
+     "ex": "to reduce weight, speed, heat, expenses, price, personnel etc."
+    },
+    {
+     "pos": "verb",
+     "def": "To bring to an inferior rank; to degrade, to demote",
+     "ru": "понизить; понижать",
+     "ex": "to reduce a sergeant to the ranks"
+    },
+    {
+     "pos": "verb",
+     "def": "To lose weight",
+     "ru": "худеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To humble; to conquer; to subdue; to capture",
+     "ru": null,
+     "ex": "to reduce a province or a fort"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cut",
+     "trim",
+     "decrease"
+    ],
+    "ant": [
+     "gain",
+     "blow up",
+     "increase",
+     "enlarge"
+    ],
+    "fam": [
+     "reduction",
+     "reducing",
+     "reducer",
+     "reducible"
+    ],
+    "coll": [
+     "beta reduce",
+     "reduce the risk",
+     "reduce speed",
+     "reduce weight",
+     "reduce emissions",
+     "reduce costs",
+     "reduce pollution",
+     "reduce unemployment",
+     "reduce waste"
+    ]
+   }
+  },
+  {
+   "key": "B1:anti",
+   "en": "anti",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "против",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Opposed to something",
+     "ru": "против"
+    },
+    {
+     "pos": "adj",
+     "def": "That has a torsion angle between 90° and 180°",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person opposed to a concept or principle",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "pro"
+    ],
+    "fam": [],
+    "coll": [
+     "anti-aging cream",
+     "anti-inflammatory drug"
+    ]
+   }
+  },
+  {
+   "key": "B1:location",
+   "en": "location",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "местоположение; место",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A particular point or place in physical space",
+     "ru": "местоположение; место"
+    },
+    {
+     "pos": "noun",
+     "def": "A location is a place or a site",
+     "ru": "размещение"
+    },
+    {
+     "pos": "noun",
+     "def": "An apartheid-era urban area populated by non-white people; a township",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An administrative region in Kenya, below counties and subcounties, and further divided into sublocations",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "studio"
+    ],
+    "fam": [
+     "locate",
+     "relocation"
+    ],
+    "coll": [
+     "change of location",
+     "exact location",
+     "convenient location",
+     "central location"
+    ]
+   }
+  },
+  {
+   "key": "B1:positive",
+   "en": "positive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "положительный; позитивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Included, present, characterized by affirmation",
+     "ru": "положительный; позитивный"
+    },
+    {
+     "pos": "adj",
+     "def": "Formally laid down",
+     "ru": "положительный; позитивный"
+    },
+    {
+     "pos": "adj",
+     "def": "Fully assured in opinion",
+     "ru": null,
+     "ex": "I’m absolutely positive you've spelt that wrong."
+    },
+    {
+     "pos": "adj",
+     "def": "Stated definitively and without qualification",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A favourable point or characteristic",
+     "ru": "позитив",
+     "ex": "Not a bad situation when we weigh all the positives."
+    },
+    {
+     "pos": "noun",
+     "def": "A thing capable of being affirmed; something real or actual",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "negative",
+     "neutral"
+    ],
+    "fam": [
+     "positivity",
+     "positiveness",
+     "positively"
+    ],
+    "coll": [
+     "positive development",
+     "hiv positive",
+     "false positive",
+     "positive attitude",
+     "positive feedback",
+     "positive impact",
+     "positive effect",
+     "positive influence",
+     "positive reinforcement",
+     "positive vibes"
+    ]
+   }
+  },
+  {
+   "key": "B1:despite",
+   "en": "despite",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "несмотря на",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "In spite of, notwithstanding",
+     "ru": "несмотря на",
+     "ex": "Despite being a near-mirror image my of right, my left hand is terrible at these stuff."
+    },
+    {
+     "pos": "noun",
+     "def": "Evil feeling; malice, spite, annoyance",
+     "ru": "презрение"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:completely",
+   "en": "completely",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "совершенно; полностью",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When something is completely some quality, it is absolutely that quality, in every way",
+     "ru": "совершенно; полностью",
+     "ex": "Please completely fill in the box for your answer, using a number “2” pencil."
+    },
+    {
+     "pos": "adv",
+     "def": "To the fullest extent or degree; totally",
+     "ru": "совсем; совершенно",
+     "ex": "He is completely mad."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "all",
+     "right",
+     "whole",
+     "totally",
+     "fully",
+     "entirely"
+    ],
+    "ant": [],
+    "fam": [
+     "complete"
+    ],
+    "coll": [
+     "completely agree",
+     "completely insane",
+     "completely mad",
+     "completely wrong",
+     "completely different",
+     "completely alone",
+     "completely empty",
+     "completely normal",
+     "completely free",
+     "completely useless",
+     "completely confused",
+     "completely blind"
+    ]
+   }
+  },
+  {
+   "key": "B1:previous",
+   "en": "previous",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "предыдущий; прошлый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something happened at a previous time, it happened before a particular time",
+     "ru": "предыдущий; прошлый",
+     "ex": "He is no better than the previous Prime Minister."
+    },
+    {
+     "pos": "adj",
+     "def": "too soon or too hasty",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An existing criminal record (short for \"previous convictions\")",
+     "ru": null,
+     "ex": "It turned out the shoplifter had a lot of previous."
+    },
+    {
+     "pos": "noun",
+     "def": "A record of previous hostility or conflict (between people)",
+     "ru": null,
+     "ex": "The two players refused to shake hands — there's a bit of previous there."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "old",
+     "late",
+     "former"
+    ],
+    "ant": [
+     "next",
+     "following",
+     "future",
+     "succeeding"
+    ],
+    "fam": [
+     "previously"
+    ],
+    "coll": [
+     "previous to",
+     "previous question",
+     "previous examination",
+     "previous job",
+     "previous lesson",
+     "previous owner"
+    ]
+   }
+  }
+ ]
+}

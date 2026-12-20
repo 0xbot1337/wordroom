@@ -1,0 +1,739 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:incomplete",
+   "en": "incomplete",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неполный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is incomplete, it is not finished",
+     "ru": "неполный",
+     "ex": "Stefania handed in her writing incomplete."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a flower, wanting any of the usual floral organs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A designation of being incomplete",
+     "ru": null,
+     "ex": "He got four incompletes out of five courses last semester."
+    },
+    {
+     "pos": "noun",
+     "def": "A multipart file posted to a Usenet newsgroup that is incomplete and thus unusable",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unfinished",
+     "partial",
+     "imperfect",
+     "short"
+    ],
+    "ant": [
+     "complete"
+    ],
+    "fam": [
+     "complete"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:livestock",
+   "en": "livestock",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "поголовье; скот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Farm animals",
+     "ru": "поголовье; скот"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:infinity",
+   "en": "infinity",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бесконечность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Endlessness, unlimitedness, absence of a beginning, end or limits to size",
+     "ru": "бесконечность",
+     "ex": "concept of infinity"
+    },
+    {
+     "pos": "noun",
+     "def": "A number which is very large compared to some characteristic number",
+     "ru": "бесконечность"
+    },
+    {
+     "pos": "noun",
+     "def": "The symbol ∞",
+     "ru": "бесконечность"
+    },
+    {
+     "pos": "noun",
+     "def": "Infinity is an unknown number. It is only a concept and not a real number",
+     "ru": "бесконечность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "eternity",
+     "infinite",
+     "perpetuity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sports car",
+   "en": "sports car",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "спорткар; спортивный автомобиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An automobile designed for high speed and power, tight handling, and flashy looks",
+     "ru": "спорткар; спортивный автомобиль"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sports"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:precaution",
+   "en": "precaution",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "предосторожность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Precaution refers to previous care and caution taken to ensure safety",
+     "ru": "предосторожность",
+     "ex": "his life was saved by precaution"
+    },
+    {
+     "pos": "noun",
+     "def": "A measure taken beforehand to ward off evil or secure good or success; a precautionary act",
+     "ru": "предосторожность",
+     "ex": "to take precautions against risks of accident"
+    },
+    {
+     "pos": "verb",
+     "def": "To warn or caution beforehand",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "safeguard",
+     "guard",
+     "security",
+     "protection"
+    ],
+    "ant": [],
+    "fam": [
+     "precautionary"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:constructive",
+   "en": "constructive",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "конструктивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Carefully considered and meant to be helpful",
+     "ru": "конструктивный"
+    },
+    {
+     "pos": "adj",
+     "def": "When something is constructive, it is usually carefully considered and meant to be helpful",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Serving a useful purpose",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not direct or expressed, but inferred",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "destructive"
+    ],
+    "fam": [
+     "construct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:comprehend",
+   "en": "comprehend",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "понимать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you comprehend something, you understand its meaning or importance",
+     "ru": "понимать",
+     "ex": "I just can't comprehend how someone could be a butcher and vegetarian at the same time."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dig",
+     "grasp",
+     "compass",
+     "savvy",
+     "apprehend",
+     "see"
+    ],
+    "ant": [],
+    "fam": [
+     "comprehension",
+     "comprehensive",
+     "comprehensible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shattered",
+   "en": "shattered",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "разбитый; измотанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Physically broken into pieces",
+     "ru": "разбитый"
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely tired or exhausted",
+     "ru": null,
+     "ex": "I stayed up all night working, and now I'm completely shattered."
+    },
+    {
+     "pos": "adj",
+     "def": "Emotionally defeated or dispirited",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "busted",
+     "broken",
+     "bum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:affirm",
+   "en": "affirm",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "подтверждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To agree, verify or concur; to answer positively",
+     "ru": "подтверждать",
+     "ex": "She affirmed that she would go when I asked her."
+    },
+    {
+     "pos": "verb",
+     "def": "If you affirm someone, you support or encourage them",
+     "ru": null,
+     "ex": "gender-affirming; trans-affirming"
+    },
+    {
+     "pos": "verb",
+     "def": "To assert positively; to tell with confidence; to aver; to maintain as true",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make firm; to confirm, or ratify; especially (law) to assert or confirm, as a judgment, decree, or order, brought before an appellate court for review",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Yes; true; correct",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "support",
+     "confirm",
+     "sustain",
+     "corroborate",
+     "substantiate"
+    ],
+    "ant": [
+     "negate",
+     "deny",
+     "invalidate",
+     "repudiate"
+    ],
+    "fam": [
+     "affirmation",
+     "affirmative",
+     "reaffirm"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:asthma",
+   "en": "asthma",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "астма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Asthma is a respiratory condition where the airways narrow and cause difficulty in breathing",
+     "ru": "астма"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "asthmatic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:incapable",
+   "en": "incapable",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неспособный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are incapable of doing something, you are unable to do it",
+     "ru": "неспособный",
+     "ex": "A pint glass is incapable of holding more than a pint of liquid."
+    },
+    {
+     "pos": "adj",
+     "def": "Not in a state to receive; not receptive; not susceptible; not able to admit",
+     "ru": null,
+     "ex": "incapable of pain, or pleasure; incapable of stain or injury"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unable"
+    ],
+    "ant": [
+     "capable"
+    ],
+    "fam": [
+     "capable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:censor",
+   "en": "censor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "цензор; цензурировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A censor is one of the two magistrates first did a census of citizens",
+     "ru": "цензор",
+     "ex": "The Ancient Roman censors were part of the cursus honorum, a series of public offices held during a political career, like consuls and praetors."
+    },
+    {
+     "pos": "noun",
+     "def": "An official responsible for the removal or suppression of objectionable material or sensitive content in books, films, correspondence, and other media",
+     "ru": "цензор",
+     "ex": "The headmaster was an even stricter censor of his boarding pupils’ correspondence than the enemy censors had been of his own when the country was occupied."
+    },
+    {
+     "pos": "noun",
+     "def": "A high-ranking official who was responsible for the supervision of subordinate government officials",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A censor is a college or university official whose job may be different things",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To review for, and if necessary to remove or suppress, content from books, films, correspondence, and other media which is regarded as objectionable ",
+     "ru": "подвергать цензуре; цензурировать",
+     "ex": "The people responsible for censoring films have seen some startling things in their time."
+    },
+    {
+     "pos": "verb",
+     "def": "To partially obscure an observation",
+     "ru": null,
+     "ex": "Early dropout is one cause of right-censoring."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "censorship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fungus",
+   "en": "fungus",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "грибок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A eukaryotic organism of the kingdom Fungi typically having chitin cell walls but no chlorophyll or plastids. Fungi may be unicellular or multicellular",
+     "ru": "грибок"
+    },
+    {
+     "pos": "noun",
+     "def": "The flesh of such an organism",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fungal",
+     "fungicide"
+    ],
+    "coll": [
+     "bracket fungus"
+    ]
+   }
+  },
+  {
+   "key": "C1:full moon",
+   "en": "full moon",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "полнолуние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The phase of the moon when it is in opposition to the sun and its full disc is therefore visible",
+     "ru": "полнолуние"
+    },
+    {
+     "pos": "noun",
+     "def": "the time when the Moon is fully illuminated",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "full"
+    ],
+    "ant": [
+     "new moon"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pasture",
+   "en": "pasture",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пастбище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "land covered with grass. there are cattle or sheep",
+     "ru": "пастбище"
+    },
+    {
+     "pos": "noun",
+     "def": "a field covered with grass or herbage and suitable for grazing by livestock",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move animals into a pasture",
+     "ru": "пасти"
+    },
+    {
+     "pos": "verb",
+     "def": "To feed, especially on growing grass; to supply grass as food for",
+     "ru": null,
+     "ex": "The farmer pastures fifty oxen."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lea"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:good times",
+   "en": "good times",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хорошие времена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A period of prosperity or happiness",
+     "ru": "хорошие времена",
+     "ex": "Let the good times roll!"
+    },
+    {
+     "pos": "interj",
+     "def": "Referring to a specific period of time, whether the speaker’s present circumstances or a past era recalled with nostalgia, as agreeable or enjoyable",
+     "ru": null,
+     "ex": "That was back when we were young and didn't know any better. Good times!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:conference room",
+   "en": "conference room",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "конференц-зал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dedicated room in an office, hotel, or similar building that is used for formal meetings, presentations and business conferences",
+     "ru": "конференц-зал"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sweetie",
+   "en": "sweetie",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "дорогуша; милый",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who is much loved",
+     "ru": "дорогуша"
+    },
+    {
+     "pos": "noun",
+     "def": "A sweetie is someone who is sweet; they are kind and affectionate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Another word for candy",
+     "ru": null,
+     "ex": "Can I have a box of sweeties for being a good boy?"
+    },
+    {
+     "pos": "noun",
+     "def": "A fruit that is a crossbreed between a grapefruit and a pomelo, originating in Israel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sweetheart",
+     "honey",
+     "steady"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mop",
+   "en": "mop",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "швабра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tool used for cleaning floors or similar things, made of cloth",
+     "ru": "швабра"
+    },
+    {
+     "pos": "noun",
+     "def": "A wash with a mop; the act of mopping",
+     "ru": null,
+     "ex": "He gave the floor a quick mop to soak up the spilt juice."
+    },
+    {
+     "pos": "noun",
+     "def": "A head of hair",
+     "ru": null,
+     "ex": "He ran a comb through his mop and hurried out the door."
+    },
+    {
+     "pos": "noun",
+     "def": "A squeezable high-flow paint marker with an extra-wide felt or foam tip",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To rub, scrub, clean or wipe with a mop",
+     "ru": null,
+     "ex": "to mop (or scrub) a floor"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a wry expression with the mouth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "swab"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mop the kitchen"
+    ]
+   }
+  },
+  {
+   "key": "C1:alley",
+   "en": "alley",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "переулок; аллея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A narrow street or passageway, especially one through the middle of a block giving access to the rear of lots of buildings",
+     "ru": "переулок; аллея",
+     "ex": "The parking lot to my friend's apartment building is in the alley."
+    },
+    {
+     "pos": "noun",
+     "def": "A walk or passage in a garden or park, bordered by rows of trees or bushes",
+     "ru": "аллея"
+    },
+    {
+     "pos": "noun",
+     "def": "The area between the outfielders",
+     "ru": null,
+     "ex": "He hit one deep into the alley."
+    },
+    {
+     "pos": "noun",
+     "def": "An alley is a place where people go bowling",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alleyway"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

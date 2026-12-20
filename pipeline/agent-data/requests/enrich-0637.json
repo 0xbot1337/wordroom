@@ -1,0 +1,762 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:respectfully",
+   "en": "respectfully",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "уважительно; почтительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a respectful manner",
+     "ru": "уважительно; почтительно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "respectful"
+    ],
+    "coll": [
+     "respectfully disagree"
+    ]
+   }
+  },
+  {
+   "key": "C1:disruptive",
+   "en": "disruptive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "разрушительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is disruptive, it interrupts something and causes it to pause or stop",
+     "ru": "разрушительный",
+     "ex": "Children who exhibit disruptive behaviour may be expelled from school."
+    },
+    {
+     "pos": "adj",
+     "def": "Causing major change, as in a market",
+     "ru": null,
+     "ex": "disruptive technologies"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "troubled",
+     "turbulent",
+     "tumultuous",
+     "destructive"
+    ],
+    "ant": [],
+    "fam": [
+     "disrupt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:glossy",
+   "en": "glossy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "блестящий; глянцевый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is glossy, it has a smooth and/or bright surface",
+     "ru": "блестящий; глянцевый",
+     "ex": "glossy hair"
+    },
+    {
+     "pos": "adj",
+     "def": "Attention-grabbing and superficially attractive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A glossy is a magazine with a glossy cover",
+     "ru": null,
+     "ex": "The supermarket glossies are full of celebrity gossip and fad diets."
+    },
+    {
+     "pos": "noun",
+     "def": "A glossy photograph",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gilded"
+    ],
+    "ant": [
+     "matte",
+     "flat"
+    ],
+    "fam": [],
+    "coll": [
+     "glossy magazine"
+    ]
+   }
+  },
+  {
+   "key": "C1:oust",
+   "en": "oust",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "выгонять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you oust a person, you remove them from a position of power",
+     "ru": "выгонять",
+     "ex": "The protesters became so noisy that they were finally ousted from the meeting."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "expel",
+     "dismiss",
+     "exclude",
+     "banish",
+     "eject"
+    ],
+    "ant": [
+     "accept",
+     "shelter",
+     "harbor"
+    ],
+    "fam": [
+     "ouster"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mythical",
+   "en": "mythical",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "мифический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is mythical it is from a myth (a story about gods)",
+     "ru": "мифический",
+     "ex": "mythical creature"
+    },
+    {
+     "pos": "adj",
+     "def": "Not real; false or fabricated",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Very rare",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "mythic",
+     "fabulous",
+     "mythological"
+    ],
+    "ant": [],
+    "fam": [
+     "myth"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:yikes",
+   "en": "yikes",
+   "pos": "interj",
+   "level": "C1+",
+   "ru": "ай; ой",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Expression of empathy with unpleasant or undesirable circumstances",
+     "ru": "ай; ой",
+     "ex": "John has lost his job and can't pay his mortgage; yikes!"
+    },
+    {
+     "pos": "interj",
+     "def": "Expression of shock and alarm",
+     "ru": null,
+     "ex": "Yikes! A monster!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:supremacist",
+   "en": "supremacist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сторонник превосходства",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An advocate of supremacism, a supporter of the belief that some groups should control others",
+     "ru": "сторонник превосходства"
+    },
+    {
+     "pos": "adj",
+     "def": "Supportive of supremacism, the belief that some groups should control others",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "racist"
+    ],
+    "ant": [],
+    "fam": [
+     "supremacy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:barrage",
+   "en": "barrage",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "заграждение; огневой вал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A barrage is an artificial structure, such as a dam, in a river that is designed to prevent floods or to provide hydroelectrical power",
+     "ru": "заграждение; огневой вал"
+    },
+    {
+     "pos": "noun",
+     "def": "A concentrated discharge of projectile weapons",
+     "ru": "огневой вал; заградительный огонь"
+    },
+    {
+     "pos": "noun",
+     "def": "An overwhelming outburst of words, especially of criticism",
+     "ru": "поток; шквал"
+    },
+    {
+     "pos": "noun",
+     "def": "A \"next hit wins\" contest to determine the winner of a bout in case of a tie",
+     "ru": "барраж"
+    },
+    {
+     "pos": "verb",
+     "def": "To direct a barrage at",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bombardment",
+     "onslaught",
+     "outpouring",
+     "dam"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:solidify",
+   "en": "solidify",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "укреплять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To concentrate; consolidate, reinforce",
+     "ru": "укреплять"
+    },
+    {
+     "pos": "verb",
+     "def": "If something solidifies, it is converted into a solid body",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "become solid",
+     "ru": "затвердевать; твердеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To transform an open compound into a closed compound (solid compound)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "set"
+    ],
+    "ant": [],
+    "fam": [
+     "solid"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:homelessness",
+   "en": "homelessness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бездомность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Homelessness is the state of being homeless",
+     "ru": "бездомность"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "homeless"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pertain",
+   "en": "pertain",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "принадлежать; относиться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "be a part or attribute of",
+     "ru": "принадлежать; относиться",
+     "ex": "That spare wheel pertains to this car."
+    },
+    {
+     "pos": "verb",
+     "def": "be relevant to",
+     "ru": "относиться",
+     "ex": "That question doesn't pertain to the topic, so I'm not going to answer it."
+    },
+    {
+     "pos": "verb",
+     "def": "To apply; to be or remain in place; to continue to be applicable",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be appropriate or suitable",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "concern",
+     "relate",
+     "touch",
+     "refer",
+     "belong"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:swoop",
+   "en": "swoop",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "налетать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a bird swoops, it flies or glides downwards suddenly",
+     "ru": "налетать",
+     "ex": "The lone eagle swooped down into the lake, snatching its prey, a small fish."
+    },
+    {
+     "pos": "verb",
+     "def": "move down on as if in an attack",
+     "ru": null,
+     "ex": "The dog had enthusiastically swooped down on the bone."
+    },
+    {
+     "pos": "verb",
+     "def": "seize or catch with a swooping motion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance, or the act of suddenly plunging downward",
+     "ru": "пике; пикирование"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden act of seizing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stoop",
+     "pounce"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prerequisite",
+   "en": "prerequisite",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "предпосылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A course or topic that must be completed before another course or topic can be started",
+     "ru": "предпосылка",
+     "ex": "Algebra is typically a prerequisite for physics."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is required as necessary or indispensable, or as a prior condition of something else",
+     "ru": null,
+     "ex": "A degree is a prerequisite for entry into this profession."
+    },
+    {
+     "pos": "adj",
+     "def": "required as a prior condition or course of study",
+     "ru": null,
+     "ex": "The prerequisite warm-up to the match was ignored."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "requirement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:therein",
+   "en": "therein",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "здесь",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in that; in that place; in him/her/it",
+     "ru": "здесь"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:triangular",
+   "en": "triangular",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "треугольный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is triangular it has the shape of a triangle",
+     "ru": "треугольный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, triangles",
+     "ru": "треугольный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a triangle as a base; as, a triangular prism, a triangular pyramid",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having three elements or parties; trilateral, tripartite",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "triangle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rebirth",
+   "en": "rebirth",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "возрождение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a second or new birth",
+     "ru": "возрождение"
+    },
+    {
+     "pos": "noun",
+     "def": "Revival, reinvigoration",
+     "ru": "возрождение; оживление"
+    },
+    {
+     "pos": "noun",
+     "def": "Spiritual renewal",
+     "ru": "возрождение"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to be born again, spiritually renewed, or revived",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be born again, spiritually renewed, or revived",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "reincarnation",
+     "revival"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sinus",
+   "en": "sinus",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "пазуха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of various air-filled cavities especially in the bones of the skull",
+     "ru": "пазуха"
+    },
+    {
+     "pos": "noun",
+     "def": "an abnormal passage leading from a suppurating cavity to the body surface",
+     "ru": "свищ; фистула"
+    },
+    {
+     "pos": "noun",
+     "def": "An irregular venous or lymphatic cavity, reservoir, or dilated vessel",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bay of the sea; a recess in the shore",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antic",
+   "en": "antic",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выходка; шут",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ludicrous gesture or act; ridiculous behaviour; caper",
+     "ru": "выходка; шут",
+     "ex": "I'm fed up with your constant antics in class. Please behave yourself!"
+    },
+    {
+     "pos": "noun",
+     "def": "A grotesque performer or clown, buffoon",
+     "ru": "шут; скоморох"
+    },
+    {
+     "pos": "noun",
+     "def": "A caricature",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pose, often exaggerated, in anticipation of an action; for example, a brief squat before jumping",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform antics, to caper",
+     "ru": "паясничать; скоморошничать"
+    },
+    {
+     "pos": "adj",
+     "def": "Playful, funny, absurd",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "joke",
+     "trick",
+     "prank",
+     "caper"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:deviate",
+   "en": "deviate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отклоняться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you deviate, you change course or plans",
+     "ru": "отклоняться"
+    },
+    {
+     "pos": "verb",
+     "def": "To fall outside of, or part from, some norm; to stray",
+     "ru": "отклоняться"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to diverge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A deviate is a person whose behaviour is not acceptable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A value equal to the difference between a measured variable factor and a fixed or algorithmic reference value",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "A deviate act is something that is not part of the usual, accepted standards",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "divert",
+     "veer",
+     "swerve"
+    ],
+    "ant": [
+     "conform"
+    ],
+    "fam": [
+     "deviation",
+     "deviant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rectify",
+   "en": "rectify",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "исправлять; очищать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rectify something, you correct or amend it",
+     "ru": "исправлять; очищать"
+    },
+    {
+     "pos": "verb",
+     "def": "To remedy or fix ",
+     "ru": null,
+     "ex": "to rectify the crisis"
+    },
+    {
+     "pos": "verb",
+     "def": "set straight or right",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "convert into direct current",
+     "ru": "выпрямлять"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rectification",
+     "rectifier"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

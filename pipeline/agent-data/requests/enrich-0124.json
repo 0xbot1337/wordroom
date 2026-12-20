@@ -1,0 +1,864 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:symphony",
+   "en": "symphony",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "симфония",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A symphony is music that is written for an orchestra",
+     "ru": "симфония",
+     "ex": "classical symphony"
+    },
+    {
+     "pos": "noun",
+     "def": "Harmony in music or colour, or a harmonious combination of elements",
+     "ru": null,
+     "ex": "She described the city at night as a symphony of lights and sounds."
+    },
+    {
+     "pos": "noun",
+     "def": "A symphony orchestra",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instrumental introduction or termination to a vocal composition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "symphonic"
+    ],
+    "coll": [
+     "city symphony",
+     "pocket symphony",
+     "famous symphony",
+     "listen to a symphony",
+     "symphony orchestra"
+    ]
+   }
+  },
+  {
+   "key": "A2:department store",
+   "en": "department store",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "универмаг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large store containing many different departments, each of which deals in the sale of different goods or services",
+     "ru": "универмаг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "emporium"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:jelly",
+   "en": "jelly",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "желе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dessert made of sugar and gelatin",
+     "ru": "желе",
+     "ex": "His mother prepared jelly for him and his friends for dessert."
+    },
+    {
+     "pos": "noun",
+     "def": "A savoury substance, derived from meat, that has the same texture as the dessert",
+     "ru": "студень; холодец"
+    },
+    {
+     "pos": "noun",
+     "def": "a preserve made of the jelled juice of fruit",
+     "ru": "желе"
+    },
+    {
+     "pos": "noun",
+     "def": "any substance having the consistency of jelly or gelatin",
+     "ru": null,
+     "ex": "calf's-foot jelly"
+    },
+    {
+     "pos": "verb",
+     "def": "make into jelly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jello",
+     "gelatin"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "jelly baby",
+     "jelly shot",
+     "star jelly",
+     "fruit jelly",
+     "jelly bean",
+     "jelly sweets",
+     "wobbly jelly"
+    ]
+   }
+  },
+  {
+   "key": "A2:disco",
+   "en": "disco",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "диско; дискотека",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A disco is a building where people come to dance to music, often accompanied with flashing lights",
+     "ru": "диско; дискотека"
+    },
+    {
+     "pos": "noun",
+     "def": "A disco is an event where people dance to music",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "discovery",
+     "ru": null,
+     "ex": "You don't need to worry about these details at the complaint stage, we can get them in disco."
+    },
+    {
+     "pos": "verb",
+     "def": "dance to disco music",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "space disco",
+     "disco dance",
+     "disco lights",
+     "disco music"
+    ]
+   }
+  },
+  {
+   "key": "A2:pea",
+   "en": "pea",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "горох",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plant, Pisum sativum, member of the legume (Fabaceae) family",
+     "ru": "горох"
+    },
+    {
+     "pos": "noun",
+     "def": "The edible seed of Pisum sativum",
+     "ru": "горох; горошина"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of certain plants of the family Fabaceae: Pisum sativum and others",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several varieties of bean",
+     "ru": null,
+     "ex": "peas and rice"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "green peas",
+     "pea soup",
+     "sweet pea"
+    ]
+   }
+  },
+  {
+   "key": "A2:bride",
+   "en": "bride",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "невеста; молодая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a woman participant in her own marriage ceremony",
+     "ru": "невеста; молодая"
+    },
+    {
+     "pos": "noun",
+     "def": "an individual loop or other device connecting the patterns in lacework",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bridal",
+     "bridesmaid",
+     "bridegroom"
+    ],
+    "coll": [
+     "war bride",
+     "beautiful bride"
+    ]
+   }
+  },
+  {
+   "key": "A2:ending",
+   "en": "ending",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "конец; окончание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ending is the last part of something",
+     "ru": "конец; окончание",
+     "ex": "The book has a happy ending."
+    },
+    {
+     "pos": "noun",
+     "def": "A termination or conclusion",
+     "ru": "завершение; окончание"
+    },
+    {
+     "pos": "noun",
+     "def": "the end of a word",
+     "ru": null,
+     "ex": "Spanish verb forms have different endings depending on the tense, mood and person."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "end",
+     "termination",
+     "finale",
+     "conclusion"
+    ],
+    "ant": [
+     "beginning"
+    ],
+    "fam": [],
+    "coll": [
+     "happy ending",
+     "sad ending",
+     "superlative ending"
+    ]
+   }
+  },
+  {
+   "key": "A2:missing",
+   "en": "missing",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "потерянный; отсутствующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not able to be found",
+     "ru": "потерянный; отсутствующий",
+     "ex": "my missing socks"
+    },
+    {
+     "pos": "adj",
+     "def": "Not present when it (they) should be",
+     "ru": null,
+     "ex": "missing data point"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an internal combustion engine: running roughly due to an occasional lack of a spark or other irregular fault",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A value that is missing",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "absent",
+     "lacking",
+     "lost"
+    ],
+    "ant": [],
+    "fam": [
+     "Miss"
+    ],
+    "coll": [
+     "missing time",
+     "go missing",
+     "missing market",
+     "missing middle",
+     "be missing"
+    ]
+   }
+  },
+  {
+   "key": "A2:bus stop",
+   "en": "bus stop",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "остановка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a place on a bus route where buses stop to discharge and take on passengers",
+     "ru": "остановка",
+     "ex": "He was waiting at the bus stop with her."
+    },
+    {
+     "pos": "noun",
+     "def": "The tableau used in short division, taught as if it were a bus stop with the digits treated as people queueing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A disco dance popular in the 1970s and 1980s",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "\"⟌\": The two-lined right-angled symbol used to separate quotient, divisor and dividend in long division and short division",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:sitting room",
+   "en": "sitting room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гостиная",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room in a house where people (residents or guests) pass the time in leisure",
+     "ru": "гостиная"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "parlour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:sports center",
+   "en": "sports center",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "спортивный центр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A building or building complex housing in which a variety of sports can be played",
+     "ru": "спортивный центр"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:recycle",
+   "en": "recycle",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "переработать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To break down and reuse component materials",
+     "ru": "переработать",
+     "ex": "Both paper and plastic can be recycled."
+    },
+    {
+     "pos": "verb",
+     "def": "To reuse as a whole",
+     "ru": "повторно использовать; рециркулировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To be recycled",
+     "ru": null,
+     "ex": "Sulfur recycles in the sulfur cycle."
+    },
+    {
+     "pos": "verb",
+     "def": "To collect or place in a bin for recycling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of recycling",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "recycling",
+     "recyclable"
+    ],
+    "coll": [
+     "easy to recycle",
+     "recycle old clothes",
+     "recycle plastic",
+     "recycle materials"
+    ]
+   }
+  },
+  {
+   "key": "A2:gentle",
+   "en": "gentle",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "мягкий; нежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having or showing a kindly or tender nature",
+     "ru": "мягкий; нежный",
+     "ex": "Stuart is a gentle man; he would never hurt you."
+    },
+    {
+     "pos": "adj",
+     "def": "Soft and mild rather than hard or severe",
+     "ru": "мягкий; кроткий",
+     "ex": "I felt something touch my shoulder; it was gentle and a little slimy."
+    },
+    {
+     "pos": "adj",
+     "def": "easily handled or managed",
+     "ru": "послушный",
+     "ex": "We had a gentle swim in the lake."
+    },
+    {
+     "pos": "adj",
+     "def": "Gradual rather than steep or sudden",
+     "ru": "пологий",
+     "ex": "The walks in this area have a gentle incline."
+    },
+    {
+     "pos": "verb",
+     "def": "To become gentle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To break; to tame; to domesticate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A maggot used as bait by anglers",
+     "ru": "лицо благородного происхождения"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "soft",
+     "noble",
+     "kind"
+    ],
+    "ant": [],
+    "fam": [
+     "gentleness",
+     "gentility",
+     "gentleman",
+     "gently"
+    ],
+    "coll": [
+     "gentle sex",
+     "gentle giant",
+     "gentle craft",
+     "gentle and simple",
+     "gentle breeze",
+     "be gentle with",
+     "gentle exercise",
+     "gentle touch",
+     "gentle reminder"
+    ]
+   }
+  },
+  {
+   "key": "A2:slim",
+   "en": "slim",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "стройный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Slender in an attractive way",
+     "ru": "стройный",
+     "ex": "Movie stars are usually slim, attractive, and young."
+    },
+    {
+     "pos": "adj",
+     "def": "Designed to make the wearer appear slim",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Long and narrow",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Very small, tiny",
+     "ru": null,
+     "ex": "I'm afraid your chances are quite slim."
+    },
+    {
+     "pos": "verb",
+     "def": "To lose weight in order to achieve slimness",
+     "ru": "похудеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To make slimmer; to reduce in size",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of cigarette substantially longer and thinner than normal cigarettes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "slender",
+     "slight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "slim down",
+     "slim client",
+     "slim chance",
+     "slim majority",
+     "slim figure",
+     "slim waist"
+    ]
+   }
+  },
+  {
+   "key": "A2:traffic light",
+   "en": "traffic light",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "светофор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A road intersection controlled by one or more such devices",
+     "ru": "светофор",
+     "ex": "How do I get to the hospital? ~ You go straight on to the traffic lights, then turn left at the traffic lights and the hospital is on your right."
+    },
+    {
+     "pos": "noun",
+     "def": "A signalling device positioned at a road intersection or pedestrian crossing indicating the moment it is safe to drive, ride or walk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A colour code using the three signals of a traffic light (green, yellow or amber, and red) as a metaphor",
+     "ru": null,
+     "ex": "The Department of Health recommends that food packaging display the recommended daily intake with a traffic light system, for ease of understanding."
+    },
+    {
+     "pos": "noun",
+     "def": "The colored dots on stamp sheet margins printed with offset printing or photogravure methods, used by the printers to check color accuracy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "robot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:unhealthy",
+   "en": "unhealthy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "вредный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not conducive to good health",
+     "ru": "вредный",
+     "ex": "The villagers lived in unhealthy surroundings."
+    },
+    {
+     "pos": "adj",
+     "def": "detrimental to health",
+     "ru": "нездоровый",
+     "ex": "He had an unhealthy interest in fire."
+    },
+    {
+     "pos": "adj",
+     "def": "If a person or an animal is unhealthy, they are sick",
+     "ru": null,
+     "ex": "He was an unhealthy child."
+    },
+    {
+     "pos": "adj",
+     "def": "Tending to corrupt",
+     "ru": null,
+     "ex": "He liked unhealthy reading material."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "healthy"
+    ],
+    "fam": [],
+    "coll": [
+     "unhealthy diet",
+     "unhealthy food",
+     "unhealthy habit"
+    ]
+   }
+  },
+  {
+   "key": "A2:energetic",
+   "en": "energetic",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "энергичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something or someone is energetic, they show or involve great activity or vitality",
+     "ru": "энергичный",
+     "ex": "Cosmic rays are energetic particles from outer space."
+    },
+    {
+     "pos": "adj",
+     "def": "Characterised by force or vigour; full of energy; lively, vigorous, furious",
+     "ru": null,
+     "ex": "Those kids are so energetic: they want to run around playing all day."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to certain Arabic verb forms that emphasize or intensify the meaning",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any material used for its release of energy, either as an explosive, propellant, or for pyrotechnic effects",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "lethargic"
+    ],
+    "fam": [
+     "energy",
+     "energetically"
+    ],
+    "coll": [
+     "energetic event",
+     "solar energetic particle",
+     "energetic child",
+     "energetic music",
+     "energetic person"
+    ]
+   }
+  },
+  {
+   "key": "A2:clerk",
+   "en": "clerk",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "клерк; служащий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who occupationally provides assistance by working with records, accounts, letters, etc.; an office worker",
+     "ru": "клерк; служащий"
+    },
+    {
+     "pos": "noun",
+     "def": "a salesperson in a store",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A law clerk is a person, often a junior lawyer, who is the assistant of a judge or another lawyer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A desk clerk is the person at a hotel who registers guests",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a clerk, to perform the duties or functions of a clerk",
+     "ru": null,
+     "ex": "The law school graduate clerked for the supreme court judge for the summer."
+    },
+    {
+     "pos": "verb",
+     "def": "To assemble information about a patient during their initial assessment by actions such as a taking a detailed medical history and performing a physical…",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "clerical",
+     "clerkship"
+    ],
+    "coll": [
+     "bank clerk"
+    ]
+   }
+  },
+  {
+   "key": "A2:pleasant",
+   "en": "pleasant",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "приятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is pleasant, it is enjoyable or agreeable",
+     "ru": "приятный",
+     "ex": "We had a pleasant walk around the town."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unpleasant",
+     "nasty",
+     "repulsive",
+     "disagreeable"
+    ],
+    "fam": [
+     "please",
+     "pleasance",
+     "pleasantness",
+     "pleasantly"
+    ],
+    "coll": [
+     "pleasant evening",
+     "pleasant company",
+     "pleasant smell",
+     "pleasant trip",
+     "pleasant journey",
+     "pleasant surprise",
+     "pleasant conversation"
+    ]
+   }
+  },
+  {
+   "key": "A2:text message",
+   "en": "text message",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сообщение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brief electronic message sent between mobile phones",
+     "ru": "сообщение"
+    },
+    {
+     "pos": "verb",
+     "def": "To transmit a text message",
+     "ru": "эсэмэсить",
+     "ex": "I told him to text message you when he's finished."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "text"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

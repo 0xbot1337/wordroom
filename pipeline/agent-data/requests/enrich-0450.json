@@ -1,0 +1,759 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:modernize",
+   "en": "modernize",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "модернизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you modernize an old or outdated thing, you make it modern in design or function",
+     "ru": "модернизировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To become modern in appearance, or adopt modern ways",
+     "ru": "модернизироваться; осовремениваться"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "overhaul"
+    ],
+    "ant": [],
+    "fam": [
+     "modernization",
+     "modern"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:birthplace",
+   "en": "birthplace",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "место рождения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The birthplace of someone is the location where they were born",
+     "ru": "место рождения",
+     "ex": "Portsmouth was Charles Dickens’ birthplace."
+    },
+    {
+     "pos": "noun",
+     "def": "The location where something was created or devised",
+     "ru": null,
+     "ex": "Coney Island was the birthplace of the hot dog."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:handout",
+   "en": "handout",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "милостыня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A printed sheet such as a leaflet or pamphlet, or a worksheet, that is given out free of charge (usually by hand) for a certain use",
+     "ru": "милостыня"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of handing out something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a thing: given out free of charge, usually by hand",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the giving of handouts ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "release"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:litter",
+   "en": "litter",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "мусор; сор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Animal bedding together with its dung",
+     "ru": "мусор; сор"
+    },
+    {
+     "pos": "noun",
+     "def": "A litter is the whole group of live young born at the same time",
+     "ru": "помёт; приплод",
+     "ex": "The runt of the litter is the smallest or weakest of a group of puppies born together."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the other similar conveyances, such as sedan chairs, hammock litters, and the like",
+     "ru": "носилки; паланкин"
+    },
+    {
+     "pos": "noun",
+     "def": "material used to provide a bed for animals",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To drop or throw trash without properly disposing of it ",
+     "ru": "сорить; насорить",
+     "ex": "By tossing the bottle out the window, he was littering."
+    },
+    {
+     "pos": "verb",
+     "def": "To scatter carelessly about",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:relativity",
+   "en": "relativity",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "относительность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Relativity is the connection between time, space, and movement in the universe",
+     "ru": "относительность"
+    },
+    {
+     "pos": "noun",
+     "def": "An evaluation of the similarities and differences between things; a comparison; hence, a difference in position or status between things; a disparity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(physics) the theory that space and time are relative concepts rather than absolute concepts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The difference in pay or positions between different employees in a business (internal relativity), or between different businesses (external relativity)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "relative",
+     "relativistic"
+    ],
+    "coll": [
+     "general relativity"
+    ]
+   }
+  },
+  {
+   "key": "B2:nomad",
+   "en": "nomad",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кочевник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A member of a society or class who herd animals from pasture to pasture with no fixed home",
+     "ru": "кочевник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who changes residence frequently",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dragonfly of Afroeurasia, Sympetrum fonscolombii",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A player who changes teams frequently",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nomadic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:engulf",
+   "en": "engulf",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "охватывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To overwhelm",
+     "ru": "охватывать",
+     "ex": "Depression engulfed her after her daughter's death."
+    },
+    {
+     "pos": "verb",
+     "def": "If A engulfs B, A surrounds and covers B",
+     "ru": "засыпать; поглощать",
+     "ex": "Only Noah and his family survived when the Flood engulfed the world."
+    },
+    {
+     "pos": "verb",
+     "def": "To cast into a gulf",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "steep",
+     "absorb",
+     "plunge",
+     "immerse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:craftsman",
+   "en": "craftsman",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ремесленник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A craftsman is a person who is highly skilled in a particular craft",
+     "ru": "ремесленник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who makes or creates material objects partly or entirely by hand",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who produces arts and crafts",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "craftsmanship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:arouse",
+   "en": "arouse",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "возбуждать; вызвать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To stimulate or induce (feelings); pique",
+     "ru": "возбуждать; вызвать",
+     "ex": "to arouse compassion, jealousy, or anger"
+    },
+    {
+     "pos": "verb",
+     "def": "stop sleeping",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fire",
+     "raise",
+     "kindle",
+     "provoke",
+     "evoke",
+     "elicit"
+    ],
+    "ant": [],
+    "fam": [
+     "arousal"
+    ],
+    "coll": [
+     "arouse suspicion"
+    ]
+   }
+  },
+  {
+   "key": "B2:toil",
+   "en": "toil",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "трудиться; вкалывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you toil, you labour or work",
+     "ru": "трудиться; вкалывать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you toil, you struggle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "work hard",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To weary through excessive labour",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Toil is very hard labour or work",
+     "ru": "работа; труд"
+    },
+    {
+     "pos": "noun",
+     "def": "Trouble, strife",
+     "ru": "горе; беда"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "labor",
+     "labour",
+     "dig",
+     "grind"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:upright",
+   "en": "upright",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "прямой; вертикальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Vertical; erect",
+     "ru": "прямой; вертикальный"
+    },
+    {
+     "pos": "adj",
+     "def": "In its proper orientation; not overturned",
+     "ru": null,
+     "ex": "My brother didn't get angry when his son knocked over the lamp; he simply called the boy over and helped him set it upright again."
+    },
+    {
+     "pos": "adj",
+     "def": "Greater in height than breadth",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by a style of running with the head and shoulders held high",
+     "ru": null,
+     "ex": "He's an upright runner."
+    },
+    {
+     "pos": "noun",
+     "def": "a vertical structural member as a post or stake",
+     "ru": "колонна; подпорка"
+    },
+    {
+     "pos": "noun",
+     "def": "a piano with a vertical sounding board",
+     "ru": null,
+     "ex": "Can you fix that? It's out of upright."
+    },
+    {
+     "pos": "adv",
+     "def": "In or into an upright position",
+     "ru": "прямо; вертикально",
+     "ex": "I was standing upright, waiting for my orders."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "uprightness",
+     "right"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unbeatable",
+   "en": "unbeatable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "непобедимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is unbeatable, then it is impossible to defeat them",
+     "ru": "непобедимый"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something that cannot be beaten",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "invincible",
+     "impregnable"
+    ],
+    "ant": [],
+    "fam": [
+     "beat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:convinced",
+   "en": "convinced",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "уверенный; убеждённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are convinced of something, you believe it strongly",
+     "ru": "уверенный; убеждённый",
+     "ex": "He was convinced he was a great singer, though others were not so sure."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "positive",
+     "confident"
+    ],
+    "ant": [
+     "unconvinced"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:locality",
+   "en": "locality",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "населённый пункт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A built-up area, i.e. a city, town or village",
+     "ru": "населённый пункт"
+    },
+    {
+     "pos": "noun",
+     "def": "The features or surroundings of a particular place",
+     "ru": null,
+     "ex": "a rural locality"
+    },
+    {
+     "pos": "noun",
+     "def": "The fact or quality of having a position in space",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The situation or position of an object",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "neighborhood",
+     "neighbourhood",
+     "vicinity"
+    ],
+    "ant": [],
+    "fam": [
+     "local"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:good question",
+   "en": "good question",
+   "pos": "interj",
+   "level": "B2+",
+   "ru": "хороший вопрос",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An acknowledgement that a question is difficult to answer",
+     "ru": "хороший вопрос"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exemption",
+   "en": "exemption",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "освобождение; иммунитет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Exemption is the act or state of being free from something",
+     "ru": "освобождение; иммунитет"
+    },
+    {
+     "pos": "noun",
+     "def": "an act exempting someone",
+     "ru": "иммунитет"
+    },
+    {
+     "pos": "noun",
+     "def": "A deduction from the normal amount of taxes",
+     "ru": "льгота"
+    },
+    {
+     "pos": "noun",
+     "def": "Freedom from a defect or weakness",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "freedom"
+    ],
+    "ant": [],
+    "fam": [
+     "exempt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:psycho",
+   "en": "psycho",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "псих",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Short for psychotic",
+     "ru": "псих",
+     "ex": "I've got anthro, socio, lunch, and psycho."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "psychotic",
+     "freak"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cache",
+   "en": "cache",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кэш; тайник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cache is a temporary storage in a computer where recent information is stored",
+     "ru": "кэш; тайник"
+    },
+    {
+     "pos": "noun",
+     "def": "Such a store of physical supplies, placed by humans or other animals for practical reasons",
+     "ru": null,
+     "ex": "Members of the 29-man Discovery team laid down caches to allow the polar team to travel light, hopping from cache to cache on their return journey."
+    },
+    {
+     "pos": "noun",
+     "def": "A container containing treasure in a global treasure-hunt game",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you cache something, it means that you store something away",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To participate in geocaching",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stash"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:longtime",
+   "en": "longtime",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "давний; многолетний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having endured for a long period of time",
+     "ru": "давний",
+     "ex": "My longtime friend, since birth actually, called and gently broke the bad news to me."
+    },
+    {
+     "pos": "adv",
+     "def": "Having been for a long time",
+     "ru": null,
+     "ex": "longtime married"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "new",
+     "short-term"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:seam",
+   "en": "seam",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "шов",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A seam is the stitching that joins two or more pieces of fabric",
+     "ru": "шов"
+    },
+    {
+     "pos": "noun",
+     "def": "A suture",
+     "ru": "шов"
+    },
+    {
+     "pos": "noun",
+     "def": "A line or depression left by a cut or wound; a scar; a cicatrix",
+     "ru": "рубец"
+    },
+    {
+     "pos": "noun",
+     "def": "A thin stratum, especially of an economically viable material such as coal or mineral",
+     "ru": "флец"
+    },
+    {
+     "pos": "verb",
+     "def": "If you seam, you put together multiple things with a seam",
+     "ru": "покрывать рубцами"
+    },
+    {
+     "pos": "verb",
+     "def": "To make the appearance of a seam in, as in knitting a stocking; hence, to knit with a certain stitch, like that in such knitting",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "seamless",
+     "seamstress"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

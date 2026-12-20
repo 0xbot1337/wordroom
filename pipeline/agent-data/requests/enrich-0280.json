@@ -1,0 +1,765 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:maple",
+   "en": "maple",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "клён",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Often preceded by a descriptive word: a tree of the genus Acer",
+     "ru": "клён"
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of any species of genus Acer, characterized by (usually) palmate, five-lobed leaves and winged seeds, and often grown for syrup or wood",
+     "ru": null,
+     "ex": "Russian maple"
+    },
+    {
+     "pos": "noun",
+     "def": "Maple is a kind of tree that is commonly found in Asia",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Chiefly preceded by a descriptive word: a tree of a genus other than Acer which has an appearance or wood similar to an Acer tree",
+     "ru": null,
+     "ex": "Queensland maple"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the light-brown colour of the wood of a maple tree (etymology 1, noun sense 3)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of the flavour of, or made with, maple syrup",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:greeting",
+   "en": "greeting",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "приветствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A conventional phrase used to start a letter or conversation or otherwise to acknowledge a person's arrival or presence",
+     "ru": "приветствие",
+     "ex": "It's polite to begin a letter with a greeting, but this practice is less common in email."
+    },
+    {
+     "pos": "noun",
+     "def": "The action of the verb to greet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "greet"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:daisy",
+   "en": "daisy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "маргаритка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A daisy is a small wild flower with round centre and rays",
+     "ru": "маргаритка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of numerous other flowering plants of various species, mostly among the asterids",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something splendid; a doozy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "blue daisy",
+     "daisy bush",
+     "moon daisy",
+     "crown daisy"
+    ]
+   }
+  },
+  {
+   "key": "B1:prohibition",
+   "en": "prohibition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "запрет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prohibition is something that prohibits--it says that something must not be done",
+     "ru": "запрет"
+    },
+    {
+     "pos": "noun",
+     "def": "A period of time when specific socially disapproved consumables are considered controlled substances",
+     "ru": "запрет"
+    },
+    {
+     "pos": "noun",
+     "def": "a law forbidding the sale of alcoholic beverages",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "permission"
+    ],
+    "fam": [
+     "prohibit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:prefix",
+   "en": "prefix",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "приставка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prefix is an affix that is added to the beginning of a word. In English this usually changes the meaning",
+     "ru": "приставка"
+    },
+    {
+     "pos": "noun",
+     "def": "A title added to a person's name, such as Mr. or Dr",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A set of digits placed before a telephone number, to indicate where the number is based, what type of phone number it is",
+     "ru": null,
+     "ex": "in the UK, a number with an 0800 prefix is a toll-free number."
+    },
+    {
+     "pos": "noun",
+     "def": "An initial segment of a string of characters",
+     "ru": null,
+     "ex": "The string \"abra\" is both a prefix and a suffix of the string \"abracadabra\"."
+    },
+    {
+     "pos": "verb",
+     "def": "To determine beforehand; to set in advance",
+     "ru": null,
+     "ex": "They duly arrived at the prefixed hour."
+    },
+    {
+     "pos": "verb",
+     "def": "To put or fix before, or at the beginning of something; to place at the start",
+     "ru": null,
+     "ex": "His requests for money were usually prefixed by an apology."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "suffix"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:arithmetic",
+   "en": "arithmetic",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "арифметика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The kind of mathematics in which addition, subtraction, multiplication, and division are done on numbers",
+     "ru": "арифметика"
+    },
+    {
+     "pos": "noun",
+     "def": "Number theory",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a progression, mean, etc, computed solely using addition",
+     "ru": "арифметический",
+     "ex": "arithmetic progression"
+    },
+    {
+     "pos": "adj",
+     "def": "Increasing or decreasing by an arithmetic progression",
+     "ru": null,
+     "ex": "Growth in the most mature markets is likely to be arithmetic; on what rational basis could one hope for exponential growth there?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mental arithmetic"
+    ]
+   }
+  },
+  {
+   "key": "B1:dating",
+   "en": "dating",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "свидание; ухаживание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A form of romantic courtship typically between two individuals with the aim of assessing the other's suitability as a partner in an intimate relationship…",
+     "ru": "свидание; ухаживание",
+     "ex": "Janet was surprised at how much casual dating had changed since she was last single."
+    },
+    {
+     "pos": "noun",
+     "def": "An estimation of the age of an artifact, biological vestige, linguistic usage, etc",
+     "ru": "датирование"
+    },
+    {
+     "pos": "noun",
+     "def": "The setting of a date on which an event or transaction is to take place or take effect",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "geological dating"
+    ],
+    "ant": [],
+    "fam": [
+     "date"
+    ],
+    "coll": [
+     "carbon dating",
+     "geological dating",
+     "radioactive dating"
+    ]
+   }
+  },
+  {
+   "key": "B1:farmland",
+   "en": "farmland",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пахотная земля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A farmland is a land that is suitable for farming and agricultural production",
+     "ru": "пахотная земля"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:butcher",
+   "en": "butcher",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "мясник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A butcher is a person who kills and prepares animals as meat",
+     "ru": "мясник"
+    },
+    {
+     "pos": "noun",
+     "def": "a brutal indiscriminate murderer",
+     "ru": "палач; мясник"
+    },
+    {
+     "pos": "verb",
+     "def": "If you butcher an animal, you kill it and cut it up into meat",
+     "ru": "забивать (скот)"
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a butcher",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "butcherly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:graceful",
+   "en": "graceful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "грациозный; изящный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is graceful, it has grace",
+     "ru": "грациозный; изящный",
+     "ex": "She is a graceful dancer."
+    },
+    {
+     "pos": "adj",
+     "def": "Magnanimous, lacking arrogance or complaint; gracious",
+     "ru": null,
+     "ex": "The athlete's graceful acceptance of the controversial second-place finish won the admiration of the spectators."
+    },
+    {
+     "pos": "adj",
+     "def": "Gradual and non-disruptive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "awkward",
+     "clumsy"
+    ],
+    "fam": [
+     "gracefulness",
+     "grace",
+     "gracefully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:subconscious",
+   "en": "subconscious",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "полубессознательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Occurring in the part of our mind that we are not normally aware of",
+     "ru": "полубессознательный",
+     "ex": "The sense of smell can be a subconscious influence on our actions."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of the mind that we are not normally aware of",
+     "ru": null,
+     "ex": "A person can sometimes wake up knowing the solution to a problem that their subconscious has been working on."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:likeness",
+   "en": "likeness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "подобие; образ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state or quality of being like or alike",
+     "ru": "подобие; образ",
+     "ex": "I bear no likeness to my parents whatsoever."
+    },
+    {
+     "pos": "noun",
+     "def": "Appearance or form; guise",
+     "ru": null,
+     "ex": "A foe in the likeness of a friend"
+    },
+    {
+     "pos": "noun",
+     "def": "That which closely resembles; a portrait",
+     "ru": null,
+     "ex": "How he looked, the likenesses of him which still remain enable us to imagine."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "similarity",
+     "resemblance"
+    ],
+    "ant": [
+     "difference",
+     "contrast"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:annoyance",
+   "en": "annoyance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "раздражение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the psychological state of being irritated or annoyed",
+     "ru": "раздражение",
+     "ex": "feeling mild annoyance"
+    },
+    {
+     "pos": "noun",
+     "def": "An annoyance is something or someone that makes a person angry or bothered",
+     "ru": null,
+     "ex": "Having to wait 45 minutes for the bus is a real annoyance, but it's the only way to get to work."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of annoying",
+     "ru": "надоедание"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "irritation"
+    ],
+    "ant": [],
+    "fam": [
+     "annoy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pollutant",
+   "en": "pollutant",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "загрязнитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pollutant is something that makes the air, soil or water dirty or polluted",
+     "ru": "загрязнитель"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pollute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:takeoff",
+   "en": "takeoff",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "взлёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A launch or ascent into the air or into flight, such as of an aircraft, rocket, bird, high-jumper etc",
+     "ru": "взлёт",
+     "ex": "The flight was smooth, but the takeoff was a little rough."
+    },
+    {
+     "pos": "noun",
+     "def": "A parody or lampoon of someone or something",
+     "ru": "пародия; подражание",
+     "ex": "Weird Al's song \"Lasagna\" is a takeoff on the popular song \"La Bamba\"."
+    },
+    {
+     "pos": "noun",
+     "def": "The spot from which one takes off; in particular, the place from which a jumper rises in leaping",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A quantification, especially of building materials",
+     "ru": null,
+     "ex": "I'll give you an estimate after I do the quantity takeoffs for the trusses and structural steel."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "land"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:dazzle",
+   "en": "dazzle",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "искрящийся свет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A light of dazzling brilliancy",
+     "ru": "искрящийся свет"
+    },
+    {
+     "pos": "noun",
+     "def": "A herd of zebra",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Showy brilliance that may stop a person from thinking clearly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Dazzle camouflage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To confuse or overpower the sight of by means of excessive brightness",
+     "ru": "ослепить; ослеплять",
+     "ex": "Dazzled by the headlights of the lorry, the deer stopped in the middle of the street."
+    },
+    {
+     "pos": "verb",
+     "def": "To render incapable of thinking clearly; to overwhelm with showiness or brilliance",
+     "ru": "поразить; поражать",
+     "ex": "The delegates were dazzled by the originality of his arguments."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:beaver",
+   "en": "beaver",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бобр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A beaver is an animal that lives near water and has a wide flat tail and webbed feet",
+     "ru": "бобр"
+    },
+    {
+     "pos": "noun",
+     "def": "The fur of the beaver",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a man's hat with a tall crown; usually covered with silk or with beaver fur",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Beaver cloth, a heavy felted woollen cloth, used chiefly for making overcoats",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form a felt-like texture, similar to the way beaver fur is used for felt-making",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To work hard",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:glide",
+   "en": "glide",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "скольжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of gliding",
+     "ru": "скольжение"
+    },
+    {
+     "pos": "noun",
+     "def": "An attack or preparatory movement made by sliding down the opponent’s blade, keeping it in constant contact",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bird, the glede or kite",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of cap affixed to the base of the legs of furniture to prevent it from damaging the floor while being moved",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To glide is to move without making an effort",
+     "ru": "скользить"
+    },
+    {
+     "pos": "verb",
+     "def": "To fly unpowered, as of an aircraft. Also relates to gliding birds and flying fish",
+     "ru": "планировать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "glider"
+    ],
+    "coll": [
+     "glide path"
+    ]
+   }
+  },
+  {
+   "key": "B1:purify",
+   "en": "purify",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "очищать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cleanse, or rid of impurities",
+     "ru": "очищать"
+    },
+    {
+     "pos": "verb",
+     "def": "To free from guilt or sin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become pure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clear",
+     "clean"
+    ],
+    "ant": [
+     "contaminate",
+     "defile"
+    ],
+    "fam": [
+     "purification",
+     "purity",
+     "purifier"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:rearrange",
+   "en": "rearrange",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "переставить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rearrange something, you change the order of (or move) it",
+     "ru": "переставить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "recast",
+     "reshuffle"
+    ],
+    "ant": [],
+    "fam": [
+     "rearrangement"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

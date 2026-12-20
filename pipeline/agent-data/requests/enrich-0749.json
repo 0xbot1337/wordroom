@@ -1,0 +1,516 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:leap year",
+   "en": "leap year",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "високосный год",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a calendar year with an extra day added in February",
+     "ru": "високосный год"
+    },
+    {
+     "pos": "noun",
+     "def": "A year with 13 months in certain lunisolar calendars",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leap"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:coat of arms",
+   "en": "coat of arms",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "герб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Hereditary designs and symbols depicted on an escutcheon, sometimes accompanied by other elements of a heraldic achievement, such as a helm, crest",
+     "ru": "герб"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "arms"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bachelor party",
+   "en": "bachelor party",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мальчишник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "stag party held for a bachelor",
+     "ru": "мальчишник"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:roast beef",
+   "en": "roast beef",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ростбиф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Beef cooked by roasting",
+     "ru": "ростбиф"
+    },
+    {
+     "pos": "noun",
+     "def": "cut of beef suitable for roasting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A portion of roasted beef",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vicious circle",
+   "en": "vicious circle",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "заколдованный круг; замкнутый круг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A situation in which the response to one problem creates a chain of problems, each making it more difficult to solve the original one",
+     "ru": "заколдованный круг; замкнутый круг"
+    },
+    {
+     "pos": "noun",
+     "def": "A fallacy in which the premise is used to prove a conclusion which is then used to prove the premise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rhetorical question",
+   "en": "rhetorical question",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "риторический вопрос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rhetorical question is a question that is asked only for the purpose of dramatic or persuasive effect",
+     "ru": "риторический вопрос"
+    },
+    {
+     "pos": "noun",
+     "def": "A rhetorical question is a question which the person asking it doesn't expect an answer to",
+     "ru": null,
+     "ex": "Are you nuts? Don't answer that – it's a rhetorical question."
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see rhetorical, question",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hunger strike",
+   "en": "hunger strike",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "голодовка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a voluntary fast undertaken as a means of protest",
+     "ru": "голодовка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pen pal",
+   "en": "pen pal",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "друг по переписке",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A friend with whom one communicates using letters, usually over a long distance",
+     "ru": "друг по переписке"
+    },
+    {
+     "pos": "verb",
+     "def": "To correspond with a pen pal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "penfriend"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ski resort",
+   "en": "ski resort",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "горнолыжный курорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a resort with lodging and facilities for skiing",
+     "ru": "горнолыжный курорт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:space probe",
+   "en": "space probe",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "АМС; зонд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A robotic space vehicle designed to voyage beyond Earth's orbit",
+     "ru": "АМС; зонд"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:political asylum",
+   "en": "political asylum",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "политическое убежище; убежище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The protection, by a sovereign state, of a person who is persecuted in their own country for their political opinions or activity",
+     "ru": "политическое убежище; убежище"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pumpkin pie",
+   "en": "pumpkin pie",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тыквенный пирог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sweet pie made from the flesh of pumpkins and traditionally served as a dessert on Thanksgiving",
+     "ru": "тыквенный пирог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stuffed animal",
+   "en": "stuffed animal",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мягкая игрушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stuffed animal is a furry toy that is filled with a soft material",
+     "ru": "мягкая игрушка"
+    },
+    {
+     "pos": "noun",
+     "def": "An animal that has undergone taxidermy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stained glass",
+   "en": "stained glass",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "витраж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Glass that has been coloured, either by painting or by fusing pigments into its structure",
+     "ru": "витраж"
+    },
+    {
+     "pos": "noun",
+     "def": "glass that has been colored in some way; used for church windows",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:game changer",
+   "en": "game changer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "переломный момент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An innovative idea, product, event or procedure which changes the rules of a process viewed as a game",
+     "ru": "переломный момент"
+    },
+    {
+     "pos": "noun",
+     "def": "A visionary, innovative person who changes the way people think of a situation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reelect",
+   "en": "reelect",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "переизбирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "elect again",
+     "ru": "переизбирать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "return"
+    ],
+    "ant": [],
+    "fam": [
+     "reelection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:astrologer",
+   "en": "astrologer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "астролог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An astrologer is a person who studies astrology",
+     "ru": "астролог",
+     "ex": "Nicolaus Copernicus and Johannes Kepler both made a living as astrologers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "astrology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:enhancer",
+   "en": "enhancer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "усилитель; улучшитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that enhances",
+     "ru": "усилитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A short region of DNA that can increase transcription of genes",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "foil"
+    ],
+    "ant": [],
+    "fam": [
+     "enhance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:firecracker",
+   "en": "firecracker",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "петарда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A firecracker is a small explosive device that is designed to produce a large bang",
+     "ru": "петарда"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "cracker"
+    ],
+    "ant": [],
+    "fam": [
+     "fire"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:classically",
+   "en": "classically",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "классически; традиционно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a classical manner; according to the manner of classical authors",
+     "ru": "классически"
+    },
+    {
+     "pos": "adv",
+     "def": "Usually or typically, based on past experience",
+     "ru": null,
+     "ex": "Classically, cases like this can only be solved through painstaking investigation."
+    },
+    {
+     "pos": "adv",
+     "def": "In the manner of classes; according to a regular order of classes or sets",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "classical"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

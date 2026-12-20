@@ -1,0 +1,905 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:addict",
+   "en": "addict",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наркоман; фанат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An addict is someone who is addicted to something, most often to a harmful drug",
+     "ru": "наркоман; фанат"
+    },
+    {
+     "pos": "noun",
+     "def": "An adherent or fan (of something)",
+     "ru": "приверженец"
+    },
+    {
+     "pos": "verb",
+     "def": "If you addict someone or something, you make them become addicted to something, usually a harmful drug",
+     "ru": "стать зависимым"
+    },
+    {
+     "pos": "verb",
+     "def": "To deliver (someone or something) following a judicial decision",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "freak",
+     "nut",
+     "junkie",
+     "junky",
+     "slave"
+    ],
+    "ant": [],
+    "fam": [
+     "addiction",
+     "addictive"
+    ],
+    "coll": [
+     "drug addict"
+    ]
+   }
+  },
+  {
+   "key": "B2:projection",
+   "en": "projection",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "проекция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A projection is display from an electronic device such as a movie projector",
+     "ru": "проекция"
+    },
+    {
+     "pos": "noun",
+     "def": "A projection is when something juts out",
+     "ru": null,
+     "ex": "The face of the cliff had many projections that were big enough for birds to nest on."
+    },
+    {
+     "pos": "noun",
+     "def": "A forecast or prognosis obtained by extrapolation",
+     "ru": "прогноз"
+    },
+    {
+     "pos": "noun",
+     "def": "The action of projecting or throwing or propelling something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "appendix"
+    ],
+    "ant": [],
+    "fam": [
+     "project"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:plague",
+   "en": "plague",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "чума; бедствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plague is a contagious bacterial disease which causes fever and delirium",
+     "ru": "чума; бедствие"
+    },
+    {
+     "pos": "noun",
+     "def": "A widespread affliction, calamity, or destructive influx, especially when seen as divine retribution",
+     "ru": "беда; бедствие",
+     "ex": "Ten Biblical plagues over Egypt, ranging from locusts to the death of the crown prince, finally forced Pharaoh to let Moses's people go."
+    },
+    {
+     "pos": "noun",
+     "def": "any epidemic disease with a high death rate",
+     "ru": "мор; чума"
+    },
+    {
+     "pos": "noun",
+     "def": "A grave nuisance, whatever greatly irritates",
+     "ru": null,
+     "ex": "Bart is an utter plague; his pranks never cease."
+    },
+    {
+     "pos": "verb",
+     "def": "To afflict with a disease or other calamity",
+     "ru": null,
+     "ex": "Natural catastrophes plagued the colonists till they abandoned the pestilent marshland."
+    },
+    {
+     "pos": "verb",
+     "def": "To harass, pester or annoy someone persistently or incessantly",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pest",
+     "pestilence",
+     "pestis"
+    ],
+    "ant": [],
+    "fam": [
+     "plaguy",
+     "plaguey"
+    ],
+    "coll": [
+     "plague spot",
+     "cattle plague",
+     "plague doctor"
+    ]
+   }
+  },
+  {
+   "key": "B2:ignorant",
+   "en": "ignorant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "невежественный; незнающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unknowledgeable or uneducated; characterized by ignorance",
+     "ru": "невежественный; незнающий"
+    },
+    {
+     "pos": "adj",
+     "def": "Not knowing (a fact or facts), unaware (of something)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Resulting from ignorance; foolish; silly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is ignorant",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "nescient"
+    ],
+    "ant": [],
+    "fam": [
+     "ignorance",
+     "ignorantness",
+     "ignore"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:alliance",
+   "en": "alliance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "союз; альянс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being allied",
+     "ru": "союз; альянс"
+    },
+    {
+     "pos": "noun",
+     "def": "a connection based on kinship or marriage or common interest",
+     "ru": "союз; альянс",
+     "ex": "matrimonial alliances"
+    },
+    {
+     "pos": "noun",
+     "def": "Any union resembling that of families or states; union by relationship in qualities; affinity",
+     "ru": "союз; альянс"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of allying or uniting",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "confederation",
+     "union"
+    ],
+    "ant": [],
+    "fam": [
+     "ally"
+    ],
+    "coll": [
+     "airline alliance"
+    ]
+   }
+  },
+  {
+   "key": "B2:medieval",
+   "en": "medieval",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "средневековый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Medieval means something belongs to the Middle Ages, the time from about 400 AD to 1400 AD",
+     "ru": "средневековый"
+    },
+    {
+     "pos": "adj",
+     "def": "Archaic",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Brutal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A medieval example ",
+     "ru": null,
+     "ex": "Thank God for modern remedies: the medievals were often useless or even harmful."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone living in the Middle Ages",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "medium"
+    ],
+    "coll": [
+     "get medieval",
+     "medieval studies",
+     "medieval literature",
+     "medieval synthesis",
+     "medieval castle"
+    ]
+   }
+  },
+  {
+   "key": "B2:frankly",
+   "en": "frankly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "прямо; честно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done frankly, it is done in a candid way",
+     "ru": "прямо; честно",
+     "ex": "to speak frankly"
+    },
+    {
+     "pos": "adv",
+     "def": "In truth, to tell the truth",
+     "ru": "честно говоря",
+     "ex": "Most of what they said was, frankly, a pack of lies."
+    },
+    {
+     "pos": "adv",
+     "def": "To a degree large enough as to be plainly evident",
+     "ru": null,
+     "ex": "frankly septic"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "honestly",
+     "candidly"
+    ],
+    "ant": [],
+    "fam": [
+     "frank"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sophisticated",
+   "en": "sophisticated",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "утончённый; искушённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a person: having obtained worldly experience, and lacking naiveté; cosmopolitan, worldly-wise",
+     "ru": "утончённый; искушённый"
+    },
+    {
+     "pos": "adj",
+     "def": "When something is sophisticated it is very high class, very refined, cultured, the very best quality",
+     "ru": "утончённый; изощрённый"
+    },
+    {
+     "pos": "adj",
+     "def": "ahead in development; complex or intricate",
+     "ru": "сложный; мудрёный"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "worldly",
+     "complicated"
+    ],
+    "ant": [
+     "naive",
+     "simple",
+     "provincial",
+     "easy"
+    ],
+    "fam": [
+     "unsophisticated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exceptional",
+   "en": "exceptional",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "исключительный; отличный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Forming an exception; not ordinary; uncommon; rare",
+     "ru": "исключительный; отличный",
+     "ex": "What an exceptional meal!"
+    },
+    {
+     "pos": "adj",
+     "def": "Better than the average; superior due to exception or rarity",
+     "ru": "отличный; исключительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Requiring special schooling for reasons of intellectual giftedness or physical or mental disability",
+     "ru": null,
+     "ex": "The origins of the conditions and disorders that exceptional learners have are not always well understood."
+    },
+    {
+     "pos": "adj",
+     "def": "Corresponding to something of lower dimension under a birational correspondence",
+     "ru": null,
+     "ex": "an exceptional curve; an exceptional divisor"
+    },
+    {
+     "pos": "noun",
+     "def": "An exception, or something having an exceptional value",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "exceeding",
+     "prodigious"
+    ],
+    "ant": [
+     "ordinary",
+     "general",
+     "common",
+     "usual"
+    ],
+    "fam": [
+     "exception",
+     "exceptionally",
+     "exceptionalism",
+     "unexceptional"
+    ],
+    "coll": [
+     "exceptional space"
+    ]
+   }
+  },
+  {
+   "key": "B2:rib",
+   "en": "rib",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ребро; рёбрышко",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of a series of long curved bones occurring in 12 pairs in humans and other animals and extending from the spine to or toward the sternum",
+     "ru": "ребро; рёбрышко"
+    },
+    {
+     "pos": "noun",
+     "def": "cut of meat including one or more ribs",
+     "ru": "рёбрышки"
+    },
+    {
+     "pos": "noun",
+     "def": "support resembling the rib of an animal",
+     "ru": null,
+     "ex": "a broken rib on the umbrella"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several curved members attached to a ship's keel and extending upward and outward to form the framework of the hull",
+     "ru": "ребро"
+    },
+    {
+     "pos": "verb",
+     "def": "To tease or make fun of someone in a good-natured way",
+     "ru": "дразнить",
+     "ex": "He always gets ribbed for his outrageous shirts."
+    },
+    {
+     "pos": "verb",
+     "def": "To shape, support, or provide something with a rib or ribs",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "broken rib"
+    ]
+   }
+  },
+  {
+   "key": "B2:offender",
+   "en": "offender",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "преступник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who commits an offense against the law, a lawbreaker",
+     "ru": "преступник"
+    },
+    {
+     "pos": "noun",
+     "def": "An offender is someone or something that does something wrong, usually someone who breaks the law",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "offend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:resignation",
+   "en": "resignation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "заявление об уходе; смирение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Resignation is the act of resigning",
+     "ru": "заявление об уходе; смирение",
+     "ex": "Jane tendered her resignation to the board of directors, but they refused."
+    },
+    {
+     "pos": "noun",
+     "def": "A written or oral declaration that one resigns",
+     "ru": "заявление",
+     "ex": "hand in one's resignation"
+    },
+    {
+     "pos": "noun",
+     "def": "acceptance of despair",
+     "ru": "смирение",
+     "ex": "With resignation I acknowledged that after the accident I would not be able to ski again."
+    },
+    {
+     "pos": "noun",
+     "def": "The form by which a vassal returns the feu into the hands of a superior",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "surrender"
+    ],
+    "ant": [],
+    "fam": [
+     "resign"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:accusation",
+   "en": "accusation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обвинение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An accusation is a claim that someone did something",
+     "ru": "обвинение"
+    },
+    {
+     "pos": "noun",
+     "def": "An allegation",
+     "ru": null,
+     "ex": "ungrounded accusations"
+    },
+    {
+     "pos": "noun",
+     "def": "A formal charge brought against a person in a court of law",
+     "ru": "обвинение"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "charge",
+     "accusal"
+    ],
+    "ant": [],
+    "fam": [
+     "accuse",
+     "accusatorial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:walker",
+   "en": "walker",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пешеход; ходок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The agent noun of to walk: a person who walks or a thing which walks, especially a pedestrian or a participant in a walking race",
+     "ru": "пешеход; ходок",
+     "ex": "The park was full of morning walkers enjoying the fresh air."
+    },
+    {
+     "pos": "noun",
+     "def": "A walker is someone who is walking, or going somewhere with their feet",
+     "ru": null,
+     "ex": "The elderly woman used a walker to help her move around more easily."
+    },
+    {
+     "pos": "noun",
+     "def": "One who walks (takes for a walk)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a shoe designed for comfortable walking",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "pedestrian",
+     "footer"
+    ],
+    "ant": [],
+    "fam": [
+     "walk"
+    ],
+    "coll": [
+     "fire walker"
+    ]
+   }
+  },
+  {
+   "key": "B2:spite",
+   "en": "spite",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "злоба; назло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Ill will or hatred toward another, accompanied with the desire to unjustifiably irritate, annoy, or thwart; a want to disturb or put out another; mild malice",
+     "ru": "злоба; назло",
+     "ex": "He was so filled with spite for his ex-wife, his brother was afraid of what he might do."
+    },
+    {
+     "pos": "verb",
+     "def": "To treat maliciously; to try to injure or thwart",
+     "ru": "насолить",
+     "ex": "She soon married again, to spite her ex-husband."
+    },
+    {
+     "pos": "verb",
+     "def": "To fill with spite; to offend; to harass",
+     "ru": "злить"
+    },
+    {
+     "pos": "prep",
+     "def": "Notwithstanding; despite",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "venom",
+     "malice",
+     "grudge"
+    ],
+    "ant": [],
+    "fam": [
+     "spiteful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:worship",
+   "en": "worship",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "поклонение; богослужение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The devotion accorded to a deity or to a sacred object",
+     "ru": "поклонение; богослужение",
+     "ex": "Polytheistic theology and worship had to go underground."
+    },
+    {
+     "pos": "noun",
+     "def": "The religious ceremonies that express this devotion",
+     "ru": "богослужение"
+    },
+    {
+     "pos": "noun",
+     "def": "Ardent love",
+     "ru": "почитание; обожание"
+    },
+    {
+     "pos": "noun",
+     "def": "The adoration (or latria) owed to God alone, as greater than the hyperdulia that is given to Saint Mary only and the veneration (or dulia) accorded to all…",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reverence (a deity, etc.) with supreme respect and veneration; to perform religious exercises in honour of",
+     "ru": "почитать; поклоняться"
+    },
+    {
+     "pos": "verb",
+     "def": "To participate in religious services",
+     "ru": null,
+     "ex": "We worship at the church down the road."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "praise"
+    ],
+    "ant": [],
+    "fam": [
+     "worshipper"
+    ],
+    "coll": [
+     "hero worship",
+     "idol worship",
+     "nature worship"
+    ]
+   }
+  },
+  {
+   "key": "B2:outrage",
+   "en": "outrage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "гнев; ярость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outrage is a very violent act",
+     "ru": "гнев; ярость"
+    },
+    {
+     "pos": "noun",
+     "def": "An offensive, immoral or indecent act",
+     "ru": "произвол; безобразие"
+    },
+    {
+     "pos": "noun",
+     "def": "The resentful, indignant, or shocked anger aroused by such acts",
+     "ru": "ярость; негодование"
+    },
+    {
+     "pos": "verb",
+     "def": "To inspire feelings of outrage in",
+     "ru": "оскорблять (оскорбить)",
+     "ex": "The senator's comments outraged the community."
+    },
+    {
+     "pos": "verb",
+     "def": "To outrage someone is to be very violent or cause great offence",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "indignation",
+     "abuse"
+    ],
+    "ant": [],
+    "fam": [
+     "outrageous",
+     "rage"
+    ],
+    "coll": [
+     "outrage culture",
+     "outrage porn"
+    ]
+   }
+  },
+  {
+   "key": "B2:confession",
+   "en": "confession",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "признание; исповедь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A confession is when someone admits to doing something",
+     "ru": "признание; исповедь"
+    },
+    {
+     "pos": "noun",
+     "def": "A formal document providing such an admission",
+     "ru": "признание",
+     "ex": "He forced me to sign a confession!"
+    },
+    {
+     "pos": "noun",
+     "def": "The disclosure of one's sins to a priest for absolution. In the Roman Catholic Church, it is now also termed the sacrament of reconciliation",
+     "ru": "исповедь",
+     "ex": "I went to confession and now I feel much better about what I had done."
+    },
+    {
+     "pos": "noun",
+     "def": "Acknowledgment of belief; profession of one's faith",
+     "ru": "вероисповедание; конфессия"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "confess",
+     "confessional"
+    ],
+    "coll": [
+     "confession of judgment",
+     "confession of judgement"
+    ]
+   }
+  },
+  {
+   "key": "B2:likewise",
+   "en": "likewise",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "так же; взаимно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a similar manner",
+     "ru": "так же; взаимно",
+     "ex": "Public transportation is virtually inaccessible in this country; likewise, its hospitals are also not very user-friendly."
+    },
+    {
+     "pos": "adv",
+     "def": "The same to you; used as a response",
+     "ru": "и вам того же; взаимно",
+     "ex": "It was very nice meeting you, Samantha. ― Likewise, Mr Thompson."
+    },
+    {
+     "pos": "adv",
+     "def": "also; moreover; too",
+     "ru": null,
+     "ex": "Margaret enjoys playing tennis on Saturdays, Jeremy likewise."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "similarly"
+    ],
+    "ant": [
+     "otherwise"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mathematical",
+   "en": "mathematical",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "математический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is mathematical, it is of or relating to mathematics",
+     "ru": "математический",
+     "ex": "a mathematical problem"
+    },
+    {
+     "pos": "adj",
+     "def": "Possible but highly improbable",
+     "ru": null,
+     "ex": "The team has a mathematical chance of being promoted, but they need to win the next seven matches."
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by the exactness or precision of mathematics",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mathematics",
+     "mathematically"
+    ],
+    "coll": [
+     "mathematical analysis",
+     "mathematical logic"
+    ]
+   }
+  }
+ ]
+}

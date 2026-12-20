@@ -1,0 +1,705 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:theorem",
+   "en": "theorem",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "теорема",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theorem is a statement that can be proven using logic",
+     "ru": "теорема"
+    },
+    {
+     "pos": "noun",
+     "def": "A syntactically correct expression that is deducible from the given axioms of a deductive system",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To formulate into a theorem",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fundamental theorem",
+     "apply a theorem",
+     "famous theorem"
+    ]
+   }
+  },
+  {
+   "key": "B2:preceding",
+   "en": "preceding",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "предшествующий; предыдущий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Occurring before or in front of something else, in time, place, rank or sequence",
+     "ru": "предшествующий; предыдущий",
+     "ex": "On the preceding Monday Shobana had gone on vacation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "succeeding"
+    ],
+    "fam": [
+     "precede"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:waive",
+   "en": "waive",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "отказываться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you waive one of your rights, you decide not to use it; you choose to give it up",
+     "ru": "отказываться",
+     "ex": "If you waive the right to be silent, anything you say can be used against you in a court of law."
+    },
+    {
+     "pos": "verb",
+     "def": "To relinquish claim on a payment or fee which would otherwise be due",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To release [a player] onto the waiver wire",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "forgo",
+     "relinquish"
+    ],
+    "ant": [],
+    "fam": [
+     "waiver"
+    ],
+    "coll": [
+     "waive a fee"
+    ]
+   }
+  },
+  {
+   "key": "B2:recurring",
+   "en": "recurring",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "повторяющийся; периодический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is recurring, it is something that happens multiple times",
+     "ru": "повторяющийся; периодический",
+     "ex": "He has recurring asthma attacks."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a decimal: having a set of digits that is repeated indefinitely",
+     "ru": null,
+     "ex": "Every rational number can be written as either a terminating decimal or a recurring decimal."
+    },
+    {
+     "pos": "noun",
+     "def": "A recurrence; a coming round again",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "recurrent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:chromosome",
+   "en": "chromosome",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "хромосома",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chromosome is what carries the genetic information and is made up of DNA and proteins",
+     "ru": "хромосома",
+     "ex": "Chromosomes store genetic information."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "chromosomal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:trajectory",
+   "en": "trajectory",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "траектория",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The ordered set of intermediate states assumed by a dynamical system as a result of time evolution",
+     "ru": "траектория"
+    },
+    {
+     "pos": "noun",
+     "def": "Trajectory is the path that something like an arrow takes when it is shot into the air",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The path of a body as it travels through space",
+     "ru": "траектория"
+    },
+    {
+     "pos": "noun",
+     "def": "A course of development, such as that of a war or career",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "flight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:legalize",
+   "en": "legalize",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "легализовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something that was against the law is legalized, it becomes allowed under law",
+     "ru": "легализовать"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "legitimate",
+     "legitimize"
+    ],
+    "ant": [
+     "outlaw",
+     "criminalize"
+    ],
+    "fam": [
+     "legalization",
+     "legal"
+    ],
+    "coll": [
+     "legalize marijuana"
+    ]
+   }
+  },
+  {
+   "key": "C1:rigorous",
+   "en": "rigorous",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "строгий; суровый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Showing, causing, or favoring rigour/rigor; scrupulously accurate or strict; thorough",
+     "ru": "строгий; суровый"
+    },
+    {
+     "pos": "adj",
+     "def": "Severe; intense",
+     "ru": null,
+     "ex": "a rigorous winter"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "strict",
+     "harsh"
+    ],
+    "ant": [
+     "arbitrary",
+     "whimsical",
+     "capricious"
+    ],
+    "fam": [
+     "rigorously"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:darn",
+   "en": "darn",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "штопать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To repair by stitching with thread or yarn, particularly by using a needle to construct a weave across a damaged area of fabric",
+     "ru": "штопать",
+     "ex": "I need to darn these socks again."
+    },
+    {
+     "pos": "verb",
+     "def": "Damn",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place mended by darning",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reflex",
+   "en": "reflex",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "рефлекс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reflex is an automatic response to a simple stimulus",
+     "ru": "рефлекс"
+    },
+    {
+     "pos": "noun",
+     "def": "A reflection or an image produced by a reflection; the light reflected from an illuminated surface to one in shade",
+     "ru": null,
+     "ex": "A reflex camera uses a mirror to reflect the image onto a ground-glass viewfinder."
+    },
+    {
+     "pos": "noun",
+     "def": "The descendant of anything from an earlier time, such as a cultural myth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The descendant of an earlier language element, such as a word or phoneme, in a daughter language",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Bent, turned back or reflected",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "A reflex action is an action done automatically by a stimulus",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bend back or turn back over itself",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "flex"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:empirical",
+   "en": "empirical",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "эмпирический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is empirical, it is based on or can be checked by observation or experience",
+     "ru": "эмпирический",
+     "ex": "The lengths were calculated according to the empirical rules of the trade."
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to, derived from, or testable by observations made using the physical senses or using instruments which extend the senses",
+     "ru": "эмпирический"
+    },
+    {
+     "pos": "adj",
+     "def": "Verifiable by means of scientific experimentation",
+     "ru": "эмпирический",
+     "ex": "demonstrable with empirical evidence"
+    },
+    {
+     "pos": "noun",
+     "def": "A measurement or result achieved by empirical means",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "theoretical",
+     "hypothetical"
+    ],
+    "fam": [
+     "empirically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:payday",
+   "en": "payday",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "день выплаты зарплаты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your payday is the day you get paid by your employer",
+     "ru": "день выплаты зарплаты"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hmmm",
+   "en": "hmmm",
+   "pos": "interj",
+   "level": "B2+",
+   "ru": "хм-м",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Elongated form of hmm",
+     "ru": "хм-м"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cougar",
+   "en": "cougar",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кугуар; пума",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cougar is a kind of mountain lion; Puma concolor",
+     "ru": "кугуар; пума"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "painter",
+     "panther"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chapel",
+   "en": "chapel",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "часовня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chapel is a place of worship that is usually smaller than a church",
+     "ru": "часовня"
+    },
+    {
+     "pos": "noun",
+     "def": "A chapel is a place of worship in a prison or military camp",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place of worship of a denomination not in conformity with the Church of England, usually Protestant; for example, of Nonconformist or Dissenter congregations",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A funeral home, or a room in one for holding funeral services",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Describing a person who attends a nonconformist chapel",
+     "ru": null,
+     "ex": "The village butcher is chapel."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a ship taken aback in a light breeze) to turn or make a circuit so as to recover, without bracing the yards",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:porter",
+   "en": "porter",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "носильщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who carries luggage and related objects; (historically) one who carried luggage or did manual labour in the transloading of cargo",
+     "ru": "носильщик",
+     "ex": "goods porter"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who guards an entrance",
+     "ru": "портье"
+    },
+    {
+     "pos": "noun",
+     "def": "An ant having the specialized role of carrying",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Stout (malt brew)",
+     "ru": "портер"
+    },
+    {
+     "pos": "verb",
+     "def": "To serve as a porter; to carry",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "port"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:secrecy",
+   "en": "secrecy",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "засекреченность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Secrecy is the state or quality of something being secret",
+     "ru": "засекреченность",
+     "ex": "I was sworn to secrecy."
+    },
+    {
+     "pos": "noun",
+     "def": "The habit of keeping secrets",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "silence"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:torrent",
+   "en": "torrent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "поток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a violently fast stream of water (or other liquid)",
+     "ru": "поток",
+     "ex": "Rain fell on the hills in torrents."
+    },
+    {
+     "pos": "noun",
+     "def": "A set of files obtainable through a peer-to-peer network, especially BitTorrent",
+     "ru": "торрент",
+     "ex": "I got a torrent of the complete works of Shakespeare the other day; I'm not sure why."
+    },
+    {
+     "pos": "noun",
+     "def": "A large amount or stream of something",
+     "ru": null,
+     "ex": "They endured a torrent of inquiries."
+    },
+    {
+     "pos": "verb",
+     "def": "To fall or flow in a torrent; to pour",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To download in a torrent",
+     "ru": null,
+     "ex": "The video rental place didn't have the film I was after, but I managed to torrent it."
+    },
+    {
+     "pos": "adj",
+     "def": "Rolling or rushing in a rapid stream",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deluge",
+     "downpour"
+    ],
+    "ant": [
+     "trickle",
+     "dribble"
+    ],
+    "fam": [
+     "torrential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:big one",
+   "en": "big one",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "что-то важное",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something important; (with 'the') the most important one, (especially sports) the big game, the big play",
+     "ru": "что-то важное"
+    },
+    {
+     "pos": "noun",
+     "def": "One hundred or one thousand dollars",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dollar",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wrong side",
+   "en": "wrong side",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "изнанка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The side of a fabric, often with a less visible color or pattern, that is not intended to be seen on a finished project",
+     "ru": "изнанка",
+     "ex": "Trace the pattern on the wrong side so that any mistakes won't show when you're done."
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see wrong, side",
+     "ru": null,
+     "ex": "Don't drive on the wrong side of the road."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "right side"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

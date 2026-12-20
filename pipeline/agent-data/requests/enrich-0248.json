@@ -1,0 +1,888 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:loyal",
+   "en": "loyal",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "верный; лояльный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Firm in allegiance to a person or institution; allegiant",
+     "ru": "верный; лояльный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having or demonstrating undivided and constant support for someone or something",
+     "ru": null,
+     "ex": "Dogs are very loyal animals, which is why they make wonderful pets."
+    },
+    {
+     "pos": "adj",
+     "def": "If you are loyal to someone you are faithful to them",
+     "ru": null,
+     "ex": "We must remain loyal to the mission."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "true",
+     "devoted",
+     "faithful"
+    ],
+    "ant": [
+     "disloyal",
+     "fickle",
+     "treacherous"
+    ],
+    "fam": [
+     "loyalist"
+    ],
+    "coll": [
+     "loyal toast"
+    ]
+   }
+  },
+  {
+   "key": "B1:magician",
+   "en": "magician",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "фокусник; волшебник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one who practices magic or sorcery",
+     "ru": "фокусник; волшебник"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who performs magic tricks to amuse an audience",
+     "ru": "фокусник; иллюзионист"
+    },
+    {
+     "pos": "noun",
+     "def": "An amazingly talented craftsman or scientist",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who astounds; an enigma",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wizard",
+     "sorcerer",
+     "illusionist"
+    ],
+    "ant": [],
+    "fam": [
+     "magic"
+    ],
+    "coll": [
+     "white magician",
+     "black magician"
+    ]
+   }
+  },
+  {
+   "key": "B1:shallow",
+   "en": "shallow",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "мелкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having little depth; significantly less deep than wide",
+     "ru": "мелкий",
+     "ex": "This crater is relatively shallow."
+    },
+    {
+     "pos": "adj",
+     "def": "Extending not far downward",
+     "ru": "мелкий",
+     "ex": "The water is shallow here."
+    },
+    {
+     "pos": "adj",
+     "def": "Concerned mainly with superficial matters",
+     "ru": "мелкий; поверхностный",
+     "ex": "It was a glamorous but shallow lifestyle."
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking interest or substance; flat; one-dimensional",
+     "ru": "поверхностный",
+     "ex": "The acting is good, but the characters are shallow."
+    },
+    {
+     "pos": "noun",
+     "def": "a stretch of shallow water",
+     "ru": "мель; отмель",
+     "ex": "The ship ran aground in an unexpected shallow."
+    },
+    {
+     "pos": "noun",
+     "def": "A fish, the rudd",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "become shallow",
+     "ru": "мелеть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "deep"
+    ],
+    "fam": [],
+    "coll": [
+     "shallow end",
+     "shallow copy",
+     "shallow fellow",
+     "shallow cove"
+    ]
+   }
+  },
+  {
+   "key": "B1:courageous",
+   "en": "courageous",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "смелый; храбрый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be courageous is having courage (not being afraid)",
+     "ru": "смелый; храбрый",
+     "ex": "a courageous deed"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, displaying or possessing courage",
+     "ru": null,
+     "ex": "the most courageous person I have ever met"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brave",
+     "bold",
+     "heroic"
+    ],
+    "ant": [],
+    "fam": [
+     "courage",
+     "courageously"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bandage",
+   "en": "bandage",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бинт; повязка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bandage is a long piece of material used to cover a wound, or protect an injury",
+     "ru": "бинт; повязка"
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of cloth bound round the head and eyes as a blindfold",
+     "ru": "повязка"
+    },
+    {
+     "pos": "noun",
+     "def": "A provisional or makeshift solution that provides insufficient coverage or relief",
+     "ru": "костыль; припарка",
+     "ex": "This new healthcare proposal merely applies a bandage to the current medical crisis."
+    },
+    {
+     "pos": "verb",
+     "def": "To bandage is to use material to cover or protect an injury",
+     "ru": "бинтовать; забинтовать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "patch",
+     "dress"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:dishonest",
+   "en": "dishonest",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "нечестный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is dishonest, they are not honest",
+     "ru": "нечестный"
+    },
+    {
+     "pos": "adj",
+     "def": "Interfering with honesty",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "honest",
+     "true"
+    ],
+    "fam": [
+     "honest"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:eager",
+   "en": "eager",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "жаждущий; рвущийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Desirous; keen to do or obtain something",
+     "ru": "жаждущий; рвущийся",
+     "ex": "Stacey is very eager to go cycling this weekend."
+    },
+    {
+     "pos": "adj",
+     "def": "Not employing lazy evaluation; calculating results immediately, rather than deferring calculation until they are required",
+     "ru": "страстно/сильно желающий; жаждущий",
+     "ex": "an eager algorithm"
+    },
+    {
+     "pos": "adj",
+     "def": "Brittle; inflexible; not ductile",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make or encourage to be eager",
+     "ru": "рваться; жаждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To be or become eager",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "uneager",
+     "reluctant",
+     "unwilling",
+     "averse"
+    ],
+    "fam": [
+     "eagerness",
+     "eagerly"
+    ],
+    "coll": [
+     "eager load",
+     "eager beaver"
+    ]
+   }
+  },
+  {
+   "key": "B1:niece",
+   "en": "niece",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "племянница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A niece is the female child of someone's sister or brother and is a part of their extended family",
+     "ru": "племянница",
+     "ex": "My niece just celebrated her 15th birthday."
+    },
+    {
+     "pos": "noun",
+     "def": "A daughter of one’s cousin or cousin-in-law",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "nephew",
+     "uncle",
+     "aunt"
+    ],
+    "fam": [],
+    "coll": [
+     "half niece"
+    ]
+   }
+  },
+  {
+   "key": "B1:drunk",
+   "en": "drunk",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "пьяный; нетрезвый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Intoxicated as a result of excessive alcohol consumption, usually by drinking alcoholic beverages",
+     "ru": "пьяный; нетрезвый"
+    },
+    {
+     "pos": "adj",
+     "def": "Elated or emboldened",
+     "ru": "опьянённый",
+     "ex": "Drunk with power, he immediately ordered a management reshuffle."
+    },
+    {
+     "pos": "adj",
+     "def": "Drenched or saturated with moisture or liquid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A drunk is a person who often drinks too much alcohol",
+     "ru": "пьяный"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who is intoxicated",
+     "ru": "пьяница; алкаш"
+    },
+    {
+     "pos": "adv",
+     "def": "While drunk",
+     "ru": null,
+     "ex": "He was arrested for driving drunk."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gone",
+     "ripped",
+     "intoxicated",
+     "inebriated",
+     "tipsy",
+     "alcoholic"
+    ],
+    "ant": [],
+    "fam": [
+     "drunkenness"
+    ],
+    "coll": [
+     "blind drunk"
+    ]
+   }
+  },
+  {
+   "key": "B1:burglar",
+   "en": "burglar",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "взломщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who breaks in to premises with the intent of committing a crime, usually theft",
+     "ru": "взломщик",
+     "ex": "The burglar made off with a large diamond from the museum."
+    },
+    {
+     "pos": "verb",
+     "def": "To commit burglary",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spinach",
+   "en": "spinach",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "шпинат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Spinach is a green vegetable with soft leaves that people often eat raw in salads or cooked in many dishes",
+     "ru": "шпинат"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of numerous plants, or their leaves, which are used for greens in the same way Spinacia oleracea is or resemble it in some way",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:comma",
+   "en": "comma",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "запятая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The punctuation mark ⟨,⟩ used to indicate a set of parts of a sentence or between elements of a list",
+     "ru": "запятая"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar-looking subscript diacritical mark",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brief interval",
+     "ru": "комма"
+    },
+    {
+     "pos": "noun",
+     "def": "In Ancient Greek rhetoric, a short clause, something less than a colon, originally denoted by comma marks",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place a comma or commas within text; to follow, precede, or surround a portion of text with commas",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "come"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:consonant",
+   "en": "consonant",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "согласный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a speech sound that is not a vowel",
+     "ru": "согласный"
+    },
+    {
+     "pos": "noun",
+     "def": "A letter representing the sound of a consonant",
+     "ru": "согласная"
+    },
+    {
+     "pos": "adj",
+     "def": "Consistent, harmonious, compatible, or in agreement",
+     "ru": "согласный"
+    },
+    {
+     "pos": "adj",
+     "def": "Harmonizing together; accordant",
+     "ru": "согласный; совместимый",
+     "ex": "consonant tones; consonant chords"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "vowel",
+     "discordant"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dope",
+   "en": "dope",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "смазка; наркотик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An absorbent material used to hold a liquid",
+     "ru": "смазка; наркотик"
+    },
+    {
+     "pos": "noun",
+     "def": "Any viscous liquid or paste, such as a lubricant, used in preparing a surface",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any varnish used to coat a part, such as an airplane wing or a hot-air balloon in order to waterproof, strengthen, etc",
+     "ru": "аэролак"
+    },
+    {
+     "pos": "noun",
+     "def": "Dessert topping",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat with dope (lubricant, etc.)",
+     "ru": "давать наркотики"
+    },
+    {
+     "pos": "verb",
+     "def": "To add a dopant such as arsenic to (a pure semiconductor such as silicon)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Amazing; cool",
+     "ru": "клёвый",
+     "ex": "That party was dope!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "smoke",
+     "pot",
+     "grass",
+     "weed",
+     "skunk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dope up",
+     "dope out"
+    ]
+   }
+  },
+  {
+   "key": "B2:packer",
+   "en": "packer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "упаковщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ring of packing or a special device to render gastight and watertight the space between the tubing and bore of an oil well",
+     "ru": "упаковщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A person whose business is to pack things; especially, one who packs food for preservation",
+     "ru": null,
+     "ex": "He works as a pork packer."
+    },
+    {
+     "pos": "noun",
+     "def": "A software program that compresses code or data",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dustpan",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "boxer"
+    ],
+    "ant": [],
+    "fam": [
+     "pack"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:overwhelmed",
+   "en": "overwhelmed",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "подавленный; ошеломлённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Emotionally overpowered",
+     "ru": "подавленный",
+     "ex": "completely overwhelmed"
+    },
+    {
+     "pos": "adj",
+     "def": "Carrying a metaphorical burden greater than one can comfortably handle",
+     "ru": null,
+     "ex": "He felt overwhelmed by the workload."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:partition",
+   "en": "partition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "раздел; разделять",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A partition is a physical barrier which separates a space into two parts",
+     "ru": "раздел",
+     "ex": "the partitions of Poland"
+    },
+    {
+     "pos": "noun",
+     "def": "A part of something that has been divided",
+     "ru": "отделение; секция",
+     "ex": "the Russian Partition"
+    },
+    {
+     "pos": "noun",
+     "def": "The division of a territory into two or more autonomous ones",
+     "ru": "деление",
+     "ex": "Monarchies where partition isn't prohibited risk weakening through parcellation and civil wars between the heirs."
+    },
+    {
+     "pos": "noun",
+     "def": "A vertical structure that divides a room",
+     "ru": "перегородка; переборка",
+     "ex": "a brick partition; lath and plaster partitions"
+    },
+    {
+     "pos": "verb",
+     "def": "The act of dividing a place or area into two or more parts",
+     "ru": "разделять; расчленять",
+     "ex": "to partition a hard drive"
+    },
+    {
+     "pos": "verb",
+     "def": "The act of separating something into two or more pieces or parts",
+     "ru": "разделить; делить",
+     "ex": "Poland was progressively partitioned by Russia, Austria, and Prussia in the late 18th century."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "divider"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "partition function",
+     "partition of unity"
+    ]
+   }
+  },
+  {
+   "key": "B2:gag",
+   "en": "gag",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кляп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gag is a device that restrains speech",
+     "ru": "кляп"
+    },
+    {
+     "pos": "noun",
+     "def": "A gag is a joke or other mischievous prank",
+     "ru": "шутка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any suppression of freedom of speech",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a device or trick used to create a practical effect; a gimmick",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to heave with nausea",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To restrain someone's speech by blocking his or her mouth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "joke",
+     "laugh"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "running gag",
+     "gag store"
+    ]
+   }
+  },
+  {
+   "key": "B2:timer",
+   "en": "timer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "таймер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device used to measure amounts of time",
+     "ru": "таймер",
+     "ex": "start the timer when you hear the gunshot"
+    },
+    {
+     "pos": "noun",
+     "def": "Any electronic function that causes a device to be able to do something automatically after a preset amount of time",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who has done something a certain number of times",
+     "ru": null,
+     "ex": "third-timer"
+    },
+    {
+     "pos": "noun",
+     "def": "(sports) an official who keeps track of the time elapsed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "time"
+    ],
+    "coll": [
+     "old timer",
+     "self timer",
+     "kitchen timer",
+     "egg timer"
+    ]
+   }
+  },
+  {
+   "key": "B2:crunch",
+   "en": "crunch",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "хрустеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "crush with the teeth, making a grinding sound",
+     "ru": "хрустеть",
+     "ex": "When I came home, Susan was watching TV with her feet up on the couch, crunching a piece of celery."
+    },
+    {
+     "pos": "verb",
+     "def": "To be crushed with a noisy crackling sound",
+     "ru": "хрустеть; хрустнуть",
+     "ex": "Beetles crunched beneath the men's heavy boots as they worked."
+    },
+    {
+     "pos": "verb",
+     "def": "press or grind with a crushing noise",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you crunch something, you crush it and it makes a breaking noise",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A crunch is the sound of something hard, like nuts, being crushed",
+     "ru": "хруст",
+     "ex": "I like the crunch of those crackers."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of crushing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "crackle"
+    ],
+    "ant": [],
+    "fam": [
+     "crunchy"
+    ],
+    "coll": [
+     "crunch time",
+     "time crunch",
+     "big crunch"
+    ]
+   }
+  }
+ ]
+}

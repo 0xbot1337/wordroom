@@ -1,0 +1,1190 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:yesterday",
+   "en": "yesterday",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "вчера",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "On the day before today",
+     "ru": "вчера",
+     "ex": "I started to watch the video yesterday, but could only finish it this evening."
+    },
+    {
+     "pos": "adv",
+     "def": "As soon as possible",
+     "ru": null,
+     "ex": "I want this done yesterday!"
+    },
+    {
+     "pos": "noun",
+     "def": "(on) the day before today",
+     "ru": "вчера",
+     "ex": "Today is the child of yesterday and the parent of tomorrow."
+    },
+    {
+     "pos": "noun",
+     "def": "the past in general",
+     "ru": "вчера",
+     "ex": "yesterday's technology"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tomorrow"
+    ],
+    "fam": [],
+    "coll": [
+     "come yesterday",
+     "since yesterday",
+     "yesterday afternoon",
+     "yesterday morning",
+     "the day before yesterday"
+    ]
+   }
+  },
+  {
+   "key": "A1:sleep",
+   "en": "sleep",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "спать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To rest in a state of reduced consciousness",
+     "ru": "спать",
+     "ex": "You should sleep eight hours a day."
+    },
+    {
+     "pos": "verb",
+     "def": "To accommodate in beds",
+     "ru": "поместить; помещать",
+     "ex": "This caravan can sleep four people comfortably."
+    },
+    {
+     "pos": "verb",
+     "def": "To be careless, inattentive, or unconcerned; not to be vigilant; to live thoughtlessly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be, or appear to be, in repose; to be quiet; to be unemployed, unused, or unagitated; to rest; to lie dormant",
+     "ru": null,
+     "ex": "a question sleeps for the present; the law sleeps"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of reduced consciousness during which a human or animal rests in a daily rhythm",
+     "ru": "сон",
+     "ex": "I really need some sleep."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of sleeping",
+     "ru": "сон",
+     "ex": "I’m just going to have a quick sleep."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "kip",
+     "slumber",
+     "log Z's",
+     "catch some Z's"
+    ],
+    "ant": [
+     "wake"
+    ],
+    "fam": [
+     "sleeping",
+     "sleeper",
+     "sleepy",
+     "sleepless",
+     "oversleep"
+    ],
+    "coll": [
+     "sleep tonight",
+     "sleep well",
+     "sleep in",
+     "sleep on",
+     "sleep with",
+     "sleep at",
+     "trouble sleeping",
+     "sleep through",
+     "sleep like a log",
+     "sleep badly",
+     "disturb someone's sleep"
+    ]
+   }
+  },
+  {
+   "key": "A1:dog",
+   "en": "dog",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "собака; пёс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A male dog, wolf, or fox, as opposed to a bitch or vixen",
+     "ru": "собака; пёс"
+    },
+    {
+     "pos": "noun",
+     "def": "The species Canis familiaris , domesticated for thousands of years and of highly variable appearance because of human breeding",
+     "ru": null,
+     "ex": "The dog barked all night long."
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of the family Canidae, including domestic dogs, wolves, coyotes, jackals, and their relatives (extant and extinct)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The meat of this animal, eaten as food",
+     "ru": null,
+     "ex": "Did you know that they eat dog in parts of Asia?"
+    },
+    {
+     "pos": "verb",
+     "def": "go after with the intent to catch",
+     "ru": "преследовать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you dog someone, you follow them while being annoying",
+     "ru": null,
+     "ex": "The woman cursed him so that trouble would dog his every step."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "track",
+     "dude"
+    ],
+    "ant": [
+     "gentleman"
+    ],
+    "fam": [],
+    "coll": [
+     "dog tag",
+     "gun dog",
+     "hot dog",
+     "feed your dog",
+     "like dogs",
+     "walk your dog",
+     "take your dog",
+     "hot dogs",
+     "big dog",
+     "dog bit",
+     "dog cookie",
+     "clever dog"
+    ]
+   }
+  },
+  {
+   "key": "A1:mother",
+   "en": "mother",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "мама; мать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mother is the woman who is one of a person or animal's parents",
+     "ru": "мама; мать",
+     "ex": "I am visiting my mother any moment."
+    },
+    {
+     "pos": "noun",
+     "def": "A pregnant female; mother-to-be; a female who gestates a baby",
+     "ru": null,
+     "ex": "Nutrients and oxygen obtained by the mother are conveyed to the fetus."
+    },
+    {
+     "pos": "noun",
+     "def": "A female ancestor",
+     "ru": "мать"
+    },
+    {
+     "pos": "noun",
+     "def": "A female who donates a fertilized egg or donates a body cell which has resulted in a clone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To give birth to or produce (as its female parent) a child",
+     "ru": "мать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to contain mother ",
+     "ru": null,
+     "ex": "mothered oil, mothered vinegar, mothered wine"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "female parent",
+     "mama",
+     "mom",
+     "mommy",
+     "mummy",
+     "mum"
+    ],
+    "ant": [
+     "father",
+     "child",
+     "son",
+     "offspring"
+    ],
+    "fam": [
+     "motherhood",
+     "motherly",
+     "motherboard"
+    ],
+    "coll": [
+     "good mother",
+     "single mother",
+     "help your mother",
+     "call your mother",
+     "mother tongue",
+     "mother died"
+    ]
+   }
+  },
+  {
+   "key": "A1:else",
+   "en": "else",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "иначе",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Otherwise, if not",
+     "ru": "иначе",
+     "ex": "How else (= in what other way) can it be done?"
+    },
+    {
+     "pos": "adj",
+     "def": "Other; in addition to previously mentioned items",
+     "ru": "ещё",
+     "ex": "The instructor is busy. Can anyone else help me?"
+    },
+    {
+     "pos": "conj",
+     "def": "For otherwise; or else",
+     "ru": null,
+     "ex": "Then the Wronskian of f and g must be nonzero, else they could not be linearly independent."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "otherwise"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "somewhere else",
+     "anywhere else",
+     "or else"
+    ]
+   }
+  },
+  {
+   "key": "A1:morning",
+   "en": "morning",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "утро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The early part of the day, especially from midnight to noon",
+     "ru": "утро",
+     "ex": "I'll see you tomorrow morning."
+    },
+    {
+     "pos": "noun",
+     "def": "The early part of anything",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the first light of day",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "morn"
+    ],
+    "ant": [
+     "evening"
+    ],
+    "fam": [],
+    "coll": [
+     "good morning",
+     "morning reading",
+     "whole morning",
+     "entire morning",
+     "tomorrow morning",
+     "yesterday morning",
+     "next morning",
+     "sunday morning",
+     "early morning",
+     "Friday morning",
+     "Saturday morning",
+     "Thursday morning"
+    ]
+   }
+  },
+  {
+   "key": "A1:father",
+   "en": "father",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "папа; отец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The father of a person is the man who is one of that person's parents",
+     "ru": "папа; отец",
+     "ex": "My father was a strong influence on me."
+    },
+    {
+     "pos": "noun",
+     "def": "A term of respectful address for an elderly man",
+     "ru": "отец; батя",
+     "ex": "Come, father; you can sit here."
+    },
+    {
+     "pos": "noun",
+     "def": "A term of respectful address for a priest",
+     "ru": "батюшка"
+    },
+    {
+     "pos": "noun",
+     "def": "A male ancestor more remote than a parent; a progenitor; especially, a first ancestor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be a father to; to sire",
+     "ru": "усыновить"
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a father; to support and nurture",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dad",
+     "daddy",
+     "papa"
+    ],
+    "ant": [
+     "mother",
+     "child",
+     "daughter"
+    ],
+    "fam": [
+     "fatherly",
+     "fatherland",
+     "fatherhood",
+     "forefather",
+     "father-in-law"
+    ],
+    "coll": [
+     "good father",
+     "biological father",
+     "like your father",
+     "father died"
+    ]
+   }
+  },
+  {
+   "key": "A1:tired",
+   "en": "tired",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "усталый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you feel tired, you have no energy and you need a rest",
+     "ru": "усталый"
+    },
+    {
+     "pos": "adj",
+     "def": "Fed up, annoyed, irritated, sick of",
+     "ru": null,
+     "ex": "I'm tired of this"
+    },
+    {
+     "pos": "adj",
+     "def": "Overused, cliché",
+     "ru": null,
+     "ex": "a tired song"
+    },
+    {
+     "pos": "adj",
+     "def": "Old and worn",
+     "ru": null,
+     "ex": "a tired-looking hotel room"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "exhausted",
+     "weary"
+    ],
+    "ant": [
+     "rested"
+    ],
+    "fam": [
+     "tiredness"
+    ],
+    "coll": [
+     "really tired",
+     "already tired",
+     "too tired",
+     "tired of",
+     "very tired",
+     "tired and hungry",
+     "seem tired",
+     "sleepless and tired"
+    ]
+   }
+  },
+  {
+   "key": "A1:Canada",
+   "en": "Canada",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "Канада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a country in North America whose capital is Ottawa",
+     "ru": "Канада"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:before",
+   "en": "before",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "до; раньше",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "At an earlier time",
+     "ru": "до; раньше",
+     "ex": "I've never done this before."
+    },
+    {
+     "pos": "adv",
+     "def": "In advance in position or sequence; ahead",
+     "ru": "заранее",
+     "ex": "We walked behind while they went before."
+    },
+    {
+     "pos": "adv",
+     "def": "At the front end",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Earlier than (in time)",
+     "ru": "до; прежде",
+     "ex": "I want this done before Monday."
+    },
+    {
+     "pos": "prep",
+     "def": "in front of something",
+     "ru": "перед; пред",
+     "ex": "He stood before me."
+    },
+    {
+     "pos": "conj",
+     "def": "In advance of the time when",
+     "ru": "до того, как; прежде чем",
+     "ex": "Brush your teeth before you go to bed."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "ahead",
+     "earlier",
+     "previously"
+    ],
+    "ant": [
+     "after"
+    ],
+    "fam": [
+     "beforehand"
+    ],
+    "coll": [
+     "before dark",
+     "done before",
+     "eat before",
+     "long before",
+     "before breakfast",
+     "happen before",
+     "before monday",
+     "calm before the storm",
+     "left before",
+     "before midnight",
+     "before entering",
+     "somewhere before"
+    ]
+   }
+  },
+  {
+   "key": "A1:look",
+   "en": "look",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "взгляд; вид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action of looking; an attempt to see",
+     "ru": "взгляд; вид",
+     "ex": "Let’s have a look under the hood of the car."
+    },
+    {
+     "pos": "noun",
+     "def": "physical appearance",
+     "ru": "вид; внешность",
+     "ex": "She got her mother’s looks."
+    },
+    {
+     "pos": "noun",
+     "def": "A facial expression",
+     "ru": "взгляд",
+     "ex": "He gave me a dirty look."
+    },
+    {
+     "pos": "verb",
+     "def": "The way that something looks is the way that it appears",
+     "ru": "выглядеть",
+     "ex": "It looks as if it’s going to rain soon. or It looks like it’s going to rain soon. or It looks like rain [is coming]."
+    },
+    {
+     "pos": "verb",
+     "def": "To give an appearance of being",
+     "ru": "выглядеть",
+     "ex": "What a fright you looked in that hideous outfit."
+    },
+    {
+     "pos": "interj",
+     "def": "Pay attention",
+     "ru": "смотрите; смотри",
+     "ex": "Look, I'm going to explain what to do, so you have to listen closely."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "face",
+     "expression",
+     "aspect",
+     "watch"
+    ],
+    "ant": [],
+    "fam": [
+     "looker",
+     "overlook",
+     "outlook"
+    ],
+    "coll": [
+     "look at the screen",
+     "look for a job",
+     "look tired",
+     "look like someone",
+     "look at",
+     "look for",
+     "look after",
+     "look around",
+     "take a look",
+     "look good",
+     "look happy",
+     "look great"
+    ]
+   }
+  },
+  {
+   "key": "A1:may",
+   "en": "may",
+   "pos": "modal",
+   "level": "A1",
+   "ru": "можно; возможно",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "To be allowed to; to have permission to do something",
+     "ru": "можно; возможно"
+    },
+    {
+     "pos": "modal",
+     "def": "Expressing a wish (with present subjunctive effect)",
+     "ru": "да; да будет",
+     "ex": "may you win; may the weather be sunny; long may your reign last"
+    },
+    {
+     "pos": "modal",
+     "def": "Expressing a present possibility; possibly",
+     "ru": null,
+     "ex": "he may be lying"
+    },
+    {
+     "pos": "modal",
+     "def": "Expressing a disjunctive or contrastive relation between indicative statements",
+     "ru": null,
+     "ex": "You may be my boss, but that doesn't mean you can insult me."
+    },
+    {
+     "pos": "noun",
+     "def": "The hawthorn bush or its blossoms",
+     "ru": "боярышник"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "might",
+     "can",
+     "could"
+    ],
+    "ant": [
+     "boy",
+     "mistress"
+    ],
+    "fam": [],
+    "coll": [
+     "may well",
+     "may as well"
+    ]
+   }
+  },
+  {
+   "key": "A1:start",
+   "en": "start",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "начало; старт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The beginning of something in place or time",
+     "ru": "начало; старт",
+     "ex": "The movie was entertaining from start to finish."
+    },
+    {
+     "pos": "noun",
+     "def": "A movement in reaction to surprise",
+     "ru": "рывок",
+     "ex": "He woke with a start."
+    },
+    {
+     "pos": "noun",
+     "def": "a signal to begin (as in a race)",
+     "ru": "старт",
+     "ex": "Captured pieces are returned to the start of the board."
+    },
+    {
+     "pos": "noun",
+     "def": "a turn to be a starter (in a game at the beginning)",
+     "ru": null,
+     "ex": "Jones has been a substitute before, but made his first start for the team last Sunday."
+    },
+    {
+     "pos": "verb",
+     "def": "To set in motion",
+     "ru": "запустить; запускать",
+     "ex": "to start a stream of water; to start a rumour; to start a business"
+    },
+    {
+     "pos": "verb",
+     "def": "To begin; to do something for the first time",
+     "ru": "начать; начинать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "beginning",
+     "outset"
+    ],
+    "ant": [
+     "finish",
+     "end",
+     "finale",
+     "stop"
+    ],
+    "fam": [
+     "restart",
+     "startup",
+     "upstart"
+    ],
+    "coll": [
+     "head start",
+     "kick start",
+     "fresh start",
+     "crouch start",
+     "start at",
+     "start over",
+     "good start",
+     "start tomorrow",
+     "start talking",
+     "start crying",
+     "start studying",
+     "start reading"
+    ]
+   }
+  },
+  {
+   "key": "A1:already",
+   "en": "already",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "уже; ранее",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "before a certain time (often now)",
+     "ru": "уже; ранее",
+     "ex": "I was surprised that she hadn’t already told me the news."
+    },
+    {
+     "pos": "adv",
+     "def": "So soon",
+     "ru": "уже",
+     "ex": "Are you quitting already?"
+    },
+    {
+     "pos": "adv",
+     "def": "Indicates the completion of an action (whether past or hypothetical), or more generally, perfective aspect",
+     "ru": null,
+     "ex": "You frame the picture for me already anot?"
+    },
+    {
+     "pos": "adv",
+     "def": "Marks a change in state, more or less in the same manner as the inchoative aspect",
+     "ru": null,
+     "ex": "I don’t think he can take it already."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "already know",
+     "already done",
+     "already left",
+     "already married"
+    ]
+   }
+  },
+  {
+   "key": "A1:yet",
+   "en": "yet",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "ещё; пока",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When something hasn't happened yet, it didn't happen, but it might happen in the future",
+     "ru": "ещё; пока",
+     "ex": "The riddle will be solved yet."
+    },
+    {
+     "pos": "adv",
+     "def": "up to the present time",
+     "ru": "ещё",
+     "ex": "I’ve yet to see him. — I have not yet seen him."
+    },
+    {
+     "pos": "adv",
+     "def": "In negative or interrogative use, often with an expectation or potential of something happening in the future",
+     "ru": null,
+     "ex": "I haven't finished yet."
+    },
+    {
+     "pos": "adv",
+     "def": "In addition",
+     "ru": "ещё",
+     "ex": "There are two hours yet to go until our destination."
+    },
+    {
+     "pos": "conj",
+     "def": "Nevertheless; however; but; despite that",
+     "ru": "но; однако",
+     "ex": "I thought I knew you, yet how wrong was I!"
+    },
+    {
+     "pos": "noun",
+     "def": "A metal pan or boiler; yetling",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "still",
+     "further",
+     "moreover"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:fight",
+   "en": "fight",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "драка; бой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fight is when people are fighting",
+     "ru": "драка; бой"
+    },
+    {
+     "pos": "noun",
+     "def": "A physical confrontation or combat between two or more people or groups",
+     "ru": "бой; драка",
+     "ex": "Watch your language! Are you looking for a fight?"
+    },
+    {
+     "pos": "noun",
+     "def": "A conflict, possibly nonphysical, with opposing ideas or forces; strife",
+     "ru": "борьба",
+     "ex": "I’ll put up a fight to save this company."
+    },
+    {
+     "pos": "noun",
+     "def": "a boxing or wrestling match",
+     "ru": "бой",
+     "ex": "I’m going to Nick’s to watch the big fight tomorrow night."
+    },
+    {
+     "pos": "verb",
+     "def": "To conduct or engage in (battle, warfare, a cause, etc.)",
+     "ru": "сражаться; биться",
+     "ex": "Our soldiers fought the battle just over that hill."
+    },
+    {
+     "pos": "verb",
+     "def": "To contend in physical conflict, either singly or in war, battle, etc",
+     "ru": "сражаться; биться",
+     "ex": "A wounded animal will fight tooth and nail; relentless, savage and murderous."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "battle",
+     "engagement",
+     "conflict"
+    ],
+    "ant": [],
+    "fam": [
+     "fighter",
+     "fighting"
+    ],
+    "coll": [
+     "fair fight",
+     "fight with",
+     "fight against",
+     "start fighting",
+     "pick a fight",
+     "big fight",
+     "ugly fight",
+     "fight laziness"
+    ]
+   }
+  },
+  {
+   "key": "A1:kid",
+   "en": "kid",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "ребёнок; парень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A child or young person",
+     "ru": "ребёнок; парень",
+     "ex": "She's a kid. It's normal for her to have imaginary friends."
+    },
+    {
+     "pos": "noun",
+     "def": "A person whose childhood took place in a particular time period or area",
+     "ru": null,
+     "ex": "Only '90s kids will remember this toy."
+    },
+    {
+     "pos": "noun",
+     "def": "An inexperienced person or one in a junior position",
+     "ru": "парень; ребёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "One's son or daughter, regardless of age",
+     "ru": null,
+     "ex": "This is Bobby, he is our youngest kid."
+    },
+    {
+     "pos": "verb",
+     "def": "To deceive or dupe as a joke",
+     "ru": "надувать",
+     "ex": "Stop kidding me! It's not funny."
+    },
+    {
+     "pos": "verb",
+     "def": "To mock or make a fool of (someone) in a playful way",
+     "ru": "дразнить",
+     "ex": "They were always kidding her for her stutter."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "child",
+     "youngster",
+     "fry",
+     "minor",
+     "shaver"
+    ],
+    "ant": [
+     "adult"
+    ],
+    "fam": [],
+    "coll": [
+     "little kids",
+     "a kid at school",
+     "little kid",
+     "babysit your kids",
+     "smart kid",
+     "nice kid",
+     "cute kid",
+     "clever kid"
+    ]
+   }
+  },
+  {
+   "key": "A1:mind",
+   "en": "mind",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "ум; разум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The capability for rational thought",
+     "ru": "ум; разум",
+     "ex": "Despite advancing age, his mind was still as sharp as ever."
+    },
+    {
+     "pos": "noun",
+     "def": "The ability to be aware of things",
+     "ru": "ум; разум",
+     "ex": "There was no doubt in his mind that they would win."
+    },
+    {
+     "pos": "noun",
+     "def": "recall or remembrance",
+     "ru": "память",
+     "ex": "My mind just went blank."
+    },
+    {
+     "pos": "noun",
+     "def": "The ability to focus the thoughts",
+     "ru": "концентрация; сосредоточенность",
+     "ex": "I can’t keep my mind on what I’m doing."
+    },
+    {
+     "pos": "verb",
+     "def": "keep in mind",
+     "ru": "возражать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "head",
+     "brain",
+     "psyche",
+     "nous",
+     "reason",
+     "intelligence"
+    ],
+    "ant": [
+     "neglect"
+    ],
+    "fam": [
+     "remind"
+    ],
+    "coll": [
+     "mind game",
+     "mind reader",
+     "frame of mind",
+     "peace of mind",
+     "change your mind",
+     "lose your mind",
+     "open minded",
+     "human mind",
+     "have in mind",
+     "mind waiting",
+     "never mind",
+     "brilliant mind"
+    ]
+   }
+  },
+  {
+   "key": "A1:event",
+   "en": "event",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "событие; случай",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An event is anything that happens",
+     "ru": "событие; случай",
+     "ex": "In the event of strong wind…"
+    },
+    {
+     "pos": "noun",
+     "def": "A prearranged social activity (function, etc.)",
+     "ru": null,
+     "ex": "I went to an event in San Francisco last week."
+    },
+    {
+     "pos": "noun",
+     "def": "An end result; an outcome (now chiefly in phrases)",
+     "ru": null,
+     "ex": "In the event, he turned out to have what I needed anyway."
+    },
+    {
+     "pos": "noun",
+     "def": "One of several contests that combine to make up a competition",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incident",
+     "occurrence",
+     "circumstance"
+    ],
+    "ant": [],
+    "fam": [
+     "eventuate"
+    ],
+    "coll": [
+     "important event",
+     "sport events",
+     "recent events",
+     "current events",
+     "annual event",
+     "social event",
+     "charity event",
+     "cultural event",
+     "historical event"
+    ]
+   }
+  },
+  {
+   "key": "A1:almost",
+   "en": "almost",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "почти",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Very close to, but not quite",
+     "ru": "почти",
+     "ex": "Almost all people went there."
+    },
+    {
+     "pos": "adv",
+     "def": "Up to, except for a negligible set ",
+     "ru": null,
+     "ex": "almost all"
+    },
+    {
+     "pos": "adv",
+     "def": "Up to a null set; except for a set of measure 0",
+     "ru": null,
+     "ex": "almost everywhere"
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone that doesn't quite make it",
+     "ru": null,
+     "ex": "In all the submissions, they found four papers that were clearly worth publishing and another dozen almosts."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "about",
+     "most",
+     "near",
+     "nearly",
+     "virtually",
+     "nigh"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "almost empty",
+     "almost certain",
+     "almost done",
+     "almost ready",
+     "almost everywhere",
+     "almost impossible"
+    ]
+   }
+  }
+ ]
+}

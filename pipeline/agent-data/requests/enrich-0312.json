@@ -1,0 +1,908 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:edit",
+   "en": "edit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "редакция; редактировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An edit is a change in text or a document",
+     "ru": "редакция"
+    },
+    {
+     "pos": "noun",
+     "def": "An edited piece of media, especially video footage",
+     "ru": null,
+     "ex": "An early edit of the film included a romantic subplot."
+    },
+    {
+     "pos": "noun",
+     "def": "A change in the text of a file, a website or the code of software",
+     "ru": null,
+     "ex": "He has made 5780 edits on Wikipedia so far."
+    },
+    {
+     "pos": "noun",
+     "def": "A compilation of memorable moments (in a show, sport, etc.), often featuring stylized camera effects and intense music",
+     "ru": null,
+     "ex": "a basketball edit, a Thor edit"
+    },
+    {
+     "pos": "verb",
+     "def": "To change a text, or a document",
+     "ru": "изменять; редактировать",
+     "ex": "Your speech is too long. You need to edit it."
+    },
+    {
+     "pos": "verb",
+     "def": "To alter a photograph or recording of sound or video",
+     "ru": null,
+     "ex": "We shot an hour-long interview then edited it down to 45 minutes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "editor",
+     "edition",
+     "editorial"
+    ],
+    "coll": [
+     "edit war"
+    ]
+   }
+  },
+  {
+   "key": "B2:voter",
+   "en": "voter",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "избиратель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A voter is someone who votes",
+     "ru": "избиратель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "elector"
+    ],
+    "ant": [],
+    "fam": [
+     "vote"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tag",
+   "en": "tag",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ярлык; бирка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tag is a small label, mostly a price tag",
+     "ru": "ярлык; бирка",
+     "ex": "He has a tag hung on his bag."
+    },
+    {
+     "pos": "noun",
+     "def": "A skin tag, an excrescence of skin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dangling lock of sheep's wool, matted with dung; a dung tag",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any slight appendage, as to an article of dress; something slight hanging loosely",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To label (something)",
+     "ru": "этикетировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove dung tags from a sheep",
+     "ru": null,
+     "ex": "Regularly tag the rear ends of your sheep."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ticket"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dog tag",
+     "tag end",
+     "name tag",
+     "price tag"
+    ]
+   }
+  },
+  {
+   "key": "B2:relevant",
+   "en": "relevant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "относящийся к делу; уместный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is relevant, it is connected to a topic in a meaningful way",
+     "ru": "относящийся к делу; уместный",
+     "ex": "His mother provided some relevant background information concerning his medical condition."
+    },
+    {
+     "pos": "adj",
+     "def": "Not out of date; current",
+     "ru": "актуальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Related, connected, or pertinent to a topic",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "applicable"
+    ],
+    "ant": [
+     "irrelevant"
+    ],
+    "fam": [
+     "relevance",
+     "relevancy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:federal",
+   "en": "federal",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "федеральный; союзный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The federal government is the main country-wide government in a country where there are also state or provincial governments",
+     "ru": "федеральный; союзный"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to a league or treaty; derived from an agreement or covenant between parties, especially between nations",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to covenantalism",
+     "ru": null,
+     "ex": "federal theology"
+    },
+    {
+     "pos": "noun",
+     "def": "A law-enforcement official of the FBI",
+     "ru": "федерал"
+    },
+    {
+     "pos": "noun",
+     "def": "A federal agent or (chiefly law-enforcement) official",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unitary"
+    ],
+    "fam": [
+     "federalist",
+     "federal government",
+     "federally",
+     "federalism"
+    ],
+    "coll": [
+     "federal state",
+     "federal city",
+     "federal government",
+     "federal case"
+    ]
+   }
+  },
+  {
+   "key": "B2:deputy",
+   "en": "deputy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "заместитель; представитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person appointed to represent or act on behalf of others",
+     "ru": "заместитель; представитель",
+     "ex": "the deputy of a prince"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of the French National Assembly",
+     "ru": "депутат"
+    },
+    {
+     "pos": "noun",
+     "def": "The name for a member of legislature in some countries",
+     "ru": null,
+     "ex": "The State Duma comprises 450 deputies."
+    },
+    {
+     "pos": "noun",
+     "def": "A person employed to install and remove props, brattices, etc. and to clear gas, for the safety of the miners",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to deputise",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lieutenant",
+     "deputy sheriff",
+     "representative",
+     "delegate",
+     "vice"
+    ],
+    "ant": [],
+    "fam": [
+     "deputise",
+     "deputize"
+    ],
+    "coll": [
+     "deputy sheriff"
+    ]
+   }
+  },
+  {
+   "key": "B2:statistics",
+   "en": "statistics",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "статистика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A discipline, principally within applied mathematics, concerned with the systematic study of the collection, presentation, analysis, and interpretation of data",
+     "ru": "статистика",
+     "ex": "Statistics is the only mathematical field required for many social sciences."
+    },
+    {
+     "pos": "noun",
+     "def": "A systematic collection of data on measurements or observations, often related to demographic information such as population counts, incomes",
+     "ru": "статистика",
+     "ex": "The statistics from the Census for apportionment are available."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "statistical",
+     "statistician"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:creation",
+   "en": "creation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "создание; творение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A creation is something that is created",
+     "ru": "создание; творение",
+     "ex": "I think the manufacturer was so ashamed of its creation that it didn't put its name on it!"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of creating is called creation",
+     "ru": "создание; созидание",
+     "ex": "The restructure resulted in the creation of a number of shared services."
+    },
+    {
+     "pos": "noun",
+     "def": "All which exists",
+     "ru": "творение; мироздание",
+     "ex": "Let us pray to Christ, the King of all creation."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "create",
+     "recreation",
+     "creationism",
+     "creationist"
+    ],
+    "coll": [
+     "pair creation",
+     "creation science",
+     "artistic creation"
+    ]
+   }
+  },
+  {
+   "key": "B2:profit",
+   "en": "profit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "прибыль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Benefit, positive result obtained",
+     "ru": "прибыль",
+     "ex": "Reading such an enlightening book on the subject was of much profit to his studies."
+    },
+    {
+     "pos": "noun",
+     "def": "the excess of revenues over outlays in a given period of time",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone profits from something, they benefit from it; they gain from it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To benefit, gain",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gain",
+     "net",
+     "profits",
+     "earnings",
+     "use"
+    ],
+    "ant": [
+     "loss"
+    ],
+    "fam": [
+     "profiteer",
+     "profitable",
+     "nonprofit"
+    ],
+    "coll": [
+     "net profit",
+     "paper profit",
+     "profit margin"
+    ]
+   }
+  },
+  {
+   "key": "B2:dumb",
+   "en": "dumb",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "глупый; тупой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Temporarily unable or unwilling to speak",
+     "ru": "глупый; тупой",
+     "ex": "deaf, dumb, and blind"
+    },
+    {
+     "pos": "adj",
+     "def": "Unaccompanied by words or speech, silent, wordless",
+     "ru": null,
+     "ex": "dumb show"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no input or voice in running things",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pointless, foolish, lacking intellectual content or value",
+     "ru": "бессмысленный",
+     "ex": "This is dumb! We're driving in circles! We should have asked for directions an hour ago!"
+    },
+    {
+     "pos": "verb",
+     "def": "To silence",
+     "ru": "заставить замолчать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make stupid",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Very, extremely",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mute",
+     "speechless",
+     "slow",
+     "dense",
+     "dull",
+     "dim"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hell",
+   "en": "hell",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ад; пекло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that is very hard to do or makes you suffer",
+     "ru": "ад; пекло",
+     "ex": "My new boss is making my job a hell."
+    },
+    {
+     "pos": "noun",
+     "def": "An extremely hot place",
+     "ru": "пекло",
+     "ex": "You don’t have a snowball's chance in hell."
+    },
+    {
+     "pos": "noun",
+     "def": "A place for gambling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something extremely painful or harmful (to)",
+     "ru": null,
+     "ex": "That steep staircase is hell on my knees."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inferno",
+     "hellhole",
+     "the pits",
+     "abyss"
+    ],
+    "ant": [
+     "heaven"
+    ],
+    "fam": [
+     "hellfire",
+     "hellcat"
+    ],
+    "coll": [
+     "hell dust",
+     "hell to pay",
+     "hell raising"
+    ]
+   }
+  },
+  {
+   "key": "B2:rural",
+   "en": "rural",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сельский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is rural, it is related to the country and is not of the city",
+     "ru": "сельский"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "country",
+     "pastoral",
+     "rustic"
+    ],
+    "ant": [
+     "urban",
+     "municipal",
+     "suburban"
+    ],
+    "fam": [],
+    "coll": [
+     "rural area"
+    ]
+   }
+  },
+  {
+   "key": "B2:manufacturer",
+   "en": "manufacturer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "производитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Manufacturer is a person or company that makes goods for sale",
+     "ru": "производитель",
+     "ex": "The manufacturer produces parts for the car industry."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "maker",
+     "producer"
+    ],
+    "ant": [],
+    "fam": [
+     "manufacture"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:Soviet",
+   "en": "Soviet",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "житель СССР; советский гражданин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Soviet is a citizen of the Union of Soviet Socialist Republics",
+     "ru": "житель СССР; советский гражданин"
+    },
+    {
+     "pos": "adj",
+     "def": "Supporting or representing the Soviet Union or Sovietism; Sovietist",
+     "ru": "советский"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the Soviet Union or its constituent republics",
+     "ru": "советский"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:assault",
+   "en": "assault",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "нападение; атака",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A violent onset or attack with physical means, for example blows, weapons, etc",
+     "ru": "нападение; атака",
+     "ex": "The army made an assault on the enemy."
+    },
+    {
+     "pos": "noun",
+     "def": "A violent verbal attack, for example with insults, criticism, and the like",
+     "ru": null,
+     "ex": "She launched a written assault on the opposition party."
+    },
+    {
+     "pos": "noun",
+     "def": "An attempt to commit battery: a violent attempt, or willful effort with force or violence, to do hurt to another, but without necessarily touching the person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act that causes someone to apprehend imminent bodily harm (such as brandishing a weapon)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "attack someone physically or emotionally",
+     "ru": "напасть; нападать",
+     "ex": "Tom was accused of assaulting another man outside a nightclub."
+    },
+    {
+     "pos": "verb",
+     "def": "To threaten or harass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "assault gun",
+     "assault rifle",
+     "aggravated assault"
+    ]
+   }
+  },
+  {
+   "key": "B2:convention",
+   "en": "convention",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "съезд; конвенция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A meeting or gathering",
+     "ru": "съезд; конвенция",
+     "ex": "The convention was held in Geneva."
+    },
+    {
+     "pos": "noun",
+     "def": "A treaty or supplement to such",
+     "ru": "конвенция",
+     "ex": "The Vienna convention at the Vienna Congress (1814-15) standardized most of diplomatic conduct for generations."
+    },
+    {
+     "pos": "noun",
+     "def": "A convention is an international agreement the controls how countries behave",
+     "ru": "конвенция"
+    },
+    {
+     "pos": "noun",
+     "def": "a large formal assembly",
+     "ru": null,
+     "ex": "The EU installed an inter-institutional Convention to draft a European constitution."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "convene",
+     "conventioneer",
+     "conventional"
+    ],
+    "coll": [
+     "national convention",
+     "open convention",
+     "convention center",
+     "defy convention"
+    ]
+   }
+  },
+  {
+   "key": "B2:gang",
+   "en": "gang",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "банда; шайка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A number going in company; a number of friends or persons associated for a particular purpose",
+     "ru": "банда; шайка",
+     "ex": "the Gashouse Gang"
+    },
+    {
+     "pos": "noun",
+     "def": "A gang is a group of criminals that work together. These criminals are often called gangsters",
+     "ru": "банда; шайка"
+    },
+    {
+     "pos": "noun",
+     "def": "an association of criminals",
+     "ru": "банда; шайка"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of laborers under one foreman; a squad or workgang",
+     "ru": null,
+     "ex": "a gang of sailors; a railroad gang; a labor gang or pool"
+    },
+    {
+     "pos": "verb",
+     "def": "To attach similar items together to form a larger unit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To go; walk; proceed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ring",
+     "bunch",
+     "pack",
+     "mob",
+     "group"
+    ],
+    "ant": [],
+    "fam": [
+     "gangster",
+     "gangdom",
+     "gangway"
+    ],
+    "coll": [
+     "gang plow",
+     "chain gang",
+     "gang fight"
+    ]
+   }
+  },
+  {
+   "key": "B2:expectation",
+   "en": "expectation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ожидание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An expectation is something you think is going to happen (something you expect to happen)",
+     "ru": "ожидание"
+    },
+    {
+     "pos": "noun",
+     "def": "An expectation is something that a person is supposed to do, has to do, or needs to do",
+     "ru": "надежда; ожидание"
+    },
+    {
+     "pos": "noun",
+     "def": "The prospect of the future; grounds upon which something excellent is expected to occur; prospect of anything good to come, especially of property or rank",
+     "ru": "ожидание"
+    },
+    {
+     "pos": "noun",
+     "def": "An implicit obligation or duty held by another in someone's view",
+     "ru": null,
+     "ex": "He struggled with his parents' expectations."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "prospect",
+     "outlook"
+    ],
+    "ant": [],
+    "fam": [
+     "expect"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ultimately",
+   "en": "ultimately",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "в конце концов; в итоге",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Indicating the last item",
+     "ru": "в конце концов; в итоге",
+     "ex": "Firstly,… Secondly,… Ultimately,…"
+    },
+    {
+     "pos": "adv",
+     "def": "Indicating the most important action",
+     "ru": "в конечном итоге; в конечном счёте",
+     "ex": "Ultimately, he will have to make a decision before the end of the week."
+    },
+    {
+     "pos": "adv",
+     "def": "in the end; when nothing else is left",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Used to indicate the etymon at which a given etymological derivation terminates",
+     "ru": null,
+     "ex": "Cognate to Gottscheerish boßər, bàsser. Ultimately cognate to standard High German Wasser."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "finally",
+     "at last",
+     "in the end",
+     "at long last"
+    ],
+    "ant": [],
+    "fam": [
+     "ultimate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:partnership",
+   "en": "partnership",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "партнёрство; товарищество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A partnership is two people or groups working together, especially in business",
+     "ru": "партнёрство; товарищество",
+     "ex": "scientists working in close partnership with colleagues overseas"
+    },
+    {
+     "pos": "noun",
+     "def": "An association of two or more people to conduct a business",
+     "ru": "товарищество; партнёрство",
+     "ex": "forge a partnership"
+    },
+    {
+     "pos": "noun",
+     "def": "The period when two specific batsmen are batting, from the fall of one wicket until the fall of the next; the number of runs scored during this period",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "partner"
+    ],
+    "coll": [
+     "partnership certificate"
+    ]
+   }
+  }
+ ]
+}

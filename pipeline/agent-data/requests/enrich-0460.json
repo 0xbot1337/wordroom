@@ -1,0 +1,762 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:denim",
+   "en": "denim",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "джинсовая ткань",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Denim is a tough cloth made from cotton, and often used to make jeans and jackets",
+     "ru": "джинсовая ткань"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "jeans"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:detachment",
+   "en": "detachment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "отделение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Detachment is the act of detaching from something",
+     "ru": "отделение"
+    },
+    {
+     "pos": "noun",
+     "def": "Indifference to the concerns of others; disregard; nonchalance; aloofness",
+     "ru": "отрешённость; отчуждённость"
+    },
+    {
+     "pos": "noun",
+     "def": "Absence of bias; impartiality; objectivity",
+     "ru": "беспристрастность; непредвзятость"
+    },
+    {
+     "pos": "noun",
+     "def": "A detachment is the unit that is dispatched",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "separation",
+     "withdrawal"
+    ],
+    "ant": [],
+    "fam": [
+     "detach"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sexism",
+   "en": "sexism",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сексизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sexism is the belief the men and women should be treated differently, usually giving women less power and respect than men",
+     "ru": "сексизм",
+     "ex": "The fact that there is only one woman in a management position in that company makes it easy to believe that sexism runs rampant there."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sexist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:glamorous",
+   "en": "glamorous",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "шикарный; эффектный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is glamorous, it is stylish",
+     "ru": "шикарный; эффектный"
+    },
+    {
+     "pos": "adj",
+     "def": "Appealing, enticing",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "glamor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:amplify",
+   "en": "amplify",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "увеличивать; усиливать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To render larger, more extended, or more intense",
+     "ru": "увеличивать; усиливать",
+     "ex": "amplify the loudspeaker"
+    },
+    {
+     "pos": "verb",
+     "def": "increase the volume of",
+     "ru": "усиливать",
+     "ex": "amplify a signal. It's amplified so you can hear the audio."
+    },
+    {
+     "pos": "verb",
+     "def": "To enlarge by addition or commenting; to treat copiously by adding particulars, illustrations, etc.; to expand",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To add content that is not present in the source text to the target text, usually to improve the fluency of the translation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "magnify"
+    ],
+    "ant": [],
+    "fam": [
+     "amplifier",
+     "ample"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:intrusion",
+   "en": "intrusion",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "внедрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Intrusion is the forced entry by someone",
+     "ru": "внедрение",
+     "ex": "She viewed sales calls as an unwelcome intrusion."
+    },
+    {
+     "pos": "noun",
+     "def": "A penetration by hackers, a computer virus, etc",
+     "ru": null,
+     "ex": "The intrusion of the virus rendered our other security efforts useless."
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of being intruded upon; the state or condition of being intruded",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Magma forced into other rock formations; the rock formed when such magma solidifies",
+     "ru": "вторжение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "invasion",
+     "encroachment"
+    ],
+    "ant": [],
+    "fam": [
+     "intrude"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:obituary",
+   "en": "obituary",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "некролог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An obituary is a death notice with information of someone who has died, usually published in a newspaper or in a booklet, given to people at funerals",
+     "ru": "некролог"
+    },
+    {
+     "pos": "noun",
+     "def": "a notice of someone's death; usually includes a short biography",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An announcement or description of the end of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A register of deaths, especially one maintained by a religious institution; a necrology",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to obituaries",
+     "ru": "погребальный",
+     "ex": "He is the paper's obituary editor."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mover",
+   "en": "mover",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "мотор, двигатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mover is someone or something that moves",
+     "ru": "мотор, двигатель"
+    },
+    {
+     "pos": "noun",
+     "def": "A person employed to help people move their possessions from one residence to another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dancer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who proposes a motion at a meeting",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "move"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:animate",
+   "en": "animate",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "живой",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To impart motion or the appearance of motion to",
+     "ru": "живой",
+     "ex": "leaves animated by a stiff breeze"
+    },
+    {
+     "pos": "verb",
+     "def": "To give spirit or vigour to; to stimulate or enliven; to inspirit",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That lives",
+     "ru": "живой"
+    },
+    {
+     "pos": "adj",
+     "def": "Dynamic, energetic",
+     "ru": "живой; энергичный",
+     "ex": "She is an engaging and animate speaker."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inspire"
+    ],
+    "ant": [
+     "stop",
+     "stay",
+     "cease",
+     "anchor"
+    ],
+    "fam": [
+     "animator",
+     "reanimate",
+     "inanimate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:preventive",
+   "en": "preventive",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "превентивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is preventive, it is done to prevent something from happening",
+     "ru": "превентивный"
+    },
+    {
+     "pos": "adj",
+     "def": "Carried out to deter military aggression",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Slowing the development of an illness; prophylactic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A thing that slows the development of an illness",
+     "ru": null,
+     "ex": "A good preventive against heart disease is a healthy lifestyle."
+    },
+    {
+     "pos": "noun",
+     "def": "A thing that prevents, hinders, or acts as an obstacle to",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "prevent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:knowingly",
+   "en": "knowingly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "понимающе",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With knowledge of all relevant facts",
+     "ru": "понимающе",
+     "ex": "She would never knowingly pour any pollutant down the drain."
+    },
+    {
+     "pos": "adv",
+     "def": "In the manner of one who knows",
+     "ru": null,
+     "ex": "She smiled knowingly, but kept the secret."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "consciously"
+    ],
+    "ant": [
+     "unknowingly",
+     "unconsciously",
+     "subconsciously",
+     "innocently"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:glee",
+   "en": "glee",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "веселье; радость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Joy; happiness; great delight, especially from one's own good fortune or from another's misfortune",
+     "ru": "веселье; радость"
+    },
+    {
+     "pos": "noun",
+     "def": "Music; minstrelsy; entertainment",
+     "ru": "музыка; развлечения"
+    },
+    {
+     "pos": "noun",
+     "def": "An unaccompanied part song for three or more solo voices, not necessarily merry",
+     "ru": "песня; песнопение"
+    },
+    {
+     "pos": "verb",
+     "def": "To sing a glee (unaccompanied part song)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mirth",
+     "hilarity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stylist",
+   "en": "stylist",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "стилист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stylist is someone who styles or designs something, such as a designer or a hairdresser",
+     "ru": "стилист"
+    },
+    {
+     "pos": "noun",
+     "def": "A designer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hairdresser",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an artist who is a master of a particular style",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "style"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:certify",
+   "en": "certify",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "заверить; подтвердить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To attest that a product, service, organization, or person has met an official standard",
+     "ru": "заверить; подтвердить",
+     "ex": "These blankets have been certified as fireproof."
+    },
+    {
+     "pos": "verb",
+     "def": "To attest to (a fact) as the truth",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To authenticate or verify in writing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "attest",
+     "evidence",
+     "demonstrate",
+     "manifest",
+     "witness",
+     "confirm"
+    ],
+    "ant": [],
+    "fam": [
+     "certification",
+     "certificate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fascination",
+   "en": "fascination",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "очарование; увлечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state or condition of being fascinated",
+     "ru": "очарование",
+     "ex": "To my fascination, the skies turned all kinds of colours."
+    },
+    {
+     "pos": "noun",
+     "def": "Something which fascinates",
+     "ru": null,
+     "ex": "Life after death had always been a great fascination to him."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "romance"
+    ],
+    "ant": [],
+    "fam": [
+     "fascinate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nano",
+   "en": "nano",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "нанотехнология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nanotechnological device, such as a computer",
+     "ru": "нанотехнология"
+    },
+    {
+     "pos": "noun",
+     "def": "A nanoscale device, such as a robot",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:crease",
+   "en": "crease",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "складка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A crease is a line or mark made by folding something that is soft",
+     "ru": "складка",
+     "ex": "His pants had a nice sharp crease."
+    },
+    {
+     "pos": "noun",
+     "def": "The area in front of each goal",
+     "ru": "вратарская площадка"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the white lines drawn on the pitch to show different areas of play; especially the popping crease, but also the bowling crease and the return crease",
+     "ru": null,
+     "ex": "DRS showed he was out of the crease in a controversial run out review."
+    },
+    {
+     "pos": "noun",
+     "def": "The circle around the goal, which no offensive players may enter during play, unless after scoring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you crease something, you are leaving a mark on the object and to wrinkle it",
+     "ru": "загнуть; загибать"
+    },
+    {
+     "pos": "verb",
+     "def": "To lightly bloody; to graze",
+     "ru": null,
+     "ex": "The bullet just creased his shoulder."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bend",
+     "fold"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:righteousness",
+   "en": "righteousness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "справедливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The righteousness of someone is how righteous they are",
+     "ru": "справедливость"
+    },
+    {
+     "pos": "noun",
+     "def": "The behaviour of someone who is righteous",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being right with God; justification; the work of Christ, which is the ground justification",
+     "ru": "праведность; добродетельность"
+    },
+    {
+     "pos": "noun",
+     "def": "Holiness; conformity of life to the divine law",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "goodness"
+    ],
+    "ant": [],
+    "fam": [
+     "righteous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:marketing",
+   "en": "marketing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "маркетинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Marketing refers to the buying and selling in a market",
+     "ru": "маркетинг"
+    },
+    {
+     "pos": "noun",
+     "def": "Marketing is to get as many customers to buy a product or a service by promoting or advertising it",
+     "ru": "маркетинг",
+     "ex": "a bachelor's degree in marketing"
+    },
+    {
+     "pos": "noun",
+     "def": "shopping at a market",
+     "ru": null,
+     "ex": "Marketing was a time-consuming task for truck farming families, as the round trip could take most of the day."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "selling",
+     "merchandising"
+    ],
+    "ant": [],
+    "fam": [
+     "market"
+    ],
+    "coll": [
+     "digital marketing",
+     "marketing department",
+     "marketing strategy"
+    ]
+   }
+  },
+  {
+   "key": "B2:quantify",
+   "en": "quantify",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "квантифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you quantify something, you assign a quantity to it",
+     "ru": "квантифицировать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you quantify something, you determine its value",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To relate a statement (called a predicate) to a given set using a quantifier—either for all (denoted ∀) or there exists (denoted ∃)",
+     "ru": null,
+     "ex": "The statement (#92;forallx#92;in#92;mathbb#123;R#125;)#92;,2x#61;x#43;x quantifies over the real numbers."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "quantification",
+     "quantity"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

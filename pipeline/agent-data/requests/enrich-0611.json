@@ -1,0 +1,726 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:ingest",
+   "en": "ingest",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "глотать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To take (a substance, e.g., food) into the body of an organism, especially through the mouth and into the gastrointestinal tract",
+     "ru": "глотать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (an undesired object or fluid) to enter the engine, generally via the intake",
+     "ru": null,
+     "ex": "The plane's engine ingested a large bird and flamed out."
+    },
+    {
+     "pos": "verb",
+     "def": "To bring or import into a system",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process of importing data or other material into a system",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "consume",
+     "have",
+     "take",
+     "swallow",
+     "gulp"
+    ],
+    "ant": [],
+    "fam": [
+     "ingestion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bigotry",
+   "en": "bigotry",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фанатизм; нетерпимость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the intolerance and prejudice of a bigot",
+     "ru": "фанатизм; нетерпимость"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bias",
+     "prejudice",
+     "intolerance"
+    ],
+    "ant": [
+     "tolerance",
+     "objectivity",
+     "impartiality"
+    ],
+    "fam": [
+     "bigot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grapple",
+   "en": "grapple",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "бороться; захватывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To wrestle or tussle",
+     "ru": "бороться; захватывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To seize something and hold it firmly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To ponder and intensely evaluate a problem; to struggle to deal with",
+     "ru": null,
+     "ex": "to grapple with one's conscience"
+    },
+    {
+     "pos": "verb",
+     "def": "To fasten, as with a grapple; (by extension) to fix; to join indissolubly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A grapple is a tool with hooks which is used to catch or hold onto something",
+     "ru": "хватка"
+    },
+    {
+     "pos": "noun",
+     "def": "A close hand-to-hand struggle",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "deal",
+     "manage",
+     "cope",
+     "contend"
+    ],
+    "ant": [],
+    "fam": [
+     "grape"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:deliberation",
+   "en": "deliberation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "взвешивание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Careful discussion and examination of the reasons for and against a measure",
+     "ru": "взвешивание",
+     "ex": "the deliberations of a legislative body or council"
+    },
+    {
+     "pos": "noun",
+     "def": "careful consideration",
+     "ru": "размышление; обдумывание"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "deliberate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:uterus",
+   "en": "uterus",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "матка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The uterus is the internal organ inside of a female mammal where an embryo grows into an infant ready to be born",
+     "ru": "матка"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar part in some non-mammals",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "womb",
+     "belly",
+     "matrix"
+    ],
+    "ant": [],
+    "fam": [
+     "uterine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chloride",
+   "en": "chloride",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хлорид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any salt of hydrochloric acid",
+     "ru": "хлорид"
+    },
+    {
+     "pos": "noun",
+     "def": "A chloride is any salt of hydrochloric acid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The anionic form of a chlorine atom",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "chlorine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:showtime",
+   "en": "showtime",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "начало шоу; время действовать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the time at which something is supposed to begin",
+     "ru": "начало шоу"
+    },
+    {
+     "pos": "noun",
+     "def": "The time for action",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "A declaration that something is about to happen, particularly that the person speaking is about to act",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "first",
+     "start",
+     "beginning",
+     "offset",
+     "commencement",
+     "outset"
+    ],
+    "ant": [],
+    "fam": [
+     "show"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heartbreak",
+   "en": "heartbreak",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "горе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A heartbreak is the overwhelming grief that is caused by loss or disappointment",
+     "ru": "горе"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "grief",
+     "heartache"
+    ],
+    "ant": [],
+    "fam": [
+     "heart"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:impart",
+   "en": "impart",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сообщать; давать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make known; to show (by speech, writing etc.)",
+     "ru": "сообщать; давать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you impart something to someone, you give or bestow something to them",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "bestow a quality on",
+     "ru": null,
+     "ex": "The sun imparts warmth."
+    },
+    {
+     "pos": "verb",
+     "def": "To hold a conference or consultation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "give",
+     "leave"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:satin",
+   "en": "satin",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "атлас",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cloth woven from silk, nylon or polyester with a glossy surface and a dull back. ",
+     "ru": "атлас"
+    },
+    {
+     "pos": "adj",
+     "def": "Semigloss",
+     "ru": "атласный",
+     "ex": "satin paint"
+    },
+    {
+     "pos": "verb",
+     "def": "To make (paper, silver, etc.) smooth and glossy like satin",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:condensed",
+   "en": "condensed",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "сгущённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Highly concentrated, or packed into a small space",
+     "ru": "сгущённый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "compact",
+     "concentrated",
+     "compressed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:playable",
+   "en": "playable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "интересный; увлекательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Able to be played",
+     "ru": "интересный; увлекательный",
+     "ex": "Not all compact discs are playable in car stereos."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a move, giving a reasonable result; able to be played without losing",
+     "ru": null,
+     "ex": "Is MAGICS a playable word in Scrabble?"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a game, able to be played and enjoyed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A character in a game who may be chosen as the player character",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:undesirable",
+   "en": "undesirable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нежелательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not desirable, objectionable or not likely to please",
+     "ru": "нежелательный"
+    },
+    {
+     "pos": "noun",
+     "def": "An undesirable person",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "unwanted"
+    ],
+    "ant": [
+     "desirable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:starch",
+   "en": "starch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "крахмал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A widely diffused vegetable substance, found in seeds, bulbs and tubers, as extracted",
+     "ru": "крахмал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various starch-like substances used as a laundry stiffener",
+     "ru": "крахмал"
+    },
+    {
+     "pos": "noun",
+     "def": "Carbohydrates, as with grain and potato based foods",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stiff, formal manner; formality",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To apply or treat with laundry starch, in order to create a hard, smooth surface",
+     "ru": "накрахмаливать",
+     "ex": "She starched her blouses."
+    },
+    {
+     "pos": "adj",
+     "def": "Stiff; precise; rigid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "starchy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:treadmill",
+   "en": "treadmill",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бегущая дорожка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gym equipment that allows for people to run in place",
+     "ru": "бегущая дорожка"
+    },
+    {
+     "pos": "noun",
+     "def": "A mill worked by horses, dogs, etc., treading an endless belt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mill worked by persons treading upon steps on the periphery of a wide wheel having a horizontal axis. It was used principally as a means of prison discipline",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A process or situation in which continued effort leads to or is required for remaining at a particular state or level without moving ahead",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To exercise on a treadmill",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To keep busy, for example, with work or with other tasks, without being able to get ahead or make progress towards long-term goals",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:munition",
+   "en": "munition",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "боеприпасы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Munitions are armaments, weapons and ammunition",
+     "ru": "боеприпасы"
+    },
+    {
+     "pos": "noun",
+     "def": "Bombs, rockets, missiles ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you munition an organization, you supply them with munitions",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "arms",
+     "weaponry"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:motorsport",
+   "en": "motorsport",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "автоспорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any sport involving motor vehicles",
+     "ru": "автоспорт"
+    },
+    {
+     "pos": "noun",
+     "def": "auto racing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any sport involving automobiles (motor cars) other than racing; e.g. time trials",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "motor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:felon",
+   "en": "felon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "преступник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A felon is a person who has committed a felony or been convicted of a felony",
+     "ru": "преступник"
+    },
+    {
+     "pos": "noun",
+     "def": "A small infected sore; an abscess, a boil",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A whitlow ",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a place: harsh, savage, wild; of a thing: deadly; harmful",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person or animal, their actions, thoughts, etc.: brutal, cruel, harsh, heartless; also, evil, wicked",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "criminal",
+     "outlaw",
+     "crook"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oriole",
+   "en": "oriole",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "иволга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various colourful passerine birds, New World orioles of the genus Icterus (family Icteridae) and Old World orioles of the family Oriolidae",
+     "ru": "иволга"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:directional",
+   "en": "directional",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "направленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is directional, it shows the direction something is moving towards",
+     "ru": "направленный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to guidance or help",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that indicates direction, such as a vehicle's turn signal",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "local",
+     "static",
+     "stationary"
+    ],
+    "fam": [
+     "direction"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,495 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:front desk",
+   "en": "front desk",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "стойка регистрации",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The reception of an office, hotel, or the like",
+     "ru": "стойка регистрации"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rock band",
+   "en": "rock band",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "рок-группа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A group of musicians who play rock music",
+     "ru": "рок-группа"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wedding day",
+   "en": "wedding day",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "день свадьбы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The day or date when a couple weds each other, initiating marriage",
+     "ru": "день свадьбы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:in the future",
+   "en": "in the future",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "в будущем",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "At a future time, at some point in the future",
+     "ru": "в будущем",
+     "ex": "Perhaps humans will live on Mars in the future."
+    },
+    {
+     "pos": "phrase",
+     "def": "From now on",
+     "ru": null,
+     "ex": "Please put the toilet seat down in the future."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:main street",
+   "en": "main street",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "главная улица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "street that serves as a principal thoroughfare for traffic in a town",
+     "ru": "главная улица",
+     "ex": "Invercargill in New Zealand has two main streets, Dee Street and Tay Street."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:guest room",
+   "en": "guest room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "комната для гостей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room in a home or hotel set aside for the use of visiting guests",
+     "ru": "комната для гостей"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:weather report",
+   "en": "weather report",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "прогноз погоды; сводка погоды",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A description, especially one prepared by a governmental or other authority, of past",
+     "ru": "прогноз погоды"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fall asleep",
+   "en": "fall asleep",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "заснуть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To pass from a state of wakefulness into sleep",
+     "ru": "заснуть"
+    },
+    {
+     "pos": "phrase",
+     "def": "To die (often seen on gravestones)",
+     "ru": "почить; опочить"
+    },
+    {
+     "pos": "phrase",
+     "def": "To be affected by paresthesia; to go numb",
+     "ru": null,
+     "ex": "My left leg has fallen asleep!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "wake",
+     "awake",
+     "awaken"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:movie star",
+   "en": "movie star",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кинозвезда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A leading actor in a movie, especially one perceived as a celebrity",
+     "ru": "кинозвезда"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:summer break",
+   "en": "summer break",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "летние каникулы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "summer vacation",
+     "ru": "летние каникулы"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:seat belt",
+   "en": "seat belt",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ремень безопасности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A restraining belt attached to a vehicle seat and fastened around occupants in order to keep them in place and decelerate them smoothly rather than suddenly…",
+     "ru": "ремень безопасности"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:school uniform",
+   "en": "school uniform",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "школьная форма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A number of uniform items which must be worn by pupils/students in a school",
+     "ru": "школьная форма",
+     "ex": "School uniforms for boys may include a school tie, jacket, cap and a pair of formal trousers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:toilet paper",
+   "en": "toilet paper",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "туалетная бумага",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Paper, usually on a roll, used to clean oneself after defecation or urination",
+     "ru": "туалетная бумага"
+    },
+    {
+     "pos": "verb",
+     "def": "To cover a house, tree or other structure with strips of toilet paper, typically as a prank or celebratory gesture",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:international airport",
+   "en": "international airport",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "международный аэропорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An airport that accepts international flights",
+     "ru": "международный аэропорт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:get well soon",
+   "en": "get well soon",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "выздоравливайте",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Expressing hope that the listener will soon recover from illness",
+     "ru": "выздоравливайте"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cash machine",
+   "en": "cash machine",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "банкомат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any person or thing alleged to be an easy source of cash",
+     "ru": "банкомат",
+     "ex": "They say he's her boyfriend, but I think he's mostly just her cash machine."
+    },
+    {
+     "pos": "noun",
+     "def": "A business perceived as reliably generating good cash flow and profit",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:milkshake",
+   "en": "milkshake",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "молочный коктейль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A milkshake is thick drink made from milk and ice cream mixed together, sometimes with added fruit, chocolate, or flavored syrups",
+     "ru": "молочный коктейль"
+    },
+    {
+     "pos": "noun",
+     "def": "A beverage consisting of fruit juice, water, and some milk, as served in Southeast Asia",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A thin beverage, similar to the above, but with no ice cream or significantly less of it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Accidental emulsion of oil and water in an engine",
+     "ru": null,
+     "ex": "This milkshake under the oil cap, or on the dipstick, indicates a blown head gasket."
+    },
+    {
+     "pos": "verb",
+     "def": "To throw a milkshake at (a person)",
+     "ru": null,
+     "ex": "A politician was milkshaked during the protest."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shake",
+     "cabinet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:old town",
+   "en": "old town",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "старый город",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The historic district of a city or town",
+     "ru": "старый город",
+     "ex": "He's living in old town these days."
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see old, town",
+     "ru": null,
+     "ex": "St. Augustine, Florida, is a seriously old town by New World standards."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coffee machine",
+   "en": "coffee machine",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кофемашина; кофейный автомат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vending machine that dispenses coffee",
+     "ru": "кофемашина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:computer game",
+   "en": "computer game",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "компьютерная игра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A computer game is a type of game that is played on a computer",
+     "ru": "компьютерная игра"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "video game"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

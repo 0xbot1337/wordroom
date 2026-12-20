@@ -8,6 +8,7 @@ import { buildRelations } from './relations.js';
 import { buildForms, buildGloss } from './forms.js';
 import { loadDatamuse } from '../datamuse.js';
 import { legacyExtras } from './common.js';
+import { applyEnrich } from './enrich.js';
 
 const mainRu = (ru) => String(ru || '').split(';')[0].trim();
 
@@ -92,6 +93,8 @@ export async function buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, 
   // Raw n-grams also contain accidental neighbours. Retain them only in the
   // source and editorial request queue, never as learner-facing phrases.
   for (const e of entries) delete e.details.collocations;
+  // ---- full word pages from the LLM enrich answers (before relations: new synonyms/family feed rel.json) ----
+  applyEnrich({ entries, results, log });
   const rel = buildRelations({ entries, oewn, datamuse, collocRows: rows, inDict, log });
   const forms = buildForms({ entries, en, lemmaForms, freq, inDict, corpus, log });
   const gloss = buildGloss({ entries, collocRows: rows, extra: ph.glossMap, log });

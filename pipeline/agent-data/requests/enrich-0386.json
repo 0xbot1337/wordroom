@@ -1,0 +1,802 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:agony",
+   "en": "agony",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мучение; агония",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Agony is extremely bad suffering with strong pain",
+     "ru": "мучение; агония",
+     "ex": "When the weight fell on her foot, she cried out in agony."
+    },
+    {
+     "pos": "noun",
+     "def": "Violent contest or striving",
+     "ru": "агония"
+    },
+    {
+     "pos": "noun",
+     "def": "Paroxysm of joy; keen emotion",
+     "ru": "выплеск эмоций"
+    },
+    {
+     "pos": "noun",
+     "def": "The last struggle of life; death struggle",
+     "ru": "агония"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "suffering",
+     "torture",
+     "torment"
+    ],
+    "ant": [
+     "ecstasy"
+    ],
+    "fam": [
+     "agonal",
+     "agonise",
+     "agonist",
+     "agonize"
+    ],
+    "coll": [
+     "agony aunt",
+     "agony uncle",
+     "agony column"
+    ]
+   }
+  },
+  {
+   "key": "B1:humorous",
+   "en": "humorous",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "юмористический; забавный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is humorous, they cause laughter and amusement for others",
+     "ru": "юмористический; забавный",
+     "ex": "The waiters were so humorous - one even did a backflip for us, when we asked him."
+    },
+    {
+     "pos": "adj",
+     "def": "Showing humor; witty, jocular",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "amusing",
+     "funny"
+    ],
+    "ant": [],
+    "fam": [
+     "humorously"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exaggerate",
+   "en": "exaggerate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "преувеличивать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "To overstate, to describe more than the fact",
+     "ru": "преувеличивать",
+     "ex": "I've told you a billion times not to exaggerate!"
+    },
+    {
+     "pos": "adj",
+     "def": "Exaggerative; overblown",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "magnify"
+    ],
+    "ant": [
+     "downplay",
+     "belittle",
+     "understate"
+    ],
+    "fam": [
+     "exaggeration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pharmacist",
+   "en": "pharmacist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "фармацевт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a health professional trained in the art of preparing and dispensing drugs",
+     "ru": "фармацевт"
+    },
+    {
+     "pos": "noun",
+     "def": "A pharmacist is a person who studies pharmacy",
+     "ru": "фармацевт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chemist",
+     "apothecary"
+    ],
+    "ant": [],
+    "fam": [
+     "pharmacy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:abruptly",
+   "en": "abruptly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "резко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens abruptly, it happens without a warning. It is unexpected",
+     "ru": "резко",
+     "ex": "The professor stopped her lecture abruptly when she noticed someone fall off their seat."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "suddenly",
+     "short",
+     "dead"
+    ],
+    "ant": [],
+    "fam": [
+     "abrupt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:petty",
+   "en": "petty",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "мелкий; мелочный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "(informal) small and of little importance",
+     "ru": "мелкий; мелочный",
+     "ex": "Such literature may well be anathema to those who are too docile and petty for their own good."
+    },
+    {
+     "pos": "adj",
+     "def": "Secondary in importance or rank; minor, subordinate",
+     "ru": null,
+     "ex": "petty cash petty officer"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is petty it is small or not important",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the lowest grade or level of school; junior, primary",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An outbuilding used as a lavatory; an outhouse, a privy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A class or school for young schoolboys",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "secondary",
+     "lowly",
+     "minor",
+     "insignificant",
+     "subordinate"
+    ],
+    "ant": [],
+    "fam": [
+     "pettiness",
+     "petticoat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:paramedic",
+   "en": "paramedic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "санитар; санитарка",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A paramedic is a person who is trained to medically help people who have had an injury outside of a hospital and prepares them to be taken to a hospital",
+     "ru": "санитар; санитарка"
+    },
+    {
+     "pos": "adj",
+     "def": "A person who is licensed at the state or national level to practice medical interventions in an emergency prehospital setting",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lest",
+   "en": "lest",
+   "pos": "conj",
+   "level": "B2",
+   "ru": "чтобы не; что",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "For fear that; that not; in order to prevent something from happening; in case",
+     "ru": "чтобы не; что",
+     "ex": "He won't go outside, lest he be eaten by those ravenous eagles."
+    },
+    {
+     "pos": "conj",
+     "def": "that",
+     "ru": null,
+     "ex": "There was danger/alarm lest the plan become known."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "before"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coral",
+   "en": "coral",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коралл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "marine colonial polyp characterized by a calcareous skeleton; masses in a variety of shapes often forming reefs",
+     "ru": "коралл"
+    },
+    {
+     "pos": "noun",
+     "def": "A hard substance made of the skeletons of these organisms",
+     "ru": "коралл"
+    },
+    {
+     "pos": "noun",
+     "def": "Coral is an orange pink colour",
+     "ru": "коралловый"
+    },
+    {
+     "pos": "noun",
+     "def": "The ovaries of a cooked lobster; so called from their color",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made of coral",
+     "ru": "коралловый"
+    },
+    {
+     "pos": "adj",
+     "def": "Having the orange-pink color of coral",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pint",
+   "en": "pint",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пинта; кружка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pint is a unit of measurement for liquids equal to 0.568 litres in Britain and 1/8 of a gallon in the US",
+     "ru": "пинта; кружка"
+    },
+    {
+     "pos": "noun",
+     "def": "20 fluid ounces, approximately 568 millilitres (an imperial pint)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A glass of beer or cider, served by the pint",
+     "ru": "кружка; пинта",
+     "ex": "A couple of pints please, barman."
+    },
+    {
+     "pos": "noun",
+     "def": "a United States dry unit equal to 0.5 quart or 33.6 cubic inches",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dim",
+   "en": "dim",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "тусклый; неясный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a thing is dim, it is not bright",
+     "ru": "тусклый; неясный",
+     "ex": "The lighting was too dim for me to make out his facial features."
+    },
+    {
+     "pos": "adj",
+     "def": "If a person is dim, they are not very smart",
+     "ru": "тупой",
+     "ex": "He may be a bit dim, but he's not entirely stupid."
+    },
+    {
+     "pos": "adj",
+     "def": "Indistinct, hazy or unclear",
+     "ru": "неясный; смутный",
+     "ex": "His vision grew dimmer as he aged."
+    },
+    {
+     "pos": "adj",
+     "def": "Disapproving, unfavorable: rarely used outside the phrase take a dim view of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make something less bright",
+     "ru": "затемнять",
+     "ex": "He dimmed the lights and put on soft music."
+    },
+    {
+     "pos": "verb",
+     "def": "If you dim something, you make it darker",
+     "ru": "тускнеть",
+     "ex": "The lights dimmed briefly when the air conditioning was turned on."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dull"
+    ],
+    "ant": [],
+    "fam": [
+     "dimness",
+     "dimly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:clumsy",
+   "en": "clumsy",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "неуклюжий; неловкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Awkward, lacking coordination",
+     "ru": "неуклюжий; неловкий",
+     "ex": "He's very clumsy. I wouldn't trust him with carrying the dishes."
+    },
+    {
+     "pos": "adj",
+     "def": "Not elegant or well-planned, lacking tact or subtlety",
+     "ru": "грубый; некрасивый",
+     "ex": "It is a clumsy solution, but it might work for now."
+    },
+    {
+     "pos": "adj",
+     "def": "difficult to handle or manage especially because of shape",
+     "ru": "неудобный"
+    },
+    {
+     "pos": "noun",
+     "def": "A clumsy person",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "awkward",
+     "clunky",
+     "unwieldy",
+     "bearish"
+    ],
+    "ant": [
+     "graceful"
+    ],
+    "fam": [
+     "clumsiness",
+     "clumsily"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gardener",
+   "en": "gardener",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "садовник; садовод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gardener is a person who works in a garden to care for plants. This could also be someone who takes care of a yard that has many plants",
+     "ru": "садовник; садовод",
+     "ex": "\"Ponder the fact that God has made you a gardener, to root out vice and to plant virtue.\" — St. Catherine of Siena"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "garden"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:snore",
+   "en": "snore",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "храп; храпеть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A snore is the act of snoring",
+     "ru": "храп"
+    },
+    {
+     "pos": "noun",
+     "def": "An extremely boring person or event",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person or animal snores, they breathe during sleep with a harsh, snorting noises that is caused by an obstruction in air movement",
+     "ru": "храпеть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:derived",
+   "en": "derived",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "производный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A product of derivation",
+     "ru": "производный",
+     "ex": "The French language is derived from Latin."
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, conditions unique to the descendant species of a clade, and not found in earlier ancestral species",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "derived group",
+     "derived class",
+     "derived term",
+     "be derived from",
+     "derived form",
+     "derived meaning"
+    ]
+   }
+  },
+  {
+   "key": "B1:defendant",
+   "en": "defendant",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обвиняемый; ответчик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In criminal proceedings, the accused",
+     "ru": "обвиняемый; ответчик"
+    },
+    {
+     "pos": "noun",
+     "def": "In civil proceedings, the party responding to the complaint; one who is sued and called upon to make satisfaction for a wrong complained of by another",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Serving, or suitable, for defense; defensive, defending",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "suspect",
+     "respondent"
+    ],
+    "ant": [
+     "plaintiff",
+     "claimant"
+    ],
+    "fam": [
+     "defend"
+    ],
+    "coll": [
+     "criminal defendant",
+     "defendant in a case",
+     "defendant's lawyer"
+    ]
+   }
+  },
+  {
+   "key": "B1:census",
+   "en": "census",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "перепись",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A census is an official count or survey of a population",
+     "ru": "перепись"
+    },
+    {
+     "pos": "noun",
+     "def": "The people being treated in a healthcare facility, clinic or program",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Count, tally",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of tax levied by feudal lords on peasants",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "conduct a census",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "census area",
+     "census tract"
+    ]
+   }
+  },
+  {
+   "key": "B1:inventory",
+   "en": "inventory",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "опись; реестр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of producing or updating such a list",
+     "ru": "опись; реестр",
+     "ex": "This month's inventory took nearly three days."
+    },
+    {
+     "pos": "noun",
+     "def": "The stock of an item on hand at a particular location or business",
+     "ru": null,
+     "ex": "Due to an undersized inventory at the Boston outlet, customers had to travel to Providence to find the item."
+    },
+    {
+     "pos": "noun",
+     "def": "An inventory is a detailed list of items which are available",
+     "ru": "список; реестр",
+     "ex": "The inventory included several items that one wouldn't normally think to find at a cheese shop."
+    },
+    {
+     "pos": "noun",
+     "def": "A space containing the items available to a character, especially in a video game, for immediate use",
+     "ru": null,
+     "ex": "You can't get through the underground tunnel if there are more than three items in your inventory."
+    },
+    {
+     "pos": "verb",
+     "def": "To take stock of the resources or items on hand; to produce an inventory",
+     "ru": "инвентаризировать",
+     "ex": "The main job of the night shift was to inventory the store, and restock when necessary."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "interest inventory",
+     "inventory management",
+     "ad inventory",
+     "personality inventory"
+    ]
+   }
+  },
+  {
+   "key": "B2:vector",
+   "en": "vector",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вектор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vector is a quantity with both a size and a direction",
+     "ru": "вектор",
+     "ex": "Velocity is a vector defined by the speed of an object and its direction."
+    },
+    {
+     "pos": "noun",
+     "def": "A chosen course or direction for motion, as of an aircraft",
+     "ru": "курс; направление"
+    },
+    {
+     "pos": "noun",
+     "def": "An ordered tuple, originally one representing a directed quantity, but by extension any one-dimensional matrix",
+     "ru": null,
+     "ex": "Computers store many types of data as vectors for ease of processing."
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of a (generalized) vector space",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To set (particularly an aircraft) on a course toward a selected point",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To redirect to a vector, or code entry point",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "word vector",
+     "vector field",
+     "vector space",
+     "attack vector",
+     "disease vector"
+    ]
+   }
+  },
+  {
+   "key": "B2:manuscript",
+   "en": "manuscript",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рукопись",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A book or any other document written by hand, not made by a machine",
+     "ru": "рукопись"
+    },
+    {
+     "pos": "noun",
+     "def": "The first copy of a book, article, or written work that was written by hand or even printed, handed over as the original for correcting and publication",
+     "ru": "рукопись; манускрипт"
+    },
+    {
+     "pos": "adj",
+     "def": "Handwritten, or by extension manually typewritten, as opposed to being mechanically reproduced",
+     "ru": "рукописный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "final"
+    ],
+    "fam": [],
+    "coll": [
+     "manuscript paper",
+     "original manuscript",
+     "handwritten manuscript"
+    ]
+   }
+  }
+ ]
+}

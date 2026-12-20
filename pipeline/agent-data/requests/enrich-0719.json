@@ -1,0 +1,637 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:trove",
+   "en": "trove",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "клад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A treasure trove; a collection of treasure",
+     "ru": "клад"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of things",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "treasure trove"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "treasure trove"
+    ]
+   }
+  },
+  {
+   "key": "C2:equinox",
+   "en": "equinox",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "равноденствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An equinox is a time in the year when the length of the day and the night are equal",
+     "ru": "равноденствие"
+    },
+    {
+     "pos": "noun",
+     "def": "The circumstance of a twenty-four hour time period having the day and night of equal length",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(astronomy) either of the two celestial points at which the celestial equator intersects the ecliptic",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sandbox",
+   "en": "sandbox",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "песочница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sandbox is a small box filled with sand for children to play in",
+     "ru": "песочница",
+     "ex": "Her children were playing in the sandbox."
+    },
+    {
+     "pos": "noun",
+     "def": "mold consisting of a box with sand shaped to mold metal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A container for sand or pounce, used historically before blotting paper",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A page on a wiki where users are free to experiment without destroying or damaging any legitimate content",
+     "ru": "песочница"
+    },
+    {
+     "pos": "verb",
+     "def": "To brainstorm; to prototype",
+     "ru": null,
+     "ex": "Their team has been sandboxing some ideas recently."
+    },
+    {
+     "pos": "verb",
+     "def": "To restrict (a program, etc.) by placing it in a sandbox",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sand"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thence",
+   "en": "thence",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "оттуда",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "from that place or from there",
+     "ru": "оттуда",
+     "ex": "I came thence."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hence"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ghastly",
+   "en": "ghastly",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "ужасный; страшный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Horrifyingly shocking",
+     "ru": "ужасный; страшный"
+    },
+    {
+     "pos": "adj",
+     "def": "Like a ghost in appearance; death-like; pale; pallid; dismal",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "In a ghastly manner",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "gruesome",
+     "grisly",
+     "sick",
+     "grim",
+     "macabre",
+     "lurid"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:outlandish",
+   "en": "outlandish",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нелепый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is outlandish, it looks or sounds strange",
+     "ru": "нелепый",
+     "ex": "The rock star wore black with outlandish pink and green spiked hair."
+    },
+    {
+     "pos": "adj",
+     "def": "Appearing to be foreign; strange, unfamiliar",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bizarre",
+     "eccentric",
+     "freaky",
+     "flaky",
+     "gonzo"
+    ],
+    "ant": [
+     "common",
+     "average",
+     "basic",
+     "commonplace"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mouthful",
+   "en": "mouthful",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кусок; глоток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mouthful of something is an amount that will fit in a mouth",
+     "ru": "кусок; глоток",
+     "ex": "He swallowed a mouthful of sea water when he fell in."
+    },
+    {
+     "pos": "noun",
+     "def": "Something difficult to pronounce or say",
+     "ru": null,
+     "ex": "“She sells sea shells” is a bit of a mouthful to say."
+    },
+    {
+     "pos": "noun",
+     "def": "A tirade of abusive language",
+     "ru": null,
+     "ex": "to give someone a mouthful"
+    },
+    {
+     "pos": "adj",
+     "def": "Bombastic or awkward",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mouth"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:peeve",
+   "en": "peeve",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "раздражение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An annoyance or grievance",
+     "ru": "раздражение",
+     "ex": "stylistic peeve"
+    },
+    {
+     "pos": "verb",
+     "def": "To annoy; vex",
+     "ru": "раздражать",
+     "ex": "He was peeved to note that his hard work had been undone."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incognito",
+   "en": "incognito",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "инкогнито",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "without revealing one's identity",
+     "ru": "инкогнито"
+    },
+    {
+     "pos": "adj",
+     "def": "Without being known; in an assumed character, or under an assumed title; in disguise",
+     "ru": "инкогнито"
+    },
+    {
+     "pos": "noun",
+     "def": "One unknown or in disguise, or under an assumed character or name",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:foundational",
+   "en": "foundational",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "основополагающий; фундаментальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to a foundation or foundations",
+     "ru": "основополагающий"
+    },
+    {
+     "pos": "adj",
+     "def": "Fundamental or underlying",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:overstate",
+   "en": "overstate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "преувеличивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you overstate something, you exaggerate it",
+     "ru": "преувеличивать",
+     "ex": "I think it is overstating matters to say that an hour online is spending all night on the computer."
+    },
+    {
+     "pos": "verb",
+     "def": "To state or claim too much",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "exaggerate",
+     "amplify",
+     "magnify",
+     "overdo"
+    ],
+    "ant": [
+     "understate",
+     "deprecate",
+     "underestimate"
+    ],
+    "fam": [
+     "overstatement"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rekindle",
+   "en": "rekindle",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "бередить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rekindle something, you set it on fire again",
+     "ru": "бередить"
+    },
+    {
+     "pos": "verb",
+     "def": "arouse again",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To revive",
+     "ru": null,
+     "ex": "After being abroad for a decade, when he came back he rekindled his obsession with cricket."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rekindle romance"
+    ]
+   }
+  },
+  {
+   "key": "C2:chieftain",
+   "en": "chieftain",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вождь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a head of a tribe or clan",
+     "ru": "вождь"
+    },
+    {
+     "pos": "noun",
+     "def": "A chieftain is a leader of a clan or tribe",
+     "ru": null,
+     "ex": "The robber chieftain divided up the spoils."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "captain"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:demonize",
+   "en": "demonize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "демонизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you demonize something, you turn something into a demon",
+     "ru": "демонизировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To describe or represent as evil or diabolic, usually falsely",
+     "ru": "демонизировать"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:smog",
+   "en": "smog",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "смог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "air pollution by a mixture of smoke and fog",
+     "ru": "смог"
+    },
+    {
+     "pos": "verb",
+     "def": "To get a smog check; to check a vehicle or have it checked for emissions",
+     "ru": null,
+     "ex": "If the car is more than five years old, you'll have to have it smogged before you can register it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gecko",
+   "en": "gecko",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "геккон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any lizard of the family Gekkonidae of small, carnivorous, mostly nocturnal animals with large eyes and adhesive toes enabling them to climb on vertical…",
+     "ru": "геккон"
+    },
+    {
+     "pos": "noun",
+     "def": "Any lizard in the infraorder Gekkota",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Eggcorn of get-go",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:opine",
+   "en": "opine",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "полагать; считать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you opine something, you express an opinion about it",
+     "ru": "полагать; считать",
+     "ex": "I opined that matters would soon become considerably worse."
+    },
+    {
+     "pos": "verb",
+     "def": "To give one's formal opinion (on or upon something)",
+     "ru": null,
+     "ex": "I had to opine on the situation because I thought a different perspective was in order."
+    },
+    {
+     "pos": "verb",
+     "def": "To suppose, consider as correct, or entertain, an opinion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a class of organic compounds, derived from amino acids, found in some plant galls",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "speak up",
+     "think",
+     "guess",
+     "suppose",
+     "believe"
+    ],
+    "ant": [],
+    "fam": [
+     "opinion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:domestic violence",
+   "en": "domestic violence",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "домашнее насилие; бытовое насилие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Violence between members of a household, such as spouses",
+     "ru": "домашнее насилие; бытовое насилие"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:solar wind",
+   "en": "solar wind",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "солнечный ветер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The outflow of charged particles from the solar corona into space",
+     "ru": "солнечный ветер"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:voice actor",
+   "en": "voice actor",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "актёр озвучивания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An actor who provides voices or voice-overs for radio drama, animations, commercials, dubbed films, games, etc",
+     "ru": "актёр озвучивания"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

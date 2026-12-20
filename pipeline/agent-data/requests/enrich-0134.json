@@ -1,0 +1,444 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:dog park",
+   "en": "dog park",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "площадка для выгула собак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a place where dogs can run and play together",
+     "ru": "площадка для выгула собак"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hallway",
+   "en": "hallway",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "коридор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hallway is a corridor in a building that connects rooms",
+     "ru": "коридор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hall"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "long hallway",
+     "narrow hallway"
+    ]
+   }
+  },
+  {
+   "key": "A2:home screen",
+   "en": "home screen",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "главный экран",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the main screen on a phone or tablet where you can open apps",
+     "ru": "главный экран"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:free trial",
+   "en": "free trial",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бесплатный пробный период",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short time when you can use a service without paying",
+     "ru": "бесплатный пробный период"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:online store",
+   "en": "online store",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "интернет-магазин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a website where you can buy things",
+     "ru": "интернет-магазин"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:missed call",
+   "en": "missed call",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "пропущенный звонок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a phone call that you did not answer",
+     "ru": "пропущенный звонок"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:voice message",
+   "en": "voice message",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "голосовое сообщение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short recording of your voice that you send to someone",
+     "ru": "голосовое сообщение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:magnet",
+   "en": "magnet",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "магнит",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an object that attracts iron",
+     "ru": "магнит"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:included",
+   "en": "included",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "включать",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Provided as an accompaniment or gratuity",
+     "ru": "включать",
+     "ex": "Read the included leaflet for instructions."
+    },
+    {
+     "pos": "adj",
+     "def": "Enclosed, not protruding, e.g. stamens within the corolla",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "properly included",
+     "lesser included offense",
+     "lesser included offence",
+     "be included in something",
+     "everything included",
+     "included in the price"
+    ]
+   }
+  },
+  {
+   "key": "A2:search box",
+   "en": "search box",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "поле поиска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a space where you type what you want to find",
+     "ru": "поле поиска"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:party dress",
+   "en": "party dress",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "нарядное платье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a dress you wear to a party or celebration",
+     "ru": "нарядное платье"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:beach ball",
+   "en": "beach ball",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "пляжный мяч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a large light ball filled with air for playing on the beach",
+     "ru": "пляжный мяч"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:night sky",
+   "en": "night sky",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ночное небо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sky as it is seen at night",
+     "ru": "ночное небо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:sugar-free",
+   "en": "sugar-free",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "без сахара",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "containing no sugar",
+     "ru": "без сахара"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:memory card",
+   "en": "memory card",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "карта памяти",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small card that stores photos and other files",
+     "ru": "карта памяти"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:double-click",
+   "en": "double-click",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "дважды щёлкнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to press a mouse button twice quickly",
+     "ru": "дважды щёлкнуть"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:profile photo",
+   "en": "profile photo",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "фото профиля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a picture that appears next to your name online",
+     "ru": "фото профиля"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:sliced",
+   "en": "sliced",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "нарезанный ломтиками",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "cut into thin flat pieces",
+     "ru": "нарезанный ломтиками"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:home delivery",
+   "en": "home delivery",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "доставка на дом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a service that brings your purchases to your home",
+     "ru": "доставка на дом"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:sales assistant",
+   "en": "sales assistant",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "продавец-консультант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who helps customers in a shop",
+     "ru": "продавец-консультант"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

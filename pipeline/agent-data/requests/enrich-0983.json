@@ -1,0 +1,628 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:totalitarianism",
+   "en": "totalitarianism",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "тоталитаризм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A system of government in which the people have virtually no authority and the state wields absolute control, for example, a dictatorship",
+     "ru": "тоталитаризм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "dictatorship",
+     "tyranny",
+     "authoritarianism"
+    ],
+    "ant": [],
+    "fam": [
+     "totalitarian"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:concoct",
+   "en": "concoct",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "выдумывать; изобретать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To contrive something using skill or ingenuity",
+     "ru": "выдумывать; изобретать",
+     "ex": "to concoct a cunning plan"
+    },
+    {
+     "pos": "verb",
+     "def": "If you concoct something, you prepare something by mixing various ingredients",
+     "ru": null,
+     "ex": "to concoct a potion"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "mix",
+     "prepare"
+    ],
+    "ant": [],
+    "fam": [
+     "concoction"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:disuse",
+   "en": "disuse",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неупотребление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of not being used; neglect",
+     "ru": "неупотребление",
+     "ex": "The garden fell into disuse and became overgrown."
+    },
+    {
+     "pos": "verb",
+     "def": "To cease the use of",
+     "ru": "перестать употреблять"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "neglect"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wrecker",
+   "en": "wrecker",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "вредитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who breaks up situations or events",
+     "ru": "вредитель",
+     "ex": "home wrecker / marriage wrecker / party wrecker"
+    },
+    {
+     "pos": "noun",
+     "def": "A tow truck",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person or company that dismantles old or wrecked vehicles or other items, to reclaim useful parts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone accused of the formal charge of wrecking; that is, of undermining the state in intangible ways",
+     "ru": "вредитель"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "breaker",
+     "destroyer",
+     "vandal"
+    ],
+    "ant": [],
+    "fam": [
+     "wreck"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:duc",
+   "en": "duc",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "французский герцог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A French duke",
+     "ru": "французский герцог"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reclassify",
+   "en": "reclassify",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "реклассифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reclassify something, you classify it again",
+     "ru": "реклассифицировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To change the graduation year of (a student) by reclassification",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shader",
+   "en": "shader",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "шейдер; затенитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who, or that which, shades",
+     "ru": "шейдер"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of software instructions used to calculate rendering effects on graphics hardware",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incredulous",
+   "en": "incredulous",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "скептичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Skeptical, disbelieving, or unable to believe",
+     "ru": "скептичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Incredulous means doubting",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "incredulity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hemorrhagic",
+   "en": "hemorrhagic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "геморрагический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to a hemorrhage",
+     "ru": "геморрагический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hemorrhage"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:moly",
+   "en": "moly",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "моли (мифическое растение)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A magic herb or plant used by Odysseus to overcome Circe",
+     "ru": "моли (мифическое растение)"
+    },
+    {
+     "pos": "noun",
+     "def": "Any plant associated with the mythological moly, especially the European allium, Allium moly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Molybdenum",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chaste",
+   "en": "chaste",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "целомудренный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "abstaining from unlawful sexual intercourse",
+     "ru": "целомудренный",
+     "ex": "Theirs was a chaste marriage, loving and content."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "chastity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cherub",
+   "en": "cherub",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "херувим",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A winged creature attending God and guarding his throne described as a being with four faces (man, lion, ox, and eagle), human hands, calf hooves, four wings",
+     "ru": "херувим"
+    },
+    {
+     "pos": "noun",
+     "def": "In later texts changed to a winged baby; in artistic depictions sometimes a baby's head with wings but no body",
+     "ru": "херувим"
+    },
+    {
+     "pos": "noun",
+     "def": "an angel of the second order whose gift is knowledge; usually portrayed as a winged child",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person, especially a child, seen as being particularly angelic or innocent",
+     "ru": "ангелочек; ангелок"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:anathema",
+   "en": "anathema",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "анафема",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a formal ecclesiastical curse accompanied by excommunication",
+     "ru": "анафема"
+    },
+    {
+     "pos": "noun",
+     "def": "An imprecation; a curse; a malediction",
+     "ru": "проклятие"
+    },
+    {
+     "pos": "noun",
+     "def": "Something which is vehemently disliked by somebody",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ban",
+     "curse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:crit",
+   "en": "crit",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "критика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Criticism",
+     "ru": "критика"
+    },
+    {
+     "pos": "noun",
+     "def": "Critique",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A proponent of critical legal studies",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A criterium race",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cornice",
+   "en": "cornice",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "карниз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A horizontal architectural element of a building, projecting forward from the main walls",
+     "ru": "карниз"
+    },
+    {
+     "pos": "noun",
+     "def": "A cornice is a decorative horizontal molding",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A decorative element at the topmost portion of certain pieces of furniture, as with a highboy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An overhanging edge of snow on a ridge or the crest of a mountain and along the sides of gullies",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "furnish with a cornice",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "valance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incapacity",
+   "en": "incapacity",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неправомочность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Legal disqualification",
+     "ru": "неправомочность"
+    },
+    {
+     "pos": "noun",
+     "def": "The lack of a capacity; an inability",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "capacity"
+    ],
+    "fam": [
+     "incapacitate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:smooch",
+   "en": "smooch",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "чмокаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To kiss",
+     "ru": "чмокаться",
+     "ex": "They smooched in the doorway."
+    },
+    {
+     "pos": "noun",
+     "def": "an enthusiastic kiss",
+     "ru": "чмок"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "spoon"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:schoolmaster",
+   "en": "schoolmaster",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "педагог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A male teacher",
+     "ru": "педагог"
+    },
+    {
+     "pos": "noun",
+     "def": "A male teacher in charge of a school, usually a small one",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that teaches",
+     "ru": null,
+     "ex": "The war was a tough schoolmaster for the Athenians."
+    },
+    {
+     "pos": "verb",
+     "def": "To teach in the capacity of schoolmaster",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "master",
+     "headmaster"
+    ],
+    "ant": [],
+    "fam": [
+     "school"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:flamethrower",
+   "en": "flamethrower",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "огнемёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device that projects a flame for starting fires, and sometimes also additional fuel to help ignition. Used either as a weapon or a tool",
+     "ru": "огнемёт"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "flame"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lingual",
+   "en": "lingual",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "язычный; языковой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is lingual, it is related to or near the tongue",
+     "ru": "язычный; языковой"
+    },
+    {
+     "pos": "adj",
+     "def": "Articulated with the tongue",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is lingual, it is related to language or linguistics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sound articulated with the tongue",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "linguistic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

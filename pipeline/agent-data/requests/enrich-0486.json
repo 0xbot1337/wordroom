@@ -1,0 +1,612 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:slang",
+   "en": "slang",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сленг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Language that is unique to a particular profession or subject; jargon",
+     "ru": "сленг"
+    },
+    {
+     "pos": "noun",
+     "def": "Language outside of conventional usage and in the informal register",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The specialized language of a social group, sometimes used to conceal one's meaning from outsiders; cant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Slang is an informal way of speaking that is used mostly within certain social groups",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To vocally abuse, or shout at",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cant",
+     "jargon",
+     "vernacular"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:centigrade",
+   "en": "centigrade",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "по Цельсию",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A centigrade scale for temperature having the freezing point of water defined as 0° and its boiling point defined as 100° at standard atmospheric pressure",
+     "ru": "по Цельсию",
+     "ex": "All temperatures are expressed in centigrade unless otherwise noted."
+    },
+    {
+     "pos": "noun",
+     "def": "The scale for angle measurement on which a gradian (a grad or gon) is the hundredth part of a quadrant",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having 100 divisions between two fixed points",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Celsius",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:flexibly",
+   "en": "flexibly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "гибко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "with flexibility",
+     "ru": "гибко"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "flexible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:quotable",
+   "en": "quotable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "цитируемый; запоминающийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable or worthy of being quoted",
+     "ru": "цитируемый",
+     "ex": "a quotable writer"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:breakable",
+   "en": "breakable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "ломкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is breakable, it can be broken",
+     "ru": "ломкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Fragile",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is (easily) breakable",
+     "ru": null,
+     "ex": "We had to wrap all the breakables before the movers arrived."
+    },
+    {
+     "pos": "noun",
+     "def": "A set of customized hardware that is part of a drum kit",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unbreakable"
+    ],
+    "fam": [
+     "break"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:referent",
+   "en": "referent",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "референт",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The specific entity in the world that a word or phrase identifies or denotes: what it refers to",
+     "ru": "референт"
+    },
+    {
+     "pos": "adj",
+     "def": "That which is referenced",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reference"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:boiling",
+   "en": "boiling",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "кипение",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "That boils or boil",
+     "ru": "кипение",
+     "ex": "boiling kettle boiling oil"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a thing: extremely hot or active",
+     "ru": null,
+     "ex": "The radiator is boiling – I’m going to turn it down a bit."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person: feeling uncomfortably hot",
+     "ru": null,
+     "ex": "I’m boiling – can’t we open a window?"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the weather: very hot",
+     "ru": null,
+     "ex": "It’s boiling out today!"
+    },
+    {
+     "pos": "noun",
+     "def": "the application of heat to change something from a liquid to a gas",
+     "ru": "кипение"
+    },
+    {
+     "pos": "noun",
+     "def": "The cooking (of food) or cleaning (of an object) by immersing it in liquid (usually water) that is boiling",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Extremely",
+     "ru": null,
+     "ex": "He was boiling mad."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mystify",
+   "en": "mystify",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "мистифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you mystify a person, you confuse them thoroughly",
+     "ru": "мистифицировать",
+     "ex": "Solar eclipses continued to mystify ancient humans for thousands of years."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bewilder",
+     "get",
+     "beat",
+     "stick",
+     "pose",
+     "puzzle"
+    ],
+    "ant": [
+     "demystify"
+    ],
+    "fam": [
+     "mystery"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:anticancer",
+   "en": "anticancer",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "противораковый",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That is used to treat cancer",
+     "ru": "противораковый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cancer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unfashionable",
+   "en": "unfashionable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "немодный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An unfashionable person is someone who is not fashionable",
+     "ru": "немодный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "fashionable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:masseur",
+   "en": "masseur",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "массажист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a male massager",
+     "ru": "массажист"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pawnbroker",
+   "en": "pawnbroker",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ростовщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who lends money at interest in exchange for personal property that is deposited as security",
+     "ru": "ростовщик"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:smokestack",
+   "en": "smokestack",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дымовая труба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A conduit or group of conduits atop a structure allowing smoke to flow out, as on a steam locomotive, ship, factory, or power plant using fossil fuels",
+     "ru": "дымовая труба"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "stack"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inborn",
+   "en": "inborn",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "прирождённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Innate; possessed by an organism at birth",
+     "ru": "прирождённый",
+     "ex": "inborn talent"
+    },
+    {
+     "pos": "adj",
+     "def": "Inherited; hereditary",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Native; indigenous",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "innate",
+     "congenital"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:paperless",
+   "en": "paperless",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "безбумажный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Without paper",
+     "ru": "безбумажный",
+     "ex": "The paperless walls of the bedroom looked grey and cheerless."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to or involving the communication or storage of information electronically, rather than with paper",
+     "ru": null,
+     "ex": "Many banks are now offering paperless billing."
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking official documentation or evidence of identity",
+     "ru": null,
+     "ex": "The government will aim to identify paperless refugees."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sunbeam",
+   "en": "sunbeam",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "солнечный луч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a ray of sunlight",
+     "ru": "солнечный луч"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various lycaenid butterflies of the genus Curetis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any hummingbird of the genus Aglaeactis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An item of cutlery or crockery laid out on a table, but not used, and which can be returned to the drawer without being washed",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:environmentally friendly",
+   "en": "environmentally friendly",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "экологичный; экологически чистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing lesser, little, or no harm to the environment",
+     "ru": "экологичный; экологически чистый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mutable",
+   "en": "mutable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "изменчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Changeable, dynamic, evolutive; inclined to change, evolve, mutate",
+     "ru": "изменчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Being one of the signs Gemini, Virgo, Sagittarius and Pisces, associated with adaptability, flexibility and sympathy",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a value that is changeable during program execution",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something mutable; a variable or value that can change",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "changeable"
+    ],
+    "ant": [
+     "immutable"
+    ],
+    "fam": [
+     "mutability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:subcontinent",
+   "en": "subcontinent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "субконтинент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a large and distinctive landmass (as India or Greenland) that is a distinct part of some continent",
+     "ru": "субконтинент"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cubism",
+   "en": "cubism",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кубизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an artistic movement in France beginning in 1907 that featured surfaces of geometrical planes",
+     "ru": "кубизм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

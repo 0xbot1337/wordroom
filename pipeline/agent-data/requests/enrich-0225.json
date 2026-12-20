@@ -1,0 +1,952 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:pupil",
+   "en": "pupil",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ученик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A learner at a school under the supervision of a teacher",
+     "ru": "ученик"
+    },
+    {
+     "pos": "noun",
+     "def": "One who studies under supervision of a renowned expert in their field",
+     "ru": null,
+     "ex": "Plato was Socrates' pupil, and in turn Aristotle was Plato's pupil."
+    },
+    {
+     "pos": "noun",
+     "def": "The hole in the middle of the iris of the eye, through which light passes to be focused on the retina",
+     "ru": "зрачок; зеница"
+    },
+    {
+     "pos": "noun",
+     "def": "The central dark part of an ocellated spot",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "student"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "day pupil",
+     "pupil teacher",
+     "pupil premium"
+    ]
+   }
+  },
+  {
+   "key": "B1:undergo",
+   "en": "undergo",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "испытывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To suffer or endure; bear with",
+     "ru": "испытывать",
+     "ex": "The victim underwent great trauma."
+    },
+    {
+     "pos": "verb",
+     "def": "go through",
+     "ru": null,
+     "ex": "The project is undergoing great changes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "see",
+     "take",
+     "run",
+     "stand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "undergo surgery"
+    ]
+   }
+  },
+  {
+   "key": "B1:sufficient",
+   "en": "sufficient",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "достаточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sufficient, it means there is enough or that it is good enough",
+     "ru": "достаточный",
+     "ex": "This is a necessary condition but not a sufficient one."
+    },
+    {
+     "pos": "adj",
+     "def": "Possessing adequate talents or accomplishments; of competent power or ability; qualified; fit",
+     "ru": null
+    },
+    {
+     "pos": "det",
+     "def": "An adequate quantity of; enough",
+     "ru": "достаточно",
+     "ex": "We have sufficient supplies to last the winter."
+    },
+    {
+     "pos": "det",
+     "def": "A quantity (of something) that is as large as is needed",
+     "ru": "достаточно; в достатке",
+     "ex": "We don't need any more; we already have sufficient."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "insufficient",
+     "lacking",
+     "inadequate"
+    ],
+    "fam": [
+     "sufficiency",
+     "suffice",
+     "sufficiently"
+    ],
+    "coll": [
+     "sufficient condition"
+    ]
+   }
+  },
+  {
+   "key": "B1:virtual",
+   "en": "virtual",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "виртуальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Simulated in a computer and/or online",
+     "ru": "виртуальный",
+     "ex": "virtual machine; virtual memory; virtual private network"
+    },
+    {
+     "pos": "adj",
+     "def": "existing in essence or effect though not in actual fact",
+     "ru": null,
+     "ex": "In fact a defeat on the battlefield, Tet was a virtual victory for the North, owing to its effect on public opinion."
+    },
+    {
+     "pos": "adj",
+     "def": "For practical purposes, though not technically; almost complete, very near",
+     "ru": null,
+     "ex": "The angry peasants were a virtual army as they attacked the castle."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a class member: capable of being overridden with a different implementation in a subclass",
+     "ru": "виртуальный"
+    },
+    {
+     "pos": "noun",
+     "def": "Preceded by the: that which is imitated or simulated rather than existing in fact or reality; (countable) an instance of this",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which is simulated in a computer and/or online; virtual reality; (countable) an instance of this",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "practical"
+    ],
+    "ant": [
+     "real",
+     "true",
+     "actual",
+     "veritable"
+    ],
+    "fam": [
+     "virtually"
+    ],
+    "coll": [
+     "virtual season",
+     "virtual class",
+     "virtual community",
+     "virtual market"
+    ]
+   }
+  },
+  {
+   "key": "B1:frequent",
+   "en": "frequent",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "частый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Done or occurring often; common",
+     "ru": "частый",
+     "ex": "I take frequent breaks so I don't get too tired."
+    },
+    {
+     "pos": "adj",
+     "def": "Occurring at short intervals",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Addicted to any course of conduct; inclined to indulge in any practice; habitual; persistent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To visit often",
+     "ru": "часто посещать; захаживать",
+     "ex": "I used to frequent that restaurant."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "infrequent",
+     "rare",
+     "uncommon"
+    ],
+    "fam": [
+     "frequency"
+    ],
+    "coll": [
+     "frequent flyer"
+    ]
+   }
+  },
+  {
+   "key": "B1:gene",
+   "en": "gene",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ген",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theoretical unit of heredity of living organisms which may take several values and (in principle) predetermines a precise trait of an organism's form…",
+     "ru": "ген"
+    },
+    {
+     "pos": "noun",
+     "def": "A segment of DNA or RNA from a cell's or an organism's genome, that may take several forms and thus parameterizes a phenomenon",
+     "ru": null,
+     "ex": "A change in a gene is reflected in the protein or RNA molecule that it codes for."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "factor",
+     "cistron"
+    ],
+    "ant": [],
+    "fam": [
+     "genetic",
+     "genic",
+     "genetical",
+     "genetics",
+     "geneticist"
+    ],
+    "coll": [
+     "gene chip",
+     "lethal gene",
+     "mutant gene",
+     "jumping gene"
+    ]
+   }
+  },
+  {
+   "key": "B1:breed",
+   "en": "breed",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "развести; разводить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To breed is to mate and produce offspring (children)",
+     "ru": "развести; разводить"
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange the mating of (specific animals)",
+     "ru": "случить; случать",
+     "ex": "She wanted to breed her cow to the neighbor's registered bull."
+    },
+    {
+     "pos": "verb",
+     "def": "have young (animals) or reproduce (organisms)",
+     "ru": "развести; разводить"
+    },
+    {
+     "pos": "verb",
+     "def": "To give birth to; to be the native place of",
+     "ru": null,
+     "ex": "A pond breeds fish."
+    },
+    {
+     "pos": "noun",
+     "def": "A breed can be a type of animal or plant; a species or race",
+     "ru": "порода",
+     "ex": "a breed of tulip"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of people with shared characteristics",
+     "ru": "порода",
+     "ex": "People who were taught classical Greek and Latin at school are a dying breed."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "spawn",
+     "engender"
+    ],
+    "ant": [],
+    "fam": [
+     "breeding",
+     "breeder"
+    ],
+    "coll": [
+     "breed up",
+     "breed true",
+     "dying breed",
+     "designer breed"
+    ]
+   }
+  },
+  {
+   "key": "B1:disabled",
+   "en": "disabled",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "инвалид",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If somebody is disabled, they cannot use part(s) of their body or mind in the same way that most people can",
+     "ru": "инвалид"
+    },
+    {
+     "pos": "adj",
+     "def": "Made incapable of use or action",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Legally disqualified",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is disabled",
+     "ru": "инвалид; инвалидка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "handicapped"
+    ],
+    "ant": [],
+    "fam": [
+     "disability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:trace",
+   "en": "trace",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "след; остаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of tracing",
+     "ru": "след; остаток",
+     "ex": "Your cell phone company can put a trace on your line."
+    },
+    {
+     "pos": "noun",
+     "def": "A mark left as a sign of passage of a person or animal",
+     "ru": "след"
+    },
+    {
+     "pos": "noun",
+     "def": "A trace of something is a very small amount, almost too small to find",
+     "ru": "остаток"
+    },
+    {
+     "pos": "noun",
+     "def": "An enquiry sent out for a missing article, such as a letter or an express package",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To follow the trail of",
+     "ru": "следить"
+    },
+    {
+     "pos": "verb",
+     "def": "To draw or sketch lightly or with care",
+     "ru": null,
+     "ex": "He carefully traced the outlines of the old building before him."
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely small or insignificant (of an amount or quantity)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "suggestion",
+     "track",
+     "trail",
+     "mark",
+     "hint",
+     "tint"
+    ],
+    "ant": [],
+    "fam": [
+     "tracer",
+     "traceable"
+    ],
+    "coll": [
+     "memory trace",
+     "trace element",
+     "trace program",
+     "trace detector",
+     "without a trace"
+    ]
+   }
+  },
+  {
+   "key": "B1:phenomenon",
+   "en": "phenomenon",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "феномен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A phenomenon is a fact or event that you can observe, especially one that is not fully understood",
+     "ru": "феномен"
+    },
+    {
+     "pos": "noun",
+     "def": "A knowable thing or event ",
+     "ru": null,
+     "ex": "An electromagnetic phenomenon."
+    },
+    {
+     "pos": "noun",
+     "def": "A fact or event considered very unusual, curious, or astonishing by those who witness it",
+     "ru": "феномен; необыкновенное явление"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind or type of phenomenon (sense 1 or 2)",
+     "ru": null,
+     "ex": "A volcanic eruption is an impressive phenomenon."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "event"
+    ],
+    "ant": [],
+    "fam": [
+     "phenomenal",
+     "phenomenology",
+     "phenomenally"
+    ],
+    "coll": [
+     "phi phenomenon",
+     "rebound phenomenon",
+     "rocking horse phenomenon",
+     "unidentified aerial phenomenon"
+    ]
+   }
+  },
+  {
+   "key": "B1:forecast",
+   "en": "forecast",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "прогноз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An estimation of a future condition",
+     "ru": "прогноз",
+     "ex": "The forecast is for rain, so let's move the picnic back a week."
+    },
+    {
+     "pos": "noun",
+     "def": "A forecast is a prediction of the weather",
+     "ru": null,
+     "ex": "The forecast said it'll be blowy tomorrow"
+    },
+    {
+     "pos": "noun",
+     "def": "exacta",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To estimate how something will be in the future",
+     "ru": "прогнозировать; предсказывать",
+     "ex": "to forecast the weather, or a storm"
+    },
+    {
+     "pos": "verb",
+     "def": "predict in advance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "prognosis"
+    ],
+    "ant": [],
+    "fam": [
+     "forecaster",
+     "cast"
+    ],
+    "coll": [
+     "weather forecast",
+     "shipping forecast",
+     "reverse forecast",
+     "forecast lead time"
+    ]
+   }
+  },
+  {
+   "key": "B1:mutual",
+   "en": "mutual",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "взаимный; обоюдный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having the same relationship, each to each other",
+     "ru": "взаимный; обоюдный",
+     "ex": "They were mutual enemies."
+    },
+    {
+     "pos": "adj",
+     "def": "Reciprocal",
+     "ru": "взаимный; обоюдный",
+     "ex": "They had mutual fear of each other."
+    },
+    {
+     "pos": "adj",
+     "def": "Possessed in common",
+     "ru": "общий",
+     "ex": "They had been introduced by a mutual friend."
+    },
+    {
+     "pos": "adj",
+     "def": "Collective, done or held in common",
+     "ru": null,
+     "ex": "Mutual insurance."
+    },
+    {
+     "pos": "noun",
+     "def": "A mutual fund",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Either of a pair of people who follow each other's social media accounts",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "common",
+     "reciprocal"
+    ],
+    "ant": [],
+    "fam": [
+     "mutuality",
+     "mutualness",
+     "mutually"
+    ],
+    "coll": [
+     "mutual will",
+     "mutual information",
+     "mutual friend",
+     "mutual society",
+     "mutual respect"
+    ]
+   }
+  },
+  {
+   "key": "B1:sacred",
+   "en": "sacred",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "священный; святой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sacred, it is put aside for use by religion; it is made holy",
+     "ru": "священный; святой",
+     "ex": "a sacred place"
+    },
+    {
+     "pos": "adj",
+     "def": "Religious; relating to religion, or to the services of religion; not secular",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Spiritual; concerned with metaphysics",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Designated or exalted by a divine sanction; possessing the highest title to obedience, honor, reverence, or veneration; entitled to extreme reverence",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "consecrated"
+    ],
+    "ant": [
+     "profane",
+     "unholy",
+     "secular",
+     "damned"
+    ],
+    "fam": [
+     "sacredness"
+    ],
+    "coll": [
+     "sacred place"
+    ]
+   }
+  },
+  {
+   "key": "B1:controversial",
+   "en": "controversial",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "спорный; вызывающий споры",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Arousing or likely to arouse controversy",
+     "ru": "спорный; вызывающий споры"
+    },
+    {
+     "pos": "adj",
+     "def": "Engaging in or given to controversy; disputatious, argumentative",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "hot"
+    ],
+    "ant": [
+     "uncontroversial"
+    ],
+    "fam": [
+     "controversy"
+    ],
+    "coll": [
+     "controversial topic"
+    ]
+   }
+  },
+  {
+   "key": "B1:including",
+   "en": "including",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "включая; в том числе",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Used to make clear that something is also part of a group",
+     "ru": "включая; в том числе",
+     "ex": "All you have to do is to fill in the details, including your name and address and the amount you wish to give."
+    },
+    {
+     "pos": "prep",
+     "def": "Introducing a finite clause",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "include"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:confusion",
+   "en": "confusion",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "путаница; замешательство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lack of clarity or order",
+     "ru": "путаница; замешательство"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being confused; misunderstanding",
+     "ru": "недоразумение; замешательство"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of mistaking one thing for another or conflating distinct things",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of understanding due to dementia",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "disarray",
+     "embarrassment",
+     "commotion"
+    ],
+    "ant": [
+     "distinction",
+     "clarity"
+    ],
+    "fam": [
+     "confuse"
+    ],
+    "coll": [
+     "mental confusion"
+    ]
+   }
+  },
+  {
+   "key": "B1:distinguish",
+   "en": "distinguish",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "отличать; различать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To see someone or something clearly or distinctly",
+     "ru": "отличать; различать"
+    },
+    {
+     "pos": "verb",
+     "def": "To recognize someone or something as different from others based on its characteristics",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make noticeably different or better from others through accomplishments",
+     "ru": "отличаться; отличиться",
+     "ex": "The soldier distinguished himself in combat and received a medal."
+    },
+    {
+     "pos": "verb",
+     "def": "To confer an honor upon",
+     "ru": null,
+     "ex": "The soldier was distinguished with a medal for his bravery."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "differentiate",
+     "tell",
+     "separate",
+     "recognize"
+    ],
+    "ant": [
+     "confuse"
+    ],
+    "fam": [
+     "distinction",
+     "distinguished",
+     "distinguishable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hip",
+   "en": "hip",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бедро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The outward-projecting parts of the pelvis and top of the femur and the overlying tissue",
+     "ru": "бедро"
+    },
+    {
+     "pos": "noun",
+     "def": "The inclined external angle formed by the intersection of two sloping roof planes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In a bridge truss, the place where an inclined end post meets the top chord",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hip of a rose is its fruit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use one's hips to bump into someone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To throw (one's adversary) over one's hip (\"cross-buttock\")",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "the hip",
+     "hip check",
+     "hip bone"
+    ]
+   }
+  },
+  {
+   "key": "B1:beloved",
+   "en": "beloved",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "любимый; желанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is beloved, he or she is dearly loved by other people",
+     "ru": "любимый; желанный",
+     "ex": "You are as beloved to me as a puppy dog"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who is loved; something that is loved",
+     "ru": "любимый; возлюбленный"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "dear",
+     "darling",
+     "sweetheart"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:artistic",
+   "en": "artistic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "художественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is artistic, it is of or related to art",
+     "ru": "художественный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having or revealing creative skill",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "aesthetically pleasing",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Artistically, in an artistic style",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "artist"
+    ],
+    "coll": [
+     "artistic license",
+     "artistic swimming",
+     "artistic licence",
+     "artistic gymnastics",
+     "artistic expression",
+     "artistic director"
+    ]
+   }
+  }
+ ]
+}

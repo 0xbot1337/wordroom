@@ -1,0 +1,761 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:underscore",
+   "en": "underscore",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "подчёркивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To emphasize or draw attention to",
+     "ru": "подчёркивать",
+     "ex": "I wish to underscore the importance of proper formatting."
+    },
+    {
+     "pos": "verb",
+     "def": "To underline; to mark a line beneath text",
+     "ru": "подчёркивать"
+    },
+    {
+     "pos": "noun",
+     "def": "A line drawn or printed beneath text; the character _",
+     "ru": "подчёркивание"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of background music",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "underline",
+     "emphasize",
+     "emphasise"
+    ],
+    "ant": [],
+    "fam": [
+     "score"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:freaky",
+   "en": "freaky",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "причудливый; чудной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Odd; bizarre; unusual",
+     "ru": "причудливый; чудной",
+     "ex": "I've heard the props and costumes in this play are quite freaky."
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling a freak",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "freak"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:latte",
+   "en": "latte",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "латте",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Affluent leftism",
+     "ru": "латте",
+     "ex": "latte liberal"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar drink, where the espresso is replaced with some other flavoring ingredient such as chai, maté or matcha (green tea)",
+     "ru": null,
+     "ex": "matcha latte"
+    },
+    {
+     "pos": "noun",
+     "def": "strong espresso coffee with a topping of frothed steamed milk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pillar capped by a hemispherical stone capital with the flat side facing up",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "skinny latte"
+    ]
+   }
+  },
+  {
+   "key": "C1:familiarity",
+   "en": "familiarity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фамильярность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an act of undue intimacy",
+     "ru": "фамильярность"
+    },
+    {
+     "pos": "noun",
+     "def": "Close or habitual acquaintance with someone or something; understanding or recognition acquired from experience",
+     "ru": "ознакомленность"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of familiar behavior",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "acquaintance"
+    ],
+    "ant": [],
+    "fam": [
+     "familiar"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:skepticism",
+   "en": "skepticism",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "скептицизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "doubt about the truth of something",
+     "ru": "скептицизм"
+    },
+    {
+     "pos": "noun",
+     "def": "Skepticism is the state of being skeptic; it means being doubtful about something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A methodology that starts from a neutral standpoint and aims to acquire certainty through scientific or logical observation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disbelief"
+    ],
+    "ant": [],
+    "fam": [
+     "skeptical",
+     "skeptic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:childcare",
+   "en": "childcare",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "уход за детьми",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act, practice, or occupation of supervising and taking care of young children",
+     "ru": "уход за детьми"
+    },
+    {
+     "pos": "noun",
+     "def": "A place where young children are supervised while away from their parents or guardians",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "child"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sufferer",
+   "en": "sufferer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "страдалец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who suffers; one who is afflicted",
+     "ru": "страдалец"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "suffer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:orb",
+   "en": "orb",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сфера; шар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An orb is a small sphere",
+     "ru": "сфера; шар"
+    },
+    {
+     "pos": "noun",
+     "def": "Celestial sphere; one of the azure transparent spheres conceived by the ancients to be enclosed one within another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an object with a spherical shape",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An orbit of an heavenly body",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form into an orb or circle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become round like an orb",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "globe",
+     "sphere",
+     "eyeball",
+     "ball"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:obligatory",
+   "en": "obligatory",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обязательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is obligatory, it needs to be done as it is required by law or moral",
+     "ru": "обязательный",
+     "ex": "an obligatory promise"
+    },
+    {
+     "pos": "adj",
+     "def": "Requiring a matter or obligation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mandatory"
+    ],
+    "ant": [
+     "optional"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:spherical",
+   "en": "spherical",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "сферический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is spherical is shaped like a sphere",
+     "ru": "сферический"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to spheres or resembling a sphere",
+     "ru": "сферический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, spheres",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a coordinate system, specifying the location of a point in a plane by using a radius and two angles",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "round"
+    ],
+    "ant": [],
+    "fam": [
+     "sphere"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:predatory",
+   "en": "predatory",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "хищнический; хищный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Living by preying on other living animals",
+     "ru": "хищнический; хищный"
+    },
+    {
+     "pos": "adj",
+     "def": "Exploiting or victimizing others for personal gain",
+     "ru": "хищный; хищнический",
+     "ex": "predatory lending"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or relating to a predator",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "predator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:segregated",
+   "en": "segregated",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "сегрегированный; раздельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "separated or isolated from others or a main group",
+     "ru": "сегрегированный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having access restricted to certain groups, or excluding certain groups",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "integrated"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:buggy",
+   "en": "buggy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "багги",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A buggy is a small motor vehicle",
+     "ru": "багги"
+    },
+    {
+     "pos": "noun",
+     "def": "A small motor vehicle, such as a dune buggy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hearse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pushchair; a stroller",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is buggy, it is infested with insects",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling an insect",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "roadster"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kinky",
+   "en": "kinky",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "кудрявый; эксцентричный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Full of kinks; liable to kink or curl",
+     "ru": "кудрявый; эксцентричный",
+     "ex": "kinky hair"
+    },
+    {
+     "pos": "adj",
+     "def": "Strange, odd, queer",
+     "ru": "своеобразный; эксцентричный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "kink"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:entrench",
+   "en": "entrench",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "окапывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To surround or provide with a trench, especially for defense; to dig in",
+     "ru": "окапывать",
+     "ex": "The army entrenched its camp, or entrenched itself."
+    },
+    {
+     "pos": "verb",
+     "def": "If a person entrenches, they dig or excavate a trench",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To dig or excavate a trench; to trench",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To establish a substantial position in business, politics, etc",
+     "ru": null,
+     "ex": "Senator Cornpone was able to entrench by spending millions on each campaign."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:endemic",
+   "en": "endemic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "эндемический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "originating where it is found",
+     "ru": "эндемический",
+     "ex": "The endemic religion of Easter Island arrived with the Polynesian settlers."
+    },
+    {
+     "pos": "adj",
+     "def": "Peculiar to a particular area or region; not found in other places",
+     "ru": null,
+     "ex": "Kangaroos are endemic to Australia."
+    },
+    {
+     "pos": "adj",
+     "def": "Prevalent in a particular area or region, persistent within a population",
+     "ru": null,
+     "ex": "Malaria is endemic to the tropics."
+    },
+    {
+     "pos": "noun",
+     "def": "An individual or species that is endemic to a region",
+     "ru": "эндемик"
+    },
+    {
+     "pos": "noun",
+     "def": "A disease affecting a number of people simultaneously, so as to show a distinct connection with certain localities",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "native"
+    ],
+    "ant": [
+     "epidemic",
+     "cosmopolitan",
+     "alien"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cosmopolitan",
+   "en": "cosmopolitan",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "космополитичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Composed of people from all over the world",
+     "ru": "космополитичный"
+    },
+    {
+     "pos": "adj",
+     "def": "At ease in any part of the world; having a wide experience with many cultures",
+     "ru": "космополитичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Inclusive; affecting the whole world",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "growing or occurring in many parts of the world",
+     "ru": "космополитичный"
+    },
+    {
+     "pos": "noun",
+     "def": "A cosmopolitan person; a cosmopolite",
+     "ru": "космополит"
+    },
+    {
+     "pos": "noun",
+     "def": "A cocktail containing vodka, triple sec, lime juice and cranberry juice",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "provincial",
+     "endemic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:aromatic",
+   "en": "aromatic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "ароматный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Fragrant or spicy",
+     "ru": "ароматный",
+     "ex": "aromatic herbs"
+    },
+    {
+     "pos": "adj",
+     "def": "Derived from benzene",
+     "ru": "ароматический"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a closed ring of alternate single and double bonds with delocalized electrons",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fragrant plant or spice added to a dish to flavour it, especially the vegetables that serve as the base flavors in a more complex dish",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A plant grown for fragrant properties",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "aroma"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:raffle",
+   "en": "raffle",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лотерея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A raffle is a gambling contest where people can buy tickets to get a chance to win money or some other award",
+     "ru": "лотерея",
+     "ex": "He entered a raffle to win a lifetime supply of toothpaste, but he did not win."
+    },
+    {
+     "pos": "noun",
+     "def": "The system by which cases are assigned to judges in multi-sala courts",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To award something by means of a raffle or random drawing",
+     "ru": null,
+     "ex": "They raffled off four gift baskets."
+    },
+    {
+     "pos": "verb",
+     "def": "To participate in a raffle",
+     "ru": null,
+     "ex": "to raffle for a watch"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:digger",
+   "en": "digger",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "грабарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A digger a person or animal that digs",
+     "ru": "грабарь"
+    },
+    {
+     "pos": "noun",
+     "def": "A large piece of machinery that digs holes or trenches",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tool for digging",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An Australian soldier",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "excavator"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "grave digger"
+    ]
+   }
+  }
+ ]
+}

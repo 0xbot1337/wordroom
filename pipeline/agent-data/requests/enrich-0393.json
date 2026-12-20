@@ -1,0 +1,711 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:chancellor",
+   "en": "chancellor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "канцлер; ректор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chancellor is a senior state or legal official",
+     "ru": "канцлер; ректор",
+     "ex": "Chancellor of the Duchy of Lancaster"
+    },
+    {
+     "pos": "noun",
+     "def": "the person who is head of government (in several countries)",
+     "ru": "канцлер",
+     "ex": "the Austrian Chancellor"
+    },
+    {
+     "pos": "noun",
+     "def": "A chancellor is the head of a university",
+     "ru": "ректор"
+    },
+    {
+     "pos": "noun",
+     "def": "The foreman of a jury",
+     "ru": "старшина присяжных"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "premier",
+     "prime minister"
+    ],
+    "ant": [],
+    "fam": [
+     "chancellorship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:swan",
+   "en": "swan",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лебедь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A swan is a waterbird with a long neck. They are usually white, but in Australia they are black",
+     "ru": "лебедь"
+    },
+    {
+     "pos": "noun",
+     "def": "One whose grace etc. suggests a swan",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "This bird used as a heraldic charge, sometimes with a crown around its neck (e. g. the arms of Buckinghamshire)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To travel or move about in an aimless, idle, or pretentiously casual way",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To declare ",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "swan dive"
+    ]
+   }
+  },
+  {
+   "key": "B2:aggressively",
+   "en": "aggressively",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "агрессивно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done aggressively, it is done in an aggressive way",
+     "ru": "агрессивно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sharply"
+    ],
+    "ant": [],
+    "fam": [
+     "aggressive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coherent",
+   "en": "coherent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "связный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is coherent, it is logical and well-organized, making sense as a whole",
+     "ru": "связный"
+    },
+    {
+     "pos": "adj",
+     "def": "Orderly, logical and consistent",
+     "ru": "последовательный; связный"
+    },
+    {
+     "pos": "adj",
+     "def": "Aesthetically ordered",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a natural or due agreement of parts; harmonious: a coherent design",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "logical",
+     "consistent",
+     "ordered"
+    ],
+    "ant": [
+     "incoherent"
+    ],
+    "fam": [
+     "coherence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trek",
+   "en": "trek",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "переселение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trek is a slow or difficult journey",
+     "ru": "переселение",
+     "ex": "We're planning a trek up Kilimanjaro."
+    },
+    {
+     "pos": "noun",
+     "def": "A trek is a long walk",
+     "ru": null,
+     "ex": "I would drive to the shops from here; you can walk, but it's quite a trek."
+    },
+    {
+     "pos": "noun",
+     "def": "A journey by ox wagon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The Boer migration of 1835–1837",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you trek, you go on a slow or arduous journey",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "journey on foot, especially in the mountains",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:catastrophe",
+   "en": "catastrophe",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "катастрофа; бедствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an event resulting in great loss and misfortune",
+     "ru": "катастрофа; бедствие",
+     "ex": "The Chernobyl disaster was a catastrophe."
+    },
+    {
+     "pos": "noun",
+     "def": "A disaster beyond expectations",
+     "ru": "катастрофа"
+    },
+    {
+     "pos": "noun",
+     "def": "The dramatic event that initiates the resolution of the plot; the dénouement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of bifurcation, where a system shifts between two stable states",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "disaster",
+     "tragedy",
+     "calamity",
+     "cataclysm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:disqualify",
+   "en": "disqualify",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "дисквалифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you disqualify someone from something, you make them ineligible for it",
+     "ru": "дисквалифицировать",
+     "ex": "My age disqualifies me for the position."
+    },
+    {
+     "pos": "verb",
+     "def": "To exclude from consideration by the explicit revocation of a previous qualification",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unfit"
+    ],
+    "ant": [
+     "qualify"
+    ],
+    "fam": [
+     "disqualification"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:deprive",
+   "en": "deprive",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "лишать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To deprive is to keep something from someone",
+     "ru": "лишать"
+    },
+    {
+     "pos": "verb",
+     "def": "To degrade (a clergyman) from office",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bereave",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "strip",
+     "divest",
+     "rob",
+     "shear"
+    ],
+    "ant": [
+     "enrich"
+    ],
+    "fam": [
+     "deprivation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:irritating",
+   "en": "irritating",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "раздражающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is irritating, it makes people feel a little angry",
+     "ru": "раздражающий",
+     "ex": "irritating bureaucracy"
+    },
+    {
+     "pos": "adj",
+     "def": "Stimulating or exciting a response",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "annoying",
+     "teasing",
+     "pesky"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:evidently",
+   "en": "evidently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "очевидно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is evidently true or has evidently happened, it is clear or obvious to see",
+     "ru": "очевидно"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "obviously",
+     "apparently",
+     "plain",
+     "plainly",
+     "clearly",
+     "patently"
+    ],
+    "ant": [],
+    "fam": [
+     "evident"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:needy",
+   "en": "needy",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "нуждающийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "In need; poor",
+     "ru": "нуждающийся",
+     "ex": "Needy people want to give too, but have few material goods to offer."
+    },
+    {
+     "pos": "adj",
+     "def": "Desiring constant affirmation; lacking self-confidence",
+     "ru": null,
+     "ex": "It's emotionally exhausting to be around her because she's so needy."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "destitute",
+     "impoverished",
+     "indigent",
+     "necessitous"
+    ],
+    "ant": [],
+    "fam": [
+     "need",
+     "neediness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ambiguous",
+   "en": "ambiguous",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "двусмысленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Open to multiple interpretations",
+     "ru": "двусмысленный",
+     "ex": "The politician was criticized for his ambiguous statements and lack of precision."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unambiguous",
+     "clear"
+    ],
+    "fam": [
+     "ambiguity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:archaeologist",
+   "en": "archaeologist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "археолог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An archaeologist is a person who studies people and societies by looking at the things they have left behind",
+     "ru": "археолог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "archaeology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:microscope",
+   "en": "microscope",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "микроскоп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "magnifier of the image of small objects",
+     "ru": "микроскоп"
+    },
+    {
+     "pos": "verb",
+     "def": "To examine with a microscope, to put under a microscope (literally or figuratively)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "microscopic",
+     "microscopy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:irrational",
+   "en": "irrational",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "иррациональный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is irrational is it not rational, or it is nonsensical",
+     "ru": "иррациональный",
+     "ex": "an irrational decision"
+    },
+    {
+     "pos": "adj",
+     "def": "real but not expressible as the quotient of two integers",
+     "ru": "иррациональный",
+     "ex": "The number π is irrational."
+    },
+    {
+     "pos": "noun",
+     "def": "a real number that cannot be expressed as a rational number",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "rational"
+    ],
+    "fam": [
+     "irrationality",
+     "ratio",
+     "irrationally"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:statesman",
+   "en": "statesman",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "государственный деятель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A man who is a leader in national or international affairs",
+     "ru": "государственный деятель"
+    },
+    {
+     "pos": "noun",
+     "def": "A male political leader who promotes the public good or who is recognized for probity, leadership, or the qualities necessary to govern a state",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A man who lives on a landed estate; a small landholder",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "state"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unload",
+   "en": "unload",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "разгружать; разгрузить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a vehicle is being unloaded, its cargo is being removed",
+     "ru": "разгружать; разгрузить",
+     "ex": "to unload a ship"
+    },
+    {
+     "pos": "verb",
+     "def": "If you unload something, you remove the cargo from a vehicle",
+     "ru": null,
+     "ex": "to unload bales of hay from a truck"
+    },
+    {
+     "pos": "verb",
+     "def": "To deposit one's load or cargo",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you unload your anger, you vent or express it",
+     "ru": null,
+     "ex": "to unload on someone"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "drop",
+     "discharge",
+     "offload",
+     "download"
+    ],
+    "ant": [],
+    "fam": [
+     "unloading"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:outskirts",
+   "en": "outskirts",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "окраина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "outlying areas (as of a city or town)",
+     "ru": "окраина",
+     "ex": "He lived on the outskirts of Paris for a time."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lighten",
+   "en": "lighten",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "осветлить; облегчить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make brighter or clearer; to illuminate",
+     "ru": "осветлить; облегчить",
+     "ex": "to lighten an apartment with lamps or gas; to lighten the streets"
+    },
+    {
+     "pos": "verb",
+     "def": "become more cheerful",
+     "ru": "светлеть; посветлеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To alleviate; to reduce the burden of",
+     "ru": "облегчать",
+     "ex": "Sorrow can be lightened by being openly brought out."
+    },
+    {
+     "pos": "verb",
+     "def": "If you lighten something, you make it more cheerful or less serious",
+     "ru": "смягчить; смягчать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "buoy up",
+     "lighten up",
+     "reduce",
+     "lessen",
+     "light",
+     "illuminate"
+    ],
+    "ant": [
+     "darken",
+     "weigh down",
+     "increase",
+     "heavy"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:diarrhea",
+   "en": "diarrhea",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "диарея; понос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Diarrhea is an illness where the person's poop or feces are soft like water",
+     "ru": "диарея; понос"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

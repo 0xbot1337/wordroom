@@ -1,0 +1,1293 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:friend",
+   "en": "friend",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "друг; подруга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person, typically someone other than a family member, spouse or lover, whose company one enjoys and towards whom one feels affection",
+     "ru": "друг; подруга",
+     "ex": "John and I have been friends ever since we were roommates at college."
+    },
+    {
+     "pos": "noun",
+     "def": "a person with whom you are acquainted",
+     "ru": "знакомый",
+     "ex": "a friend of a friend"
+    },
+    {
+     "pos": "noun",
+     "def": "an associate who provides cooperation or assistance",
+     "ru": null,
+     "ex": "The Automobile Association is every motorist's friend. The police is every law-abiding citizen's friend."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who backs or supports something",
+     "ru": null,
+     "ex": "I’m not a friend of cheap wine."
+    },
+    {
+     "pos": "verb",
+     "def": "To add (a person) to a list of friends on a social networking site; to officially designate (someone) as a friend",
+     "ru": "добавить в друзья; зафрендить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "comrade",
+     "chum",
+     "mate",
+     "pal"
+    ],
+    "ant": [
+     "foe",
+     "enemy"
+    ],
+    "fam": [
+     "friendship",
+     "friendly",
+     "befriend"
+    ],
+    "coll": [
+     "best friend",
+     "old friend",
+     "good friend",
+     "true friend",
+     "better friend",
+     "make friends",
+     "dear friend",
+     "bring a friend",
+     "help a friend",
+     "new friend",
+     "special friend",
+     "borrow from a friend"
+    ]
+   }
+  },
+  {
+   "key": "A1:keep",
+   "en": "keep",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "держать; хранить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To remain faithful to a given promise or word",
+     "ru": "держать; хранить",
+     "ex": "to keep one's word; to keep one's promise"
+    },
+    {
+     "pos": "verb",
+     "def": "retain possession of",
+     "ru": "держать; хранить",
+     "ex": "I keep a small stock of painkillers for emergencies."
+    },
+    {
+     "pos": "verb",
+     "def": "continue a certain state, condition, or activity",
+     "ru": "хранить; сохранять",
+     "ex": "I keep my specimens under glass to protect them."
+    },
+    {
+     "pos": "verb",
+     "def": "To continue in (a course or mode of action); to not intermit or fall from; to uphold or maintain",
+     "ru": null,
+     "ex": "to keep silence; to keep possession"
+    },
+    {
+     "pos": "noun",
+     "def": "The food or money required to keep someone alive and healthy; one's support, maintenance",
+     "ru": "содержание",
+     "ex": "He works as a cobbler's apprentice for his keep."
+    },
+    {
+     "pos": "noun",
+     "def": "the main tower within the walls of a medieval castle or fortress",
+     "ru": "цитадель"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hold",
+     "save",
+     "maintain",
+     "honor"
+    ],
+    "ant": [
+     "break",
+     "lose",
+     "waste",
+     "betray"
+    ],
+    "fam": [
+     "keeping",
+     "keeper"
+    ],
+    "coll": [
+     "always keeps",
+     "always keep",
+     "please keep",
+     "keep up",
+     "keep on",
+     "keep an eye on",
+     "keep an eye",
+     "keep your promise",
+     "keep the change",
+     "keep secrets",
+     "keep quiet",
+     "keep going"
+    ]
+   }
+  },
+  {
+   "key": "A1:once",
+   "en": "once",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "однажды; когда-то",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "at a previous time",
+     "ru": "однажды; когда-то",
+     "ex": "I have only once eaten pizza."
+    },
+    {
+     "pos": "adv",
+     "def": "Formerly; during some period in the past",
+     "ru": "раньше; когда-то",
+     "ex": "He was once the most handsome man around."
+    },
+    {
+     "pos": "adv",
+     "def": "Multiplied by one: indicating that a number is multiplied by one",
+     "ru": null,
+     "ex": "Once three is three."
+    },
+    {
+     "pos": "conj",
+     "def": "As soon as; when; after",
+     "ru": "как только"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "one time"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "at once",
+     "once more",
+     "once again",
+     "all at once",
+     "once upon a time",
+     "once in a blue moon"
+    ]
+   }
+  },
+  {
+   "key": "A1:long",
+   "en": "long",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "длинный; долгий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is long, it has a large distance from end to end",
+     "ru": "длинный; долгий",
+     "ex": "I need a long piece of wood."
+    },
+    {
+     "pos": "adj",
+     "def": "Specifically, having much distance in a horizontal dimension",
+     "ru": null,
+     "ex": "This table is long but not very high."
+    },
+    {
+     "pos": "adj",
+     "def": "Travelling a great distance",
+     "ru": null,
+     "ex": "Smith hoofs a long ball up to Jones."
+    },
+    {
+     "pos": "adj",
+     "def": "Having great duration",
+     "ru": "долгий",
+     "ex": "His speech was long and dull."
+    },
+    {
+     "pos": "adv",
+     "def": "for an extended distance",
+     "ru": "далеко",
+     "ex": "Every golfer wants to hit the ball long and straight."
+    },
+    {
+     "pos": "adv",
+     "def": "For a particular duration ",
+     "ru": "долго",
+     "ex": "How long is it until the next bus arrives?"
+    },
+    {
+     "pos": "noun",
+     "def": "A long vowel",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lengthy"
+    ],
+    "ant": [
+     "short",
+     "brief",
+     "low",
+     "shallow"
+    ],
+    "fam": [
+     "longness"
+    ],
+    "coll": [
+     "long time",
+     "too long",
+     "long hair",
+     "long way",
+     "stay longer",
+     "little longer",
+     "long before",
+     "live longer",
+     "bit longer",
+     "stay long",
+     "long run",
+     "long walk"
+    ]
+   }
+  },
+  {
+   "key": "A1:question",
+   "en": "question",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "вопрос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sentence of inquiry that asks for a reply",
+     "ru": "вопрос",
+     "ex": "What is your question?"
+    },
+    {
+     "pos": "noun",
+     "def": "A subject or topic for consideration or investigation",
+     "ru": "вопрос; предмет",
+     "ex": "The question of seniority will be discussed at the meeting."
+    },
+    {
+     "pos": "noun",
+     "def": "A doubt or challenge about the truth, accuracy, or validity of a matter",
+     "ru": "сомнение",
+     "ex": "His claim to the property has come under question."
+    },
+    {
+     "pos": "noun",
+     "def": "A proposal to a meeting as a topic for deliberation",
+     "ru": null,
+     "ex": "I move that the question be put to a vote."
+    },
+    {
+     "pos": "verb",
+     "def": "To say questions to someone; to ask someone questions",
+     "ru": "расспрашивать; допрашивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To raise doubts about; have doubts about",
+     "ru": "ставить под вопрос"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "interrogation",
+     "query",
+     "inquiry",
+     "problem",
+     "point",
+     "matter"
+    ],
+    "ant": [
+     "answer",
+     "response",
+     "reply",
+     "report"
+    ],
+    "fam": [
+     "questioner"
+    ],
+    "coll": [
+     "ask questions",
+     "same question",
+     "stupid questions",
+     "good question",
+     "answer the question",
+     "understand the question",
+     "difficult question",
+     "interesting question",
+     "question mark",
+     "out of the question",
+     "ask a question",
+     "easy question"
+    ]
+   }
+  },
+  {
+   "key": "A1:life",
+   "en": "life",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a characteristic state or mode of living",
+     "ru": "жизнь",
+     "ex": "I want my kids to live a good life. He gave up on life."
+    },
+    {
+     "pos": "noun",
+     "def": "A living being; the fact of a particular individual being alive. or saved.)",
+     "ru": "жизнь; житие",
+     "ex": "Many lives were lost during the war. Her quick thinking saved many dogs' lives."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of something being in existence",
+     "ru": "жизнь; житие",
+     "ex": "Life is meaningless and we are all going to die."
+    },
+    {
+     "pos": "noun",
+     "def": "A worthwhile existence",
+     "ru": "жизнь; житие"
+    },
+    {
+     "pos": "verb",
+     "def": "To replace components whose operational lifetime has expired",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "being",
+     "existence"
+    ],
+    "ant": [
+     "death"
+    ],
+    "fam": [
+     "lifer"
+    ],
+    "coll": [
+     "whole life",
+     "city life",
+     "entire life",
+     "happy life",
+     "life in",
+     "new life",
+     "real life",
+     "daily life",
+     "personal life",
+     "life sentence",
+     "save a life",
+     "be successful in life"
+    ]
+   }
+  },
+  {
+   "key": "A1:break",
+   "en": "break",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "ломать; разбить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To crack or fracture (bone) under a physical strain",
+     "ru": "ломать; разбить",
+     "ex": "His ribs broke under the weight of the rocks piled on his chest."
+    },
+    {
+     "pos": "verb",
+     "def": "To separate into two or more pieces, to fracture or crack, by a process that cannot easily be reversed for reassembly",
+     "ru": null,
+     "ex": "If the vase falls to the floor, it might break."
+    },
+    {
+     "pos": "verb",
+     "def": "To divide (something, often money) into smaller units",
+     "ru": "разменять",
+     "ex": "Can you break a hundred-dollar bill for me?"
+    },
+    {
+     "pos": "verb",
+     "def": "To make the first shot; to scatter the balls from the initial neat arrangement",
+     "ru": "разбить",
+     "ex": "Is it your or my turn to break?"
+    },
+    {
+     "pos": "noun",
+     "def": "A break is a space between something continuous",
+     "ru": "разлом",
+     "ex": "The sun came out in a break in the clouds."
+    },
+    {
+     "pos": "noun",
+     "def": "A rest or pause, usually from work",
+     "ru": "перерыв",
+     "ex": "Let’s take a five-minute break."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "interrupt"
+    ],
+    "ant": [
+     "make",
+     "keep",
+     "repair",
+     "join"
+    ],
+    "fam": [
+     "breaker",
+     "breakage",
+     "breakable"
+    ],
+    "coll": [
+     "ever broken",
+     "break into",
+     "take a break",
+     "short break",
+     "lunch break",
+     "spring break",
+     "break the window",
+     "break your leg",
+     "break your promise",
+     "break your heart",
+     "break glass",
+     "break your arm"
+    ]
+   }
+  },
+  {
+   "key": "A1:form",
+   "en": "form",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "форма; бланк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Form is the shape or structure of a person or a thing",
+     "ru": "форма; бланк"
+    },
+    {
+     "pos": "noun",
+     "def": "A thing that makes shapes to other things, as in a mold",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Regularity, beauty, or elegance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Characteristics not involving atomic components",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you form something, you give it shape or structure",
+     "ru": "формировать; придавать форму",
+     "ex": "Roll out the dough to form a thin sheet."
+    },
+    {
+     "pos": "verb",
+     "def": "To take shape",
+     "ru": "формироваться; сформироваться",
+     "ex": "When icicles start to form on the eaves you know the roads will be icy."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "figure",
+     "descriptor",
+     "shape"
+    ],
+    "ant": [],
+    "fam": [
+     "formation",
+     "formative",
+     "deform"
+    ],
+    "coll": [
+     "application form"
+    ]
+   }
+  },
+  {
+   "key": "A1:buy",
+   "en": "buy",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "покупать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To obtain (something) in exchange for money or goods",
+     "ru": "покупать",
+     "ex": "Who'd Father buy the car for? He bought it for me, not for you."
+    },
+    {
+     "pos": "verb",
+     "def": "accept as true",
+     "ru": "верить; поверить",
+     "ex": "I'm not going to buy your stupid excuses anymore!"
+    },
+    {
+     "pos": "verb",
+     "def": "To obtain, especially by some sacrifice",
+     "ru": null,
+     "ex": "I've bought material comfort by foregoing my dreams."
+    },
+    {
+     "pos": "verb",
+     "def": "To bribe",
+     "ru": null,
+     "ex": "He tried to buy me with gifts, but I wouldn't give up my beliefs."
+    },
+    {
+     "pos": "noun",
+     "def": "A buy is something that someone has bought, usually for a cheap price",
+     "ru": "покупка",
+     "ex": "At only $30, the second-hand kitchen table was a great buy."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "purchase",
+     "swallow"
+    ],
+    "ant": [
+     "sell",
+     "disbelieve",
+     "vend"
+    ],
+    "fam": [
+     "buying",
+     "buyer"
+    ],
+    "coll": [
+     "buy beer",
+     "buying clothes",
+     "never bought",
+     "buy time",
+     "buy a house",
+     "buy a car",
+     "buy a ticket",
+     "buy into",
+     "buy food",
+     "buy off",
+     "buy flowers",
+     "buy a present"
+    ]
+   }
+  },
+  {
+   "key": "A1:kind",
+   "en": "kind",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "вид; разновидность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Type, variety",
+     "ru": "вид; разновидность",
+     "ex": "What kind of (a) person are you?"
+    },
+    {
+     "pos": "noun",
+     "def": "A makeshift or otherwise atypical specimen",
+     "ru": null,
+     "ex": "The opening served as a kind of window."
+    },
+    {
+     "pos": "noun",
+     "def": "Goods or services used as payment, as e.g. in barter",
+     "ru": null,
+     "ex": "in kind"
+    },
+    {
+     "pos": "noun",
+     "def": "Equivalent means used as response to an action",
+     "ru": null,
+     "ex": "in kind"
+    },
+    {
+     "pos": "adj",
+     "def": "Affectionate",
+     "ru": "добрый; любезный",
+     "ex": "a kind man; a kind heart"
+    },
+    {
+     "pos": "adj",
+     "def": "Mild, gentle, forgiving",
+     "ru": "мягкий; ласковый",
+     "ex": "The years have been kind to Richard Gere; he ages well."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "sort",
+     "form",
+     "variety",
+     "type",
+     "friendly",
+     "category"
+    ],
+    "ant": [],
+    "fam": [
+     "kindness",
+     "kindly",
+     "unkind"
+    ],
+    "coll": [
+     "kind man",
+     "kind person",
+     "kind heart",
+     "kind woman",
+     "favorite kind",
+     "different kinds",
+     "various kinds",
+     "new kind",
+     "kind grandpa"
+    ]
+   }
+  },
+  {
+   "key": "A1:hear",
+   "en": "hear",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "слышать; услышать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you hear a sound, you notice it with your ear",
+     "ru": "слышать; услышать",
+     "ex": "I was deaf, but now I can hear."
+    },
+    {
+     "pos": "verb",
+     "def": "perceive (sound) via the auditory sense",
+     "ru": "услышать; слышать",
+     "ex": "I could hear them quarreling upstairs, but didn’t really listen to their argument."
+    },
+    {
+     "pos": "verb",
+     "def": "To listen favourably to; to grant (a request etc.)",
+     "ru": null,
+     "ex": "Eventually the king chose to hear her entreaties."
+    },
+    {
+     "pos": "verb",
+     "def": "To exercise this faculty intentionally; to listen to",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "you hear me",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hearing",
+     "overhear",
+     "hearsay"
+    ],
+    "coll": [
+     "hear a noise",
+     "hear from a friend",
+     "hear about the news",
+     "hear about",
+     "hear from",
+     "hear the news",
+     "hear the sound",
+     "hear footsteps",
+     "can't hear",
+     "hear of",
+     "hear a song",
+     "glad to hear"
+    ]
+   }
+  },
+  {
+   "key": "A1:Miss",
+   "en": "Miss",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "мисс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "You use miss before an unmarried woman's name, usually the last name or the full name",
+     "ru": "мисс",
+     "ex": "The victim was named as Miss Jane Doe."
+    },
+    {
+     "pos": "noun",
+     "def": "With a surname",
+     "ru": null,
+     "ex": "These are the two young ladies that I wanted you to meet, Miss Jones and Miss Robinson."
+    },
+    {
+     "pos": "noun",
+     "def": "a form of address for an unmarried woman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used alone",
+     "ru": null,
+     "ex": "Good morning, Miss. May I help you?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "near miss",
+     "miss out",
+     "miss out on something",
+     "miss the point",
+     "miss the bus",
+     "miss a flight",
+     "miss the boat"
+    ]
+   }
+  },
+  {
+   "key": "A1:course",
+   "en": "course",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "курс; курсы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sequence of events",
+     "ru": "курс; курсы"
+    },
+    {
+     "pos": "noun",
+     "def": "A learning programme",
+     "ru": "курс"
+    },
+    {
+     "pos": "noun",
+     "def": "A programme, a chosen manner of proceeding",
+     "ru": null,
+     "ex": "Doubts arose about the expediency of such a course in the present crisis."
+    },
+    {
+     "pos": "noun",
+     "def": "A normal or customary sequence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To run or flow ",
+     "ru": "бежать; течь",
+     "ex": "The oil coursed through the engine."
+    },
+    {
+     "pos": "verb",
+     "def": "To pursue by tracking or estimating the course taken by one's prey; to follow or chase after",
+     "ru": "преследовать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "class"
+    ],
+    "ant": [],
+    "fam": [
+     "coursework"
+    ],
+    "coll": [
+     "damp course",
+     "golf course",
+     "main course",
+     "change the course",
+     "due course",
+     "online courses",
+     "online course",
+     "beginner course",
+     "advanced course"
+    ]
+   }
+  },
+  {
+   "key": "A1:wrong",
+   "en": "wrong",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "неправильный; ошибочный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Incorrect or untrue",
+     "ru": "неправильный; ошибочный",
+     "ex": "Some of your answers were correct, and some were wrong."
+    },
+    {
+     "pos": "adj",
+     "def": "Asserting something incorrect or untrue",
+     "ru": "неправый",
+     "ex": "You're wrong: he's not Superman at all."
+    },
+    {
+     "pos": "adj",
+     "def": "Immoral, not good, bad",
+     "ru": "плохой; нехороший",
+     "ex": "It is wrong to lie."
+    },
+    {
+     "pos": "adj",
+     "def": "Improper; unfit; unsuitable",
+     "ru": "неправильный; несоответствующий",
+     "ex": "A bikini is the wrong thing to wear on a cold day."
+    },
+    {
+     "pos": "noun",
+     "def": "A wrong is an immoral act",
+     "ru": "зло; грех",
+     "ex": "Injustice is a heinous wrong."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of wronging someone ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "treat unjustly; do wrong to",
+     "ru": "навредить; повредить",
+     "ex": "The dealer wronged us by selling us this lemon of a car."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incorrect",
+     "unjust",
+     "false",
+     "unsafe",
+     "undesirable",
+     "unsuitable"
+    ],
+    "ant": [
+     "right",
+     "correct",
+     "accurate"
+    ],
+    "fam": [
+     "wrongness"
+    ],
+    "coll": [
+     "in the wrong",
+     "wrong with",
+     "go wrong",
+     "completely wrong",
+     "wrong way",
+     "wrong number",
+     "wrong direction",
+     "prove someone wrong"
+    ]
+   }
+  },
+  {
+   "key": "A1:as",
+   "en": "as",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "как; в качестве",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Introducing a basis of comparison, with an object in the objective case",
+     "ru": "как; в качестве",
+     "ex": "You are not as tall as my sister."
+    },
+    {
+     "pos": "prep",
+     "def": "In the role of",
+     "ru": "в; как",
+     "ex": "What is your opinion as a parent?"
+    },
+    {
+     "pos": "prep",
+     "def": "In the form of",
+     "ru": null,
+     "ex": "I bought you a new toy as a special treat."
+    },
+    {
+     "pos": "conj",
+     "def": "In the (same) way or manner that; to the (same) degree that",
+     "ru": "как",
+     "ex": "Do as I say!"
+    },
+    {
+     "pos": "conj",
+     "def": "Used after so or as to introduce a comparison",
+     "ru": null,
+     "ex": "She's twice as strong as I was two years ago."
+    },
+    {
+     "pos": "adv",
+     "def": "to the same degree (often followed by ‘as’)",
+     "ru": "как; так",
+     "ex": "She regards her kids as (being) holy as saints."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "much as",
+     "as much as",
+     "also known as",
+     "better known as",
+     "as a rule",
+     "as far as I know"
+    ]
+   }
+  },
+  {
+   "key": "A1:very",
+   "en": "very",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "очень",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "To a great extent or degree",
+     "ru": "очень",
+     "ex": "That dress is very you."
+    },
+    {
+     "pos": "adv",
+     "def": "Conforming to fact, reality or rule; true",
+     "ru": "самый"
+    },
+    {
+     "pos": "adv",
+     "def": "Used to firmly establish that nothing else surpasses in some respect",
+     "ru": null,
+     "ex": "He was the very best runner there."
+    },
+    {
+     "pos": "adj",
+     "def": "Actual, same",
+     "ru": "самый; тот самый",
+     "ex": "He proposed marriage in the same restaurant, at the very table where they first met."
+    },
+    {
+     "pos": "adj",
+     "def": "True, real, actual",
+     "ru": null,
+     "ex": "the fierce hatred of a very woman"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "really",
+     "real",
+     "most",
+     "precious",
+     "truly"
+    ],
+    "ant": [
+     "some",
+     "little",
+     "slightly",
+     "somewhat"
+    ],
+    "fam": [],
+    "coll": [
+     "very good",
+     "very well",
+     "very much",
+     "very same"
+    ]
+   }
+  },
+  {
+   "key": "A1:idea",
+   "en": "idea",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "идея; мысль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An image of an object that is formed in the mind or recalled by the memory",
+     "ru": "идея; мысль",
+     "ex": "The mere idea of you is enough to excite me."
+    },
+    {
+     "pos": "noun",
+     "def": "An abstract archetype of a given thing, compared to which real-life examples are seen as imperfect approximations; pure essence, as opposed to actual examples",
+     "ru": "идея"
+    },
+    {
+     "pos": "noun",
+     "def": "A conception in the mind of something to be done; a plan for doing something, an intention",
+     "ru": "план; идея",
+     "ex": "I have an idea of how we might escape."
+    },
+    {
+     "pos": "noun",
+     "def": "More generally, any result of mental activity; a thought, a notion; a way of thinking",
+     "ru": "представление; понятие"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "thought"
+    ],
+    "ant": [],
+    "fam": [
+     "ideal",
+     "ideate"
+    ],
+    "coll": [
+     "good idea",
+     "bad idea",
+     "stupid idea",
+     "great idea",
+     "new ideas",
+     "brilliant idea",
+     "cool idea",
+     "excellent idea",
+     "bright idea",
+     "clever idea",
+     "interesting idea",
+     "suggest an idea"
+    ]
+   }
+  },
+  {
+   "key": "A1:everyone",
+   "en": "everyone",
+   "pos": "pron",
+   "level": "A1",
+   "ru": "все; каждый",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "Every individual in a set; every person",
+     "ru": "все; каждый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "everybody"
+    ],
+    "ant": [
+     "nobody",
+     "no one"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:win",
+   "en": "win",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "выиграть; выигрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "be the winner in a contest or competition; be victorious",
+     "ru": "выиграть; выигрывать",
+     "ex": "to win the jackpot in a lottery; to win a bottle of wine in a raffle"
+    },
+    {
+     "pos": "verb",
+     "def": "To achieve victory",
+     "ru": "победить; побеждать",
+     "ex": "Who would win in a fight between an octopus and a dolphin?"
+    },
+    {
+     "pos": "verb",
+     "def": "To obtain (someone) by wooing; to make an ally or friend of (frequently with over)",
+     "ru": "добиться; добиваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To reach some destination or object, despite difficulty or toil ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The winning of a individual or a team",
+     "ru": "победа; выигрыш",
+     "ex": "Our first win of the season put us in high spirits."
+    },
+    {
+     "pos": "noun",
+     "def": "Pleasure; joy; delight",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "lose"
+    ],
+    "fam": [
+     "winner",
+     "winning",
+     "winnings"
+    ],
+    "coll": [
+     "win today",
+     "never won",
+     "won first",
+     "really win",
+     "team won",
+     "likely win",
+     "win the race",
+     "win the lottery",
+     "win first",
+     "win the contest",
+     "win the championship",
+     "win the gold"
+    ]
+   }
+  },
+  {
+   "key": "A1:study",
+   "en": "study",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "изучать; изучить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you study something, you make an effort to learn it",
+     "ru": "изучать; изучить",
+     "ex": "Students are expected to start studying for final exams in March."
+    },
+    {
+     "pos": "verb",
+     "def": "To acquire knowledge on a subject with the intention of applying it in practice",
+     "ru": "учиться; учить",
+     "ex": "Biologists study living things."
+    },
+    {
+     "pos": "verb",
+     "def": "To look at carefully and minutely",
+     "ru": "изучать; изучить",
+     "ex": "He studied the map in preparation for the hike."
+    },
+    {
+     "pos": "verb",
+     "def": "To take a course or courses on a subject",
+     "ru": "учиться",
+     "ex": "I study medicine at the university."
+    },
+    {
+     "pos": "noun",
+     "def": "A study is a formal effort to learn about something, usually with a written report at the end",
+     "ru": "изучение; учение",
+     "ex": "The study of languages is fascinating."
+    },
+    {
+     "pos": "noun",
+     "def": "a room used for reading and writing and studying",
+     "ru": "кабинет",
+     "ex": "Father spends all his time in the study poring over manuscripts."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "examine",
+     "analyze",
+     "canvass"
+    ],
+    "ant": [
+     "forget",
+     "teach"
+    ],
+    "fam": [
+     "student",
+     "studying",
+     "studious",
+     "understudy"
+    ],
+    "coll": [
+     "study medicine",
+     "never studied",
+     "study music",
+     "ever studied",
+     "study hard",
+     "study at",
+     "study abroad",
+     "start studying",
+     "enjoy studying",
+     "study math",
+     "study law",
+     "recent study"
+    ]
+   }
+  }
+ ]
+}

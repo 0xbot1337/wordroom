@@ -1,0 +1,589 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:open-plan",
+   "en": "open-plan",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "открытой планировки",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having few or no walls between different areas inside",
+     "ru": "открытой планировки"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:automobile",
+   "en": "automobile",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "автомобиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An automobile is a vehicle with four wheels and an engine or motor, made for people to ride in",
+     "ru": "автомобиль"
+    },
+    {
+     "pos": "adj",
+     "def": "Self-moving; self-propelled",
+     "ru": "автомобильный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "car",
+     "auto",
+     "machine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "automobile industry"
+    ]
+   }
+  },
+  {
+   "key": "B1:built-in",
+   "en": "built-in",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "встроенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "included as part of something when it is made",
+     "ru": "встроенный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:public space",
+   "en": "public space",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "общественное пространство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a place open to everyone, such as a park or square",
+     "ru": "общественное пространство"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:over here",
+   "en": "over here",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "сюда; здесь",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In this place",
+     "ru": "сюда; здесь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:not quite",
+   "en": "not quite",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "не совсем",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Indicates that the preceding statement, guess, or assumption was almost correct, but not completely accurate",
+     "ru": "не совсем"
+    },
+    {
+     "pos": "adv",
+     "def": "almost, very nearly",
+     "ru": null,
+     "ex": "I felt uncomfortable, but not quite so after you arrived."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "quite"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:as for",
+   "en": "as for",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "что касается",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "with respect to; in reference to; regarding",
+     "ru": "что касается",
+     "ex": "I can't teach that class today: I'm sick. As for the rest of the teachers, they are still on leave."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wanted",
+   "en": "wanted",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "разыскиваемый; желаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Subject to immediate detainment by law enforcement authorities on sight",
+     "ru": "разыскиваемый; желаемый",
+     "ex": "America’s most wanted"
+    },
+    {
+     "pos": "adj",
+     "def": "Wished for; desired; sought",
+     "ru": null,
+     "ex": "Wanted: babysitter"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unwanted"
+    ],
+    "fam": [],
+    "coll": [
+     "most wanted",
+     "help wanted",
+     "wanted list",
+     "much wanted",
+     "wanted by the police",
+     "unwanted gift",
+     "wanted poster"
+    ]
+   }
+  },
+  {
+   "key": "B2:fall down",
+   "en": "fall down",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "упасть; падать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To fall to the ground. To collapse",
+     "ru": "упасть; падать",
+     "ex": "The beams supporting the roof had rotted, causing the entire house to fall down."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To fail; to make a mistake",
+     "ru": null,
+     "ex": "That is where your reasoning falls down."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To sail or drift toward the mouth of a river or other outlet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fall",
+     "drop",
+     "collapse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:forget it",
+   "en": "forget it",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "забудь",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "It doesn't matter",
+     "ru": "забудь",
+     "ex": "What were you saying? – Oh, it was nothing important, forget it."
+    },
+    {
+     "pos": "phrase",
+     "def": "A conventional reply to an expression of gratitude",
+     "ru": "не за что; да ладно",
+     "ex": "Thank you so much! How can I repay you for your kindness? – Forget it; it was nothing."
+    },
+    {
+     "pos": "phrase",
+     "def": "I don't want to continue with this conversation (usually used in frustration or anger)",
+     "ru": "да ну тебя; проехали",
+     "ex": "It's raining. I said, \"It's raining.\" Do you hear me? It's raining! Oh, forget it!"
+    },
+    {
+     "pos": "phrase",
+     "def": "Absolutely not; I forbid it or it is impossible",
+     "ru": null,
+     "ex": "You think you're getting into university with these grades? Well, forget it!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:on earth",
+   "en": "on earth",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вообще",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Expletive used for emphasis after an interrogative word",
+     "ru": "вообще",
+     "ex": "How on earth did you manage to pull that off?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:let go",
+   "en": "let go",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "отпускать; отпустить",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "release, as from one's grip",
+     "ru": "отпускать; отпустить",
+     "ex": "You're hurting him! Let him go!"
+    },
+    {
+     "pos": "phrase",
+     "def": "To emotionally disengage or distract oneself from a situation",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "To dismiss from employment",
+     "ru": null,
+     "ex": "The secretary didn't work out, so her boss told her she was being let go."
+    },
+    {
+     "pos": "phrase",
+     "def": "To ignore (a comment, etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "release",
+     "relinquish"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:for good",
+   "en": "for good",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "навсегда; навеки",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In a way that is conclusive and final",
+     "ru": "навсегда; навеки",
+     "ex": "A bad haircut is no fun, but at least you’re not stuck with it for good, only until it grows out."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:little boy",
+   "en": "little boy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мальчик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A male child, especially one younger than ten years of age",
+     "ru": "мальчик",
+     "ex": "She has three little boys, so she's very busy these days."
+    },
+    {
+     "pos": "noun",
+     "def": "A small saveloy often consumed with tomato sauce at parties",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spam",
+   "en": "spam",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "спам; нежелательная почта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "unwanted messages sent to many people at once",
+     "ru": "спам; нежелательная почта"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:e-book",
+   "en": "e-book",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "электронная книга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a book you read on a screen",
+     "ru": "электронная книга"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:who knows",
+   "en": "who knows",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "кто знает",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "A rhetorical question asked to express the idea that anything is possible or that anything could happen",
+     "ru": "кто знает",
+     "ex": "Who knows? Maybe someday he'll finish writing his book and make lots of money selling it."
+    },
+    {
+     "pos": "phrase",
+     "def": "A rhetorical question asked to show that the person asking it neither knows the answer nor knows who might",
+     "ru": null,
+     "ex": "It could be one or the other, or both. Who knows?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sleep with",
+   "en": "sleep with",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "спать с",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To share a bed or bedroom with",
+     "ru": "спать с",
+     "ex": "My daughter has to sleep with her teddy bear or she gets scared."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "know",
+     "love",
+     "fuck",
+     "bed",
+     "bang",
+     "jazz"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:more and more",
+   "en": "more and more",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "больше и больше; всё больше",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Progressively more",
+     "ru": "больше и больше; всё больше",
+     "ex": "The road gets more and more steep."
+    },
+    {
+     "pos": "phrase",
+     "def": "In a manner that progressively increases",
+     "ru": null,
+     "ex": "The wound hurt more and more as we walked on."
+    },
+    {
+     "pos": "phrase",
+     "def": "Indicates that the statement is becoming progressively more true",
+     "ru": null,
+     "ex": "More and more, children are among the first to take up new technologies."
+    },
+    {
+     "pos": "det",
+     "def": "Increasingly more; a growing number of; a growing quantity of",
+     "ru": null,
+     "ex": "There are more and more people who keep pets these days."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "increasingly",
+     "progressively"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bachelor",
+   "en": "bachelor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "холостяк; бакалавр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bachelor is a man who is not and has never been married, but is able to do so",
+     "ru": "холостяк; бакалавр"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who has achieved a bachelor's degree",
+     "ru": "бакалавр"
+    },
+    {
+     "pos": "noun",
+     "def": "The first or lowest academic degree conferred by colleges and universities; a bachelor's degree",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bachelor apartment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "single"
+    ],
+    "ant": [
+     "husband"
+    ],
+    "fam": [
+     "bachelorette"
+    ],
+    "coll": [
+     "old bachelor",
+     "bachelor party",
+     "bachelor dinner",
+     "bachelor flat"
+    ]
+   }
+  }
+ ]
+}

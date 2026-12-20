@@ -1,0 +1,747 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:fortnight",
+   "en": "fortnight",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "две недели",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fortnight is 14 days; two weeks",
+     "ru": "две недели"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fortnightly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:toothpaste",
+   "en": "toothpaste",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "зубная паста",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Toothpaste is a paste that is used with a toothbrush to clean the teeth",
+     "ru": "зубная паста",
+     "ex": "fluoride toothpaste"
+    },
+    {
+     "pos": "verb",
+     "def": "To cover, or smear, with toothpaste",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tooth"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bathe",
+   "en": "bathe",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "купать; купаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To clean a person by immersion in water or using water; to give someone a bath",
+     "ru": "купать; купаться",
+     "ex": "We bathe our baby before going to bed; other parents do it in the morning if they have time."
+    },
+    {
+     "pos": "verb",
+     "def": "When you bathe, you clean yourself with water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "swim for pleasure or recreation",
+     "ru": "купаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To apply water or other liquid to; to suffuse or cover with liquid",
+     "ru": null,
+     "ex": "She bathed her eyes with liquid to remove the stinging chemical."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of swimming or bathing, especially in the sea, a lake, or a river; a swimming bath",
+     "ru": "купание",
+     "ex": "I'm going to have a midnight bathe tonight."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:eyesight",
+   "en": "eyesight",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "зрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Vision or the faculty of sight",
+     "ru": "зрение",
+     "ex": "good eyesight"
+    },
+    {
+     "pos": "noun",
+     "def": "View or the range of vision",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seeing",
+     "vision",
+     "sight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:freezer",
+   "en": "freezer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "морозилка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A freezer is something that is used to store food at temperatures below 0° Celsius (32° Fahrenheit)",
+     "ru": "морозилка"
+    },
+    {
+     "pos": "noun",
+     "def": "The section of a refrigerator used to store food or other perishable items at a temperature below 0° Celsius (32° Fahrenheit)",
+     "ru": "морозилка"
+    },
+    {
+     "pos": "noun",
+     "def": "A Parkinson's disease patient that experiences freezing of gait (FOG) episodes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hardware device that can freeze the state of the system to allow it to be inspected, saved or modified",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "freeze"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bring it",
+   "en": "bring it",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "выложиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To give one's all in a particular effort; to perform admirably or forcefully",
+     "ru": "выложиться",
+     "ex": "When we get to the competition next month, you really have to bring it."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to respond affirmatively and aggressively to a challenge by issuing one in return",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:panther",
+   "en": "panther",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пантера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A panther is large, wild cat; this most often means an leopard or a mountain lion",
+     "ru": "пантера"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various big cats with black fur; most especially, the black-coated leopard of Africa and Asia",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cougar; especially the Florida panther",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A creature resembling a big cat, typically incensed (“emitting fire”), and often having a multicolored hide",
+     "ru": "пантера"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jaguar",
+     "leopard"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "black panther",
+     "panther cap"
+    ]
+   }
+  },
+  {
+   "key": "B1:sync",
+   "en": "sync",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "синхронизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A syncs with B, A synchronizes with B, usually used for data, time, or music synchronization",
+     "ru": "синхронизировать",
+     "ex": "Our cloud storage automatically syncs your files to all your devices."
+    },
+    {
+     "pos": "verb",
+     "def": "To flush all pending I/O operations to disk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Harmony",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A music synchronization license, allowing the music to be synchronized with visual media such as films",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "synchronize"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lip sync"
+    ]
+   }
+  },
+  {
+   "key": "B2:and how",
+   "en": "and how",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "ещё как!",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Used to strongly confirm the preceding utterance",
+     "ru": "ещё как!",
+     "ex": "Did it create a disruption? And how!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:elimination",
+   "en": "elimination",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "элиминация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Elimination is the act of eliminating",
+     "ru": "элиминация"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of excluding a losing contestant from a match, tournament, or other competition",
+     "ru": null,
+     "ex": "Everton require at least 3 goals in the second leg to avoid elimination from the FA Cup."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of voting off or throwing off a contestant in a reality television competition",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of discharging or excreting waste products or foreign substances through the various emunctories",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "riddance"
+    ],
+    "ant": [],
+    "fam": [
+     "eliminate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:individually",
+   "en": "individually",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "индивидуально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something individually, you do it by yourself",
+     "ru": "индивидуально",
+     "ex": "individually assessed"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "separately",
+     "singly"
+    ],
+    "ant": [],
+    "fam": [
+     "individual"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exempt",
+   "en": "exempt",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "освобождённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are exempt from something, you do not need to fulfill the duty or obligation",
+     "ru": "освобождённый",
+     "ex": "In their country all women are exempt from military service."
+    },
+    {
+     "pos": "adj",
+     "def": "Not entitled to overtime pay when working overtime",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you exempt something from something, you grant them freedom or immunity from it",
+     "ru": "освобождать",
+     "ex": "Citizens over 45 years of age were exempted from military service."
+    },
+    {
+     "pos": "noun",
+     "def": "An exempt is a person who has been released from something",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exemption"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reset",
+   "en": "reset",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "перезагрузить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reset something you change it back to the way it started. You set it to the beginning again",
+     "ru": "перезагрузить"
+    },
+    {
+     "pos": "verb",
+     "def": "set to zero",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "set anew",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To receive and hide (stolen goods, or a criminal, etc.)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of setting to zero",
+     "ru": "сброс"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of resetting to the initial state",
+     "ru": "перезагрузка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:textile",
+   "en": "textile",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "текстиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any material made of interlacing or matted fibres, including carpeting and geotextiles, woven or nonwoven",
+     "ru": "текстиль"
+    },
+    {
+     "pos": "noun",
+     "def": "A non-nudist",
+     "ru": "текстильщик"
+    },
+    {
+     "pos": "adj",
+     "def": "Clothing compulsive",
+     "ru": "текстильный",
+     "ex": "a textile beach"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fabric",
+     "cloth",
+     "material"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:underway",
+   "en": "underway",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "ведётся; в процессе",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In motion, in progress; being done or carried out; on a journey",
+     "ru": "ведётся; в процессе"
+    },
+    {
+     "pos": "noun",
+     "def": "A road, track, path, or street for going under another way or obstacle; an underpass",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An underground passage, subway, tunnel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:twilight",
+   "en": "twilight",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сумерки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Half-light in the sky before sunrise or after sunset",
+     "ru": "сумерки",
+     "ex": "I could just make out her face in the twilight."
+    },
+    {
+     "pos": "noun",
+     "def": "The time when said light is visible; the period between daylight and darkness",
+     "ru": "сумерки",
+     "ex": "It was twilight by the time I got back home."
+    },
+    {
+     "pos": "noun",
+     "def": "Any faint light through which something is seen",
+     "ru": "сумерки; сумрак"
+    },
+    {
+     "pos": "noun",
+     "def": "An in-between or fading condition through which something is perceived",
+     "ru": null,
+     "ex": "The twilight of one's life"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to or resembling twilight; faintly illuminated; obscure",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To illuminate faintly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fall",
+     "dusk",
+     "nightfall"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "civil twilight"
+    ]
+   }
+  },
+  {
+   "key": "B1:detained",
+   "en": "detained",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "задержанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Delayed or held back; kept from proceeding",
+     "ru": "задержанный",
+     "ex": "The detained train finally arrived hours late."
+    },
+    {
+     "pos": "adj",
+     "def": "Held in custody or confinement",
+     "ru": null,
+     "ex": "He remained detained pending trial."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "delayed",
+     "retarded"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:detached",
+   "en": "detached",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "отдельный; отстранённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not physically attached; separated from something to which it could connect",
+     "ru": "отдельный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a house: not joined to another house on either side",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "showing lack of emotional involvement",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not influenced by anyone else; characterized by an impersonal objectivity; impartial",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bisexual",
+   "en": "bisexual",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "бисексуальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Sexually attracted to members of one or more genders",
+     "ru": "бисексуальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of sporophytes: having both male and female organs",
+     "ru": "двуполый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of flowers: having both pollen and seeds",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of fungi: producing both the \"female\" ascogonium and the \"male\" antheridium",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is bisexual",
+     "ru": "бисексуал"
+    },
+    {
+     "pos": "noun",
+     "def": "An organism (that is, a species) which has male and female sexes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "homosexual",
+     "heterosexual"
+    ],
+    "fam": [
+     "bisexuality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sling",
+   "en": "sling",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "праща",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a plaything consisting of a Y-shaped stick with elastic between the arms; used to propel small stones",
+     "ru": "праща"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of hanging bandage put around the neck, in which a wounded arm or hand is supported",
+     "ru": "перевязь"
+    },
+    {
+     "pos": "noun",
+     "def": "A loop of rope, or a rope or chain with hooks, for suspending a barrel, bale, or other heavy object, in hoisting or lowering",
+     "ru": "канат; строп"
+    },
+    {
+     "pos": "noun",
+     "def": "A strap attached to a firearm, for suspending it from the shoulder",
+     "ru": "ремень"
+    },
+    {
+     "pos": "verb",
+     "def": "If you sling something, you throw it with a circular motion",
+     "ru": "бросать; швырять"
+    },
+    {
+     "pos": "verb",
+     "def": "To throw with a circular or arcing motion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "catch"
+    ],
+    "fam": [
+     "slingshot"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

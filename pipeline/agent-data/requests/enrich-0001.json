@@ -1,0 +1,1225 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:my",
+   "en": "my",
+   "pos": "det",
+   "level": "A1",
+   "ru": "мой",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Belonging to me",
+     "ru": "мой",
+     "ex": "I can't find my book."
+    },
+    {
+     "pos": "det",
+     "def": "Associated with me",
+     "ru": null,
+     "ex": "My seat at the restaurant was uncomfortable."
+    },
+    {
+     "pos": "det",
+     "def": "Related to me",
+     "ru": null,
+     "ex": "My parents won't let me go out tonight."
+    },
+    {
+     "pos": "det",
+     "def": "In the possession of me",
+     "ru": null,
+     "ex": "I have to take my books back to the library soon."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express surprise, shock or amazement",
+     "ru": null,
+     "ex": "My, what big teeth you have!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "my day",
+     "my bad",
+     "my guy",
+     "my friend"
+    ]
+   }
+  },
+  {
+   "key": "A1:we",
+   "en": "we",
+   "pos": "pron",
+   "level": "A1",
+   "ru": "мы",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "Excluding the person(s) being addressed. (This is the exclusive we.)",
+     "ru": "мы",
+     "ex": "We are here to arrest you."
+    },
+    {
+     "pos": "pron",
+     "def": "Including the person(s) being addressed. (This is the inclusive we.)",
+     "ru": null,
+     "ex": "We need to have a talk, you and me."
+    },
+    {
+     "pos": "pron",
+     "def": "The sovereign alone in his or her capacity as monarch",
+     "ru": "мы",
+     "ex": "We are Queen of all these Isles."
+    },
+    {
+     "pos": "pron",
+     "def": "The institution which the speaker/writer is acting for",
+     "ru": null,
+     "ex": "We will in due course state our reasons for publishing the name of the accused."
+    },
+    {
+     "pos": "det",
+     "def": "The person speaking and other people with him or her",
+     "ru": null,
+     "ex": "We Canadians like to think of ourselves as different."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "where are we",
+     "here we are",
+     "there we go",
+     "can we say"
+    ]
+   }
+  },
+  {
+   "key": "A1:your",
+   "en": "your",
+   "pos": "det",
+   "level": "A1",
+   "ru": "твой; ваш",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Belonging to you; of you; related to you (singular; one owner)",
+     "ru": "твой; ваш",
+     "ex": "Let’s meet tomorrow at your convenience."
+    },
+    {
+     "pos": "det",
+     "def": "Belonging to you; of you; related to you (plural; more owners)",
+     "ru": "ваш"
+    },
+    {
+     "pos": "det",
+     "def": "A determiner that conveys familiarity and mutual knowledge of the modified noun",
+     "ru": null,
+     "ex": "Not your average Tom, Dick and Harry."
+    },
+    {
+     "pos": "det",
+     "def": "That; the specified (usually used with a human referent)",
+     "ru": null,
+     "ex": "Your man just bought a new car."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "know your place",
+     "use your words",
+     "what's your game"
+    ]
+   }
+  },
+  {
+   "key": "A1:all",
+   "en": "all",
+   "pos": "det",
+   "level": "A1",
+   "ru": "все; весь",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Every individual or anything of the given class, with no exceptions ",
+     "ru": "все; весь",
+     "ex": "All contestants must register for the footrace: we've arranged numbers for them all."
+    },
+    {
+     "pos": "det",
+     "def": "Throughout the whole of ",
+     "ru": "весь; целый",
+     "ex": "The store is open all day and all night."
+    },
+    {
+     "pos": "det",
+     "def": "Only; alone; nothing but",
+     "ru": null,
+     "ex": "He's all talk; he never puts his ideas into practice."
+    },
+    {
+     "pos": "adv",
+     "def": "Wholly; entirely; completely; totally",
+     "ru": "совсем; полностью",
+     "ex": "She was sitting all alone. It suddenly went all quiet. I'm all done, Mommy! I did it all by myself."
+    },
+    {
+     "pos": "adv",
+     "def": "Apiece; each",
+     "ru": null,
+     "ex": "The score was 30 all when the rain delay started."
+    },
+    {
+     "pos": "noun",
+     "def": "Everything that one is capable of",
+     "ru": "всё",
+     "ex": "She gave her all, and collapsed at the finish line."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "no",
+     "some",
+     "none"
+    ],
+    "fam": [],
+    "coll": [
+     "that's all",
+     "for all intents and purposes"
+    ]
+   }
+  },
+  {
+   "key": "A1:this",
+   "en": "this",
+   "pos": "det",
+   "level": "A1",
+   "ru": "этот; это",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "The (thing) here ",
+     "ru": "этот; это",
+     "ex": "This classroom is where I learned to read and write."
+    },
+    {
+     "pos": "det",
+     "def": "The thing indicated without mentioning the noun",
+     "ru": "этот",
+     "ex": "They give the appearance of knowing what they're doing. It's this appearance that lets them get away with so much."
+    },
+    {
+     "pos": "det",
+     "def": "The known (thing) ",
+     "ru": "такой",
+     "ex": "When asked what he wanted for his birthday, he gave this reply: “[…]”"
+    },
+    {
+     "pos": "det",
+     "def": "Referring to oneself",
+     "ru": null
+    },
+    {
+     "pos": "pron",
+     "def": "The thing, item, etc. being indicated",
+     "ru": "это; этот",
+     "ex": "This isn't the item that I ordered."
+    },
+    {
+     "pos": "adv",
+     "def": "To the degree or extent indicated",
+     "ru": "так",
+     "ex": "I need this much water."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "that"
+    ],
+    "fam": [],
+    "coll": [
+     "get this",
+     "this here",
+     "this and that",
+     "this is it"
+    ]
+   }
+  },
+  {
+   "key": "A1:one",
+   "en": "one",
+   "pos": "det",
+   "level": "A1",
+   "ru": "один",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "A single",
+     "ru": "один",
+     "ex": "There was one box of biscuits available."
+    },
+    {
+     "pos": "det",
+     "def": "Being a preeminent example",
+     "ru": null
+    },
+    {
+     "pos": "det",
+     "def": "Being an unknown person with the specified name; see also \"a certain\"",
+     "ru": null,
+     "ex": "The town records from 1843 showed the overnight incarceration of one “A. Lincoln”."
+    },
+    {
+     "pos": "noun",
+     "def": "The digit or figure 1",
+     "ru": "единица"
+    },
+    {
+     "pos": "noun",
+     "def": "A one-dollar bill",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a period of time, being particular",
+     "ru": "один"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "no",
+     "several",
+     "various",
+     "multiple"
+    ],
+    "fam": [
+     "oneness"
+    ],
+    "coll": [
+     "the one",
+     "that one",
+     "this one",
+     "not one"
+    ]
+   }
+  },
+  {
+   "key": "A1:get",
+   "en": "get",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "получать; добираться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Receive or obtain",
+     "ru": "получать; добираться",
+     "ex": "I'm going to get a computer tomorrow from the discount store."
+    },
+    {
+     "pos": "verb",
+     "def": "To receive",
+     "ru": "получить; получать",
+     "ex": "I got a computer from my parents for my birthday."
+    },
+    {
+     "pos": "verb",
+     "def": "To fetch, bring, take",
+     "ru": "принести; приносить",
+     "ex": "Can you get my bag from the living-room, please?"
+    },
+    {
+     "pos": "verb",
+     "def": "Become",
+     "ru": "стать; становиться",
+     "ex": "I'm getting hungry; how about you?"
+    },
+    {
+     "pos": "noun",
+     "def": "Offspring, especially illegitimate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Lineage",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "acquire",
+     "litter"
+    ],
+    "ant": [
+     "lose"
+    ],
+    "fam": [
+     "getting"
+    ],
+    "coll": [
+     "get ready",
+     "get home",
+     "get permission",
+     "get a chance",
+     "get to",
+     "get in",
+     "get into",
+     "get along",
+     "get on",
+     "get over",
+     "get out",
+     "get married"
+    ]
+   }
+  },
+  {
+   "key": "A1:if",
+   "en": "if",
+   "pos": "conj",
+   "level": "A1",
+   "ru": "если",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "Supposing that; used with past or past perfect subjunctive to indicate a counterfactual or hypothetical condition",
+     "ru": "если",
+     "ex": "If she hadn't told me, I wouldn't know."
+    },
+    {
+     "pos": "conj",
+     "def": "Supposing that, assuming that, in the circumstances that; suppositive used to introduce a condition that may be (or prove to be) either true or false",
+     "ru": null,
+     "ex": "I'll do it next week if I have time."
+    },
+    {
+     "pos": "conj",
+     "def": "A keyword that invokes conditional processing: in the event that a given condition is true, execute the given statement(s) (otherwise execute other statements)",
+     "ru": "если",
+     "ex": "if A then B else C"
+    },
+    {
+     "pos": "conj",
+     "def": "Even if; even in the circumstances that",
+     "ru": null,
+     "ex": "I wouldn't marry you if you were the last man on earth."
+    },
+    {
+     "pos": "noun",
+     "def": "If is a conditional situation",
+     "ru": "предположение; условие",
+     "ex": "The board can't approve this project; there are too many ifs."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "and if",
+     "as if",
+     "if not",
+     "but if"
+    ]
+   }
+  },
+  {
+   "key": "A1:you",
+   "en": "you",
+   "pos": "pron",
+   "level": "A1",
+   "ru": "ты; вы",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "The person spoken to or written to, as an object",
+     "ru": "ты; вы"
+    },
+    {
+     "pos": "pron",
+     "def": "The people spoken, or written to, as an object",
+     "ru": null,
+     "ex": "Both of you should get ready now."
+    },
+    {
+     "pos": "pron",
+     "def": "The person spoken to or written to, as a subject. (Originally as a mark of respect.)",
+     "ru": "ты; Вы"
+    },
+    {
+     "pos": "pron",
+     "def": "(To) yourselves, (to) yourself",
+     "ru": null
+    },
+    {
+     "pos": "det",
+     "def": "The individual or group spoken or written to",
+     "ru": "ты; вы",
+     "ex": "Have you gentlemen come to see the lady who fell backwards off a bus?"
+    },
+    {
+     "pos": "det",
+     "def": "Used before epithets, describing the person being addressed, for emphasis",
+     "ru": "ты; вы",
+     "ex": "You idiot!"
+    },
+    {
+     "pos": "verb",
+     "def": "To address (a person) using the pronoun you ",
+     "ru": "обращаться на «Вы»; выкать"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "about you",
+     "told you",
+     "you later"
+    ]
+   }
+  },
+  {
+   "key": "A1:just",
+   "en": "just",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "просто; только",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Only, simply, merely",
+     "ru": "просто; только",
+     "ex": "Just plant a few tomatoes, unless you can freeze or dry them."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to reduce the force of an imperative; simply",
+     "ru": "только; просто",
+     "ex": "Just follow the directions on the box."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to convey a less serious or formal tone",
+     "ru": "только; лишь",
+     "ex": "I just called to say \"hi\"."
+    },
+    {
+     "pos": "adv",
+     "def": "Absolutely, positively",
+     "ru": "совершенно; абсолютно",
+     "ex": "It is just splendid!"
+    },
+    {
+     "pos": "adj",
+     "def": "Factually right, correct; factual",
+     "ru": "правильный; безошибочный",
+     "ex": "It is a just assessment of the facts."
+    },
+    {
+     "pos": "adj",
+     "def": "Morally right; upright, righteous, equitable; fair",
+     "ru": "справедливый; беспристрастный",
+     "ex": "It looks like a just solution at first glance."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "but",
+     "only",
+     "exactly",
+     "simply",
+     "merely",
+     "fair"
+    ],
+    "ant": [],
+    "fam": [
+     "justly"
+    ],
+    "coll": [
+     "just in",
+     "just on",
+     "just so",
+     "just about",
+     "just a minute"
+    ]
+   }
+  },
+  {
+   "key": "A1:make",
+   "en": "make",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "делать; создавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To build, construct, produce, or originate",
+     "ru": "делать; создавать",
+     "ex": "We made a bird feeder for our yard."
+    },
+    {
+     "pos": "verb",
+     "def": "If you make something, you create it",
+     "ru": "сделать; делать",
+     "ex": "God made earth and heaven."
+    },
+    {
+     "pos": "verb",
+     "def": "To write or compose",
+     "ru": null,
+     "ex": "I made a poem for her wedding."
+    },
+    {
+     "pos": "verb",
+     "def": "To bring about; to effect or produce by means of some action",
+     "ru": null,
+     "ex": "make war"
+    },
+    {
+     "pos": "noun",
+     "def": "Brand; marque; manufacturer; maker",
+     "ru": "марка",
+     "ex": "we service all makes and models"
+    },
+    {
+     "pos": "noun",
+     "def": "Origin (of a manufactured article); manufacture; production",
+     "ru": null,
+     "ex": "The camera was of German make."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "create",
+     "produce",
+     "do",
+     "write",
+     "manufacture"
+    ],
+    "ant": [
+     "destroy",
+     "erase",
+     "retract"
+    ],
+    "fam": [
+     "maker",
+     "making"
+    ],
+    "coll": [
+     "make a decision",
+     "make a mistake",
+     "make money",
+     "make progress",
+     "make up",
+     "make of",
+     "make for",
+     "make a living",
+     "make a point",
+     "make fun",
+     "make sense",
+     "make friends"
+    ]
+   }
+  },
+  {
+   "key": "A1:about",
+   "en": "about",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "о; об; примерно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "all around or on all sides",
+     "ru": "о; об; примерно",
+     "ex": "I looked about at the scenery that surrounded me."
+    },
+    {
+     "pos": "adv",
+     "def": "Here and there; around; in one place and another; up and down",
+     "ru": "туда-сюда; взад-вперёд",
+     "ex": "Bits of old machinery were lying about."
+    },
+    {
+     "pos": "adv",
+     "def": "(of quantities) imprecise but fairly close to correct",
+     "ru": "примерно; приблизительно",
+     "ex": "It’s about as cold as it was last winter."
+    },
+    {
+     "pos": "adv",
+     "def": "From one place or position to another in succession; indicating repeated movement or activity",
+     "ru": null,
+     "ex": "walking about; rushing about; jumping about; thrashing about"
+    },
+    {
+     "pos": "prep",
+     "def": "In a circle around; all round; on every side of; on the outside of; around",
+     "ru": "вокруг; кругом",
+     "ex": "The snake was coiled about his ankle."
+    },
+    {
+     "pos": "prep",
+     "def": "Over or upon different parts of; through or over in various directions; here and there in; to and fro in; throughout",
+     "ru": "по",
+     "ex": "Rubbish was strewn about the place."
+    },
+    {
+     "pos": "adj",
+     "def": "Moving around or in motion; astir",
+     "ru": null,
+     "ex": "out and about; up and about"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "some",
+     "around",
+     "approximately",
+     "roughly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lot about",
+     "talk about",
+     "think about",
+     "worry about",
+     "be about",
+     "know about",
+     "care about",
+     "complain about",
+     "hear about",
+     "how about",
+     "set about",
+     "thought about"
+    ]
+   }
+  },
+  {
+   "key": "A1:up",
+   "en": "up",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "вверх; наверх",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Toward the top or away from the Earth",
+     "ru": "вверх; наверх",
+     "ex": "The cat climbed up the tree."
+    },
+    {
+     "pos": "prep",
+     "def": "Directed or moving upwards",
+     "ru": "дальше",
+     "ex": "Go up the street until you see the sign."
+    },
+    {
+     "pos": "prep",
+     "def": "Toward the center, source, or main point of reference; toward the end at which something is attached",
+     "ru": null,
+     "ex": "The information made its way up the chain of command to the general."
+    },
+    {
+     "pos": "prep",
+     "def": "From south to north of",
+     "ru": null,
+     "ex": "We sailed up the East Coast of England from Ipswich to South Shields."
+    },
+    {
+     "pos": "adj",
+     "def": "Facing upwards",
+     "ru": null,
+     "ex": "Turn the cloth over so that the patterned side is up."
+    },
+    {
+     "pos": "adj",
+     "def": "On or at a physically higher level",
+     "ru": null,
+     "ex": "The flood waters are up again across large areas of the country."
+    },
+    {
+     "pos": "adv",
+     "def": "Away from the surface of the Earth or other planet; in opposite direction to the downward pull of gravity",
+     "ru": "вверх; наверх",
+     "ex": "I looked up and saw the airplane overhead."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "down"
+    ],
+    "fam": [],
+    "coll": [
+     "back up",
+     "go up",
+     "clean up",
+     "shut up",
+     "warm up",
+     "give up",
+     "end up",
+     "pile up",
+     "make up",
+     "heat up",
+     "show up",
+     "up early"
+    ]
+   }
+  },
+  {
+   "key": "A1:on",
+   "en": "on",
+   "pos": "prep",
+   "level": "A1",
+   "ru": "на",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "positioned at the upper surface of, touching from above",
+     "ru": "на",
+     "ex": "A vase of flowers stood on the table."
+    },
+    {
+     "pos": "prep",
+     "def": "Covering",
+     "ru": "на",
+     "ex": "He wore old shoes on his feet."
+    },
+    {
+     "pos": "prep",
+     "def": "Positioned at or resting against the outer surface of; attached to",
+     "ru": null,
+     "ex": "He had a scar on the side of his face."
+    },
+    {
+     "pos": "prep",
+     "def": "At or in (a geographical location or position)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "in operation or operational",
+     "ru": "вкл; включенный",
+     "ex": "All the lights are on, so they must be home."
+    },
+    {
+     "pos": "adj",
+     "def": "Happening; taking place; being or due to be put into action",
+     "ru": null,
+     "ex": "We had to ration our food because there was a war on."
+    },
+    {
+     "pos": "adv",
+     "def": "To an operating state",
+     "ru": "в",
+     "ex": "turn the television on"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "upon"
+    ],
+    "ant": [
+     "off"
+    ],
+    "fam": [],
+    "coll": [
+     "now on",
+     "on high",
+     "go on",
+     "plan on",
+     "carry on",
+     "hang on",
+     "going on",
+     "on monday",
+     "on the spot",
+     "put on",
+     "work on",
+     "sit on"
+    ]
+   }
+  },
+  {
+   "key": "A1:out",
+   "en": "out",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "наружу; вне",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "away from home",
+     "ru": "наружу; вне",
+     "ex": "The magician tapped the hat, and a rabbit jumped out."
+    },
+    {
+     "pos": "adv",
+     "def": "Away from, or at a distance from, some point of reference or focus",
+     "ru": null,
+     "ex": "Once they had landed, the commandos quickly spread out along the beach."
+    },
+    {
+     "pos": "adj",
+     "def": "Not inside or within a place, especially a place that someone or something was formerly inside or is customarily inside",
+     "ru": null,
+     "ex": "I worked away cleaning the U-bend until all the gunge was out."
+    },
+    {
+     "pos": "adj",
+     "def": "Not at home, or not at one's office or place of employment",
+     "ru": null,
+     "ex": "I'm sorry, Mr Smith is out at the moment."
+    },
+    {
+     "pos": "noun",
+     "def": "A way to escape is an out",
+     "ru": "аут",
+     "ex": "They wrote the law to give those organizations an out."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "outer",
+     "outing"
+    ],
+    "coll": [
+     "eat out",
+     "go out",
+     "find out",
+     "get out",
+     "figure out",
+     "run out",
+     "carry out",
+     "out tonight",
+     "out loud",
+     "let out",
+     "sort out",
+     "miss out"
+    ]
+   }
+  },
+  {
+   "key": "A1:what",
+   "en": "what",
+   "pos": "det",
+   "level": "A1",
+   "ru": "что; какой",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Used to form exclamations indicating that something is remarkable, in either a good or bad way",
+     "ru": "что; какой",
+     "ex": "What nonsense!"
+    },
+    {
+     "pos": "det",
+     "def": "Which, especially which of an open-ended set of possibilities",
+     "ru": null,
+     "ex": "What colour are you going to use?"
+    },
+    {
+     "pos": "det",
+     "def": "Which",
+     "ru": null,
+     "ex": "I wonder what colour he is going to use."
+    },
+    {
+     "pos": "det",
+     "def": "Any... that; all... that; whatever",
+     "ru": null,
+     "ex": "He seems to have lost what sense he had."
+    },
+    {
+     "pos": "pron",
+     "def": "That which; those that; the thing(s) that",
+     "ru": "что; то",
+     "ex": "He knows what he wants and what to do to get it."
+    },
+    {
+     "pos": "pron",
+     "def": "Anything that; all that; whatever",
+     "ru": "что; который",
+     "ex": "I will do what I can to help you."
+    },
+    {
+     "pos": "interj",
+     "def": "An expression of surprise or disbelief",
+     "ru": "что; как",
+     "ex": "What! That’s amazing!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "such"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:when",
+   "en": "when",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "когда",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "At what time? At which time? Upon which occasion or circumstance? Used to introduce direct or indirect questions about time",
+     "ru": "когда",
+     "ex": "When will they arrive?"
+    },
+    {
+     "pos": "adv",
+     "def": "At which, on which, during which: often omitted or replaced with that",
+     "ru": "когда",
+     "ex": "That was the day when the Twin Towers fell."
+    },
+    {
+     "pos": "adv",
+     "def": "The time at, on or during which",
+     "ru": "когда",
+     "ex": "I recall when they were called the Greys."
+    },
+    {
+     "pos": "adv",
+     "def": "A circumstance or situation in which",
+     "ru": "когда",
+     "ex": "Love is when you can't get enough of someone."
+    },
+    {
+     "pos": "conj",
+     "def": "During the time that; at the time of the action of the following clause or participle phrase",
+     "ru": "когда",
+     "ex": "They dream when [i.e. during the time that] they sleep."
+    },
+    {
+     "pos": "conj",
+     "def": "At what time; at which time",
+     "ru": "когда; в то время как",
+     "ex": "I am here till Friday, when [i.e. at which time] I leave for Senegal."
+    },
+    {
+     "pos": "pron",
+     "def": "What time; which time",
+     "ru": "когда",
+     "ex": "Since when do I need your permission?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:time",
+   "en": "time",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "время; раз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The inevitable progression into the future with the passing of present and past events",
+     "ru": "время; раз",
+     "ex": "Time stops for nobody. the ebb and flow of time"
+    },
+    {
+     "pos": "noun",
+     "def": "The feeling of the passage of events and their relative duration, as experienced by an individual",
+     "ru": null,
+     "ex": "Time flies when you're having fun."
+    },
+    {
+     "pos": "noun",
+     "def": "Time is what we measure with a clock",
+     "ru": "время",
+     "ex": "a long time"
+    },
+    {
+     "pos": "noun",
+     "def": "A quantity of availability of duration",
+     "ru": null,
+     "ex": "More time is needed to complete the project."
+    },
+    {
+     "pos": "verb",
+     "def": "To measure or record the time, duration, or rate of something",
+     "ru": "хронометрировать",
+     "ex": "I used a stopwatch to time myself running around the block."
+    },
+    {
+     "pos": "verb",
+     "def": "To measure, as in music or harmony",
+     "ru": "засекать время; хронометрировать"
+    },
+    {
+     "pos": "interj",
+     "def": "Reminder by the umpire for the players to continue playing after their pause",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clip"
+    ],
+    "ant": [],
+    "fam": [
+     "timely",
+     "timer",
+     "overtime"
+    ],
+    "coll": [
+     "first time",
+     "good time",
+     "long time",
+     "free time",
+     "spend time",
+     "take time",
+     "from time to time",
+     "over time",
+     "buy time",
+     "it's time for",
+     "what time is it",
+     "at the same time"
+    ]
+   }
+  },
+  {
+   "key": "A1:their",
+   "en": "their",
+   "pos": "det",
+   "level": "A1",
+   "ru": "их (принадлежность)",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Belonging to, from, of, or relating to, them (plural)",
+     "ru": "их (принадлежность)",
+     "ex": "they will meet tomorrow at their convenience"
+    },
+    {
+     "pos": "det",
+     "def": "Belonging to someone (one person, singular), or occasionally to something",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:will",
+   "en": "will",
+   "pos": "modal",
+   "level": "A1",
+   "ru": "вспомогательный глагол будущего времени",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "Used to express the future tense, sometimes with an implication of volition or determination when used in the first person. Compare shall",
+     "ru": "вспомогательный глагол будущего времени",
+     "ex": "Do not forget, will you?"
+    },
+    {
+     "pos": "modal",
+     "def": "To be able to, to have the capacity to",
+     "ru": null,
+     "ex": "Unfortunately, only one of these gloves will actually fit over my hand."
+    },
+    {
+     "pos": "modal",
+     "def": "Expressing a present tense or perfect tense with some conditional or subjective weakening: \"will turn out to\", \"must by inference\"",
+     "ru": null,
+     "ex": "He will be home by now. He always gets home before 6 o'clock."
+    },
+    {
+     "pos": "modal",
+     "def": "To habitually do (a given action)",
+     "ru": null,
+     "ex": "Boys will be boys."
+    },
+    {
+     "pos": "noun",
+     "def": "One's independent faculty of choice; the ability to be able to exercise one's choice or intention",
+     "ru": "воля",
+     "ex": "Of course, man's will is often regulated by his reason."
+    },
+    {
+     "pos": "noun",
+     "def": "the capability of conscious choice and decision and intention",
+     "ru": "воля",
+     "ex": "Most creatures have a will to live."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "want",
+     "wish",
+     "desire",
+     "like",
+     "choose",
+     "purpose"
+    ],
+    "ant": [],
+    "fam": [
+     "willing",
+     "willful",
+     "willpower"
+    ],
+    "coll": [
+     "at will",
+     "will do",
+     "free will",
+     "with the best will in the world"
+    ]
+   }
+  }
+ ]
+}

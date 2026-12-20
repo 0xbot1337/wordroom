@@ -1,0 +1,829 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:chili",
+   "en": "chili",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "красный перец; горький перец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The pungent, spicy fresh or dried fruit of any of several cultivated varieties of capsicum peppers, used in cooking",
+     "ru": "красный перец; горький перец"
+    },
+    {
+     "pos": "noun",
+     "def": "Powdered chili pepper, used as a spice or flavouring in cooking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spicy stew of chicken or paneer, capsicum and onion, eaten as an appetizer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Chili is a type of food which is often made from ground (cut up) meat, beans, and hot peppers",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "white chili",
+     "chili dog",
+     "hot chili",
+     "chili powder"
+    ]
+   }
+  },
+  {
+   "key": "A2:armed",
+   "en": "armed",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "вооружённый; вооружившийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Equipped, especially with a weapon",
+     "ru": "вооружённый; вооружившийся",
+     "ex": "nuclear-armed"
+    },
+    {
+     "pos": "adj",
+     "def": "Prepared for use; loaded",
+     "ru": "вооружённый; снаряжённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Equipped with a gun",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Possessing arms of a specified number or type",
+     "ru": null,
+     "ex": "the four-armed creature"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unarmed",
+     "armless"
+    ],
+    "fam": [
+     "unarmed"
+    ],
+    "coll": [
+     "armed robbery",
+     "heavily armed",
+     "armed forces",
+     "armed attack",
+     "armed guard",
+     "armed conflict"
+    ]
+   }
+  },
+  {
+   "key": "A2:armchair",
+   "en": "armchair",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кресло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An armchair is a big comfortable chair which has a support on each side for your arms",
+     "ru": "кресло",
+     "ex": "I collapsed into an armchair."
+    },
+    {
+     "pos": "noun",
+     "def": "An upholstered chair without armrests intended for the living room",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A position from which a casual and inexpert perspective looks out on the world",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Remote from actual involvement ",
+     "ru": "мамкин; диванный",
+     "ex": "armchair travels"
+    },
+    {
+     "pos": "verb",
+     "def": "To create based on theory or general knowledge rather than data",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chair"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "comfortable armchair",
+     "armchair critic"
+    ]
+   }
+  },
+  {
+   "key": "A2:table tennis",
+   "en": "table tennis",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "настольный теннис",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a game (trademark Ping-Pong) resembling tennis but played on a table with paddles and a light hollow ball",
+     "ru": "настольный теннис"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:pollute",
+   "en": "pollute",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "загрязнять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To pollute means add dirt and other harmful things to water, land or air",
+     "ru": "загрязнять",
+     "ex": "The factory polluted the river when it cleaned its tanks."
+    },
+    {
+     "pos": "verb",
+     "def": "To make something or somewhere less suitable for some activity, especially by the introduction of some unnatural factor",
+     "ru": null,
+     "ex": "The lights from the stadium polluted the night sky, and we couldn't see the stars."
+    },
+    {
+     "pos": "verb",
+     "def": "To corrupt or profane",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Polluted; defiled",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "contaminate",
+     "foul",
+     "poison",
+     "taint"
+    ],
+    "ant": [],
+    "fam": [
+     "pollution",
+     "polluter",
+     "pollutant"
+    ],
+    "coll": [
+     "pollute the sea",
+     "pollute the water",
+     "pollute the air"
+    ]
+   }
+  },
+  {
+   "key": "A2:chimpanzee",
+   "en": "chimpanzee",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шимпанзе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chimpanzee is an ape that lives in Africa",
+     "ru": "шимпанзе"
+    },
+    {
+     "pos": "noun",
+     "def": "intelligent somewhat arboreal ape of equatorial African forests",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "baby chimpanzee",
+     "group of chimpanzees",
+     "chimpanzee sanctuary"
+    ]
+   }
+  },
+  {
+   "key": "A2:tidy",
+   "en": "tidy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "аккуратный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Arranged neatly and in order",
+     "ru": "аккуратный",
+     "ex": "She always kept her desk immaculately tidy; nothing was ever out of place."
+    },
+    {
+     "pos": "adj",
+     "def": "Not messy; neat and controlled",
+     "ru": null,
+     "ex": "Keep Britain tidy by picking up litter."
+    },
+    {
+     "pos": "adj",
+     "def": "Generous, considerable",
+     "ru": null,
+     "ex": "The scheme made a tidy profit."
+    },
+    {
+     "pos": "adj",
+     "def": "Satisfactory; comfortable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A container or other device for storing or organizing loose items in a tidy fashion",
+     "ru": "детский передник",
+     "ex": "desk tidy; sink tidy; cable tidy"
+    },
+    {
+     "pos": "noun",
+     "def": "A cover, often of tatting, drawn work, or other ornamental work, for the back of a chair, the arms of a sofa, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make tidy; to neaten",
+     "ru": "убирать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "neat"
+    ],
+    "ant": [
+     "untidy"
+    ],
+    "fam": [],
+    "coll": [
+     "cable tidy",
+     "desk tidy",
+     "sink tidy",
+     "neat and tidy",
+     "keep your desk tidy",
+     "tidy appearance",
+     "tidy up your room"
+    ]
+   }
+  },
+  {
+   "key": "A2:classical music",
+   "en": "classical music",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "классическая музыка; классика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Music of the classical period; the music of Mozart, Haydn, etc; the musical period before the romantic",
+     "ru": "классическая музыка; классика"
+    },
+    {
+     "pos": "noun",
+     "def": "The more serious forms of music, taught through formal education and performed according to strict rules, as opposed to folk music or popular music",
+     "ru": "классика; классическая музыка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "classical"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:unimportant",
+   "en": "unimportant",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "неважный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something unimportant is not important, it is minor or petty",
+     "ru": "неважный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "insignificant"
+    ],
+    "ant": [
+     "important"
+    ],
+    "fam": [],
+    "coll": [
+     "seem unimportant",
+     "unimportant detail",
+     "relatively unimportant"
+    ]
+   }
+  },
+  {
+   "key": "A2:headphone",
+   "en": "headphone",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "наушники; наушник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A headphone is a very little machine near a person's ear that makes sound",
+     "ru": "наушники; наушник",
+     "ex": "headphone plug"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "phone",
+     "earpiece"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "headphone jack",
+     "noise-cancelling headphones",
+     "headphone cable"
+    ]
+   }
+  },
+  {
+   "key": "A2:escalator",
+   "en": "escalator",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "эскалатор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motor-driven mechanical device consisting of a continuous loop of steps that automatically conveys people from one floor to another",
+     "ru": "эскалатор",
+     "ex": "There is a plastic molly-guard covering the escalator's shutdown button to prevent little kids from pushing it and stopping the escalator."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that escalates",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An escalator clause",
+     "ru": null,
+     "ex": "They agreed to a cost-of-living escalator."
+    },
+    {
+     "pos": "noun",
+     "def": "An upward or progressive course",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move by escalator",
+     "ru": null,
+     "ex": "We escalatored to the second floor."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "escalate"
+    ],
+    "coll": [
+     "broken escalator",
+     "metro escalator"
+    ]
+   }
+  },
+  {
+   "key": "A2:worst",
+   "en": "worst",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "худший; наихудший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Most inferior; doing the least good",
+     "ru": "худший; наихудший",
+     "ex": "I think putting oil on a burn is the worst thing you can do."
+    },
+    {
+     "pos": "adj",
+     "def": "Most unfavorable",
+     "ru": null,
+     "ex": "That's the worst news I've had all day."
+    },
+    {
+     "pos": "adj",
+     "def": "Most harmful or severe",
+     "ru": null,
+     "ex": "The worst storm we had last winter knocked down our power lines."
+    },
+    {
+     "pos": "adj",
+     "def": "Used with the definite article and an implied noun: something that is worst",
+     "ru": null,
+     "ex": "None of these photographs of me are good, but this one is definitely the worst."
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone that is the worst",
+     "ru": "худшее; наихудшее"
+    },
+    {
+     "pos": "verb",
+     "def": "To make worse",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "best",
+     "optimal"
+    ],
+    "fam": [],
+    "coll": [
+     "worst movie",
+     "worst thing",
+     "worst day",
+     "worst student",
+     "assume the worst",
+     "worst nightmare",
+     "worst part",
+     "worst case",
+     "worst mistake",
+     "imagine the worst"
+    ]
+   }
+  },
+  {
+   "key": "A2:sleepless",
+   "en": "sleepless",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "бессонный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Characterized by an absence of sleep: wakeful",
+     "ru": "бессонный",
+     "ex": "I spent a sleepless night worrying about the exams."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "watchful",
+     "insomniac"
+    ],
+    "ant": [],
+    "fam": [
+     "sleep"
+    ],
+    "coll": [
+     "sleepless and tired",
+     "sleepless baby",
+     "spend sleepless nights"
+    ]
+   }
+  },
+  {
+   "key": "A2:laziness",
+   "en": "laziness",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "лень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Laziness is the act of being lazy or idle and to do no work",
+     "ru": "лень"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "indolence"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fight laziness",
+     "out of laziness",
+     "sheer laziness"
+    ]
+   }
+  },
+  {
+   "key": "A2:cooking",
+   "en": "cooking",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "готовка; кулинария",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of preparing food by using heat",
+     "ru": "готовка; кулинария"
+    },
+    {
+     "pos": "noun",
+     "def": "The style or genre of food preparation",
+     "ru": "кухня; кулинария",
+     "ex": "What you've produced is a perfect example of authentic Chinese cooking."
+    },
+    {
+     "pos": "noun",
+     "def": "One's ability to prepare food; cookery",
+     "ru": null,
+     "ex": "My cooking isn't very good. I don't have any idea how to prepare a good meal."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of preparing food by using heat",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Designed or suitable for culinary purposes",
+     "ru": null,
+     "ex": "I filled the cooking pot with water, and poured some cooking sherry into the skillet."
+    },
+    {
+     "pos": "adj",
+     "def": "In progress, happening",
+     "ru": null,
+     "ex": "The project took a few days to gain momentum, but by the end of the week, things were really cooking."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "preparation",
+     "cookery"
+    ],
+    "ant": [],
+    "fam": [
+     "cook"
+    ],
+    "coll": [
+     "kitchen cooking",
+     "cooking dinner",
+     "cooking oil"
+    ]
+   }
+  },
+  {
+   "key": "A2:sightseeing",
+   "en": "sightseeing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "осмотр достопримечательностей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sightseeing is the activity of going out looking at places of interest",
+     "ru": "осмотр достопримечательностей",
+     "ex": "Sightseeing is a frequent reason to visit San Francisco."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sight"
+    ],
+    "coll": [
+     "go sightseeing",
+     "sightseeing bus",
+     "sightseeing tour"
+    ]
+   }
+  },
+  {
+   "key": "A2:pleased",
+   "en": "pleased",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "довольный; радостный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Happy, content, satisfied",
+     "ru": "довольный; радостный",
+     "ex": "She was pleased about her exam results."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "happy",
+     "content"
+    ],
+    "ant": [
+     "displeased"
+    ],
+    "fam": [
+     "please"
+    ],
+    "coll": [
+     "quite pleased",
+     "be pleased with"
+    ]
+   }
+  },
+  {
+   "key": "A2:retired",
+   "en": "retired",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "на пенсии; отставной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having left employment, especially on reaching pensionable age. (of people)",
+     "ru": "на пенсии; отставной",
+     "ex": "The retired workers are a major expense due to their pensions."
+    },
+    {
+     "pos": "adj",
+     "def": "Secluded from society (of a lifestyle, activity etc.); private, quiet",
+     "ru": null,
+     "ex": "I lead a retired lifestyle."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a place, far from civilization, not able to be easily seen or accessed; secluded",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "No longer in use or production",
+     "ru": null,
+     "ex": "Following Jackie Robinson's success, his uniform number, 42, became a retired number across all major league teams."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "retired list",
+     "retired husband syndrome",
+     "recently retired",
+     "retired couple",
+     "retired army officer",
+     "retired colonel"
+    ]
+   }
+  },
+  {
+   "key": "A2:sunflower",
+   "en": "sunflower",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "подсолнух",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sunflower is a bright yellow colour, like those of the petals of the flower",
+     "ru": "подсолнух"
+    },
+    {
+     "pos": "noun",
+     "def": "any plant of the genus Helianthus having large flower heads with dark disk florets and showy yellow rays",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The commonly cultivated species, Helianthus annuus, a native of America",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An Automatic Warning System (AWS) indicator in the driver's cab that is displayed after a driver has acknowledged an audible warning",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sunflower oil",
+     "bright sunflower",
+     "giant sunflower"
+    ]
+   }
+  },
+  {
+   "key": "A2:windy",
+   "en": "windy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "ветреный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If it is windy the wind is blowing",
+     "ru": "ветреный",
+     "ex": "It was a long and windy night."
+    },
+    {
+     "pos": "adj",
+     "def": "Unsheltered and open to the wind",
+     "ru": null,
+     "ex": "They shagged in a windy bus shelter."
+    },
+    {
+     "pos": "adj",
+     "def": "Empty and lacking substance",
+     "ru": null,
+     "ex": "They made windy promises they would not keep."
+    },
+    {
+     "pos": "adj",
+     "def": "Having many bends; winding, twisting or tortuous",
+     "ru": "извилистый"
+    },
+    {
+     "pos": "noun",
+     "def": "A window",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "breezy"
+    ],
+    "ant": [
+     "calm"
+    ],
+    "fam": [
+     "wind"
+    ],
+    "coll": [
+     "very windy",
+     "windy and cold"
+    ]
+   }
+  }
+ ]
+}

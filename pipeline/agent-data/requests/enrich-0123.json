@@ -1,0 +1,956 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:envelope",
+   "en": "envelope",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "конверт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A paper or cardboard wrapper used to enclose small, flat items, especially letters, for mailing",
+     "ru": "конверт"
+    },
+    {
+     "pos": "noun",
+     "def": "An envelope is a covering that goes all the way around something",
+     "ru": "обёртка"
+    },
+    {
+     "pos": "noun",
+     "def": "the bag containing the gas in a balloon",
+     "ru": "оболочка"
+    },
+    {
+     "pos": "noun",
+     "def": "A curve that bounds another curve or set of curves, as the modulation envelope of an amplitude-modulated carrier wave in electronics",
+     "ru": "огибающая"
+    },
+    {
+     "pos": "verb",
+     "def": "To put (something) in an envelope",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "buy envelopes",
+     "small envelope"
+    ]
+   }
+  },
+  {
+   "key": "A2:pride",
+   "en": "pride",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гордость; самолюбие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sense of one's own worth; reasonable self-esteem and satisfaction ",
+     "ru": "гордость; самолюбие",
+     "ex": "He swelled with pride as he held the trophy. His family watched with pride from the bleachers."
+    },
+    {
+     "pos": "noun",
+     "def": "a feeling of self-respect and personal worth",
+     "ru": "гордыня; спесь"
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone of which one is proud; that which is the source of self-congratulation and self-esteem (whether reasonable or arrogant), for example",
+     "ru": "гордость",
+     "ex": "Her long ginger hair is her pride."
+    },
+    {
+     "pos": "noun",
+     "def": "Proud or disdainful behavior or treatment that reflects such an attitude (of haughtiness); arrogance",
+     "ru": "гордыня; спесь"
+    },
+    {
+     "pos": "verb",
+     "def": "be proud of",
+     "ru": "гордиться",
+     "ex": "I pride myself on being a good judge of character."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pridefulness",
+     "dignity",
+     "arrogance"
+    ],
+    "ant": [
+     "humility",
+     "shame",
+     "humiliation",
+     "modesty"
+    ],
+    "fam": [],
+    "coll": [
+     "civic pride",
+     "mountain pride",
+     "pride of place",
+     "pride of barbados",
+     "swallow your pride",
+     "national pride"
+    ]
+   }
+  },
+  {
+   "key": "A2:passage",
+   "en": "passage",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "проход; отрывок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A passage is a short section from a musical work",
+     "ru": "проход; отрывок",
+     "ex": "passage of scripture"
+    },
+    {
+     "pos": "noun",
+     "def": "a journey usually by ship",
+     "ru": "переход; пассаж",
+     "ex": "He made his passage through the trees carefully, mindful of the stickers."
+    },
+    {
+     "pos": "noun",
+     "def": "The official approval of a bill or act by a parliament",
+     "ru": "принятие",
+     "ex": "The company was one of the prime movers in lobbying for the passage of the act."
+    },
+    {
+     "pos": "noun",
+     "def": "An incident or episode",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pass something, such as a pathogen or stem cell, through a host or medium",
+     "ru": null,
+     "ex": "He passaged the virus through a series of goats."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a passage, especially by sea; to cross",
+     "ru": null,
+     "ex": "They passaged to America in 1902."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a bird: Less than a year old but living on its own, having left the nest",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "transition"
+    ],
+    "ant": [],
+    "fam": [
+     "pass",
+     "passageway"
+    ],
+    "coll": [
+     "secret passage",
+     "narrow passage"
+    ]
+   }
+  },
+  {
+   "key": "A2:raw",
+   "en": "raw",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "сырой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having had the skin removed or abraded; chafed, tender; exposed, lacerated",
+     "ru": "сырой",
+     "ex": "a raw wound"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is raw, it has not been cooked, processed, prepared, etc",
+     "ru": null,
+     "ex": "There's nothing but raw fish in the freezer."
+    },
+    {
+     "pos": "adj",
+     "def": "New or inexperienced",
+     "ru": "зелёный; неопытный",
+     "ex": "a raw beginner"
+    },
+    {
+     "pos": "adj",
+     "def": "Subsisting on, or pertaining to, a diet of raw food",
+     "ru": null,
+     "ex": "I was 100% raw from 2014 until early 2018."
+    },
+    {
+     "pos": "noun",
+     "def": "An unprocessed sugar; a batch of such",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A galled place; an inveterate sore",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "natural",
+     "rude",
+     "crude",
+     "bareback"
+    ],
+    "ant": [
+     "cooked",
+     "safe",
+     "prepared",
+     "protected"
+    ],
+    "fam": [
+     "rawness"
+    ],
+    "coll": [
+     "raw fish",
+     "raw meat",
+     "raw materials",
+     "raw emotion",
+     "raw carrots",
+     "raw onions",
+     "raw vegetables",
+     "raw data"
+    ]
+   }
+  },
+  {
+   "key": "A2:panic",
+   "en": "panic",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "паника",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Panic is a very strong and overwhelming fear which dominates thinking",
+     "ru": "паника"
+    },
+    {
+     "pos": "noun",
+     "def": "A highly amusing or entertaining performer, performance, or show; a riot, a scream",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Foxtail millet or Italian millet (Setaria italica), the second-most widely grown species of millet",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A plant of the genus Panicum, or of similar plants of other genera (especially Echinochloa and Setaria) formerly included within Panicum",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To feel strong, overwhelming fear",
+     "ru": "паниковать"
+    },
+    {
+     "pos": "verb",
+     "def": "cause sudden fear in or fill with sudden panic",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of fear, fright, etc: overwhelming or sudden",
+     "ru": "панический"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "terror",
+     "affright"
+    ],
+    "ant": [],
+    "fam": [
+     "panicky"
+    ],
+    "coll": [
+     "panic grass",
+     "panic attack",
+     "panic button",
+     "panic disorder",
+     "moral panic"
+    ]
+   }
+  },
+  {
+   "key": "A2:disturb",
+   "en": "disturb",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "тревожить; мешать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to confuse a quiet, constant state or a calm, continuous flow, in particular: thoughts, actions or liquids",
+     "ru": "тревожить; мешать",
+     "ex": "The noisy ventilation disturbed me during the exam."
+    },
+    {
+     "pos": "verb",
+     "def": "to have a negative emotional impact; to cause emotional distress or confusion",
+     "ru": "тревожить; потревожить"
+    },
+    {
+     "pos": "verb",
+     "def": "to divert, redirect, or alter by disturbing",
+     "ru": null,
+     "ex": "A mudslide disturbed the course of the river."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "trouble",
+     "upset",
+     "worry"
+    ],
+    "ant": [],
+    "fam": [
+     "disturbance",
+     "disturbing"
+    ],
+    "coll": [
+     "do not disturb",
+     "disturb the peace",
+     "disturb someone's sleep",
+     "disturb the balance"
+    ]
+   }
+  },
+  {
+   "key": "A2:theirs",
+   "en": "theirs",
+   "pos": "pron",
+   "level": "A2+",
+   "ru": "их",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "If something is theirs, it belongs to them",
+     "ru": "их",
+     "ex": "This luggage is theirs. These passports are also theirs."
+    },
+    {
+     "pos": "pron",
+     "def": "Their house or home",
+     "ru": null,
+     "ex": "Let's go over to theirs."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:fast food",
+   "en": "fast food",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "фастфуд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Restaurant food that is served quickly, often standardized and pre-prepared",
+     "ru": "фастфуд"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of food that is quickly made, but of low nutritional value; junk food",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything standardized, quickly available, and inexpensive, often, of low value",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Standardized, quickly available, and inexpensive, often, of low value",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:superstar",
+   "en": "superstar",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "суперзвезда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who has accumulated a vast amount of fame; a high-level celebrity",
+     "ru": "суперзвезда"
+    },
+    {
+     "pos": "noun",
+     "def": "An exceptionally productive employee",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A giant star; (loosely) any giant star, bright giant, supergiant, or hypergiant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "star",
+     "champion",
+     "genius",
+     "ace",
+     "wizard",
+     "sensation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "become a superstar",
+     "football superstar",
+     "pop superstar"
+    ]
+   }
+  },
+  {
+   "key": "A2:countryside",
+   "en": "countryside",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "деревня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The countryside is the area outside the cities",
+     "ru": "деревня"
+    },
+    {
+     "pos": "noun",
+     "def": "rural regions",
+     "ru": "деревня; сельский пейзаж"
+    },
+    {
+     "pos": "noun",
+     "def": "Such part of a larger area",
+     "ru": null,
+     "ex": "We live in the Swedish countryside."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beautiful countryside",
+     "countryside life",
+     "surrounding countryside"
+    ]
+   }
+  },
+  {
+   "key": "A2:romance",
+   "en": "romance",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "роман; романтические отношения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a relationship between two lovers",
+     "ru": "роман; романтические отношения"
+    },
+    {
+     "pos": "noun",
+     "def": "A romance is a strong love. If a love is very idealistic, it is called a romance",
+     "ru": "роман; романтическая любовь"
+    },
+    {
+     "pos": "noun",
+     "def": "A romance is a story about love",
+     "ru": "романтика; романс"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong obsession or attachment for something or someone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To woo; to court",
+     "ru": "преувеличивать"
+    },
+    {
+     "pos": "verb",
+     "def": "tell romantic or exaggerated lies",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "love affair"
+    ],
+    "ant": [],
+    "fam": [
+     "romantic"
+    ],
+    "coll": [
+     "family romance",
+     "dark romance",
+     "romance zone",
+     "scientific romance",
+     "rekindle romance",
+     "romance novel",
+     "summer romance"
+    ]
+   }
+  },
+  {
+   "key": "A2:training",
+   "en": "training",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "обучение; тренировка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "activity leading to skilled behavior",
+     "ru": "обучение; тренировка"
+    },
+    {
+     "pos": "noun",
+     "def": "Action of the verb to train",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The result of good social upbringing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The recording of multiple samples of a user's voice to aid pattern recognition",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "preparation",
+     "grooming"
+    ],
+    "ant": [],
+    "fam": [
+     "train"
+    ],
+    "coll": [
+     "training ship",
+     "training table",
+     "spring training",
+     "training session",
+     "receive training",
+     "intense training"
+    ]
+   }
+  },
+  {
+   "key": "A2:orphan",
+   "en": "orphan",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сирота; сиротка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An orphan is someone who does not have parents. That is, their mother and father are both dead. This is most often used for a child",
+     "ru": "сирота; сиротка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person, especially a minor, whose parents have permanently abandoned them",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A young animal with no mother",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the first line of a paragraph that is set as the last line of a page or column",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "deprive of parents",
+     "ru": "лишать родителей",
+     "ex": "What do you do when you come across two orphaned polar bear cubs?"
+    },
+    {
+     "pos": "verb",
+     "def": "To make unavailable, as by removing the last remaining pointer or reference to",
+     "ru": null,
+     "ex": "When you removed that image tag, you orphaned the resized icon."
+    },
+    {
+     "pos": "adj",
+     "def": "Deprived of parents (also orphaned)",
+     "ru": "сиротливый",
+     "ex": "She is an orphan child."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "orphanage"
+    ],
+    "coll": [
+     "orphan site",
+     "adopt an orphan"
+    ]
+   }
+  },
+  {
+   "key": "A2:footballer",
+   "en": "footballer",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "футболист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A footballer is someone who plays football",
+     "ru": "футболист"
+    },
+    {
+     "pos": "noun",
+     "def": "Any fish in the kyphosid subfamily Microcanthinae",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an athlete who plays American football",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who plays Gaelic football",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "football"
+    ],
+    "coll": [
+     "association footballer",
+     "famous footballer",
+     "professional footballer"
+    ]
+   }
+  },
+  {
+   "key": "A2:robin",
+   "en": "robin",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "малиновка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A robin is a type of bird that usually has a red breast. European robins are called Erithacus rubecula whereas American robins are called Turdus migratorius",
+     "ru": "малиновка"
+    },
+    {
+     "pos": "noun",
+     "def": "An American robin, Turdus migratorius",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trimming in front of a dress",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A toxalbumin obtained from the locust tree",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "redbreast",
+     "Old World robin",
+     "robin redbreast"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sea robin",
+     "ragged robin",
+     "American robin",
+     "European robin",
+     "baby robin"
+    ]
+   }
+  },
+  {
+   "key": "A2:leather",
+   "en": "leather",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кожа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tanned animal skin",
+     "ru": "кожа"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of the above used for polishing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cricket ball or football",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "clothing made from the skin of animals, often worn by motorcycle riders",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with leather",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To strike forcefully",
+     "ru": null,
+     "ex": "He leathered the ball all the way down the street."
+    },
+    {
+     "pos": "adj",
+     "def": "Made of leather",
+     "ru": "кожаный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leathery"
+    ],
+    "coll": [
+     "leather carp",
+     "leather fern",
+     "leather soap",
+     "genuine leather",
+     "leather jacket",
+     "leather shoes",
+     "leather boots",
+     "leather couch",
+     "fake leather"
+    ]
+   }
+  },
+  {
+   "key": "A2:police officer",
+   "en": "police officer",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полицейский",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A police officer is an official person who stops criminals and helps people",
+     "ru": "полицейский"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "officer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:police station",
+   "en": "police station",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полицейский участок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A building serving as the headquarters of a branch of the police force, and sometimes as a temporary place of confinement for offenders",
+     "ru": "полицейский участок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:cheek",
+   "en": "cheek",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "щека",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The soft skin on each side of the face, below the eyes",
+     "ru": "щека"
+    },
+    {
+     "pos": "noun",
+     "def": "Impudence",
+     "ru": null,
+     "ex": "You’ve got some cheek, asking me for money!"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the pieces of a machine, or of timber or stonework, that form corresponding sides or a similar pair",
+     "ru": null,
+     "ex": "the cheeks of a vice"
+    },
+    {
+     "pos": "noun",
+     "def": "pump-cheek, pump-cheeks, a piece of wood cut out fork-shaped in which the brake is fastened by means of a bolt and can thus move around and move the upper box…",
+     "ru": "мик"
+    },
+    {
+     "pos": "verb",
+     "def": "To not show respect towards someone",
+     "ru": null,
+     "ex": "Don't cheek me, you little rascal!"
+    },
+    {
+     "pos": "verb",
+     "def": "To put or keep something in one’s cheek",
+     "ru": null,
+     "ex": "The squirrel cheeked some nuts before heading back to its nest."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "nerve",
+     "impudence",
+     "sass"
+    ],
+    "ant": [],
+    "fam": [
+     "cheeky",
+     "cheekbone"
+    ],
+    "coll": [
+     "cheek pouch",
+     "cheek muscle",
+     "pinch your cheek"
+    ]
+   }
+  },
+  {
+   "key": "A2:pal",
+   "en": "pal",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "приятель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pal is a friend of yours",
+     "ru": "приятель",
+     "ex": "Little Timmy's out playing with his pals."
+    },
+    {
+     "pos": "noun",
+     "def": "An informal term of address, often used ironically in a hostile way",
+     "ru": null,
+     "ex": "Don't you threaten me, pal – I'll report you to the police."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "buddy",
+     "sidekick",
+     "chum",
+     "crony"
+    ],
+    "ant": [
+     "enemy"
+    ],
+    "fam": [],
+    "coll": [
+     "pal up",
+     "pal around",
+     "pen pal",
+     "old pal"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,664 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:issuer",
+   "en": "issuer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эмитент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who issues, emits, or publishes",
+     "ru": "эмитент"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "issue"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:minimalist",
+   "en": "minimalist",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "минималистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A minimalist person is someone who believes in having things at a minimal state",
+     "ru": "минималистический",
+     "ex": "I am sure such a minimalist style of furniture would never fit well with my packrat nature."
+    },
+    {
+     "pos": "noun",
+     "def": "A minimalist is someone who believes in minimalism",
+     "ru": "минималист",
+     "ex": "He's a minimalist: when it comes to formal processes, the fewer the better."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "minimalism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ultimatum",
+   "en": "ultimatum",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ультиматум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A final statement of terms or conditions made by one party to another, especially one that expresses a threat of reprisal or war if the terms are not met…",
+     "ru": "ультиматум"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:outsource",
+   "en": "outsource",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "передавать на аутсорсинг; аутсорсить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you outsource a business, you move the people in charge of that business or what you do in that business every day to a neutral person or people",
+     "ru": "передавать на аутсорсинг",
+     "ex": "They decided to outsource the design and manufacture of the system to a vendor."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stationery",
+   "en": "stationery",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "канцелярские товары",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Stationery is writing materials, envelopes and office materials",
+     "ru": "канцелярские товары",
+     "ex": "When the school year finished, he put all of his stationery away in the loft, as he would have no need for pencils and exercise books during the holidays."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:expanse",
+   "en": "expanse",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "простор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An expanse is a wide area of something",
+     "ru": "простор"
+    },
+    {
+     "pos": "noun",
+     "def": "An amount of spread or stretch",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "sweep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:triathlon",
+   "en": "triathlon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "триатлон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A triathlon is an athletics event where contestants compete in swimming, cycling and running",
+     "ru": "триатлон"
+    },
+    {
+     "pos": "noun",
+     "def": "Generally, a sports event in which contestant compete in a combination of three sports",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A former Olympic athletics event in which contestants compete in long jump, shot put, and 100-yard dash",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "triathlete"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:balm",
+   "en": "balm",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бальзам",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various aromatic resins exuded from certain plants, especially trees of the genus Commiphora of Africa, Arabia and India and Myroxylon of South America",
+     "ru": "бальзам"
+    },
+    {
+     "pos": "noun",
+     "def": "An aromatic preparation for embalming the dead",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A plant or tree yielding such substance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A balm is a fragrant oil or lotion that is used to soothe a person's skin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To soothe; to mitigate",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "balmy",
+     "embalm"
+    ],
+    "coll": [
+     "lip balm"
+    ]
+   }
+  },
+  {
+   "key": "C1:fluff",
+   "en": "fluff",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ерунда; пух",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fluff is anything that is light, soft or fuzzy. Usually referring to fur or feathers",
+     "ru": "ерунда; пух",
+     "ex": "That article was basically a bunch of fluff. It didn't say anything substantive."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything light, soft or fuzzy, especially fur, hair, feathers",
+     "ru": "пух; пушок"
+    },
+    {
+     "pos": "noun",
+     "def": "a blunder",
+     "ru": "промах; просчёт"
+    },
+    {
+     "pos": "noun",
+     "def": "Marshmallow creme",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you fluff something, you make it fluffy",
+     "ru": "взбить; распушить",
+     "ex": "The cat fluffed its tail."
+    },
+    {
+     "pos": "verb",
+     "def": "erect or fluff up",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hype"
+    ],
+    "ant": [],
+    "fam": [
+     "fluffy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:epitome",
+   "en": "epitome",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "воплощение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The embodiment or encapsulation of a class of items",
+     "ru": "воплощение"
+    },
+    {
+     "pos": "noun",
+     "def": "An epitome is a perfect example of something",
+     "ru": "образец"
+    },
+    {
+     "pos": "noun",
+     "def": "The height; the best; the most vivid",
+     "ru": "эталон"
+    },
+    {
+     "pos": "noun",
+     "def": "An epitome is a brief summary of a text",
+     "ru": "конспект; краткое изложение"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "image",
+     "prototype",
+     "paradigm",
+     "synopsis"
+    ],
+    "ant": [
+     "antithesis"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:zeal",
+   "en": "zeal",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рвение; усердие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The fervour or tireless devotion for a person, cause, or ideal and determination in its furtherance; diligent enthusiasm; powerful interest",
+     "ru": "рвение; усердие",
+     "ex": "She extols the virtues of veganism with missionary zeal."
+    },
+    {
+     "pos": "noun",
+     "def": "A group of zebras",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light zomp",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "passion",
+     "intensity",
+     "enthusiasm",
+     "eagerness"
+    ],
+    "ant": [
+     "apathy"
+    ],
+    "fam": [
+     "zealous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:securely",
+   "en": "securely",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "надёжно; безопасно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a secure manner",
+     "ru": "надёжно; безопасно",
+     "ex": "Check all personal items are securely stowed in the overhead lockers."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "firmly",
+     "safely"
+    ],
+    "ant": [
+     "insecurely"
+    ],
+    "fam": [
+     "secure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:absurdity",
+   "en": "absurdity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "абсурд; нелепость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An absurdity is something that is absurd or crazy",
+     "ru": "абсурд; нелепость"
+    },
+    {
+     "pos": "noun",
+     "def": "The quality of being absurd or inconsistent with obvious truth, reason, or sound judgment",
+     "ru": "нелепость; абсурдность"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "absurd"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coercion",
+   "en": "coercion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "принуждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of compelling by force of authority",
+     "ru": "принуждение"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific instance of coercing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Conversion of a value of one data type to a value of another data type",
+     "ru": "приведение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "coerce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quaint",
+   "en": "quaint",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "причудливый; старомодный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is quaint, they are attractively unusual",
+     "ru": "причудливый; старомодный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:accompaniment",
+   "en": "accompaniment",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сопровождение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a musical part (vocal or instrumental) that supports or provides background for other musical parts",
+     "ru": "сопровождение",
+     "ex": "Brooks performed a saxophone solo on stage, with Robert as accompaniment on the bass."
+    },
+    {
+     "pos": "noun",
+     "def": "something added to complete or embellish or make perfect",
+     "ru": "сопровождение",
+     "ex": "A side salad is a common accompaniment to a main dish."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "attendant",
+     "concomitant"
+    ],
+    "ant": [],
+    "fam": [
+     "accompany"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:audacity",
+   "en": "audacity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "смелость; дерзость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Insolent boldness, especially when imprudent or unconventional",
+     "ru": "смелость; дерзость",
+     "ex": "The brash private had the audacity to criticize the general."
+    },
+    {
+     "pos": "noun",
+     "def": "fearless daring",
+     "ru": "бесстрашие"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gall",
+     "courage",
+     "boldness"
+    ],
+    "ant": [
+     "shyness"
+    ],
+    "fam": [
+     "audacious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tangent",
+   "en": "tangent",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тангенс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A function of an angle that gives the ratio of the sine to the cosine, in either the real or complex numbers. Symbols: tan, tg",
+     "ru": "тангенс"
+    },
+    {
+     "pos": "noun",
+     "def": "A tangent is a straight line that touches a curve at a single point but does not cross it",
+     "ru": null,
+     "ex": "I believe we went off onto a tangent when we started talking about monkeys on unicycles at his retirement party."
+    },
+    {
+     "pos": "noun",
+     "def": "A straight line touching a curve at a single point without crossing it there",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A course suddenly and unexpectedly divergent from one which was previously being followed ",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Touching a curve at a single point but not crossing it at that point",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Straight; not horizontally curved",
+     "ru": null,
+     "ex": "The collision occurred on a two-mile stretch of tangent track."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tangential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:silky",
+   "en": "silky",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "шёлковый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is silky, it is similar in appearance or texture to silk",
+     "ru": "шёлковый",
+     "ex": "silky hair"
+    },
+    {
+     "pos": "adj",
+     "def": "Smooth and pleasant; seductive",
+     "ru": null,
+     "ex": "a silky voice"
+    },
+    {
+     "pos": "adj",
+     "def": "Covered in long, slender, glistening hairs pressed close to the surface; sericeous",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "slick"
+    ],
+    "ant": [],
+    "fam": [
+     "silk"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bolster",
+   "en": "bolster",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "крепить; поддерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "support and strengthen",
+     "ru": "крепить; поддерживать"
+    },
+    {
+     "pos": "noun",
+     "def": "A large cushion or pillow, usually cylindrical in shape",
+     "ru": "подушка; валик"
+    },
+    {
+     "pos": "noun",
+     "def": "A pad, quilt, or anything used to hinder pressure, support part of the body, or make a bandage sit easy upon a wounded part; a compress",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

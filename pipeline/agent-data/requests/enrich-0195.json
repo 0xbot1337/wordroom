@@ -1,0 +1,863 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:vegetarian",
+   "en": "vegetarian",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "вегетарианский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is vegetarian relates to having no meat or has no meat in it",
+     "ru": "вегетарианский"
+    },
+    {
+     "pos": "adj",
+     "def": "Without meat",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "not containing meat",
+     "ru": null,
+     "ex": "I have a vegetarian brother"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a product normally made with meat, having non-meat substitutes in place of meat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A vegetarian is a person or an animal that only eats plants and does not eat meat",
+     "ru": "вегетарианец"
+    },
+    {
+     "pos": "noun",
+     "def": "An animal that eats only plants; a herbivore",
+     "ru": "травоядное"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "vegetable",
+     "vegetarianism"
+    ],
+    "coll": [
+     "vegetarian egg",
+     "strict vegetarian",
+     "vegetarian burger",
+     "become a vegetarian",
+     "vegetarian restaurant"
+    ]
+   }
+  },
+  {
+   "key": "B1:allergic",
+   "en": "allergic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "аллергический; аллергичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are allergic to something, you become ill when you eat it or touch it",
+     "ru": "аллергический; аллергичный",
+     "ex": "I am allergic to cats."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to allergy",
+     "ru": "аллергический"
+    },
+    {
+     "pos": "adj",
+     "def": "Highly averse",
+     "ru": null,
+     "ex": "I'm allergic to homework."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who has an allergy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "allergy"
+    ],
+    "coll": [
+     "allergic response",
+     "allergic reaction",
+     "allergic symptoms",
+     "allergic to something"
+    ]
+   }
+  },
+  {
+   "key": "B1:pillow",
+   "en": "pillow",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "подушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pillow is the thing you put under your head when you sleep",
+     "ru": "подушка"
+    },
+    {
+     "pos": "noun",
+     "def": "a cushion to support the head of a sleeping person",
+     "ru": null,
+     "ex": "She slept with her head on the pillow."
+    },
+    {
+     "pos": "noun",
+     "def": "The socket of a pivot",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pillow lava",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To rest as on a pillow",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pillowcase"
+    ],
+    "coll": [
+     "soft pillow"
+    ]
+   }
+  },
+  {
+   "key": "B1:stubborn",
+   "en": "stubborn",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "упрямый; упорный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Refusing to move or to change one's opinion; obstinate",
+     "ru": "упрямый; упорный",
+     "ex": "People are pretty stubborn about their political beliefs, so why bother arguing?"
+    },
+    {
+     "pos": "adj",
+     "def": "Physically stiff and inflexible; not easily melted or worked",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Stubbornness",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "obstinate",
+     "unregenerate"
+    ],
+    "ant": [
+     "docile",
+     "compliant",
+     "agreeable"
+    ],
+    "fam": [
+     "stubbornness",
+     "stubbornly"
+    ],
+    "coll": [
+     "stubborn child",
+     "stubborn stain"
+    ]
+   }
+  },
+  {
+   "key": "B1:strawberry",
+   "en": "strawberry",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "клубника",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "sweet fleshy red fruit",
+     "ru": "клубника",
+     "ex": "They went to pick strawberries today."
+    },
+    {
+     "pos": "noun",
+     "def": "Any plant of the genus Fragaria (that bears such fruit)",
+     "ru": "клубника; земляника",
+     "ex": "She has the best strawberry patch I've ever seen."
+    },
+    {
+     "pos": "noun",
+     "def": "Strawberry is a type of red similar to the color of this fruit",
+     "ru": "клубничный"
+    },
+    {
+     "pos": "noun",
+     "def": "The berry of the strawberry tree (Arbutus)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Flavored with ethyl methylphenylglycidate, an artificial compound which is said to resemble the taste of strawberries",
+     "ru": "клубничный; земляничный"
+    },
+    {
+     "pos": "adj",
+     "def": "Containing or having the flavor of strawberries",
+     "ru": null,
+     "ex": "I'd like a large strawberry shake."
+    },
+    {
+     "pos": "verb",
+     "def": "To gather strawberries",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "straw"
+    ],
+    "coll": [
+     "sea strawberry",
+     "strawberry mark",
+     "beach strawberry",
+     "strawberry skin",
+     "strawberry jam"
+    ]
+   }
+  },
+  {
+   "key": "B1:alleged",
+   "en": "alleged",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "предполагаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "declared but not proved",
+     "ru": "предполагаемый",
+     "ex": "alleged crime"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "alleged mistake",
+     "alleged theft",
+     "alleged attacker"
+    ]
+   }
+  },
+  {
+   "key": "B1:by heart",
+   "en": "by heart",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "наизусть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "From unaided memory and in full detail",
+     "ru": "наизусть",
+     "ex": "to learn something by heart"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:streak",
+   "en": "streak",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "полоса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A line left from smearing something or from motion",
+     "ru": "полоса",
+     "ex": "The picture I took out the car window had streaks."
+    },
+    {
+     "pos": "noun",
+     "def": "A unbroken series of events",
+     "ru": "полоса; череда",
+     "ex": "I hope I can keep up this streak of accomplishments."
+    },
+    {
+     "pos": "noun",
+     "def": "A band, line or stripe",
+     "ru": null,
+     "ex": "A streak of light on the horizon."
+    },
+    {
+     "pos": "noun",
+     "def": "a distinctive characteristic",
+     "ru": "черта",
+     "ex": "She's a quiet, bookish person, but she has a rebellious streak."
+    },
+    {
+     "pos": "verb",
+     "def": "If something is streaked it has streaks on it",
+     "ru": null,
+     "ex": "If you clean a window in direct sunlight, it will streak."
+    },
+    {
+     "pos": "verb",
+     "def": "If you streak, you run naked in public",
+     "ru": null,
+     "ex": "It was a pleasant game until some guy went streaking across the field."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "run"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "streak it",
+     "mean streak",
+     "hot streak",
+     "blue streak"
+    ]
+   }
+  },
+  {
+   "key": "B2:by chance",
+   "en": "by chance",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "случайно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Unexpectedly, accidentally; without foreplanning",
+     "ru": "случайно",
+     "ex": "I stumbled across the exit by chance."
+    },
+    {
+     "pos": "phrase",
+     "def": "Possibly; perhaps",
+     "ru": null,
+     "ex": "Are you by chance looking for the exit?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:up from",
+   "en": "up from",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "вырос с; поднялся с",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Used to indicate a numerical increase compared to a previous value or baseline; higher than, or increased relative to",
+     "ru": "вырос с",
+     "ex": "The unemployment rate is 4.2%, up from 3.8% last quarter."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:locally",
+   "en": "locally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "локально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With respect to place; in place",
+     "ru": "локально",
+     "ex": "These things are locally separated."
+    },
+    {
+     "pos": "adv",
+     "def": "If something is true or happens locally, it does so in or near a specific area",
+     "ru": null,
+     "ex": "We live locally, so I always bank locally."
+    },
+    {
+     "pos": "adv",
+     "def": "to a restricted area of the body",
+     "ru": null,
+     "ex": "To be applied locally"
+    },
+    {
+     "pos": "adv",
+     "def": "Within a sufficiently small sphere (or circle or interval) around a given point (sometimes, around any point)",
+     "ru": null,
+     "ex": "locally Euclidean"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "globally",
+     "universally"
+    ],
+    "fam": [
+     "local"
+    ],
+    "coll": [
+     "locally small",
+     "locally compact",
+     "locally finite",
+     "locally compact group"
+    ]
+   }
+  },
+  {
+   "key": "B2:vibe",
+   "en": "vibe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "атмосфера; аура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An atmosphere or aura felt to belong to a person, place or thing",
+     "ru": "атмосфера; аура",
+     "ex": "The couple canceled their night out when they got a bad vibe from the new babysitter."
+    },
+    {
+     "pos": "noun",
+     "def": "A vibraphone",
+     "ru": "вибрафон"
+    },
+    {
+     "pos": "noun",
+     "def": "Gut feeling, an impression based on intuition instead of solid data",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Vibration",
+     "ru": "вибрация"
+    },
+    {
+     "pos": "verb",
+     "def": "To stimulate with a vibrator",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To relax and enjoy oneself",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vibration",
+     "feeling"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "vibe with",
+     "vibe out",
+     "vibe working",
+     "vibe check",
+     "positive vibes"
+    ]
+   }
+  },
+  {
+   "key": "B2:summon",
+   "en": "summon",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "вызвать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To order (goods) and have delivered",
+     "ru": "вызвать"
+    },
+    {
+     "pos": "verb",
+     "def": "To call people together; to convene; to convoke",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "ask to come",
+     "ru": "звать; позвать"
+    },
+    {
+     "pos": "verb",
+     "def": "To rouse oneself to exert a skill",
+     "ru": "собрать; объединить"
+    },
+    {
+     "pos": "noun",
+     "def": "A creature magically summoned to do the summoner's bidding",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "call, command, order",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cite"
+    ],
+    "ant": [
+     "expel",
+     "banish"
+    ],
+    "fam": [],
+    "coll": [
+     "summon up",
+     "summon a doctor",
+     "summon a meeting",
+     "summon help"
+    ]
+   }
+  },
+  {
+   "key": "B2:fracture",
+   "en": "fracture",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "сломать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you fracture something, you break or cause something to break",
+     "ru": "сломать"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of breaking, a place where something has broken",
+     "ru": "перелом"
+    },
+    {
+     "pos": "noun",
+     "def": "A fracture is a break in bone or cartilage",
+     "ru": "перелом"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "break",
+     "crack",
+     "tear",
+     "rupture"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "open fracture",
+     "simple fracture",
+     "stress fracture",
+     "fracture plane",
+     "hairline fracture",
+     "fracture your wrist",
+     "fracture a bone"
+    ]
+   }
+  },
+  {
+   "key": "B2:perfection",
+   "en": "perfection",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "совершенство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality or state of being perfect or complete, so that nothing substandard remains; the highest attainable state or degree of excellence",
+     "ru": "совершенство",
+     "ex": "near-perfection"
+    },
+    {
+     "pos": "noun",
+     "def": "A quality, endowment, or acquirement completely excellent; an ideal; faultlessness; especially, the divine attribute of complete excellence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process or act of establishing official recognition for a legal claim, generally in the context of security interests",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "excellence"
+    ],
+    "ant": [
+     "imperfection"
+    ],
+    "fam": [
+     "perfectionist",
+     "perfect",
+     "imperfection",
+     "perfectionism"
+    ],
+    "coll": [
+     "to perfection",
+     "perfection salad",
+     "counsel of perfection",
+     "near perfection"
+    ]
+   }
+  },
+  {
+   "key": "B2:cocaine",
+   "en": "cocaine",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кокаин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An addictive drug in the form of a white powder that users generally take by sniffing it through their nose; cocaine is a stimulant and a narcotic",
+     "ru": "кокаин"
+    },
+    {
+     "pos": "noun",
+     "def": "a narcotic (alkaloid) extracted from coca leaves; used as a surface anesthetic or taken for pleasure; can become powerfully addictive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any chemical derivative of this drug",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "blow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cocaine base",
+     "rock cocaine",
+     "pink cocaine",
+     "crack cocaine",
+     "cocaine trade",
+     "cocaine use",
+     "cocaine addiction"
+    ]
+   }
+  },
+  {
+   "key": "B2:esteem",
+   "en": "esteem",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "уважать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to view someone or something as important, and respectable",
+     "ru": "уважать"
+    },
+    {
+     "pos": "verb",
+     "def": "look on as or consider",
+     "ru": "ценить"
+    },
+    {
+     "pos": "verb",
+     "def": "To regard something as valuable; to prize",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Assessment, estimation, or regard; especially; favourable estimation or regard",
+     "ru": "уважение; почтение",
+     "ex": "We hold her in high esteem."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "respect",
+     "prize",
+     "value",
+     "revere"
+    ],
+    "ant": [
+     "disrespect",
+     "despise",
+     "disdain"
+    ],
+    "fam": [],
+    "coll": [
+     "build self-esteem",
+     "esteem someone for something"
+    ]
+   }
+  },
+  {
+   "key": "B1:feel free",
+   "en": "feel free",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "не стесняйся",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To feel able without giving offense",
+     "ru": "не стесняйся",
+     "ex": "The co-pilot didn't feel free to speak up to the pilot in the cockpit."
+    },
+    {
+     "pos": "phrase",
+     "def": "You have my permission",
+     "ru": null,
+     "ex": "While you're babysitting, feel free to open anything in the spirit cupboard."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:glue",
+   "en": "glue",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "клеить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause something to adhere closely to; to cause to follow attentively",
+     "ru": "клеить",
+     "ex": "His eyes were glued to the screen."
+    },
+    {
+     "pos": "verb",
+     "def": "join or attach with or as if with glue",
+     "ru": null,
+     "ex": "I need to glue the chair-leg back into place."
+    },
+    {
+     "pos": "verb",
+     "def": "To glue means to paste something together",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "cement consisting of a sticky substance that is used as an adhesive",
+     "ru": "клей"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that binds two things or people together",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "paste",
+     "adhere",
+     "gum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "school glue",
+     "glue friend",
+     "glue board",
+     "glue record",
+     "glue back together",
+     "glue paper to"
+    ]
+   }
+  },
+  {
+   "key": "B2:to order",
+   "en": "to order",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на заказ",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "As ordered or requested; to fulfil a command or request",
+     "ru": "на заказ",
+     "ex": "Police believe that the painting was stolen to order for a private collection."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

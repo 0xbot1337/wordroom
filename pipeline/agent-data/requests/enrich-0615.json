@@ -1,0 +1,651 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:breast cancer",
+   "en": "breast cancer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рак груди",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cancer of the breast",
+     "ru": "рак груди"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:early bird",
+   "en": "early bird",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ранняя пташка; жаворонок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who arrives early before others do",
+     "ru": "ранняя пташка; жаворонок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lark"
+    ],
+    "ant": [
+     "night owl"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:foreign policy",
+   "en": "foreign policy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "внешняя политика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a policy governing international relations",
+     "ru": "внешняя политика",
+     "ex": "Bismarck's foreign policy."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:spring break",
+   "en": "spring break",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "весенние каникулы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a week or more of recess during the spring term at school",
+     "ru": "весенние каникулы"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prison guard",
+   "en": "prison guard",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тюремный охранник; тюремщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An armed person working to provide order, security, discipline, punishment, and prevent escapes of prisoners in a jail that answers to a warden",
+     "ru": "тюремный охранник; тюремщик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "screw",
+     "cop"
+    ],
+    "ant": [],
+    "fam": [
+     "prison"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:writing system",
+   "en": "writing system",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "письменность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A system for writing one or more languages; a particular alphabetic, syllabic, logographic, or other scheme",
+     "ru": "письменность"
+    },
+    {
+     "pos": "noun",
+     "def": "The basic type of a system for writing languages. For example, alphabetic writing or logographic writing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "script"
+    ],
+    "ant": [],
+    "fam": [
+     "writing"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:uninsured",
+   "en": "uninsured",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "незастрахованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not covered by insurance",
+     "ru": "незастрахованный"
+    },
+    {
+     "pos": "noun",
+     "def": "One who is not insured",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "insured"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:diversification",
+   "en": "diversification",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "диверсификация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act, or the result, of diversifying",
+     "ru": "диверсификация"
+    },
+    {
+     "pos": "noun",
+     "def": "A corporate strategy in which a company acquires or establishes a business other than that of its current product",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An investment strategy involving investing in a range of assets with differing features in order to reduce specific risk",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diversify",
+     "diverse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:beheaded",
+   "en": "beheaded",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обезглавленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having had the head cut off",
+     "ru": "обезглавленный",
+     "ex": "They gasped at the sight of the beheaded king."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decapitated"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:squeal",
+   "en": "squeal",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "визжать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To scream with a shrill, prolonged sound",
+     "ru": "визжать",
+     "ex": "The children squealed with delight while opening their Christmas presents."
+    },
+    {
+     "pos": "verb",
+     "def": "If you squeal, you give sensitive information about someone to others",
+     "ru": "стучать; доносить",
+     "ex": "You'd better not squeal on me to the cops."
+    },
+    {
+     "pos": "verb",
+     "def": "If you squeal, you scream with a very loud shocking noise",
+     "ru": null,
+     "ex": "The brakes squeal terribly."
+    },
+    {
+     "pos": "noun",
+     "def": "a high-pitched howl",
+     "ru": "визг; скрежет"
+    },
+    {
+     "pos": "noun",
+     "def": "A squeal is the cry of a pig",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:common name",
+   "en": "common name",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "народное название",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The common name of an organism or group of organisms is its name that is known to the general public, rather than its taxonomic or scientific name",
+     "ru": "народное название"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see common, name",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A name that unambiguously identifies a substance but is not the IUPAC systematic name",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:burn building",
+   "en": "burn building",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "учебное здание для пожарных",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A structure built to be set on fire to train firefighters",
+     "ru": "учебное здание для пожарных"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ooze",
+   "en": "ooze",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сочиться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When something oozes out, it refers to liquid slowly flowing out",
+     "ru": "сочиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To give off a strong sense of (something); to exude",
+     "ru": "источать"
+    },
+    {
+     "pos": "noun",
+     "def": "Tanning liquor, an aqueous extract of vegetable matter (tanbark, sumac, etc.) in a tanning vat used to tan leather",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An oozing, gentle flowing, or seepage, as of water through sand or earth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fragrant",
+   "en": "fragrant",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "ароматный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is fragrant, it has a pleasant or sweet smell",
+     "ru": "ароматный",
+     "ex": "fragrant flower"
+    },
+    {
+     "pos": "adj",
+     "def": "Attractive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aromatic",
+     "balmy"
+    ],
+    "ant": [
+     "smelly",
+     "pungent"
+    ],
+    "fam": [
+     "fragrance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:breastfeed",
+   "en": "breastfeed",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "кормить грудью",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a baby breastfeeds, it drinks milk directly from a mother's breasts",
+     "ru": "кормить грудью",
+     "ex": "This is a designated place for mothers to breastfeed their babies."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nurse",
+     "suck",
+     "lactate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:equivalence",
+   "en": "equivalence",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эквивалентность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If there is equivalence between things, they are equal",
+     "ru": "эквивалентность",
+     "ex": "His answer and yours share equivalence."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of equating two things; an assertion of equivalence",
+     "ru": null,
+     "ex": "I disagree with his equivalence of his behavior with that of an overexcited teenager."
+    },
+    {
+     "pos": "noun",
+     "def": "The relationship between two propositions that are either both true or both false",
+     "ru": "эквивалентность"
+    },
+    {
+     "pos": "noun",
+     "def": "An equivalence relation; ≡; ~",
+     "ru": "тождество"
+    },
+    {
+     "pos": "verb",
+     "def": "To be equivalent or equal to; to counterbalance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "equality",
+     "equation",
+     "par"
+    ],
+    "ant": [],
+    "fam": [
+     "equivalent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:desolate",
+   "en": "desolate",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "пустынный; необитаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Deserted and devoid of inhabitants",
+     "ru": "пустынный; необитаемый",
+     "ex": "a desolate isle; a desolate wilderness; a desolate house"
+    },
+    {
+     "pos": "adj",
+     "def": "If a place is desolate, it is barren; nothing lives there; it is lifeless",
+     "ru": "упадочный; оскудевший"
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is desolate, they are sad, forlorn, or hopeless",
+     "ru": "скудный; безнадёжный",
+     "ex": "He was left desolate by the early death of his wife."
+    },
+    {
+     "pos": "adj",
+     "def": "Made unfit for habitation or use because of neglect, destruction etc",
+     "ru": null,
+     "ex": "desolate altars"
+    },
+    {
+     "pos": "verb",
+     "def": "To deprive of inhabitants",
+     "ru": "истреблять население"
+    },
+    {
+     "pos": "verb",
+     "def": "If you desolate a place, you devastate it; you lay waste to it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bare",
+     "stark",
+     "bleak",
+     "barren",
+     "lonely",
+     "solitary"
+    ],
+    "ant": [
+     "populated",
+     "inhabited"
+    ],
+    "fam": [
+     "desolation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:schizophrenic",
+   "en": "schizophrenic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "шизофренический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to schizophrenia",
+     "ru": "шизофренический"
+    },
+    {
+     "pos": "adj",
+     "def": "Afflicted with schizophrenia; having difficulty with perception of reality",
+     "ru": "шизофреник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person suffering from schizophrenia",
+     "ru": "шизофреник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "schizophrenia"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:repulsive",
+   "en": "repulsive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "отвратительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is repulsive, it causes someone to have distaste or disgust for it",
+     "ru": "отвратительный",
+     "ex": "a repulsive smell"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is repulsive, it has the capacity to repel",
+     "ru": "отталкивающий"
+    },
+    {
+     "pos": "adj",
+     "def": "Cold; reserved; forbidding",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "obscene",
+     "abhorrent",
+     "repellent",
+     "repugnant",
+     "detestable",
+     "disgusting"
+    ],
+    "ant": [
+     "attractive",
+     "charming"
+    ],
+    "fam": [
+     "repulse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pitbull",
+   "en": "pitbull",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "питбуль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Shortened form of pit bull terrier",
+     "ru": "питбуль"
+    },
+    {
+     "pos": "noun",
+     "def": "An aggressive person",
+     "ru": null,
+     "ex": "My mother was a pitbull."
+    },
+    {
+     "pos": "noun",
+     "def": "A NATO brevity code indicating a semi-active radar homing missile has begun active homing, and no longer requires its operator to maintain a radar track",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

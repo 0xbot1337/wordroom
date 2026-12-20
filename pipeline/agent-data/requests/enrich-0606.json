@@ -1,0 +1,634 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:oyster",
+   "en": "oyster",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "устрица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "marine mollusks having a rough irregular shell; found on the sea bed mostly in coastal waters",
+     "ru": "устрица"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who keeps secrets",
+     "ru": "замкнутый человек"
+    },
+    {
+     "pos": "noun",
+     "def": "a small muscle on each side of the back of a fowl",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the fungi in the genera Pleurotus, Hohenbuehelia, or other related genera",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fish for oysters",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a pale beige colour tinted with grey or pink, like that of an oyster",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disheartening",
+   "en": "disheartening",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обескураживающий; удручающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing a person to lose heart; making despondent or gloomy",
+     "ru": "обескураживающий"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "disappointing"
+    ],
+    "ant": [
+     "heartening"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:astonishingly",
+   "en": "astonishingly",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "удивительно; поразительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Very; remarkably used as an intensifier",
+     "ru": "удивительно",
+     "ex": "The advertisements made the place look promising, but the food was astonishingly bad."
+    },
+    {
+     "pos": "adv",
+     "def": "in an amazing manner; to everyone's surprise",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "amazingly",
+     "surprisingly",
+     "very",
+     "hugely"
+    ],
+    "ant": [],
+    "fam": [
+     "astonishing"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bad blood",
+   "en": "bad blood",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вражда; неприязнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Feelings of hostility or ill will",
+     "ru": "вражда"
+    },
+    {
+     "pos": "noun",
+     "def": "A serious feud or long-standing grudge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A particular disease; in some places, syphilis",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "animosity",
+     "animus"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dinner jacket",
+   "en": "dinner jacket",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "смокинг; вечерний пиджак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jacket, often white, corresponding to a tuxedo jacket",
+     "ru": "смокинг"
+    },
+    {
+     "pos": "noun",
+     "def": "The formal suit, typically black, that includes this type of jacket",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fast lane",
+   "en": "fast lane",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "скоростная полоса; быстрый ритм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the traffic lane for vehicles that are moving rapidly",
+     "ru": "скоростная полоса"
+    },
+    {
+     "pos": "noun",
+     "def": "Any situation or activity where the pace is very rapid",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:legal action",
+   "en": "legal action",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "судебный иск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Legal proceedings; a lawsuit",
+     "ru": "судебный иск"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "action",
+     "instance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grammatical gender",
+   "en": "grammatical gender",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "грамматический род",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The grammatically prescribed gender of a noun, which does not necessarily correspond with the referent’s attributes such as biological sex",
+     "ru": "грамматический род"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "gender"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:presentable",
+   "en": "presentable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "опрятный; презентабельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "In good enough shape to be shown or offered to other people; tidy; attractive",
+     "ru": "опрятный",
+     "ex": "Before we go out, let me just go to the washroom and make myself presentable."
+    },
+    {
+     "pos": "adj",
+     "def": "Acceptable; worth considering",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of being presented to a church living",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "present"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ticklish",
+   "en": "ticklish",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "боящийся щекотки",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Sensitive or susceptible to being tickled",
+     "ru": "боящийся щекотки",
+     "ex": "She is ticklish only on her tummy and the bottoms of her feet."
+    },
+    {
+     "pos": "adj",
+     "def": "Touchy, sensitive, or delicate",
+     "ru": "деликатный; щекотливый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "delicate",
+     "touchy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:provincial",
+   "en": "provincial",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "провинциальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Provincial is when something is of or relating to a province or provinces",
+     "ru": "провинциальный",
+     "ex": "a provincial government"
+    },
+    {
+     "pos": "adj",
+     "def": "characteristic of the provinces or their people",
+     "ru": "провинциальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Constituting a province",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not cosmopolitan; limited in outlook; narrow; illiberal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A provincial is a native or inhabitant of a province",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(Roman Catholic Church) an official in charge of an ecclesiastical province acting under the superior general of a religious order",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "cosmopolitan"
+    ],
+    "fam": [
+     "province"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:notwithstanding",
+   "en": "notwithstanding",
+   "pos": "prep",
+   "level": "C1+",
+   "ru": "несмотря на; вопреки",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "If something is true notwithstanding something else, it is true in spite of that other thing",
+     "ru": "несмотря на; вопреки",
+     "ex": "in accordance with school district rules on the topic, personal preferences notwithstanding"
+    },
+    {
+     "pos": "prep",
+     "def": "In spite of, despite",
+     "ru": null,
+     "ex": "Notwithstanding personal preferences, the school district's rules on the topic govern our decision."
+    },
+    {
+     "pos": "adv",
+     "def": "Nevertheless, all the same",
+     "ru": null,
+     "ex": "He, notwithstanding, persisted in his inquiries."
+    },
+    {
+     "pos": "conj",
+     "def": "Although; despite the fact that; even though",
+     "ru": "хотя",
+     "ex": "Notwithstanding I was provoked, I ought not to have reacted so violently."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "despite"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rarity",
+   "en": "rarity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "редкость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "noteworthy scarcity",
+     "ru": "редкость"
+    },
+    {
+     "pos": "noun",
+     "def": "A rarity is something that is very rare",
+     "ru": "редкость; раритет"
+    },
+    {
+     "pos": "noun",
+     "def": "Thinness; the property of having low density",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:insightful",
+   "en": "insightful",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "прозорливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is insightful, then it has insight; it gives you a better understanding of a topic or concept",
+     "ru": "прозорливый",
+     "ex": "I found Duncan's comments to be insightful and thought-provoking."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "insight"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:abstraction",
+   "en": "abstraction",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "абстракция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of abstracting, separating, withdrawing, or taking away; withdrawal; the state of being taken away",
+     "ru": "абстракция"
+    },
+    {
+     "pos": "noun",
+     "def": "A separation from worldly objects; a recluse life; the withdrawal from one's senses",
+     "ru": null,
+     "ex": "a hermit’s abstraction"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of focusing on one characteristic of an object rather than the object as a whole group of characteristics",
+     "ru": null,
+     "ex": "Abstraction is necessary for the classification of things into genera and species."
+    },
+    {
+     "pos": "noun",
+     "def": "The taking surreptitiously for one's own use part of the property of another; purloining",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "abstract"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:professionalism",
+   "en": "professionalism",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "профессионализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the expertness characteristic of a professional person",
+     "ru": "профессионализм"
+    },
+    {
+     "pos": "noun",
+     "def": "The use of professionals rather than amateurs in any sport etc",
+     "ru": "профессионализм"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:alienate",
+   "en": "alienate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отчуждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "transfer property or ownership",
+     "ru": "отчуждать"
+    },
+    {
+     "pos": "verb",
+     "def": "arouse hostility or indifference in where there had formerly been love, affection, or friendliness",
+     "ru": "отчуждать; отчудить"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause one to feel unable to relate",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gourmet",
+   "en": "gourmet",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "гурман; гастроном",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a food is gourmet, it is of superior quality",
+     "ru": "гурман; гастроном",
+     "ex": "We need to go to the gourmet grocery store to get the exotic ingredients for this recipe."
+    },
+    {
+     "pos": "noun",
+     "def": "A gourmet is a connoisseur in food",
+     "ru": "гастроном; гурман"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:outpatient",
+   "en": "outpatient",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "амбулаторный больной",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a patient who does not reside in the hospital where they are being treated",
+     "ru": "амбулаторный больной"
+    },
+    {
+     "pos": "adj",
+     "def": "Provided without requiring an overnight stay by the patient",
+     "ru": "амбулаторный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inpatient"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pertinent",
+   "en": "pertinent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "уместный; подходящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is pertinent, it is relevant and important",
+     "ru": "уместный; подходящий"
+    },
+    {
+     "pos": "noun",
+     "def": "A right that attaches to land, in Scots law",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

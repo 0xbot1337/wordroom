@@ -1,0 +1,706 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:foreword",
+   "en": "foreword",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "предисловие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short introductory essay preceding the text of a book",
+     "ru": "предисловие"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "preface"
+    ],
+    "ant": [
+     "conclusion",
+     "afterword",
+     "epilogue",
+     "last word"
+    ],
+    "fam": [
+     "word",
+     "fore"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sine",
+   "en": "sine",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "синус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sine is the ratio of the side opposite an angle to the length of the hypotenuse",
+     "ru": "синус"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "sin"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:anesthetic",
+   "en": "anesthetic",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "анестезирующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing anesthesia; reducing pain sensitivity",
+     "ru": "анестезирующий"
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by insensibility",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A substance administered to reduce the perception of pain or to induce numbness for surgery and may render the recipient unconscious",
+     "ru": "обезболивающее"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "anesthesia"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:resultant",
+   "en": "resultant",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "равнодействующая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something that results",
+     "ru": "равнодействующая"
+    },
+    {
+     "pos": "noun",
+     "def": "A vector that is the vector sum of multiple vectors",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "occurring with or following as a consequence",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "result"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:esquire",
+   "en": "esquire",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "кавалер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gentleman who attends or escorts a lady in public",
+     "ru": "кавалер"
+    },
+    {
+     "pos": "noun",
+     "def": "A lawyer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A male member of the gentry ranking below a knight",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An honorific sometimes placed after a man's name",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "page"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:contraband",
+   "en": "contraband",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "контрабанда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Contraband is goods that are illicit or illegal to have",
+     "ru": "контрабанда"
+    },
+    {
+     "pos": "noun",
+     "def": "Any goods which are illicit or illegal to possess",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A black slave during the American Civil War who had escaped to, or been captured by, Union forces",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Prohibited from being traded",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:barista",
+   "en": "barista",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "бариста",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A barista is a person who prepares coffee in a cafe for customers",
+     "ru": "бариста"
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a barista",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:diaphragm",
+   "en": "diaphragm",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "диафрагма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(anatomy) a muscular partition separating the abdominal and thoracic cavities; functions in respiration",
+     "ru": "диафрагма",
+     "ex": "thoracic diaphragm"
+    },
+    {
+     "pos": "noun",
+     "def": "electro-acoustic transducer that vibrates to receive or produce sound waves",
+     "ru": "мембрана; диффузор",
+     "ex": "acoustic diaphragm"
+    },
+    {
+     "pos": "noun",
+     "def": "A flexible membrane separating two chambers and fixed around its periphery that distends into one or other chamber as the difference in the pressure…",
+     "ru": "мембрана; диафрагма"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various membranes or sheets of muscle or ligament which separate one cavity from another",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce lens aperture using an optical diaphragm",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a diaphragm, for example by vibrating",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "stop"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pillage",
+   "en": "pillage",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "грабёж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of pillaging",
+     "ru": "грабёж"
+    },
+    {
+     "pos": "noun",
+     "def": "The spoils of war",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To loot or plunder by force, especially in time of war",
+     "ru": "грабить"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "booty",
+     "plunder",
+     "prize",
+     "swag",
+     "robbery"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:foyer",
+   "en": "foyer",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "фойе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A foyer is an entrance hall or other open area in a building used by the public, especially a hotel or theatre",
+     "ru": "фойе",
+     "ex": "We had a drink in the foyer waiting for the play to start."
+    },
+    {
+     "pos": "noun",
+     "def": "Such a space in a residence (house or apartment)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The crucible or basin in a furnace which receives the molten metal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hostel offering accommodation and work opportunities to homeless young people",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vestibule",
+     "hall",
+     "lobby"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:informally",
+   "en": "informally",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "неофициально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In an irregular or informal manner; without the usual forms",
+     "ru": "неофициально",
+     "ex": "informally dressed"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "formally"
+    ],
+    "fam": [
+     "informal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:theorize",
+   "en": "theorize",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "теоретизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "construct a theory about",
+     "ru": "теоретизировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To speculate",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "suppose",
+     "speculate",
+     "conjecture",
+     "hypothesize"
+    ],
+    "ant": [],
+    "fam": [
+     "theory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:beset",
+   "en": "beset",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "осаждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "assail or attack on all sides",
+     "ru": "осаждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To decorate (someone or something) by surrounding with accessories, etc",
+     "ru": "осадить; осаждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To occupy and block (an entrance, a passage, etc.), especially to prevent people from passing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of dangers, difficulties, enemies, etc.: to negatively affect (someone or something); to trouble",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "besiege",
+     "harry",
+     "plague",
+     "hassle",
+     "chevy",
+     "provoke"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ring-fence",
+   "en": "ring-fence",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "резервировать средства на конкретную цель",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to set money aside and protect it from being used for other purposes",
+     "ru": "резервировать средства на конкретную цель"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:headband",
+   "en": "headband",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "повязка на голове",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a band worn around or over the head",
+     "ru": "повязка на голове"
+    },
+    {
+     "pos": "noun",
+     "def": "A hair accessory, made of a flexible material and curved like a horseshoe, for holding one's hair back",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of fabric attached to the top of the spine of a book; used as decoration and reinforcement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A thin slip of iron on the tympan of a printing press",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fillet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:limelight",
+   "en": "limelight",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "центр внимания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Attention, notice, a starring or central role, present fame; spotlight",
+     "ru": "центр внимания",
+     "ex": "steal the limelight"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of stage lighting once used in theatres and music halls, producing a bright light by the use of incandescent quicklime",
+     "ru": "свет рампы"
+    },
+    {
+     "pos": "noun",
+     "def": "The intense white light produced when heating lime in an oxyhydrogen flame",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to illuminate with limelight",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "spotlight",
+     "glare"
+    ],
+    "ant": [],
+    "fam": [
+     "lime"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:conversational",
+   "en": "conversational",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "разговорный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "characteristic of informal spoken language or conversation",
+     "ru": "разговорный"
+    },
+    {
+     "pos": "adj",
+     "def": "Easy in conversation, chatty",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of engaging in conversation",
+     "ru": null,
+     "ex": "The patient is awake and conversational."
+    },
+    {
+     "pos": "adj",
+     "def": "Involving a two-way exchange of messages, such as between a client and a server",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "colloquial"
+    ],
+    "ant": [],
+    "fam": [
+     "conversation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unknowingly",
+   "en": "unknowingly",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "бессознательно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "without knowledge or intention",
+     "ru": "бессознательно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "unwittingly",
+     "inadvertently"
+    ],
+    "ant": [
+     "knowingly"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sidebar",
+   "en": "sidebar",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "врезка; боковая панель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A short news story printed alongside a larger one",
+     "ru": "врезка"
+    },
+    {
+     "pos": "noun",
+     "def": "A block of information placed at the side of a printed page",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A block of information placed at the side of a webpage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An accessory side note or aside made during a conversation, without changing the scope of the audience",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place (information) into a sidebar, or as if into a sidebar",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "side"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:blemish",
+   "en": "blemish",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "портить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you blemish something, you spoil the appearance of it",
+     "ru": "портить"
+    },
+    {
+     "pos": "verb",
+     "def": "To tarnish (reputation, character, etc.); to defame",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A blemish is a small flaw which spoils the appearance of something",
+     "ru": "дефект; изъян"
+    },
+    {
+     "pos": "noun",
+     "def": "A moral defect; a character flaw",
+     "ru": "позор; пятно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "deface",
+     "disfigure"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

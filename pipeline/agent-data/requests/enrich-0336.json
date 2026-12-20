@@ -1,0 +1,959 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:suspicious",
+   "en": "suspicious",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "подозрительный; сомнительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Arousing suspicion",
+     "ru": "подозрительный; сомнительный",
+     "ex": "His suspicious behaviour brought him to the attention of the police."
+    },
+    {
+     "pos": "adj",
+     "def": "If you are suspicious, you don't trust people. You suspect something or are distrustful",
+     "ru": "подозрительный",
+     "ex": "We know he has a suspicious attitude to get-rich-quick schemes."
+    },
+    {
+     "pos": "adj",
+     "def": "Expressing suspicion",
+     "ru": "подозрительный",
+     "ex": "She gave me a suspicious look."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "shady",
+     "wary",
+     "questionable",
+     "queer"
+    ],
+    "ant": [],
+    "fam": [
+     "suspicion",
+     "suspiciousness",
+     "suspiciously"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:passionate",
+   "en": "passionate",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "пылкий; страстный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is passionate, they have a strong feeling or emotion",
+     "ru": "пылкий; страстный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "passionless"
+    ],
+    "fam": [
+     "passionateness",
+     "passion",
+     "passionately"
+    ],
+    "coll": [
+     "passionate friendship",
+     "passionate kiss"
+    ]
+   }
+  },
+  {
+   "key": "B2:thoroughly",
+   "en": "thoroughly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "тщательно; вполне",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something thoroughly, you do it in a thorough or complete way",
+     "ru": "тщательно; вполне",
+     "ex": "He went out in the rain and came back thoroughly drenched."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "exhaustively"
+    ],
+    "ant": [],
+    "fam": [
+     "thorough"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gross",
+   "en": "gross",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "отвратительный; грубый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Remarkably great, big, vast in an often unpleasant way; (of behaviour) Highly or conspicuously offensive",
+     "ru": "отвратительный; грубый",
+     "ex": "a gross mistake; gross injustice; gross negligence; a gross insult"
+    },
+    {
+     "pos": "adj",
+     "def": "Excluding any deductions; including all associated amounts",
+     "ru": "валовой; брутто",
+     "ex": "gross domestic product; gross income; gross weight"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking refinement in behaviour or manner; offending a standard of morality",
+     "ru": "грубый; неприличный"
+    },
+    {
+     "pos": "adj",
+     "def": "Causing disgust",
+     "ru": "отвратительный; омерзительный",
+     "ex": "I threw up all over the bed. It was totally gross."
+    },
+    {
+     "pos": "noun",
+     "def": "A gross is twelve dozen = 144",
+     "ru": "гросс",
+     "ex": "We need to order three gross of Torx screws for next week."
+    },
+    {
+     "pos": "noun",
+     "def": "the entire amount of income before any deductions are made",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "earn before taxes, expenses, etc",
+     "ru": null,
+     "ex": "The movie grossed three million on the first weekend."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "serious",
+     "shameful",
+     "appalling",
+     "egregious",
+     "flagrant",
+     "total"
+    ],
+    "ant": [
+     "net"
+    ],
+    "fam": [
+     "grossness",
+     "grossly"
+    ],
+    "coll": [
+     "in gross",
+     "gross up",
+     "gross out",
+     "gross time",
+     "gross national product"
+    ]
+   }
+  },
+  {
+   "key": "B2:stain",
+   "en": "stain",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пятно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A discolored spot or area caused by spillage or other contact with certain fluids or substances",
+     "ru": "пятно"
+    },
+    {
+     "pos": "noun",
+     "def": "A blemish on one's character or reputation",
+     "ru": "пятно; пятно позора"
+    },
+    {
+     "pos": "noun",
+     "def": "A substance used to soak into a surface and colour it",
+     "ru": "краска; морилка"
+    },
+    {
+     "pos": "noun",
+     "def": "A reagent or dye used to stain microscope specimens so as to make some structures visible",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To coat a surface with a stain",
+     "ru": "красить; морить",
+     "ex": "to stain wood with acids, coloured washes, paint rubbed in, etc."
+    },
+    {
+     "pos": "verb",
+     "def": "If you stain someone's reputation, you taint or tarnish it",
+     "ru": "запятнать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "discoloration",
+     "paint",
+     "colour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ink stain",
+     "coffee stain",
+     "blood stains",
+     "ink stains",
+     "stubborn stain"
+    ]
+   }
+  },
+  {
+   "key": "B2:thrill",
+   "en": "thrill",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "острое ощущение; восторг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trembling or quivering, especially one caused by emotion; a frisson",
+     "ru": "острое ощущение; восторг"
+    },
+    {
+     "pos": "noun",
+     "def": "A cause of sudden excitement; a kick",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A breathing place or hole; a nostril, as of a bird",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A slight quivering of the heart that accompanies a cardiac murmur",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To suddenly excite someone, or to give someone great pleasure; to (figuratively) electrify; to experience such a sensation",
+     "ru": "взволновать"
+    },
+    {
+     "pos": "verb",
+     "def": "To (cause something to) tremble or quiver",
+     "ru": "вызвать дрожь; дрожать"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "charge",
+     "kick",
+     "rush",
+     "bang",
+     "boot",
+     "flush"
+    ],
+    "ant": [],
+    "fam": [
+     "thriller"
+    ],
+    "coll": [
+     "cheap thrill"
+    ]
+   }
+  },
+  {
+   "key": "B2:intimate",
+   "en": "intimate",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "интимный; личный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Closely acquainted; familiar",
+     "ru": "интимный; личный",
+     "ex": "an intimate friend"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is intimate, it is very personal",
+     "ru": "личный",
+     "ex": "an intimate setting"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to details that require great familiarity to know",
+     "ru": null,
+     "ex": "The candidate showed an intimate knowledge of the inner workings of politics."
+    },
+    {
+     "pos": "adj",
+     "def": "Very finely mixed",
+     "ru": null,
+     "ex": "Black powder consists of an intimate mixture of potassium nitrate, charcoal, and sulfur."
+    },
+    {
+     "pos": "verb",
+     "def": "To suggest or disclose (something) discreetly",
+     "ru": "намекать; извещать",
+     "ex": "He intimated that we should leave before the argument escalated."
+    },
+    {
+     "pos": "verb",
+     "def": "To notify",
+     "ru": null,
+     "ex": "I will intimate you when the details are available."
+    },
+    {
+     "pos": "noun",
+     "def": "if somebody is your intimate, he/she is your very close friend",
+     "ru": "близкий друг; близкая подруга",
+     "ex": "Only a couple of intimates had ever read his writing."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "private",
+     "thick"
+    ],
+    "ant": [],
+    "fam": [
+     "intimately"
+    ],
+    "coll": [
+     "intimate area",
+     "intimate parts",
+     "intimate relations",
+     "intimate apparel"
+    ]
+   }
+  },
+  {
+   "key": "B2:spare",
+   "en": "spare",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "запасной; свободный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Being more than what is necessary, or what must be used or reserved; not wanted, or not used; superfluous",
+     "ru": "запасной; свободный",
+     "ex": "I have no spare time."
+    },
+    {
+     "pos": "adj",
+     "def": "Held in reserve, to be used in an emergency",
+     "ru": "запасной",
+     "ex": "a spare anchor; a spare wheel or tyre"
+    },
+    {
+     "pos": "adj",
+     "def": "Scant; not abundant or plentiful",
+     "ru": "умеренный; скудный",
+     "ex": "a spare diet"
+    },
+    {
+     "pos": "adj",
+     "def": "Not occupied or in current use",
+     "ru": null,
+     "ex": "We could rent out the spare room."
+    },
+    {
+     "pos": "verb",
+     "def": "To preserve (someone) from danger or punishment; to forbear to punish, injure, or harm (someone); to show mercy towards",
+     "ru": "щадить; миловать"
+    },
+    {
+     "pos": "verb",
+     "def": "refrain from harming",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of sparing; moderation; restraint",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "trim"
+    ],
+    "ant": [],
+    "fam": [
+     "spareness"
+    ],
+    "coll": [
+     "spare tyre",
+     "spare bedroom",
+     "spare wheel",
+     "spare key"
+    ]
+   }
+  },
+  {
+   "key": "B2:cease",
+   "en": "cease",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "перестать; прекратить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you cease something, you stop doing it",
+     "ru": "перестать; прекратить",
+     "ex": "And with that, his twitching ceased."
+    },
+    {
+     "pos": "verb",
+     "def": "To stop doing (something)",
+     "ru": "прекращать; переставать",
+     "ex": "And with that, he ceased twitching."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "stop",
+     "end",
+     "discontinue",
+     "break",
+     "quit",
+     "finish"
+    ],
+    "ant": [
+     "begin",
+     "continue"
+    ],
+    "fam": [
+     "cessation",
+     "ceasefire",
+     "ceaseless"
+    ],
+    "coll": [
+     "cease trading",
+     "cease operations",
+     "cease to exist"
+    ]
+   }
+  },
+  {
+   "key": "B2:grasp",
+   "en": "grasp",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "понимание; хватка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Understanding",
+     "ru": "понимание; хватка"
+    },
+    {
+     "pos": "noun",
+     "def": "Grip",
+     "ru": null,
+     "ex": "A vagrant gust of wind snatched the note from my grasp."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is accessible; that which is within one's reach or ability",
+     "ru": null,
+     "ex": "The goal is within my grasp."
+    },
+    {
+     "pos": "verb",
+     "def": "If you grasp something, you understand it for the first time",
+     "ru": "понять; понимать",
+     "ex": "I have never been able to grasp the concept of infinity."
+    },
+    {
+     "pos": "verb",
+     "def": "If you grasp something, you hold it tightly in a hand or hands",
+     "ru": "хватать; схватывать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hold",
+     "appreciation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beyond someone's grasp"
+    ]
+   }
+  },
+  {
+   "key": "B2:expedition",
+   "en": "expedition",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "экспедиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A military journey; an enterprise against some enemy or into enemy territory",
+     "ru": "экспедиция"
+    },
+    {
+     "pos": "noun",
+     "def": "An expedition is a long trip that people go on for a specific reason",
+     "ru": null,
+     "ex": "a naval expedition"
+    },
+    {
+     "pos": "noun",
+     "def": "An important or long journey, for example a march or a voyage",
+     "ru": "экспедиция"
+    },
+    {
+     "pos": "noun",
+     "def": "The group of people making such excursion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in a trip or expedition; to travel",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "expeditionary",
+     "expeditious"
+    ],
+    "coll": [
+     "fishing expedition",
+     "hostile expedition",
+     "hunting expedition",
+     "military expedition"
+    ]
+   }
+  },
+  {
+   "key": "B2:mansion",
+   "en": "mansion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "особняк; дворец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mansion is a large house that is usually really expensive",
+     "ru": "особняк; дворец"
+    },
+    {
+     "pos": "noun",
+     "def": "A luxurious flat (apartment)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An apartment building",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An astrological house; a station of the moon",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "house",
+     "sign"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mansion house"
+    ]
+   }
+  },
+  {
+   "key": "B2:therapist",
+   "en": "therapist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "терапевт; психотерапевт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A therapist is someone who is skilled in a particular type of therapy",
+     "ru": "терапевт; психотерапевт"
+    },
+    {
+     "pos": "noun",
+     "def": "A psychotherapist specifically",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "healer"
+    ],
+    "ant": [],
+    "fam": [
+     "therapy"
+    ],
+    "coll": [
+     "physical therapist"
+    ]
+   }
+  },
+  {
+   "key": "B2:fabulous",
+   "en": "fabulous",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "потрясающий; замечательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to fable, myth or legend",
+     "ru": "потрясающий; замечательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of fables; marvelous, extraordinary, incredible",
+     "ru": "невероятный; необычайный"
+    },
+    {
+     "pos": "adj",
+     "def": "When something is fabulous, it is very good, outstanding and wonderful",
+     "ru": "потрясающий"
+    },
+    {
+     "pos": "adj",
+     "def": "Fictional or not believable; made up",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mythical",
+     "fab"
+    ],
+    "ant": [],
+    "fam": [
+     "fable",
+     "fabulously"
+    ],
+    "coll": [
+     "ghetto fabulous"
+    ]
+   }
+  },
+  {
+   "key": "B2:gently",
+   "en": "gently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "нежно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something gently, you do it in a gentle way",
+     "ru": "нежно"
+    },
+    {
+     "pos": "adv",
+     "def": "Without strong force or quickness: softly, lightly",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Quietly: without much noise or motion",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "in a gentle manner",
+     "ru": null,
+     "ex": "gently born"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mildly",
+     "kindly",
+     "tenderly"
+    ],
+    "ant": [
+     "roughly"
+    ],
+    "fam": [
+     "gentle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:separately",
+   "en": "separately",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "отдельно; раздельно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something separately, you do it as individual entities",
+     "ru": "отдельно; раздельно",
+     "ex": "We've been living separately for three years."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "individually",
+     "singly",
+     "severally",
+     "one by one"
+    ],
+    "ant": [],
+    "fam": [
+     "separate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:beneficial",
+   "en": "beneficial",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "полезный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Helpful or good to something or someone",
+     "ru": "полезный",
+     "ex": "Recycling and reusing garbage can be beneficial to the environment."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is beneficial, it helps someone or something",
+     "ru": null,
+     "ex": "the beneficial owner of a company"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to a benefice",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that provides a benefit",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "good",
+     "positive",
+     "useful",
+     "helpful",
+     "advantageous"
+    ],
+    "ant": [
+     "harmless",
+     "innocuous"
+    ],
+    "fam": [
+     "benefit"
+    ],
+    "coll": [
+     "mutually beneficial"
+    ]
+   }
+  },
+  {
+   "key": "B2:outbreak",
+   "en": "outbreak",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вспышка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If there is an outbreak, a disease suddenly appears in an area and spreads",
+     "ru": "вспышка",
+     "ex": "Any epidemic outbreak causes understandable panic."
+    },
+    {
+     "pos": "noun",
+     "def": "If there is an outbreak of something, it suddenly increases",
+     "ru": null,
+     "ex": "There has been an outbreak of vandalism at the school."
+    },
+    {
+     "pos": "noun",
+     "def": "An outburst or sudden eruption, especially of violence and mischief",
+     "ru": null,
+     "ex": "There has been an outbreak of broken windows in the street."
+    },
+    {
+     "pos": "verb",
+     "def": "To burst out or break forth",
+     "ru": "вспыхивать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "eruption",
+     "outburst"
+    ],
+    "ant": [],
+    "fam": [
+     "break"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:arch",
+   "en": "arch",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "арка; свод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A semi-circle shape, like an inverted \"U\"",
+     "ru": "арка; свод"
+    },
+    {
+     "pos": "noun",
+     "def": "Any object having the shape of an arch, from stone bridges and doorways to bows",
+     "ru": "свод; арка"
+    },
+    {
+     "pos": "noun",
+     "def": "A part of the foot, on the bottom, which is shaped like an arch",
+     "ru": "свод; арка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any place covered by an arch; an archway",
+     "ru": null,
+     "ex": "to pass into the arch of a bridge"
+    },
+    {
+     "pos": "adj",
+     "def": "Knowing, clever, mischievous",
+     "ru": "лукавый; игривый",
+     "ex": "I attempted to hide my emotions, but an arch remark escaped my lips."
+    },
+    {
+     "pos": "adj",
+     "def": "Principal; primary",
+     "ru": null,
+     "ex": "They were arch enemies."
+    },
+    {
+     "pos": "verb",
+     "def": "To make into the shape of an arch",
+     "ru": "изгибаться дугой",
+     "ex": "The cat arched its back."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "flat arch",
+     "gill arch",
+     "arch bridge"
+    ]
+   }
+  },
+  {
+   "key": "B2:confess",
+   "en": "confess",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "сознаться; признаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To admit to the truth, particularly in the context of sins or crimes committed",
+     "ru": "сознаться; признаться",
+     "ex": "I confess to spray-painting all over that mural!"
+    },
+    {
+     "pos": "verb",
+     "def": "To disclose or reveal",
+     "ru": "сознаться; исповедоваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To acknowledge faith in; to profess belief in",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To profess one's love",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "squeal",
+     "fink",
+     "acknowledge"
+    ],
+    "ant": [],
+    "fam": [
+     "confession",
+     "confessor"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,832 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:excessive",
+   "en": "excessive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "чрезмерный; излишний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is excessive, it is too much; overly",
+     "ru": "чрезмерный; излишний",
+     "ex": "The movie's excessive use of special effects distracted from the plot."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "unreasonable",
+     "undue"
+    ],
+    "ant": [
+     "insufficient",
+     "deficient"
+    ],
+    "fam": [
+     "exceed",
+     "excessiveness",
+     "excess"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:journalism",
+   "en": "journalism",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "журналистика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the profession of reporting or photographing or editing news stories for one of the media",
+     "ru": "журналистика"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "journalist",
+     "journalistic",
+     "journal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:economist",
+   "en": "economist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "экономист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An economist is an expert in economics, especially one who studies economic information and extracts higher-level information or proposes ideas",
+     "ru": "экономист"
+    },
+    {
+     "pos": "noun",
+     "def": "One concerned with political economy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "economy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:third person",
+   "en": "third person",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "третье лицо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the form of a verb used when the subject of a sentence is not the audience or the one making the statement",
+     "ru": "третье лицо",
+     "ex": "“Is” is the third-person singular of “to be”."
+    },
+    {
+     "pos": "noun",
+     "def": "The words, word-forms, and grammatical structures, taken collectively, that are normally used of people or things other than the speaker or the audience",
+     "ru": null,
+     "ex": "In English, the third person consists of pronouns such as he, she, it, and they, verbs such as is and has, and most nouns."
+    },
+    {
+     "pos": "noun",
+     "def": "A form of storytelling that uses verbs in the third person to show that the storyteller is not a character in the story",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of video game in which the graphical view depicts the player character, rather than the view through the character's eyes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cemetery",
+   "en": "cemetery",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кладбище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place where dead people are buried; a place for graves",
+     "ru": "кладбище"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "graveyard",
+     "churchyard"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tunnel",
+   "en": "tunnel",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тоннель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An underground or underwater passage",
+     "ru": "тоннель"
+    },
+    {
+     "pos": "noun",
+     "def": "A passage through or under some obstacle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a hole made by an animal, usually for shelter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel with a broad mouth at one end, a pipe or tube at the other, for conveying liquor, fluids, etc., into casks, bottles, or other vessels; a funnel",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you tunnel, you make a tunnel",
+     "ru": "проходить"
+    },
+    {
+     "pos": "verb",
+     "def": "To dig a tunnel",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:injection",
+   "en": "injection",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "укол; инъекция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An injection is an instance of getting medicine into the blood of a person or animal",
+     "ru": "укол; инъекция"
+    },
+    {
+     "pos": "noun",
+     "def": "A specimen prepared by injection",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The insertion of program code into an application, URL, hardware, etc.; especially when malicious or when the target is not designed for such insertion",
+     "ru": "внедрение",
+     "ex": "a SQL injection exploit allowing a malicious user to modify a database query"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of inserting materials like concrete grout or gravel by using high pressure pumps",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "inject"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:applicant",
+   "en": "applicant",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кандидат; заявитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An applicant is a person who makes an application for something, often a job",
+     "ru": "кандидат; заявитель",
+     "ex": "Our job advertisement attracted seven applicants."
+    },
+    {
+     "pos": "noun",
+     "def": "A party who initiates legal proceedings against another party",
+     "ru": "заявитель"
+    },
+    {
+     "pos": "noun",
+     "def": "The third coordinate (or z-coordinate) in a three-dimensional coordinate system",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "apply"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tail",
+   "en": "tail",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "хвост; решка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The caudal appendage of an animal that is attached to their posterior and near the anus or cloaca",
+     "ru": "хвост; решка",
+     "ex": "Most primates have a tail and fangs."
+    },
+    {
+     "pos": "noun",
+     "def": "An object or part of an object resembling a tail in shape, such as the thongs on a cat-o'-nine-tails; a strand of material hanging from something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the rear part of an aircraft",
+     "ru": "хвост"
+    },
+    {
+     "pos": "noun",
+     "def": "A tail is a long, thin part on the back end of an animal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hold by the end; said of a timber when it rests upon a wall or other support; with in or into",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you tail someone, you follow them without them noticing; you observe them",
+     "ru": null,
+     "ex": "Tail that car!"
+    },
+    {
+     "pos": "adj",
+     "def": "Limited; abridged; reduced; curtailed",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "head"
+    ],
+    "fam": [],
+    "coll": [
+     "long tail"
+    ]
+   }
+  },
+  {
+   "key": "B2:spur",
+   "en": "spur",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "шпора",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sharp prod fixed to a rider's heel and used to urge a horse onward",
+     "ru": "шпора"
+    },
+    {
+     "pos": "noun",
+     "def": "An appendage or spike pointing rearward, near the foot, for instance that of a rooster",
+     "ru": "шпора"
+    },
+    {
+     "pos": "noun",
+     "def": "A spur is something that encourages or motivates action",
+     "ru": "стимул"
+    },
+    {
+     "pos": "noun",
+     "def": "A jab given with the spurs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prod (especially a horse) on the side or flank, with the intent to urge motion or haste, to gig",
+     "ru": "пришпоривать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you spur someone or something, you encourage or push them to take action",
+     "ru": "подгонять; побуждать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "urging"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "on the spur of the moment"
+    ]
+   }
+  },
+  {
+   "key": "B2:fulfill",
+   "en": "fulfill",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "выполнять; исполнять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To satisfy, carry out, bring to completion (an obligation, a requirement, etc.)",
+     "ru": "выполнять; исполнять",
+     "ex": "You made a promise, son, and now you must fulfill it."
+    },
+    {
+     "pos": "verb",
+     "def": "To obey, follow, comply with (a rule, requirement etc.)",
+     "ru": "удовлетворять",
+     "ex": "Unfortunately, you don't fulfill the criteria for extra grants at the present time."
+    },
+    {
+     "pos": "verb",
+     "def": "To emotionally or artistically satisfy; to develop one's gifts to the fullest",
+     "ru": null,
+     "ex": "This is the most fulfilling work I've ever done."
+    },
+    {
+     "pos": "verb",
+     "def": "To package, distribute, or ship goods",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "action",
+     "fulfil",
+     "accomplish",
+     "execute",
+     "realize",
+     "perform"
+    ],
+    "ant": [],
+    "fam": [
+     "fulfillment",
+     "fulfilment",
+     "unfulfilled"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dental",
+   "en": "dental",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "зубной; стоматологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Dental describes anything to do with the teeth",
+     "ru": "зубной; стоматологический",
+     "ex": "dental care"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or concerning dentistry",
+     "ru": "стоматологический"
+    },
+    {
+     "pos": "adj",
+     "def": "Articulated with the tip or blade of the tongue: coronal",
+     "ru": "зубной"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to the teeth",
+     "ru": null,
+     "ex": "dental fricative"
+    },
+    {
+     "pos": "noun",
+     "def": "Cleaning and polishing of an animal's teeth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dental sound",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dentistry"
+    ],
+    "coll": [
+     "dental care",
+     "dental gold",
+     "dental pick",
+     "dental engine",
+     "dental calculus"
+    ]
+   }
+  },
+  {
+   "key": "B2:rider",
+   "en": "rider",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "всадник; наездник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rider is a person who is riding or who can ride a horse, bike, motorcycle, etc",
+     "ru": "всадник; наездник"
+    },
+    {
+     "pos": "noun",
+     "def": "An old Dutch gold coin with the figure of a man on horseback stamped upon it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A motorcycle enthusiast; a motorcycle club member",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone riding in a vehicle; a passenger on public transport",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "horseman"
+    ],
+    "ant": [],
+    "fam": [
+     "ride"
+    ],
+    "coll": [
+     "night rider",
+     "freedom rider"
+    ]
+   }
+  },
+  {
+   "key": "B2:ash",
+   "en": "ash",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пепел; зола",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The solid remains of a fire",
+     "ru": "пепел; зола"
+    },
+    {
+     "pos": "noun",
+     "def": "Human (or animal) remains after cremation",
+     "ru": null,
+     "ex": "The urn containing his ashes was eventually removed to a closet."
+    },
+    {
+     "pos": "noun",
+     "def": "Fine particles from a volcano, volcanic ash",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The nonaqueous remains of a material subjected to any complete oxidation process",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce to a residue of ash. See ashing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mark (someone) with an ashen cross on the forehead to observe Ash Wednesday",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ash tree"
+    ],
+    "ant": [
+     "organism"
+    ],
+    "fam": [
+     "ashy",
+     "ashen"
+    ],
+    "coll": [
+     "ash bin",
+     "volcanic ash",
+     "white ash",
+     "ash wednesday"
+    ]
+   }
+  },
+  {
+   "key": "B2:alert",
+   "en": "alert",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "предупреждать; оповещать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To give warning to",
+     "ru": "предупреждать; оповещать"
+    },
+    {
+     "pos": "noun",
+     "def": "An alarm",
+     "ru": "тревога; сигнализация"
+    },
+    {
+     "pos": "noun",
+     "def": "A notification; something that is observed",
+     "ru": "предупреждение; оповещение"
+    },
+    {
+     "pos": "adj",
+     "def": "To be alert is to be awake; attentive",
+     "ru": "внимательный; бдительный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "alarm"
+    ],
+    "ant": [],
+    "fam": [
+     "alertness"
+    ],
+    "coll": [
+     "on alert",
+     "alert five",
+     "blue alert"
+    ]
+   }
+  },
+  {
+   "key": "B2:openly",
+   "en": "openly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "открыто; явно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in an open way",
+     "ru": "открыто; явно"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "publicly"
+    ],
+    "ant": [
+     "clearly",
+     "apparently",
+     "evidently",
+     "blatantly"
+    ],
+    "fam": [
+     "open"
+    ],
+    "coll": [
+     "communicate openly",
+     "flirt openly"
+    ]
+   }
+  },
+  {
+   "key": "B2:thesis",
+   "en": "thesis",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тезис; диссертация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A proposition or statement supported by arguments",
+     "ru": "тезис; диссертация"
+    },
+    {
+     "pos": "noun",
+     "def": "A lengthy essay written to establish the validity of a thesis (sense 1.1)",
+     "ru": "диссертация; дипломная работа"
+    },
+    {
+     "pos": "noun",
+     "def": "A conjecture, especially one too vague to be formally stated or verified but useful as a working convention",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An affirmation, or distinction from a supposition or hypothesis",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "conflict thesis",
+     "graduate thesis"
+    ]
+   }
+  },
+  {
+   "key": "B2:manipulate",
+   "en": "manipulate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "манипулировать; влиять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you manipulate something, you operate or control it, usually with your hands",
+     "ru": "манипулировать; влиять",
+     "ex": "manipulate data"
+    },
+    {
+     "pos": "verb",
+     "def": "hold something in one's hands and move it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use the hands, especially in scientific experiments",
+     "ru": "управлять; манипулировать"
+    },
+    {
+     "pos": "verb",
+     "def": "influence or control shrewdly or deviously",
+     "ru": null,
+     "ex": "cleverly manipulate"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "manipulation",
+     "manipulative",
+     "manipulator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:glow",
+   "en": "glow",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сияние; свечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of heat and light being emitted by a hot object",
+     "ru": "сияние; свечение"
+    },
+    {
+     "pos": "noun",
+     "def": "A state of brightness or warmth of colour; specifically, a reddish colour on a person's face indicating health or youth; a flush",
+     "ru": "сияние; свечение",
+     "ex": "He had a bright red glow on his face."
+    },
+    {
+     "pos": "noun",
+     "def": "A state of heat being emitted by a person or an animal's body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A state of light being emitted by something which is not hot; luminescence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To emit heat and light without a flame",
+     "ru": "светиться; рдеть",
+     "ex": "Iron glows red hot when heated to near its melting point."
+    },
+    {
+     "pos": "verb",
+     "def": "emit a steady even light without flames",
+     "ru": "светиться; сиять"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "freshness",
+     "shine",
+     "blaze"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "glow lamp",
+     "glow tube",
+     "golden glow"
+    ]
+   }
+  },
+  {
+   "key": "B2:ideology",
+   "en": "ideology",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "идеология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ideology is the set of beliefs behind a movement, religion, political group, etc",
+     "ru": "идеология",
+     "ex": "A dictatorship bans things, that do not conform to its ideology, to secure its reign."
+    },
+    {
+     "pos": "noun",
+     "def": "The study of the origin and nature of ideas",
+     "ru": "идеология"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ideological",
+     "ideologically",
+     "ideologue"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

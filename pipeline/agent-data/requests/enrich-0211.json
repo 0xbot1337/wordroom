@@ -1,0 +1,956 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:teacup",
+   "en": "teacup",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "чайная чашка; чашка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small cup, usually with a handle, commonly used for drinking tea; normally sits in a saucer as part of a tea set",
+     "ru": "чайная чашка; чашка"
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of measure; a teacupful",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an animal, smaller than average",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a storm in a teacup"
+    ]
+   }
+  },
+  {
+   "key": "C2:rucksack",
+   "en": "rucksack",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рюкзак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bag carried by a strap on your back or shoulder",
+     "ru": "рюкзак"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "backpack"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:teapot",
+   "en": "teapot",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "чайник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A teapot is a vessel for brewing and serving tea",
+     "ru": "чайник",
+     "ex": "She poured the tea from a small porcelain teapot."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:selection",
+   "en": "selection",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "выбор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Selection is a process where the best adapted life forms survive and the others die out",
+     "ru": "выбор",
+     "ex": "The large number of good candidates made selection difficult."
+    },
+    {
+     "pos": "noun",
+     "def": "A person makes a selection when a person chooses a smaller number of things from a larger group of things",
+     "ru": "выбор",
+     "ex": "My final selection was a 1934 Chateau Lafite."
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of items taken from a larger collection",
+     "ru": "подборка; выборка",
+     "ex": "I've brought a selection of fine cheeses to go with your wine."
+    },
+    {
+     "pos": "noun",
+     "def": "A musical piece",
+     "ru": null,
+     "ex": "For my next selection, I'll play Happy Birthday in F-sharp minor."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "choice",
+     "option",
+     "pick"
+    ],
+    "ant": [],
+    "fam": [
+     "select"
+    ],
+    "coll": [
+     "group selection",
+     "individual selection",
+     "positive selection",
+     "wide selection",
+     "random selection",
+     "selection committee"
+    ]
+   }
+  },
+  {
+   "key": "B1:transportation",
+   "en": "transportation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "транспорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A means or manner of conveyance; a system of conveyance",
+     "ru": "транспорт",
+     "ex": "Nice transportation, dude, but your brake lights are busted."
+    },
+    {
+     "pos": "noun",
+     "def": "Transportation is the system or vehicles used to move people or things from one place to another",
+     "ru": null,
+     "ex": "We have to get people out of their cars and encourage them to use alternative forms of transportation."
+    },
+    {
+     "pos": "noun",
+     "def": "Deportation to a penal colony",
+     "ru": "ссылка",
+     "ex": "Mulligan's sentence was commuted from death to transportation."
+    },
+    {
+     "pos": "noun",
+     "def": "A ticket or fare",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "transit"
+    ],
+    "ant": [],
+    "fam": [
+     "transport"
+    ],
+    "coll": [
+     "public transportation",
+     "transportation car",
+     "transportation network",
+     "mass transportation"
+    ]
+   }
+  },
+  {
+   "key": "B1:minority",
+   "en": "minority",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "меньшинство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any subgroup that does not form a numerical majority",
+     "ru": "меньшинство",
+     "ex": "Most people agreed, but a sizable minority were upset by the decision."
+    },
+    {
+     "pos": "noun",
+     "def": "Minority is the state of being a minor, not an adult",
+     "ru": "несовершеннолетие"
+    },
+    {
+     "pos": "noun",
+     "def": "The state or condition of being smaller, inferior, or subordinate to something or someone else; lesserness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A minority is a member of an ethnic group that does not have political or social power",
+     "ru": null,
+     "ex": "The company claims it has hired several minorities since the complaint was lodged."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to a minority",
+     "ru": null,
+     "ex": "They hold a minority interest in the company."
+    },
+    {
+     "pos": "adj",
+     "def": "Empowered by or representing a minority (usually a plurality) of votes cast, legislative seats, etc., rather than an outright majority thereof",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "majority"
+    ],
+    "fam": [
+     "minor"
+    ],
+    "coll": [
+     "minority government",
+     "minority group",
+     "minority report",
+     "model minority"
+    ]
+   }
+  },
+  {
+   "key": "B1:rail",
+   "en": "rail",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "перила; рельс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a barrier consisting of a horizontal bar and supports",
+     "ru": "перила; рельс"
+    },
+    {
+     "pos": "noun",
+     "def": "a horizontal bar (usually of wood or metal)",
+     "ru": "рельс"
+    },
+    {
+     "pos": "noun",
+     "def": "short for railway",
+     "ru": null,
+     "ex": "We travelled to the seaside by rail."
+    },
+    {
+     "pos": "noun",
+     "def": "A conductor maintained at a fixed electrical potential relative to ground, to which other circuit components are connected",
+     "ru": null,
+     "ex": "ISA devices draw power from the +5 V, −5 V, +12 V, and −12 V rails of the power supply unit."
+    },
+    {
+     "pos": "verb",
+     "def": "If you rail, you travel by railway",
+     "ru": "ругать"
+    },
+    {
+     "pos": "verb",
+     "def": "enclose with rails",
+     "ru": null,
+     "ex": "They ought to rail off the playground."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "derail"
+    ],
+    "coll": [
+     "by rail",
+     "live rail",
+     "power rail",
+     "light rail",
+     "rail network"
+    ]
+   }
+  },
+  {
+   "key": "B1:critic",
+   "en": "critic",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "критик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who appraises the works of others",
+     "ru": "критик",
+     "ex": "Following its publication, the novel received widespread acclaim from literary critics."
+    },
+    {
+     "pos": "noun",
+     "def": "A specialist in judging works of art",
+     "ru": "критик"
+    },
+    {
+     "pos": "noun",
+     "def": "One who criticizes; a person who finds fault",
+     "ru": "критик; критикан"
+    },
+    {
+     "pos": "noun",
+     "def": "An opponent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "criticize",
+     "critical"
+    ],
+    "coll": [
+     "food critic",
+     "inner critic",
+     "harsh critic",
+     "armchair critic"
+    ]
+   }
+  },
+  {
+   "key": "B1:resort",
+   "en": "resort",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "курорт; убежище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Buildings in a scenic area where people can go on vacation or to relax; resorts are like hotels that provide extra entertainment to their guests",
+     "ru": "курорт; убежище"
+    },
+    {
+     "pos": "noun",
+     "def": "Recourse, refuge ",
+     "ru": null,
+     "ex": "to have resort to violence"
+    },
+    {
+     "pos": "noun",
+     "def": "A subdivision of Suriname; a division of the country's districts",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "have recourse to",
+     "ru": "прибегать к (чему-либо)"
+    },
+    {
+     "pos": "verb",
+     "def": "To fall back; to revert",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ski resort",
+     "last resort",
+     "resort area",
+     "resort hotel",
+     "seaside resort"
+    ]
+   }
+  },
+  {
+   "key": "B1:acquire",
+   "en": "acquire",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "приобрести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you acquire something, you buy or get it",
+     "ru": "приобрести",
+     "ex": "to acquire a skill"
+    },
+    {
+     "pos": "verb",
+     "def": "To get",
+     "ru": "добыть; добывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To become affected by an illness",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To sample signals and convert them into digital values",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "get"
+    ],
+    "ant": [
+     "lose",
+     "abandon"
+    ],
+    "fam": [
+     "acquisition"
+    ],
+    "coll": [
+     "acquire a language",
+     "acquire a taste for something",
+     "acquire knowledge"
+    ]
+   }
+  },
+  {
+   "key": "B1:primarily",
+   "en": "primarily",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "главным образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Primarily means mostly",
+     "ru": "главным образом"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chiefly",
+     "mainly",
+     "principally"
+    ],
+    "ant": [],
+    "fam": [
+     "primary"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:compound",
+   "en": "compound",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "соединение; смесь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An enclosure within which workers, prisoners, or soldiers are confined",
+     "ru": "соединение; смесь"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of buildings where members of the same extended family live together",
+     "ru": "комплекс; компаунд"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything made by combining several things",
+     "ru": "сочетание; соединение"
+    },
+    {
+     "pos": "noun",
+     "def": "An enclosure for secure storage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form (a resulting mixture) by combining different elements, ingredients, or parts; to mingle with something else",
+     "ru": "соединять",
+     "ex": "to compound a medicine"
+    },
+    {
+     "pos": "verb",
+     "def": "To come to terms of agreement; to settle by a compromise",
+     "ru": null,
+     "ex": "to compound with someone / for something"
+    },
+    {
+     "pos": "adj",
+     "def": "composed of more than one part",
+     "ru": "сложный; составной",
+     "ex": "a compound word"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "prison",
+     "jail",
+     "pen",
+     "pound"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "compound eye",
+     "compound leaf",
+     "compound lens"
+    ]
+   }
+  },
+  {
+   "key": "B1:tissue",
+   "en": "tissue",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ткань; салфетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Thin, woven, gauzelike fabric",
+     "ru": "ткань; салфетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of tissue is a sheet of paper that can absorb very well",
+     "ru": "салфетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A fine transparent silk material, used for veils, etc.; specifically, cloth interwoven with gold or silver threads, or embossed with figures",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Absorbent paper as material",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form tissue of; to interweave",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To have the contents of an injection or intravenous drip leak into the tissue as a result of a ruptured or punctured vein",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fatty tissue",
+     "nerve tissue",
+     "plant tissue",
+     "soft tissue",
+     "muscle tissue"
+    ]
+   }
+  },
+  {
+   "key": "B1:inspire",
+   "en": "inspire",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "вдохновить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To infuse into; to affect, as with a superior or supernatural influence; to fill with what animates, enlivens or exalts; to communicate inspiration to",
+     "ru": "вдохновить",
+     "ex": "Elders should inspire children with sentiments of virtue."
+    },
+    {
+     "pos": "verb",
+     "def": "supply the inspiration for",
+     "ru": "внушить; внушать"
+    },
+    {
+     "pos": "verb",
+     "def": "To infuse by breathing, or as if by breathing",
+     "ru": "вдохнуть; вдыхать"
+    },
+    {
+     "pos": "verb",
+     "def": "draw in (air)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "animate"
+    ],
+    "ant": [],
+    "fam": [
+     "inspiration"
+    ],
+    "coll": [
+     "be inspired by something",
+     "inspire fear",
+     "inspire confidence"
+    ]
+   }
+  },
+  {
+   "key": "B1:pit",
+   "en": "pit",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "яма; ямка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pit is a big hole in the ground",
+     "ru": "яма; ямка",
+     "ex": "The meadow around the town is full of old pits."
+    },
+    {
+     "pos": "noun",
+     "def": "An area at a racetrack used for refueling and repairing the vehicles during a race",
+     "ru": null,
+     "ex": "Two drivers have already gone into the pit this early in the race."
+    },
+    {
+     "pos": "noun",
+     "def": "A mine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The section of a marching band containing mallet percussion instruments and other large percussion instruments too large to be marched, such as the tam-tam",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something is pitted, it is marked with little hollows",
+     "ru": "класть",
+     "ex": "Exposure to acid rain pitted the metal."
+    },
+    {
+     "pos": "verb",
+     "def": "To bring (something) into opposition with something else",
+     "ru": null,
+     "ex": "Are you ready to pit your wits against one of the world's greatest puzzles?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cavity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tar pit",
+     "fire pit",
+     "pit stop",
+     "dig a pit"
+    ]
+   }
+  },
+  {
+   "key": "B1:dramatic",
+   "en": "dramatic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "драматический; драматичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is dramatic, it is large and sudden",
+     "ru": "драматический; драматичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Striking in appearance or effect",
+     "ru": null,
+     "ex": "a dramatic view of the Alps"
+    },
+    {
+     "pos": "adj",
+     "def": "Tending to exaggerate in order to get attention",
+     "ru": null,
+     "ex": "You're not bleeding out; the knife barely scratched your skin. Stop being so dramatic!"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a powerful, expressive singing voice",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "lyric",
+     "undramatic"
+    ],
+    "fam": [
+     "drama",
+     "dramatically"
+    ],
+    "coll": [
+     "dramatic present",
+     "dramatic beat",
+     "dramatic structure",
+     "dramatic license",
+     "dramatic change",
+     "dramatic improvement",
+     "dramatic increase"
+    ]
+   }
+  },
+  {
+   "key": "A2:automatic",
+   "en": "automatic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "автоматический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of operating without external control or intervention",
+     "ru": "автоматический",
+     "ex": "The automatic clothes washer was a great labor-saving device."
+    },
+    {
+     "pos": "adj",
+     "def": "without volition or conscious control",
+     "ru": "механический; автоматический",
+     "ex": "The reaction was automatic: flight!"
+    },
+    {
+     "pos": "adj",
+     "def": "An autoloader; a semi-automatic or self-loading pistol, as opposed to a revolver or other manually actuated handgun",
+     "ru": "автоматический",
+     "ex": "The US Army adopted John Browning's M1911 pistol as its sidearm, chambered in.45 ACP (Automatic Colt Pistol)."
+    },
+    {
+     "pos": "adj",
+     "def": "Necessary, inevitable, prescribed by logic, law, etc",
+     "ru": null,
+     "ex": "Spitting at another player means an automatic red card."
+    },
+    {
+     "pos": "noun",
+     "def": "A car that changes the gear by itself is called an automatic",
+     "ru": "автомат",
+     "ex": "I never learned to drive a stick. I can only drive an automatic."
+    },
+    {
+     "pos": "noun",
+     "def": "A semi-automatic pistol",
+     "ru": "автомат",
+     "ex": "The G-men raiding the speakeasy were equipped with.45 automatics, while the local policemen were carrying revolvers and shotguns."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "manual"
+    ],
+    "fam": [
+     "automaton",
+     "automatically"
+    ],
+    "coll": [
+     "automatic door",
+     "automatic writing",
+     "automatic pilot",
+     "automatic programming",
+     "automatic payment",
+     "automatic reaction",
+     "automatic transmission"
+    ]
+   }
+  },
+  {
+   "key": "B1:organic",
+   "en": "organic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "органический; натуральный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is organic, it is related to or derived from living organisms",
+     "ru": "органический; натуральный"
+    },
+    {
+     "pos": "adj",
+     "def": "If food or its products are organic, it is produced in an environment that does not artificial chemicals or pesticides",
+     "ru": "натуральный; органический"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is organic, it is related to an organ of a living organism",
+     "ru": "органический"
+    },
+    {
+     "pos": "adj",
+     "def": "If a chemical is organic, it is relating to or contains the compounds of carbon",
+     "ru": "органический"
+    },
+    {
+     "pos": "noun",
+     "def": "An organic compound",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organic food",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "functional",
+     "inorganic"
+    ],
+    "fam": [
+     "organ",
+     "organism",
+     "organically"
+    ],
+    "coll": [
+     "organic law",
+     "organic food",
+     "organic matter",
+     "organic growth",
+     "certified organic",
+     "organic farming",
+     "organic chemistry"
+    ]
+   }
+  },
+  {
+   "key": "B1:dealer",
+   "en": "dealer",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дилер; торговец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who deals in goods, especially automobiles; a middleman",
+     "ru": "дилер; торговец",
+     "ex": "That used car dealer gave me a great deal on my 1962 rusted-out Volkswagen bug!"
+    },
+    {
+     "pos": "noun",
+     "def": "A particular type of stock broker or trader",
+     "ru": "дилер; маклер"
+    },
+    {
+     "pos": "noun",
+     "def": "The person who deals the cards in a card game",
+     "ru": "сдающий; раздающий"
+    },
+    {
+     "pos": "noun",
+     "def": "A dealer deals or sells things",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trader",
+     "monger",
+     "bargainer",
+     "salesman"
+    ],
+    "ant": [],
+    "fam": [
+     "deal",
+     "dealership"
+    ],
+    "coll": [
+     "art dealer",
+     "car dealer",
+     "drug dealer",
+     "money dealer",
+     "antique dealer"
+    ]
+   }
+  },
+  {
+   "key": "B1:publisher",
+   "en": "publisher",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "издатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A publisher is a person or a company that prints books, magazines, etc. and sells them to people",
+     "ru": "издатель"
+    },
+    {
+     "pos": "noun",
+     "def": "A preacher who is a Jehovah's Witness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A system or component that allows other components (subscribers) to receive notifications of something, such as an event",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pub"
+    ],
+    "ant": [],
+    "fam": [
+     "publish"
+    ],
+    "coll": [
+     "traditional publisher",
+     "desktop publisher",
+     "vanity publisher",
+     "subsidy publisher",
+     "book publisher",
+     "major publisher"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,805 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:ape",
+   "en": "ape",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "обезьяна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ape is a primate that doesn't have a tail, including chimpanzees, gorillas, orangutans, gibbons and humans",
+     "ru": "обезьяна"
+    },
+    {
+     "pos": "noun",
+     "def": "An anthropoid of the superfamily Hominoidea, generally larger than monkeys and distinguished from them by having no tail",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who apes; a foolish imitator",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who invests in meme stock, especially one who uses subreddits such as /r/wallstreetbets",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To behave like an ape",
+     "ru": "кривляться; обезьянничать"
+    },
+    {
+     "pos": "verb",
+     "def": "To imitate or mimic, particularly to imitate poorly",
+     "ru": "подражать; имитировать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:comparative",
+   "en": "comparative",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сравнительная степень; сравнительный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A comparative is a form of a comparable adjective. You use it to show that something is \"more big\", \"more good\", etc",
+     "ru": "сравнительная степень"
+    },
+    {
+     "pos": "noun",
+     "def": "Data used to make a comparison",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the comparative form of an adjective or adverb",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to comparison",
+     "ru": "сравнительный",
+     "ex": "He gave us a comparative example to illustrate how the human mind works."
+    },
+    {
+     "pos": "adj",
+     "def": "Comparative study is a form of study that looks at how things are alike and different",
+     "ru": "сравнительный",
+     "ex": "A comparative study between Homo Sapiens and Homo neanderthalensis."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "compare",
+     "comparison",
+     "comparatively"
+    ],
+    "coll": [
+     "absolute comparative",
+     "comparative of equality",
+     "comparative of superiority",
+     "comparative method",
+     "comparative literature",
+     "comparative anatomy"
+    ]
+   }
+  },
+  {
+   "key": "B1:ecology",
+   "en": "ecology",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "экология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the branch of biology concerned with the relations between organisms and their environment",
+     "ru": "экология"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ecological",
+     "ecologist"
+    ],
+    "coll": [
+     "human ecology",
+     "deep ecology",
+     "ecology block",
+     "cultural ecology"
+    ]
+   }
+  },
+  {
+   "key": "B1:basin",
+   "en": "basin",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бассейн; таз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An area of land from which water drains into a common outlet; drainage basin",
+     "ru": "бассейн; таз"
+    },
+    {
+     "pos": "noun",
+     "def": "A wide bowl for washing, sometimes affixed to a wall",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shallow depression in a rock formation, such as an area of down-folded rock that has accumulated a thick layer of sediments",
+     "ru": "бассейн; котлован"
+    },
+    {
+     "pos": "noun",
+     "def": "A depression, natural or artificial, containing water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To create a concavity or depression in",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To serve as or become a basin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sink"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "basin cut",
+     "model basin",
+     "river basin"
+    ]
+   }
+  },
+  {
+   "key": "B1:giggle",
+   "en": "giggle",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хихиканье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A high-pitched, silly laugh",
+     "ru": "хихиканье"
+    },
+    {
+     "pos": "noun",
+     "def": "Fun; an amusing episode",
+     "ru": null,
+     "ex": "We put itching powder down his shirt for giggles."
+    },
+    {
+     "pos": "verb",
+     "def": "laugh nervously",
+     "ru": "хихикать; хихикнуть",
+     "ex": "The jokes had them giggling like little girls all evening."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unexpectedly",
+   "en": "unexpectedly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "неожиданно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happened unexpectedly, it happened in an unexpected way",
+     "ru": "неожиданно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "surprisingly"
+    ],
+    "ant": [],
+    "fam": [
+     "unexpected"
+    ],
+    "coll": [
+     "arise unexpectedly"
+    ]
+   }
+  },
+  {
+   "key": "B1:whichever",
+   "en": "whichever",
+   "pos": "det",
+   "level": "B1+",
+   "ru": "какой угодно; что угодно",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "Which ever; emphatic form of 'which'",
+     "ru": "какой угодно; что угодно",
+     "ex": "Good heavens! Whichever button did you press to make that happen?!"
+    },
+    {
+     "pos": "det",
+     "def": "You use whichever when it doesn't matter which thing",
+     "ru": null,
+     "ex": "It won't work, whichever buttons you press."
+    },
+    {
+     "pos": "det",
+     "def": "Any or either... that; the... that",
+     "ru": null,
+     "ex": "Choose whichever card you like."
+    },
+    {
+     "pos": "det",
+     "def": "According to or depending upon which",
+     "ru": null,
+     "ex": "I'll buy the red shirt or the blue shirt, whichever one is cheaper."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:extinct",
+   "en": "extinct",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "потухший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of customs, ideas, laws and legal rights, offices, organizations, languages, etc.: no longer existing or in use; defunct, discontinued, obsolete",
+     "ru": "потухший",
+     "ex": "Luckily, such ideas about race are extinct in current sociological theory."
+    },
+    {
+     "pos": "adj",
+     "def": "Of feelings, a person's spirit, a state of affairs, etc.: put out, as if like a fire; quenched, suppressed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an animal or plant species or group of species, a group of people, a family, etc., having no living members, representatives, or descendants",
+     "ru": "вымерший",
+     "ex": "Dinosaurs have been extinct for millions of years."
+    },
+    {
+     "pos": "adj",
+     "def": "No longer active",
+     "ru": "потухший",
+     "ex": "Most of the volcanos on this island are now extinct."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "active",
+     "extant",
+     "alive",
+     "agile"
+    ],
+    "fam": [],
+    "coll": [
+     "extinct language"
+    ]
+   }
+  },
+  {
+   "key": "B1:pineapple",
+   "en": "pineapple",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ананас",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tropical plant, Ananas comosus, native to South America, having thirty or more long, spined and pointed leaves surrounding a thick stem",
+     "ru": "ананас"
+    },
+    {
+     "pos": "noun",
+     "def": "A pineapple is a large green-and-brown fruit with yellow flesh",
+     "ru": "ананас"
+    },
+    {
+     "pos": "noun",
+     "def": "The ovoid fruit of the pineapple plant, which has very sweet white or yellow flesh, a tough, spiky shell and a tough, fibrous core",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A web burrfish",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "A common safeword",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pine"
+    ],
+    "coll": [
+     "sea pineapple",
+     "pineapple plant"
+    ]
+   }
+  },
+  {
+   "key": "B1:smoker",
+   "en": "smoker",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "курильщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A smoker is a person who smokes tobacco regularly",
+     "ru": "курильщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A smoker is a person or device that smokes fish or meat",
+     "ru": null,
+     "ex": "a water pipe smoker"
+    },
+    {
+     "pos": "noun",
+     "def": "A smoking car on a train",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An informal social gathering for men only, at which smoking tobacco is allowed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "smoke"
+    ],
+    "coll": [
+     "heavy smoker",
+     "chain smoker"
+    ]
+   }
+  },
+  {
+   "key": "B1:astronomer",
+   "en": "astronomer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "астроном",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An astronomer is a person who studies stars, galaxies and space; a person who studies astronomy",
+     "ru": "астроном"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "astronomy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:poisonous",
+   "en": "poisonous",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "ядовитый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is poisonous, it has enough venom to be considered dangerous",
+     "ru": "ядовитый",
+     "ex": "While highly poisonous to dogs, this substance is completely harmless if ingested by humans."
+    },
+    {
+     "pos": "adj",
+     "def": "Negative, harmful",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "toxic",
+     "venomous"
+    ],
+    "ant": [],
+    "fam": [
+     "poison"
+    ],
+    "coll": [
+     "poisonous compliment",
+     "poisonous snakes"
+    ]
+   }
+  },
+  {
+   "key": "B1:scold",
+   "en": "scold",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "ругать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you scold someone, you angrily tell them that they are doing something bad",
+     "ru": "ругать",
+     "ex": "I advise that you refrain from using that kind of language at home, lest your mother scold you."
+    },
+    {
+     "pos": "verb",
+     "def": "Of birds, to make vocalisations that resemble human scolding",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of birds, to make harsh vocalisations in aggression",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who habitually scolds, in particular a troublesome and angry woman",
+     "ru": "мегера; сварливая женщина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rebuke",
+     "lecture",
+     "jaw",
+     "rag",
+     "reprimand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shaft",
+   "en": "shaft",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "шахта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One of the poles between which a draught animal is harnessed to a vehicle",
+     "ru": "шахта"
+    },
+    {
+     "pos": "noun",
+     "def": "The long, narrow, central body of a spear, arrow, or javelin",
+     "ru": null,
+     "ex": "Her hand slipped off the javelin's shaft towards the spearpoint and that's why her score was lowered."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything cast or thrown as a spear or javelin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The main axis of a feather",
+     "ru": "стержень",
+     "ex": "I had no idea that they removed the feathers' shafts to make the pillows softer!"
+    },
+    {
+     "pos": "verb",
+     "def": "equip with a shaft",
+     "ru": "прилаживать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pole"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "line shaft",
+     "view shaft",
+     "drive shaft",
+     "mine shaft"
+    ]
+   }
+  },
+  {
+   "key": "B2:poker",
+   "en": "poker",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "покер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "fire iron consisting of a metal rod with a handle; used to stir a fire",
+     "ru": "покер"
+    },
+    {
+     "pos": "noun",
+     "def": "One who pokes",
+     "ru": "кочегар"
+    },
+    {
+     "pos": "noun",
+     "def": "A tool like a soldering iron for making poker drawings",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of duck, the pochard",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To poke with a utensil such as a poker or needle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To play poker",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "salamander"
+    ],
+    "ant": [],
+    "fam": [
+     "poke"
+    ],
+    "coll": [
+     "poker up",
+     "poker run",
+     "poker face",
+     "poker die"
+    ]
+   }
+  },
+  {
+   "key": "B2:seizure",
+   "en": "seizure",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "захват; приступ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of taking of a person by force",
+     "ru": "захват; приступ",
+     "ex": "the seizure of a thief, a property, a throne, etc."
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden onset of pain or emotion",
+     "ru": "приступ",
+     "ex": "He felt the seizure of pain when the heart attack began."
+    },
+    {
+     "pos": "noun",
+     "def": "If someone seizes (takes) something from someone by force, or arrests someone, it is a seizure",
+     "ru": null,
+     "ex": "The continued seizure of the car is a violation of my rights."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is seized, or taken possession of; a thing laid hold of, or possessed",
+     "ru": null,
+     "ex": "The seizure includes various belongings taken from his house and his office."
+    },
+    {
+     "pos": "verb",
+     "def": "To experience an epileptic seizure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "taking",
+     "occupation",
+     "takeover",
+     "annexation"
+    ],
+    "ant": [
+     "release",
+     "abandonment"
+    ],
+    "fam": [
+     "seize"
+    ],
+    "coll": [
+     "seizure dog"
+    ]
+   }
+  },
+  {
+   "key": "B2:heroin",
+   "en": "heroin",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "героин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Heroin is very strong and addictive narcotic drug; it is made from opium",
+     "ru": "героин"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:homosexual",
+   "en": "homosexual",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "гомосексуалист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A homosexual is a male sexually attracted to males or a female attracted to females",
+     "ru": "гомосексуалист"
+    },
+    {
+     "pos": "adj",
+     "def": "Homosexual is the quality of being sexually attracted to people of the same sex",
+     "ru": "гомосексуальный",
+     "ex": "No, it wouldn't make a difference if the applicant was homosexual."
+    },
+    {
+     "pos": "adj",
+     "def": "Between two people of the same sex; gay",
+     "ru": null,
+     "ex": "Most western countries have repealed laws against homosexual activity between consenting adults."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gay",
+     "homo"
+    ],
+    "ant": [
+     "heterosexual",
+     "straight"
+    ],
+    "fam": [
+     "homosexuality"
+    ],
+    "coll": [
+     "homosexual marriage",
+     "homosexual panic defense"
+    ]
+   }
+  },
+  {
+   "key": "B2:autistic",
+   "en": "autistic",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "аутистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is autistic, they suffer from autism",
+     "ru": "аутистический"
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by abnormal and unhealthy focus or persistence, and unhealthy hatred of opposition or criticism. Obsessive",
+     "ru": null,
+     "ex": "imagine being this autistic over a fictional character"
+    },
+    {
+     "pos": "noun",
+     "def": "An autistic is a person with autism",
+     "ru": "аутист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "autism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:before long",
+   "en": "before long",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "вскоре",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "soon",
+     "ru": "вскоре",
+     "ex": "They left before long."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

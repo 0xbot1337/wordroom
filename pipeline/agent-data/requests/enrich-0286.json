@@ -1,0 +1,634 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:damaged",
+   "en": "damaged",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "повреждённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "That has suffered damage",
+     "ru": "повреждённый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "injured",
+     "wounded",
+     "faulty",
+     "defective"
+    ],
+    "ant": [
+     "undamaged",
+     "perfect",
+     "complete"
+    ],
+    "fam": [],
+    "coll": [
+     "badly damaged"
+    ]
+   }
+  },
+  {
+   "key": "B1:traffic jam",
+   "en": "traffic jam",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пробка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A situation in which road traffic accumulates until it is stationary or very slow",
+     "ru": "пробка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "parking lot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:grouping",
+   "en": "grouping",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "группировка; группа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "When more than 2 things or people are together, they make a group or grouping",
+     "ru": "группировка"
+    },
+    {
+     "pos": "noun",
+     "def": "Combining into groups",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Shot grouping",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "group"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ness",
+   "en": "ness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "мыс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ness is a promontory or headland, especially one that projects into the sea",
+     "ru": "мыс"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "cape"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:haven",
+   "en": "haven",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "приют; убежище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A haven is a place of safety or refuge",
+     "ru": "приют; убежище"
+    },
+    {
+     "pos": "noun",
+     "def": "A harbour or anchorage protected from the sea",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A peaceful or tranquil place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A certain type of function on sets of vertices in an undirected graph, able to be used by an evader to win a pursuit-evasion game on the graph",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put into, or provide with a haven",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "harbour",
+     "oasis",
+     "refuge",
+     "sanctuary"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tax haven"
+    ]
+   }
+  },
+  {
+   "key": "B1:housework",
+   "en": "housework",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "работа по дому",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Housework is work done in your own home for your family, such as cleaning and cooking",
+     "ru": "работа по дому"
+    },
+    {
+     "pos": "noun",
+     "def": "homework",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "housekeeping"
+    ],
+    "ant": [],
+    "fam": [
+     "house"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:schoolteacher",
+   "en": "schoolteacher",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "школьный учитель; учительница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A teacher working in a school",
+     "ru": "школьный учитель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "school"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:photocopy",
+   "en": "photocopy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ксерокопия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A copy made using a photocopier",
+     "ru": "ксерокопия"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a copy using a photocopier",
+     "ru": "ксерокопировать; отксерокопировать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "copy",
+     "xerox"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gall",
+   "en": "gall",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "галл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Impudence or brazenness; temerity; chutzpah",
+     "ru": "галл"
+    },
+    {
+     "pos": "noun",
+     "def": "A sore on a horse caused by an ill-fitted or ill-adjusted saddle; a saddle sore",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Great misery or physical suffering, likened to the bitterest-tasting of substances",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pit on a surface being cut caused by the friction between the two surfaces exceeding the bond of the material at a point",
+     "ru": "истирание"
+    },
+    {
+     "pos": "verb",
+     "def": "To chafe, to rub or subject to friction; to create a sore on the skin",
+     "ru": "стирать"
+    },
+    {
+     "pos": "verb",
+     "def": "To bother or trouble",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gale"
+    ],
+    "ant": [
+     "kindness",
+     "shyness"
+    ],
+    "fam": [
+     "gallstone"
+    ],
+    "coll": [
+     "gall bladder"
+    ]
+   }
+  },
+  {
+   "key": "B1:motherland",
+   "en": "motherland",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "родина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The country of one's birth",
+     "ru": "родина",
+     "ex": "After many years abroad, he returned to his motherland."
+    },
+    {
+     "pos": "noun",
+     "def": "The country of one's ancestors",
+     "ru": "родина; отчизна"
+    },
+    {
+     "pos": "noun",
+     "def": "Country of origin",
+     "ru": "родина",
+     "ex": "The soldiers were encouraged to defend their motherland."
+    },
+    {
+     "pos": "noun",
+     "def": "Mother country in contrast to its colonies",
+     "ru": "родина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "homeland",
+     "fatherland"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:intermission",
+   "en": "intermission",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "антракт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A break, especially between two performances or sessions, such as at a concert, play, seminar, or religious assembly",
+     "ru": "антракт",
+     "ex": "We ordered some drinks for the intermission."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spelling",
+   "en": "spelling",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "орфография",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The way letters are used to write a word; the way a word is spelled",
+     "ru": "орфография"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific spelling of a word",
+     "ru": "орфография; правописание"
+    },
+    {
+     "pos": "noun",
+     "def": "The manner of spelling of words; correct spelling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spelling test or spelling bee",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spell"
+    ],
+    "coll": [
+     "correct spelling"
+    ]
+   }
+  },
+  {
+   "key": "B1:nervousness",
+   "en": "nervousness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "нервность; нервозность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nervousness is the state or quality of being nervous",
+     "ru": "нервность; нервозность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nervous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:duvet",
+   "en": "duvet",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пуховое одеяло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A quilt or usually flat cloth bag with a filling (traditionally down) and usually an additional washable cover, used instead of blankets",
+     "ru": "пуховое одеяло",
+     "ex": "He pulled the thick duvet over his head to block out the morning light."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "quilt",
+     "comforter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tasteless",
+   "en": "tasteless",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "безвкусный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is tasteless, it does not have any flavor; it is bland",
+     "ru": "безвкусный",
+     "ex": "They accused the cook of being a hack, claiming that the soup was tasteless."
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is tasteless, they are not delicate or refined; they are unbecoming",
+     "ru": "безвкусный; бестактный",
+     "ex": "They accused the designer of being a tasteless hack."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tasteful",
+     "tasty"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:weather forecast",
+   "en": "weather forecast",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "прогноз погоды",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prediction of future weather, often for a specific locality, in a newspaper or on the radio or television",
+     "ru": "прогноз погоды",
+     "ex": "It may be sunny today, but the weather forecast is predicting rain for tomorrow."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "weather report"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:uninterested",
+   "en": "uninterested",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "безучастный; равнодушный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not having or showing interest",
+     "ru": "безучастный; равнодушный",
+     "ex": "I was uninterested in the TV program, so I read a book instead."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "interested"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:frozen",
+   "en": "frozen",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "замёрзший; замороженный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having undergone the process of freezing; in ice form",
+     "ru": "замёрзший; замороженный",
+     "ex": "The mammoth has been frozen for ten thousand years."
+    },
+    {
+     "pos": "adj",
+     "def": "Immobilized",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an account or assets, in a state such that transactions are not allowed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Retaining an older, obsolete syntax of an earlier version of a language, which now operates only on a specific word or phrase",
+     "ru": null,
+     "ex": "\"Dice\" is a frozen plural."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unfrozen"
+    ],
+    "fam": [],
+    "coll": [
+     "frozen pond",
+     "frozen lake",
+     "frozen yogurt"
+    ]
+   }
+  },
+  {
+   "key": "B1:doze",
+   "en": "doze",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "дрёма; дремать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A doze is a light, short sleep or nap",
+     "ru": "дрёма",
+     "ex": "I felt much better after a short doze."
+    },
+    {
+     "pos": "verb",
+     "def": "If you doze, you sleep lightly or briefly",
+     "ru": "дремать; прикорнуть",
+     "ex": "I didn’t sleep very well, but I think I may have dozed a bit."
+    },
+    {
+     "pos": "verb",
+     "def": "To make dull; to stupefy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sleep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:interviewee",
+   "en": "interviewee",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "интервьюируемый",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interviewee is a person who is answering questions in an interview",
+     "ru": "интервьюируемый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "interview"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,612 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:private school",
+   "en": "private school",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "частная школа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a school established and controlled privately and supported by endowment and tuition",
+     "ru": "частная школа"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:despicable",
+   "en": "despicable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "презренный; жалкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A despicable person is someone who deserves to be despised",
+     "ru": "презренный; жалкий"
+    },
+    {
+     "pos": "noun",
+     "def": "A wretched or wicked person",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "vile",
+     "ugly",
+     "worthless",
+     "wretched",
+     "unworthy",
+     "slimy"
+    ],
+    "ant": [
+     "honorable"
+    ],
+    "fam": [
+     "despise"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gambler",
+   "en": "gambler",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "игрок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gambler is a person who gambles",
+     "ru": "игрок"
+    },
+    {
+     "pos": "noun",
+     "def": "One who takes significant risks",
+     "ru": "игрок; авантюрист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gamble"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:accomplice",
+   "en": "accomplice",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сообщник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An accomplice is a person who helps someone with a crime",
+     "ru": "сообщник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "confederate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:iceberg",
+   "en": "iceberg",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "айсберг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An iceberg is a very large piece of ice floating in the sea",
+     "ru": "айсберг",
+     "ex": "The Titanic hit an iceberg and sank."
+    },
+    {
+     "pos": "noun",
+     "def": "An impending disastrous event whose adverse effects are only beginning to show",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "berg"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "the tip of the iceberg"
+    ]
+   }
+  },
+  {
+   "key": "C1:populous",
+   "en": "populous",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "густонаселённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is populous, it means that there is a large population",
+     "ru": "густонаселённый",
+     "ex": "China is the most populous country in the world."
+    },
+    {
+     "pos": "adj",
+     "def": "When a language is populous, it is spoken by many people",
+     "ru": null,
+     "ex": "Chinese is the most populous language."
+    },
+    {
+     "pos": "adj",
+     "def": "A populous place is a place where many people live in it, a place that is densely populated",
+     "ru": null,
+     "ex": "The Nile delta is a populous region."
+    },
+    {
+     "pos": "adj",
+     "def": "Crowded with people",
+     "ru": null,
+     "ex": "Airport departure halls are often populous places during the rush hours."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:filled",
+   "en": "filled",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "полный; наполненный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Made full",
+     "ru": "полный; наполненный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reschedule",
+   "en": "reschedule",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "перенести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reschedule an appointment, you change it to a different time",
+     "ru": "перенести",
+     "ex": "We'll have to reschedule next Monday's meeting because of the public holiday."
+    },
+    {
+     "pos": "verb",
+     "def": "To reclassify; to change the schedule of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:typewriter",
+   "en": "typewriter",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пишущая машинка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A typewriter is a machine used to type words by pressing keys that put ink onto paper",
+     "ru": "пишущая машинка"
+    },
+    {
+     "pos": "noun",
+     "def": "A prank in which fingers are jabbed roughly onto someone's chest followed by striking them over the ear in imitation of using an old-fashioned typewriter",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "type"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:checker",
+   "en": "checker",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "шашка; кассир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A checker is someone who checks or verifies something",
+     "ru": "шашка; кассир"
+    },
+    {
+     "pos": "noun",
+     "def": "The clerk who tallies cost of purchases and accepts payment",
+     "ru": "кассир; кассирша",
+     "ex": "There was a long line at the grocery store because the checker was so slow."
+    },
+    {
+     "pos": "noun",
+     "def": "One who makes a check mark",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who hinders or stops something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mark in a pattern of alternating light and dark positions, like a checkerboard",
+     "ru": "пестрить"
+    },
+    {
+     "pos": "verb",
+     "def": "To develop markings in a pattern of alternating light and dark positions, like a checkerboard",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "counter",
+     "man",
+     "block",
+     "sword",
+     "inspector",
+     "controller"
+    ],
+    "ant": [],
+    "fam": [
+     "check"
+    ],
+    "coll": [
+     "spell checker"
+    ]
+   }
+  },
+  {
+   "key": "C1:detergent",
+   "en": "detergent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "моющее средство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Detergent is a cleaning solution often used for washing clothes and dishes",
+     "ru": "моющее средство",
+     "ex": "laundry detergent"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cleaner"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hunch",
+   "en": "hunch",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "идея; догадка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theory, idea, or guess; an intuitive impression that something will happen",
+     "ru": "идея; догадка",
+     "ex": "I have a hunch they'll find a way to solve the problem."
+    },
+    {
+     "pos": "noun",
+     "def": "A stooped or curled posture; a slouch",
+     "ru": null,
+     "ex": "The old man walked with a hunch."
+    },
+    {
+     "pos": "noun",
+     "def": "A hump; a protuberance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hunk; a lump; a thick piece",
+     "ru": null,
+     "ex": "a hunch of bread"
+    },
+    {
+     "pos": "verb",
+     "def": "To bend the top of one's body forward while raising one's shoulders",
+     "ru": "сутулиться; горбиться",
+     "ex": "Don't hunch over your computer if you want to avoid neck problems."
+    },
+    {
+     "pos": "verb",
+     "def": "round one's back by bending forward and drawing the shoulders forward",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "suspicion",
+     "intuition",
+     "inkling"
+    ],
+    "ant": [],
+    "fam": [
+     "hunchback"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:handcuff",
+   "en": "handcuff",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "надевать наручники; сковывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you handcuff someone, you apply handcuffs on that person",
+     "ru": "надевать наручники"
+    },
+    {
+     "pos": "verb",
+     "def": "to restrain or restrict",
+     "ru": null,
+     "ex": "Dang, I’m handcuffed by these regulations. I’d like to help but it’d be illegal."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cuff"
+    ],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:opening ceremony",
+   "en": "opening ceremony",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "церемония открытия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ceremony to mark the official opening of a building or event",
+     "ru": "церемония открытия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:search party",
+   "en": "search party",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "поисковая группа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a party of people to search for someone",
+     "ru": "поисковая группа",
+     "ex": "After their daughter went missing, her parents sent out a search party after her."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vast majority",
+   "en": "vast majority",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "подавляющее большинство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The greatest part of something, to the point where alternatives are nearly irrelevant in size",
+     "ru": "подавляющее большинство",
+     "ex": "The vast majority of people will not live to 110."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sleeper",
+   "en": "sleeper",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "соня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sleeper is a person who sleeps",
+     "ru": "соня",
+     "ex": "I'm a light sleeper: I get woken up by the smallest of sounds."
+    },
+    {
+     "pos": "noun",
+     "def": "a spy or saboteur or terrorist planted in an enemy country who lives there as a law-abiding citizen until activated by a prearranged signal",
+     "ru": "крот; спящий агент"
+    },
+    {
+     "pos": "noun",
+     "def": "That which lies dormant, as a law",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A railway sleeping car",
+     "ru": null,
+     "ex": "We spent a night on an uncomfortable sleeper between Athens and Vienna."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sleep"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prime number",
+   "en": "prime number",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "простое число",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any natural number greater than 1 that cannot be formed by multiplying two smaller natural numbers",
+     "ru": "простое число"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:team player",
+   "en": "team player",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "командный игрок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who can function effectively with others in a group, sharing information and striving towards a common goal",
+     "ru": "командный игрок"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see team, player",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pantry",
+   "en": "pantry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кладовка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pantry is a small room or cabinet in which food and kitchenware are kept",
+     "ru": "кладовка"
+    },
+    {
+     "pos": "noun",
+     "def": "A break room",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cupboard",
+     "press"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

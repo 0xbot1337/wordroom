@@ -1,0 +1,686 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:newbie",
+   "en": "newbie",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "новичок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A newbie is a new player or user; an inexperienced person; lacking the experience of the other people",
+     "ru": "новичок"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "newcomer",
+     "starter",
+     "freshman",
+     "fledgling",
+     "entrant"
+    ],
+    "ant": [],
+    "fam": [
+     "newborn"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nudity",
+   "en": "nudity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "нагота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the state of being without clothing or covering of any kind",
+     "ru": "нагота",
+     "ex": "In places such as Scandinavia, public nudity is legal."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:anesthesia",
+   "en": "anesthesia",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "анестезия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anesthesia is an artificial method of making a person insensitive to pain",
+     "ru": "анестезия"
+    },
+    {
+     "pos": "noun",
+     "def": "The loss or prevention of sensation, as caused by anesthesia (in the above sense), or by a lesion in the nervous system, or by another physical abnormality",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "anesthetic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nugget",
+   "en": "nugget",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "самородок; кусок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nugget is a small and compact piece of something, as in a gold nugget",
+     "ru": "самородок; кусок",
+     "ex": "a gold nugget"
+    },
+    {
+     "pos": "noun",
+     "def": "A nugget is a small piece of something valuable",
+     "ru": null,
+     "ex": "a nugget of wisdom"
+    },
+    {
+     "pos": "noun",
+     "def": "A chicken nugget",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small piece of tasty food, a tidbit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To find nuggets (of something valuable)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fluorescent",
+   "en": "fluorescent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "флуоресцентный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to fluorescence",
+     "ru": "флуоресцентный"
+    },
+    {
+     "pos": "adj",
+     "def": "Exhibiting or produced by fluorescence",
+     "ru": null,
+     "ex": "The fluorescent plants shimmered in the darkness."
+    },
+    {
+     "pos": "adj",
+     "def": "Emitting visible light as a result of the excitation of phosphors by ultraviolet photons produced by the passage of an electrical current through an inert gas…",
+     "ru": null,
+     "ex": "The quality of fluorescent lighting technology has improved dramatically in recent years."
+    },
+    {
+     "pos": "adj",
+     "def": "Vivid, as if fluorescing; neon",
+     "ru": null,
+     "ex": "Her shirt was fluorescent orange."
+    },
+    {
+     "pos": "noun",
+     "def": "A fluorescent light",
+     "ru": null,
+     "ex": "The fluorescents hummed day and night."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fluorescence"
+    ],
+    "coll": [
+     "fluorescent tubes",
+     "fluorescent lamp"
+    ]
+   }
+  },
+  {
+   "key": "C1:voyager",
+   "en": "voyager",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "путешественник; первопроходец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A voyager is a person who goes on a voyage",
+     "ru": "путешественник"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "voyage"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kiddo",
+   "en": "kiddo",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ребёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A close friend; especially used as a form of address",
+     "ru": "ребёнок",
+     "ex": "Okay, kiddo, I gotta run."
+    },
+    {
+     "pos": "noun",
+     "def": "A child",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fiesta",
+   "en": "fiesta",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "праздник; фиеста",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fiesta is a religious festival",
+     "ru": "праздник"
+    },
+    {
+     "pos": "noun",
+     "def": "A fiesta is a festive occasion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in a festive celebration; to party",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "feast"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:phony",
+   "en": "phony",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "фальшивый; поддельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "fraudulent; having a misleading appearance",
+     "ru": "фальшивый; поддельный",
+     "ex": "A good jeweler should be able to tell a real stone from a phony one."
+    },
+    {
+     "pos": "noun",
+     "def": "A phony is a person who assumes an identity of another person",
+     "ru": "прикидчик",
+     "ex": "He claims to be a doctor, but he's nothing but a fast-talking phony."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who professes beliefs or opinions that they do not hold",
+     "ru": null,
+     "ex": "He's such a phony, he doesn't believe half of what he says."
+    },
+    {
+     "pos": "verb",
+     "def": "To fake",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fake",
+     "bogus",
+     "counterfeit",
+     "bastard"
+    ],
+    "ant": [
+     "genuine",
+     "authentic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:immaculate",
+   "en": "immaculate",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "чистенький; совершенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is immaculate, it is very clean or tidy",
+     "ru": "чистенький; совершенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Containing no mistakes; free from fault",
+     "ru": "совершенный; безошибочный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the Virgin Mary or her womb: pure, undefiled",
+     "ru": "непорочное"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a book, manuscript, etc.: having no textual errors",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "spotless",
+     "clean",
+     "perfect",
+     "stainless"
+    ],
+    "ant": [
+     "dirty",
+     "stained"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:murderous",
+   "en": "murderous",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "кровавый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a person: intending or likely to commit murder; bloodthirsty, homicidal",
+     "ru": "кровавый",
+     "ex": "murderous behaviour"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, characterized by, or pertaining to murder or murderers",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Very difficult",
+     "ru": null,
+     "ex": "a murderous exam"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an object: used to commit murder; capable of causing death; deadly, fatal",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "murder"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cameraman",
+   "en": "cameraman",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кинооператор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a male photographer who operates a movie camera",
+     "ru": "кинооператор"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fodder",
+   "en": "fodder",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "корм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Food, especially dried hay or straw, given to animals like cows and horses",
+     "ru": "корм"
+    },
+    {
+     "pos": "noun",
+     "def": "A load: various English units of weight or volume based upon standardized cartloads of certain commodities, generally around 1000 kg",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "People considered to have negligible value and easily available or expendable",
+     "ru": null,
+     "ex": "Innocent people who are arrested become fodder for the justice system."
+    },
+    {
+     "pos": "noun",
+     "def": "The text to be operated on (anagrammed, etc.) within a clue",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:noticeably",
+   "en": "noticeably",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "заметно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done noticeably, it is done in a noticeable way",
+     "ru": "заметно",
+     "ex": "We all saw it: he paled noticeably."
+    },
+    {
+     "pos": "adv",
+     "def": "If something is done noticeably, it is done in an extent where it is sufficient to be noticed",
+     "ru": null,
+     "ex": "It suddenly became noticeably cooler when the sun went behind a cloud."
+    },
+    {
+     "pos": "adv",
+     "def": "In truth and observably",
+     "ru": null,
+     "ex": "Noticeably, what had been merely annoying to her was becoming infuriating."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clearly"
+    ],
+    "ant": [],
+    "fam": [
+     "noticeable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:materially",
+   "en": "materially",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "материально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a material manner; with regard to physical things or characteristics",
+     "ru": "материально"
+    },
+    {
+     "pos": "adv",
+     "def": "to a significant degree",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "material"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cognition",
+   "en": "cognition",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "познание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of knowing, of acquiring knowledge and understanding through thought and through the senses",
+     "ru": "познание",
+     "ex": "human cognition"
+    },
+    {
+     "pos": "noun",
+     "def": "A result of a cognitive process",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "knowledge"
+    ],
+    "ant": [],
+    "fam": [
+     "recognition"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:issuance",
+   "en": "issuance",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выдача; выпуск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of issuing, or giving out",
+     "ru": "выдача; выпуск",
+     "ex": "the issuance of an order"
+    },
+    {
+     "pos": "noun",
+     "def": "Something issued",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "issue",
+     "issuing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:decimal",
+   "en": "decimal",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "десятичная система",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Decimal is a system where numbers are grouped in groups of 10",
+     "ru": "десятичная система"
+    },
+    {
+     "pos": "noun",
+     "def": "a number in the decimal system",
+     "ru": null,
+     "ex": "What is ⁷⁄₂₃ as a decimal?"
+    },
+    {
+     "pos": "noun",
+     "def": "A decimal place",
+     "ru": null,
+     "ex": "Pi has a value of 3.142, to three decimals."
+    },
+    {
+     "pos": "noun",
+     "def": "A decimal is a number less than one (1) that is written by right of a point (.)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Concerning numbers expressed in decimal or mathematical calculations performed using decimal",
+     "ru": "десятичный"
+    },
+    {
+     "pos": "verb",
+     "def": "To represent with numbers after a decimal point",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "decimal point",
+     "decimal number"
+    ]
+   }
+  },
+  {
+   "key": "C1:scammer",
+   "en": "scammer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мошенник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who commits fraud by making dishonest scams and business deals: swindler, cheat, grifter",
+     "ru": "мошенник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cheat"
+    ],
+    "ant": [],
+    "fam": [
+     "scam"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fourteenth",
+   "en": "fourteenth",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "четырнадцатый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The fourteenth thing is the one that is number fourteen (14) in order",
+     "ru": "четырнадцатый"
+    },
+    {
+     "pos": "noun",
+     "def": "One of fourteen equal parts of a whole",
+     "ru": "четырнадцатая"
+    },
+    {
+     "pos": "noun",
+     "def": "position 14 in a countable series of things",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

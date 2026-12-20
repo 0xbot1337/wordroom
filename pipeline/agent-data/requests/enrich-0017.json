@@ -1,0 +1,1256 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:travel",
+   "en": "travel",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "путешествовать; ездить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you travel, you visit some place; you go on a journey or adventure",
+     "ru": "путешествовать; ездить",
+     "ex": "John seems to spend as much time travelling as he does in the office."
+    },
+    {
+     "pos": "verb",
+     "def": "To pass from one place to another; to move or transmit",
+     "ru": "передвигаться; перемещаться",
+     "ex": "Soundwaves can travel through water."
+    },
+    {
+     "pos": "verb",
+     "def": "To travel throughout (a place)",
+     "ru": "объездить",
+     "ex": "I’ve travelled the world."
+    },
+    {
+     "pos": "verb",
+     "def": "To move illegally by walking or running without dribbling the ball",
+     "ru": "вести"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of traveling",
+     "ru": "путешествие; поездка",
+     "ex": "I like travel, but it’s always too tiring."
+    },
+    {
+     "pos": "noun",
+     "def": "A series of journeys",
+     "ru": "путешествия",
+     "ex": "I’m off on my travels around France again."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "go",
+     "move",
+     "journey"
+    ],
+    "ant": [
+     "stay in place"
+    ],
+    "fam": [
+     "traveling",
+     "travelling",
+     "traveler",
+     "traveller"
+    ],
+    "coll": [
+     "travel alone",
+     "travel together",
+     "travel abroad",
+     "travel by",
+     "travel around",
+     "travel agency",
+     "travel agent",
+     "travel west",
+     "foreign travel",
+     "travel insurance"
+    ]
+   }
+  },
+  {
+   "key": "A1:thanks",
+   "en": "thanks",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "спасибо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an acknowledgment of appreciation",
+     "ru": "спасибо",
+     "ex": "After all I’ve done, a simple acknowledgment is the thanks I get?"
+    },
+    {
+     "pos": "noun",
+     "def": "Grateful feelings or thoughts; favour, goodwill, graciousness",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express appreciation or gratitude",
+     "ru": "спасибо; благодарю",
+     "ex": "Could you give me a hand, please? — Yes, sure. — Thanks. —Have you got enough now? —Yes, thanks."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "say thanks",
+     "thanks for",
+     "fine thanks",
+     "express your thanks",
+     "no, thanks"
+    ]
+   }
+  },
+  {
+   "key": "A1:sorry",
+   "en": "sorry",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "жаль; огорчённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Poor, pitifully sad or regrettable",
+     "ru": "жаль; огорчённый",
+     "ex": "The storm left his garden in a sorry state."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, regretful or apologetic for one's actions",
+     "ru": null,
+     "ex": "I am sorry I stepped on your toes. It was an accident."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, grieved or saddened, especially by the loss of something or someone",
+     "ru": null,
+     "ex": "I feel sorry for you, about your exam results."
+    },
+    {
+     "pos": "adj",
+     "def": "Pathetic; contemptibly inadequate",
+     "ru": null,
+     "ex": "Bob is a sorry excuse for a football player."
+    },
+    {
+     "pos": "interj",
+     "def": "Expresses regret, remorse, or sorrow",
+     "ru": "извините; извини",
+     "ex": "Sorry! I didn't see that you were on the phone."
+    },
+    {
+     "pos": "interj",
+     "def": "Used as a request for someone to repeat something not heard or understood clearly",
+     "ru": "что вы сказали; прошу прощения",
+     "ex": "Sorry? What was that? The phone cut out."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of saying sorry; an apology",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bad",
+     "pitiful",
+     "miserable"
+    ],
+    "ant": [],
+    "fam": [
+     "sorriness"
+    ],
+    "coll": [
+     "really sorry",
+     "sorry for",
+     "feel sorry",
+     "feeling sorry",
+     "I'm sorry",
+     "feel sorry for someone",
+     "so sorry",
+     "better safe than sorry"
+    ]
+   }
+  },
+  {
+   "key": "A1:price",
+   "en": "price",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "цена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "cost of bribing someone",
+     "ru": "цена",
+     "ex": "I paid a high price for my folly."
+    },
+    {
+     "pos": "noun",
+     "def": "the high value or worth of something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "determine the price of",
+     "ru": "оценить; оценивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To find out what something costs",
+     "ru": null,
+     "ex": "We priced a few laptops before deciding which one to buy."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "cost"
+    ],
+    "ant": [],
+    "fam": [
+     "pricey",
+     "pricy",
+     "priceless"
+    ],
+    "coll": [
+     "reasonable price",
+     "high price",
+     "low price",
+     "pay the price",
+     "half price",
+     "price tag",
+     "price range",
+     "agree a price",
+     "usual price",
+     "included in the price",
+     "competitive price",
+     "determine the price"
+    ]
+   }
+  },
+  {
+   "key": "A1:usually",
+   "en": "usually",
+   "pos": "adv",
+   "level": "A1",
+   "ru": "обычно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "You use usually to talk about what happens most of the time",
+     "ru": "обычно",
+     "ex": "Except for one or two days a year, he usually walks to work."
+    },
+    {
+     "pos": "adv",
+     "def": "under normal conditions",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "normally",
+     "commonly",
+     "ordinarily",
+     "unremarkably",
+     "generally"
+    ],
+    "ant": [],
+    "fam": [
+     "usual",
+     "unusually"
+    ],
+    "coll": [
+     "usually eat",
+     "usually wear",
+     "usually get",
+     "usually take"
+    ]
+   }
+  },
+  {
+   "key": "A1:date",
+   "en": "date",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "дата; свидание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A date is a sweet fruit that grows on date palm trees and is often dried",
+     "ru": "дата; свидание",
+     "ex": "There were a few dates planted around the house."
+    },
+    {
+     "pos": "noun",
+     "def": "A date is a particular day in a month or year",
+     "ru": "число; дата",
+     "ex": "the date of a letter, of a will, of a deed, of a coin, etc."
+    },
+    {
+     "pos": "noun",
+     "def": "The fruit of the date palm, Phoenix dactylifera, somewhat in the shape of an olive, containing a soft, sweet pulp and enclosing a hard kernel",
+     "ru": null,
+     "ex": "We made a nice cake from dates."
+    },
+    {
+     "pos": "noun",
+     "def": "a particular day specified as the time something happens",
+     "ru": "число; дата",
+     "ex": "the date for pleading"
+    },
+    {
+     "pos": "verb",
+     "def": "To note the time or place of writing or executing; to express in an instrument the time of its execution",
+     "ru": "датировать",
+     "ex": "to date a letter, a bond, a deed, or a charter"
+    },
+    {
+     "pos": "verb",
+     "def": "To determine the age of something",
+     "ru": "датировать",
+     "ex": "to date the building of the pyramids"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "day of the month"
+    ],
+    "ant": [],
+    "fam": [
+     "update",
+     "predate"
+    ],
+    "coll": [
+     "exact date",
+     "first date",
+     "blind date",
+     "due date",
+     "delivery date",
+     "out of date",
+     "remember the date"
+    ]
+   }
+  },
+  {
+   "key": "A1:free",
+   "en": "free",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "свободный; бесплатный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unconstrained",
+     "ru": "свободный; бесплатный",
+     "ex": "He was given free rein to do whatever he wanted."
+    },
+    {
+     "pos": "adj",
+     "def": "Not imprisoned or enslaved",
+     "ru": "свободный; вольный",
+     "ex": "Free Blacks"
+    },
+    {
+     "pos": "adj",
+     "def": "Without obligations",
+     "ru": "свободный",
+     "ex": "free time"
+    },
+    {
+     "pos": "adj",
+     "def": "Generous; liberal",
+     "ru": null,
+     "ex": "He's very free with his money."
+    },
+    {
+     "pos": "verb",
+     "def": "If you free something or someone, you release it",
+     "ru": "освобождать; вызволять"
+    },
+    {
+     "pos": "verb",
+     "def": "To rid of something that confines or oppresses",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "without restraint",
+     "ru": "бесплатно; даром",
+     "ex": "I got this bike free."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "quit",
+     "unfettered"
+    ],
+    "ant": [
+     "bound",
+     "unfree",
+     "restricted",
+     "constrained"
+    ],
+    "fam": [],
+    "coll": [
+     "free time",
+     "free man",
+     "free country",
+     "finally free",
+     "free from",
+     "set free",
+     "completely free",
+     "free of charge",
+     "free tomorrow",
+     "free speech",
+     "free market",
+     "free trade"
+    ]
+   }
+  },
+  {
+   "key": "A1:bed",
+   "en": "bed",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "кровать; постель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piece of furniture to sleep on",
+     "ru": "кровать; постель",
+     "ex": "My cat often sleeps on my bed."
+    },
+    {
+     "pos": "noun",
+     "def": "A prepared spot in which to spend the night",
+     "ru": "постель",
+     "ex": "When camping, he usually makes a bed for the night from hay and a blanket."
+    },
+    {
+     "pos": "noun",
+     "def": "One's place of sleep or rest",
+     "ru": "постель",
+     "ex": "Go to bed!"
+    },
+    {
+     "pos": "noun",
+     "def": "A mattress",
+     "ru": null,
+     "ex": "I find her bed too soft."
+    },
+    {
+     "pos": "verb",
+     "def": "put to bed",
+     "ru": null,
+     "ex": "I usually listen to music before I bed."
+    },
+    {
+     "pos": "verb",
+     "def": "To place in a bed",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "own bed",
+     "in bed",
+     "make your bed",
+     "into bed",
+     "double bed",
+     "send someone to bed",
+     "comfortable bed"
+    ]
+   }
+  },
+  {
+   "key": "A1:laugh",
+   "en": "laugh",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "смеяться; рассмеяться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Someone laughs when they make a sound with their mouth because they think something is funny. It can sound like \"ha ha\", \"ho ho\", \"hee hee\", etc",
+     "ru": "смеяться; рассмеяться",
+     "ex": "There were many laughing children running on the school grounds."
+    },
+    {
+     "pos": "verb",
+     "def": "To make an object of laughter or ridicule; to make fun of; to deride; to mock",
+     "ru": "смеяться; насмехаться",
+     "ex": "Don't laugh at my new hat, man!"
+    },
+    {
+     "pos": "verb",
+     "def": "To affect or influence by means of laughter or ridicule",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "produce laughter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The sound of someone laughing, or the action of laughing",
+     "ru": "смех; хохот",
+     "ex": "His deep laughs boomed through the room."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that provokes mirth or scorn",
+     "ru": "смех; умора",
+     "ex": "Your new hat's an absolute laugh, dude."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "express joy",
+     "express mirth"
+    ],
+    "ant": [
+     "cry",
+     "weep"
+    ],
+    "fam": [
+     "laughable",
+     "laugher"
+    ],
+    "coll": [
+     "never laugh",
+     "never laughed",
+     "laugh at",
+     "start laughing",
+     "stop laughing",
+     "merry laugh"
+    ]
+   }
+  },
+  {
+   "key": "A1:table",
+   "en": "table",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "стол; таблица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A raised flat surface",
+     "ru": "стол; таблица",
+     "ex": "Set that dish on the table over there, please."
+    },
+    {
+     "pos": "noun",
+     "def": "flat tableland with steep edges",
+     "ru": "поднос"
+    },
+    {
+     "pos": "noun",
+     "def": "A supply of food or entertainment",
+     "ru": null,
+     "ex": "The baron kept a fine table and often held large banquets."
+    },
+    {
+     "pos": "noun",
+     "def": "A booth or display at an event such as an exposition or fair",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To tabulate; to put into a table or grid",
+     "ru": "класть на стол",
+     "ex": "to table fines"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove from the agenda, to postpone dealing with; to shelve ",
+     "ru": null,
+     "ex": "The legislature tabled the amendment, so they will not be discussing it until later."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tabular array"
+    ],
+    "ant": [],
+    "fam": [
+     "tabular",
+     "tabulate",
+     "tablecloth"
+    ],
+    "coll": [
+     "kitchen table",
+     "room table",
+     "set the table",
+     "clear the table",
+     "coffee table",
+     "round table",
+     "table tennis",
+     "book a table",
+     "table manners",
+     "pound the table",
+     "multiplication table",
+     "lay the table"
+    ]
+   }
+  },
+  {
+   "key": "A1:sell",
+   "en": "sell",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "продавать; продать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you sell something to someone, you give something to someone and the person will give you money for it",
+     "ru": "продавать; продать",
+     "ex": "She sold her old car very quickly."
+    },
+    {
+     "pos": "verb",
+     "def": "To be sold",
+     "ru": "продаваться; продаться",
+     "ex": "This old stock will never sell."
+    },
+    {
+     "pos": "verb",
+     "def": "To promote (a particular viewpoint)",
+     "ru": null,
+     "ex": "My boss is very old-fashioned and I'm having a lot of trouble selling the idea of working at home occasionally."
+    },
+    {
+     "pos": "verb",
+     "def": "To promote (a product or service) although not being paid in any direct way or at all",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of selling; sale",
+     "ru": "продажа"
+    },
+    {
+     "pos": "noun",
+     "def": "The promotion of an idea for acceptance",
+     "ru": null,
+     "ex": "This is going to be a tough sell."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "peddle"
+    ],
+    "ant": [
+     "buy",
+     "purchase",
+     "procure"
+    ],
+    "fam": [
+     "selling",
+     "seller",
+     "resell"
+    ],
+    "coll": [
+     "already sold",
+     "sell your house",
+     "sell your farm",
+     "sell your land",
+     "sell for",
+     "sell something to someone",
+     "sell well",
+     "sell online"
+    ]
+   }
+  },
+  {
+   "key": "A1:letter",
+   "en": "letter",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "письмо; буква",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A letter is a symbol which makes up part of a word",
+     "ru": "письмо; буква",
+     "ex": "There are twenty-six letters in the English alphabet."
+    },
+    {
+     "pos": "noun",
+     "def": "A letter is a written message or note",
+     "ru": "письмо; послание",
+     "ex": "I wrote a letter to my sister about my life."
+    },
+    {
+     "pos": "noun",
+     "def": "Literature",
+     "ru": null,
+     "ex": "Benjamin Franklin was multiskilled – a scientist, politician and a man of letters."
+    },
+    {
+     "pos": "noun",
+     "def": "a strictly literal interpretation (as distinct from the intention)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "set down or print with letters",
+     "ru": "писать письма"
+    },
+    {
+     "pos": "verb",
+     "def": "To earn a varsity letter (award)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "missive"
+    ],
+    "ant": [],
+    "fam": [
+     "let",
+     "letterbox"
+    ],
+    "coll": [
+     "long letter",
+     "write letters",
+     "writing letters",
+     "love letter",
+     "write a letter",
+     "letter from",
+     "read the letter",
+     "receive a letter",
+     "send a letter",
+     "fold a letter"
+    ]
+   }
+  },
+  {
+   "key": "A1:real",
+   "en": "real",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "настоящий; реальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is not artificial is real",
+     "ru": "настоящий; реальный",
+     "ex": "This is real leather."
+    },
+    {
+     "pos": "adj",
+     "def": "Genuine, unfeigned, sincere",
+     "ru": "настоящий; истинный",
+     "ex": "These are real tears!"
+    },
+    {
+     "pos": "adj",
+     "def": "A thing that is true is real",
+     "ru": null,
+     "ex": "City hall has its place, but this pub is the real heart of the town."
+    },
+    {
+     "pos": "adj",
+     "def": "That has objective, physical existence",
+     "ru": "настоящий; реальный",
+     "ex": "No one has ever seen a real unicorn."
+    },
+    {
+     "pos": "noun",
+     "def": "Former unit of currency of Spain and Spain's colonies",
+     "ru": "реал"
+    },
+    {
+     "pos": "noun",
+     "def": "A commodity; see realty",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Really; very",
+     "ru": null,
+     "ex": "When I told him the truth, he got real mad."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "actual",
+     "genuine",
+     "authentic",
+     "existent",
+     "true",
+     "really"
+    ],
+    "ant": [
+     "unreal",
+     "nominal",
+     "sham",
+     "imaginary"
+    ],
+    "fam": [
+     "reality",
+     "realness",
+     "realism"
+    ],
+    "coll": [
+     "real name",
+     "real friend",
+     "real diamond",
+     "real reason",
+     "real life",
+     "real world",
+     "real danger",
+     "real love",
+     "the real thing",
+     "real quick",
+     "real beauty",
+     "real challenge"
+    ]
+   }
+  },
+  {
+   "key": "A1:difficult",
+   "en": "difficult",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "трудный; сложный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is difficult, it is not easy",
+     "ru": "трудный; сложный",
+     "ex": "difficult of accomplishment"
+    },
+    {
+     "pos": "adj",
+     "def": "hard to control",
+     "ru": null,
+     "ex": "Stop being difficult and eat your broccoli—you know it's good for you."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hard"
+    ],
+    "ant": [
+     "easy"
+    ],
+    "fam": [
+     "difficultness"
+    ],
+    "coll": [
+     "too difficult",
+     "difficult question",
+     "difficult problem",
+     "difficult language",
+     "extremely difficult",
+     "difficult situation",
+     "difficult times",
+     "difficult task",
+     "difficult to understand",
+     "difficult to predict",
+     "incredibly difficult"
+    ]
+   }
+  },
+  {
+   "key": "A1:computer",
+   "en": "computer",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "компьютер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A programmable electronic device that performs mathematical calculations and logical operations, especially one that can process",
+     "ru": "компьютер",
+     "ex": "I spend around 6 hours a day at the computer."
+    },
+    {
+     "pos": "noun",
+     "def": "A person employed to perform computations; one who computes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A computer is a person whose job is doing computations",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use a computer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To send via computer",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "box"
+    ],
+    "ant": [],
+    "fam": [
+     "compute",
+     "computerise",
+     "computerize"
+    ],
+    "coll": [
+     "new computer",
+     "old computer",
+     "repair computers",
+     "use your computer",
+     "fix the computer",
+     "computer science",
+     "computer program",
+     "computer screen",
+     "computer keyboard",
+     "desktop computer",
+     "replace the old computer",
+     "powerful computer"
+    ]
+   }
+  },
+  {
+   "key": "A1:full",
+   "en": "full",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "полный; заполненный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A container is full of things if there are many of the things in the container and no more can go in",
+     "ru": "полный; заполненный",
+     "ex": "The jugs were full to the point of overflowing."
+    },
+    {
+     "pos": "adj",
+     "def": "Complete; with nothing omitted",
+     "ru": "полный",
+     "ex": "Our book gives full treatment to the subject of angling."
+    },
+    {
+     "pos": "adj",
+     "def": "Total, entire",
+     "ru": "целый; полный",
+     "ex": "She had tattoos the full length of her arms. He was prosecuted to the full extent of the law."
+    },
+    {
+     "pos": "adj",
+     "def": "Completely empowered, authorized or qualified (in some role); not limited",
+     "ru": null,
+     "ex": "full member"
+    },
+    {
+     "pos": "verb",
+     "def": "To become full or wholly illuminated",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To baptise",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Utmost measure or extent; highest state or degree; the state, position, or moment of fullness; fill",
+     "ru": null,
+     "ex": "I was fed to the full."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "empty",
+     "thin",
+     "void"
+    ],
+    "fam": [
+     "fullness",
+     "fullback"
+    ],
+    "coll": [
+     "full time",
+     "full name",
+     "full moon",
+     "full responsibility",
+     "full of",
+     "mouth full",
+     "half full",
+     "box full",
+     "full stop",
+     "full speed",
+     "full bloom",
+     "full length"
+    ]
+   }
+  },
+  {
+   "key": "A1:cold",
+   "en": "cold",
+   "pos": "adj",
+   "level": "A1",
+   "ru": "холодный; равнодушный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is cold, it is low in temperature",
+     "ru": "холодный; равнодушный",
+     "ex": "A cold wind whistled through the trees."
+    },
+    {
+     "pos": "adj",
+     "def": "Unfriendly; emotionally distant or unfeeling",
+     "ru": "холодный; неприветливый"
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is cold, they are not kind",
+     "ru": null,
+     "ex": "The forecast is that it will be very cold today."
+    },
+    {
+     "pos": "adj",
+     "def": "Dispassionate; not prejudiced or partisan; impartial",
+     "ru": "холодный; равнодушный",
+     "ex": "Let's look at this tomorrow with a cold head."
+    },
+    {
+     "pos": "noun",
+     "def": "A condition of low temperature",
+     "ru": "холод; стужа",
+     "ex": "Come in, out of the cold."
+    },
+    {
+     "pos": "noun",
+     "def": "Rheum; sleepy dust",
+     "ru": "простуда"
+    },
+    {
+     "pos": "adv",
+     "def": "At a low temperature",
+     "ru": null,
+     "ex": "The steel was processed cold."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cool",
+     "freezing",
+     "chilly",
+     "icy",
+     "glacial",
+     "frigid"
+    ],
+    "ant": [
+     "hot",
+     "warm",
+     "boiling",
+     "heated"
+    ],
+    "fam": [
+     "coldness"
+    ],
+    "coll": [
+     "too cold",
+     "cold weather",
+     "cold water",
+     "really cold",
+     "catch a cold",
+     "get cold",
+     "feel cold",
+     "bad cold",
+     "cold outside",
+     "cold war",
+     "catch cold",
+     "cold winter"
+    ]
+   }
+  },
+  {
+   "key": "A1:were",
+   "en": "were",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "были; быть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "simple subjunctive of be",
+     "ru": "были; быть",
+     "ex": "I wish that it were Sunday."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wear"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "as it were"
+    ]
+   }
+  },
+  {
+   "key": "A1:arrive",
+   "en": "arrive",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "прибывать; приезжать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To reach; to get to a certain place",
+     "ru": "прибывать; приезжать",
+     "ex": "We've just arrived at the hotel to book in, so we should arrive at Mike’s in time for lunch."
+    },
+    {
+     "pos": "verb",
+     "def": "To obtain a level of success or fame; to succeed",
+     "ru": "достичь; достигать",
+     "ex": "He had finally arrived on Broadway."
+    },
+    {
+     "pos": "verb",
+     "def": "To come; said of time",
+     "ru": null,
+     "ex": "The time has arrived for us to depart."
+    },
+    {
+     "pos": "verb",
+     "def": "To happen or occur",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "get",
+     "come"
+    ],
+    "ant": [
+     "leave",
+     "depart"
+    ],
+    "fam": [
+     "arrival",
+     "arriver"
+    ],
+    "coll": [
+     "arrive at",
+     "arrive in",
+     "arrive on",
+     "arrive late",
+     "arrive early",
+     "arrive safely"
+    ]
+   }
+  },
+  {
+   "key": "A1:music",
+   "en": "music",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "музыка; ноты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sounds that are played on musical instruments or sung with a certain rhythm and harmony, and forming melodies",
+     "ru": "музыка; ноты",
+     "ex": "I keep listening to this music because it’s a masterpiece."
+    },
+    {
+     "pos": "noun",
+     "def": "musical activity (singing or whistling etc.)",
+     "ru": "ноты"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that sounds nice or interesting",
+     "ru": "музыка"
+    },
+    {
+     "pos": "noun",
+     "def": "(music) the sounds produced by singers or musical instruments (or reproductions of such sounds)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To seduce or entice with music",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Musical",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "melody"
+    ],
+    "ant": [],
+    "fam": [
+     "musical",
+     "musician",
+     "musically"
+    ],
+    "coll": [
+     "classical music",
+     "study music",
+     "rock music",
+     "read music",
+     "play music",
+     "loud music",
+     "pop music",
+     "music festival",
+     "music teacher",
+     "enjoy the music",
+     "music CD",
+     "download music"
+    ]
+   }
+  }
+ ]
+}

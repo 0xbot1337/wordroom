@@ -1,0 +1,883 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:tobacco",
+   "en": "tobacco",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "табак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tobacco is a plant that is used to make cigarettes",
+     "ru": "табак"
+    },
+    {
+     "pos": "noun",
+     "def": "Leaves of Nicotiana tabacum and some other species cultivated and harvested to make cigarettes, cigars, snuff, for smoking in pipes or for chewing",
+     "ru": "табак"
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of tobacco",
+     "ru": null,
+     "ex": "Tobaccos from the Connecticut Valley were used for wrapping cigars."
+    },
+    {
+     "pos": "verb",
+     "def": "To indulge in tobacco; to smoke",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat with tobacco",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "baccy"
+    ],
+    "ant": [],
+    "fam": [
+     "tobacconist"
+    ],
+    "coll": [
+     "tobacco moth",
+     "tobacco shop",
+     "tobacco user"
+    ]
+   }
+  },
+  {
+   "key": "B1:southeast",
+   "en": "southeast",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "юго-восток",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "situated in or oriented toward the southeast",
+     "ru": "юго-восток",
+     "ex": "A southeast course."
+    },
+    {
+     "pos": "adj",
+     "def": "coming from the southeast",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Southeast is a direction between south and east",
+     "ru": "юго-восток; зюйд-ост"
+    },
+    {
+     "pos": "adv",
+     "def": "to, toward, or in the southeast",
+     "ru": null,
+     "ex": "We are travelling southeast at the moment."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "south"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:prosperous",
+   "en": "prosperous",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "процветающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is prosperous is financially successful",
+     "ru": "процветающий",
+     "ex": "Trading Babe Ruth was far more prosperous for the Yankees than for the Red Sox."
+    },
+    {
+     "pos": "adj",
+     "def": "Well off; affluent",
+     "ru": "состоятельный; зажиточный",
+     "ex": "He was raised in a very prosperous household."
+    },
+    {
+     "pos": "adj",
+     "def": "Favorable",
+     "ru": "благоприятный",
+     "ex": "He chose a prosperous lottery number that evening."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "easy",
+     "comfortable",
+     "successful"
+    ],
+    "ant": [],
+    "fam": [
+     "prosperity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diaper",
+   "en": "diaper",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "подгузник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A baby’s nappy, a napkin for between their legs",
+     "ru": "подгузник",
+     "ex": "cloth diaper, disposable diaper, nighttime diaper, swim diaper"
+    },
+    {
+     "pos": "noun",
+     "def": "a fabric (usually cotton or linen) with a distinctive woven pattern of small repeated figures",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A container that absorbs and collects (retains) liquid or waste material, similar to a diaper (noun sense 1)",
+     "ru": null,
+     "ex": "engine diaper, meat diaper, period diaper, rubber diaper"
+    },
+    {
+     "pos": "noun",
+     "def": "A textile fabric having a repeating pattern, especially of diamonds or flowers, formed by alternating directions of thread",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you diaper someone, you put on diapers on someone",
+     "ru": null,
+     "ex": "Diapering a baby is something you have to learn fast."
+    },
+    {
+     "pos": "verb",
+     "def": "To draw geometrical or floral patterns, as upon cloth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "napkin",
+     "nappy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:shameful",
+   "en": "shameful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "постыдный; позорный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is shameful, it causes shame or disgrace",
+     "ru": "постыдный; позорный",
+     "ex": "shameful publicity"
+    },
+    {
+     "pos": "adj",
+     "def": "Giving offense",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disgraceful",
+     "black"
+    ],
+    "ant": [],
+    "fam": [
+     "shame"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:aloud",
+   "en": "aloud",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "вслух; громко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With a loud voice, or great noise; loudly; audibly",
+     "ru": "вслух; громко",
+     "ex": "Try speaking aloud rather than whispering."
+    },
+    {
+     "pos": "adv",
+     "def": "Audibly, as opposed to silently/quietly",
+     "ru": null,
+     "ex": "speaking aloud rather than thinking thoughts privately"
+    },
+    {
+     "pos": "adj",
+     "def": "Spoken out loud",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "read aloud"
+    ]
+   }
+  },
+  {
+   "key": "B1:bald",
+   "en": "bald",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "лысый; плешивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone who is bald has a head without hair on it",
+     "ru": "лысый; плешивый",
+     "ex": "My uncle is bald."
+    },
+    {
+     "pos": "adj",
+     "def": "lacking hair on all or most of the scalp",
+     "ru": null,
+     "ex": "a bald man with a moustache"
+    },
+    {
+     "pos": "adj",
+     "def": "Of animals, having areas (of fur or plumage) that are colored white, especially on the head",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of hair, nonexistent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become bald",
+     "ru": "лысеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To make bald",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mountain summit or crest, or any relatively flat area at high elevation, that lacks forest growth despite a warm climate conducive to such",
+     "ru": "вершина гор"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "barefaced",
+     "hairless"
+    ],
+    "ant": [
+     "haired"
+    ],
+    "fam": [
+     "baldness",
+     "baldly"
+    ],
+    "coll": [
+     "bald person",
+     "bald head",
+     "bald eagle"
+    ]
+   }
+  },
+  {
+   "key": "B1:cherish",
+   "en": "cherish",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "дорожить; лелеять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To have a deep appreciation of; to hold dear",
+     "ru": "дорожить; лелеять",
+     "ex": "I cherish your friendship."
+    },
+    {
+     "pos": "verb",
+     "def": "If you cherish something, you treat it with affection and care",
+     "ru": "лелеять; холить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "treasure"
+    ],
+    "ant": [
+     "despise"
+    ],
+    "fam": [
+     "cherished"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:heater",
+   "en": "heater",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "обогреватель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device that produces and radiates heat, typically to raise the temperature of a room or building",
+     "ru": "обогреватель",
+     "ex": "Turn on the heater; I'm cold."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who heats something, for example in metalworking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dead heat; a race in which two or more competitors reach the finish line simultaneously",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A medieval European shield having a rounded triangle shape like a clothes iron",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "warmer"
+    ],
+    "ant": [],
+    "fam": [
+     "heat"
+    ],
+    "coll": [
+     "point heater",
+     "air heater",
+     "oil heater"
+    ]
+   }
+  },
+  {
+   "key": "B1:mankind",
+   "en": "mankind",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "человечество; род людской",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Humans, meaning all people, everywhere",
+     "ru": "человечество; род людской",
+     "ex": "One small step for a man can be a giant leap for mankind."
+    },
+    {
+     "pos": "noun",
+     "def": "Men collectively, as opposed to all women",
+     "ru": "мужчины"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "man",
+     "world",
+     "humans",
+     "humanity",
+     "humankind"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:dishwasher",
+   "en": "dishwasher",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "посудомоечная машина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dishwasher is a machine for washing dishes",
+     "ru": "посудомоечная машина",
+     "ex": "load the dishwasher"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who washes dishes",
+     "ru": "посудомойка; судомойка"
+    },
+    {
+     "pos": "noun",
+     "def": "A European bird, the wagtail",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bird, the restless flycatcher (Myiagra inquieta)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dish"
+    ],
+    "coll": [
+     "load the dishwasher"
+    ]
+   }
+  },
+  {
+   "key": "B1:campsite",
+   "en": "campsite",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кемпинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A campsite is a place where you can camp, usually within a campground",
+     "ru": "кемпинг"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "campground",
+     "encampment",
+     "camping"
+    ],
+    "ant": [],
+    "fam": [
+     "camp"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:entitled",
+   "en": "entitled",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "озаглавленный; имеющий право",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a title",
+     "ru": "озаглавленный; имеющий право",
+     "ex": "Her book is entitled 'My Autobiography'."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a legal or moral right or claim to something",
+     "ru": "имеющий право; наделённый правом",
+     "ex": "As a natural-born citizen I am entitled to run for president."
+    },
+    {
+     "pos": "adj",
+     "def": "Convinced of one's own righteousness (self-righteousness) or the justifiability of one's actions or status, especially wrongly so; demanding and pretentious",
+     "ru": "претенциозный; притязательный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a book entitled",
+     "be entitled to",
+     "entitled to vote"
+    ]
+   }
+  },
+  {
+   "key": "B1:lieutenant",
+   "en": "lieutenant",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "лейтенант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an officer holding a commissioned rank in the United States Navy or the United States Coast Guard; below lieutenant commander and above lieutenant junior grade",
+     "ru": "лейтенант"
+    },
+    {
+     "pos": "noun",
+     "def": "A lieutenant is (the title of) an officer of middle rank in the armed forces",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who manages or executes the plans and directives of another, more senior person; a manager to their director",
+     "ru": "заместитель; помощник"
+    },
+    {
+     "pos": "adj",
+     "def": "A military grade that is junior to the grade the adjective modifies: lieutenant colonel, lieutenant general, lieutenant commander",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "second lieutenant",
+     "lieutenant general",
+     "police lieutenant",
+     "lieutenant governor",
+     "lieutenant colonel"
+    ]
+   }
+  },
+  {
+   "key": "B1:colonel",
+   "en": "colonel",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "полковник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A colonel is a rank of an officer in the army",
+     "ru": "полковник"
+    },
+    {
+     "pos": "noun",
+     "def": "An honorary civilian title bestowed by some southern US states, most commonly Kentucky; notably Colonel Sanders of KFC",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A military leader, distinct from the modern professional military rank",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of address for an auctioneer, from the American Civil War practice of commanding officers organizing the public sale of seized goods",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as or like a colonel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "full colonel",
+     "senior colonel",
+     "bird colonel",
+     "lieutenant colonel",
+     "retired colonel"
+    ]
+   }
+  },
+  {
+   "key": "B1:tier",
+   "en": "tier",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ряд; ярус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rank or grade; a stratum",
+     "ru": "ряд; ярус",
+     "ex": "Stoke City were playing in the second tier of English football before being promoted to the Premier League."
+    },
+    {
+     "pos": "noun",
+     "def": "One who ties (knots, etc.)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that ties",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A row or range, especially one at a higher or lower level than another",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange in layers",
+     "ru": "располагать ярусами"
+    },
+    {
+     "pos": "verb",
+     "def": "To cascade in an overlapping sequence",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "level",
+     "grade"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "god tier"
+    ]
+   }
+  },
+  {
+   "key": "B1:premiere",
+   "en": "premiere",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "выходить; выйти",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To premiere is to show or perform a stage work or film for the first time",
+     "ru": "выходить; выйти",
+     "ex": "The new film premieres this weekend."
+    },
+    {
+     "pos": "verb",
+     "def": "be performed for the first time",
+     "ru": null,
+     "ex": "The local theatre will premiere its latest play this week."
+    },
+    {
+     "pos": "noun",
+     "def": "A premiere is the first showing of a movie, play, opera, musical, or other form of entertainment",
+     "ru": "премьера"
+    },
+    {
+     "pos": "noun",
+     "def": "A premiere is the first episode of a television show or the first episode of a season of that show",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "premier"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:escort",
+   "en": "escort",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "охрана; эскорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A group of people or vehicles, generally armed, who go with a person or people of importance to safeguard them on a journey or mission",
+     "ru": "охрана; эскорт"
+    },
+    {
+     "pos": "noun",
+     "def": "An accompanying person in such a group",
+     "ru": "провожатый"
+    },
+    {
+     "pos": "noun",
+     "def": "Protection, care, or safeguard on a journey or excursion",
+     "ru": "сопровождение"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of people (often with guns) who protect a famous person; a guard",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To guard and protect someone or something",
+     "ru": "охранять; сопровождать"
+    },
+    {
+     "pos": "verb",
+     "def": "To accompany (a person) in order to compel them to go somewhere (e.g. to leave a building)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bodyguard"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "police escort"
+    ]
+   }
+  },
+  {
+   "key": "B1:infinite",
+   "en": "infinite",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "бесконечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is infinite, it is very large that it does not have a known end point",
+     "ru": "бесконечный"
+    },
+    {
+     "pos": "adj",
+     "def": "Boundless, endless, without end or limits; innumerable",
+     "ru": "бесконечный; безграничный"
+    },
+    {
+     "pos": "adj",
+     "def": "Infinitely many",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Greater than any positive quantity or magnitude; limitless",
+     "ru": "бесконечный"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is infinite in nature",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A combo that can be used repeatedly without interruption",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vast",
+     "endless",
+     "limitless",
+     "boundless",
+     "immeasurable"
+    ],
+    "ant": [
+     "finite",
+     "limited",
+     "infinitesimal"
+    ],
+    "fam": [
+     "finite",
+     "infinity",
+     "infinitely",
+     "infinitesimal"
+    ],
+    "coll": [
+     "infinite loop",
+     "infinite runner",
+     "infinite possibilities",
+     "infinite patience"
+    ]
+   }
+  },
+  {
+   "key": "B2:module",
+   "en": "module",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "модуль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a self-contained component (unit or item) that is used in combination with other components",
+     "ru": "модуль"
+    },
+    {
+     "pos": "noun",
+     "def": "A unit of education covering a single topic",
+     "ru": "модуль",
+     "ex": "Which modules are you studying next year?"
+    },
+    {
+     "pos": "noun",
+     "def": "A pre-prepared adventure scenario with related materials for a role-playing game",
+     "ru": "модуль"
+    },
+    {
+     "pos": "noun",
+     "def": "A standard unit of measure used for determining the proportions of a building",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "faculty"
+    ],
+    "ant": [],
+    "fam": [
+     "modular",
+     "modulation",
+     "modulus",
+     "modulate",
+     "modulator"
+    ],
+    "coll": [
+     "module theory",
+     "load module",
+     "module pattern",
+     "lunar module"
+    ]
+   }
+  }
+ ]
+}

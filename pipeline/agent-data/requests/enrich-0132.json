@@ -1,0 +1,666 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:skating",
+   "en": "skating",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "катание на коньках",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the sport of gliding on skates",
+     "ru": "катание на коньках"
+    },
+    {
+     "pos": "noun",
+     "def": "The action of moving along a surface (ice or ground) using skates",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A method of propulsion, where one moves similar to how a skater propels themselves",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "skate"
+    ],
+    "coll": [
+     "go skating",
+     "skating lesson",
+     "skating rink"
+    ]
+   }
+  },
+  {
+   "key": "A2:skiing",
+   "en": "skiing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "катание на лыжах",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Skiing is a sport where people race each other on skis through snow",
+     "ru": "катание на лыжах"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ski"
+    ],
+    "coll": [
+     "downhill skiing",
+     "go skiing"
+    ]
+   }
+  },
+  {
+   "key": "A2:pleasing",
+   "en": "pleasing",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "приятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is pleasing, it gives pleasure, happiness, enjoyment or gratification",
+     "ru": "приятный"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of one who pleases",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "glad",
+     "satisfying",
+     "enjoyable",
+     "gratifying"
+    ],
+    "ant": [],
+    "fam": [
+     "please"
+    ],
+    "coll": [
+     "pleasing result",
+     "pleasing to the eye",
+     "pleasing taste"
+    ]
+   }
+  },
+  {
+   "key": "A2:surfing",
+   "en": "surfing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сёрфинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Surfing is a sport of riding water on a surfboard",
+     "ru": "сёрфинг"
+    },
+    {
+     "pos": "noun",
+     "def": "The activity of browsing the Internet",
+     "ru": "сёрфинг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "surf"
+    ],
+    "coll": [
+     "car surfing",
+     "train surfing",
+     "go surfing",
+     "surfing competition",
+     "surfing lesson"
+    ]
+   }
+  },
+  {
+   "key": "A2:grilled",
+   "en": "grilled",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "жареный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Cooked on a grill",
+     "ru": "жареный"
+    },
+    {
+     "pos": "adj",
+     "def": "As if cooked on a grill",
+     "ru": null,
+     "ex": "After a day in the sun, he was more grilled than his hamburger."
+    },
+    {
+     "pos": "adj",
+     "def": "Fitted with a grille",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "grilled cheese",
+     "grilled vegetables",
+     "grilled chicken",
+     "grilled fish",
+     "grilled steak"
+    ]
+   }
+  },
+  {
+   "key": "A2:boiled",
+   "en": "boiled",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "варёный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "cooked in hot water",
+     "ru": "варёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having reached the boiling point",
+     "ru": "кипячёный"
+    },
+    {
+     "pos": "adj",
+     "def": "Angry",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Drunk",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hard boiled",
+     "soft boiled",
+     "boiled egg",
+     "boiled frog",
+     "boiled eggs",
+     "boiled sweets",
+     "boiled potatoes",
+     "boiled ham"
+    ]
+   }
+  },
+  {
+   "key": "A2:fried",
+   "en": "fried",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "жареный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Fried food is food that has been cooked in a pan with hot oil",
+     "ru": "жареный"
+    },
+    {
+     "pos": "adj",
+     "def": "Fried with the yolk unbroken",
+     "ru": null,
+     "ex": "He always ate his eggs fried, never scrambled."
+    },
+    {
+     "pos": "adj",
+     "def": "Cooked in a deep fryer or pressure fryer or the like after being coated (breaded) in batter; compare deep-fried",
+     "ru": null,
+     "ex": "a bucket of fried chicken"
+    },
+    {
+     "pos": "adj",
+     "def": "Broken as a result of excessive heat or an electrical surge",
+     "ru": null,
+     "ex": "It looks like your motherboard is fried."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "deep-fried"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fried food",
+     "fried chicken",
+     "deep fried",
+     "fried rice",
+     "fried eggs",
+     "fried fish"
+    ]
+   }
+  },
+  {
+   "key": "A2:amused",
+   "en": "amused",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "весёлый; позабавленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are amused, you are entertained",
+     "ru": "весёлый",
+     "ex": "The children chased one another in a circle in front of their amused parents."
+    },
+    {
+     "pos": "adj",
+     "def": "Displaying amusement",
+     "ru": null,
+     "ex": "There was an amused grin on his face."
+    },
+    {
+     "pos": "adj",
+     "def": "Enjoying humorous aspects of something",
+     "ru": null,
+     "ex": "He was very amused to note the disarray of his opponents."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "entertained"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "keep someone amused",
+     "amused look",
+     "be amused by something"
+    ]
+   }
+  },
+  {
+   "key": "A2:stomachache",
+   "en": "stomachache",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "боль в животе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If you have a stomachache, you have a pain in your stomach",
+     "ru": "боль в животе"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stomach"
+    ],
+    "coll": [
+     "bad stomachache",
+     "get a stomachache"
+    ]
+   }
+  },
+  {
+   "key": "A2:handicapped",
+   "en": "handicapped",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "инвалид",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a handicap",
+     "ru": "инвалид",
+     "ex": "handicapped person"
+    },
+    {
+     "pos": "noun",
+     "def": "A disabled person",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disabled"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "handicapped access"
+    ]
+   }
+  },
+  {
+   "key": "A2:tights",
+   "en": "tights",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "колготки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Tights are pants worn by females that cover from the waist down to the feet",
+     "ru": "колготки"
+    },
+    {
+     "pos": "noun",
+     "def": "A garment, similar to briefs, worn chiefly by professional wrestlers",
+     "ru": "колготки; трико"
+    },
+    {
+     "pos": "noun",
+     "def": "In blasting rock, a piece of unbroken rock within the pay limit of a blast",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pantyhose"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "black tights"
+    ]
+   }
+  },
+  {
+   "key": "A2:skateboarding",
+   "en": "skateboarding",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "скейтбординг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of riding on a skateboard",
+     "ru": "скейтбординг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "skateboard"
+    ],
+    "coll": [
+     "go skateboarding",
+     "learn skateboarding",
+     "skateboarding park"
+    ]
+   }
+  },
+  {
+   "key": "A2:snowboarding",
+   "en": "snowboarding",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сноубординг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sport of sliding downhill on a snowboard",
+     "ru": "сноубординг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "snowboard"
+    ],
+    "coll": [
+     "go snowboarding",
+     "learn snowboarding",
+     "snowboarding lesson"
+    ]
+   }
+  },
+  {
+   "key": "A2:make-up",
+   "en": "make-up",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "макияж; косметика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Of or relating to a reconciliation",
+     "ru": "макияж; косметика"
+    },
+    {
+     "pos": "noun",
+     "def": "Made-up, false, imaginary, fabricated",
+     "ru": "фальшивый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "make up"
+    ],
+    "coll": [
+     "wear makeup",
+     "put on make-up",
+     "heavy make-up",
+     "natural make-up",
+     "make-up artist"
+    ]
+   }
+  },
+  {
+   "key": "A2:Ms.",
+   "en": "Ms.",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "госпожа (нейтральное обращение)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a form of address for a woman",
+     "ru": "госпожа (нейтральное обращение)"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:good-looking",
+   "en": "good-looking",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "симпатичный; хорошенький",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is good-looking, it is looks attractive",
+     "ru": "симпатичный; хорошенький"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "handsome",
+     "better-looking",
+     "fine-looking",
+     "on fleek",
+     "beautiful",
+     "hot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "good-looking car",
+     "good-looking woman",
+     "good-looking guy",
+     "good-looking man"
+    ]
+   }
+  },
+  {
+   "key": "A2:half-price",
+   "en": "half-price",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "со скидкой 50%",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "For sale at half the normal price",
+     "ru": "со скидкой 50%"
+    },
+    {
+     "pos": "adv",
+     "def": "for half the price",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:left-hand",
+   "en": "left-hand",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "левосторонний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "intended for the left hand",
+     "ru": "левосторонний",
+     "ex": "a left-hand bowler in the game of cricket"
+    },
+    {
+     "pos": "adj",
+     "def": "located on or directed toward the left",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of opposite chirality to the standard",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "left"
+    ],
+    "ant": [
+     "right-hand"
+    ],
+    "fam": [],
+    "coll": [
+     "left-hand turn",
+     "left-hand side",
+     "left-hand drive",
+     "left-hand corner"
+    ]
+   }
+  },
+  {
+   "key": "A2:penfriend",
+   "en": "penfriend",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "друг по переписке",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person, often in a foreign country, with whom one exchanges friendly correspondence but whom one never or rarely meets",
+     "ru": "друг по переписке"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pen pal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:right-hand",
+   "en": "right-hand",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "правый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "intended for the right hand",
+     "ru": "правый",
+     "ex": "a right-hand bowler in the game of cricket"
+    },
+    {
+     "pos": "adj",
+     "def": "located on or directed toward the right",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "left-hand"
+    ],
+    "fam": [
+     "right"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

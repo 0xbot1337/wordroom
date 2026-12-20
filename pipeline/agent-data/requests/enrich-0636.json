@@ -1,0 +1,728 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:deviation",
+   "en": "deviation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "отклонение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of deviating; wandering off the correct or true path or road",
+     "ru": "отклонение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state or result of having deviated; a transgression; an act of sin; an error; an offense",
+     "ru": "отклонение",
+     "ex": "mankind’s deviation from divine will"
+    },
+    {
+     "pos": "noun",
+     "def": "A departure from the correct way of acting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A detour in a road or railway",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "difference",
+     "departure",
+     "divergence"
+    ],
+    "ant": [],
+    "fam": [
+     "deviate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rupee",
+   "en": "rupee",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рупия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the monetary currencies used in modern India, Mauritius, Nepal, Pakistan, the Seychelles, or Sri Lanka",
+     "ru": "рупия"
+    },
+    {
+     "pos": "noun",
+     "def": "A silver coin circulating in India between the 16th and 20th centuries, weighing one tola ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stronghold",
+   "en": "stronghold",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "крепость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stronghold is a fortress",
+     "ru": "крепость"
+    },
+    {
+     "pos": "noun",
+     "def": "A stronghold is a place of refuge, survival or domination by a particular group or idea",
+     "ru": "оплот; твердыня",
+     "ex": "the last stronghold of the Cornish language"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bulwark",
+     "bastion",
+     "castle",
+     "fortress",
+     "citadel"
+    ],
+    "ant": [],
+    "fam": [
+     "strong"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:omission",
+   "en": "omission",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "упущение; пропуск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of omitting",
+     "ru": "упущение; пропуск"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of neglecting to perform an action one has an obligation to do",
+     "ru": null,
+     "ex": "E&O insurance (for errors and omissions) covers both errors of commission and errors of omission."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of those acts, or the thing left out thereby; something deleted or left out",
+     "ru": "пропуск",
+     "ex": "The suspicious omissions in the new edition of the book attracted claims of censorship."
+    },
+    {
+     "pos": "noun",
+     "def": "Something not done or neglected",
+     "ru": "упущение",
+     "ex": "The lack of a sponge count was an omission by the surgical team."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "skip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "glaring omission"
+    ]
+   }
+  },
+  {
+   "key": "C1:rupture",
+   "en": "rupture",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "разрыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rupture is a sudden burst or breakage of something",
+     "ru": "разрыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A social breach or break, between individuals or groups",
+     "ru": "разрыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A failure mode in which a tough ductile material pulls apart rather than cracking",
+     "ru": "разрыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A break or tear in soft tissue, such as a muscle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something ruptures, it bursts or breaks suddenly",
+     "ru": "разорваться; разрываться"
+    },
+    {
+     "pos": "verb",
+     "def": "To dehisce irregularly",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:makeover",
+   "en": "makeover",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "реформа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A major change in the use of something, or in the appearance of something or someone; a radical transformation",
+     "ru": "реформа",
+     "ex": "This room is a mess; it needs a makeover."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:proclamation",
+   "en": "proclamation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "провозглашение; декларация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A proclamation is an official statement that involves something important",
+     "ru": "провозглашение; декларация",
+     "ex": "The Tuesday meetings are only thirty minutes now. That proclamation was made in the previous meeting."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "announcement",
+     "declaration"
+    ],
+    "ant": [],
+    "fam": [
+     "proclaim"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:abduction",
+   "en": "abduction",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "похищение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Abduction is the act of taking someone away by force",
+     "ru": "похищение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of abducing or abducting; a drawing apart; the movement which separates a limb or other part from the axis, or middle line, of the body",
+     "ru": "абдукция"
+    },
+    {
+     "pos": "noun",
+     "def": "The wrongful, and usually forcible, carrying off of a human being",
+     "ru": "похищение",
+     "ex": "the abduction of a child"
+    },
+    {
+     "pos": "noun",
+     "def": "A syllogism or form of argument in which the major premise is evident, but the minor is only probable",
+     "ru": "абдукция"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "abduct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hiatus",
+   "en": "hiatus",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "зияние; перерыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hiatus is a break or pause",
+     "ru": "зияние; перерыв",
+     "ex": "The band decided to go on hiatus, citing creative differences."
+    },
+    {
+     "pos": "noun",
+     "def": "A gap in a series, making it incomplete",
+     "ru": "пропуск; пробел"
+    },
+    {
+     "pos": "noun",
+     "def": "An temporary break from work, especially one which is unexpected",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A gap in geological strata",
+     "ru": "трещина"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "suspension",
+     "respite",
+     "reprieve",
+     "abatement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:jihad",
+   "en": "jihad",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "джихад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jihad is a holy war by Muslims to stop people from keeping down other people by force",
+     "ru": "джихад"
+    },
+    {
+     "pos": "noun",
+     "def": "An aggressive campaign for an idea",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A personal spiritual struggle for self-improvement or against evil",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To participate in a jihad",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "jihadist",
+     "jihadi"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:upfront",
+   "en": "upfront",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "честно; открыто",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "frank and honest",
+     "ru": "честно; открыто"
+    },
+    {
+     "pos": "adj",
+     "def": "Open, admitted, out",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In a forward, leading or frontward position",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of money, paid in advance",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Beforehand",
+     "ru": null,
+     "ex": "My commissioners pay half of the price upfront and the other half after they receive the finished product."
+    },
+    {
+     "pos": "adv",
+     "def": "As an attacker",
+     "ru": null,
+     "ex": "He's a poor defender, so we always play him upfront."
+    },
+    {
+     "pos": "noun",
+     "def": "A meeting of network executives with the press and major advertisers, signaling the start of advertising sales for a new season",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coroner",
+   "en": "coroner",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "коронер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A coroner is an official who inquests into unnatural deaths",
+     "ru": "коронер",
+     "ex": "The coroner confirmed the cause of death."
+    },
+    {
+     "pos": "noun",
+     "def": "The administrative head of a sheading",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A medical doctor who performs autopsies and determines time and cause of death from a scientific standpoint",
+     "ru": "судмедэксперт",
+     "ex": "A report from the coroner was presented in court."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:eviction",
+   "en": "eviction",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выселение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An eviction is the action of expelling someone from a property",
+     "ru": "выселение",
+     "ex": "order of eviction"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being evicted",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "evict"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:treatise",
+   "en": "treatise",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "трактат; курс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A formal, usually lengthy, systematic discourse on some subject",
+     "ru": "трактат; курс"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "treatment",
+     "dissertation",
+     "monograph"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rampage",
+   "en": "rampage",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "неистовство; буйство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rampage is a violent and uncontrollable action",
+     "ru": "неистовство; буйство"
+    },
+    {
+     "pos": "noun",
+     "def": "Wild partying, typically a drinking binge",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person rampages, they move about wildly or violently",
+     "ru": "буйствовать; неистовствовать"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ramp"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:visionary",
+   "en": "visionary",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "мечтательный; воображаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is visionary, it is about the planning of the future with imagination or wisdom",
+     "ru": "мечтательный; воображаемый"
+    },
+    {
+     "pos": "adj",
+     "def": "Idealistic or utopian",
+     "ru": "идеалистический",
+     "ex": "a visionary scheme or project"
+    },
+    {
+     "pos": "adj",
+     "def": "Prophetic or revelatory",
+     "ru": "вещий; пророческий"
+    },
+    {
+     "pos": "adj",
+     "def": "Having vision or foresight",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A visionary is a person who has visions",
+     "ru": "визионер"
+    },
+    {
+     "pos": "noun",
+     "def": "An impractical dreamer",
+     "ru": "мечтатель; идеалист"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "windy",
+     "impractical",
+     "dreamy"
+    ],
+    "ant": [],
+    "fam": [
+     "vision"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nightly",
+   "en": "nightly",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "еженощный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "happening every night",
+     "ru": "еженощный",
+     "ex": "The dog demanded to go out for his nightly walk."
+    },
+    {
+     "pos": "adj",
+     "def": "Used in the night",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Every night",
+     "ru": "еженощно; еженочно",
+     "ex": "He checks his email nightly."
+    },
+    {
+     "pos": "noun",
+     "def": "A build of a software program with the latest changes, released every night",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "daily"
+    ],
+    "fam": [
+     "night"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:progressively",
+   "en": "progressively",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "постепенно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done progressively, it is done in a progressive manner",
+     "ru": "постепенно",
+     "ex": "increase something progressively"
+    },
+    {
+     "pos": "adv",
+     "def": "As part of a progression",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "increasingly"
+    ],
+    "ant": [],
+    "fam": [
+     "progressive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:containment",
+   "en": "containment",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сдерживание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a policy of creating strategic alliances in order to check the expansion of a hostile power or ideology or to force it to negotiate peacefully",
+     "ru": "сдерживание"
+    },
+    {
+     "pos": "noun",
+     "def": "Containment is the state of being contained",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Containment is the state of containing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(physics) a system designed to prevent the accidental release of radioactive material from a reactor",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "contain"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lobbyist",
+   "en": "lobbyist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лоббист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lobbyist is a person whose job is to lobby politicians and to try and make them vote or make a decision a certain way",
+     "ru": "лоббист"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "lobby"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

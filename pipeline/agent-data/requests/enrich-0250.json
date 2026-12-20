@@ -1,0 +1,737 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:copyright",
+   "en": "copyright",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "авторское право",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Copyright is the rights given to a creator to protect their work from other uses",
+     "ru": "авторское право",
+     "ex": "Copyright is a separate legal area from trademarks."
+    },
+    {
+     "pos": "noun",
+     "def": "Such an exclusive right as it pertains to one or more specific works",
+     "ru": null,
+     "ex": "The artist lost the copyrights to her songs when she signed the contract."
+    },
+    {
+     "pos": "noun",
+     "def": "A violation of copyright law; copyright infringement",
+     "ru": null,
+     "ex": "no copyright intended"
+    },
+    {
+     "pos": "verb",
+     "def": "To flag for copyright violation, to copystrike",
+     "ru": "обеспечивать авторское право",
+     "ex": "I won’t play this track, I don’t wanna get copyrighted."
+    },
+    {
+     "pos": "verb",
+     "def": "secure a copyright on a written work",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "copyright trap",
+     "copyright symbol",
+     "copyright troll",
+     "copyright infringement"
+    ]
+   }
+  },
+  {
+   "key": "B1:reflection",
+   "en": "reflection",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "отражение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Reflection is remembering",
+     "ru": "отражение"
+    },
+    {
+     "pos": "noun",
+     "def": "A reflection is an image made by reflected light, such as what you see in a mirror",
+     "ru": "отражение",
+     "ex": "The dog barked at his own reflection in the mirror."
+    },
+    {
+     "pos": "noun",
+     "def": "The property of a propagated wave being thrown back from a surface (such as a mirror)",
+     "ru": "отражение"
+    },
+    {
+     "pos": "noun",
+     "def": "Careful thought or consideration",
+     "ru": "размышление",
+     "ex": "After careful reflection, I have decided not to vote for that proposition."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "contemplation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "on reflection",
+     "reflection room",
+     "upon reflection",
+     "reflection pool"
+    ]
+   }
+  },
+  {
+   "key": "B1:inspection",
+   "en": "inspection",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "проверка; инспекция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a formal or official examination",
+     "ru": "проверка; инспекция",
+     "ex": "Upon closer inspection, the animal turned out to be a dolphin, not a shark!"
+    },
+    {
+     "pos": "noun",
+     "def": "An organization that checks that certain laws or rules are obeyed",
+     "ru": "инспекция",
+     "ex": "The inspection fined the restaurant's owner because the kitchen was dirty."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "review",
+     "examination"
+    ],
+    "ant": [],
+    "fam": [
+     "inspect"
+    ],
+    "coll": [
+     "inspection and repair"
+    ]
+   }
+  },
+  {
+   "key": "B1:emphasis",
+   "en": "emphasis",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "акцент; ударение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Emphasis is the giving of particular attention or importance to something",
+     "ru": "акцент; ударение",
+     "ex": "He paused for emphasis before saying who had won."
+    },
+    {
+     "pos": "noun",
+     "def": "Prominence given to a syllable or words, by raising the voice or printing in italic or underlined type",
+     "ru": "ударение",
+     "ex": "He used a yellow highlighter to indicate where to give emphasis in his speech."
+    },
+    {
+     "pos": "noun",
+     "def": "Special attention or prominence given to something",
+     "ru": null,
+     "ex": "Anglia TV's emphasis is on Norwich and district."
+    },
+    {
+     "pos": "noun",
+     "def": "The use of boldface, italics, or other such formatting to highlight text",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accent"
+    ],
+    "ant": [],
+    "fam": [
+     "emphatic",
+     "emphasize"
+    ],
+    "coll": [
+     "my emphasis"
+    ]
+   }
+  },
+  {
+   "key": "B1:significance",
+   "en": "significance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "значение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The extent to which something matters; importance",
+     "ru": "значение",
+     "ex": "As a juror your opinion is of great significance for the outcome of the trial."
+    },
+    {
+     "pos": "noun",
+     "def": "The significance of a word, sign, action etc, is its meaning",
+     "ru": "смысл; значение",
+     "ex": "the significance of her gesture was unclear"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "import"
+    ],
+    "ant": [],
+    "fam": [
+     "significant",
+     "signify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:annually",
+   "en": "annually",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "ежегодно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens annually, it happens once a year",
+     "ru": "ежегодно",
+     "ex": "The Sunshine Festival is held annually, at the end of May."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "yearly"
+    ],
+    "ant": [],
+    "fam": [
+     "annual"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:restrict",
+   "en": "restrict",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "ограничить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you restrict something, you limit it",
+     "ru": "ограничить",
+     "ex": "After suffering diahrroea, the patient was restricted to a diet of rice, cold meat, and yoghurt."
+    },
+    {
+     "pos": "verb",
+     "def": "To consider (a function) as defined on a subset of its original domain",
+     "ru": null,
+     "ex": "If we restrict sine to #92;left#91;-#92;frac#92;pi2,#92;frac#92;pi2#92;right#93;, we can define its inverse."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "curb",
+     "curtail",
+     "limit",
+     "bound",
+     "quarantine",
+     "restrain"
+    ],
+    "ant": [],
+    "fam": [
+     "restriction",
+     "restrictive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:uncertainty",
+   "en": "uncertainty",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "неуверенность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Uncertainty is a state where there is a lack of certainty",
+     "ru": "неуверенность",
+     "ex": "Some uncertainties remain; an especially salient uncertainty is the timing of their return trip."
+    },
+    {
+     "pos": "noun",
+     "def": "Doubt; the condition of being uncertain or without conviction",
+     "ru": "сомнение; неуверенность"
+    },
+    {
+     "pos": "noun",
+     "def": "A parameter that measures the dispersion of a range of measured values",
+     "ru": "погрешность; неточность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "uncertain"
+    ],
+    "ant": [
+     "certainty",
+     "closure"
+    ],
+    "fam": [
+     "certainty"
+    ],
+    "coll": [
+     "corridor of uncertainty",
+     "cone of uncertainty"
+    ]
+   }
+  },
+  {
+   "key": "B1:blogger",
+   "en": "blogger",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "блоггер; блогер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A contributor to a blog (from weblog) or online journal",
+     "ru": "блоггер; блогер"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:permanently",
+   "en": "permanently",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "постоянно; перманентно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Permanently means in a way that lasts forever or for a long time",
+     "ru": "постоянно; перманентно"
+    },
+    {
+     "pos": "adv",
+     "def": "Forever",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "temporarily"
+    ],
+    "fam": [
+     "permanent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:technological",
+   "en": "technological",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "технологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A technological device is something that uses modern scientific technology",
+     "ru": "технологический"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "technology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:specially",
+   "en": "specially",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "специально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "For a special purpose, person, or occasion",
+     "ru": "специально",
+     "ex": "We had this cake made specially for your birthday."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "especially"
+    ],
+    "ant": [],
+    "fam": [
+     "special"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:firmly",
+   "en": "firmly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "твёрдо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something firmly, you do it in a firm or strong way",
+     "ru": "твёрдо",
+     "ex": "She corrected him firmly but gently."
+    },
+    {
+     "pos": "adv",
+     "def": "If A is firmly attached onto B, A is attached to B in a secured way",
+     "ru": "крепко; твёрдо",
+     "ex": "Tie the rope firmly to the post."
+    },
+    {
+     "pos": "adv",
+     "def": "Definitively",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "firm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:runway",
+   "en": "runway",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "взлётная полоса; подиум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a narrow platform extending from the stage into the audience in a theater or nightclub etc",
+     "ru": "взлётная полоса; подиум"
+    },
+    {
+     "pos": "noun",
+     "def": "A defined, narrow section of land or an artificial structure used for access",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a strip of level paved surface where planes can take off and land",
+     "ru": "ВПП; взлётно-посадочная полоса"
+    },
+    {
+     "pos": "noun",
+     "def": "The usual path taken by deer or other wild animals, such as from a forest to a water source",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "track",
+     "rail",
+     "rails",
+     "catwalk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "runway model",
+     "aerial runway"
+    ]
+   }
+  },
+  {
+   "key": "B1:dynasty",
+   "en": "dynasty",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "династия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dynasty is a family of rulers who rule over a country for a long period of time",
+     "ru": "династия",
+     "ex": "Habsburg dynasty; Ottoman dynasty"
+    },
+    {
+     "pos": "noun",
+     "def": "The polity or historical era under the rule of a certain dynasty",
+     "ru": null,
+     "ex": "During the Ming dynasty, China was ruled by the Zhu family."
+    },
+    {
+     "pos": "noun",
+     "def": "A family considered over time, with its ancestors and descendants",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A team or organization which has an extended period of success or dominant performance",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "house",
+     "succession"
+    ],
+    "ant": [],
+    "fam": [
+     "dynastic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:leap",
+   "en": "leap",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "прыгать; подпрыгнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you leap, you jump from one place to another",
+     "ru": "прыгать; подпрыгнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "cause to jump or leap",
+     "ru": null,
+     "ex": "to leap a wall or a ditch"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to leap",
+     "ru": null,
+     "ex": "to leap a horse across a ditch"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of leaping or jumping",
+     "ru": "прыжок; скачок",
+     "ex": "He made a leap across the river."
+    },
+    {
+     "pos": "noun",
+     "def": "A leap is a jump",
+     "ru": "скачок"
+    },
+    {
+     "pos": "adj",
+     "def": "Intercalary, bissextile",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jump",
+     "spring",
+     "bound",
+     "hop"
+    ],
+    "ant": [],
+    "fam": [
+     "leaper"
+    ],
+    "coll": [
+     "leap out",
+     "giant leap"
+    ]
+   }
+  },
+  {
+   "key": "B1:terrific",
+   "en": "terrific",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "потрясающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Frighteningly good",
+     "ru": "потрясающий",
+     "ex": "I say! She's a terrific tennis player."
+    },
+    {
+     "pos": "adj",
+     "def": "very great or intense",
+     "ru": null,
+     "ex": "The car came round the bend at a terrific speed."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "terrible",
+     "frightful"
+    ],
+    "ant": [],
+    "fam": [
+     "terrify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:monument",
+   "en": "monument",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "памятник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a structure erected to commemorate persons or events",
+     "ru": "памятник",
+     "ex": "There is a monument on the town green to the soldiers who died in World War I."
+    },
+    {
+     "pos": "noun",
+     "def": "An important site owned by the community as a whole",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a registered archaeological site or other structure, deemed historic or otherwise worthy of protection",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sign of exceptional achievement",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mark or memorialize with a monument",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place a surveyor's monument at",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "memorial"
+    ],
+    "ant": [],
+    "fam": [
+     "monumental"
+    ],
+    "coll": [
+     "national monument",
+     "natural monument",
+     "monument sign"
+    ]
+   }
+  },
+  {
+   "key": "B1:goalkeeper",
+   "en": "goalkeeper",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вратарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A goalkeeper is a player that attempts to prevent the opposing team from scoring by protecting a goal",
+     "ru": "вратарь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "goalie",
+     "goaltender"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fire station",
+   "en": "fire station",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пожарная станция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fire station is a place where fire engines stay",
+     "ru": "пожарная станция"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "firehouse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

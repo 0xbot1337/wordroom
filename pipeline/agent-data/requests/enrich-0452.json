@@ -1,0 +1,653 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:good books",
+   "en": "good books",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "расположение; хорошее отношение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Favorable regard; personal approval; kindly treatment",
+     "ru": "расположение",
+     "ex": "If you want to stay in his good books, just don't be lazy or dishonest."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sweetness",
+   "en": "sweetness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сладость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the property of tasting as if it contains sugar",
+     "ru": "сладость"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of giving pleasure",
+     "ru": null,
+     "ex": "Ruth's overwhelming sweetness made Robert forget about his hopelessly low school grades."
+    },
+    {
+     "pos": "noun",
+     "def": "A term of address for one's sweetheart",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "sweet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inclination",
+   "en": "inclination",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "наклон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A physical tilt or bend",
+     "ru": "наклон",
+     "ex": "The inclination of his head increased and he awoke with a start."
+    },
+    {
+     "pos": "noun",
+     "def": "Something has an inclination if it's on a slant or angle",
+     "ru": "склон; наклон",
+     "ex": "The road up to the house had a steep inclination."
+    },
+    {
+     "pos": "noun",
+     "def": "A tendency",
+     "ru": "склонность; наклонность",
+     "ex": "His inclination to drink escalated to alcoholism."
+    },
+    {
+     "pos": "noun",
+     "def": "The angle of intersection of a reference plane",
+     "ru": "наклон",
+     "ex": "The astronomer calculated the inclination of the equator or ecliptic of Earth and the orbital planes of each visible heavenly body."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tendency",
+     "disposition"
+    ],
+    "ant": [],
+    "fam": [
+     "incline"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oppressive",
+   "en": "oppressive",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "давящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Burdensome or difficult to bear",
+     "ru": "давящий",
+     "ex": "The oppressive tax laws made it difficult to start a small company."
+    },
+    {
+     "pos": "adj",
+     "def": "Tyrannical or exercising unjust power",
+     "ru": "угнетающий",
+     "ex": "oppressive smell"
+    },
+    {
+     "pos": "adj",
+     "def": "weighing heavily on the senses or spirit",
+     "ru": "давящий; гнетущий",
+     "ex": "Will the oppressive heat of summer never end?"
+    },
+    {
+     "pos": "adj",
+     "def": "Hot and humid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grinding"
+    ],
+    "ant": [],
+    "fam": [
+     "oppress"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pay gap",
+   "en": "pay gap",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "разрыв в оплате труда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a difference in average pay between two groups of workers",
+     "ru": "разрыв в оплате труда"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:devoid",
+   "en": "devoid",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "лишённый (чего-л.); пустой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If A is devoid of B, it completely lacks B",
+     "ru": "лишённый (чего-л.); пустой",
+     "ex": "I went searching for a knife, but the kitchen was devoid of anything sharper than a spoon."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "free",
+     "innocent",
+     "barren",
+     "destitute",
+     "empty",
+     "naked"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:role model",
+   "en": "role model",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пример; образец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who serves as an example, or whose behavior is emulated by others",
+     "ru": "пример; образец"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "model"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:supreme court",
+   "en": "supreme court",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "верховный суд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the highest court in most states of the United States",
+     "ru": "верховный суд"
+    },
+    {
+     "pos": "noun",
+     "def": "A superior court; a court of general competence which typically has unlimited jurisdiction with regard to civil and criminal legal cases",
+     "ru": null,
+     "ex": "After the establishment of the Supreme Court of the United Kingdom, the original Supreme Court was renamed as the Senior Courts."
+    },
+    {
+     "pos": "noun",
+     "def": "In certain provinces and states, a superior court of original jurisdiction, which however is inferior to said region's court of appeals",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:endowed",
+   "en": "endowed",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "наделённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Provided or furnished with something",
+     "ru": "наделённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Founded by an endowment",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Well-endowed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shudder",
+   "en": "shudder",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "содрогаться; дрожать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are shuddering, you are shaking nervously from fear or horror",
+     "ru": "содрогаться; дрожать",
+     "ex": "On seeing the spider under his pillow, John shuddered."
+    },
+    {
+     "pos": "verb",
+     "def": "To vibrate jerkily",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shudder is a shivering tremor caused by fear or horror",
+     "ru": "дрожь; содрогание",
+     "ex": "Seeing the spider under his pillow gave John a shudder."
+    },
+    {
+     "pos": "noun",
+     "def": "an almost pleasurable sensation of fright",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shiver",
+     "shake",
+     "quake"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sadden",
+   "en": "sadden",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "печалить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make unhappy",
+     "ru": "печалить",
+     "ex": "It saddens me to think that I might have hurt someone."
+    },
+    {
+     "pos": "verb",
+     "def": "To render heavy, hard, or cohesive; to compress or thicken",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "depress"
+    ],
+    "ant": [
+     "encourage"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oatmeal",
+   "en": "oatmeal",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "овсянка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Oatmeal is a porridge like meal made of oats",
+     "ru": "овсянка"
+    },
+    {
+     "pos": "noun",
+     "def": "Meal made from rolled or round oats",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light greyish brown colour, like that of oatmeal",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a light greyish brown colour, like that of oatmeal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "porridge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cheetah",
+   "en": "cheetah",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "гепард",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cheetah is a type of large cat that lives in Africa and parts of Asia",
+     "ru": "гепард"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:android",
+   "en": "android",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "андроид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A robot that is designed to look and act like a human being (not necessarily a male one)",
+     "ru": "андроид"
+    },
+    {
+     "pos": "noun",
+     "def": "An artificial human",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Possessing human qualities",
+     "ru": "человекоподобный"
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of men",
+     "ru": null,
+     "ex": "an android fat distribution"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "humanoid"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:madman",
+   "en": "madman",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "безумец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a male insane person",
+     "ru": "безумец",
+     "ex": "The villagers feared that the madman would return."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who makes risky and questionable decisions",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A daredevil",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:head of state",
+   "en": "head of state",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "глава государства",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the chief public representative of a country who may also be the head of government",
+     "ru": "глава государства"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reprimand",
+   "en": "reprimand",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "выговор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reprimand is a severe and formal expression of disapproval",
+     "ru": "выговор"
+    },
+    {
+     "pos": "verb",
+     "def": "If a person is being reprimanded, they are being disapproved in a formal or official way",
+     "ru": "делать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rebuke"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bunk",
+   "en": "bunk",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "Койка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One of a series of berths or beds placed in tiers",
+     "ru": "Койка",
+     "ex": "Jane sleeps in the top bunk, and her little sister Lauren takes the bottom bunk."
+    },
+    {
+     "pos": "noun",
+     "def": "a bed on a ship or train; usually in tiers",
+     "ru": "койка"
+    },
+    {
+     "pos": "noun",
+     "def": "A bed in a prison, worksite or similar location",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A wooden case or box, which serves for a seat in the daytime and for a bed at night",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Bunk means to occupy or sleep in a small bed",
+     "ru": "переночевать",
+     "ex": "Due to bed shortages, Jeff and Paul had to bunk together."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide a bunk",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dressing room",
+   "en": "dressing room",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "раздевалка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small room adjoining a domestic bedroom where people may dress or undress in privacy",
+     "ru": "раздевалка"
+    },
+    {
+     "pos": "noun",
+     "def": "a room in which you can change clothes",
+     "ru": "гардеробная; гримёрная"
+    },
+    {
+     "pos": "noun",
+     "def": "A room in a theatre or other performance venue in which performers may change costumes and apply makeup",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:raccoon",
+   "en": "raccoon",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "енот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an omnivorous nocturnal mammal native to North America and Central America",
+     "ru": "енот"
+    },
+    {
+     "pos": "noun",
+     "def": "The common raccoon (Procyon lotor)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any mammal of the subfamily Procyoninae, a procyonine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any mammal of the family Procyonidae, a procyonid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

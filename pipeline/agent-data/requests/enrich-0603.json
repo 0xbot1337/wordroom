@@ -1,0 +1,685 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:serpent",
+   "en": "serpent",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "змея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A serpent is a snake, or an animal that looks like a snake",
+     "ru": "змея"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is subtle, malicious, treacherous, or deceiving",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of firework with a serpentine motion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A serpent is a musical instrument made of brass. It is called a serpent because the instrument looks like a snake",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "snake"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dissuade",
+   "en": "dissuade",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "разубеждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To convince not to try or do",
+     "ru": "разубеждать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deter"
+    ],
+    "ant": [
+     "persuade"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lullaby",
+   "en": "lullaby",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "колыбельная",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a quiet song intended to lull a child to sleep",
+     "ru": "колыбельная",
+     "ex": "sing a lullaby"
+    },
+    {
+     "pos": "verb",
+     "def": "To sing a lullaby to",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sing a lullaby"
+    ]
+   }
+  },
+  {
+   "key": "C1:nacho",
+   "en": "nacho",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "начос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A single tortilla chip from a dish of nachos",
+     "ru": "начос"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:boo",
+   "en": "boo",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "шиканье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loud and sometimes frightening yell or shout",
+     "ru": "шиканье"
+    },
+    {
+     "pos": "noun",
+     "def": "A tail feather from an ostrich",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To shout extended boos derisively",
+     "ru": "освистывать; шикать",
+     "ex": "When he took the podium, the crowd booed."
+    },
+    {
+     "pos": "verb",
+     "def": "To shout extended boos at, as a form of disapproval or derision",
+     "ru": null,
+     "ex": "The protesters loudly booed the visiting senator."
+    },
+    {
+     "pos": "interj",
+     "def": "A loud exclamation intended to scare someone. Usually used when one has been hidden from the target, and then appears unexpectedly",
+     "ru": "фу; бу"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bird",
+     "raspberry",
+     "hiss",
+     "snort",
+     "hoot"
+    ],
+    "ant": [
+     "cheer"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:extraterrestrial",
+   "en": "extraterrestrial",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "инопланетный; внеземной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "originating or located or occurring outside Earth or its atmosphere",
+     "ru": "инопланетный; внеземной"
+    },
+    {
+     "pos": "noun",
+     "def": "a form of life assumed to exist outside the Earth or its atmosphere",
+     "ru": "инопланетянин"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:garbage can",
+   "en": "garbage can",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мусорный бак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A receptacle, usually roughly cylindrical and wider at the top than at the bottom, which serves as a place to discard waste materials",
+     "ru": "мусорный бак"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dustbin",
+     "trash can"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:repulse",
+   "en": "repulse",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отталкивать; отражать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause revulsion in; to repel",
+     "ru": "отталкивать; отражать",
+     "ex": "The smell of rotting food repulsed me."
+    },
+    {
+     "pos": "verb",
+     "def": "If you repulse something, you repel or reject it",
+     "ru": null,
+     "ex": "to repulse an assault; to repulse the enemy"
+    },
+    {
+     "pos": "verb",
+     "def": "To reject or rebuff",
+     "ru": "отказать; отказывать",
+     "ex": "to repulse a suitor"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of repulsing or the state of being repulsed",
+     "ru": "отражение"
+    },
+    {
+     "pos": "noun",
+     "def": "Refusal, rejection or repulsion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repel",
+     "rebuff"
+    ],
+    "ant": [],
+    "fam": [
+     "repulsion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:denominator",
+   "en": "denominator",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "знаменатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The denominator is the lower number of the fraction",
+     "ru": "знаменатель",
+     "ex": "common denominator"
+    },
+    {
+     "pos": "noun",
+     "def": "One who gives a name to something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wand",
+   "en": "wand",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "палочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hand-held narrow rod, usually used for pointing or instructing, or as a traditional emblem of authority",
+     "ru": "палочка"
+    },
+    {
+     "pos": "noun",
+     "def": "An instrument shaped like a wand",
+     "ru": null,
+     "ex": "curling wand"
+    },
+    {
+     "pos": "noun",
+     "def": "a rod used by a magician or water diviner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stick, branch, or stalk, especially of willow",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To scan (e.g. a passenger at an airport) with a handheld metal detector",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "staff",
+     "stick",
+     "rod",
+     "twig"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thaw",
+   "en": "thaw",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "таять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To gradually cause to melt or soften by raising the temperature",
+     "ru": "таять"
+    },
+    {
+     "pos": "verb",
+     "def": "Of something frozen, such as earth, ice, or snow: to gradually melt or soften as a result of the temperature being raised",
+     "ru": "оттаивать; оттаять",
+     "ex": "the ice thaws"
+    },
+    {
+     "pos": "verb",
+     "def": "To gradually cause to warm up",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "become or cause to become soft or liquid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "warm weather following a freeze; snow and ice melt",
+     "ru": "оттепель; таяние"
+    },
+    {
+     "pos": "noun",
+     "def": "A gradual warming up of someone or something that is very cold",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "melt",
+     "dissolve"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incomprehensible",
+   "en": "incomprehensible",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "непонятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is incomprehensible, it is very difficult or impossible to understand",
+     "ru": "непонятный"
+    },
+    {
+     "pos": "adj",
+     "def": "Which cannot be contained; boundless, infinite",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that is beyond understanding",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inexplicable",
+     "unfathomable",
+     "unintelligible"
+    ],
+    "ant": [
+     "comprehensible",
+     "understandable"
+    ],
+    "fam": [
+     "comprehensible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dumpling",
+   "en": "dumpling",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "пельмень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Specifically, a food composed of a dough wrapper around a filling",
+     "ru": "пельмень"
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment",
+     "ru": null,
+     "ex": "My little dumpling."
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, a ball of dough used in stews and other sauced dishes; a thick noodle",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:falsehood",
+   "en": "falsehood",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ложь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A falsehood is a false statement made intentionally",
+     "ru": "ложь",
+     "ex": "Don't tell falsehoods."
+    },
+    {
+     "pos": "noun",
+     "def": "A falsehood is the property of being false",
+     "ru": "неправильность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "untruth",
+     "lie",
+     "crock"
+    ],
+    "ant": [
+     "truth"
+    ],
+    "fam": [
+     "false"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dragonfly",
+   "en": "dragonfly",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стрекоза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large insect with four wings and a long body. Dragonflies hunt other insects, such as mosquitoes",
+     "ru": "стрекоза",
+     "ex": "There were two dragonflies in the garden today."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dragon"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:caviar",
+   "en": "caviar",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "икра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Caviar is the roe of the sturgeon or other large fish. It is considered to be a delicacy",
+     "ru": "икра"
+    },
+    {
+     "pos": "noun",
+     "def": "A food preparation made through the spherification of a flavorful liquid, resulting in small roe-like balls similar in texture and appearance to caviar",
+     "ru": null,
+     "ex": "apple caviar"
+    },
+    {
+     "pos": "noun",
+     "def": "Something whose flavor is too fine for the vulgar taste",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:minivan",
+   "en": "minivan",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "минивэн; фургон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small van, especially one primarily used for family transport",
+     "ru": "минивэн; фургон"
+    },
+    {
+     "pos": "verb",
+     "def": "To travel or transport in a small van",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:kiwi",
+   "en": "kiwi",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "киви",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A kiwi is someone from New Zealand (usually Kiwi)",
+     "ru": "киви"
+    },
+    {
+     "pos": "noun",
+     "def": "A kiwi is a New Zealand dollar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kiwifruit (Actinidia chinensis var. deliciosa)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A green-yellow colour, like that of kiwifruit flesh (also called kiwi green)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:touchy",
+   "en": "touchy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обидчивый; чувствительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A touchy person is someone who gets offended easily",
+     "ru": "обидчивый; чувствительный",
+     "ex": "He can be very touchy when you talk about his estranged son, so be as tactful as possible."
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely sensitive or volatile; easily disturbed to the point of becoming unstable; requiring caution or tactfulness",
+     "ru": null,
+     "ex": "It is an extremely touchy situation, with everybody's patience wearing thin."
+    },
+    {
+     "pos": "adj",
+     "def": "Inclined to engage in physical touch",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To touch",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "delicate",
+     "feisty"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ponytail",
+   "en": "ponytail",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "конский хвост",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ponytail is a hairstyle where long hair is tied together at the back of the head",
+     "ru": "конский хвост"
+    },
+    {
+     "pos": "verb",
+     "def": "To form (the hair) into a ponytail",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

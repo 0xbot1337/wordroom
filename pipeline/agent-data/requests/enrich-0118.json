@@ -1,0 +1,914 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:container",
+   "en": "container",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "контейнер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An object that is used to hold or carry things inside it",
+     "ru": "контейнер"
+    },
+    {
+     "pos": "noun",
+     "def": "A very large, typically metal, box used for transporting goods",
+     "ru": "контейнер"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who holds people in their seats or in a (reasonably) calm state",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A file format that can hold various types of data",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "contain"
+    ],
+    "coll": [
+     "container plant",
+     "waste container",
+     "roll container",
+     "shipping container"
+    ]
+   }
+  },
+  {
+   "key": "A2:imagination",
+   "en": "imagination",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "воображение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the ability to form mental images of things or events",
+     "ru": "воображение",
+     "ex": "Imagination is one of the most advanced human faculties."
+    },
+    {
+     "pos": "noun",
+     "def": "Particularly, construction of false images; fantasizing",
+     "ru": "воображение",
+     "ex": "You think someone's been following you? That's just your imagination."
+    },
+    {
+     "pos": "noun",
+     "def": "A person's imagination is how creative he can be",
+     "ru": null,
+     "ex": "His imagination makes him a valuable team member."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "vision",
+     "fancy",
+     "invention",
+     "creativity"
+    ],
+    "ant": [],
+    "fam": [
+     "imagine"
+    ],
+    "coll": [
+     "imagination image",
+     "vivid imagination",
+     "a figment of my imagination"
+    ]
+   }
+  },
+  {
+   "key": "B1:instead of",
+   "en": "instead of",
+   "pos": "prep",
+   "level": "A2+",
+   "ru": "вместо",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "In lieu of; in place of; rather than",
+     "ru": "вместо",
+     "ex": "He walked to school instead of taking the car."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stead"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:medal",
+   "en": "medal",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "медаль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stamped metal disc used as a personal ornament, a charm, or a religious object",
+     "ru": "медаль"
+    },
+    {
+     "pos": "noun",
+     "def": "A stamped or cast metal object (usually a disc), particularly one awarded as a prize or reward",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To win a medal",
+     "ru": "награждать медалью",
+     "ex": "He medalled twice at the Olympics."
+    },
+    {
+     "pos": "verb",
+     "def": "To award a medal to",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "palm",
+     "ribbon",
+     "decoration",
+     "medallion"
+    ],
+    "ant": [],
+    "fam": [
+     "medalist",
+     "medallist"
+    ],
+    "coll": [
+     "gold medal",
+     "silver medal",
+     "olympic medal",
+     "medal winner"
+    ]
+   }
+  },
+  {
+   "key": "A2:gallery",
+   "en": "gallery",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "галерея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a room or series of rooms where works of art are exhibited",
+     "ru": "галерея",
+     "ex": "In the gallery are displayed genuine artifacts dug up from the site, and in the gift shop you can buy a replica as a souvenir."
+    },
+    {
+     "pos": "noun",
+     "def": "A gallery is a place where art is displayed",
+     "ru": "галерея",
+     "ex": "Some of her best work can be yours: it is available at a gallery, if you can afford it."
+    },
+    {
+     "pos": "noun",
+     "def": "In a theater or auditorium, the gallery is the highest seating area",
+     "ru": "галерея",
+     "ex": "We could afford the less expensive seats in the gallery."
+    },
+    {
+     "pos": "noun",
+     "def": "a covered corridor",
+     "ru": "галерея",
+     "ex": "elegant galleries looking out onto manicured gardens"
+    },
+    {
+     "pos": "verb",
+     "def": "To show off",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "art gallery",
+     "fly gallery",
+     "press gallery",
+     "peanut gallery",
+     "national gallery",
+     "gallery owner"
+    ]
+   }
+  },
+  {
+   "key": "A2:unnecessary",
+   "en": "unnecessary",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "ненужный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unnecessary, it is not needed",
+     "ru": "ненужный",
+     "ex": "The automatic child-frightener made clowns unnecessary."
+    },
+    {
+     "pos": "adj",
+     "def": "Done in addition to requirements; unrequired",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "needless",
+     "superfluous"
+    ],
+    "ant": [
+     "necessary",
+     "needed"
+    ],
+    "fam": [
+     "unnecessarily"
+    ],
+    "coll": [
+     "unnecessary noise",
+     "unnecessary risk",
+     "unnecessary expense"
+    ]
+   }
+  },
+  {
+   "key": "A2:mysterious",
+   "en": "mysterious",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "загадочный; таинственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of unknown origin",
+     "ru": "загадочный; таинственный",
+     "ex": "He received a mysterious phone call this morning."
+    },
+    {
+     "pos": "adj",
+     "def": "Having unknown qualities",
+     "ru": "неизвестный",
+     "ex": "Our boss is a mysterious man who hardly ever meets with us."
+    },
+    {
+     "pos": "adj",
+     "def": "Difficult to understand",
+     "ru": "непонятный; непостижимый",
+     "ex": "Why he left without saying goodbye is quite mysterious."
+    },
+    {
+     "pos": "adj",
+     "def": "Deliberately evasive or enigmatic",
+     "ru": "таинственный; загадочный",
+     "ex": "Stop being mysterious and just tell me what you want."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "deep",
+     "cryptic"
+    ],
+    "ant": [],
+    "fam": [
+     "mystery",
+     "mysteriously"
+    ],
+    "coll": [
+     "mysterious atmosphere",
+     "mysterious man",
+     "mysterious illness",
+     "mysterious disappearance",
+     "mysterious stranger"
+    ]
+   }
+  },
+  {
+   "key": "A2:max",
+   "en": "max",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "максимум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extreme, a great extent",
+     "ru": "максимум",
+     "ex": "He pushed himself to the max."
+    },
+    {
+     "pos": "verb",
+     "def": "To reach the maximum",
+     "ru": null,
+     "ex": "He maxed out his odds of dating Rebecca."
+    },
+    {
+     "pos": "verb",
+     "def": "To relax",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Maximum; maximal",
+     "ru": "макс"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "soap",
+     "scoop"
+    ],
+    "ant": [
+     "min"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:mathematics",
+   "en": "mathematics",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "математика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Mathematics is the study of numbers",
+     "ru": "математика"
+    },
+    {
+     "pos": "noun",
+     "def": "A person's ability to count, calculate, and use different systems of mathematics at differing levels",
+     "ru": null,
+     "ex": "My mathematics is always improving."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "math",
+     "maths"
+    ],
+    "ant": [],
+    "fam": [
+     "mathematical",
+     "mathematician"
+    ],
+    "coll": [
+     "applied mathematics",
+     "pure mathematics",
+     "reform mathematics",
+     "reverse mathematics",
+     "advanced mathematics"
+    ]
+   }
+  },
+  {
+   "key": "A2:confuse",
+   "en": "confuse",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "путать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To puzzle, perplex, baffle, bewilder (somebody); to afflict by being complicated, contradictory, or otherwise difficult to understand",
+     "ru": "путать",
+     "ex": "It confused me when I went to the office and nobody was there, but then I realised it was Sunday."
+    },
+    {
+     "pos": "verb",
+     "def": "mistake one thing for another",
+     "ru": "путать; перепутать",
+     "ex": "People who say \"hola\" to Italians are confusing Italian with Spanish."
+    },
+    {
+     "pos": "verb",
+     "def": "To mix thoroughly; to confound; to disorder",
+     "ru": "смешивать",
+     "ex": "The dense fog utterly confused traffic on the highway."
+    },
+    {
+     "pos": "verb",
+     "def": "To make uneasy and ashamed; to embarrass",
+     "ru": "смущать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "confusion"
+    ],
+    "coll": [
+     "confuse someone",
+     "confuse the issue",
+     "confuse similar words"
+    ]
+   }
+  },
+  {
+   "key": "A2:advertisement",
+   "en": "advertisement",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "реклама",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commercial solicitation designed to sell some commodity, service or similar",
+     "ru": "реклама",
+     "ex": "Companies try to sell their products using advertisements in form of placards, television spots and print publications."
+    },
+    {
+     "pos": "noun",
+     "def": "An advertisement is a public notice which advertises something; pictures and writing from a company which many people can see",
+     "ru": "объявление; анонс",
+     "ex": "The city council placed an advertisement in the local newspaper to inform its residents of the forthcoming roadworks."
+    },
+    {
+     "pos": "noun",
+     "def": "a public promotion of some product or service",
+     "ru": null,
+     "ex": "The good manners and intelligence of the students are an advertisement for the school."
+    },
+    {
+     "pos": "noun",
+     "def": "In gin rummy, the discarding of a card of one's preferred suit so as to mislead the opponent into thinking you do not want it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ad",
+     "advert",
+     "advertising"
+    ],
+    "ant": [],
+    "fam": [
+     "advertise"
+    ],
+    "coll": [
+     "job advertisement",
+     "personal advertisement",
+     "walking advertisement",
+     "classified advertisement",
+     "advertisement on the radio",
+     "full-page advertisement",
+     "place an advertisement"
+    ]
+   }
+  },
+  {
+   "key": "A2:treasure",
+   "en": "treasure",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сокровище; драгоценность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Treasure is a collection of valuable things, such as gold, diamonds, money, etc",
+     "ru": "сокровище; драгоценность"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything greatly valued",
+     "ru": "драгоценность"
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment",
+     "ru": "сокровище"
+    },
+    {
+     "pos": "verb",
+     "def": "To consider to be precious; to value highly",
+     "ru": "ценить",
+     "ex": "Oh, this ring is beautiful! I’ll treasure it forever."
+    },
+    {
+     "pos": "verb",
+     "def": "To store or stow in a safe place",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hoarded wealth"
+    ],
+    "ant": [],
+    "fam": [
+     "treasurer"
+    ],
+    "coll": [
+     "treasure hunt",
+     "treasure ship",
+     "treasure chest",
+     "treasure house",
+     "hidden treasure",
+     "buried treasure",
+     "treasure trove",
+     "treasure map",
+     "treasure hunter"
+    ]
+   }
+  },
+  {
+   "key": "A2:main course",
+   "en": "main course",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "второе блюдо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the principal dish of a meal",
+     "ru": "второе блюдо"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "main"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:bury",
+   "en": "bury",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "зарыть; закопать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you bury something, you put it into the ground and cover it",
+     "ru": "зарыть; закопать",
+     "ex": "bury a bone; bury the embers"
+    },
+    {
+     "pos": "verb",
+     "def": "place in the earth and cover with soil",
+     "ru": "спрятать; прятать",
+     "ex": "She buried her face in the pillow, and I buried mine in my hands."
+    },
+    {
+     "pos": "verb",
+     "def": "To outlive",
+     "ru": null,
+     "ex": "Grandpa’s still in excellent health. He’ll bury us all!"
+    },
+    {
+     "pos": "verb",
+     "def": "To render imperceptible by other, more prominent stimuli; to drown out",
+     "ru": null,
+     "ex": "vocals buried in the mix"
+    },
+    {
+     "pos": "noun",
+     "def": "A borough; a manor",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inter",
+     "pit"
+    ],
+    "ant": [],
+    "fam": [
+     "burial"
+    ],
+    "coll": [
+     "bury the lead",
+     "bury your dead"
+    ]
+   }
+  },
+  {
+   "key": "A2:swallow",
+   "en": "swallow",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "глотать; глотнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you swallow something you make it go through your mouth into your body (down your esophagus to your stomach). We swallow food and drinks",
+     "ru": "глотать; глотнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To take (something) in so that it disappears; to consume, absorb",
+     "ru": null,
+     "ex": "death is swallowed up in victory"
+    },
+    {
+     "pos": "verb",
+     "def": "To take food down into the stomach; or to make muscular contractions of the oesophagus from nervousness or strong emotion",
+     "ru": null,
+     "ex": "My throat was so sore that I was unable to swallow."
+    },
+    {
+     "pos": "verb",
+     "def": "believe or accept without questioning or challenge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A swallow is the act of swallowing",
+     "ru": "глоток",
+     "ex": "He took the aspirin with a single swallow of water."
+    },
+    {
+     "pos": "noun",
+     "def": "A small migratory bird of the family Hirundinidae with long, pointed wings and a forked tail which feeds on the wing by catching insects",
+     "ru": "ласточка"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gulp",
+     "eat",
+     "consume",
+     "devour"
+    ],
+    "ant": [
+     "vomit",
+     "puke",
+     "barf",
+     "doubt"
+    ],
+    "fam": [],
+    "coll": [
+     "swallow up",
+     "swallow your pride",
+     "swallow a pill",
+     "swallow a frog"
+    ]
+   }
+  },
+  {
+   "key": "A2:fancy",
+   "en": "fancy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "нарядный; причудливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unnecessarily complicated",
+     "ru": "нарядный; причудливый",
+     "ex": "I'm not keen on him and his fancy ideas."
+    },
+    {
+     "pos": "adj",
+     "def": "Decorative, or featuring decorations, especially intricate or diverse ones",
+     "ru": null,
+     "ex": "This is a fancy shawl."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a superior grade",
+     "ru": null,
+     "ex": "This box contains bottles of the fancy grade of jelly."
+    },
+    {
+     "pos": "adj",
+     "def": "Fancy movements are difficult but done with a lot of skill",
+     "ru": null,
+     "ex": "He initiated the game-winning play with a fancy deked saucer pass to the winger."
+    },
+    {
+     "pos": "noun",
+     "def": "Fancy is imagination",
+     "ru": "воображение; фантазия"
+    },
+    {
+     "pos": "noun",
+     "def": "An image or representation of anything formed in the mind",
+     "ru": "мечта; фантазия"
+    },
+    {
+     "pos": "verb",
+     "def": "Would like; have a desire for",
+     "ru": "хотеть",
+     "ex": "I fancy a burger tonight for dinner."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "plain",
+     "simple"
+    ],
+    "fam": [
+     "fanciful"
+    ],
+    "coll": [
+     "fancy that",
+     "fancy up",
+     "fancy work",
+     "fancy man",
+     "fancy restaurant",
+     "fancy a drink",
+     "fancy car"
+    ]
+   }
+  },
+  {
+   "key": "A2:invent",
+   "en": "invent",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "изобрести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you invent something, you make or design a new kind of thing",
+     "ru": "изобрести",
+     "ex": "After weeks of hard work, I invented a new way to alphabetize matchbooks."
+    },
+    {
+     "pos": "verb",
+     "def": "To create something fictional for a particular purpose",
+     "ru": "выдумывать; выдумать",
+     "ex": "I knew I had to invent an excuse, and quickly."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forge",
+     "formulate",
+     "devise",
+     "conceive",
+     "manufacture",
+     "create"
+    ],
+    "ant": [],
+    "fam": [
+     "invention",
+     "inventor",
+     "inventive"
+    ],
+    "coll": [
+     "invent a machine",
+     "invent a story",
+     "invent a word",
+     "invent the telephone"
+    ]
+   }
+  },
+  {
+   "key": "A2:wheelchair",
+   "en": "wheelchair",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "инвалидное кресло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wheelchair is a chair with large wheels that is used by a sick or disabled person",
+     "ru": "инвалидное кресло"
+    },
+    {
+     "pos": "noun",
+     "def": "Designed for use by wheelchairbound people",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any device involving wheels designed to assist a nonhuman animal with locomotion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move using a wheelchair",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wheelchair lift",
+     "wheelchair racing",
+     "in a wheelchair",
+     "push a wheelchair"
+    ]
+   }
+  },
+  {
+   "key": "A2:fisherman",
+   "en": "fisherman",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "рыбак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a man whose occupation is catching fish",
+     "ru": "рыбак",
+     "ex": "He is a fisherman, out on a trawler for days at a time."
+    },
+    {
+     "pos": "noun",
+     "def": "Any person who attempts to catch fish",
+     "ru": null,
+     "ex": "The fisherman casts her line."
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel (boat or ship) used for fishing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "old fisherman"
+    ]
+   }
+  },
+  {
+   "key": "A2:playground",
+   "en": "playground",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "детская площадка; игровая площадка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large open space for children to play in, usually having dedicated play equipment (such as swings and slides)",
+     "ru": "детская площадка; игровая площадка",
+     "ex": "The kids have to go to the playground during recess, no matter the weather."
+    },
+    {
+     "pos": "noun",
+     "def": "Any physical or metaphysical space in which a person or organization has free rein to do as they please",
+     "ru": null,
+     "ex": "The exclusive tropical island was a millionaire's playground."
+    },
+    {
+     "pos": "noun",
+     "def": "A sandbox for testing calls to an application programming interface",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "playground ball",
+     "adventure playground",
+     "playground rumor",
+     "children's playground"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,720 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:negate",
+   "en": "negate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "отвергать; отрицать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "deny the truth of",
+     "ru": "отвергать; отрицать",
+     "ex": "The investigation tending to negate any supernatural influences."
+    },
+    {
+     "pos": "verb",
+     "def": "To nullify or cause to be ineffective",
+     "ru": null,
+     "ex": "Progress on the study has been negated by the lack of funds."
+    },
+    {
+     "pos": "verb",
+     "def": "To be negative; bring or cause negative results",
+     "ru": null,
+     "ex": "a pessimism that always negates"
+    },
+    {
+     "pos": "verb",
+     "def": "To perform the NOT operation on",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "contradict"
+    ],
+    "ant": [
+     "affirm"
+    ],
+    "fam": [
+     "negation",
+     "negative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kinase",
+   "en": "kinase",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "киназа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of a group of enzymes that transfer phosphate groups from high-energy donor molecules, such as ATP, to specific target molecules (substrates)",
+     "ru": "киназа"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:adherence",
+   "en": "adherence",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "приверженность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Faithful support for some cause",
+     "ru": "приверженность",
+     "ex": "Strict adherence to the rules is required."
+    },
+    {
+     "pos": "noun",
+     "def": "A close physical union of two objects",
+     "ru": "сцепление"
+    },
+    {
+     "pos": "noun",
+     "def": "The fulfilment of the legal obligation of residing with wife or husband",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An extent to which a patient continues an agreed treatment plan",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "adhesion",
+     "attachment"
+    ],
+    "ant": [],
+    "fam": [
+     "adherent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quarterfinal",
+   "en": "quarterfinal",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "четвертьфинал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one of the four competitions in an elimination tournament whose winners go on to play in the semifinals",
+     "ru": "четвертьфинал"
+    },
+    {
+     "pos": "noun",
+     "def": "A competition that narrows a field of contestants (quarterfinalists) to a set of semifinalists, for a subsequent final",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "quarter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:playback",
+   "en": "playback",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "воспроизведение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of reproducing recorded sound",
+     "ru": "воспроизведение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "play"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:microbial",
+   "en": "microbial",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "микробный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or involving or caused by or being microbes",
+     "ru": "микробный"
+    },
+    {
+     "pos": "adj",
+     "def": "Small; tiny; minuscule",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A microbe or bacterium",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "microbe",
+     "antimicrobial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:webinar",
+   "en": "webinar",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "вебинар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interactive seminar conducted via Internet. Usually a live presentation, lecture or workshop that happens in real time",
+     "ru": "вебинар",
+     "ex": "I just got an email invitation to a webinar on the value of primary sources."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:scribe",
+   "en": "scribe",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "писать; записать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you scribe, you write on or engrave a surface",
+     "ru": "писать; записать"
+    },
+    {
+     "pos": "verb",
+     "def": "To record, as a scribe",
+     "ru": "записать; записывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To write, engrave, or mark upon; to inscribe",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To write or draw with a scribe",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who writes; a draughtsperson; a writer for another; especially, an official or public writer; an amanuensis, secretary, notary, or copyist",
+     "ru": "писарь; писец"
+    },
+    {
+     "pos": "noun",
+     "def": "A very sharp, steel drawing implement used in engraving and etching, a scriber",
+     "ru": "чертилка"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:receptive",
+   "en": "receptive",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "восприимчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of receiving something",
+     "ru": "восприимчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "ready or willing to receive favorably",
+     "ru": null,
+     "ex": "receptive to the idea"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, affecting, or pertaining to the understanding of language rather than its expression",
+     "ru": null,
+     "ex": "receptive fluency"
+    },
+    {
+     "pos": "adj",
+     "def": "Ready for reproduction; fertile",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:slag",
+   "en": "slag",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "шлак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Impurities formed and separated out when a metal is smelted from ore; vitrified cinders",
+     "ru": "шлак"
+    },
+    {
+     "pos": "noun",
+     "def": "Hard aggregate remaining as a residue from blast furnaces, sometimes used as a surfacing material",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Waste material from a mine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Scoria associated with a volcano",
+     "ru": "шлак"
+    },
+    {
+     "pos": "verb",
+     "def": "To produce slag",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become slag; to agglomerate when heated below the fusion point",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:urinary",
+   "en": "urinary",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "мочевой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is related to urine, its production, function, or excretion",
+     "ru": "мочевой"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to the function or production or secretion of urine",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "urine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:overt",
+   "en": "overt",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "явный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Open and not concealed or secret",
+     "ru": "явный"
+    },
+    {
+     "pos": "adj",
+     "def": "Disclosed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An action or condition said to be detrimental to one’s own survival and thus unethical; the consciousness of such behaviour",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "open",
+     "plain",
+     "patent",
+     "manifest"
+    ],
+    "ant": [
+     "covert",
+     "hidden"
+    ],
+    "fam": [
+     "overtly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cohesive",
+   "en": "cohesive",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "связанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A cohesive substance has molecules that are able to stick together due to intermolecular forces",
+     "ru": "связанный",
+     "ex": "a team welded into a cohesive unit"
+    },
+    {
+     "pos": "noun",
+     "def": "A substance that provides cohesion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device used to establish cohesion within a text",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inferno",
+   "en": "inferno",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "ад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place or situation resembling Hell",
+     "ru": "ад"
+    },
+    {
+     "pos": "noun",
+     "def": "An inferno is a large fire",
+     "ru": null,
+     "ex": "The inferno ripped through the forest, destroying anything in its path."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "hell"
+    ],
+    "ant": [],
+    "fam": [
+     "infernal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mismatch",
+   "en": "mismatch",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "несоответствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mismatch is something that does not match with another thing; something not similar or not appropriate",
+     "ru": "несоответствие"
+    },
+    {
+     "pos": "verb",
+     "def": "If you mismatch something, you match it with an unsuitable thing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "match"
+    ],
+    "fam": [
+     "match"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:entropy",
+   "en": "entropy",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "энтропия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A measure of the amount of energy in a physical system that cannot be used to do work",
+     "ru": "энтропия"
+    },
+    {
+     "pos": "noun",
+     "def": "A measure of the disorder directly proportional to the natural logarithm of the number of microstates yielding an equivalent thermodynamic macrostate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The tendency of a system that is left to itself to descend into chaos",
+     "ru": "энтропия"
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity factor for thermal energy that is hidden with respect to temperature",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "information"
+    ],
+    "ant": [
+     "aggregation"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:buoy",
+   "en": "buoy",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "буй",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A float in water that is used to mark something",
+     "ru": "буй"
+    },
+    {
+     "pos": "noun",
+     "def": "A sign where the non-dominant hand is held in a stationary configuration as a landmark for meaning associations with the dominant hand",
+     "ru": null,
+     "ex": "list buoy"
+    },
+    {
+     "pos": "noun",
+     "def": "A lifebuoy; a life preserver",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To keep something high",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mark/measure with a buoy",
+     "ru": null,
+     "ex": "to buoy an anchor; to buoy or buoy off a channel"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "buoyant",
+     "buoyancy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:backlog",
+   "en": "backlog",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "запас; завал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reserve source or supply",
+     "ru": "запас; завал"
+    },
+    {
+     "pos": "noun",
+     "def": "A backlog is an accumulation of unfinished work",
+     "ru": null,
+     "ex": "He went to work on Saturday to try to work through the backlog of papers on his desk."
+    },
+    {
+     "pos": "noun",
+     "def": "A large log to burn at the back of a fire",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A log containing text previously read, as in text-based video games or chat rooms",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To acquire something as a backlog, or to become a backlog",
+     "ru": "накапливать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "back"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:putt",
+   "en": "putt",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "вкатывать мяч (в гольфе)",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a golfer putts, they lightly strike a golf ball with a putter",
+     "ru": "вкатывать мяч (в гольфе)"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a putting sound",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move along slowly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A putt is act of tapping a golf ball gently into the hole",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A regular sound characterized by the sound of \"putt putt putt putt...\", such as made by some slowly stroking internal combustion engines",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "putter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inflatable",
+   "en": "inflatable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "надувной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is inflatable, it can be inflated",
+     "ru": "надувной"
+    },
+    {
+     "pos": "noun",
+     "def": "A boat or dinghy that may be inflated when needed",
+     "ru": "надувная лодка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any other structure, artwork etc. that is inflated",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "inflate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

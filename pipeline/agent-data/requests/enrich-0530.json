@@ -1,0 +1,810 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:intervene",
+   "en": "intervene",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "вмешиваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To become involved in a situation, so as to alter or prevent an action",
+     "ru": "вмешиваться",
+     "ex": "The police had to be called to intervene in the fight."
+    },
+    {
+     "pos": "verb",
+     "def": "To occur or act as an obstacle or delay",
+     "ru": "помешать",
+     "ex": "Nothing intervened to prevent the undertaking."
+    },
+    {
+     "pos": "verb",
+     "def": "When you intervene, you come between things or persons",
+     "ru": "пройти; вмешиваться",
+     "ex": "The Mediterranean intervenes between Europe and Africa."
+    },
+    {
+     "pos": "verb",
+     "def": "To say (something) in the middle of a conversation or discussion between other people, or to respond to a situation involving other people",
+     "ru": "вмешиваться; вмешаться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "interfere"
+    ],
+    "ant": [],
+    "fam": [
+     "intervention"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nominate",
+   "en": "nominate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "назначать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To name someone for a role or position, including that of an office",
+     "ru": "назначать"
+    },
+    {
+     "pos": "verb",
+     "def": "To specify in advance which pocket a ball will be potted in; to call; to name",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To designate a peer (or oneself) as corresponding to a (potentially positive or negative) description",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "nominotypical",
+     "ru": null,
+     "ex": "the nominate subspecies"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nomination",
+     "nominative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:offering",
+   "en": "offering",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "предложение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of offering",
+     "ru": "предложение"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that has been offered; a sacrifice",
+     "ru": null,
+     "ex": "votive offerings"
+    },
+    {
+     "pos": "noun",
+     "def": "An oblation or presentation made as a religious act",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A contribution given at a religious service",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "offer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inability",
+   "en": "inability",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "неспособность; невозможность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Lack of the ability to do something; incapability",
+     "ru": "неспособность; невозможность"
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of the option to do something; powerlessness",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "ability"
+    ],
+    "fam": [
+     "ability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:congregation",
+   "en": "congregation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "собрание; скопление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any large gathering of people",
+     "ru": "собрание; скопление"
+    },
+    {
+     "pos": "noun",
+     "def": "a group of people who adhere to a common faith and habitually attend a given church",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A congregation is a small meeting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the act of congregating",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fold",
+     "flock",
+     "faithful",
+     "laity"
+    ],
+    "ant": [],
+    "fam": [
+     "congregate",
+     "congregational"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:immunity",
+   "en": "immunity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "иммунитет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Immunity is the state of being resistant to something. This is when something or someone affects you but you can resist against it",
+     "ru": "иммунитет",
+     "ex": "Some people have better immunity to diseases than others."
+    },
+    {
+     "pos": "noun",
+     "def": "an act exempting someone",
+     "ru": "освобождение",
+     "ex": "Feudal privileges often included tax and other immunities."
+    },
+    {
+     "pos": "noun",
+     "def": "A resistance to a specific thing",
+     "ru": "иммунитет",
+     "ex": "Superbugs are bacteria that develop an immunity to antibiotics."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "susceptibility"
+    ],
+    "fam": [
+     "immune",
+     "immunology",
+     "immunize"
+    ],
+    "coll": [
+     "herd immunity"
+    ]
+   }
+  },
+  {
+   "key": "C2:counselor",
+   "en": "counselor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "советник; консультант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A counselor is a professional who counsels people",
+     "ru": "советник; консультант"
+    },
+    {
+     "pos": "noun",
+     "def": "A children’s supervisor, usually at camp",
+     "ru": "вожатый"
+    },
+    {
+     "pos": "noun",
+     "def": "A school counselor, often in a specialty such as careers, education, or health",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A high ranking diplomat, usually just below an ambassador or minister",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "counsel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:surpass",
+   "en": "surpass",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "превзойти; превосходить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A surpasses B, A exceeds or becomes better than B",
+     "ru": "превзойти; превосходить",
+     "ex": "The former problem student surpassed his instructor's expectations and scored top marks on his examination."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "exceed",
+     "excel",
+     "outdo",
+     "transcend"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:genocide",
+   "en": "genocide",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "геноцид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Genocide is the killing of many people because of their ethnicity, race, religion, or culture",
+     "ru": "геноцид",
+     "ex": "A genocide will always be followed by the denial that it ever happened."
+    },
+    {
+     "pos": "noun",
+     "def": "The systematic suppression of ideas or practices on the basis of cultural or ethnic origin; culturicide",
+     "ru": null,
+     "ex": "linguistic genocide"
+    },
+    {
+     "pos": "noun",
+     "def": "The elimination of an entire class of monsters by the player in roguelikes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To commit genocide (against); to eliminate (a group of people) completely",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reliability",
+   "en": "reliability",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "надежность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Reliability is the quality of being reliable",
+     "ru": "надежность"
+    },
+    {
+     "pos": "noun",
+     "def": "the ability to measure the same thing consistently ; that is, repeated measurements would give the same result",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "measurable time of work before failure",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reliable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:humanitarian",
+   "en": "humanitarian",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "гуманитарный; гуманный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Concerned and interested about the welfare of people. Trying to reduce the grieving and pain of people",
+     "ru": "гуманитарный; гуманный"
+    },
+    {
+     "pos": "adj",
+     "def": "Being compassionate or humane",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the belief that Jesus Christ is fully human and not divine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person with such interests and concerns",
+     "ru": "гуманист"
+    },
+    {
+     "pos": "noun",
+     "def": "One who believes that Jesus Christ is fully human and not divine",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "humanist",
+     "humanistic",
+     "humane"
+    ],
+    "ant": [],
+    "fam": [
+     "humanity"
+    ],
+    "coll": [
+     "humanitarian mission"
+    ]
+   }
+  },
+  {
+   "key": "B2:contemplate",
+   "en": "contemplate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "размышлять; созерцать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To look at on all sides or in all its aspects; to view or consider with continued attention; to regard with deliberate care; to meditate on",
+     "ru": "размышлять; созерцать"
+    },
+    {
+     "pos": "verb",
+     "def": "consider as a possibility",
+     "ru": null,
+     "ex": "I contemplated doing the project myself, but it would have taken too long."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "examine",
+     "view",
+     "observe"
+    ],
+    "ant": [],
+    "fam": [
+     "contemplation",
+     "contemplative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lesbian",
+   "en": "lesbian",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "лесбийский; лесбиянка",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Between two or more women; homosexual, gay",
+     "ru": "лесбийский",
+     "ex": "a lesbian relationship / marriage / kiss"
+    },
+    {
+     "pos": "adj",
+     "def": "Homosexual, gay; preferring exclusively women as romantic or sexual partners",
+     "ru": null,
+     "ex": "Lesbian fans of the show were rooting for Jane and Amanda to get together."
+    },
+    {
+     "pos": "adj",
+     "def": "Preferring primarily women as romantic or sexual partners",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "For lesbians",
+     "ru": null,
+     "ex": "We're going to a lesbian bar tonight."
+    },
+    {
+     "pos": "noun",
+     "def": "A homosexual woman",
+     "ru": "лесбиянка"
+    },
+    {
+     "pos": "noun",
+     "def": "A female animal that performs courtship, pairing or mating behavior with other female animals",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To (cause to) take part in lesbian sex, or other lesbian activity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gay",
+     "homosexual"
+    ],
+    "ant": [
+     "straight",
+     "heterosexual"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:capitalist",
+   "en": "capitalist",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "капиталистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A capitalist system or country is one that supports capitalism",
+     "ru": "капиталистический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to, capitalism",
+     "ru": null,
+     "ex": "capitalist economy"
+    },
+    {
+     "pos": "adj",
+     "def": "American",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A capitalist is a person who believes in capitalism",
+     "ru": "капиталист"
+    },
+    {
+     "pos": "noun",
+     "def": "a conservative advocate of capitalism",
+     "ru": "капиталист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "communist",
+     "socialist"
+    ],
+    "fam": [
+     "capital",
+     "capitalism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:memoir",
+   "en": "memoir",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "мемуары",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A memoir is a book that describes the author's experience in something",
+     "ru": "мемуары",
+     "ex": "When I retire, I'm going to write my memoirs."
+    },
+    {
+     "pos": "noun",
+     "def": "A memoir is a book that describes the experiences of a subject",
+     "ru": "мемуары"
+    },
+    {
+     "pos": "noun",
+     "def": "an account of the author's personal experiences",
+     "ru": null,
+     "ex": "James wrote a memoir of his grandmother shortly after she passed away."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:aggression",
+   "en": "aggression",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "агрессия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of initiating hostilities",
+     "ru": "агрессия"
+    },
+    {
+     "pos": "noun",
+     "def": "The practice or habit of launching attacks",
+     "ru": "агрессия"
+    },
+    {
+     "pos": "noun",
+     "def": "Hostile or destructive behavior or actions",
+     "ru": "нападение; агрессия"
+    },
+    {
+     "pos": "noun",
+     "def": "A desire for confrontation and often violence; an urge to physically harm something or someone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aggressiveness"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:albeit",
+   "en": "albeit",
+   "pos": "conj",
+   "level": "C1",
+   "ru": "хотя",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "Although, despite (it) being",
+     "ru": "хотя"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "though",
+     "although"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:transparency",
+   "en": "transparency",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "прозрачность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Transparency is the quality of being transparent",
+     "ru": "прозрачность"
+    },
+    {
+     "pos": "noun",
+     "def": "Openness; accessibility to scrutiny",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A transparent artwork, viewable by shining light through it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A translucent film-like material with an image imprinted on it, viewable by shining light through it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "opacity"
+    ],
+    "fam": [
+     "transparent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:diagnostic",
+   "en": "diagnostic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "диагностический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is diagnostic, it is related to a diagnosis",
+     "ru": "диагностический"
+    },
+    {
+     "pos": "adj",
+     "def": "Intended to assess a student's preexisting knowledge on the material being taught",
+     "ru": null,
+     "ex": "A diagnostic assessment"
+    },
+    {
+     "pos": "adj",
+     "def": "Serving to indicate or specify a particular item or thing within a group of similar things",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is diagnostic, it has the characteristic of a particular disease",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A diagnostic is any technique used for a medical diagnosis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That by which anything is known; a symptom",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diagnosis"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:surplus",
+   "en": "surplus",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "излишек; избыток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which remains when use or need is satisfied, or when a limit is reached; excess; overplus; overage",
+     "ru": "излишек; избыток"
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, an amount in the public treasury at any time greater than is required for the ordinary purposes of the government",
+     "ru": "профицит"
+    },
+    {
+     "pos": "noun",
+     "def": "The remainder of a fund appropriated for a particular purpose",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "assets left after liabilities and debts, including capital stock have been deducted",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Being or constituting a surplus; more than sufficient",
+     "ru": "профицит",
+     "ex": "surplus population"
+    },
+    {
+     "pos": "verb",
+     "def": "To treat as surplus to requirements; to sell off or dismiss from employment, etc",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "excess"
+    ],
+    "ant": [
+     "lack",
+     "deficit",
+     "shortage"
+    ],
+    "fam": [],
+    "coll": [
+     "trade surplus"
+    ]
+   }
+  }
+ ]
+}

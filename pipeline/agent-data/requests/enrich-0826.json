@@ -1,0 +1,685 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:impound",
+   "en": "impound",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "запирать; конфисковать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "place or shut up in a pound",
+     "ru": "запирать; конфисковать",
+     "ex": "His car was impounded after he parked it illegally."
+    },
+    {
+     "pos": "verb",
+     "def": "To hold back",
+     "ru": null,
+     "ex": "water impounded by a dam"
+    },
+    {
+     "pos": "verb",
+     "def": "To hold in the custody of a court or its delegate",
+     "ru": "конфисковать",
+     "ex": "to impound stray cattle"
+    },
+    {
+     "pos": "verb",
+     "def": "To collect and hold (funds) for payment of property taxes and insurance on property in which one has a security interest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An impound is a place where things are impounded",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being impounded",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "seize",
+     "attach",
+     "confiscate",
+     "sequester"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fervent",
+   "en": "fervent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "горячий; жаркий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "(archaic) extremely hot, burning, or glowing",
+     "ru": "горячий; жаркий"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, or their actions, interests, or nature: exhibiting persistent belief or conviction, and enthusiasm or zeal; ardent, earnest, passionate",
+     "ru": "пламенный; пылкий"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ardent",
+     "fiery",
+     "impassioned",
+     "torrid",
+     "burning",
+     "hot"
+    ],
+    "ant": [],
+    "fam": [
+     "fervently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:impotent",
+   "en": "impotent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "слабый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking physical strength or vigor; weak",
+     "ru": "слабый"
+    },
+    {
+     "pos": "adj",
+     "def": "lacking power or ability",
+     "ru": "слабый; бессильный"
+    },
+    {
+     "pos": "adj",
+     "def": "Sterile",
+     "ru": "стерильный"
+    },
+    {
+     "pos": "noun",
+     "def": "A man who has erectile dysfunction",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An impotent or powerless person",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "weak",
+     "feeble",
+     "puny"
+    ],
+    "ant": [
+     "potent"
+    ],
+    "fam": [
+     "impotence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:brewer",
+   "en": "brewer",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пивовар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brewer is someone who brews, especially liquor",
+     "ru": "пивовар",
+     "ex": "His great-grandfather was the brewer for the estate."
+    },
+    {
+     "pos": "noun",
+     "def": "A company that brews beer or ale",
+     "ru": null,
+     "ex": "By that time, Anheuser-Busch was the largest brewer in the region."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "brew"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:civility",
+   "en": "civility",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "вежливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Speech or behaviour that is fit for civil interactions; politeness, courtesy",
+     "ru": "вежливость"
+    },
+    {
+     "pos": "noun",
+     "def": "An individual act or expression of polite behaviour; a courtesy",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "politeness",
+     "courtesy"
+    ],
+    "ant": [],
+    "fam": [
+     "civil"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:adopter",
+   "en": "adopter",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "усыновитель; приёмный родитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An adopter is someone who adopts",
+     "ru": "усыновитель"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adopt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incandescent",
+   "en": "incandescent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "светящийся; пылкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Shining very brightly",
+     "ru": "светящийся; пылкий"
+    },
+    {
+     "pos": "adj",
+     "def": "emitting light as a result of being heated",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Showing intense emotion, as of a performance, etc",
+     "ru": "горячий; пылкий",
+     "ex": "The incandescent performance enraptured the audience."
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely angry; furious",
+     "ru": null,
+     "ex": "She is incandescent with rage because someone stole her wallet."
+    },
+    {
+     "pos": "noun",
+     "def": "An incandescent lamp or bulb",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:caveman",
+   "en": "caveman",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пещерный человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A caveman is someone who lives in caves",
+     "ru": "пещерный человек",
+     "ex": "The political cartoon showed the politician as a caveman, clubbing the budget depicted as a mammoth."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "hominid"
+    ],
+    "ant": [],
+    "fam": [
+     "cave"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:travesty",
+   "en": "travesty",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "шарж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An absurd, grotesque, misrepresentative or grossly inferior likeness or imitation",
+     "ru": "шарж",
+     "ex": "A battlefield trial is a travesty of justice."
+    },
+    {
+     "pos": "noun",
+     "def": "A pastiche, parody, or stylistic imitation; a burlesque literary or artistic imitation (typically of a more serious work)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person travesties, they make a false representation of something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "farce"
+    ],
+    "ant": [
+     "veracity"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:seaport",
+   "en": "seaport",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "морской порт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sheltered port where ships can take on or discharge cargo",
+     "ru": "морской порт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "harbor",
+     "haven",
+     "harbour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:reposition",
+   "en": "reposition",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "переместить; переставить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reposition something, you put it into a new position",
+     "ru": "переместить"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of putting into a new position",
+     "ru": null,
+     "ex": "spontaneous reposition of a dislocated arytenoid cartilage"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "shift",
+     "dislodge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sumptuous",
+   "en": "sumptuous",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "роскошный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sumptuous, it is luxurious",
+     "ru": "роскошный",
+     "ex": "sumptuous feast"
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely costly; suggesting great expense",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lavish",
+     "grand",
+     "deluxe",
+     "luxurious",
+     "lush",
+     "gilded"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pacify",
+   "en": "pacify",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "успокаивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you pacify a situation, you bring peace to it by ending violence or anger",
+     "ru": "успокаивать",
+     "ex": "Their orders were to pacify the province by destroying resistance."
+    },
+    {
+     "pos": "verb",
+     "def": "To mollify, placate or soothe (someone or something)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To appease (someone)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gentle",
+     "appease",
+     "placate",
+     "assuage",
+     "allay"
+    ],
+    "ant": [],
+    "fam": [
+     "pacifier",
+     "pacification"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wrangler",
+   "en": "wrangler",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "погонщик лошадей; ковбой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who wrangles or corrals",
+     "ru": "погонщик лошадей"
+    },
+    {
+     "pos": "noun",
+     "def": "A brawler or disputant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cowboy who takes care of saddle horses",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cowboy who takes care of tourists",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wrangle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shredder",
+   "en": "shredder",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "шредер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shredder is a machine that tears up objects into smaller pieces",
+     "ru": "шредер"
+    },
+    {
+     "pos": "noun",
+     "def": "A shredder is a person who plays the guitar very quickly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shredder is a program that overwrites deleted data to prevent recovery",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who shreds, or plays (especially the guitar) very fast",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shred"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chiropractor",
+   "en": "chiropractor",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "костоправ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chiropractor is a healthcare practitioner who specializes in chiropractic",
+     "ru": "костоправ"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cannibalism",
+   "en": "cannibalism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "каннибализм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cannibalism is the act of eating another of one's own species",
+     "ru": "каннибализм"
+    },
+    {
+     "pos": "noun",
+     "def": "The salvaging of parts from one thing, such as a machine, for use in another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act in which one thing consumes or takes over another of the same kind",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In speech, the occurrence of one word eliding part or all of the next word, because the syllables are the same",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:brad",
+   "en": "brad",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "гвоздь без шляпки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small nail",
+     "ru": "гвоздь без шляпки"
+    },
+    {
+     "pos": "noun",
+     "def": "A paper fastener, a fastening device formed of thin, soft metal, such as shim brass, with a round head and a flat, split shank",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A binary radian",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To attach using a brad",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To upset the end of a rod inserted in a hole so as to prevent it from being pulled out, as when riveting",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nefarious",
+   "en": "nefarious",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "гнусный; мерзкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is nefarious, they are wicked and notorious",
+     "ru": "гнусный; мерзкий",
+     "ex": "Aliens have a nefarious connotation in many science fiction books."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "villainous"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vengeful",
+   "en": "vengeful",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "мстительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Vindictive or wanting vengeance",
+     "ru": "мстительный",
+     "ex": "His chains now broken, the prisoner turned a vengeful eye toward his former captors."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "vindictive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

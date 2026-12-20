@@ -1,0 +1,925 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:knight",
+   "en": "knight",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рыцарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A knight was a man who fought in battles on a horse during the Middle Ages",
+     "ru": "рыцарь",
+     "ex": "King Arthur and the Knights of the Round Table"
+    },
+    {
+     "pos": "noun",
+     "def": "A knight is a person who has been given knighthood by a king or queen",
+     "ru": "рыцарь"
+    },
+    {
+     "pos": "noun",
+     "def": "A young servant or follower; a trained military attendant in service of a lord",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A minor nobleman with an honourable military rank who had served as a page and squire",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To confer knighthood upon",
+     "ru": "посвящать в рыцари",
+     "ex": "The king knighted the young squire."
+    },
+    {
+     "pos": "verb",
+     "def": "raise (someone) to knighthood",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "knighthood"
+    ],
+    "coll": [
+     "knight brother",
+     "brave knight",
+     "white knight",
+     "knight in shining armour"
+    ]
+   }
+  },
+  {
+   "key": "B1:podcast",
+   "en": "podcast",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "подкаст",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A podcast is a series of related digital files (music, talk, or video) that are placed on the internet at regular times",
+     "ru": "подкаст"
+    },
+    {
+     "pos": "noun",
+     "def": "An individual episode of such a program",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "distribute (multimedia files) over the internet for playback on a mobile device or a personal computer",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "host a podcast",
+     "podcast episode",
+     "popular podcast"
+    ]
+   }
+  },
+  {
+   "key": "B1:vintage",
+   "en": "vintage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "год; урожай",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a season's yield of wine from a vineyard",
+     "ru": "год; урожай"
+    },
+    {
+     "pos": "noun",
+     "def": "Vintage is the year in which something of high quality was produced",
+     "ru": "вино урожая"
+    },
+    {
+     "pos": "noun",
+     "def": "The harvesting of a grape crop and the initial pressing of juice for winemaking",
+     "ru": "сбор"
+    },
+    {
+     "pos": "noun",
+     "def": "The year or place in which something is produced",
+     "ru": "год"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to a vintage, or to wine identified by a specific vintage",
+     "ru": "выдержанный; марочный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having an enduring appeal; high-quality",
+     "ru": "классический"
+    },
+    {
+     "pos": "verb",
+     "def": "To harvest (grapes)",
+     "ru": "собирать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "make vintage",
+     "vintage year",
+     "vintage car",
+     "vintage clothes",
+     "vintage guitar"
+    ]
+   }
+  },
+  {
+   "key": "B2:troops",
+   "en": "troops",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "войска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Military personnel in uniform",
+     "ru": "войска",
+     "ex": "There were 10,000 troops in Iraq."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "enemy troops"
+    ]
+   }
+  },
+  {
+   "key": "B2:obsessed",
+   "en": "obsessed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "одержимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Intensely preoccupied with or by a given topic or emotion; driven by a specified obsession",
+     "ru": "одержимый"
+    },
+    {
+     "pos": "adj",
+     "def": "Influenced or controlled by evil spirits, but less than possessed in that the spirits do not actually reside in the victim",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "haunted",
+     "preoccupied"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "obsessed fan",
+     "obsessed with something",
+     "completely obsessed"
+    ]
+   }
+  },
+  {
+   "key": "B2:fist",
+   "en": "fist",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кулак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hand that is held tightly, often to hit",
+     "ru": "кулак",
+     "ex": "The boxer's fists rained down on his opponent in the last round."
+    },
+    {
+     "pos": "noun",
+     "def": "The characteristic signaling rhythm of an individual telegraph or CW operator when sending Morse code",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of men",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The talons of a bird of prey",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hit with a fist",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fist-fuck",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fistful"
+    ],
+    "coll": [
+     "fist fight",
+     "raised fist",
+     "iron fist",
+     "fist bump"
+    ]
+   }
+  },
+  {
+   "key": "B2:hawk",
+   "en": "hawk",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ястреб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hawk is a type of bird that eats meat",
+     "ru": "ястреб",
+     "ex": "It is illegal to hunt hawks or other raptors in many parts of the world."
+    },
+    {
+     "pos": "noun",
+     "def": "an advocate of an aggressive policy on foreign relations",
+     "ru": "ястреб; милитарист"
+    },
+    {
+     "pos": "noun",
+     "def": "Any diurnal predatory terrestrial bird of similar size and appearance to the accipitrid hawks, such as a falcon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a square board with a handle underneath; used by masons to hold or carry mortar",
+     "ru": "сокол; соколок"
+    },
+    {
+     "pos": "verb",
+     "def": "To sell",
+     "ru": "продавать",
+     "ex": "The vendors were hawking their wares from little tables lining either side of the market square."
+    },
+    {
+     "pos": "verb",
+     "def": "To make an attack while on the wing; to soar and strike like a hawk",
+     "ru": null,
+     "ex": "to hawk at flies"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "dove"
+    ],
+    "fam": [],
+    "coll": [
+     "hawk for",
+     "hawk at",
+     "hawk eye",
+     "hawk-like eyes",
+     "red-tailed hawk",
+     "roadside hawk"
+    ]
+   }
+  },
+  {
+   "key": "B2:variant",
+   "en": "variant",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вариант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A varient of something is a bit different than the original",
+     "ru": "вариант",
+     "ex": "All breeds of dog are variants of the species “Canis lupus familiaris”."
+    },
+    {
+     "pos": "noun",
+     "def": "A different sequence of a gene (locus)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of a set of words or other linguistic forms that conveys the same meaning or serves the same function",
+     "ru": null,
+     "ex": "The word \"kerosine\" is a variant of “kerosene”."
+    },
+    {
+     "pos": "noun",
+     "def": "A variable that can hold any of various unrelated data types",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Showing variety, diverse",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Showing deviation or disagreement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "variance",
+     "discrepancy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "delta variant",
+     "new variant",
+     "common variant"
+    ]
+   }
+  },
+  {
+   "key": "B2:every other",
+   "en": "every other",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "каждый второй; через один",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "All except for some previously mentioned set",
+     "ru": "каждый второй",
+     "ex": "Two of the bolts were loose, but every other bolt I checked was fine."
+    },
+    {
+     "pos": "adj",
+     "def": "Every second/two; each alternate; the second of each pair in turn",
+     "ru": null,
+     "ex": "Every other person in the line wore a pink bowtie."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:heir",
+   "en": "heir",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "наследник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An heir is the person who gets the property or money when someone dies",
+     "ru": "наследник",
+     "ex": "My brother is the heir to our childhood house and yet has no interest in it."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who inherits some title or office",
+     "ru": "преемник",
+     "ex": "As the heir to the British throne, the Prince of Wales is a very public figure."
+    },
+    {
+     "pos": "noun",
+     "def": "A successor in a role, representing continuity with the predecessor",
+     "ru": "преемник"
+    },
+    {
+     "pos": "verb",
+     "def": "To inherit",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "beneficiary"
+    ],
+    "ant": [],
+    "fam": [
+     "heiress",
+     "heirloom"
+    ],
+    "coll": [
+     "legal heir",
+     "forced heir",
+     "sole heir",
+     "rightful heir",
+     "heir to the throne"
+    ]
+   }
+  },
+  {
+   "key": "B2:disgust",
+   "en": "disgust",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "вызывать отвращение; вызвать отвращение",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause a strong dislike for something",
+     "ru": "вызывать отвращение; вызвать отвращение",
+     "ex": "It disgusts me to see her chew with her mouth open."
+    },
+    {
+     "pos": "noun",
+     "def": "An intense dislike or loathing someone feels for something bad or nasty",
+     "ru": "отвращение; омерзение",
+     "ex": "With an air of disgust, she stormed out of the room."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "revolt",
+     "repel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "be disgusted by something",
+     "disgust someone"
+    ]
+   }
+  },
+  {
+   "key": "B2:hormone",
+   "en": "hormone",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гормон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any substance produced by one tissue and conveyed by the bloodstream to another to effect physiological activity",
+     "ru": "гормон"
+    },
+    {
+     "pos": "noun",
+     "def": "A synthetic compound with the same activity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar substance in plants",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat with hormones",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "endocrine"
+    ],
+    "ant": [],
+    "fam": [
+     "hormonal"
+    ],
+    "coll": [
+     "sex hormone",
+     "growth hormone",
+     "plant hormone",
+     "hormone therapy",
+     "hormone levels"
+    ]
+   }
+  },
+  {
+   "key": "B2:swamp",
+   "en": "swamp",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "болото",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A swamp is an area where most of the land is underwater. Land in a swamp is not usually more than a meter (or a few feet) under water",
+     "ru": "болото"
+    },
+    {
+     "pos": "noun",
+     "def": "The alleged corruption, cronyism, inefficiency, and entrenched interests in the federal government, especially in Washington, DC",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a situation fraught with difficulties and imponderables",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To drench or fill with water",
+     "ru": "заливать",
+     "ex": "The boat was swamped in the storm."
+    },
+    {
+     "pos": "verb",
+     "def": "To overwhelm; to make too busy, or overrun the capacity of",
+     "ru": null,
+     "ex": "I have been swamped with paperwork ever since they started using the new system."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "swampy"
+    ],
+    "coll": [
+     "swamp out",
+     "food swamp",
+     "data swamp",
+     "swamp gas",
+     "drain the swamp"
+    ]
+   }
+  },
+  {
+   "key": "B2:galaxy",
+   "en": "galaxy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "галактика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(astronomy) a collection of star systems; any of the billions of systems each having many stars and nebulae and dust",
+     "ru": "галактика"
+    },
+    {
+     "pos": "noun",
+     "def": "Any print or pattern reminiscent of a galaxy, generally consisting of blending, semiopaque patches of vibrant color on a dark background",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a splendid assemblage (especially of famous people)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with galaxies",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "galactic"
+    ],
+    "coll": [
+     "galaxy group",
+     "galaxy wall",
+     "galaxy gas",
+     "spiral galaxy"
+    ]
+   }
+  },
+  {
+   "key": "B2:shuttle",
+   "en": "shuttle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "челнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shuttle is a transport service that goes back and forth between two or more places",
+     "ru": "челнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A transport service (such as a bus or train) that goes back and forth between two or more places",
+     "ru": "челнок; челночный транспорт",
+     "ex": "The shuttle bus runs to the airport on a half-hourly basis from the central station."
+    },
+    {
+     "pos": "noun",
+     "def": "The sliding thread holder in a sewing machine, which carries the lower thread through a loop of the upper thread, to make a lock stitch",
+     "ru": "челнок"
+    },
+    {
+     "pos": "noun",
+     "def": "Such a transport vehicle; a shuttle bus; a space shuttle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you shuttle someone, you transport them through a shuttle service",
+     "ru": "перемещаться",
+     "ex": "Guests can be shuttled to and from the hotel for no extra cost."
+    },
+    {
+     "pos": "verb",
+     "def": "If you shuttle between two places, you go back and forth between these places",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bird",
+     "birdie"
+    ],
+    "ant": [],
+    "fam": [
+     "shut"
+    ],
+    "coll": [
+     "shuttle run",
+     "space shuttle",
+     "shuttle trade",
+     "shuttle race",
+     "shuttle bus"
+    ]
+   }
+  },
+  {
+   "key": "B2:bait",
+   "en": "bait",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "приманка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bait is food placed on a hook to catch fish or other animals",
+     "ru": "приманка",
+     "ex": "attach bait to a hook"
+    },
+    {
+     "pos": "noun",
+     "def": "anything that serves as an enticement",
+     "ru": "искушение; приманка",
+     "ex": "clickbait"
+    },
+    {
+     "pos": "noun",
+     "def": "Food containing poison or a harmful additive to kill animals that are pests",
+     "ru": "приманка"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that lures or entices a specified group",
+     "ru": null,
+     "ex": "queerbait"
+    },
+    {
+     "pos": "verb",
+     "def": "If you bait an animal, you attract it using a bait",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To affix bait to a trap or a fishing hook or fishing line",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Obvious; blatant",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lure",
+     "hook",
+     "sweetener",
+     "attraction",
+     "temptation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bait up",
+     "bait money",
+     "bait car",
+     "cut bait",
+     "live bait",
+     "take the bait",
+     "bait the hook"
+    ]
+   }
+  },
+  {
+   "key": "B2:optimal",
+   "en": "optimal",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "оптимальный; наилучший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is optimal, it is at the most favourable condition",
+     "ru": "оптимальный; наилучший",
+     "ex": "Finding the optimal balance between features and price is a common problem."
+    },
+    {
+     "pos": "noun",
+     "def": "The best of its kind",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "optimum",
+     "best",
+     "ideal"
+    ],
+    "ant": [
+     "worst"
+    ],
+    "fam": [],
+    "coll": [
+     "make optimal use of",
+     "optimal choice",
+     "optimal conditions"
+    ]
+   }
+  },
+  {
+   "key": "B2:transgender",
+   "en": "transgender",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "трансгендерный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A transgender person is someone who was male but now identifies as female or who was female but identifies as male",
+     "ru": "трансгендерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person: transgressing or not identifying with culturally conventional gender roles and categories of male or female",
+     "ru": "трансгендерный; транссексуальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to transgender people (adjective sense 1), or their experiences or identity",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a space: intended primarily for transgender people",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "transgender marriage",
+     "transgender man",
+     "transgender rights",
+     "transgender woman"
+    ]
+   }
+  },
+  {
+   "key": "B2:troll",
+   "en": "troll",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "троллить; тролль",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "cause to move round and round",
+     "ru": "троллить"
+    },
+    {
+     "pos": "verb",
+     "def": "To roll; also, to turn round and round; to rotate, to spin, to whirl",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move or walk at a leisurely pace; to ramble, to saunter, to stroll",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To say (something) lightly and quickly, or in a deep, resounding voice",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A monster in stories that looks something like a human but a different size, and very ugly, that lives in caves or hills or under bridges",
+     "ru": "тролль"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of fishing by using a running fishing line, or by trailing a line with bait or lures behind a boat",
+     "ru": "троллинг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "online troll",
+     "troll army",
+     "internet troll"
+    ]
+   }
+  },
+  {
+   "key": "B2:allergy",
+   "en": "allergy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "аллергия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An allergy is when your immune system reacts badly to something that isn't bad for other people",
+     "ru": "аллергия",
+     "ex": "My dad can't live with pets because of an allergy."
+    },
+    {
+     "pos": "noun",
+     "def": "An antipathy, as toward a person or activity",
+     "ru": "аллергия",
+     "ex": "He has an allergy to reality TV."
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, hypersensitivity of class I in the modern classification thereof: the immunoglobulin E–mediated type",
+     "ru": "аллергия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "allergic",
+     "allergen"
+    ],
+    "coll": [
+     "water allergy",
+     "food allergy",
+     "cold allergy",
+     "allergy salute",
+     "peanut allergy"
+    ]
+   }
+  }
+ ]
+}

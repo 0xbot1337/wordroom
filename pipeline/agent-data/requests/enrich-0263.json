@@ -1,0 +1,869 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:slot",
+   "en": "slot",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "щель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A narrow depression, perforation, or aperture; especially, one for the reception of a piece fitting or sliding into it",
+     "ru": "щель",
+     "ex": "insert tab A into slot B"
+    },
+    {
+     "pos": "noun",
+     "def": "a time assigned on a schedule or agenda",
+     "ru": null,
+     "ex": "I've booked your haircut for the 2 p.m. slot."
+    },
+    {
+     "pos": "noun",
+     "def": "the trail of an animal (especially a deer)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A crack or fissure in a glacier or snowfield; a chasm; a crevasse",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put something (such as a coin) into a slot (narrow aperture)",
+     "ru": "делать"
+    },
+    {
+     "pos": "verb",
+     "def": "assign a time slot",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tab"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:excess",
+   "en": "excess",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "избыток; излишек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The degree or amount by which one thing or number exceeds another; remainder",
+     "ru": "избыток; излишек",
+     "ex": "The difference between two numbers is the excess of one over the other."
+    },
+    {
+     "pos": "noun",
+     "def": "immoderation as a consequence of going beyond sufficient or permitted limits",
+     "ru": null,
+     "ex": "The excess of heavy water was given away to the neighbouring country."
+    },
+    {
+     "pos": "noun",
+     "def": "A condition on an insurance policy by which the insured pays for a part of the claim",
+     "ru": "франшиза"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of eating or drinking more than enough",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "More than is normal, necessary or specified",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To declare (an employee) surplus to requirements, such that he or she might not be given work",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "surplus"
+    ],
+    "ant": [
+     "lack",
+     "shortage",
+     "deficiency"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:workout",
+   "en": "workout",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "тренировка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any time when a person is exercising",
+     "ru": "тренировка"
+    },
+    {
+     "pos": "noun",
+     "def": "A schedule or program of specific exercises, especially one intended to achieve a particular goal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any activity that requires much physical or mental effort, or produces strain",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "exercise",
+     "exercising",
+     "training",
+     "coaching"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:citizenship",
+   "en": "citizenship",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "гражданство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Citizenship is the status of a person recognized under the law as being a citizen of a country",
+     "ru": "гражданство"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "citizen"
+    ],
+    "coll": [
+     "dual citizenship"
+    ]
+   }
+  },
+  {
+   "key": "B1:correction",
+   "en": "correction",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "исправление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Correction is when something is corrected",
+     "ru": "исправление"
+    },
+    {
+     "pos": "noun",
+     "def": "something substituted for an error",
+     "ru": "коррекция; исправление"
+    },
+    {
+     "pos": "noun",
+     "def": "Punishment that is intended to rehabilitate an offender",
+     "ru": "наказание; исправительные меры"
+    },
+    {
+     "pos": "noun",
+     "def": "An amount or quantity of something added or subtracted so as to correct",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "correctional",
+     "correct"
+    ],
+    "coll": [
+     "correction tape",
+     "correction fluid"
+    ]
+   }
+  },
+  {
+   "key": "B1:creator",
+   "en": "creator",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "создатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The deity that created the world",
+     "ru": "создатель"
+    },
+    {
+     "pos": "noun",
+     "def": "The creator of something is the thing or person that made it",
+     "ru": null,
+     "ex": "Kenneth E. Iverson was the creator of APL."
+    },
+    {
+     "pos": "noun",
+     "def": "A player who creates opportunities for their team to score goals; a playmaker",
+     "ru": "создатель; творец"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "maker"
+    ],
+    "ant": [
+     "destroyer",
+     "terminator"
+    ],
+    "fam": [
+     "create"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:passive",
+   "en": "passive",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "пассивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Taking no action",
+     "ru": "пассивный",
+     "ex": "He remained passive during the protest."
+    },
+    {
+     "pos": "adj",
+     "def": "Being subjected to an action without producing a reaction",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Being in the passive voice",
+     "ru": "пассивный; страдательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Without motive power",
+     "ru": null,
+     "ex": "a passive balloon"
+    },
+    {
+     "pos": "noun",
+     "def": "The passive voice of verbs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A customer who is satisfied with a product or service, but not keen enough to promote it by word of mouth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inactive"
+    ],
+    "ant": [
+     "active",
+     "alive",
+     "animated",
+     "agile"
+    ],
+    "fam": [
+     "passivity",
+     "passively"
+    ],
+    "coll": [
+     "passive smoking"
+    ]
+   }
+  },
+  {
+   "key": "B1:merchant",
+   "en": "merchant",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "торговец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who traffics in commodities for profit",
+     "ru": "торговец"
+    },
+    {
+     "pos": "noun",
+     "def": "a businessperson engaged in retail trade",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A merchant is someone who sells goods",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "As a resident of a region, to buy goods from a non-resident and sell them to another non-resident",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trader"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:attachment",
+   "en": "attachment",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "преданность; привязанность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dependence, especially a strong one",
+     "ru": "преданность; привязанность"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong bonding with or fondness for someone or something",
+     "ru": null,
+     "ex": "I have such an attachment towards my fiancé!"
+    },
+    {
+     "pos": "noun",
+     "def": "An attachment is a device attached to a piece of equipment or a tool",
+     "ru": "приставка; крепление"
+    },
+    {
+     "pos": "noun",
+     "def": "Attachment is the process of being attached",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "devotion"
+    ],
+    "ant": [],
+    "fam": [
+     "attach"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sensation",
+   "en": "sensation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сенсация; ощущение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sensation is a widespread reaction of interest or excitement",
+     "ru": "сенсация; ощущение"
+    },
+    {
+     "pos": "noun",
+     "def": "A physical feeling or perception from something that comes into contact with the body; something sensed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A remarkable person",
+     "ru": null,
+     "ex": "You truly are a sensation."
+    },
+    {
+     "pos": "noun",
+     "def": "Excitation of sensory organs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sense"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:meditation",
+   "en": "meditation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "медитация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A contemplative discourse, often on a religious or philosophical subject",
+     "ru": "медитация",
+     "ex": "Her book is less a cookbook than a meditation on the craft of cookery."
+    },
+    {
+     "pos": "noun",
+     "def": "Careful and thorough thought",
+     "ru": "медитация",
+     "ex": "deep meditation"
+    },
+    {
+     "pos": "noun",
+     "def": "A devotional exercise of, or leading to, contemplation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various types of achieving more or less altered states of consciousness",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "speculation"
+    ],
+    "ant": [],
+    "fam": [
+     "meditate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:joint",
+   "en": "joint",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "совместный; объединённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Done by two or more people or organisations working together",
+     "ru": "совместный; объединённый",
+     "ex": "The play was a joint production between the two companies."
+    },
+    {
+     "pos": "adj",
+     "def": "United, combined",
+     "ru": null,
+     "ex": "the joint influences of culture and climate"
+    },
+    {
+     "pos": "noun",
+     "def": "A place where two things meet but are still able to move",
+     "ru": "шарнир",
+     "ex": "This rod is free to swing at the joint with the platform."
+    },
+    {
+     "pos": "noun",
+     "def": "A place where two things join solidly",
+     "ru": "соединение; стык",
+     "ex": "The water is leaking out of the joint between the two pipes."
+    },
+    {
+     "pos": "verb",
+     "def": "To join; to connect; to unite; to combine",
+     "ru": "соединять; сочленять"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "shared",
+     "mutual"
+    ],
+    "ant": [
+     "separate"
+    ],
+    "fam": [
+     "jointly"
+    ],
+    "coll": [
+     "joint will",
+     "joint life",
+     "joint family",
+     "joint line",
+     "burger joint",
+     "joint venture"
+    ]
+   }
+  },
+  {
+   "key": "B1:countless",
+   "en": "countless",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "бесчисленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you do something countless times, you do it too many times to count",
+     "ru": "бесчисленный"
+    },
+    {
+     "pos": "det",
+     "def": "A huge and uncountable number of; too many to count; innumerable",
+     "ru": null,
+     "ex": "There are countless stars in the sky."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "innumerable",
+     "infinite",
+     "myriad"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:thriller",
+   "en": "thriller",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "триллер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thriller is an exciting book, play, or film, often about solving a crime",
+     "ru": "триллер",
+     "ex": "She loves to read thriller books."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that thrills",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sharp, usually sweetened herbal tea flavored with a fruit or berry",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "thrill"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:complement",
+   "en": "complement",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "дополнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something which complements",
+     "ru": "дополнение"
+    },
+    {
+     "pos": "noun",
+     "def": "an angle which, together with a given angle, makes a right angle",
+     "ru": "дополнение до прямого угла"
+    },
+    {
+     "pos": "noun",
+     "def": "Something which completes, something which combines with something else to make up a complete whole",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A complement is a word or phrase that is needed to make another word grammatical",
+     "ru": "дополнение"
+    },
+    {
+     "pos": "verb",
+     "def": "If x complements y, x makes y complete or whole",
+     "ru": "дополнять",
+     "ex": "We believe your addition will complement the team."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide what the partner lacks and lack what the partner provides, thus forming part of a whole",
+     "ru": null,
+     "ex": "The flavors of the pepper and garlic complement each other, giving a very rich taste in combination."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "complementary"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:debris",
+   "en": "debris",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "обломки; мусор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The bits of something that are left after an object has been destroyed; rubble, wreckage",
+     "ru": "обломки; мусор"
+    },
+    {
+     "pos": "noun",
+     "def": "Litter or trash that has been discarded",
+     "ru": "мусор; лом"
+    },
+    {
+     "pos": "noun",
+     "def": "Large rock fragments left by a melting glacier etc",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "detritus",
+     "junk",
+     "rubble",
+     "dust"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bulletin",
+   "en": "bulletin",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бюллетень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bulletin is a short report that is released officially",
+     "ru": "бюллетень",
+     "ex": "A company bulletin announced changes to the policy."
+    },
+    {
+     "pos": "noun",
+     "def": "A time-sensitive news item or short news report",
+     "ru": "бюллетень",
+     "ex": "The evening news bulletin reported on the earthquake."
+    },
+    {
+     "pos": "noun",
+     "def": "A short printed publication, especially one produced regularly by an organization",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make public by bulletin",
+     "ru": "выпускать бюллетень",
+     "ex": "to bulletin an employment vacancy"
+    },
+    {
+     "pos": "interj",
+     "def": "Introduces a fact (presumed to be obvious) of which the person addressed is ostensibly not aware",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bulletin board"
+    ]
+   }
+  },
+  {
+   "key": "B1:compose",
+   "en": "compose",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "состоять; составлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make up the whole; to constitute",
+     "ru": "состоять; составлять",
+     "ex": "A church is composed of its members."
+    },
+    {
+     "pos": "verb",
+     "def": "To make something by merging parts",
+     "ru": null,
+     "ex": "The editor composed a historical journal from many individual letters."
+    },
+    {
+     "pos": "verb",
+     "def": "produce a literary work",
+     "ru": "сочинять; сочинить",
+     "ex": "The orator composed his speech over the week prior."
+    },
+    {
+     "pos": "verb",
+     "def": "To calm; to free from agitation",
+     "ru": "собраться; собираться",
+     "ex": "Try to compose your thoughts."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "create"
+    ],
+    "ant": [],
+    "fam": [
+     "composition",
+     "composer",
+     "composure",
+     "component",
+     "decompose"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:harness",
+   "en": "harness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "упряжь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A harness is a set of straps used to control an animal, especially a horse",
+     "ru": "упряжь"
+    },
+    {
+     "pos": "noun",
+     "def": "The complete dress, especially in a military sense, of a man or a horse; armour in general",
+     "ru": "доспехи"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of wires or cables bundled and routed according to their function: a wiring harness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The part of a loom comprising the heddles, with their means of support and motion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put a harness",
+     "ru": "запрягать",
+     "ex": "They harnessed the horse to the post."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unfold",
+   "en": "unfold",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "развернуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To undo a folding",
+     "ru": "развернуть",
+     "ex": "to unfold a map; to unfold a tablecloth; She unpacks the new dress and unfolds it carefully."
+    },
+    {
+     "pos": "verb",
+     "def": "To turn out; to happen; to develop",
+     "ru": "развернуться; разворачиваться",
+     "ex": "Events unfolded in an unexpected way."
+    },
+    {
+     "pos": "verb",
+     "def": "If you unfold something, you make it flat",
+     "ru": null,
+     "ex": "The curtains unfolded to reveal the stage."
+    },
+    {
+     "pos": "verb",
+     "def": "open to the view",
+     "ru": null,
+     "ex": "to unfold one's designs; to unfold the principles of a science"
+    },
+    {
+     "pos": "noun",
+     "def": "In functional programming, a kind of higher-order function that is the opposite of a fold",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "blossom"
+    ],
+    "ant": [
+     "fold"
+    ],
+    "fam": [
+     "fold"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

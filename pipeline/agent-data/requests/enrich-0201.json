@@ -1,0 +1,851 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:giraffe",
+   "en": "giraffe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "жираф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The giraffe is the tallest land animal in the world. It is from Africa and has a very long neck",
+     "ru": "жираф"
+    },
+    {
+     "pos": "noun",
+     "def": "A giraffe unicycle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A very tall individual",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "baby giraffe"
+    ]
+   }
+  },
+  {
+   "key": "B1:exposed",
+   "en": "exposed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "незащищённый; открытый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Open (especially to something), unconcealed and/or unprotected (and therefore vulnerable, susceptible)",
+     "ru": "незащищённый",
+     "ex": "exposed to light; exposed to water; exposed to abuse; exposed to danger"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "open"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "be exposed to"
+    ]
+   }
+  },
+  {
+   "key": "B1:bitcoin",
+   "en": "bitcoin",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "биткойн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A unit of the bitcoin (proper noun proper noun sense 1) cryptocurrency",
+     "ru": "биткойн",
+     "ex": "This item costs one bitcoin."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bitcoin price",
+     "bitcoin wallet",
+     "buy bitcoin"
+    ]
+   }
+  },
+  {
+   "key": "B2:statistical",
+   "en": "statistical",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "статистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is statistical, it is related to statistics",
+     "ru": "статистический"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "statistics"
+    ],
+    "coll": [
+     "statistical analysis",
+     "statistical evidence",
+     "statistical data"
+    ]
+   }
+  },
+  {
+   "key": "B2:node",
+   "en": "node",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "узел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A node is the point on an orbit where it crosses a plane",
+     "ru": "узел"
+    },
+    {
+     "pos": "noun",
+     "def": "A knot, knob, protuberance or swelling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A node is a swelling on a plant which becomes a new branch or leaf",
+     "ru": "узел"
+    },
+    {
+     "pos": "noun",
+     "def": "A node is a computer in the context of a network",
+     "ru": "узел"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "child node",
+     "exit node",
+     "hardware node",
+     "stem node",
+     "central node",
+     "lymph node",
+     "network node"
+    ]
+   }
+  },
+  {
+   "key": "B2:roller",
+   "en": "roller",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ролик; вал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A roller is a person or thing that rolls",
+     "ru": "ролик; вал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any rotating cylindrical device that is part of a machine, especially one used to apply or reduce pressure",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cylindrical tool for applying paint or ink",
+     "ru": "валик"
+    },
+    {
+     "pos": "noun",
+     "def": "A cylindrical (or approximately cylindrical) item used under a heavy object to facilitate moving it; usually several are needed",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To roller skate",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "roll",
+     "rollercoaster"
+    ],
+    "coll": [
+     "high roller",
+     "light roller",
+     "road roller",
+     "ground roller",
+     "roller skating",
+     "paint roller",
+     "roller skate",
+     "foam roller"
+    ]
+   }
+  },
+  {
+   "key": "B2:nude",
+   "en": "nude",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ню",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A painting or other artwork that shows human figures that are partially or totally naked",
+     "ru": "ню",
+     "ex": "Michelangelo's David is a well-known standing male nude; Michelangelo also created several other nudes."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of total nudity",
+     "ru": null,
+     "ex": "she caught him in the nude"
+    },
+    {
+     "pos": "noun",
+     "def": "A color that resembles or evokes bare flesh; a paint, dye, etc. of such color",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Someone who is nude is not wearing clothes or some other covering",
+     "ru": "голый; нагой",
+     "ex": "Why do you act so prudish whenever you see nude people?"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a color (such as beige or tan) that evokes bare flesh",
+     "ru": "телесный; телесного цвета"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bare"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "nude beach",
+     "in the nude",
+     "nude colour"
+    ]
+   }
+  },
+  {
+   "key": "B2:guardian",
+   "en": "guardian",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "хранитель; опекун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A guardian is a person who guards or protects something",
+     "ru": "хранитель; опекун"
+    },
+    {
+     "pos": "noun",
+     "def": "A guardian is the person who is responsible by law for looking after a child, especially if it is not their parents",
+     "ru": "куратор; опекун"
+    },
+    {
+     "pos": "noun",
+     "def": "A person legally responsible for an incompetent person",
+     "ru": "опекун; попечитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A superior in a Franciscan monastery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "defender",
+     "protector",
+     "trustee",
+     "tutor"
+    ],
+    "ant": [],
+    "fam": [
+     "guardianship",
+     "guard"
+    ],
+    "coll": [
+     "guardian cell",
+     "gate guardian",
+     "guardian angel",
+     "guardian lion",
+     "legal guardian",
+     "guardian of",
+     "appoint a guardian"
+    ]
+   }
+  },
+  {
+   "key": "B2:receptor",
+   "en": "receptor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рецептор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any specialized cell or structure that responds to sensory stimuli",
+     "ru": "рецептор"
+    },
+    {
+     "pos": "noun",
+     "def": "A receptor is a protein on a cell wall that responds to sensory stimuli such as light or, heat",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pain receptor",
+     "receptor cell",
+     "bind to a receptor"
+    ]
+   }
+  },
+  {
+   "key": "B2:resistant",
+   "en": "resistant",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "стойкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Which is not affected or overcome by a disease, drug, chemical or atmospheric agent, extreme of temperature, etc",
+     "ru": "стойкий",
+     "ex": "The infection is resistant to antibiotics."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is resistant to something else is against it or resists it",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not greatly influenced by individual members of a sample",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who resists; especially a member of a resistance movement",
+     "ru": "противник"
+    },
+    {
+     "pos": "noun",
+     "def": "A thing which resists",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tolerant",
+     "immune",
+     "patient"
+    ],
+    "ant": [],
+    "fam": [
+     "resist",
+     "resistance"
+    ],
+    "coll": [
+     "heat resistant",
+     "resistant materials",
+     "famine resistant"
+    ]
+   }
+  },
+  {
+   "key": "B2:overhead",
+   "en": "overhead",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "накладные расходы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The expense of a business not directly assigned to goods or services provided",
+     "ru": "накладные расходы"
+    },
+    {
+     "pos": "noun",
+     "def": "Any cost or expenditure (monetary, time, effort or otherwise) incurred in a project or activity, which does not directly contribute to its progress or outcome",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Wasted money",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The items or classes of expense not directly assigned to goods or services provided",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "above your head; in the sky",
+     "ru": "наверху",
+     "ex": "birds flying overhead"
+    },
+    {
+     "pos": "adj",
+     "def": "located or originating from above",
+     "ru": "верхний",
+     "ex": "Place your luggage in the overhead lockers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "head"
+    ],
+    "coll": [
+     "overhead line",
+     "overhead fan",
+     "overhead engine",
+     "overhead projector"
+    ]
+   }
+  },
+  {
+   "key": "B2:virgin",
+   "en": "virgin",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "девственница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A virgin is someone who has not had sex before",
+     "ru": "девственница"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone vowed to virginity , or someone who died in defense of their virginity; (especially) one venerated as a saint",
+     "ru": null,
+     "ex": "In its list of saints, the Catholic Church classifies St. Agnes, St. Maria Goretti, and St. Thérèse of Lisieux as virgins."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who has never had sex",
+     "ru": null,
+     "ex": "I've never eaten tofu before—you could say I'm a tofu virgin."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several species of gossamer-winged butterflies of the family Lycaenidae",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not yet cultivated, explored, or exploited by humans or humans of certain civilizations",
+     "ru": "девственный",
+     "ex": "virgin prairie"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a physical object, untouched",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "maiden"
+    ],
+    "ant": [],
+    "fam": [
+     "virginal",
+     "virginity"
+    ],
+    "coll": [
+     "virgin field",
+     "extra virgin",
+     "virgin birth"
+    ]
+   }
+  },
+  {
+   "key": "B2:transplant",
+   "en": "transplant",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "пересадить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To uproot (a growing plant), and plant it in another place",
+     "ru": "пересадить"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove (something) and establish its residence in another place; to resettle or relocate",
+     "ru": "переселять"
+    },
+    {
+     "pos": "verb",
+     "def": "If an organ or tissue is transplanted, it is moved from one body to another, or one part of the body to another",
+     "ru": "пересаживать; трансплантировать"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of uprooting and moving (something), especially and archetypically a plant",
+     "ru": "пересадка"
+    },
+    {
+     "pos": "noun",
+     "def": "A transplant is when a plant is removed and moved somewhere else",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "transfer"
+    ],
+    "ant": [],
+    "fam": [
+     "transplantation"
+    ],
+    "coll": [
+     "organ transplant",
+     "genome transplant"
+    ]
+   }
+  },
+  {
+   "key": "B2:pinch",
+   "en": "pinch",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "ущипнуть; щипать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To squeeze a small amount of a person's skin and flesh, making it hurt",
+     "ru": "ущипнуть; щипать",
+     "ex": "The children were scolded for pinching each other."
+    },
+    {
+     "pos": "verb",
+     "def": "To squeeze or press between two things in a painful or uncomfortable way",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To steal",
+     "ru": "стащить; стырить",
+     "ex": "Someone has pinched my handkerchief!"
+    },
+    {
+     "pos": "verb",
+     "def": "To squeeze between two objects",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A very small amount",
+     "ru": "щипок; щипание"
+    },
+    {
+     "pos": "noun",
+     "def": "A small amount of powder or granules, such that the amount could be held between fingertip and thumb tip",
+     "ru": "щепотка; щепоть",
+     "ex": "Mix about four cups of white flour with a pinch of salt."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tweet",
+     "squeeze",
+     "twitch",
+     "nip",
+     "tweak"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pinch at",
+     "pinch out",
+     "pinch off",
+     "pinch point",
+     "at a pinch",
+     "pinch of salt",
+     "pinch your cheek"
+    ]
+   }
+  },
+  {
+   "key": "B2:name after",
+   "en": "name after",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "назвать в честь",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To give (someone or something) the name of another person, place, or thing; to name (someone or something) in honour of",
+     "ru": "назвать в честь",
+     "ex": "The scientist named his newly discovered species after a famous pop artist."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:middle school",
+   "en": "middle school",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "средняя школа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A school which crosses the traditional divide between primary school and secondary school",
+     "ru": "средняя школа"
+    },
+    {
+     "pos": "noun",
+     "def": "An educational level or stage between primary school and secondary school",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gymnasium"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:cash-only",
+   "en": "cash-only",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "принимающий только наличные",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "accepting payment only in cash",
+     "ru": "принимающий только наличные"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dwell",
+   "en": "dwell",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "жить; обитать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person dwells somewhere, they live there",
+     "ru": "жить; обитать"
+    },
+    {
+     "pos": "verb",
+     "def": "To linger (on); to remain fixated",
+     "ru": null,
+     "ex": "Stop dwelling on the past!"
+    },
+    {
+     "pos": "verb",
+     "def": "To abide; to remain; to continue",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be in a given state",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A period of time in which a system or component remains in a given state",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A planned delay in a timed control program",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brood"
+    ],
+    "ant": [],
+    "fam": [
+     "dweller"
+    ],
+    "coll": [
+     "dwell time",
+     "dwell in",
+     "dwell on",
+     "dwell on the problem"
+    ]
+   }
+  },
+  {
+   "key": "B2:gamble",
+   "en": "gamble",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "играть в азартные игры",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "play games for money",
+     "ru": "играть в азартные игры",
+     "ex": "Mark won half a million dollars gambling on horses."
+    },
+    {
+     "pos": "verb",
+     "def": "If you gamble, you take a risk",
+     "ru": "рисковать"
+    },
+    {
+     "pos": "verb",
+     "def": "To risk (something) for potential gain",
+     "ru": null,
+     "ex": "He gambled his reputation on the outcome."
+    },
+    {
+     "pos": "verb",
+     "def": "To interact with equipment at a casino",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A risky venture",
+     "ru": "авантюра",
+     "ex": "The sailors had taken many gambles with the sea and always won."
+    },
+    {
+     "pos": "noun",
+     "def": "A significant risk, undertaken with a potential gain",
+     "ru": "авантюра; азартная игра"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chance",
+     "risk",
+     "adventure",
+     "hazard",
+     "game"
+    ],
+    "ant": [],
+    "fam": [
+     "gambler",
+     "gambling"
+    ],
+    "coll": [
+     "take a gamble",
+     "gamble away",
+     "gamble money",
+     "gamble on"
+    ]
+   }
+  },
+  {
+   "key": "B2:kindergarten",
+   "en": "kindergarten",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "детский сад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Kindergarten is a place (or school) where young children learn (usually for five- and six-year-olds)",
+     "ru": "детский сад"
+    },
+    {
+     "pos": "noun",
+     "def": "The two levels between nursery and prep; the second and third years of preschool",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The elementary school grade before first grade",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "preschool"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "go to kindergarten",
+     "kindergarten class",
+     "private kindergarten"
+    ]
+   }
+  }
+ ]
+}

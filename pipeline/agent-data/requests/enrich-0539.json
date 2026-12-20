@@ -1,0 +1,578 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:smirk",
+   "en": "smirk",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ухмылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An uneven, often crooked smile that is insolent, self-satisfied, conceited or scornful",
+     "ru": "ухмылка"
+    },
+    {
+     "pos": "noun",
+     "def": "A forced or affected smile",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "smile affectedly or derisively",
+     "ru": "ухмыляться; ухмыльнуться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:proficient",
+   "en": "proficient",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "искусный; умелый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to technique or proficiency in a practical skill",
+     "ru": "искусный; умелый",
+     "ex": "He was a proficient writer with an interest in human nature."
+    },
+    {
+     "pos": "noun",
+     "def": "An expert",
+     "ru": "эксперт; специалист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "practiced",
+     "good",
+     "expert",
+     "adept",
+     "skillful",
+     "skilled"
+    ],
+    "ant": [],
+    "fam": [
+     "proficiency"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:public domain",
+   "en": "public domain",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "общественное достояние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The realm of creative works to which no exclusive intellectual property rights apply, that is, that are no longer protected by copyright or patents",
+     "ru": "общественное достояние",
+     "ex": "As the copyright in this book has lapsed, it is now in the public domain."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of not being owned by anyone, and thus freely usable by everyone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The state of not or no longer being confidential or secret",
+     "ru": null,
+     "ex": "Very little information about the treaty is in the public domain."
+    },
+    {
+     "pos": "noun",
+     "def": "Land regarded as owned by the public, and not subject to a land patent or other forms of private ownership ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:painkiller",
+   "en": "painkiller",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "обезболивающее",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A painkiller is a medicine or a drug to reduce the feeling of pain",
+     "ru": "обезболивающее"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:intolerant",
+   "en": "intolerant",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "нетерпимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unable or indisposed to tolerate, endure or bear",
+     "ru": "нетерпимый"
+    },
+    {
+     "pos": "adj",
+     "def": "unwilling to tolerate difference of opinion",
+     "ru": "нетерпимый; нетолерантный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unable to digest food or be given substances of a certain composition without adverse effects",
+     "ru": null,
+     "ex": "I am intolerant of lactose, so I can't drink milk"
+    },
+    {
+     "pos": "noun",
+     "def": "One who is intolerant; a bigot",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tolerant"
+    ],
+    "fam": [
+     "intolerance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:see you soon",
+   "en": "see you soon",
+   "pos": "interj",
+   "level": "C1",
+   "ru": "до скорого; скоро увидимся",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Goodbye; something said at a farewell, not necessarily literally meaning that the speaker will see the hearer(s) again",
+     "ru": "до скорого; скоро увидимся"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:kidnapper",
+   "en": "kidnapper",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "похититель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A kidnapper is a person who kidnaps someone",
+     "ru": "похититель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "kidnap"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gracefully",
+   "en": "gracefully",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "грациозно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done gracefully, it is done in a graceful manner",
+     "ru": "грациозно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "graceful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:booze",
+   "en": "booze",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "выпивка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Booze is any type of drink that has alcohol in it",
+     "ru": "выпивка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any hard liquor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you booze, you drink alcohol",
+     "ru": "бухать; сообразить на троих",
+     "ex": "We were out all night boozing until we dragged ourselves home hung over."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "spirits",
+     "liquor"
+    ],
+    "ant": [],
+    "fam": [
+     "boozy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:courteous",
+   "en": "courteous",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "любезный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A courteous person is someone who shows regard or thought for others",
+     "ru": "любезный",
+     "ex": "a courteous gentleman a courteous gesture"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gracious",
+     "nice",
+     "polite"
+    ],
+    "ant": [
+     "bold",
+     "improper",
+     "barbaric"
+    ],
+    "fam": [
+     "court"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:traumatized",
+   "en": "traumatized",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "травмированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Injured, e.g. tissues, by force or by thermal, chemical or other agents",
+     "ru": "травмированный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having been subjected to psychological trauma",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:violinist",
+   "en": "violinist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "скрипач",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A violinist is someone who plays the violin",
+     "ru": "скрипач"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fiddler",
+     "violin"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:narcissist",
+   "en": "narcissist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "нарцисс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An egoist; a person full of egoism and pride",
+     "ru": "нарцисс"
+    },
+    {
+     "pos": "noun",
+     "def": "A narcissist is a person who shows extreme admiration and obsession over their social validation; a mimophant",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "narcissism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reservoir",
+   "en": "reservoir",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "водохранилище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reservoir is a large natural or artificial lake used as a source of water supply",
+     "ru": "водохранилище"
+    },
+    {
+     "pos": "noun",
+     "def": "A place where anything is kept in store",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small intercellular space, often containing resin, essential oil, or some other secreted matter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A supply or source of something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To store or keep (something) in or as in a reservoir",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:trombone",
+   "en": "trombone",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тромбон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trombone is a musical instrument that uses the slide to play notes",
+     "ru": "тромбон",
+     "ex": "Jim plays the trombone very well."
+    },
+    {
+     "pos": "noun",
+     "def": "The common European bittern",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of extendable support for attaching lighting elements to a set",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To transmit a signal or data back to a central switching point before sending it out to its destination",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:entrance examination",
+   "en": "entrance examination",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вступительный экзамен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An examination that an educational institution conducts to select prospective students",
+     "ru": "вступительный экзамен"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fountain pen",
+   "en": "fountain pen",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "авторучка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a pen that is supplied with ink from a reservoir in its barrel",
+     "ru": "авторучка",
+     "ex": "He loves using fountain pens for school work."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:string instrument",
+   "en": "string instrument",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "струнный инструмент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A musical instrument that produces sound by means of vibrating strings",
+     "ru": "струнный инструмент"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gold coin",
+   "en": "gold coin",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "золотая монета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A one-dollar or two-dollar coin",
+     "ru": "золотая монета"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see gold, coin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:security camera",
+   "en": "security camera",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "камера наблюдения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A video camera used to protect a building from intruders and to detect crime and other issues",
+     "ru": "камера наблюдения"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "surveillance camera"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

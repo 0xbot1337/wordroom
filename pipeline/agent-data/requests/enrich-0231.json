@@ -1,0 +1,945 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:construct",
+   "en": "construct",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "построить; строить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make, build, or form (something) by putting the parts together",
+     "ru": "построить; строить",
+     "ex": "We constructed the radio from spares."
+    },
+    {
+     "pos": "verb",
+     "def": "Similarly, to build (a sentence or an argument) by arranging words or ideas",
+     "ru": "строить; составлять",
+     "ex": "A sentence may be constructed with a subject, verb and object."
+    },
+    {
+     "pos": "verb",
+     "def": "To draw a figure by following a method",
+     "ru": "построить; строить",
+     "ex": "Construct a circle that touches each vertex of the given triangle."
+    },
+    {
+     "pos": "noun",
+     "def": "Something made from parts",
+     "ru": "конструкция",
+     "ex": "The artwork was a construct of wire and tubes."
+    },
+    {
+     "pos": "noun",
+     "def": "A concept or model",
+     "ru": "концепция",
+     "ex": "Bohr's theoretical construct of the atom was soon superseded by quantum mechanics."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "make",
+     "build"
+    ],
+    "ant": [
+     "destroy",
+     "ruin",
+     "wreck",
+     "dismantle"
+    ],
+    "fam": [
+     "construction",
+     "constructor",
+     "constructive",
+     "reconstruct",
+     "deconstruct"
+    ],
+    "coll": [
+     "construct state",
+     "social construct"
+    ]
+   }
+  },
+  {
+   "key": "B1:motivation",
+   "en": "motivation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мотивация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Willingness of action especially in behavior",
+     "ru": "мотивация"
+    },
+    {
+     "pos": "noun",
+     "def": "Your motivation is the reason you do something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone's motivation is their feeling that they want to do something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A research rating that measures how the rational and emotional elements of a commercial affect consumer intention to consider, visit, or buy something",
+     "ru": null,
+     "ex": "The motivation scores showed that 65% of people wanted to visit our website to learn more about the offer after watching the commercial."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "need",
+     "motive"
+    ],
+    "ant": [],
+    "fam": [
+     "motivational",
+     "motivate"
+    ],
+    "coll": [
+     "letter of motivation"
+    ]
+   }
+  },
+  {
+   "key": "B1:patrol",
+   "en": "patrol",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "патруль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A going of the rounds along the chain of sentinels and between the posts, by a guard, usually consisting of three or four men",
+     "ru": "патруль",
+     "ex": "Four members of the squadron were on patrol."
+    },
+    {
+     "pos": "noun",
+     "def": "Any perambulation of a particular line or district to guard it; also, the people thus guarding",
+     "ru": "патруль; патрулирование",
+     "ex": "a customs patrol"
+    },
+    {
+     "pos": "noun",
+     "def": "A movement, by a small body of troops beyond the line of outposts, to explore the country and gain intelligence of the enemy's whereabouts",
+     "ru": "патруль; патрулирование"
+    },
+    {
+     "pos": "noun",
+     "def": "The guards who go the rounds for observation; a detachment whose duty it is to patrol",
+     "ru": "патруль; дозор"
+    },
+    {
+     "pos": "verb",
+     "def": "To go the rounds of, as a sentry, guard, or policeman",
+     "ru": "патрулировать",
+     "ex": "to patrol a frontier"
+    },
+    {
+     "pos": "verb",
+     "def": "To go the rounds along a chain of sentinels; to traverse a police district or beat",
+     "ru": "патрулировать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "patrol boat",
+     "patrol ship",
+     "patrol wagon"
+    ]
+   }
+  },
+  {
+   "key": "B1:unite",
+   "en": "unite",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "объединять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If two or more things unite, they come together to form a bigger group",
+     "ru": "объединять",
+     "ex": "The new government will try to unite the various factions."
+    },
+    {
+     "pos": "verb",
+     "def": "To come together as one",
+     "ru": "объединяться",
+     "ex": "If we want to win, we will need to unite."
+    },
+    {
+     "pos": "noun",
+     "def": "A British gold coin worth 20 shillings, first produced during the reign of King James I",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unify",
+     "join",
+     "combine"
+    ],
+    "ant": [
+     "divide"
+    ],
+    "fam": [
+     "united",
+     "reunite"
+    ],
+    "coll": [
+     "unite nations"
+    ]
+   }
+  },
+  {
+   "key": "B1:transformation",
+   "en": "transformation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "трансформация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A transformation is a change in the form or shape, often into something completely different",
+     "ru": "трансформация",
+     "ex": "undergo a radical transformation"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of changing in form or shape or appearance",
+     "ru": "преображение"
+    },
+    {
+     "pos": "noun",
+     "def": "(mathematics) a function that changes the position or direction of the axes of a coordinate system",
+     "ru": "преобразование"
+    },
+    {
+     "pos": "noun",
+     "def": "a rule describing the conversion of one syntactic structure into another related syntactic structure",
+     "ru": "трансформация"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shift"
+    ],
+    "ant": [],
+    "fam": [
+     "transform",
+     "transformational",
+     "transduction"
+    ],
+    "coll": [
+     "digital transformation",
+     "linear transformation",
+     "transformation matrix"
+    ]
+   }
+  },
+  {
+   "key": "B1:psychological",
+   "en": "psychological",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "психологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "About psychology",
+     "ru": "психологический",
+     "ex": "An inkblot test is a method of psychological evaluation."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the mind and behavior or to the mental, emotional, and behavioral characteristics pertaining to a specified person, group, or activity",
+     "ru": null,
+     "ex": "I'm concerned about their psychological well-being."
+    },
+    {
+     "pos": "adj",
+     "def": "Without an objective, or reasonably logical foundation",
+     "ru": null,
+     "ex": "Prices seem to have stopped rising, having hit the psychological ceiling of just under 100 dollars."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychology",
+     "psychologically"
+    ],
+    "coll": [
+     "psychological moment",
+     "psychological injury",
+     "psychological crisis",
+     "psychological slip",
+     "psychological warfare"
+    ]
+   }
+  },
+  {
+   "key": "B1:considerable",
+   "en": "considerable",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "значительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A considerable amount, time, degree, etc. is a fairly large or important one",
+     "ru": "значительный",
+     "ex": "Soon I became a considerable figure in the music industry."
+    },
+    {
+     "pos": "adj",
+     "def": "Large in amount",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "negligible"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:demonstration",
+   "en": "demonstration",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "демонстрация; показ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A demonstration of something is the act of showing how to do it or use it",
+     "ru": "демонстрация; показ",
+     "ex": "I have to give a demonstration to the class tomorrow, and I'm ill-prepared."
+    },
+    {
+     "pos": "noun",
+     "def": "A demonstration of something is the act of showing that it is true or that it exists",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A demonstration is a gathering of people to protest something publicly",
+     "ru": "демонстрация; манифестация"
+    },
+    {
+     "pos": "noun",
+     "def": "Expression of one's feelings by outward signs",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "presentation"
+    ],
+    "ant": [],
+    "fam": [
+     "demonstrate"
+    ],
+    "coll": [
+     "lecture demonstration"
+    ]
+   }
+  },
+  {
+   "key": "B1:beneath",
+   "en": "beneath",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "под; ниже",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "At a lower position",
+     "ru": "под; ниже",
+     "ex": "Their despicable behaviour is beneath contempt."
+    },
+    {
+     "pos": "prep",
+     "def": "Below",
+     "ru": "под"
+    },
+    {
+     "pos": "prep",
+     "def": "Covered up or concealed by something",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Below or underneath",
+     "ru": "внизу"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "under",
+     "below",
+     "underneath"
+    ],
+    "ant": [
+     "above"
+    ],
+    "fam": [],
+    "coll": [
+     "beneath contempt",
+     "beneath the surface",
+     "beneath the hood"
+    ]
+   }
+  },
+  {
+   "key": "B1:exploration",
+   "en": "exploration",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "исследование; изучение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Exploration is the act of exploring",
+     "ru": "исследование; изучение"
+    },
+    {
+     "pos": "noun",
+     "def": "to travel for the purpose of discovery",
+     "ru": null,
+     "ex": "The exploration of unknown areas was often the precursor to colonization."
+    },
+    {
+     "pos": "noun",
+     "def": "The (pre-)mining process of finding and determining commercially viable ore deposits (after prospecting), also called mineral exploration",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A physical examination of a patient",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "explore"
+    ],
+    "coll": [
+     "space exploration",
+     "urban exploration"
+    ]
+   }
+  },
+  {
+   "key": "B1:magical",
+   "en": "magical",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "волшебный; магический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Enchanting",
+     "ru": "волшебный; магический",
+     "ex": "The fireworks created a magical atmosphere in that beautiful summer night."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is magical is related to magic",
+     "ru": "волшебный; магический"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "magic",
+     "charming",
+     "wizard",
+     "witching",
+     "fascinating",
+     "captivating"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "magical time"
+    ]
+   }
+  },
+  {
+   "key": "B1:stir",
+   "en": "stir",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "помешивать; размешивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To disturb the relative position of the particles (of a liquid or similar) by passing an object through it",
+     "ru": "помешивать; размешивать",
+     "ex": "She stirred the pudding with a spoon."
+    },
+    {
+     "pos": "verb",
+     "def": "To incite to action",
+     "ru": "вызвать; вызывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To disturb the content of (a container) by passing an object through it",
+     "ru": null,
+     "ex": "Would you please stir this pot so that the chocolate doesn't burn?"
+    },
+    {
+     "pos": "verb",
+     "def": "To bring into debate; to agitate",
+     "ru": "вызвать; вызывать"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or result of stirring",
+     "ru": "неразбериха; суматоха",
+     "ex": "Can you give the soup a little stir?"
+    },
+    {
+     "pos": "noun",
+     "def": "Public disturbance or commotion; tumultuous disorder; seditious uproar",
+     "ru": "волнения"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "prison",
+     "jail"
+    ],
+    "ant": [],
+    "fam": [
+     "stirring",
+     "stirrer"
+    ],
+    "coll": [
+     "stir up",
+     "stir fry"
+    ]
+   }
+  },
+  {
+   "key": "B1:democratic",
+   "en": "democratic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "демократический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is democratic is based on or relates to democracy, where the people choose the government",
+     "ru": "демократический",
+     "ex": "The United States is a democratic country, as the citizens are allowed to choose leaders to represent their interests."
+    },
+    {
+     "pos": "adj",
+     "def": "Exhibiting social equality; egalitarian",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "undemocratic"
+    ],
+    "fam": [
+     "democracy",
+     "democrat",
+     "democratically",
+     "undemocratic"
+    ],
+    "coll": [
+     "social democratic",
+     "democratic education",
+     "democratic wedding",
+     "people's democratic",
+     "democratic ideals",
+     "democratic socialism"
+    ]
+   }
+  },
+  {
+   "key": "B1:occupy",
+   "en": "occupy",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "занять; занимать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fill",
+     "ru": "занять; занимать",
+     "ex": "The film occupied three hours of my time."
+    },
+    {
+     "pos": "verb",
+     "def": "To possess or use the time or capacity of; to engage the service of",
+     "ru": "занять; занимать",
+     "ex": "The film occupied me for three hours."
+    },
+    {
+     "pos": "verb",
+     "def": "To fill or hold (an official position or role)",
+     "ru": "занять; занимать",
+     "ex": "I occupy the post of deputy cat catcher."
+    },
+    {
+     "pos": "verb",
+     "def": "To hold the attention of",
+     "ru": "занять; занимать",
+     "ex": "I occupied her friend while he made his proposal."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "busy"
+    ],
+    "ant": [],
+    "fam": [
+     "occupation",
+     "occupier",
+     "occupancy",
+     "occupant",
+     "preoccupy"
+    ],
+    "coll": [
+     "occupy oneself"
+    ]
+   }
+  },
+  {
+   "key": "B1:calculate",
+   "en": "calculate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "подсчитать; вычислять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you calculate something, you find its value, usually by using mathematics",
+     "ru": "подсчитать; вычислять",
+     "ex": "Calculate the square root of 3 to 10 decimal places."
+    },
+    {
+     "pos": "verb",
+     "def": "make a mathematical calculation or computation",
+     "ru": null,
+     "ex": "to calculate or cast one’s nativity"
+    },
+    {
+     "pos": "verb",
+     "def": "If you calculate on something, you plan on it or expect it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To adjust for purpose; to adapt by forethought or calculation; to fit or prepare by the adaptation of means to an end",
+     "ru": null,
+     "ex": "to calculate a system of laws for the government and protection of a free people"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reckon",
+     "compute",
+     "figure",
+     "cipher"
+    ],
+    "ant": [],
+    "fam": [
+     "calculation",
+     "calculator",
+     "calculus"
+    ],
+    "coll": [
+     "calculate out"
+    ]
+   }
+  },
+  {
+   "key": "B1:endless",
+   "en": "endless",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "бесконечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is endless, it does not have an end",
+     "ru": "бесконечный",
+     "ex": "endless time; endless praise"
+    },
+    {
+     "pos": "adj",
+     "def": "Extending indefinitely",
+     "ru": null,
+     "ex": "an endless line"
+    },
+    {
+     "pos": "adj",
+     "def": "Too much or many to be exhausted; an extremely high number or amount of; immeasurable, innumerable",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "eternal",
+     "interminable",
+     "infinite",
+     "unending"
+    ],
+    "ant": [
+     "limited",
+     "finite"
+    ],
+    "fam": [
+     "endlessness",
+     "end",
+     "endlessly"
+    ],
+    "coll": [
+     "endless war",
+     "endless saw",
+     "endless chain",
+     "endless belt"
+    ]
+   }
+  },
+  {
+   "key": "B1:satisfaction",
+   "en": "satisfaction",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "удовлетворение; удовольствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Satisfaction refers to the happiness and pleasure from fulfilling a need or a want",
+     "ru": "удовлетворение; удовольствие"
+    },
+    {
+     "pos": "noun",
+     "def": "the contentment one feels when one has fulfilled a desire, need, or expectation",
+     "ru": "удовольствие; удовлетворённость"
+    },
+    {
+     "pos": "noun",
+     "def": "The source of such gratification",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "compensation for a wrong",
+     "ru": null,
+     "ex": "The count demanded satisfaction in the form of a duel at dawn."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "dissatisfaction"
+    ],
+    "fam": [
+     "satisfy",
+     "dissatisfaction"
+    ],
+    "coll": [
+     "accord and satisfaction",
+     "job satisfaction"
+    ]
+   }
+  },
+  {
+   "key": "B1:tide",
+   "en": "tide",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "отлив; прилив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The tide is the regular rising and falling of sea levels caused by the moon",
+     "ru": "отлив; прилив",
+     "ex": "The Bristol Channel has some of the world's largest tides."
+    },
+    {
+     "pos": "noun",
+     "def": "The associated flow of water",
+     "ru": null,
+     "ex": "A lot of driftwood was brought in on the tide."
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar gravitational effect on Earth or other body",
+     "ru": null,
+     "ex": "As well as sea tides, there are much smaller land tides."
+    },
+    {
+     "pos": "noun",
+     "def": "The tendency or direction of causes, influences, or events; course; current",
+     "ru": "течение; поток",
+     "ex": "The tide of public opinion has turned."
+    },
+    {
+     "pos": "verb",
+     "def": "cause to float with the tide",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pour a tide or flood",
+     "ru": null,
+     "ex": "The ocean tided most impressively."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tidal"
+    ],
+    "coll": [
+     "lee tide",
+     "low tide",
+     "tide rip"
+    ]
+   }
+  },
+  {
+   "key": "B1:rebuild",
+   "en": "rebuild",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "перестраивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rebuild something, you build it again",
+     "ru": "перестраивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To attempt to improve one's performance during a period of struggling",
+     "ru": null,
+     "ex": "After missing the playoffs for the seventh straight season in a row, the Detroit Red Wings are trying to rebuild."
+    },
+    {
+     "pos": "noun",
+     "def": "A process or result of rebuilding",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(said of sports teams) A period during which an attempt is made to improve during a period of struggling",
+     "ru": null,
+     "ex": "Since they failed to make it to the playoffs after five consecutive seasons, the team has gone through a lengthy rebuild."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reconstruct"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:aboard",
+   "en": "aboard",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "на борт; на борту",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "On board; into or within a ship or boat; hence, into or within a railway car",
+     "ru": "на борт; на борту",
+     "ex": "We all climbed aboard."
+    },
+    {
+     "pos": "adv",
+     "def": "On or onto a horse, a camel, etc",
+     "ru": null,
+     "ex": "to sling a saddle aboard"
+    },
+    {
+     "pos": "adv",
+     "def": "part of a group",
+     "ru": null,
+     "ex": "The office manager welcomed him aboard."
+    },
+    {
+     "pos": "adv",
+     "def": "On base",
+     "ru": null,
+     "ex": "He doubled with two men aboard, scoring them both."
+    },
+    {
+     "pos": "prep",
+     "def": "on or onto a boat, airplane, train, etc",
+     "ru": "на борту",
+     "ex": "We all went aboard the ship."
+    },
+    {
+     "pos": "prep",
+     "def": "Onto a horse",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "on board"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "all aboard",
+     "passenger aboard"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,818 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:marvel",
+   "en": "marvel",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "восторгаться; удивляться; чудо",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you marvel at something, you look at it with wonder, amazement or admiration",
+     "ru": "восторгаться; удивляться"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that causes wonder; a miracle",
+     "ru": "чудо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wonder",
+     "miracle"
+    ],
+    "ant": [],
+    "fam": [
+     "marvelous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quarry",
+   "en": "quarry",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "добыча",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "animal hunted or caught for food",
+     "ru": "добыча"
+    },
+    {
+     "pos": "noun",
+     "def": "A quarry is a place from which stones or sand are dug out; a place where people mine",
+     "ru": null,
+     "ex": "Michelangelo personally quarried marble from the world-famous quarry at Carrara."
+    },
+    {
+     "pos": "noun",
+     "def": "An object of search or pursuit",
+     "ru": "добыча"
+    },
+    {
+     "pos": "noun",
+     "def": "A diamond-shaped tile or pane, often of glass or stone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To obtain (or mine) stone by extraction from a quarry",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To extract or slowly obtain by long, tedious searching",
+     "ru": null,
+     "ex": "They quarried out new, interesting facts about ancient Egypt from old papyri."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "target",
+     "prey",
+     "prize",
+     "reward"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:maternal",
+   "en": "maternal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "материнский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Maternal is the adjective related to the noun 'mother'",
+     "ru": "материнский",
+     "ex": "His weakness seemed to bring out her maternal instincts."
+    },
+    {
+     "pos": "adj",
+     "def": "related on the mother's side",
+     "ru": "с материнской стороны",
+     "ex": "Toby is my maternal uncle."
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or derived from one's mother",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mother",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person related through the mother, or her side of the family; a maternal relative",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "paternal",
+     "fatherly"
+    ],
+    "fam": [
+     "maternity",
+     "maternalistic"
+    ],
+    "coll": [
+     "maternal grandmother",
+     "maternal grandfather"
+    ]
+   }
+  },
+  {
+   "key": "C1:credible",
+   "en": "credible",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "правдоподобный; надёжный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is credible, then it can be believed",
+     "ru": "правдоподобный; надёжный",
+     "ex": "credible alibi"
+    },
+    {
+     "pos": "adj",
+     "def": "Dependable, trustworthy, or reliable",
+     "ru": null,
+     "ex": "credible sources"
+    },
+    {
+     "pos": "adj",
+     "def": "If someone or something is credible, then it is convincing or real",
+     "ru": null,
+     "ex": "credible acting"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "believable"
+    ],
+    "ant": [
+     "incredible"
+    ],
+    "fam": [
+     "credibility",
+     "credibly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:phenomenal",
+   "en": "phenomenal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "феноменальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Very remarkable; highly extraordinary; amazing",
+     "ru": "феноменальный",
+     "ex": "phenomenal effort"
+    },
+    {
+     "pos": "adj",
+     "def": "Perceptible by the senses through immediate experience",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the appearance of the world, as opposed to the ultimate nature of the world as it is in itself",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "awesome"
+    ],
+    "ant": [
+     "common",
+     "ordinary"
+    ],
+    "fam": [
+     "phenomenon",
+     "phenomenally"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:posture",
+   "en": "posture",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "поза; осанка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A posture is a position of the body",
+     "ru": "поза; осанка"
+    },
+    {
+     "pos": "noun",
+     "def": "The way a person holds and positions their body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A situation or condition",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One's attitude or the social or political position one takes towards an issue or another person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put one's body into a posture or series of postures, especially hoping that one will be noticed and admired",
+     "ru": null,
+     "ex": "If you're finished posturing in front of the mirror, can I use the bathroom now?"
+    },
+    {
+     "pos": "verb",
+     "def": "To pretend to have an opinion or a conviction",
+     "ru": null,
+     "ex": "The politicians couldn't really care less about the issue: they're just posturing for the media."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "position",
+     "attitude"
+    ],
+    "ant": [],
+    "fam": [
+     "postural"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:compel",
+   "en": "compel",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "вынудить; заставлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are compelled to do something, you are forced to do it",
+     "ru": "вынудить; заставлять",
+     "ex": "Logic compels the wise, while fools feel compelled by emotions."
+    },
+    {
+     "pos": "verb",
+     "def": "To overpower; to subdue",
+     "ru": "подчинять"
+    },
+    {
+     "pos": "verb",
+     "def": "force somebody to do something",
+     "ru": "вынуждать; обязывать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "oblige"
+    ],
+    "ant": [],
+    "fam": [
+     "compulsion",
+     "compelling"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hostility",
+   "en": "hostility",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "враждебность; вражда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Hostility is a negative action or feeling against something or somebody",
+     "ru": "враждебность; вражда",
+     "ex": "My resentment and anger towards you caused hostility and a division between us."
+    },
+    {
+     "pos": "noun",
+     "def": "violent action that is hostile and usually unprovoked",
+     "ru": "военные действия; враждебный акт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hatred",
+     "enmity",
+     "antagonism",
+     "opposition",
+     "animosity",
+     "antipathy"
+    ],
+    "ant": [
+     "friendliness"
+    ],
+    "fam": [
+     "hostile"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:persecution",
+   "en": "persecution",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "преследование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of persecuting, especially a specific group of people; an instance of persecution",
+     "ru": "преследование",
+     "ex": "Many apartheid perpetrators escaped prosecution for their persecution of black Africans and political dissidents."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "persecute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:staple",
+   "en": "staple",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "скоба; основной продукт питания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A staple is a very basic and important supply of something",
+     "ru": "скоба; основной продукт питания",
+     "ex": "Rice is a staple in the diet of many cultures."
+    },
+    {
+     "pos": "noun",
+     "def": "Place of supply; source",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A town containing merchants who have exclusive right, under royal authority, to purchase or produce certain goods for export",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The principal commodity produced in a town or region",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you staple paper, you secure it with a staple",
+     "ru": "скреплять"
+    },
+    {
+     "pos": "verb",
+     "def": "When you staple something, you sort it according to its staple",
+     "ru": null,
+     "ex": "to staple cotton"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to, or being market of staple for, commodities",
+     "ru": null,
+     "ex": "a staple town"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "basic"
+    ],
+    "ant": [],
+    "fam": [
+     "stapler"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:classy",
+   "en": "classy",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "первоклассный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is classy, it is elegant or highly fashionable",
+     "ru": "первоклассный",
+     "ex": "That's a very classy outfit you're wearing."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a superior type; especially, exhibiting admirable personal qualities",
+     "ru": null,
+     "ex": "Ignoring his coarse insults was a classy response."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "posh",
+     "swish",
+     "cool",
+     "chic",
+     "trendy",
+     "dapper"
+    ],
+    "ant": [],
+    "fam": [
+     "class"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:forensic",
+   "en": "forensic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "судебный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "used or applied in the investigation and establishment of facts or evidence in a court of law",
+     "ru": "судебный",
+     "ex": "forensic analysis; forensic examination; forensic evidence; forensic investigation; forensic pathologist"
+    },
+    {
+     "pos": "adj",
+     "def": "of, relating to, or used in public debate or argument",
+     "ru": "судебный"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to forms of disability associated with criminal risk",
+     "ru": null,
+     "ex": "a forensic learning disability"
+    },
+    {
+     "pos": "adj",
+     "def": "Precise, thorough, or highly meticulous, by analogy with a scientific legal investigation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "forensics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:remotely",
+   "en": "remotely",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "удалённо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done remotely, it is done at a place that is far away",
+     "ru": "удалённо"
+    },
+    {
+     "pos": "adv",
+     "def": "Not much; scarcely; hardly",
+     "ru": null,
+     "ex": "I'm not remotely in love with you."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "remote"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:naive",
+   "en": "naive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "наивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is naive, they do not have experience",
+     "ru": "наивный"
+    },
+    {
+     "pos": "adj",
+     "def": "Produced in a simple, childlike style, deliberately rejecting sophisticated techniques",
+     "ru": "простодушный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not having been exposed to something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Intuitive; designed to follow the way ordinary people approach a problem",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A naive person; a greenhorn",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sophisticated",
+     "experienced"
+    ],
+    "fam": [
+     "naively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:consultation",
+   "en": "consultation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "консультация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Consultation is the process of getting advice or opinions from other people",
+     "ru": "консультация"
+    },
+    {
+     "pos": "noun",
+     "def": "a conference (usually with someone important)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An appointment or meeting with a professional person, such as a doctor",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "interview",
+     "audience"
+    ],
+    "ant": [],
+    "fam": [
+     "consult"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:conform",
+   "en": "conform",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "соответствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you conform to something, you behave in that manner, especially as a result of social pressure",
+     "ru": "соответствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To be as required or recommended by a specification, regulation, or policy",
+     "ru": "соответствовать; согласоваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To adapt to something by more closely matching it, especially something normative",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "deviate"
+    ],
+    "fam": [
+     "conformation",
+     "conformist",
+     "conformance",
+     "conformal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:induction",
+   "en": "induction",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "индукция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A formal ceremony where a person is inducted into an office or into military service",
+     "ru": "индукция"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of inducting something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process of showing a newcomer around a place where they will work or study",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of inducing childbirth",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "installation",
+     "initiation"
+    ],
+    "ant": [],
+    "fam": [
+     "induce",
+     "induct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:insecure",
+   "en": "insecure",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "неуверенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not comfortable or confident in oneself or in certain situations",
+     "ru": "неуверенный",
+     "ex": "He's a nice guy and all, but seems to be rather insecure around other people."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is insecure, it is not secure",
+     "ru": "опасный; небезопасный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lost"
+    ],
+    "ant": [
+     "secure",
+     "confident",
+     "self-confident"
+    ],
+    "fam": [
+     "insecurity",
+     "secure",
+     "insecurely"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:voluntarily",
+   "en": "voluntarily",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "добровольно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Of one's own free will",
+     "ru": "добровольно"
+    },
+    {
+     "pos": "adv",
+     "def": "In a voluntary manner, particularly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "willingly"
+    ],
+    "ant": [
+     "involuntarily"
+    ],
+    "fam": [
+     "voluntary"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cloak",
+   "en": "cloak",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "плащ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a loose outer garment",
+     "ru": "плащ"
+    },
+    {
+     "pos": "noun",
+     "def": "A cloak is a long outer garment that is worn over the shoulders and covering the back",
+     "ru": null,
+     "ex": "Night hid her movements with its cloak of darkness."
+    },
+    {
+     "pos": "noun",
+     "def": "That which conceals; a disguise or pretext",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A text replacement for an IRC user's hostname or IP address, making the user less identifiable",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you cloak something, you cover it with a cloak",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To render or become invisible via futuristic technology",
+     "ru": null,
+     "ex": "The ship cloaked before entering the enemy sector of space."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

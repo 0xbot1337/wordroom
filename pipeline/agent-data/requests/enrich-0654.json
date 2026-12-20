@@ -1,0 +1,683 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:foreseeable",
+   "en": "foreseeable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "обозримый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is foreseeable, then it can be foreseen by somebody",
+     "ru": "обозримый",
+     "ex": "This project will not be finished in the foreseeable future."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "foresee"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:passer",
+   "en": "passer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "передающий; распространитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A passer is someone who passes",
+     "ru": "передающий",
+     "ex": "a passer of counterfeit banknotes"
+    },
+    {
+     "pos": "noun",
+     "def": "One who succeeds in passing a test, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a person who passes by casually or by chance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(football) a ball carrier who tries to gain ground by throwing a forward pass",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pass"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:skit",
+   "en": "skit",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "пародия; скетч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skit is a short comic performance",
+     "ru": "пародия; скетч"
+    },
+    {
+     "pos": "noun",
+     "def": "A jeer or sally; a brief satire",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A short, sharp shower (of rain)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Diarrhea, in livestock; the scour",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make fun of",
+     "ru": "высмеивать; высмеять"
+    },
+    {
+     "pos": "verb",
+     "def": "To caper; to skip or run lightly and quickly",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "parody"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hardcover",
+   "en": "hardcover",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "книга в твёрдом переплёте",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a book with cardboard or cloth or leather covers",
+     "ru": "книга в твёрдом переплёте"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a rigid binding",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hardback"
+    ],
+    "ant": [],
+    "fam": [
+     "hard"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:preclude",
+   "en": "preclude",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "предотвращать; исключать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you preclude something, you prevent it from happening",
+     "ru": "предотвращать; исключать",
+     "ex": "It has been raining for days, but that doesn’t preclude the skies clearing by this afternoon!"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "prevent",
+     "forbid",
+     "avert"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dogma",
+   "en": "dogma",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "догма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A doctrine (or set of doctrines) relating to matters such as morality and faith, set forth authoritatively by a religious organization or leader",
+     "ru": "догма",
+     "ex": "In the Catholic Church, new dogmas can only be declared by the pope after the extremely rare procedure ex cathedra to make them part of the official faith."
+    },
+    {
+     "pos": "noun",
+     "def": "a doctrine or code of beliefs accepted as authoritative",
+     "ru": "догма"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "tenet",
+     "creed"
+    ],
+    "ant": [],
+    "fam": [
+     "dogmatic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:intrusive",
+   "en": "intrusive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "навязчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Tending to intrude; doing that which is not welcome; interrupting or disturbing; entering without permission or welcome",
+     "ru": "навязчивый",
+     "ex": "Did it ever cross your mind that he might find all those questions you ask intrusive?"
+    },
+    {
+     "pos": "adj",
+     "def": "of rock material; forced while molten into cracks between layers of other rock",
+     "ru": "интрузивный"
+    },
+    {
+     "pos": "adj",
+     "def": "Designating a type of collection in which each item keeps track of what collection it is in",
+     "ru": null,
+     "ex": "an intrusive linked list"
+    },
+    {
+     "pos": "adj",
+     "def": "Epenthetic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An igneous rock that is forced, while molten, into cracks or between other layers of rock",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "disturbing",
+     "unwelcome",
+     "uninvited"
+    ],
+    "ant": [],
+    "fam": [
+     "intrude"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bystander",
+   "en": "bystander",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "свидетель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bystander is a person who sees something bad happen but does not take part",
+     "ru": "свидетель"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oblivion",
+   "en": "oblivion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "забытье; забвение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of forgetting completely, of being oblivious, unconscious, unaware, as when sleeping, drunk, or dead",
+     "ru": "забытье; забвение",
+     "ex": "He regularly drank himself into oblivion."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being completely forgotten, of being reduced to a state of non-existence, extinction, or nothingness, including through war and destruction",
+     "ru": "забвение",
+     "ex": "Due to modern technology, many more people and much more information will not slip into oblivion, contrary to what happened throughout history until now."
+    },
+    {
+     "pos": "noun",
+     "def": "A form of purgatory",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To consign to oblivion; to efface utterly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "limbo",
+     "distraction"
+    ],
+    "ant": [],
+    "fam": [
+     "oblivious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:multiplier",
+   "en": "multiplier",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "множитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A multiplier is a number by which another (the multiplicand) is to be multiplied",
+     "ru": "множитель",
+     "ex": "In the expression 5 × 7, the \"5\" is a multiplier."
+    },
+    {
+     "pos": "noun",
+     "def": "the number by which a multiplicand is multiplied",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Multiplier is an adjective used to indicate the number of times something is to be multiplied",
+     "ru": null,
+     "ex": "English multipliers include \"double\" and \"triple\"."
+    },
+    {
+     "pos": "noun",
+     "def": "A multiplier onion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "factor"
+    ],
+    "ant": [
+     "divisor"
+    ],
+    "fam": [
+     "multiply"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:debtor",
+   "en": "debtor",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "должник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A debtor is a person who owes money",
+     "ru": "должник",
+     "ex": "The debtor agreed to repay the loan within six months."
+    },
+    {
+     "pos": "noun",
+     "def": "One who owes another anything, or is under obligation, arising from express agreement, implication of law, or principles of natural justice",
+     "ru": null,
+     "ex": "As a debtor, he faced constant letters from the bank."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "creditor"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:behavioural",
+   "en": "behavioural",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "поведенческий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Behavioural problems, changes, outcomes, etc. are related to how someone or something acts",
+     "ru": "поведенческий"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "behavioral"
+    ],
+    "ant": [],
+    "fam": [
+     "behavior"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:allure",
+   "en": "allure",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "привлекательность; обаяние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Allure is the power to attract something or someone",
+     "ru": "привлекательность; обаяние"
+    },
+    {
+     "pos": "noun",
+     "def": "The walkway along the top of a castle wall, sometimes entirely covered and normally behind a parapet; the wall walk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you allure a person, you attract them",
+     "ru": "завлечь; завлекать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mirage",
+   "en": "mirage",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мираж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mirage is an optical phenomenon which causes distant objects to appear at a different location than they really are",
+     "ru": "мираж"
+    },
+    {
+     "pos": "noun",
+     "def": "An illusion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to appear as or like a mirage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "truth",
+     "reality"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:subsection",
+   "en": "subsection",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "подсекция; подраздел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A defined part of a section",
+     "ru": "подсекция; подраздел"
+    },
+    {
+     "pos": "noun",
+     "def": "A subpart of a legal document such as law",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An informal taxonomic category below section and above family",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A taxonomic rank below section and above species",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To insert subsections (into some text, etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "subdivision"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chaser",
+   "en": "chaser",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "преследователь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chaser is something or someone who chases",
+     "ru": "преследователь"
+    },
+    {
+     "pos": "noun",
+     "def": "a drink to follow immediately after another drink",
+     "ru": "запивка"
+    },
+    {
+     "pos": "noun",
+     "def": "A horse trained for steeplechasing; a steeplechaser",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who unhooks chokers from the logs at the landing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "chase"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lymphoma",
+   "en": "lymphoma",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лимфома",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A malignant tumor that arises in the lymph nodes or in other lymphoid tissue",
+     "ru": "лимфома"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oblivious",
+   "en": "oblivious",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "забывчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A person who is oblivious of their surroundings is someone who is not aware of what happens around them",
+     "ru": "забывчивый",
+     "ex": "Your grandmother is completely oblivious to her surroundings."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "forgetful"
+    ],
+    "ant": [
+     "aware",
+     "observant"
+    ],
+    "fam": [
+     "oblivion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prematurely",
+   "en": "prematurely",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "преждевременно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens prematurely, it means it happened too soon, before it was ready",
+     "ru": "преждевременно",
+     "ex": "publish an obituary prematurely"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "premature"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unequal",
+   "en": "unequal",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "другой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If two things are unequal, they are not the same",
+     "ru": "другой"
+    },
+    {
+     "pos": "adj",
+     "def": "Inadequate; insufficiently capable or qualified",
+     "ru": null,
+     "ex": "unequal to the task"
+    },
+    {
+     "pos": "adj",
+     "def": "Out of balance",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Erratic, inconsistent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is not an equal",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "equal"
+    ],
+    "fam": [
+     "equal"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

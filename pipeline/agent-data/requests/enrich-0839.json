@@ -1,0 +1,652 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:kicker",
+   "en": "kicker",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "подвох",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An unexpected situation, detail or circumstance, often unpleasant, serving as a punchline or clincher",
+     "ru": "подвох",
+     "ex": "John wants to climb the wall, but the kicker is that it is thirty feet tall."
+    },
+    {
+     "pos": "noun",
+     "def": "A kicker is someone who kicks something, especially in American football",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who takes kicks",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a player who kicks the football",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "kick"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:anterior",
+   "en": "anterior",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "передний; предшествующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Anterior is a word used in biology to refer to the front of an animal",
+     "ru": "передний; предшествующий"
+    },
+    {
+     "pos": "adj",
+     "def": "earlier in time",
+     "ru": "предшествующий"
+    },
+    {
+     "pos": "adj",
+     "def": "(of a part of a flower or leaf) Situated further away from the mainstem",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pronounced with an obstruction located in front of the palato-alveolar region of the mouth, e.g. b, p, d, t",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "posterior"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:incidentally",
+   "en": "incidentally",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "кстати",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Parenthetically, by the way",
+     "ru": "кстати",
+     "ex": "Incidentally, did you hear anything new from your brother yesterday?"
+    },
+    {
+     "pos": "adv",
+     "def": "Not of central or critical importance",
+     "ru": null,
+     "ex": "The book discussed the subject, but only incidentally."
+    },
+    {
+     "pos": "adv",
+     "def": "By happenstance; in a particular case which has little to no bearing on, and little to no causal relation to, any other case",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "incidental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:instructional",
+   "en": "instructional",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "образовательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to or used in instruction",
+     "ru": "образовательный",
+     "ex": "The manual might have been instructional had anybody actually taken the time to read it."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the teaching profession",
+     "ru": null,
+     "ex": "There are 33 instructional resignations tonight, double the amount at this time last year."
+    },
+    {
+     "pos": "noun",
+     "def": "A book, film, etc. intended to instruct",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "instruction"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:claimant",
+   "en": "claimant",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "истец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A claimant is a person making a claim",
+     "ru": "истец"
+    },
+    {
+     "pos": "noun",
+     "def": "A person receiving money from the government, in a form of unemployment benefits, disability benefits or similar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The party who initiates a lawsuit before a court",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "claim"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:subcommittee",
+   "en": "subcommittee",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "подкомитет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A subcommittee is a division of a committee",
+     "ru": "подкомитет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ecclesiastical",
+   "en": "ecclesiastical",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "церковный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the church",
+     "ru": "церковный",
+     "ex": "ecclesiastical architecture"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:supplemental",
+   "en": "supplemental",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "дополнительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is supplemental supplements something else",
+     "ru": "дополнительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking a regular schedule (as in a supplemental airline)",
+     "ru": "дополнительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Appending",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that supplements or adds to",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A requisition or article of legislation that provides additional funding for a program",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "supplementary",
+     "subsidiary",
+     "auxiliary"
+    ],
+    "ant": [],
+    "fam": [
+     "supplement"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:redevelopment",
+   "en": "redevelopment",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "реконструкция; перестройка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Redevelopment is the process of developing something anew",
+     "ru": "реконструкция",
+     "ex": "the redevelopment of the hero's character in a comic book"
+    },
+    {
+     "pos": "noun",
+     "def": "The demolition of old, redundant or unfashionable buildings or infrastructure and the construction of new ones on the same site",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "renovation",
+     "overhaul"
+    ],
+    "ant": [],
+    "fam": [
+     "redevelop"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:realtor",
+   "en": "realtor",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "агент по продаже недвижимости; риелтор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A realtor is a person or business that helps people sell or rent real estate. They are a type of agent",
+     "ru": "агент по продаже недвижимости; риелтор"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "realty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:conn",
+   "en": "conn",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "управлять; вести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "conduct or direct the steering of a ship or plane",
+     "ru": "управлять; вести",
+     "ex": "The pilot conned the ship safely into the harbor."
+    },
+    {
+     "pos": "noun",
+     "def": "The duty of directing a ship, usually used with the verb to have or to take and accompanied by the article \"the.\"",
+     "ru": null,
+     "ex": "The officer of the deck has the conn of the vessel; the captain took the conn when he reached the bridge."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:baroness",
+   "en": "baroness",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "баронесса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A baroness is a woman holding the rank of baron in her own right",
+     "ru": "баронесса"
+    },
+    {
+     "pos": "noun",
+     "def": "A baroness is the wife of a baron",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "baron"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:suffrage",
+   "en": "suffrage",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "избирательное право",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A suffrage is when you can vote in an election",
+     "ru": "избирательное право"
+    },
+    {
+     "pos": "noun",
+     "def": "The right or chance to vote, express an opinion, or participate in a decision, especially in a democratic election",
+     "ru": null,
+     "ex": "universal suffrage, women's suffrage, negro suffrage"
+    },
+    {
+     "pos": "noun",
+     "def": "A vote in deciding a particular question",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prayer, for example a prayer offered for the faithful dead",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "vote"
+    ],
+    "ant": [],
+    "fam": [
+     "suffragette"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:biomass",
+   "en": "biomass",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "биомасса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Organic matter derived from living things that were recently alive (especially vegetation) used as a fuel or source of energy",
+     "ru": "биомасса"
+    },
+    {
+     "pos": "noun",
+     "def": "Biomass is the total mass of a living thing or a part thereof",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Biomass is the total mass of all living things in an area",
+     "ru": "биомасса"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:incremental",
+   "en": "incremental",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "инкрементный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is incremental, it occurs over a series of increments or small steps",
+     "ru": "инкрементный"
+    },
+    {
+     "pos": "adj",
+     "def": "increasing gradually by regular degrees or additions",
+     "ru": "пошаговый; инкрементный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "gradual"
+    ],
+    "ant": [],
+    "fam": [
+     "increment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:droid",
+   "en": "droid",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "дроид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A robot, especially one made with some physical resemblance to a human (an android)",
+     "ru": "дроид"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:visualization",
+   "en": "visualization",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "визуализация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Visualization is the act of visualizing",
+     "ru": "визуализация",
+     "ex": "She used visualization techniques to prepare for the competition."
+    },
+    {
+     "pos": "noun",
+     "def": "Visualization is a visual representation of data",
+     "ru": "представление; визуализация",
+     "ex": "The software provides a visualization of the data in real time."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "visualize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:undisclosed",
+   "en": "undisclosed",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "неподвижный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Kept secret",
+     "ru": "неподвижный",
+     "ex": "an undisclosed location"
+    },
+    {
+     "pos": "adj",
+     "def": "With its wings unextended (unspread)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "disclosed"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:occupancy",
+   "en": "occupancy",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "аренда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Occupancy is the time period of which someone occupies a piece of land or premises",
+     "ru": "аренда",
+     "ex": "They had a five-year occupancy on the house."
+    },
+    {
+     "pos": "noun",
+     "def": "Occupancy is the act of occupying a place as an occupant or tenant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an act of being a tenant or occupant",
+     "ru": null,
+     "ex": "This building is for residential occupancy."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of occupying or taking possession of a building",
+     "ru": null,
+     "ex": "The federal government's occupancy of immigration law precludes state action."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "occupant",
+     "occupy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:specialization",
+   "en": "specialization",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "специализация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A specialization is a specific thing that a person focuses on and becomes skilled at or knowledgeable about",
+     "ru": "специализация"
+    },
+    {
+     "pos": "noun",
+     "def": "The area in which someone specializes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(biology) the structural adaptation of some body part for a particular function",
+     "ru": "специализация"
+    },
+    {
+     "pos": "noun",
+     "def": "A proof, axiom, problem, or definition whose cases are completely covered by another, broader concept",
+     "ru": null,
+     "ex": "A triangle is a specialization of a polygon to one with exactly three sides."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "generalization"
+    ],
+    "fam": [
+     "specialize"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

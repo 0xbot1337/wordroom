@@ -1,0 +1,933 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:grill",
+   "en": "grill",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гриль; жарить",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cooking device comprising a source of radiative heat from below and a means of holding food above it; a barbecue",
+     "ru": "гриль",
+     "ex": "I put some peppers and mushrooms on the grill to go with dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "A grating; a grid of wire or a sheet of material with a pattern of holes or slots",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "On a vehicle, a slotted cover as above, to protect and hide the radiator, while admitting air to cool it",
+     "ru": "решётка"
+    },
+    {
+     "pos": "noun",
+     "def": "A cooking device comprising a source of radiative heat from above and a means of holding food under it; a broiler in US English",
+     "ru": "гриль; рашпер"
+    },
+    {
+     "pos": "verb",
+     "def": "To grill is cook on hot metal bars",
+     "ru": "жарить",
+     "ex": "Why don't we get together Saturday and grill some burgers?"
+    },
+    {
+     "pos": "verb",
+     "def": "To interrogate; to question aggressively or harshly",
+     "ru": null,
+     "ex": "The police grilled him about his movements at the time of the crime."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "grill up",
+     "grill guard",
+     "mixed grill",
+     "bacon grill",
+     "fire up the grill"
+    ]
+   }
+  },
+  {
+   "key": "B1:swell",
+   "en": "swell",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "опухать; набухать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When something swells, it becomes larger, usually due to an increase in blood in an area of the body",
+     "ru": "опухать; набухать",
+     "ex": "Rains and dissolving snow swell the rivers in spring."
+    },
+    {
+     "pos": "verb",
+     "def": "To become larger, fuller, or rounder, or expand in size or shape, usually as a result of pressure from within",
+     "ru": null,
+     "ex": "My ankles had swelled in the heat."
+    },
+    {
+     "pos": "verb",
+     "def": "To grow gradually in force or loudness",
+     "ru": null,
+     "ex": "The organ music swelled."
+    },
+    {
+     "pos": "verb",
+     "def": "To raise to arrogance; to puff up; to inflate",
+     "ru": null,
+     "ex": "to be swelled with pride or haughtiness"
+    },
+    {
+     "pos": "noun",
+     "def": "A long series of ocean waves, generally produced by wind, and lasting after the wind has ceased",
+     "ru": "зыбь",
+     "ex": "the heave of a heavy ocean swell"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of swelling; increase in size",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Fashionable, like a swell or dandy",
+     "ru": "отличный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "swelling"
+    ],
+    "coll": [
+     "swell up",
+     "swell in size",
+     "swell with anger"
+    ]
+   }
+  },
+  {
+   "key": "A2:brake",
+   "en": "brake",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "тормоз; тормозить",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a restraint used to slow or stop a vehicle",
+     "ru": "тормоз",
+     "ex": "She slammed the brakes when she saw a child run in front of the car."
+    },
+    {
+     "pos": "noun",
+     "def": "Something used to retard or stop some action, process etc",
+     "ru": "тормоз"
+    },
+    {
+     "pos": "noun",
+     "def": "The handle of a pump",
+     "ru": "рукав"
+    },
+    {
+     "pos": "verb",
+     "def": "To make an object slow down using brakes",
+     "ru": "тормозить; затормозить"
+    },
+    {
+     "pos": "verb",
+     "def": "To be stopped or slowed (as if) by braking",
+     "ru": "тормозить; затормозить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "brake line",
+     "hand brake",
+     "air brake",
+     "brake light",
+     "hit the brakes",
+     "emergency brake",
+     "brake pedal"
+    ]
+   }
+  },
+  {
+   "key": "B1:curtain",
+   "en": "curtain",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "штора; занавес",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Curtains are pieces of cloth that hang in front of a window, door, or stage",
+     "ru": "штора; занавес",
+     "ex": "He drew the curtains at 11:00pm before falling asleep."
+    },
+    {
+     "pos": "noun",
+     "def": "A similar piece of cloth that separates the audience and the stage in a theater",
+     "ru": "занавес; кулиса"
+    },
+    {
+     "pos": "noun",
+     "def": "The beginning of a show; the moment the curtain rises",
+     "ru": null,
+     "ex": "He took so long to shave his head that we arrived 45 minutes after curtain and were denied late entry."
+    },
+    {
+     "pos": "noun",
+     "def": "That part of a wall of a building which is between two pavilions, towers, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover (a window) with a curtain; to hang curtains",
+     "ru": "зашторивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To hide, cover or separate as if by a curtain",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mantle",
+     "drape",
+     "pall",
+     "drapery",
+     "blind"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "net curtain",
+     "cafe curtain",
+     "curtain call",
+     "curtain ring",
+     "draw the curtains",
+     "shower curtain"
+    ]
+   }
+  },
+  {
+   "key": "A2:psychologist",
+   "en": "psychologist",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "психолог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A psychologist is an expert in the field of psychology",
+     "ru": "психолог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:Mediterranean",
+   "en": "Mediterranean",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "средиземноморский",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Of or pertaining to the Mediterranean Sea and its surrounding region",
+     "ru": "средиземноморский"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mediterranean sea",
+     "Mediterranean climate",
+     "Mediterranean coast"
+    ]
+   }
+  },
+  {
+   "key": "B1:atomic",
+   "en": "atomic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "атомный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Atomic means it is about atoms, which are very small",
+     "ru": "атомный",
+     "ex": "A stream of atomic hydrogen is emitted."
+    },
+    {
+     "pos": "adj",
+     "def": "Employing or relating to nuclear energy or processes",
+     "ru": "атомный"
+    },
+    {
+     "pos": "adj",
+     "def": "immeasurably small",
+     "ru": null,
+     "ex": "The hairs on a dust mite are almost atomic."
+    },
+    {
+     "pos": "adj",
+     "def": "Very strong and overpowering",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An atomic operation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "molecular"
+    ],
+    "fam": [
+     "atom",
+     "subatomic"
+    ],
+    "coll": [
+     "atomic time",
+     "atomic number",
+     "atomic power",
+     "atomic age",
+     "atomic energy",
+     "atomic model",
+     "atomic structure",
+     "atomic physics",
+     "atomic bomb"
+    ]
+   }
+  },
+  {
+   "key": "B1:alcoholic",
+   "en": "alcoholic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "алкогольный; спиртной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is alcoholic, it contains alcohol",
+     "ru": "алкогольный; спиртной",
+     "ex": "He ordered an alcoholic beverage."
+    },
+    {
+     "pos": "adj",
+     "def": "addicted to alcohol",
+     "ru": "алкогольный"
+    },
+    {
+     "pos": "noun",
+     "def": "An alcoholic is a person who drinks too much alcohol and cannot keep from drinking alcohol; someone who is addicted to alcohol",
+     "ru": "алкоголик; алкаш"
+    },
+    {
+     "pos": "noun",
+     "def": "One who abuses alcohol",
+     "ru": "алкоголик; пьяница"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "nonalcoholic"
+    ],
+    "fam": [
+     "alcohol"
+    ],
+    "coll": [
+     "alcoholic content",
+     "non-alcoholic drink",
+     "alcoholic beverage"
+    ]
+   }
+  },
+  {
+   "key": "A2:harmful",
+   "en": "harmful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "вредный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that causes harm, something that can cause injury, damage, or loss",
+     "ru": "вредный",
+     "ex": "Wear a hat to protect your skin from harmful sunlight."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dangerous"
+    ],
+    "ant": [
+     "harmless",
+     "safe",
+     "beneficial"
+    ],
+    "fam": [
+     "harm"
+    ],
+    "coll": [
+     "harmful effect",
+     "harmful to health",
+     "harmful substance"
+    ]
+   }
+  },
+  {
+   "key": "B1:dolphin",
+   "en": "dolphin",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дельфин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carnivorous cetacean, typically with a beak-like snout, famed for their intelligence and occasional willingness to approach humans",
+     "ru": "дельфин"
+    },
+    {
+     "pos": "noun",
+     "def": "Tursiops truncatus, (Atlantic bottlenose dolphin) the most well-known species",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fish, the mahi-mahi or dorado, Coryphaena hippurus, with a dorsal fin that runs the length of the body, also known for iridescent coloration",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The dauphin, eldest son of the kings of France",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "black dolphin",
+     "green dolphin",
+     "river dolphin",
+     "bottlenose dolphin"
+    ]
+   }
+  },
+  {
+   "key": "A2:feather",
+   "en": "feather",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "перо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Feathers are the things which cover birds",
+     "ru": "перо"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the fins or wings on the shaft of an arrow",
+     "ru": "перо"
+    },
+    {
+     "pos": "noun",
+     "def": "Long hair on the lower legs of a dog or horse, especially a draft horse, notably the Clydesdale breed. Narrowly only the rear hair",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A longitudinal strip projecting from an object to strengthen it, or to enter a channel in another object and thereby prevent displacement sideways…",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cover or fit with feathers",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "grow feathers",
+     "ru": null,
+     "ex": "The stylist feathered my hair."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "down feather",
+     "feather shot",
+     "feather star",
+     "blood feather"
+    ]
+   }
+  },
+  {
+   "key": "B1:sour",
+   "en": "sour",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "кислый; прокисший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Made rancid by fermentation, etc",
+     "ru": "кислый; прокисший",
+     "ex": "Don't drink that milk; it's turned sour."
+    },
+    {
+     "pos": "adj",
+     "def": "Tasting of acidity",
+     "ru": null,
+     "ex": "Lemons have a sour taste."
+    },
+    {
+     "pos": "adj",
+     "def": "Excessively acidic and thus infertile. (of soil)",
+     "ru": "кислый",
+     "ex": "sour land"
+    },
+    {
+     "pos": "adj",
+     "def": "Tasting or smelling rancid",
+     "ru": null,
+     "ex": "His sour breath makes it unpleasing to talk to him."
+    },
+    {
+     "pos": "noun",
+     "def": "The sensation of a sour taste",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A drink made with whiskey, lemon or lime juice and sugar",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make sour",
+     "ru": null,
+     "ex": "Too much lemon juice will sour the recipe."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rancid"
+    ],
+    "ant": [
+     "sweet"
+    ],
+    "fam": [
+     "sourness",
+     "sourdough"
+    ],
+    "coll": [
+     "sour on",
+     "go sour",
+     "sour note",
+     "sour gas",
+     "sour cream",
+     "turn sour",
+     "sour grapes",
+     "sour cherry",
+     "sour taste"
+    ]
+   }
+  },
+  {
+   "key": "B1:teaching",
+   "en": "teaching",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "обучение; учение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something taught by an important person in religion or philosophy",
+     "ru": "обучение; учение",
+     "ex": "Many follow the teachings of Confucius."
+    },
+    {
+     "pos": "noun",
+     "def": "The profession or job of teaching",
+     "ru": "обучение; преподавание",
+     "ex": "Teaching has seen continual changes over the past decades."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "instruction",
+     "pedagogy"
+    ],
+    "ant": [],
+    "fam": [
+     "teach"
+    ],
+    "coll": [
+     "teaching aid",
+     "team teaching",
+     "teaching quota",
+     "teaching fellow"
+    ]
+   }
+  },
+  {
+   "key": "B1:needle",
+   "en": "needle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "игла; иголка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sharp pointed implement (usually steel)",
+     "ru": "игла; иголка",
+     "ex": "The seamstress threaded the needle to sew on a button."
+    },
+    {
+     "pos": "noun",
+     "def": "A sensor for playing phonograph records, a phonograph stylus",
+     "ru": "игла",
+     "ex": "Ziggy bought some diamond needles for his hi-fi phonograph."
+    },
+    {
+     "pos": "noun",
+     "def": "the leaf of a conifer",
+     "ru": "игла; иголка"
+    },
+    {
+     "pos": "noun",
+     "def": "A fine measurement indicator on a dial or graph",
+     "ru": null,
+     "ex": "a compass needle"
+    },
+    {
+     "pos": "verb",
+     "def": "To tease; to make fun of",
+     "ru": "шить",
+     "ex": "Billy needled his sister incessantly about her pimples."
+    },
+    {
+     "pos": "verb",
+     "def": "prick with a needle",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "acerate leaf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ice needle",
+     "needle bar",
+     "needle bush",
+     "needle cast"
+    ]
+   }
+  },
+  {
+   "key": "B1:forehead",
+   "en": "forehead",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лоб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The forehead is the part of a human face between the hair and the eyebrows",
+     "ru": "лоб"
+    },
+    {
+     "pos": "noun",
+     "def": "confidence; audacity; impudence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the part of the face above the eyes",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "brow"
+    ],
+    "ant": [],
+    "fam": [
+     "head",
+     "fore"
+    ],
+    "coll": [
+     "wipe your forehead"
+    ]
+   }
+  },
+  {
+   "key": "B1:bin",
+   "en": "bin",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мусорный бак; урна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A box, frame, crib, or enclosed place, used as a storage container",
+     "ru": "мусорный бак; урна",
+     "ex": "a corn bin"
+    },
+    {
+     "pos": "noun",
+     "def": "A bin is a container for garbage",
+     "ru": "мусорный бак",
+     "ex": "a rubbish bin"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the fixed-size chunks into which airspace is divided for the purposes of radar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A digital file folder for organising media in a non-linear editing program",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To dispose of (something) by putting it into a bin, or as if putting it into a bin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you bin something, you throw it away",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "container",
+     "receptacle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ash bin",
+     "bin liner",
+     "flour bin",
+     "rubbish bin",
+     "recycling bin"
+    ]
+   }
+  },
+  {
+   "key": "A2:injure",
+   "en": "injure",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "ранить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Injure means to hurt someone or an animal; causing harm to a person or an animal",
+     "ru": "ранить",
+     "ex": "The rugby team's star player got injured in a violent collision."
+    },
+    {
+     "pos": "verb",
+     "def": "To damage or impair",
+     "ru": "повредить"
+    },
+    {
+     "pos": "verb",
+     "def": "To do injustice to",
+     "ru": "обидеть; обижать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wound"
+    ],
+    "ant": [],
+    "fam": [
+     "injury"
+    ],
+    "coll": [
+     "injure your back",
+     "get injured",
+     "injure your knee"
+    ]
+   }
+  },
+  {
+   "key": "B1:luggage",
+   "en": "luggage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "багаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Luggage is a bag that contains a traveller's belongings",
+     "ru": "багаж"
+    },
+    {
+     "pos": "noun",
+     "def": "The contents of such containers",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "baggage"
+    ],
+    "ant": [],
+    "fam": [
+     "lug"
+    ],
+    "coll": [
+     "luggage van",
+     "hand luggage",
+     "luggage rack",
+     "luggage carrier",
+     "lost luggage"
+    ]
+   }
+  },
+  {
+   "key": "B1:vain",
+   "en": "vain",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "тщетный; тщеславный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Overly proud of oneself, especially concerning appearance; having a high opinion of one's own accomplishments with slight reason",
+     "ru": "тщетный; тщеславный"
+    },
+    {
+     "pos": "adj",
+     "def": "Effecting no purpose; pointless, futile",
+     "ru": "напрасный; тщетный",
+     "ex": "vain toil a vain attempt"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no real substance, value, or importance; empty; void; worthless; unsatisfying",
+     "ru": "пустой; бесплодный"
+    },
+    {
+     "pos": "adj",
+     "def": "Showy; ostentatious",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "swollen",
+     "futile",
+     "conceited",
+     "egotistical"
+    ],
+    "ant": [],
+    "fam": [
+     "vanity"
+    ],
+    "coll": [
+     "in vain",
+     "vain person",
+     "vain attempt"
+    ]
+   }
+  },
+  {
+   "key": "B1:laughter",
+   "en": "laughter",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "смех; хохот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sound of laughing",
+     "ru": "смех; хохот",
+     "ex": "Their loud laughter betrayed their presence."
+    },
+    {
+     "pos": "noun",
+     "def": "A movement (usually involuntary) of the muscles of the laughing face, particularly of the lips, and of the whole body, with a peculiar expression of the eyes",
+     "ru": "смех"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "laugh"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "laughter track",
+     "laughter lines",
+     "evil laughter",
+     "dying laughter"
+    ]
+   }
+  }
+ ]
+}

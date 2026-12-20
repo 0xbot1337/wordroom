@@ -1,0 +1,684 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:pip",
+   "en": "pip",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "косточка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various respiratory diseases in birds, especially infectious coryza",
+     "ru": "косточка"
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone excellent, of high quality",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the spots or symbols on a playing card, domino, die, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spot; a speck",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove the pips from",
+     "ru": "ранить (пулей)",
+     "ex": "Peel and pip the grapes."
+    },
+    {
+     "pos": "verb",
+     "def": "To get the better of; to defeat by a narrow margin",
+     "ru": null,
+     "ex": "He led throughout the race but was pipped at the post."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pensive",
+   "en": "pensive",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "задумчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having the appearance of deep, often melancholic, thinking",
+     "ru": "задумчивый",
+     "ex": "The author’s tone grows pensive in the final chapters."
+    },
+    {
+     "pos": "adj",
+     "def": "Looking thoughtful, especially from sadness",
+     "ru": "печальный; грустный"
+    },
+    {
+     "pos": "adj",
+     "def": "deeply or seriously thoughtful",
+     "ru": null,
+     "ex": "He sat in pensive silence, weighing his options carefully."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reflective",
+     "contemplative",
+     "meditative",
+     "wistful",
+     "thoughtful",
+     "ruminative"
+    ],
+    "ant": [
+     "carefree",
+     "thoughtless"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cordially",
+   "en": "cordially",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "сердечно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a hearty manner",
+     "ru": "сердечно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "warmly",
+     "heartily"
+    ],
+    "ant": [],
+    "fam": [
+     "cordial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:decaf",
+   "en": "decaf",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "кофе без кофеина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A decaffeinated coffee, tea, or soft drink",
+     "ru": "кофе без кофеина"
+    },
+    {
+     "pos": "adj",
+     "def": "That has caffeine removed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:panicky",
+   "en": "panicky",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "панический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "In a state of panic",
+     "ru": "панический"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "terrified",
+     "frightened"
+    ],
+    "ant": [],
+    "fam": [
+     "panic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unreadable",
+   "en": "unreadable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "непригодный для чтения",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not easily deciphered",
+     "ru": "непригодный для чтения",
+     "ex": "unreadable handwriting"
+    },
+    {
+     "pos": "adj",
+     "def": "Making an unpleasant reading experience, e.g. because it is dull or upsetting",
+     "ru": "непригодный для чтения; нечитабельный",
+     "ex": "an unreadable book"
+    },
+    {
+     "pos": "adj",
+     "def": "Not able to be accessed or played by some technical device",
+     "ru": null,
+     "ex": "The scratched CD is unreadable."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unclear",
+     "illegible"
+    ],
+    "ant": [
+     "readable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:biracial",
+   "en": "biracial",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "двухрасовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to two races",
+     "ru": "двухрасовый"
+    },
+    {
+     "pos": "noun",
+     "def": "A person belonging to two races",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vogue",
+   "en": "vogue",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "мода; популярность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If something is in vogue, it is popular or fashionable for a certain time",
+     "ru": "мода; популярность",
+     "ex": "Miniskirts were the vogue in the '60s."
+    },
+    {
+     "pos": "noun",
+     "def": "Popularity or a current craze",
+     "ru": "популярность",
+     "ex": "Hula hoops are no longer in vogue."
+    },
+    {
+     "pos": "noun",
+     "def": "A highly stylized modern dance that evolved out of the Harlem ballroom scene in the 1960s",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cigarette",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To light a cigarette for (someone)",
+     "ru": null,
+     "ex": "Vogue me up."
+    },
+    {
+     "pos": "verb",
+     "def": "If you vogue, you dance in the vogue dance style",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "trend",
+     "style",
+     "fashion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pidgin",
+   "en": "pidgin",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пиджин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An amalgamation of two disparate languages, used by two populations having no common language as a lingua franca to communicate with each other",
+     "ru": "пиджин"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sniffle",
+   "en": "sniffle",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "всхлипывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make a whimpering or sniffing sound when breathing, because of a runny nose",
+     "ru": "всхлипывать",
+     "ex": "Her dad heard her sniffling and passed her a handkerchief."
+    },
+    {
+     "pos": "verb",
+     "def": "To utter with a whimpering or sniffing sound",
+     "ru": null,
+     "ex": "He sniffled a pathetic apology."
+    },
+    {
+     "pos": "noun",
+     "def": "The act, or the sound of sniffling; the condition of having a runny or wet nose, as from a cold or allergies",
+     "ru": "всхлипывание",
+     "ex": "I sometimes have a sniffle during allergy season."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "blubber"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:firmament",
+   "en": "firmament",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "небесный свод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The vault of the heavens, where the clouds, sun, moon, and stars can be seen; the heavens, the sky",
+     "ru": "небесный свод"
+    },
+    {
+     "pos": "noun",
+     "def": "The field or sphere of an activity or interest",
+     "ru": null,
+     "ex": "the international fashion firmament"
+    },
+    {
+     "pos": "noun",
+     "def": "The abode of God and the angels; heaven",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "sphere",
+     "heavens",
+     "lift"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:optician",
+   "en": "optician",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "оптик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who makes, dispenses or sells lenses and spectacles (glasses)",
+     "ru": "оптик"
+    },
+    {
+     "pos": "noun",
+     "def": "A person trained and skilled in examining and testing the eyes for defects, in order to prescribe corrective lenses or treatment",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:haunted",
+   "en": "haunted",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "с привидениями",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a place is haunted, it is frequented by ghosts",
+     "ru": "с привидениями",
+     "ex": "The hotel was haunted by a disembodied spirit."
+    },
+    {
+     "pos": "adj",
+     "def": "Obsessed (by an idea, threat, etc.)",
+     "ru": "одержимый; обуяный"
+    },
+    {
+     "pos": "adj",
+     "def": "Showing a feeling of being disturbed",
+     "ru": "обеспокоенный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "obsessed",
+     "preoccupied"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gurgle",
+   "en": "gurgle",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "булькать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To flow with a bubbling sound",
+     "ru": "булькать",
+     "ex": "The bath water gurgled down the drain."
+    },
+    {
+     "pos": "verb",
+     "def": "To make such a sound",
+     "ru": "булькать; булькнуть",
+     "ex": "The baby gurgled with delight."
+    },
+    {
+     "pos": "noun",
+     "def": "A gurgling sound",
+     "ru": "бульканье"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bubble",
+     "ripple",
+     "babble"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rouse",
+   "en": "rouse",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "пробуждаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Sometimes followed by up: to wake (oneself or someone) from deep thought, or rest or sleep; to awaken",
+     "ru": "пробуждаться"
+    },
+    {
+     "pos": "verb",
+     "def": "cause to be agitated, excited, or roused",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stir (a liquid, especially (brewing) beer in the brewing process)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Originally chiefly followed by up: to cause ; to excite, to incite, to stir up",
+     "ru": null,
+     "ex": "to rouse the emotions or passions"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of causing something to be (more) active or to move; a shakeup, a stir; also (chiefly US), a commotion, a disturbance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Chiefly of a hawk: an act of shaking the feathers",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:antifreeze",
+   "en": "antifreeze",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "антифриз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Antifreeze is a liquid used in cars to stop motor parts from freezing",
+     "ru": "антифриз"
+    },
+    {
+     "pos": "noun",
+     "def": "Automotive antifreeze, a solution of ethylene glycol, used as an additive to water or a replacement for water, in the radiator of a motorcar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A deicer, a heated glycol solution used to remove ice from the aerodynamic surfaces of an airplane, and to prevent icing while on the tarmac",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to such a substance",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:studious",
+   "en": "studious",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "прилежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is studious, they spend a lot of time studying",
+     "ru": "прилежный",
+     "ex": "a studious scholar"
+    },
+    {
+     "pos": "adj",
+     "def": "Given to thought, or to the examination of subjects by contemplation; contemplative",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Earnest in endeavors; attentive; diligent",
+     "ru": null,
+     "ex": "be studious to please"
+    },
+    {
+     "pos": "adj",
+     "def": "Favorable to study; suitable for thought and contemplation",
+     "ru": null,
+     "ex": "the studious shade"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "study"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:antsy",
+   "en": "antsy",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "беспокойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "restless, apprehensive and fidgety",
+     "ru": "беспокойный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "restless",
+     "itchy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:southwestern",
+   "en": "southwestern",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "юго-западный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the southwest",
+     "ru": "юго-западный",
+     "ex": "Locals think southwestern sunsets are the most beautiful."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "southwest"
+    ],
+    "ant": [],
+    "fam": [
+     "south"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lamppost",
+   "en": "lamppost",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "фонарный столб; фонарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The pole that holds up a light so it can illuminate a wide area, such as holds up a streetlight",
+     "ru": "фонарный столб; фонарь"
+    },
+    {
+     "pos": "noun",
+     "def": "A tall, thin person",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

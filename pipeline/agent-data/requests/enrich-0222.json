@@ -1,0 +1,844 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:wool",
+   "en": "wool",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "шерсть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Wool is the hair of a sheep. We often use it to make clothes",
+     "ru": "шерсть"
+    },
+    {
+     "pos": "noun",
+     "def": "A cloth or yarn made from such hair",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything with a fibrous texture like that of sheep's wool",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dingy white color inspired by the natural shade of wool",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "woolly"
+    ],
+    "coll": [
+     "rock wool",
+     "glass wool",
+     "cotton wool",
+     "wool sweater"
+    ]
+   }
+  },
+  {
+   "key": "A2:haha",
+   "en": "haha",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "ха-ха",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An onomatopoeic representation of laughter",
+     "ru": "ха-ха"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of boundary to a garden, pleasure-ground, or park, designed not to interrupt the view and to be invisible until closely approached",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A large leafy Hawaiian plant, Gunnera petaloidea",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To laugh",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:se",
+   "en": "se",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "это",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of ancient Chinese plucked zither",
+     "ru": "это"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sea"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "per se"
+    ]
+   }
+  },
+  {
+   "key": "B1:ugh",
+   "en": "ugh",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "фу; фи",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Used to express repugnance, disgust, or annoyance",
+     "ru": "фу; фи",
+     "ex": "Ugh! The bread in the pantry has gone moldy."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express inarticulate vocalisations, such as used by a caveman",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rig",
+   "en": "rig",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "костюм; снаряжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A costume or an outfit",
+     "ru": "костюм; снаряжение",
+     "ex": "My sister and I always made our own rigs for Halloween."
+    },
+    {
+     "pos": "noun",
+     "def": "The special apparatus used for drilling wells",
+     "ru": "такелаж; оснастка"
+    },
+    {
+     "pos": "noun",
+     "def": "A rig is a machine or piece of equipment that is designed for a specific purpose",
+     "ru": null,
+     "ex": "The climbers each had a different rig for climbing that particular rockface."
+    },
+    {
+     "pos": "noun",
+     "def": "The rigging of a sailing ship or other such craft",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "equip with sails or masts",
+     "ru": "снаряжать"
+    },
+    {
+     "pos": "verb",
+     "def": "To manipulate something dishonestly for personal gain or discriminatory purposes",
+     "ru": "фальсифицировать",
+     "ex": "to rig an election"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rig up",
+     "rig out",
+     "big rig",
+     "oil rig"
+    ]
+   }
+  },
+  {
+   "key": "B2:tab",
+   "en": "tab",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вкладка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A navigational widget, resembling a physical tab, for switching between documents or sets of controls",
+     "ru": "вкладка"
+    },
+    {
+     "pos": "noun",
+     "def": "A tab is a small flap or strip of material attached to something",
+     "ru": null,
+     "ex": "insert tab A into slot B"
+    },
+    {
+     "pos": "noun",
+     "def": "The page or form associated with such a navigational widget",
+     "ru": null,
+     "ex": "How many tabs are open on your browser right now?"
+    },
+    {
+     "pos": "noun",
+     "def": "A restaurant bill",
+     "ru": null,
+     "ex": "to pick up the tab"
+    },
+    {
+     "pos": "verb",
+     "def": "To affix with tabs; to label",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use the Tab key on a computer to advance the cursor or move the input focus, or on a typewriter to advance the carriage",
+     "ru": "таб; табулятор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "check",
+     "chit"
+    ],
+    "ant": [
+     "slot"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:brook",
+   "en": "brook",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ручей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A body of running water smaller than a river; a small stream",
+     "ru": "ручей"
+    },
+    {
+     "pos": "noun",
+     "def": "A water meadow, or (in the plural) low, marshy ground",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bear; endure; put up with; tolerate",
+     "ru": "терпеть",
+     "ex": "brook no refusal"
+    },
+    {
+     "pos": "verb",
+     "def": "To enjoy the use of; make use of; profit by; to use, enjoy, possess, or hold",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "creek"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "brook mint",
+     "brook trout"
+    ]
+   }
+  },
+  {
+   "key": "B1:republican",
+   "en": "republican",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "республиканский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Advocating or supporting a republic as a form of government, advocating or supporting republicanism",
+     "ru": "республиканский"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or belonging to a republic",
+     "ru": "республиканский"
+    },
+    {
+     "pos": "noun",
+     "def": "A republican is a person who prefers a republic",
+     "ru": "республиканец"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "republic"
+    ],
+    "coll": [
+     "republican marriage"
+    ]
+   }
+  },
+  {
+   "key": "B2:fort",
+   "en": "fort",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "форт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fort is a fortified building designed for military defense",
+     "ru": "форт"
+    },
+    {
+     "pos": "noun",
+     "def": "Any permanent army post",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A structure improvised from furniture, bedding, etc., for playing games",
+     "ru": null,
+     "ex": "The kids built a fort out of chairs and pillows."
+    },
+    {
+     "pos": "noun",
+     "def": "An outlying trading-station, as in British North America",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To create a fort, fortifications, a strong point, or a redoubt",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "garrison"
+    ],
+    "ant": [],
+    "fam": [
+     "fortify"
+    ],
+    "coll": [
+     "star fort",
+     "snow fort",
+     "climbing fort",
+     "fairy fort"
+    ]
+   }
+  },
+  {
+   "key": "B2:wale",
+   "en": "wale",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рубец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ridge or low barrier",
+     "ru": "рубец"
+    },
+    {
+     "pos": "noun",
+     "def": "A raised rib in knitted goods or fabric, especially corduroy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The texture of a piece of fabric",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A horizontal timber used for supporting or retaining earth",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To strike the skin in such a way as to produce a wale or welt",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To beat a person, especially as punishment or out of anger",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "welt"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:token",
+   "en": "token",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "знак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something serving as a sign of something else",
+     "ru": "знак",
+     "ex": "According to the Bible, the rainbow is a token of God's covenant with Noah."
+    },
+    {
+     "pos": "noun",
+     "def": "A keepsake",
+     "ru": "подарок на память; сувенир",
+     "ex": "Please accept this bustier as a token of our time together."
+    },
+    {
+     "pos": "noun",
+     "def": "A token can be a plastic or metal disc used instead of a coin",
+     "ru": "жетон; токен",
+     "ex": "Subway tokens are being replaced by magnetic cards."
+    },
+    {
+     "pos": "noun",
+     "def": "A small physical object, often designed to give the appearance of a common thing, used to represent a person or character in a board game or other situation",
+     "ru": null,
+     "ex": "Everyone pick a token (hat, wheelbarrow, thimble, etc.) and place it on the Start square."
+    },
+    {
+     "pos": "adj",
+     "def": "Perfunctory or merely symbolic; done or existing for appearance's sake, or to minimally comply with a requirement",
+     "ru": "символический",
+     "ex": "a token gesture"
+    },
+    {
+     "pos": "adj",
+     "def": "Done as an indication or a pledge",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To betoken, indicate, portend, designate, denote",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sign",
+     "symbol",
+     "item",
+     "pledge",
+     "badge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "love token",
+     "token money",
+     "book token",
+     "access token",
+     "by the same token"
+    ]
+   }
+  },
+  {
+   "key": "B2:lace",
+   "en": "lace",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "подмешать; заправить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you lace something, you fasten it with laces",
+     "ru": "подмешать; заправить"
+    },
+    {
+     "pos": "verb",
+     "def": "To interweave items",
+     "ru": null,
+     "ex": "to lace one's fingers together"
+    },
+    {
+     "pos": "verb",
+     "def": "To adorn with narrow strips or braids of some decorative material",
+     "ru": null,
+     "ex": "cloth laced with silver"
+    },
+    {
+     "pos": "verb",
+     "def": "To beat; to lash; to make stripes on",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Lace is a fabric, patterned with open holes in the work, made by machine or by hand",
+     "ru": "кружево"
+    },
+    {
+     "pos": "noun",
+     "def": "A lace is a cord or ribbon that is passed through the eyelets of a shoe or clothes. It is then pulled tight and tied to fasten the shoe or garment",
+     "ru": null,
+     "ex": "your laces are untied, do them up!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:all along",
+   "en": "all along",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "всё время; с самого начала",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "For the entire time; always",
+     "ru": "всё время; с самого начала",
+     "ex": "He thought he had me fooled, but I knew the truth all along."
+    },
+    {
+     "pos": "prep",
+     "def": "Used other than figuratively or idiomatically: see all, along",
+     "ru": null,
+     "ex": "All along the beach, people were lounging on orange chairs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lone",
+   "en": "lone",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "одинокий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are lone, you are isolated and have no companion",
+     "ru": "одинокий",
+     "ex": "a lone traveler or watcher"
+    },
+    {
+     "pos": "adj",
+     "def": "The only one",
+     "ru": null,
+     "ex": "the lone male audience member at the concert"
+    },
+    {
+     "pos": "adj",
+     "def": "lacking companions or companionship",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Situated by itself or by oneself, with no neighbours",
+     "ru": null,
+     "ex": "a lone house; a lone isle"
+    },
+    {
+     "pos": "verb",
+     "def": "Only used in lone it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lonely",
+     "solitary",
+     "alone",
+     "only"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lone pair",
+     "lone wolf",
+     "lone star tick"
+    ]
+   }
+  },
+  {
+   "key": "B2:puppet",
+   "en": "puppet",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "марионетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A puppet is a doll or animal figure that is moved by strings",
+     "ru": "марионетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A puppet is a person whose actions are controlled by other people",
+     "ru": "марионетка"
+    },
+    {
+     "pos": "noun",
+     "def": "The upright support for the bearing of the spindle in a lathe",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To control or manipulate like a puppet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "creature"
+    ],
+    "ant": [],
+    "fam": [
+     "puppeteer"
+    ],
+    "coll": [
+     "puppet state",
+     "hand puppet"
+    ]
+   }
+  },
+  {
+   "key": "B2:eclipse",
+   "en": "eclipse",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "затмевать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To overshadow; to be better or more noticeable than",
+     "ru": "затмевать"
+    },
+    {
+     "pos": "verb",
+     "def": "If something eclipses something else, it passes or overshadows it",
+     "ru": null,
+     "ex": "The Moon eclipsed the Sun."
+    },
+    {
+     "pos": "verb",
+     "def": "To undergo eclipsis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Especially, an alignment whereby a planetary object (for example, the Moon) comes between the Sun and another planetary object (for example, the Earth)",
+     "ru": "затмение"
+    },
+    {
+     "pos": "noun",
+     "def": "An alignment of astronomical objects whereby one object comes between the observer (or notional observer) and another object, thus obscuring the latter",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dominate",
+     "overshadow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "total eclipse",
+     "solar eclipse",
+     "eclipse glasses",
+     "partial eclipse"
+    ]
+   }
+  },
+  {
+   "key": "B2:before dark",
+   "en": "before dark",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "до темноты; до наступления темноты",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Before night begins to fall",
+     "ru": "до темноты; до наступления темноты",
+     "ex": "I think you should finish mowing the lawn before dark."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:condom",
+   "en": "condom",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "презерватив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various forms of flexible sleeve or barrier, variously shaped for either penetrative or receptive body parts",
+     "ru": "презерватив"
+    },
+    {
+     "pos": "noun",
+     "def": "contraceptive device consisting of a sheath of thin rubber or latex that is worn over the penis during intercourse",
+     "ru": null,
+     "ex": "buy a pack of condoms"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rubber",
+     "safe",
+     "safety"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "female condom",
+     "male condom",
+     "internal condom",
+     "external condom"
+    ]
+   }
+  },
+  {
+   "key": "B2:by hand",
+   "en": "by hand",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вручную",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Manually; without the use of automation or machines",
+     "ru": "вручную",
+     "ex": "The computers went down and they had to do all the bookkeeping by hand that day."
+    },
+    {
+     "pos": "phrase",
+     "def": "Without suckling it",
+     "ru": null,
+     "ex": "to bring up an infant by hand"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:abide",
+   "en": "abide",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "терпеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To endure without yielding; to withstand",
+     "ru": "терпеть",
+     "ex": "The old oak tree abides the wind endlessly."
+    },
+    {
+     "pos": "verb",
+     "def": "To bear patiently",
+     "ru": "терпеть",
+     "ex": "\"I never could abide shoemakers,\" said an old servant,—and it ended in her marrying one."
+    },
+    {
+     "pos": "verb",
+     "def": "If you abide by a rule or decision, you follow or accept it",
+     "ru": null,
+     "ex": "The new teacher was strict and the students did not want to abide by his rules."
+    },
+    {
+     "pos": "verb",
+     "def": "To pay for; to take the consequences of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brook",
+     "bear",
+     "tolerate",
+     "endure",
+     "stay",
+     "stand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

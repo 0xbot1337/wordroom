@@ -1,0 +1,931 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:predecessor",
+   "en": "predecessor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "предшественник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A model or type of machinery or device which precedes the current (or later) one. Usually used to describe an earlier, outdated model",
+     "ru": "предшественник",
+     "ex": "The steam engine was the predecessor of diesel and electric locomotives."
+    },
+    {
+     "pos": "noun",
+     "def": "one who precedes you in time (as in holding a position or office)",
+     "ru": "предшественник"
+    },
+    {
+     "pos": "noun",
+     "def": "A vertex having a directed path to another vertex",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "precursor",
+     "forerunner",
+     "ancestor"
+    ],
+    "ant": [
+     "successor"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:preach",
+   "en": "preach",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "проповедовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When someone preaches, he gives a speech or sermon before a group of people. This speech is usually related to religion",
+     "ru": "проповедовать",
+     "ex": "Our pastor can preach very well."
+    },
+    {
+     "pos": "verb",
+     "def": "To proclaim by public discourse; to utter in a sermon or a formal religious harangue",
+     "ru": "проповедовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To advise or recommend earnestly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To teach or instruct by preaching; to inform by preaching",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "preacher"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pioneer",
+   "en": "pioneer",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "пионер",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be the first to do or achieve (something), preparing the way for others to follow",
+     "ru": "пионер",
+     "ex": "The young doctor pioneered a new life-saving surgical technique."
+    },
+    {
+     "pos": "noun",
+     "def": "One who goes before, as into the wilderness, preparing the way for others to follow",
+     "ru": "первооткрыватель; первопроходец"
+    },
+    {
+     "pos": "noun",
+     "def": "A pioneer is a person who is among the earliest in any field of progress",
+     "ru": null,
+     "ex": "Some people will consider their national heroes to be pioneers of civilization."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pioneer scarf"
+    ]
+   }
+  },
+  {
+   "key": "C1:prop",
+   "en": "prop",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "реквизит; подставка",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When something is propped, it supported or held up by something else",
+     "ru": "реквизит; подставка",
+     "ex": "Try using a phone book to prop up the table where the foot is missing."
+    },
+    {
+     "pos": "verb",
+     "def": "To play rugby in the prop position",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To position the feet of (a person) while sitting, lying down, or reclining so that the knees are elevated at a higher level",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To manually start the engine of a propeller-driven aircraft with no electric starter by pulling vigorously on one of the propeller blades using the hands",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prop is an object that is supporting another object by being place underneath it or in some other way leaning against it",
+     "ru": "опора; подставка",
+     "ex": "They stuck a block of wood under it as a prop."
+    },
+    {
+     "pos": "noun",
+     "def": "A prop is something that is used to set to create a scene or scenario in which actors perform in",
+     "ru": "реквизит",
+     "ex": "They used the trophy as a prop in the movie."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shore",
+     "screw"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:citation",
+   "en": "citation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "цитата; ссылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A citation is a notice given to a person who has to go to court",
+     "ru": "цитата"
+    },
+    {
+     "pos": "noun",
+     "def": "(law) the act of citing",
+     "ru": "цитирование"
+    },
+    {
+     "pos": "noun",
+     "def": "A citation is the paper notice given to a person who has to go to court",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Enumeration; mention",
+     "ru": "перечисление",
+     "ex": "It's a simple citation of facts."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "invocation",
+     "commendation",
+     "subpoena"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:harassment",
+   "en": "harassment",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "домогательство; беспокойство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Persistent attacks and criticism causing worry and distress",
+     "ru": "домогательство; беспокойство"
+    },
+    {
+     "pos": "noun",
+     "def": "Deliberate pestering or intimidation",
+     "ru": "беспокойство; агрессия"
+    },
+    {
+     "pos": "noun",
+     "def": "The use of repeated small-scale attacks to wear down an enemy force",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "torment",
+     "molestation"
+    ],
+    "ant": [],
+    "fam": [
+     "harass"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:precision",
+   "en": "precision",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "точность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Precision is how exact an action or measurement is",
+     "ru": "точность"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of a measurement to be reproduced consistently",
+     "ru": "точность"
+    },
+    {
+     "pos": "noun",
+     "def": "The number of significant digits to which a value may be measured reliably",
+     "ru": "точность"
+    },
+    {
+     "pos": "noun",
+     "def": "A bidding system that makes use of many artificial bids to describe a hand quite precisely",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Used for exact or precise measurement",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made, or characterized by accuracy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accuracy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:crude",
+   "en": "crude",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "грубый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When an object is crude, it is natural or raw",
+     "ru": "грубый",
+     "ex": "crude oil"
+    },
+    {
+     "pos": "adj",
+     "def": "not carefully or expertly made",
+     "ru": "простой; примитивный",
+     "ex": "a crude shelter"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking concealing elements",
+     "ru": "явный; неприкрытый",
+     "ex": "a crude truth"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking tact or taste",
+     "ru": "грубый",
+     "ex": "a crude remark"
+    },
+    {
+     "pos": "noun",
+     "def": "If something is crude, it is in its natural state",
+     "ru": "нефть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rough",
+     "raw",
+     "rude",
+     "primitive",
+     "rudimentary"
+    ],
+    "ant": [
+     "processed",
+     "refined",
+     "polite",
+     "thoughtful"
+    ],
+    "fam": [
+     "crudely"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:wicked",
+   "en": "wicked",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "злой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A wicked act is something someone does that is very evil",
+     "ru": "злой",
+     "ex": "Genuine cowards follow wicked people and cannot reliably sustain any virtue."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is wicked, it is excellent",
+     "ru": "крутой; потрясающий",
+     "ex": "That was a wicked guitar solo, bro!"
+    },
+    {
+     "pos": "adj",
+     "def": "Harsh; severe",
+     "ru": null,
+     "ex": "wicked wind"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is wicked, it has a wick in it",
+     "ru": null,
+     "ex": "a two-wicked lamp"
+    },
+    {
+     "pos": "noun",
+     "def": "Wicked (evil) people collectively",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "virtuous"
+    ],
+    "fam": [
+     "wickedness",
+     "wickedly"
+    ],
+    "coll": [
+     "wicked witch"
+    ]
+   }
+  },
+  {
+   "key": "C1:expire",
+   "en": "expire",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "истекать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something expires, it ends, usually becoming invalid",
+     "ru": "истекать",
+     "ex": "My library card will expire next week."
+    },
+    {
+     "pos": "verb",
+     "def": "If someone expires, they die",
+     "ru": null,
+     "ex": "The patient expired in hospital."
+    },
+    {
+     "pos": "verb",
+     "def": "To come to an end; to conclude",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you expire, you breathe out",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "die"
+    ],
+    "ant": [],
+    "fam": [
+     "expiration",
+     "expiry"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:elevation",
+   "en": "elevation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "возвышенность; подъём",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of raising from a lower place, condition, or quality to a higher; said of material things, persons, the mind, the voice, etc",
+     "ru": "возвышенность; подъём",
+     "ex": "elevation to a throne"
+    },
+    {
+     "pos": "noun",
+     "def": "a raised or elevated geological formation",
+     "ru": null,
+     "ex": "A hill is an elevation of the ground."
+    },
+    {
+     "pos": "noun",
+     "def": "Elevation is the height above sea level",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The measured vertical distance from the peak of a mountain or hill to its bordering lowlands",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "lift",
+     "raising"
+    ],
+    "ant": [
+     "depression",
+     "reduction",
+     "disgust",
+     "demotion"
+    ],
+    "fam": [
+     "elevate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:integral",
+   "en": "integral",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "неотъемлемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Integral parts, elements, etc. belong to a larger whole, often being necessary",
+     "ru": "неотъемлемый"
+    },
+    {
+     "pos": "adj",
+     "def": "of or denoted by an integer",
+     "ru": "целочисленный"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to integration ",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Being the root of some monic polynomial in A",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the two fundamental operations of calculus (the other being differentiation), whereby a function's displacement, area, volume",
+     "ru": "интеграл",
+     "ex": "The integral of a univariate real-valued function is the area under its curve; but be warned! Not all functions are integrable!"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several analytic formalizations of this operation: the Riemann integral, the Lebesgue integral, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inherent",
+     "constitutional"
+    ],
+    "ant": [
+     "separate",
+     "distinct",
+     "supplementary"
+    ],
+    "fam": [
+     "integrate",
+     "integer",
+     "integrity",
+     "integration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:portable",
+   "en": "portable",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "портативный; переносной; что-либо портативное",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is portable, it can be moved or carried",
+     "ru": "портативный; переносной"
+    },
+    {
+     "pos": "adj",
+     "def": "Able to be transferred from one organization to another",
+     "ru": null,
+     "ex": "a portable pension plan"
+    },
+    {
+     "pos": "adj",
+     "def": "Of software: able to be run on multiple hardware or operating systems",
+     "ru": "портативный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a program: able to be copied directly from one machine to another without the use of an installer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trailer or other movable structure used for classes at a school",
+     "ru": "что-либо портативное"
+    },
+    {
+     "pos": "noun",
+     "def": "A hand-held video gaming device",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bearable"
+    ],
+    "ant": [],
+    "fam": [
+     "portability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:succession",
+   "en": "succession",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "последовательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sequence of things in order",
+     "ru": "последовательность"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of following in sequence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A passing of royal powers",
+     "ru": "престолонаследие"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of rocks or strata that succeed one another in chronological order",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sequence"
+    ],
+    "ant": [],
+    "fam": [
+     "succeed"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:induce",
+   "en": "induce",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "побуждать; убеждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "cause to arise",
+     "ru": "побуждать; убеждать",
+     "ex": "His meditation induced a compromise. Opium induces sleep."
+    },
+    {
+     "pos": "verb",
+     "def": "To lead by persuasion or influence; incite or prevail upon",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To induce the labour of (a pregnant woman)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "produce electric current by electrostatic or magnetic processes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cause",
+     "prompt",
+     "urge",
+     "persuade",
+     "coax"
+    ],
+    "ant": [
+     "discourage",
+     "hinder",
+     "repel",
+     "subdue"
+    ],
+    "fam": [
+     "induction",
+     "inducement"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:obscure",
+   "en": "obscure",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "затемнять; неясный",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To render obscure; to darken; to make dim; to keep in the dark; to hide; to make less visible, intelligible, legible, glorious, beautiful, or illustrious",
+     "ru": "затемнять"
+    },
+    {
+     "pos": "verb",
+     "def": "If someone obscures something, they hide it from sight; they put it out of sight",
+     "ru": "скрывать; прятать"
+    },
+    {
+     "pos": "adj",
+     "def": "Dark, faint or indistinct",
+     "ru": "тёмный; неясный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is obscure, it is not easy to understand",
+     "ru": "непонятный; неясный",
+     "ex": "an obscure passage or inscription; The speaker made obscure references to little-known literary works."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cloud",
+     "fog",
+     "mist",
+     "darken",
+     "dim"
+    ],
+    "ant": [
+     "fire",
+     "bright",
+     "enlighten",
+     "alight"
+    ],
+    "fam": [
+     "obscurity",
+     "obscurely"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inclusive",
+   "en": "inclusive",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "инклюзивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Including (almost) everything within its scope",
+     "ru": "инклюзивный",
+     "ex": "an inclusive list of data formats"
+    },
+    {
+     "pos": "adj",
+     "def": "Including the extremes as well as the area between",
+     "ru": null,
+     "ex": "numbers 1 to 10 inclusive"
+    },
+    {
+     "pos": "adj",
+     "def": "Including or accepting those belonging to a particular group",
+     "ru": null,
+     "ex": "trans-inclusive feminism"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or relating to the first-person plural pronoun when including the person being addressed",
+     "ru": null,
+     "ex": "The pronoun in \"If you want, we could go back to my place for coffee\" is an inclusive \"we\"."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "exhaustive"
+    ],
+    "ant": [
+     "exclusive"
+    ],
+    "fam": [
+     "include",
+     "inclusivity",
+     "inclusively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tactical",
+   "en": "tactical",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "тактический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to tactics",
+     "ru": "тактический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to military operations that are smaller or more local than strategic ones",
+     "ru": null,
+     "ex": "tactical nuclear weapon"
+    },
+    {
+     "pos": "adj",
+     "def": "Adroit, skilful or ingenious",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a military appearance, typically with accessories such as a bipod, adjustable stock, detachable magazine or black coloration",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A combinator of proof tactics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A private war reenactment event involving mock battles or skirmishes",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tactic",
+     "tactically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:synthetic",
+   "en": "synthetic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "синтетический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is synthetic, it is artificial, fake, man-made or not genuine",
+     "ru": "синтетический"
+    },
+    {
+     "pos": "adj",
+     "def": "not genuine or natural",
+     "ru": "искусственный; синтетический"
+    },
+    {
+     "pos": "adj",
+     "def": "Produced by synthesis, thought to have the same effect as its natural counterpart, but chemically different from it",
+     "ru": "синтетический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a smell, taste, or other sensory quality: artificial; perceptible as an unnatural taste",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A synthetic compound",
+     "ru": "синтетический продукт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "analytic"
+    ],
+    "fam": [
+     "synthesis",
+     "synthetically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:circulation",
+   "en": "circulation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тираж (газет, журналов); обращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Circulation is the act of moving in a circle",
+     "ru": "тираж (газет, журналов); обращение"
+    },
+    {
+     "pos": "noun",
+     "def": "Currency; circulating coins; notes, bills, etc., current for coin",
+     "ru": "обращение",
+     "ex": "The new bills will come into circulation next Friday."
+    },
+    {
+     "pos": "noun",
+     "def": "Circulation is the act of passing from place to place or person to person",
+     "ru": "оборот"
+    },
+    {
+     "pos": "noun",
+     "def": "number of copies of a newspaper or magazine that are sold",
+     "ru": "оборот; циркуляция"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "circulate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

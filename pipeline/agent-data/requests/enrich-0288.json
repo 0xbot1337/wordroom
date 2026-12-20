@@ -1,0 +1,687 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:liver",
+   "en": "liver",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "печень; печёнка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large organ in the body that makes bile, and controls chemicals in the blood",
+     "ru": "печень; печёнка",
+     "ex": "Steve Jobs is a famous liver transplant recipient."
+    },
+    {
+     "pos": "noun",
+     "def": "An organ used for food",
+     "ru": "печень; печёнка",
+     "ex": "I'd like some goose liver pate."
+    },
+    {
+     "pos": "noun",
+     "def": "The colour of the liver, a dark brown",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "someone who lives in a place",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of the colour of liver (dark brown, tinted with red and gray)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "live",
+     "livery"
+    ],
+    "coll": [
+     "liver rot",
+     "liver spot",
+     "goose liver"
+    ]
+   }
+  },
+  {
+   "key": "B1:involuntarily",
+   "en": "involuntarily",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "невольно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something involuntarily, you do it even though you don't want to, or you do it by accident",
+     "ru": "невольно",
+     "ex": "Her leg twitched involuntarily."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "voluntarily"
+    ],
+    "fam": [
+     "involuntary",
+     "voluntarily"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:farming",
+   "en": "farming",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сельское хозяйство; фермерство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The business of cultivating land, raising stock, etc",
+     "ru": "сельское хозяйство"
+    },
+    {
+     "pos": "noun",
+     "def": "A farming operation; a farm, or instance of farming on a piece of land",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the agricultural business",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "working as a farmer, raising livestock or fish",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "agriculture",
+     "husbandry",
+     "soil"
+    ],
+    "ant": [],
+    "fam": [
+     "farm"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:retell",
+   "en": "retell",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "пересказывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you retell a story, you tell it again, usually in a different way",
+     "ru": "пересказывать",
+     "ex": "She will retell the story from her perspective in the next meeting."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "recite"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:carelessly",
+   "en": "carelessly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "небрежно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something carelessly, you do it without giving any attention or care to it",
+     "ru": "небрежно",
+     "ex": "The papers were carelessly strewn on the table."
+    },
+    {
+     "pos": "adv",
+     "def": "without care or concern",
+     "ru": null,
+     "ex": "Distracted by the salesperson, he carelessly read the contract."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "carefully"
+    ],
+    "fam": [
+     "careless"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:eagerness",
+   "en": "eagerness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рвение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The eagerness of someone is how eager they are",
+     "ru": "рвение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "eager"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:threatening",
+   "en": "threatening",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "угрожающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Threatening means something is bad or has threat",
+     "ru": "угрожающий",
+     "ex": "Never turn your back to someone who is displaying threatening behavior."
+    },
+    {
+     "pos": "adj",
+     "def": "Making threats, making statements about a willingness to cause harm",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of threatening; a threat",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ominous",
+     "sinister",
+     "menacing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:calmness",
+   "en": "calmness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "спокойствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The calmness of someone is how calm they are",
+     "ru": "спокойствие"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "calm",
+     "composure",
+     "quiet",
+     "silence"
+    ],
+    "ant": [
+     "agitation",
+     "disturbance"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:rudely",
+   "en": "rudely",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "грубо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done rudely, it is done in a rude way",
+     "ru": "грубо"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "impolitely"
+    ],
+    "ant": [],
+    "fam": [
+     "rude"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:customs",
+   "en": "customs",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "таможня; таможенный сбор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The duties or taxes imposed on imported or exported goods",
+     "ru": "таможня; таможенный сбор",
+     "ex": "Customs of £200 were due on all the wine we took back from France."
+    },
+    {
+     "pos": "noun",
+     "def": "The government department that collects the taxes on things brought into a country",
+     "ru": null,
+     "ex": "Customs stopped us in the airport for an inspection."
+    },
+    {
+     "pos": "noun",
+     "def": "The process of going through customs checks at a border checkpoint",
+     "ru": null,
+     "ex": "They usually don't care about customs, but she was clearly planning on selling most of it."
+    },
+    {
+     "pos": "noun",
+     "def": "The location at a border checkpoint where customs checks are carried out",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "custom",
+     "impost",
+     "customs duty"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "customs duty",
+     "customs union",
+     "customs officer",
+     "customs declaration"
+    ]
+   }
+  },
+  {
+   "key": "B1:preposition",
+   "en": "preposition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "предлог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A preposition is a member of a group of words, or part of speech, that usually show where something happens. Typically a preposition is followed by a noun",
+     "ru": "предлог"
+    },
+    {
+     "pos": "noun",
+     "def": "An adposition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:stressed",
+   "en": "stressed",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "напряжённый; под стрессом",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is stressed, they are worried and tired",
+     "ru": "напряжённый; под стрессом"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a stress or accent",
+     "ru": "в состоянии стресса; напряжённый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "distressed"
+    ],
+    "ant": [
+     "unstressed"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:heating",
+   "en": "heating",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "отопление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The heating is the system that keeps a house or building warm",
+     "ru": "отопление",
+     "ex": "We're hoping to have the new heating installed before winter."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of making something hot",
+     "ru": null,
+     "ex": "The crucible was subjected to several heatings."
+    },
+    {
+     "pos": "adj",
+     "def": "Causing heat",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "warming"
+    ],
+    "ant": [],
+    "fam": [
+     "heat"
+    ],
+    "coll": [
+     "heating element",
+     "central heating"
+    ]
+   }
+  },
+  {
+   "key": "B1:adverb",
+   "en": "adverb",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "наречие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In the Raku programming language, a named parameter that modifies the behavior of a routine",
+     "ru": "наречие"
+    },
+    {
+     "pos": "noun",
+     "def": "a word that modifies something other than a noun",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make into or become an adverb",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adverbial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:air conditioning",
+   "en": "air conditioning",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кондиционер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a system that keeps air cool and dry",
+     "ru": "кондиционер",
+     "ex": "This car has air conditioning."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of temperature and humidity produced by an air conditioner",
+     "ru": "кондиционирование"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "air conditioner"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:signpost",
+   "en": "signpost",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "указательный столб; указатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A signpost is a post that holds a sign that gives information on directions",
+     "ru": "указательный столб; указатель"
+    },
+    {
+     "pos": "noun",
+     "def": "A word or phrase within a clue that serves as an indicator, rather than being fodder",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To install signposts on",
+     "ru": null,
+     "ex": "The route wasn't signposted, and we got lost on the way."
+    },
+    {
+     "pos": "verb",
+     "def": "To direct (somebody) to services, resources, etc",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sign"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:uninteresting",
+   "en": "uninteresting",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неинтересный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Very boring or uneventful",
+     "ru": "неинтересный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "soggy"
+    ],
+    "ant": [
+     "interesting"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:boxing",
+   "en": "boxing",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бокс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sport where people fight with fists",
+     "ru": "бокс"
+    },
+    {
+     "pos": "noun",
+     "def": "Material used for making boxes or casing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Casing; temporary boxwork or boards in place acting as a mould to hold wet concrete until it sets",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Automatic conversion of value types to objects by wrapping them within a heap-allocated reference type",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "fisticuffs",
+     "pugilism"
+    ],
+    "ant": [],
+    "fam": [
+     "box"
+    ],
+    "coll": [
+     "boxing ring",
+     "boxing glove",
+     "boxing match",
+     "boxing equipment"
+    ]
+   }
+  },
+  {
+   "key": "B1:misty",
+   "en": "misty",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "туманный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a place is misty, it is covered in mist",
+     "ru": "туманный",
+     "ex": "It's very misty this morning; I can't see a thing!"
+    },
+    {
+     "pos": "adj",
+     "def": "Dim; vague; obscure",
+     "ru": null,
+     "ex": "a misty memory of his childhood"
+    },
+    {
+     "pos": "adj",
+     "def": "With tears in the eyes; dewy-eyed",
+     "ru": null,
+     "ex": "Her eyes grew misty the night her long-time friend passed away."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "foggy",
+     "hazy"
+    ],
+    "ant": [],
+    "fam": [
+     "mist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:stuck",
+   "en": "stuck",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "застрявший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unable to move",
+     "ru": "застрявший",
+     "ex": "Can you shift this gate? I think it’s stuck."
+    },
+    {
+     "pos": "adj",
+     "def": "Unable to progress with a task",
+     "ru": null,
+     "ex": "I’m totally stuck on this question in the test."
+    },
+    {
+     "pos": "adj",
+     "def": "No longer functioning, frozen up, frozen",
+     "ru": null,
+     "ex": "There are several ways to close a stuck program."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unstuck"
+    ],
+    "fam": [],
+    "coll": [
+     "stuck with"
+    ]
+   }
+  }
+ ]
+}

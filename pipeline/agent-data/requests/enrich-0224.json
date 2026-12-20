@@ -1,0 +1,867 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:hesitant",
+   "en": "hesitant",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "неуверен",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is hesitant, they tend to wait before doing something",
+     "ru": "неуверен",
+     "ex": "I am hesitant to recommend him as a manager because he has a short temper."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hesitate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:soccer player",
+   "en": "soccer player",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "футболист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an athlete who plays soccer",
+     "ru": "футболист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "footballer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:comic book",
+   "en": "comic book",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "комикс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A comic book is a type of publication of serial comic strips in the format of a small book",
+     "ru": "комикс"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grammatical",
+   "en": "grammatical",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "грамматический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is grammatical, it has to do with grammar(s)",
+     "ru": "грамматический",
+     "ex": "The writing was measured for both grammatical complexity and accuracy factors."
+    },
+    {
+     "pos": "adj",
+     "def": "If language is grammatical, it follows the normal grammar",
+     "ru": null,
+     "ex": "Your writing in English is not grammatical enough for publication, so we will hire an editor to fix it where necessary while preserving the intended meaning."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grammar",
+     "grammatically"
+    ],
+    "coll": [
+     "grammatical errors",
+     "grammatical gender",
+     "grammatical structure"
+    ]
+   }
+  },
+  {
+   "key": "B1:peanut butter",
+   "en": "peanut butter",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "арахисовое масло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of spread made from peanuts",
+     "ru": "арахисовое масло",
+     "ex": "She likes eating peanut butter on toast."
+    },
+    {
+     "pos": "verb",
+     "def": "To spread resources too thin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:storage",
+   "en": "storage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "склад; хранилище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Storage is the space for storing goods",
+     "ru": "склад; хранилище",
+     "ex": "There's a lot of storage in the loft."
+    },
+    {
+     "pos": "noun",
+     "def": "An object or place in which something is stored",
+     "ru": "склад; хранилище"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of storing something",
+     "ru": "плата за хранение"
+    },
+    {
+     "pos": "noun",
+     "def": "an electronic memory device",
+     "ru": "ЗУ; запоминающее устройство",
+     "ex": "I′d recommend backing up these files to storage before reinstalling the operating system."
+    },
+    {
+     "pos": "verb",
+     "def": "To put into storage; to store",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "store"
+    ],
+    "coll": [
+     "storage room",
+     "storage unit",
+     "storage facility"
+    ]
+   }
+  },
+  {
+   "key": "B1:exclusive",
+   "en": "exclusive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "эксклюзивный; исключительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a group is exclusive, it excludes people or things that do not meet certain standards, criteria or conditions",
+     "ru": "эксклюзивный; исключительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Referring to a membership organisation, service or product: of high quality and/or renown, for superior members only",
+     "ru": "отличный; эксклюзивный"
+    },
+    {
+     "pos": "adj",
+     "def": "A snobbish usage, suggesting that members who do not meet requirements, which may be financial, of social status, religion, skin colour etc., are excluded",
+     "ru": null,
+     "ex": "Exclusive clubs tend to serve exclusive brands of food and drinks, in the same exorbitant price range, such as the 'finest' French châteaux."
+    },
+    {
+     "pos": "adj",
+     "def": "Whole, undivided, entire",
+     "ru": null,
+     "ex": "The teacher's pet commands the teacher's exclusive attention."
+    },
+    {
+     "pos": "noun",
+     "def": "Information (or an artefact) that is granted or obtained exclusively",
+     "ru": null,
+     "ex": "The editor agreed to keep a lid on a potentially disastrous political scoop in exchange for an exclusive of a happier nature."
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a group who excludes others from their society",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sole"
+    ],
+    "ant": [
+     "inclusive"
+    ],
+    "fam": [
+     "exclude",
+     "exclusiveness",
+     "exclusively",
+     "exclusivity"
+    ],
+    "coll": [
+     "mutually exclusive",
+     "exclusive or"
+    ]
+   }
+  },
+  {
+   "key": "B1:pump",
+   "en": "pump",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "насос; помпа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device for moving or compressing a liquid or gas",
+     "ru": "насос; помпа",
+     "ex": "This pump can deliver 100 gallons of water per minute."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of the action of a pump; one stroke of a pump; any action similar to pumping",
+     "ru": "накачивание",
+     "ex": "It takes thirty pumps to get 10 litres; he did 50 pumps of the weights."
+    },
+    {
+     "pos": "noun",
+     "def": "A pump is a machine that gives a liquid, often fuel",
+     "ru": "колонка",
+     "ex": "This pump is out of order, but you can gas up at the next one."
+    },
+    {
+     "pos": "noun",
+     "def": "A swelling of the muscles caused by increased blood flow following high intensity weightlifting",
+     "ru": "памп; пампинг"
+    },
+    {
+     "pos": "verb",
+     "def": "To make water or any other liquid move using a machine",
+     "ru": "качать; накачивать",
+     "ex": "I've been pumping for over a minute but the water isn't coming through."
+    },
+    {
+     "pos": "verb",
+     "def": "draw or pour with a pump",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "air pump",
+     "gas pump",
+     "ion pump",
+     "oil pump",
+     "petrol pump"
+    ]
+   }
+  },
+  {
+   "key": "A2:automatically",
+   "en": "automatically",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "автоматически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something automatically, you do it without thinking about it",
+     "ru": "автоматически"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "automatic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sequence",
+   "en": "sequence",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "последовательность; ряд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sequence is a set of things in a specific order",
+     "ru": "последовательность; ряд",
+     "ex": "An alphabet follows a sequence."
+    },
+    {
+     "pos": "noun",
+     "def": "A series of musical phrases where a theme or melody is repeated, with some change each time, such as in pitch or length ",
+     "ru": "секвенция"
+    },
+    {
+     "pos": "noun",
+     "def": "A musical composition used in some Catholic Masses between the readings",
+     "ru": "секвенция"
+    },
+    {
+     "pos": "noun",
+     "def": "the action of following in order",
+     "ru": null,
+     "ex": "Complete the listed tasks in sequence."
+    },
+    {
+     "pos": "verb",
+     "def": "arrange in a sequence",
+     "ru": null,
+     "ex": "We sequenced the code to keep it organised."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sequential",
+     "sequencer"
+    ],
+    "coll": [
+     "infinite sequence"
+    ]
+   }
+  },
+  {
+   "key": "B1:frequency",
+   "en": "frequency",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "частота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the number of occurrences within a given time period",
+     "ru": "частота",
+     "ex": "With growing confidence, the Viking’s raids increased in frequency."
+    },
+    {
+     "pos": "noun",
+     "def": "The property of occurring often rather than infrequently",
+     "ru": null,
+     "ex": "The FAQ addresses questions that come up with some frequency."
+    },
+    {
+     "pos": "noun",
+     "def": "A tone, character, mood, or vibe",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "frequence",
+     "oftenness"
+    ],
+    "ant": [
+     "period"
+    ],
+    "fam": [
+     "frequent"
+    ],
+    "coll": [
+     "low frequency",
+     "frequency band",
+     "high frequency",
+     "audio frequency",
+     "radio frequency"
+    ]
+   }
+  },
+  {
+   "key": "B1:curve",
+   "en": "curve",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кривая",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bend, such as in a road",
+     "ru": "кривая",
+     "ex": "You should slow down when approaching a curve."
+    },
+    {
+     "pos": "noun",
+     "def": "A curve is a line that is not straight. It is like part of a circle. It starts in one direction and turns",
+     "ru": "кривая",
+     "ex": "She scribbled a curve on the paper."
+    },
+    {
+     "pos": "noun",
+     "def": "A grading system based on the scale of performance of a group used to normalize a right-skewed grade distribution (with more lower scores) into a bell curve",
+     "ru": null,
+     "ex": "The teacher was nice and graded the test on a curve."
+    },
+    {
+     "pos": "noun",
+     "def": "A grading system where all raw scores are raised by a set number of points",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bend; to crook",
+     "ru": "гнуть; изгибать",
+     "ex": "to curve a line"
+    },
+    {
+     "pos": "verb",
+     "def": "turn sharply; change direction abruptly",
+     "ru": "изгибаться; гнуться",
+     "ex": "the road curves to the right"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bend"
+    ],
+    "ant": [
+     "straight line"
+    ],
+    "fam": [
+     "curvature",
+     "curvy",
+     "curveball"
+    ],
+    "coll": [
+     "contract curve",
+     "closed curve",
+     "distribution curve"
+    ]
+   }
+  },
+  {
+   "key": "B1:govern",
+   "en": "govern",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "управлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "exercise authority over; as of nations",
+     "ru": "управлять",
+     "ex": "The old king governed the land wisely."
+    },
+    {
+     "pos": "verb",
+     "def": "To control the actions or behavior of; to keep under control; to restrain",
+     "ru": "управлять; владеть",
+     "ex": "Govern yourselves like civilized people."
+    },
+    {
+     "pos": "verb",
+     "def": "To exercise a deciding or determining influence on",
+     "ru": "влиять",
+     "ex": "Chance governs the outcome of many card games."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of governing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "order",
+     "regulate"
+    ],
+    "ant": [],
+    "fam": [
+     "government",
+     "governor",
+     "governance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:newly",
+   "en": "newly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "недавно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "very recently",
+     "ru": "недавно",
+     "ex": "She smelled the newly budding flowers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "freshly",
+     "recently",
+     "new",
+     "fresh"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "newly renovated"
+    ]
+   }
+  },
+  {
+   "key": "B1:graphic",
+   "en": "graphic",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "графический; графика",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Drawn, pictorial",
+     "ru": "графический",
+     "ex": "The design team has created a new graphic language for the promotional material of this campaign."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to the graphic arts",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a texture that resembles writing, commonly created by exsolution, devitrification and immiscibility processes in igneous rocks",
+     "ru": null,
+     "ex": "graphic granite"
+    },
+    {
+     "pos": "noun",
+     "def": "A graphic is an image made on a computer",
+     "ru": "графика",
+     "ex": "I've just played this new computer game: the graphics are amazing."
+    },
+    {
+     "pos": "noun",
+     "def": "A drawing or picture",
+     "ru": "рисунок; чертёж"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "graphical"
+    ],
+    "ant": [],
+    "fam": [
+     "graph",
+     "graphics",
+     "graphically"
+    ],
+    "coll": [
+     "graphic design",
+     "graphic artist",
+     "graphic novel",
+     "graphic designer"
+    ]
+   }
+  },
+  {
+   "key": "B1:concentration",
+   "en": "concentration",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сосредоточенность; концентрация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act, process or product of reducing the volume of a liquid, as by evaporation",
+     "ru": "сосредоточенность; концентрация"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of removing the dress of ore and of reducing the valuable part to smaller compass, as by currents of air or water",
+     "ru": "концентрация; обогащение"
+    },
+    {
+     "pos": "noun",
+     "def": "Concentration is the ability to focus your attention on something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The direction of attention to a specific object",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "distribution",
+     "dilution"
+    ],
+    "fam": [
+     "concentrate"
+    ],
+    "coll": [
+     "concentration camp",
+     "concentration gradient",
+     "hydrogen ion concentration"
+    ]
+   }
+  },
+  {
+   "key": "B1:barrel",
+   "en": "barrel",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бочка; ствол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bulging cylindrical shape; hollow with flat ends",
+     "ru": "бочка; ствол",
+     "ex": "a cracker barrel"
+    },
+    {
+     "pos": "noun",
+     "def": "A solid drum, or a hollow cylinder or case",
+     "ru": "барабан",
+     "ex": "the barrel of a windlass; the barrel of a watch, within which the spring is coiled."
+    },
+    {
+     "pos": "noun",
+     "def": "The quantity which constitutes a full barrel: the volume or weight this represents varies by local law and custom",
+     "ru": "баррель"
+    },
+    {
+     "pos": "noun",
+     "def": "A barrel is a solid metal tube that may be part of some machines",
+     "ru": "ствол; дуло"
+    },
+    {
+     "pos": "verb",
+     "def": "If you barrel, you move very quickly",
+     "ru": "мчаться; нестись",
+     "ex": "He came barrelling around the corner and I almost hit him."
+    },
+    {
+     "pos": "verb",
+     "def": "put in barrels",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cask",
+     "bbl"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gun barrel",
+     "beer barrel"
+    ]
+   }
+  },
+  {
+   "key": "B1:strip",
+   "en": "strip",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "полоса; полоска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strip is a narrow, long piece of something",
+     "ru": "полоса; полоска",
+     "ex": "The countries were in dispute over the ownership of a strip of desert about 100 metres wide."
+    },
+    {
+     "pos": "noun",
+     "def": "a relatively long narrow piece of something",
+     "ru": null,
+     "ex": "Papier mache is made from strips of paper."
+    },
+    {
+     "pos": "noun",
+     "def": "A strip (or a strip mall) is a road with many shops",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A landing strip",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you strip, you remove your clothes",
+     "ru": "снимать",
+     "ex": "Norm will strip the old varnish before painting the chair."
+    },
+    {
+     "pos": "verb",
+     "def": "To take off clothing",
+     "ru": "раздеть; раздевать",
+     "ex": "Seeing that no one else was about, he stripped and dived into the river."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "slip"
+    ],
+    "ant": [],
+    "fam": [
+     "striptease"
+    ],
+    "coll": [
+     "strip mall",
+     "strip mine",
+     "strip show",
+     "taxi strip",
+     "comic strip"
+    ]
+   }
+  },
+  {
+   "key": "B1:scholar",
+   "en": "scholar",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "учёный; стипендиат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A specialist in a particular branch of knowledge",
+     "ru": "учёный"
+    },
+    {
+     "pos": "noun",
+     "def": "A scholar is a student who studies at school or college",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A learned person; a bookman",
+     "ru": "эксперт; знаток"
+    },
+    {
+     "pos": "noun",
+     "def": "A scholar is a person who knows many things",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "student",
+     "pupil"
+    ],
+    "ant": [],
+    "fam": [
+     "scholarship",
+     "scholarly"
+    ],
+    "coll": [
+     "independent scholar",
+     "visiting scholar",
+     "organ scholar",
+     "gentleman and scholar"
+    ]
+   }
+  },
+  {
+   "key": "B1:strengthen",
+   "en": "strengthen",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "укреплять; усиливать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is strengthened, then it is made stronger; strength is added to it",
+     "ru": "укреплять; усиливать",
+     "ex": "strengthen a muscle"
+    },
+    {
+     "pos": "verb",
+     "def": "If someone strengthens a person, he or she animates or gives moral strength to encourage the person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reinforce, to add to, to support (someone or something)",
+     "ru": null,
+     "ex": "strengthen an army"
+    },
+    {
+     "pos": "verb",
+     "def": "To augment; to improve; to intensify",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fortify"
+    ],
+    "ant": [
+     "weaken",
+     "atrophy"
+    ],
+    "fam": [
+     "strength"
+    ],
+    "coll": [
+     "strengthen up"
+    ]
+   }
+  }
+ ]
+}

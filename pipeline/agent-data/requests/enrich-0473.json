@@ -1,0 +1,672 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:fearsome",
+   "en": "fearsome",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "страшный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person's appearance is fearsome, they are frightening",
+     "ru": "страшный",
+     "ex": "fearsome reputation"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "frightening",
+     "terrible",
+     "awful",
+     "horrific",
+     "dire",
+     "dreadful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leisurely",
+   "en": "leisurely",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "неторопливо; неспешный",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a leisurely manner",
+     "ru": "неторопливо"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is done leisurely, it is done in a leisure way",
+     "ru": "спокойный",
+     "ex": "He goes about his business in a leisurely manner"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leisure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unsatisfactory",
+   "en": "unsatisfactory",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неудовлетворительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not giving satisfaction",
+     "ru": "неудовлетворительный",
+     "ex": "The quality of the work was unsatisfactory."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "satisfactory"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mist",
+   "en": "mist",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "туман; дымка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Water vapor that you can see",
+     "ru": "туман; дымка",
+     "ex": "It was difficult to see through the morning mist."
+    },
+    {
+     "pos": "noun",
+     "def": "A layer of fine droplets or particles",
+     "ru": null,
+     "ex": "There was an oily mist on the lens."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that dims, darkens, or hinders vision",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spray fine droplets on, particularly of water",
+     "ru": "орошать",
+     "ex": "I mist my tropical plants every morning."
+    },
+    {
+     "pos": "verb",
+     "def": "To form mist",
+     "ru": null,
+     "ex": "It's misting this morning."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fog",
+     "haze"
+    ],
+    "ant": [],
+    "fam": [
+     "misty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:conceit",
+   "en": "conceit",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "тщеславие; самомнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Overly high self-esteem; vain pride; hubris",
+     "ru": "тщеславие; самомнение"
+    },
+    {
+     "pos": "noun",
+     "def": "The faculty of conceiving ideas; mental faculty; apprehension",
+     "ru": null,
+     "ex": "a man of quick conceit"
+    },
+    {
+     "pos": "noun",
+     "def": "An ingenious expression or metaphorical idea, especially in extended form or used as a literary or rhetorical device",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Quickness of apprehension; active imagination; lively fancy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vanity",
+     "arrogance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:incurable",
+   "en": "incurable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неизлечимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a disease, sickness, or illness is incurable, it cannot be cured; it does not have a remedy",
+     "ru": "неизлечимый"
+    },
+    {
+     "pos": "adj",
+     "def": "Irremediable, incorrigible",
+     "ru": null,
+     "ex": "an incurable romantic"
+    },
+    {
+     "pos": "noun",
+     "def": "One who cannot be cured",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "curable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lowland",
+   "en": "lowland",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "низменность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An area which is considered particularly low or lower than surrounding areas",
+     "ru": "низменность",
+     "ex": "The lowland region was prone to flooding during the rainy season."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "highland",
+     "upland"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:workman",
+   "en": "workman",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "рабочий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A man who works, especially one employed in manual or industrial labor",
+     "ru": "рабочий"
+    },
+    {
+     "pos": "noun",
+     "def": "An artisan or craftsman",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "manager",
+     "employer"
+    ],
+    "fam": [
+     "workmanship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sneer",
+   "en": "sneer",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ухмылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a facial expression of contempt or scorn; the upper lip curls",
+     "ru": "ухмылка"
+    },
+    {
+     "pos": "noun",
+     "def": "A display of contempt; scorn",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person sneers at you, they speak to you in a contemptuous or mocking manner",
+     "ru": null,
+     "ex": "to sneer fulsome lies at a person"
+    },
+    {
+     "pos": "verb",
+     "def": "To raise a corner of the upper lip slightly, especially in scorn",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:desolation",
+   "en": "desolation",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "опустошение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A desolation is a place that was wasted or forsaken",
+     "ru": "опустошение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being desolated or laid waste",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place or country wasted and forsaken",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "devastation"
+    ],
+    "ant": [],
+    "fam": [
+     "desolate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:impressed",
+   "en": "impressed",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "впечатлённый; поражённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Strongly affected, especially favourably",
+     "ru": "впечатлённый; поражённый",
+     "ex": "I was impressed with the cleanliness of the hotel."
+    },
+    {
+     "pos": "adj",
+     "def": "Stamped, under pressure",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Compelled to serve in a military force",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Confiscated by force or authority",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unimpressed"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:simplification",
+   "en": "simplification",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "упрощение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Simplification is the act of making something easier or less complex",
+     "ru": "упрощение"
+    },
+    {
+     "pos": "noun",
+     "def": "A valid simple argument",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "simplify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ling",
+   "en": "ling",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "осока",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various codlike saltwater fish often used as food by humans, those of the genus Molva, in the family Lotidae",
+     "ru": "осока"
+    },
+    {
+     "pos": "noun",
+     "def": "A common ling (Molva molva)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various varieties of heather or broom",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Common heather (Calluna vulgaris)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:martial art",
+   "en": "martial art",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "боевое искусство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Martial arts is any type of fighting styles that contains systematized methods of training for combat",
+     "ru": "боевое искусство"
+    },
+    {
+     "pos": "noun",
+     "def": "Military skills, proficiency in military strategy, prowess in warfare",
+     "ru": "военное искусство"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dandelion",
+   "en": "dandelion",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "одуванчик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Dandelion is a yellow color that resembles the flower",
+     "ru": "одуванчик"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant with a yellow flower head that turns fuzzy and white when it is ready to seed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A yellow colour, like that of the flower",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a yellow colour, like that of the flower",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nourishment",
+   "en": "nourishment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "питание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nourishment is the act of nourishing or the state of being nourished",
+     "ru": "питание"
+    },
+    {
+     "pos": "noun",
+     "def": "Nourishment is the food that is necessary for growth and health",
+     "ru": "питание"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "sustenance",
+     "nutrition"
+    ],
+    "ant": [],
+    "fam": [
+     "nourish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:petrified",
+   "en": "petrified",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "окаменелый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are petrified, you are so scared that you cannot move",
+     "ru": "окаменелый"
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely afraid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:proven",
+   "en": "proven",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "доказанный; испытанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having been proved; having proved its value or truth",
+     "ru": "доказанный; испытанный",
+     "ex": "It's a proven fact that morphine is a more effective painkiller than acetaminophen is."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "proved"
+    ],
+    "ant": [
+     "unproven"
+    ],
+    "fam": [
+     "prove"
+    ],
+    "coll": [
+     "proven fact",
+     "scientifically proven"
+    ]
+   }
+  },
+  {
+   "key": "B2:point of view",
+   "en": "point of view",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "точка зрения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A position from which something is seen",
+     "ru": "точка зрения",
+     "ex": "From the operator's point of view, there is a large blind spot on one side of the machine."
+    },
+    {
+     "pos": "noun",
+     "def": "The perspective from which a narrative is related",
+     "ru": "точка зрения",
+     "ex": "The storyline in the film “The Usual Suspects” is presented from the point of view of an unreliable narrator."
+    },
+    {
+     "pos": "noun",
+     "def": "An attitude, opinion, or set of beliefs",
+     "ru": "точка зрения",
+     "ex": "His point of view is that there is only one true religion."
+    },
+    {
+     "pos": "noun",
+     "def": "The point-of-view character in a story",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "viewpoint",
+     "standpoint",
+     "perspective",
+     "stand",
+     "outlook",
+     "pov"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:barbershop",
+   "en": "barbershop",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "парикмахерская",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a shop where men can get their hair cut",
+     "ru": "парикмахерская"
+    },
+    {
+     "pos": "noun",
+     "def": "A style of a cappella vocal music, usually sung in four-part harmony",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform in the barbershop musical style",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "saloon"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

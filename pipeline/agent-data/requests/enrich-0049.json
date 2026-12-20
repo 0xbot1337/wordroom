@@ -1,0 +1,1095 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:rose",
+   "en": "rose",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "роза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rose is a kind of shrub with red, pink, white or yellow flowers",
+     "ru": "роза"
+    },
+    {
+     "pos": "noun",
+     "def": "A rose is the flower of the rose plant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A plant or species in the rose family. (Rosaceae)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Rose is a purplish-red or pink color, like those of the flowers",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a purplish-red or pink color; rosy",
+     "ru": "розовый"
+    },
+    {
+     "pos": "verb",
+     "def": "To make rose-colored; to redden or flush",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rosebush"
+    ],
+    "ant": [],
+    "fam": [
+     "rosy"
+    ],
+    "coll": [
+     "yellow rose",
+     "red roses",
+     "sun rose",
+     "plant roses",
+     "wild rose",
+     "rose above",
+     "rose petals",
+     "rose garden"
+    ]
+   }
+  },
+  {
+   "key": "A1:grammar",
+   "en": "grammar",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "грамматика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A system of rules and principles for the structure of a language, or of languages in general",
+     "ru": "грамматика"
+    },
+    {
+     "pos": "noun",
+     "def": "A book describing the grammar (noun sense 1 or noun sense 2) of a language",
+     "ru": "грамматика; учебник по грамматике"
+    },
+    {
+     "pos": "noun",
+     "def": "The study of such a system",
+     "ru": "грамматика"
+    },
+    {
+     "pos": "noun",
+     "def": "Actual or presumed prescriptive notions about the correct use of a language",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grammatic",
+     "grammatical"
+    ],
+    "coll": [
+     "grammar school",
+     "rule of grammar",
+     "English grammar",
+     "check grammar",
+     "grammar exercise",
+     "basic grammar"
+    ]
+   }
+  },
+  {
+   "key": "A1:rat",
+   "en": "rat",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "крыса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who is known for betrayal",
+     "ru": "крыса",
+     "ex": "rat bastard"
+    },
+    {
+     "pos": "noun",
+     "def": "An informant or snitch",
+     "ru": "стукач; стукачка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the numerous members of several rodent families that usually have short limbs, a pointy snout, a long, hairless tail",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A medium-sized rodent belonging to the genus Rattus",
+     "ru": "крыса; пасюк"
+    },
+    {
+     "pos": "verb",
+     "def": "To inform on someone; to betray someone to the police or authorities",
+     "ru": "стучать; доносить",
+     "ex": "He ratted on his coworker."
+    },
+    {
+     "pos": "verb",
+     "def": "To hunt or kill rats",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ratty"
+    ],
+    "coll": [
+     "gym rat",
+     "mole rat",
+     "pack rat",
+     "rat race",
+     "smell a rat",
+     "dead rat",
+     "sewer rat"
+    ]
+   }
+  },
+  {
+   "key": "A1:tube",
+   "en": "tube",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "тюбик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An approximately cylindrical container, usually with a crimped end and a screw top, used to contain and dispense semiliquid substances",
+     "ru": "тюбик",
+     "ex": "A tube of toothpaste."
+    },
+    {
+     "pos": "noun",
+     "def": "a hollow cylindrical shape",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The Tube is the underground train system in London, England",
+     "ru": null,
+     "ex": "I took the tube to Waterloo and walked the rest of the way."
+    },
+    {
+     "pos": "noun",
+     "def": "A tin can containing beer",
+     "ru": "банка"
+    },
+    {
+     "pos": "verb",
+     "def": "place or enclose in a tube",
+     "ru": "прокладывать трубы",
+     "ex": "She tubes lipstick in the cosmetics factory."
+    },
+    {
+     "pos": "verb",
+     "def": "If you tube, you float on an inner tube",
+     "ru": null,
+     "ex": "They tubed down the Colorado River."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pipe"
+    ],
+    "ant": [],
+    "fam": [
+     "tubular",
+     "tubal"
+    ],
+    "coll": [
+     "blow tube",
+     "boob tube",
+     "germ tube",
+     "glow tube",
+     "test tube",
+     "fluorescent tubes",
+     "inner tube"
+    ]
+   }
+  },
+  {
+   "key": "A1:grandmother",
+   "en": "grandmother",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "бабушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's grandmother is the mother of one of their parents",
+     "ru": "бабушка"
+    },
+    {
+     "pos": "noun",
+     "def": "A female ancestor or progenitor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Amazonian shamanism and related contexts, a reverential name for the ayahuasca vine or brew, symbolizing its role as a wise, guiding spirit",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grandma",
+     "granny",
+     "nan",
+     "gran",
+     "gram"
+    ],
+    "ant": [
+     "grandfather",
+     "grandson",
+     "granddaughter",
+     "grandchild"
+    ],
+    "fam": [],
+    "coll": [
+     "great grandmother",
+     "visit your grandmother",
+     "maternal grandmother"
+    ]
+   }
+  },
+  {
+   "key": "A1:following",
+   "en": "following",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "следующий; попутный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Coming next, either in sequence or in time",
+     "ru": "следующий; попутный",
+     "ex": "See the following section."
+    },
+    {
+     "pos": "adj",
+     "def": "About to be specified",
+     "ru": "следующий",
+     "ex": "The following words have no definition[…]"
+    },
+    {
+     "pos": "adj",
+     "def": "Blowing in the direction of travel, as opposed to headwind; downwind",
+     "ru": "попутный",
+     "ex": "The following wind sped us on our way."
+    },
+    {
+     "pos": "noun",
+     "def": "A following is a group of people that admire or follow something or someone",
+     "ru": "аудитория",
+     "ex": "He had a loyal following."
+    },
+    {
+     "pos": "noun",
+     "def": "An account which is followed",
+     "ru": "фолловинг"
+    },
+    {
+     "pos": "prep",
+     "def": "In accordance with; as per",
+     "ru": null,
+     "ex": "Following all relevant safety instructions, administer a dose of the corticosteroid."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "undermentioned"
+    ],
+    "ant": [
+     "leading",
+     "former",
+     "earlier",
+     "preceding"
+    ],
+    "fam": [
+     "follow"
+    ],
+    "coll": [
+     "following day",
+     "following change",
+     "following sentence",
+     "following year",
+     "cult following",
+     "the following day",
+     "the following list",
+     "the following sentence"
+    ]
+   }
+  },
+  {
+   "key": "A1:brush",
+   "en": "brush",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "щётка; кисть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an implement that has hairs or bristles firmly set into a handle",
+     "ru": "щётка; кисть"
+    },
+    {
+     "pos": "noun",
+     "def": "conducts current between rotating and stationary parts of a generator or motor",
+     "ru": "щётка"
+    },
+    {
+     "pos": "noun",
+     "def": "A brush is a tool with many thin pieces of plastic to smooth hair and wool",
+     "ru": null,
+     "ex": "She gave her hair a quick brush."
+    },
+    {
+     "pos": "noun",
+     "def": "A short, possibly recurrent encounter or experience",
+     "ru": "столкновение",
+     "ex": "brush with death"
+    },
+    {
+     "pos": "verb",
+     "def": "If you brush something, you clean it with a brush",
+     "ru": "чистить; почистить",
+     "ex": "Brush your teeth."
+    },
+    {
+     "pos": "verb",
+     "def": "To untangle or arrange with a brush",
+     "ru": null,
+     "ex": "Brush your hair."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "brushy"
+    ],
+    "coll": [
+     "brush cut",
+     "cow brush",
+     "brush fire",
+     "brush your teeth",
+     "brush against",
+     "brush aside",
+     "brush the snow",
+     "brush your hair"
+    ]
+   }
+  },
+  {
+   "key": "A1:ours",
+   "en": "ours",
+   "pos": "pron",
+   "level": "A1+",
+   "ru": "наш",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "If something is ours it belongs to us; the possessive case of we, used without a following noun",
+     "ru": "наш",
+     "ex": "As we get older, maintaining an active social life should be a priority of ours."
+    },
+    {
+     "pos": "pron",
+     "def": "Excluding the person(s) being addressed (exclusive ours)",
+     "ru": null,
+     "ex": "You can't take that! It's ours!"
+    },
+    {
+     "pos": "pron",
+     "def": "Including the person(s) being addressed (inclusive ours)",
+     "ru": null,
+     "ex": "We should ask for it back. After all, it is ours."
+    },
+    {
+     "pos": "pron",
+     "def": "That or those belonging to any entity that the speaker is a part of or identifies with, such as place of employment or education, nation, region, language, etc",
+     "ru": null,
+     "ex": "French food is better than ours."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "of ours",
+     "both of ours",
+     "friend of ours"
+    ]
+   }
+  },
+  {
+   "key": "A1:paragraph",
+   "en": "paragraph",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "абзац; параграф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A passage in text that starts on a new line, the first line sometimes being indented, and usually marks a change of topic",
+     "ru": "абзац; параграф",
+     "ex": "opening paragraph"
+    },
+    {
+     "pos": "noun",
+     "def": "A mark or note set in the margin to call attention to something in the text, such as a change of subject",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brief article, notice, or announcement, as in a newspaper",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An offset of 16 bytes in Intel memory architectures",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you paragraph something, you break it into paragraphs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To publish a brief article, notice, or announcement, as in a newspaper",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "paragrapher"
+    ],
+    "coll": [
+     "lead paragraph",
+     "paragraph break",
+     "paragraph character",
+     "paragraph sign",
+     "first paragraph",
+     "third paragraph",
+     "last paragraph"
+    ]
+   }
+  },
+  {
+   "key": "A1:cafe",
+   "en": "cafe",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кафе",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A convenience store, originally one that sold coffee and similar basic items",
+     "ru": "кафе"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coffeehouse",
+     "coffee bar",
+     "coffee shop"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cafe close",
+     "small cafe",
+     "cafe au lait"
+    ]
+   }
+  },
+  {
+   "key": "A1:poster",
+   "en": "poster",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "плакат; постер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A picture of a celebrity, an event etc., intended to be attached to a wall",
+     "ru": "плакат; постер",
+     "ex": "He has posters of his favorite band, sports teams and holiday resorts up."
+    },
+    {
+     "pos": "noun",
+     "def": "A poster is someone who posts something",
+     "ru": "плакат; афиша",
+     "ex": "I saw a poster for the film on the side of a bus."
+    },
+    {
+     "pos": "noun",
+     "def": "One who posts a message",
+     "ru": null,
+     "ex": "Some posters left the online message board after the squabble."
+    },
+    {
+     "pos": "noun",
+     "def": "A shot that hits a goalpost, scoring one point",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To decorate with posters",
+     "ru": null,
+     "ex": "to poster the walls of a bedroom"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bill",
+     "card",
+     "notice",
+     "posting",
+     "placard"
+    ],
+    "ant": [],
+    "fam": [
+     "post"
+    ],
+    "coll": [
+     "poster boy",
+     "bill poster",
+     "poster girl",
+     "poster board",
+     "movie poster",
+     "on a poster",
+     "wanted poster",
+     "colorful poster"
+    ]
+   }
+  },
+  {
+   "key": "A1:cousin",
+   "en": "cousin",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кузен; кузина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your cousin is the son or daughter of your aunt or uncle",
+     "ru": "кузен; кузина",
+     "ex": "Although we were cousins, we grew up like sisters."
+    },
+    {
+     "pos": "noun",
+     "def": "Chiefly with a qualifying word: Any relation (especially a distant one) who is not a direct ancestor or descendant but part of a person's extended family",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Preceded by an ordinal number, as first, second, third, etc.: a person descended from a common ancestor by the same number of generations as another person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person of an ethnicity or nationality regarded as closely related to someone of another ethnicity or nationality",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To address (someone) as \"cousin\"",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To regard (oneself or someone) as a cousin to another person",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "full cousin",
+     "first cousin",
+     "cousin-german"
+    ],
+    "ant": [],
+    "fam": [
+     "cousinly"
+    ],
+    "coll": [
+     "full cousin",
+     "first cousin",
+     "second cousin",
+     "kissing cousin",
+     "distant cousins"
+    ]
+   }
+  },
+  {
+   "key": "A1:ideal",
+   "en": "ideal",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "идеальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is ideal, it is perfect or flawless; it does not have anything wrong with it",
+     "ru": "идеальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Optimal; being the best possibility",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Teaching or relating to the doctrine of idealism",
+     "ru": "идеальный; абстрактный",
+     "ex": "the ideal theory or philosophy"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to ideas, or to a given idea",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "model of excellence or perfection of a kind; one having no equal",
+     "ru": "идеал"
+    },
+    {
+     "pos": "noun",
+     "def": "A two-sided ideal; a subset of a ring which is closed under both left and right multiplication by elements of the ring",
+     "ru": "идеал"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "best",
+     "optimal",
+     "optimum"
+    ],
+    "ant": [],
+    "fam": [
+     "idea",
+     "ideality",
+     "idealize",
+     "idealism"
+    ],
+    "coll": [
+     "right ideal",
+     "ideal number",
+     "different ideal",
+     "describe your ideal",
+     "pursue your ideals",
+     "democratic ideals",
+     "ideal choice"
+    ]
+   }
+  },
+  {
+   "key": "A1:drum",
+   "en": "drum",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "барабан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a musical percussion instrument; usually consists of a hollow cylinder with a membrane stretched across each end",
+     "ru": "барабан",
+     "ex": "He's playing the piano and she's playing the drums!"
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar hollow, cylindrical object",
+     "ru": "барабан",
+     "ex": "Replace the drum unit of your printer."
+    },
+    {
+     "pos": "noun",
+     "def": "A barrel or large cylindrical container for liquid transport and storage",
+     "ru": "бочка",
+     "ex": "The restaurant ordered ketchup in 50-gallon drums."
+    },
+    {
+     "pos": "noun",
+     "def": "The encircling wall that supports a dome or cupola",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To beat with a rapid succession of strokes",
+     "ru": "барабанить",
+     "ex": "The ruffed grouse drums with his wings."
+    },
+    {
+     "pos": "verb",
+     "def": "To beat a drum",
+     "ru": "бить в барабан"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tympan"
+    ],
+    "ant": [],
+    "fam": [
+     "drummer",
+     "drumstick"
+    ],
+    "coll": [
+     "red drum",
+     "bass drum",
+     "side drum",
+     "play the drums",
+     "drum set"
+    ]
+   }
+  },
+  {
+   "key": "A1:headache",
+   "en": "headache",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "головная боль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A headache is a pain in your head",
+     "ru": "головная боль",
+     "ex": "I have a splitting headache after that party last night."
+    },
+    {
+     "pos": "noun",
+     "def": "A nuisance or unpleasant problem",
+     "ru": "неприятность; головная боль",
+     "ex": "The clumsy filing system has been a huge headache."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "worry",
+     "concern",
+     "vexation"
+    ],
+    "ant": [],
+    "fam": [
+     "head"
+    ],
+    "coll": [
+     "sick headache",
+     "sinus headache",
+     "headache powder",
+     "cluster headache",
+     "bad headache",
+     "terrible headache",
+     "slight headache",
+     "severe headache",
+     "have a headache",
+     "complain of a headache",
+     "killer headache",
+     "awful headache"
+    ]
+   }
+  },
+  {
+   "key": "A1:fairy",
+   "en": "fairy",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "фея; волшебница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small being, human in form, playful and having magical powers",
+     "ru": "фея; волшебница"
+    },
+    {
+     "pos": "noun",
+     "def": "An attractive young woman; a small, graceful woman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An enchantress, or creature of overpowering charm",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A member of two species of hummingbird in the genus Heliothryx",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Like a fairy; fanciful, whimsical, delicate",
+     "ru": "сказочный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fag",
+     "poof",
+     "fay",
+     "sprite",
+     "faerie"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bad fairy",
+     "fairy cup",
+     "fairy bell",
+     "fairy ring",
+     "tooth fairy",
+     "fairy tale",
+     "fairy godmother",
+     "fairy princess"
+    ]
+   }
+  },
+  {
+   "key": "A1:pig",
+   "en": "pig",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "свинья",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of several mammalian species of the family Suidae, having cloven hooves, bristles and a snout adapted for digging",
+     "ru": "свинья",
+     "ex": "The man kept a pen with two pigs that he fed everything from carrots to cabbage."
+    },
+    {
+     "pos": "noun",
+     "def": "The edible meat of such an animal; pork",
+     "ru": null,
+     "ex": "Some religions prohibit their adherents from eating pig."
+    },
+    {
+     "pos": "noun",
+     "def": "A young swine, a piglet (contrasted with a hog, an adult swine)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light pinkish-red colour, like that of a pig (also called piggy pink)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To give birth",
+     "ru": null,
+     "ex": "The black sow pigged at seven this morning."
+    },
+    {
+     "pos": "verb",
+     "def": "eat greedily",
+     "ru": null,
+     "ex": "They were pigging on the free food at the bar."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hog"
+    ],
+    "ant": [],
+    "fam": [
+     "piggy",
+     "piglet"
+    ],
+    "coll": [
+     "pigs eat",
+     "guinea pig",
+     "feed the pigs",
+     "pet pig",
+     "wild pig",
+     "sweat like a pig"
+    ]
+   }
+  },
+  {
+   "key": "A1:mouse",
+   "en": "mouse",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "мышь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Such a rodent that is of the genus Mus",
+     "ru": "мышь"
+    },
+    {
+     "pos": "noun",
+     "def": "A quiet or shy person",
+     "ru": "мышь; мышка",
+     "ex": "She's probably hiding in her room, she always does when we have company. She's our little mouse."
+    },
+    {
+     "pos": "noun",
+     "def": "Any mammal of the many rodent families (especially Muridae) that have a small body and a long tail",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An input device that is moved over a pad or other flat surface to produce a corresponding movement of a pointer on a graphical display",
+     "ru": "мышь; мышка",
+     "ex": "My mouse needs new batteries."
+    },
+    {
+     "pos": "verb",
+     "def": "If you mouse, you hunt for mice; you try to catch mice",
+     "ru": "ловить мышей"
+    },
+    {
+     "pos": "verb",
+     "def": "If you mouse, you move around with caution; you move like a mouse",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mousy",
+     "mousey"
+    ],
+    "coll": [
+     "mouse ear",
+     "mouse mat",
+     "pen mouse",
+     "sea mouse",
+     "catch mice",
+     "chase the mouse"
+    ]
+   }
+  },
+  {
+   "key": "A1:fifteen",
+   "en": "fifteen",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "пятнадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after fourteen (14) and before sixteen (16)",
+     "ru": "пятнадцать"
+    },
+    {
+     "pos": "noun",
+     "def": "An Irish traybake made with crushed digestive biscuits, marshmallows and glacé cherries combined with condensed milk and desiccated coconut",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:tooth",
+   "en": "tooth",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "зуб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A projection on the edge of a gear that meshes with similar projections on adjacent gears, or on the circumference of a cog that engages with a chain",
+     "ru": "зуб"
+    },
+    {
+     "pos": "noun",
+     "def": "hard bonelike structures in the jaws of vertebrates; used for biting and chewing or for attack and defense",
+     "ru": null,
+     "ex": "tooth decay"
+    },
+    {
+     "pos": "noun",
+     "def": "A sharp projection on the blade of a saw or similar implement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The property of resisting slippage when knotted",
+     "ru": null,
+     "ex": "Jute has more tooth than polypropylene."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide or furnish with teeth",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To indent; to jag",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fang",
+     "canine"
+    ],
+    "ant": [],
+    "fam": [
+     "toothy"
+    ],
+    "coll": [
+     "wisdom tooth",
+     "brush your teeth",
+     "sweet tooth",
+     "false teeth",
+     "tooth pulled",
+     "tooth hurts",
+     "tooth fairy",
+     "remove a tooth"
+    ]
+   }
+  }
+ ]
+}

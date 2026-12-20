@@ -1,0 +1,515 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:capital punishment",
+   "en": "capital punishment",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "смертная казнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "putting a condemned person to death",
+     "ru": "смертная казнь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "death penalty",
+     "execution",
+     "executing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fish tank",
+   "en": "fish tank",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "садок для рыбы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A container, usually made out of glass or acrylic, specifically designed for holding water and marine life",
+     "ru": "садок для рыбы",
+     "ex": "I sprinkled little flakes into the fish tank for the guppies to eat."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "aquarium",
+     "tank"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:deep water",
+   "en": "deep water",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "большая беда; глубокая вода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A difficult or embarrassing situation",
+     "ru": "большая беда; глубокая вода",
+     "ex": "You will be in deep water if you are found copying work from other students."
+    },
+    {
+     "pos": "noun",
+     "def": "Waters suitable for deep-draft ships, especially ocean-going",
+     "ru": "глубокая вода"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see deep, water",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:target language",
+   "en": "target language",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "язык перевода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The language into which a translation is done",
+     "ru": "язык перевода"
+    },
+    {
+     "pos": "noun",
+     "def": "The language a learner is attempting to acquire",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The machine language into which source code is to be compiled",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:foreign currency",
+   "en": "foreign currency",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "иностранная валюта; валюта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any currency that is in use in a foreign nation, and an authorized medium of circulation and the basis for record-keeping in that nation",
+     "ru": "иностранная валюта; валюта"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "foreign exchange"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grizzly bear",
+   "en": "grizzly bear",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "гризли",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "powerful brownish-yellow bear of the uplands of western North America",
+     "ru": "гризли"
+    },
+    {
+     "pos": "noun",
+     "def": "A dance of the early twentieth century in which dancers mimicked the movements of grizzly bears",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grizzly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:high tide",
+   "en": "high tide",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "прилив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The natural tide at its highest level for a particular tidal cycle at a certain place",
+     "ru": "прилив"
+    },
+    {
+     "pos": "noun",
+     "def": "the tide when the water is highest",
+     "ru": "прилив; половодье"
+    },
+    {
+     "pos": "noun",
+     "def": "A climax, culminating point or phase",
+     "ru": "кульминация"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:food chain",
+   "en": "food chain",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пищевая цепь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The feeding relationships between species in a biotic community",
+     "ru": "пищевая цепь"
+    },
+    {
+     "pos": "noun",
+     "def": "A hierarchy",
+     "ru": null,
+     "ex": "With my promotion this month I will continue my steady journey to the top of the food chain."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:solitary confinement",
+   "en": "solitary confinement",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "одиночное заключение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Forced isolation in a small space and the denial of contact with other persons, usually as a form of punishment for a prison inmate",
+     "ru": "одиночное заключение"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "solitary"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:death toll",
+   "en": "death toll",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "число жертв; количество погибших",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The number of dead as a result of a war, natural disaster or other incident",
+     "ru": "число жертв; количество погибших"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cocktail party",
+   "en": "cocktail party",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "коктейльная вечеринка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A party at which cocktails are served",
+     "ru": "коктейльная вечеринка"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:drawing room",
+   "en": "drawing room",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "купе; салон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A private room on a railroad sleeping car",
+     "ru": "купе; салон"
+    },
+    {
+     "pos": "noun",
+     "def": "a formal room where visitors can be received and entertained",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A multifunctional room that can be used for any purpose in a palace or castle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A levée where ladies are presented at court or to society",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stage fright",
+   "en": "stage fright",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "страх сцены; боязнь сцены",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of nervousness about performing some action in front of a group of people, on or off of a stage; nerves; a lack of self-assurance before an audience",
+     "ru": "страх сцены; боязнь сцены",
+     "ex": "I did some guest-speaking at the middle school last year, and I experienced some stage fright before and during my first presentation."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:money laundering",
+   "en": "money laundering",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "отмывание денег",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of engaging in transactions designed to obscure the origin of money, especially money that has been obtained illegally",
+     "ru": "отмывание денег"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sour cream",
+   "en": "sour cream",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "сметана",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cream which has been treated with a benign bacterium to turn it slightly sour, often used as a condiment, or a topping for baked potatoes",
+     "ru": "сметана"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:assembly line",
+   "en": "assembly line",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "конвейер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "mechanical system in a factory whereby an article is conveyed through sites at which successive operations are performed on it",
+     "ru": "конвейер"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "line"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pool table",
+   "en": "pool table",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "бильярдный стол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A table used for playing pool",
+     "ru": "бильярдный стол"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cold shoulder",
+   "en": "cold shoulder",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "холодный приём",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A deliberate act of disrespect; a slight or snub",
+     "ru": "холодный приём"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cut",
+     "snub"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pocket watch",
+   "en": "pocket watch",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "карманные часы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a watch that is carried in a small watch pocket",
+     "ru": "карманные часы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:crystal ball",
+   "en": "crystal ball",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "магический кристалл; хрустальный шар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A globe of glass or crystal that is used to foretell the future",
+     "ru": "магический кристалл; хрустальный шар",
+     "ex": "The psychic looked into the crystal ball and saw into the future."
+    },
+    {
+     "pos": "noun",
+     "def": "A manner or method of seeing into the future",
+     "ru": null,
+     "ex": "If her past is a crystal ball to her future, she will perhaps never be rich, even though she is a kind, hard-working person."
+    },
+    {
+     "pos": "noun",
+     "def": "One of the magickal tools of Wicca, used for divination and altar purposes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

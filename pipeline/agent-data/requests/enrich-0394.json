@@ -1,0 +1,802 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:unrealistic",
+   "en": "unrealistic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "нереалистичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unrealistic, it is not realistic",
+     "ru": "нереалистичный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "realistic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lame",
+   "en": "lame",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "хромой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are lame you are not able to walk well because of a problem with one's feet or legs. This term could sometimes cause offense",
+     "ru": "хромой",
+     "ex": "With the years, this horse has little by little gone lame."
+    },
+    {
+     "pos": "adj",
+     "def": "Unconvincing or unbelievable",
+     "ru": "слабый; неубедительный",
+     "ex": "He had a really lame excuse for missing the birthday party."
+    },
+    {
+     "pos": "adj",
+     "def": "Hobbling; limping; inefficient; imperfect",
+     "ru": "хромающий"
+    },
+    {
+     "pos": "adj",
+     "def": "Uncool, uninteresting, or unfunny",
+     "ru": "отстойный; беспонтовый",
+     "ex": "He kept telling these extremely lame jokes all night."
+    },
+    {
+     "pos": "noun",
+     "def": "A thin layer or plate of material, as in certain kinds of armor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A set of joined overlapping metal plates",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a person or animal) to become lame",
+     "ru": "калечить; увечить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "crippled",
+     "feeble"
+    ],
+    "ant": [],
+    "fam": [
+     "lameness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pickle",
+   "en": "pickle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "солёный огурец; соленье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any vegetable preserved in vinegar and consumed as relish",
+     "ru": "солёный огурец; соленье"
+    },
+    {
+     "pos": "noun",
+     "def": "The brine used for preserving food",
+     "ru": "рассол",
+     "ex": "This tub is filled with the pickle that we will put the small cucumbers into."
+    },
+    {
+     "pos": "noun",
+     "def": "vegetables (especially cucumbers) preserved in brine or vinegar",
+     "ru": null,
+     "ex": "A pickle goes well with a hamburger."
+    },
+    {
+     "pos": "noun",
+     "def": "A sweet, vinegary pickled chutney popular in Britain",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When a person pickles, he preserves food in a salt, vinegar, or sugar solution",
+     "ru": "солить; засаливать",
+     "ex": "We pickled the remainder of the crop."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove high-temperature scale and oxidation from metal with heated (often sulphuric) industrial acid",
+     "ru": null,
+     "ex": "The crew will pickle the fittings in the morning."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pick"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sheer",
+   "en": "sheer",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "чистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Downright; complete; pure",
+     "ru": "чистый",
+     "ex": "I think it is sheer genius to invent such a thing."
+    },
+    {
+     "pos": "adj",
+     "def": "Very thin or transparent",
+     "ru": null,
+     "ex": "Her light, sheer dress caught everyone’s attention."
+    },
+    {
+     "pos": "adj",
+     "def": "Used to emphasize the amount or degree of something",
+     "ru": "чистый; сущий",
+     "ex": "The army's sheer size made it impossible to resist."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is sheer is very steep, almost vertical",
+     "ru": null,
+     "ex": "It was a sheer drop of 180 feet."
+    },
+    {
+     "pos": "verb",
+     "def": "To swerve from a course",
+     "ru": "отклоняться от курса"
+    },
+    {
+     "pos": "noun",
+     "def": "A sheer curtain or fabric",
+     "ru": null,
+     "ex": "Use sheers to maximize natural light."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "absolute",
+     "downright",
+     "rank",
+     "thin"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sheer joy",
+     "sheer laziness"
+    ]
+   }
+  },
+  {
+   "key": "B2:eagerly",
+   "en": "eagerly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "горячо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done eagerly, it is done in an eager manner",
+     "ru": "горячо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "heartily"
+    ],
+    "ant": [],
+    "fam": [
+     "eager"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:adventurous",
+   "en": "adventurous",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "рискованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Full of risks; risky; liable to be in danger; requiring courage; rash",
+     "ru": "рискованный",
+     "ex": "take an adventurous viewpoint"
+    },
+    {
+     "pos": "adj",
+     "def": "An adventurous person is willing to take risks or to try out new methods",
+     "ru": "рискованный; авантюрный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hazardous",
+     "rash",
+     "presumptuous",
+     "daring"
+    ],
+    "ant": [
+     "safe"
+    ],
+    "fam": [
+     "adventure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:generalization",
+   "en": "generalization",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обобщение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of forming general concepts from specific instances by abstracting common properties",
+     "ru": "обобщение"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of reasoning from detailed facts to general principles",
+     "ru": "обобщение; генерализация"
+    },
+    {
+     "pos": "noun",
+     "def": "an idea or conclusion having general application",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An oversimplified or exaggerated conception, opinion, or image of the members of a group",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "induction"
+    ],
+    "ant": [
+     "specialization"
+    ],
+    "fam": [
+     "generalize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wilderness",
+   "en": "wilderness",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "глушь; целина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a wild and uninhabited area left in its natural condition",
+     "ru": "глушь; целина"
+    },
+    {
+     "pos": "noun",
+     "def": "A place other than land (for example, the air or sea) that is uncared for, and therefore devoted to disorder or wildness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An ornamental part of a garden or park cultivated with trees and often a maze to evoke a natural wilderness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Chiefly followed by of: a bewildering flock or throng; a large, often jumbled, collection of things",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "wild",
+     "wasteland"
+    ],
+    "ant": [
+     "civilization",
+     "civilisation"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:paddle",
+   "en": "paddle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "весло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A paddle is a short pole with a broad blade at one or both ends, it is used to propel a canoe or a small boat",
+     "ru": "весло"
+    },
+    {
+     "pos": "noun",
+     "def": "The use of a paddle to propel a boat; a session of paddling",
+     "ru": "гребля",
+     "ex": "We had a nice paddle this morning."
+    },
+    {
+     "pos": "noun",
+     "def": "A double-bladed version with blades at each end of the shaft is used for kayaking",
+     "ru": "весло"
+    },
+    {
+     "pos": "noun",
+     "def": "Time spent on paddling",
+     "ru": "лопасть; плица"
+    },
+    {
+     "pos": "verb",
+     "def": "If you paddle a boat, you propel it through water with a paddle or oar",
+     "ru": "грести"
+    },
+    {
+     "pos": "verb",
+     "def": "To row a boat with less than one's full capacity",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "oar"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leopard",
+   "en": "leopard",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "леопард; барс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A leopard is a type of large cat that has spots and lives in Africa and parts of Asia",
+     "ru": "леопард; барс"
+    },
+    {
+     "pos": "noun",
+     "def": "The male of the species P. pardus, as distinguished from a leopardess",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A similar-looking, large wild cat named after the leopard",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of several other types of cat, such as a snow leopard or clouded leopard",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:astonished",
+   "en": "astonished",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "удивленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are astonished, you are surprised or amazed",
+     "ru": "удивленный",
+     "ex": "utterly astonished"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "amazed",
+     "astounded",
+     "stunned"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:touchdown",
+   "en": "touchdown",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "приземление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A touchdown is the moment when an aircraft makes first contact with the ground during a landing",
+     "ru": "приземление",
+     "ex": "The passengers audibly relaxed at touchdown."
+    },
+    {
+     "pos": "noun",
+     "def": "A touchdown is a six-point score made when the ball enters the opponent's goal",
+     "ru": null,
+     "ex": "Today I scored my first touchdown."
+    },
+    {
+     "pos": "noun",
+     "def": "The moment of contact of a tornado with the ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A touchdown is the act of touching the ground with the ball behind the opponents' goal line, scoring a try",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:outta",
+   "en": "outta",
+   "pos": "prep",
+   "level": "B2",
+   "ru": "из",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Out of",
+     "ru": "из",
+     "ex": "I'm outta here!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:repeal",
+   "en": "repeal",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "аннулировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To repeal is to cancel something (usually a law)",
+     "ru": "аннулировать",
+     "ex": "to repeal a law"
+    },
+    {
+     "pos": "verb",
+     "def": "To recall; to summon (a person) again; to bring (a person) back from exile or banishment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To suppress; to repel",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of repealing",
+     "ru": "аннулирование"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "revoke",
+     "rescind",
+     "lift",
+     "reverse",
+     "overturn",
+     "vacate"
+    ],
+    "ant": [
+     "establish",
+     "legalize"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:interstate",
+   "en": "interstate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "автомагистраль; автострада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interstate is a freeway that is part of the Interstate Highway System",
+     "ru": "автомагистраль; автострада"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is interstate happens between two or more states or countries",
+     "ru": null,
+     "ex": "interstate commerce"
+    },
+    {
+     "pos": "adv",
+     "def": "Crossing states ",
+     "ru": "междуштатный; межштатный",
+     "ex": "The truck driver drove interstate to unload."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "state"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wholesale",
+   "en": "wholesale",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "оптом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a large quantity at a cheap price",
+     "ru": "оптом"
+    },
+    {
+     "pos": "adv",
+     "def": "Indiscriminately",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Wholesale is the sale of a large amount of an item to other businesses",
+     "ru": "оптовая торговля"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to sale in large quantities, for resale",
+     "ru": "оптовый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "retail"
+    ],
+    "fam": [
+     "whole",
+     "wholesaler"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:constituent",
+   "en": "constituent",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "составная часть; избиратель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A constituent is a part of a whole",
+     "ru": "составная часть; избиратель"
+    },
+    {
+     "pos": "noun",
+     "def": "A constituent is a resident of a place of an elected official",
+     "ru": "избиратель"
+    },
+    {
+     "pos": "noun",
+     "def": "A constituent is a usable element of a phrase or clause",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A functional element of a phrase or clause",
+     "ru": "составляющая"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is constituent, it is being part of a whole",
+     "ru": "имеющий право голоса"
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is constituent, they are given permission to make a constitution",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "element",
+     "component"
+    ],
+    "ant": [],
+    "fam": [
+     "constitute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:genus",
+   "en": "genus",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "род",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A taxon at this rank",
+     "ru": "род",
+     "ex": "In most cases, at subsequent mentions of the binomial name you can abbreviate the genus with no danger of confusing the reader."
+    },
+    {
+     "pos": "noun",
+     "def": "A group with common attributes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A category in the classification of organisms, ranking below family (Lat. familia) and above species",
+     "ru": null,
+     "ex": "All magnolias belong to the genus Magnolia."
+    },
+    {
+     "pos": "noun",
+     "def": "A natural number representing any of several related measures of the complexity of a given manifold or graph",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:awhile",
+   "en": "awhile",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "ненадолго; на некоторое время",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "For some time; for a short time",
+     "ru": "ненадолго; на некоторое время",
+     "ex": "Sit with me awhile."
+    },
+    {
+     "pos": "adv",
+     "def": "In the meantime; during an implicit ongoing process",
+     "ru": null,
+     "ex": "Can I get you a drink awhile?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:yearly",
+   "en": "yearly",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "ежегодный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is yearly happens once every year",
+     "ru": "ежегодный",
+     "ex": "Christmas is a yearly celebration."
+    },
+    {
+     "pos": "adj",
+     "def": "Over the course of one year",
+     "ru": null,
+     "ex": "a yearly income"
+    },
+    {
+     "pos": "adv",
+     "def": "Once a year",
+     "ru": "ежегодно"
+    },
+    {
+     "pos": "adv",
+     "def": "Every year",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is published once a year",
+     "ru": "ежегодник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "annual"
+    ],
+    "ant": [],
+    "fam": [
+     "year"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

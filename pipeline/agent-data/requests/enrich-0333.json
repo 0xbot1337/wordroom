@@ -1,0 +1,900 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:lease",
+   "en": "lease",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "аренда; лизинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lease is a contract granting use or occupation of property during a specified period in exchange for a specified rent",
+     "ru": "аренда; лизинг"
+    },
+    {
+     "pos": "noun",
+     "def": "An interest granting exclusive use of any thing, such as a car or boat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The contract or deed under which such an interest is granted",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The document containing such a contract or deed",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hold a lease as a tenant; to rent",
+     "ru": "арендовать",
+     "ex": "I'm leasing a small apartment in Runcorn for a month while I'm there for work."
+    },
+    {
+     "pos": "verb",
+     "def": "let for money",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "letting",
+     "rental"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lease giver"
+    ]
+   }
+  },
+  {
+   "key": "B2:motivated",
+   "en": "motivated",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "мотивированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Enthusiastic, especially about striving toward a goal",
+     "ru": "мотивированный",
+     "ex": "We're looking for a highly motivated individual who will fit into our fast-paced corporate culture."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unmotivated"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:showcase",
+   "en": "showcase",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "витрина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A case for displaying merchandise or valuable items",
+     "ru": "витрина"
+    },
+    {
+     "pos": "noun",
+     "def": "A setting, occasion, or medium for exhibiting something or someone, especially in an attractive or favorable aspect",
+     "ru": "витрина"
+    },
+    {
+     "pos": "verb",
+     "def": "To display, demonstrate, show, or present",
+     "ru": "демонстрировать; отображать",
+     "ex": "I think the demonstration really showcases the strengths of the software."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "window",
+     "display"
+    ],
+    "ant": [],
+    "fam": [
+     "show"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:donate",
+   "en": "donate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "жертвовать; давать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To donate something is to give it away for free to benefit someone or something else",
+     "ru": "жертвовать; давать",
+     "ex": "She donates 100 dollars to Red Cross every year."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "donation"
+    ],
+    "coll": [
+     "donate blood"
+    ]
+   }
+  },
+  {
+   "key": "B2:courtesy",
+   "en": "courtesy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вежливость; учтивость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Polite behavior",
+     "ru": "вежливость; учтивость",
+     "ex": "Please extend them the courtesy of your presence."
+    },
+    {
+     "pos": "noun",
+     "def": "A polite gesture or remark, especially as opposed to an obligation or standard practice",
+     "ru": "вежливость",
+     "ex": "I offered them a ride simply as a courtesy."
+    },
+    {
+     "pos": "noun",
+     "def": "Consent or agreement in spite of fact; indulgence",
+     "ru": "снисхождение",
+     "ex": "They call this pond a lake by courtesy only."
+    },
+    {
+     "pos": "noun",
+     "def": "Willingness or generosity in providing something needed",
+     "ru": null,
+     "ex": "They received free advertising through the courtesy of the local newspaper."
+    },
+    {
+     "pos": "adj",
+     "def": "Supplied free of charge",
+     "ru": "бесплатный",
+     "ex": "The event planners offered courtesy tickets for the reporters."
+    },
+    {
+     "pos": "adj",
+     "def": "Given or done as a polite gesture",
+     "ru": null,
+     "ex": "We paid a courtesy visit to the new neighbors."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "politeness"
+    ],
+    "ant": [
+     "discourtesy",
+     "rudeness"
+    ],
+    "fam": [
+     "court"
+    ],
+    "coll": [
+     "courtesy of",
+     "courtesy name",
+     "courtesy call"
+    ]
+   }
+  },
+  {
+   "key": "B2:consciousness",
+   "en": "consciousness",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сознание; сознательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Consciousness is a person's awareness or perception of something",
+     "ru": "сознание; сознательность"
+    },
+    {
+     "pos": "noun",
+     "def": "The state or trait of having cognition and sensation; cognition and sensation themselves",
+     "ru": null,
+     "ex": "To lose consciousness after striking one's head"
+    },
+    {
+     "pos": "noun",
+     "def": "Acute awareness (of something) and belief in its communal relevance",
+     "ru": null,
+     "ex": "the development of a feminist consciousness"
+    },
+    {
+     "pos": "noun",
+     "def": "having knowledge of",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "awareness",
+     "mind"
+    ],
+    "ant": [
+     "unconsciousness"
+    ],
+    "fam": [
+     "conscious"
+    ],
+    "coll": [
+     "lose consciousness",
+     "lost consciousness"
+    ]
+   }
+  },
+  {
+   "key": "B2:exhaust",
+   "en": "exhaust",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "выхлоп; истощать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The part of an engine or motor where burned gases or steam comes out",
+     "ru": "выхлоп"
+    },
+    {
+     "pos": "noun",
+     "def": "The steam let out of a cylinder after it has done its work there",
+     "ru": "выхлоп; выхлопные газы"
+    },
+    {
+     "pos": "noun",
+     "def": "A pipe or vent used to take bad air out of a room or closed space",
+     "ru": "выхлопные газы"
+    },
+    {
+     "pos": "noun",
+     "def": "An exhaust pipe, especially on a motor vehicle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use up completely",
+     "ru": "исчерпывать",
+     "ex": "The water was exhausted out of the well."
+    },
+    {
+     "pos": "verb",
+     "def": "To empty by using",
+     "ru": "истощить; истощать",
+     "ex": "to exhaust a well"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exhaustion",
+     "exhausted",
+     "exhausting",
+     "exhaustive"
+    ],
+    "coll": [
+     "exhaust pipe"
+    ]
+   }
+  },
+  {
+   "key": "B2:flexible",
+   "en": "flexible",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "гибкий; податливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of being flexed or bent without breaking; able to be turned or twisted without breaking",
+     "ru": "гибкий; податливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Willing or prone to give way to the influence of others; not invincibly rigid or obstinate",
+     "ru": "покладистый; податливый"
+    },
+    {
+     "pos": "adj",
+     "def": "capable of being changed",
+     "ru": "гибкий",
+     "ex": "a flexible language"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is flexible",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pliable",
+     "manageable"
+    ],
+    "ant": [
+     "inflexible",
+     "stiff",
+     "rigid",
+     "brittle"
+    ],
+    "fam": [
+     "flex",
+     "flexibility",
+     "flexibleness",
+     "flexibly"
+    ],
+    "coll": [
+     "flexible time",
+     "make flexible"
+    ]
+   }
+  },
+  {
+   "key": "B2:tumor",
+   "en": "tumor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "опухоль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tumor is an abnormal growth of tissue in a human or animal",
+     "ru": "опухоль",
+     "ex": "a benign tumor"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "neoplasm",
+     "growth",
+     "mass"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "brain tumor",
+     "tumor virus"
+    ]
+   }
+  },
+  {
+   "key": "B2:infected",
+   "en": "infected",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "заражённый; инфицированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An infected person or animal has an infection or disease",
+     "ru": "заражённый; инфицированный",
+     "ex": "The infected bodies were hastily piled up and burned."
+    },
+    {
+     "pos": "noun",
+     "def": "One who has an infection",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "septic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bankruptcy",
+   "en": "bankruptcy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "банкротство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A legally declared or recognized condition of insolvency of a person or organization",
+     "ru": "банкротство",
+     "ex": "The company ended up filing for bankruptcy."
+    },
+    {
+     "pos": "noun",
+     "def": "A rule in Tycoon where if the top player does not get first place that round, they instantly get last place",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "insolvency"
+    ],
+    "ant": [],
+    "fam": [
+     "bankrupt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:urban",
+   "en": "urban",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "городской",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "located in or characteristic of a city or city life",
+     "ru": "городской",
+     "ex": "urban life"
+    },
+    {
+     "pos": "adj",
+     "def": "Living in a city or town",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having authority or jurisdiction over a city or town",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "civic"
+    ],
+    "ant": [
+     "rural"
+    ],
+    "fam": [
+     "urbanity",
+     "urbanize",
+     "urbanization",
+     "urbanism"
+    ],
+    "coll": [
+     "urban legend",
+     "urban planning",
+     "urban myth"
+    ]
+   }
+  },
+  {
+   "key": "B2:interior",
+   "en": "interior",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "внутренняя часть; интерьер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interior is the inside of an enclosed structure",
+     "ru": "внутренняя часть; интерьер",
+     "ex": "The gardens are just divine, but the interior of the house are even more splendid."
+    },
+    {
+     "pos": "noun",
+     "def": "the region that is inside of something",
+     "ru": "внутренние районы страны",
+     "ex": "Sir Richard Burton explored far into the African interior."
+    },
+    {
+     "pos": "noun",
+     "def": "The set of all interior points of a set",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "The interior of something is located at the inner part of it",
+     "ru": "внутренний",
+     "ex": "the interior apartments of a house; the interior surface of a hollow ball"
+    },
+    {
+     "pos": "adj",
+     "def": "Remote from the limits, frontier, or shore; inland",
+     "ru": "внутренний",
+     "ex": "the interior parts of a region or country"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "inside"
+    ],
+    "ant": [
+     "exterior"
+    ],
+    "fam": [
+     "interiorize"
+    ],
+    "coll": [
+     "interior door",
+     "interior angle",
+     "interior design",
+     "interior minister"
+    ]
+   }
+  },
+  {
+   "key": "B2:infant",
+   "en": "infant",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "младенец; ребёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A very young human being, from birth to somewhere between six months and two years of age after birth, needing almost constant care and attention",
+     "ru": "младенец; ребёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A student in an infant school or the first part of a primary school",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A minor",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the earlier half of primary school education",
+     "ru": "детский"
+    },
+    {
+     "pos": "adj",
+     "def": "small, being near its source",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "baby",
+     "babe"
+    ],
+    "ant": [],
+    "fam": [
+     "infancy"
+    ],
+    "coll": [
+     "infant death",
+     "infant school",
+     "infant feeding"
+    ]
+   }
+  },
+  {
+   "key": "B2:flaw",
+   "en": "flaw",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "недостаток; изъян",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A crack or breach, a gap or fissure; a defect of continuity or cohesion",
+     "ru": "недостаток; изъян",
+     "ex": "There is a flaw in that knife."
+    },
+    {
+     "pos": "noun",
+     "def": "A defect, fault, or imperfection, especially one that is hidden",
+     "ru": "недостаток; изъян"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden burst or gust of wind of short duration; windflaw",
+     "ru": "шквал; порыв ветра"
+    },
+    {
+     "pos": "noun",
+     "def": "An inclusion, stain, or other defect of a diamond or other gemstone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To add a flaw to, to make imperfect or defective",
+     "ru": "испортить; портить"
+    },
+    {
+     "pos": "verb",
+     "def": "To become imperfect or defective; to crack or break",
+     "ru": "повредиться; повреждаться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fault",
+     "defect"
+    ],
+    "ant": [
+     "perfect"
+    ],
+    "fam": [
+     "flawless"
+    ],
+    "coll": [
+     "fundamental flaw"
+    ]
+   }
+  },
+  {
+   "key": "B2:mighty",
+   "en": "mighty",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "мощный; могущественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Very strong; possessing might",
+     "ru": "мощный; могущественный",
+     "ex": "He's a mighty wrestler, but you are faster than him."
+    },
+    {
+     "pos": "adj",
+     "def": "Very heavy and powerful",
+     "ru": null,
+     "ex": "Thor swung his mighty hammer."
+    },
+    {
+     "pos": "adj",
+     "def": "Very large; hefty",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Excellent, extremely good",
+     "ru": null,
+     "ex": "Tonight's a mighty opportunity to have a party."
+    },
+    {
+     "pos": "adv",
+     "def": "Very; to a high degree",
+     "ru": "очень",
+     "ex": "You can leave that food in your locker for the weekend, but it's going to smell mighty bad when you come back on Monday."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "might",
+     "mightiness",
+     "mightily"
+    ],
+    "coll": [
+     "mighty dollar"
+    ]
+   }
+  },
+  {
+   "key": "B2:revolution",
+   "en": "revolution",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "революция; переворот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A political upheaval in a government or state characterized by great change",
+     "ru": "революция; переворот",
+     "ex": "The revolution had completely transformed the monarchy into a republic."
+    },
+    {
+     "pos": "noun",
+     "def": "The popular removal and replacement of a government, especially by sudden violent action",
+     "ru": "революция; переворот"
+    },
+    {
+     "pos": "noun",
+     "def": "Rotation: the turning of an object around an axis, one complete turn of an object during rotation",
+     "ru": "оборот; вращение"
+    },
+    {
+     "pos": "noun",
+     "def": "A revolution is a sudden significant change",
+     "ru": "революция",
+     "ex": "the AI revolution"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "revolutionary",
+     "revolt",
+     "revolve",
+     "revolutionize"
+    ],
+    "coll": [
+     "green revolution",
+     "industrial revolution"
+    ]
+   }
+  },
+  {
+   "key": "B2:freak",
+   "en": "freak",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "выходить из себя",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To react extremely or irrationally, usually under distress or discomposure",
+     "ru": "выходить из себя"
+    },
+    {
+     "pos": "noun",
+     "def": "a person or animal that is markedly unusual or deformed",
+     "ru": "фрик",
+     "ex": "The two-headed calf was a freak."
+    },
+    {
+     "pos": "noun",
+     "def": "An enthusiast, or person who has an obsession with, or extreme knowledge of, something",
+     "ru": "чудак; фанатик",
+     "ex": "Bob's a real video-game freak. He owns every games console of the last ten years."
+    },
+    {
+     "pos": "adj",
+     "def": "Strange, weird, unexpected",
+     "ru": "необычный",
+     "ex": "a freak genius"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "weird"
+    ],
+    "ant": [],
+    "fam": [
+     "freaky"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:drain",
+   "en": "drain",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "слив; сток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A drain is a hole, sometimes in the bottom of a basin, to let water flow out, and a pipe attached to the hole",
+     "ru": "слив; сток"
+    },
+    {
+     "pos": "noun",
+     "def": "Something consuming resources and providing nothing in return",
+     "ru": "утечка; убыль",
+     "ex": "That rental property is a drain on our finances."
+    },
+    {
+     "pos": "noun",
+     "def": "A natural or artificial watercourse which drains a tract of land",
+     "ru": null,
+     "ex": ";;Saganing Drain, Vermuyden's Drain, the South Drain river, Najafgarh drain"
+    },
+    {
+     "pos": "noun",
+     "def": "A conduit allowing liquid to flow out of an otherwise contained volume; a plughole (UK)",
+     "ru": null,
+     "ex": "The drain in the kitchen sink is clogged."
+    },
+    {
+     "pos": "verb",
+     "def": "To lose liquid",
+     "ru": "течь; протекать",
+     "ex": "The clogged sink drained slowly."
+    },
+    {
+     "pos": "verb",
+     "def": "flow off gradually",
+     "ru": "спустить; спускать",
+     "ex": "Please drain the sink. It’s full of dirty water."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "drainage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "brain drain",
+     "drain basket",
+     "drain system",
+     "drain cleaner",
+     "drain the swamp"
+    ]
+   }
+  },
+  {
+   "key": "B2:originate",
+   "en": "originate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "возникать; создавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "bring into being",
+     "ru": "возникать; создавать",
+     "ex": "Einstein originated the theory of relativity."
+    },
+    {
+     "pos": "verb",
+     "def": "If a person or thing originates from something, they come from or are created by that thing",
+     "ru": "произойти; происходить",
+     "ex": "The scheme originated with the governor and council."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grow",
+     "rise",
+     "develop",
+     "arise",
+     "begin",
+     "coin"
+    ],
+    "ant": [
+     "end",
+     "terminate"
+    ],
+    "fam": [
+     "origin",
+     "originator"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

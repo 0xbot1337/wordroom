@@ -1,0 +1,933 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:assembly",
+   "en": "assembly",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "собрание; сборка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A set of pieces that work together in unison as a mechanism or device",
+     "ru": "собрание; сборка",
+     "ex": "In order to change the bearing, you must first remove the gearbox assembly."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of making something by putting parts together",
+     "ru": "монтаж; сборка",
+     "ex": "instructions for assembly"
+    },
+    {
+     "pos": "noun",
+     "def": "A congregation of people in one place for a purpose",
+     "ru": "собрание; линейка",
+     "ex": "school assembly"
+    },
+    {
+     "pos": "noun",
+     "def": "A legislative body",
+     "ru": "собрание; ассамблея",
+     "ex": "the General Assembly of the United Nations"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "disassembly"
+    ],
+    "fam": [
+     "assemble",
+     "assemblyman",
+     "disassembly"
+    ],
+    "coll": [
+     "assembly hall",
+     "assembly line",
+     "assembly plant"
+    ]
+   }
+  },
+  {
+   "key": "B2:closure",
+   "en": "closure",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "закрытие; окончание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A closure is an event that signifies an ending of something",
+     "ru": "закрытие; окончание"
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of completeness; the experience of an emotional conclusion, usually to a difficult period",
+     "ru": null,
+     "ex": "to find emotional closure"
+    },
+    {
+     "pos": "noun",
+     "def": "A closure is the act of shutting or closing something temporarily or permanently",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of shutting; a closing",
+     "ru": null,
+     "ex": "the closure of a door, or of a chink"
+    },
+    {
+     "pos": "verb",
+     "def": "To end the parliamentary debate on (an issue) by closure",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "closing"
+    ],
+    "ant": [],
+    "fam": [
+     "close",
+     "foreclosure"
+    ],
+    "coll": [
+     "law of closure",
+     "temporary closure"
+    ]
+   }
+  },
+  {
+   "key": "B2:rental",
+   "en": "rental",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "аренда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rental is something that is rented",
+     "ru": "аренда",
+     "ex": "It's just a rental, so I don't need to take very good care of it."
+    },
+    {
+     "pos": "noun",
+     "def": "Rental is the money paid for rent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A business that rents out something to its customers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Rental is the act of renting something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to rent",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to renting",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "letting",
+     "lease"
+    ],
+    "ant": [],
+    "fam": [
+     "rent"
+    ],
+    "coll": [
+     "car rental"
+    ]
+   }
+  },
+  {
+   "key": "B2:friendly",
+   "en": "friendly",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "дружелюбный; дружеский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Generally warm, approachable and easy to relate with in character",
+     "ru": "дружелюбный; дружеский",
+     "ex": "Your cat seems very friendly."
+    },
+    {
+     "pos": "adj",
+     "def": "characteristic of or befitting a friend",
+     "ru": "товарищеский; дружественный",
+     "ex": "He gave a friendly smile."
+    },
+    {
+     "pos": "adj",
+     "def": "Without any hostility",
+     "ru": "товарищеский; дружественный",
+     "ex": "a friendly competition"
+    },
+    {
+     "pos": "adj",
+     "def": "easy to understand or use",
+     "ru": null,
+     "ex": "a user-friendly software program"
+    },
+    {
+     "pos": "noun",
+     "def": "A game which is of no consequence in terms of ranking, betting, etc",
+     "ru": null,
+     "ex": "This match is merely a friendly, so don't worry too much about it."
+    },
+    {
+     "pos": "noun",
+     "def": "A person or entity on the same side as one's own in a conflict",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "In a friendly manner; like a friend",
+     "ru": "дружелюбно; приветливо"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hostile",
+     "unfriendly"
+    ],
+    "fam": [
+     "friend",
+     "friendliness"
+    ],
+    "coll": [
+     "environmentally friendly",
+     "friendly atmosphere",
+     "friendly interviewer"
+    ]
+   }
+  },
+  {
+   "key": "B2:commander",
+   "en": "commander",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "командир; коммандер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commander is a person who controls and directs an organization",
+     "ru": "командир; коммандер"
+    },
+    {
+     "pos": "noun",
+     "def": "a commissioned naval officer who ranks above a lieutenant commander and below a captain",
+     "ru": "капитан третьего ранга; коммандер"
+    },
+    {
+     "pos": "noun",
+     "def": "One who exercises control and direction over a group of persons",
+     "ru": "начальник; командир"
+    },
+    {
+     "pos": "noun",
+     "def": "A designation or rank in certain non-military organizations such as NASA and various police forces",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "commandant",
+     "commanding officer"
+    ],
+    "ant": [],
+    "fam": [
+     "command",
+     "commandership"
+    ],
+    "coll": [
+     "naval commander",
+     "commander in chief",
+     "lieutenant commander",
+     "supreme commander"
+    ]
+   }
+  },
+  {
+   "key": "B2:pulse",
+   "en": "pulse",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пульс; ритм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Each beat of the arteries or heart",
+     "ru": "пульс; ритм",
+     "ex": "Her pulse was thready and weak."
+    },
+    {
+     "pos": "noun",
+     "def": "A beat or throb; also, a repeated sequence of such beats or throbs",
+     "ru": "импульс"
+    },
+    {
+     "pos": "noun",
+     "def": "The rate of this beat as an indication of a person's health",
+     "ru": null,
+     "ex": "Her pulse was 110 at 8 a.m."
+    },
+    {
+     "pos": "noun",
+     "def": "The focus of energy or vigour of an activity, place, or thing; also, the feeling of bustle, busyness, or energy in a place; the heartbeat",
+     "ru": null,
+     "ex": "You can really feel the pulse of the city in this district."
+    },
+    {
+     "pos": "verb",
+     "def": "To emit or impel (something) in pulses or waves",
+     "ru": "биться"
+    },
+    {
+     "pos": "verb",
+     "def": "To operate a food processor on (some ingredient) in short bursts, to break it up without liquidizing it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "impulse",
+     "pulsing"
+    ],
+    "ant": [],
+    "fam": [
+     "pulsate"
+    ],
+    "coll": [
+     "femoral pulse"
+    ]
+   }
+  },
+  {
+   "key": "B2:qualification",
+   "en": "qualification",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "квалификация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ability or attribute that aids someone's chances of qualifying for something; specifically, completed professional training",
+     "ru": "квалификация",
+     "ex": "What are your qualifications for this job?"
+    },
+    {
+     "pos": "noun",
+     "def": "A qualification is something you add to an idea that limits its effect or meaning",
+     "ru": "оговорка",
+     "ex": "I accept your offer, but with the following qualification."
+    },
+    {
+     "pos": "noun",
+     "def": "A certificate, diploma, or degree awarded after successful completion of a course, training, or exam",
+     "ru": "диплом; сертификат"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of qualifying for a position, achievement etc",
+     "ru": null,
+     "ex": "Qualification for this organization is extraordinarily difficult."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "making"
+    ],
+    "ant": [],
+    "fam": [
+     "qualify",
+     "disqualification"
+    ],
+    "coll": [
+     "paper qualification syndrome"
+    ]
+   }
+  },
+  {
+   "key": "B2:ritual",
+   "en": "ritual",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ритуал; обряд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rite; a repeated set of actions, especially in religious contexts (that is, a service)",
+     "ru": "ритуал; обряд",
+     "ex": "The priests carried out the religious ritual carefully."
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is ritual is related to a ritual or rite",
+     "ru": "ритуальный; обрядовый",
+     "ex": "They performed the ritual lighting of the candles."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rite"
+    ],
+    "ant": [],
+    "fam": [
+     "ritualize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wreck",
+   "en": "wreck",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "авария; обломки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wreck is what is left of something that has been seriously damaged",
+     "ru": "авария; обломки"
+    },
+    {
+     "pos": "noun",
+     "def": "Something or someone that has been ruined",
+     "ru": null,
+     "ex": "He was an emotional wreck after the death of his wife."
+    },
+    {
+     "pos": "noun",
+     "def": "The remains of something that has been severely damaged or worn down",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an accident that destroys a ship at sea",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To ruin or dilapidate",
+     "ru": "разрушать"
+    },
+    {
+     "pos": "verb",
+     "def": "To destroy violently; to cause severe damage to something, to a point where it no longer works, or is useless",
+     "ru": null,
+     "ex": "He wrecked the car in a collision."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "make",
+     "build",
+     "produce",
+     "construct"
+    ],
+    "fam": [
+     "wrecker",
+     "wreckage"
+    ],
+    "coll": [
+     "car wreck"
+    ]
+   }
+  },
+  {
+   "key": "B2:devoted",
+   "en": "devoted",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "преданный; верный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is devoted, they are dedicated or loyal",
+     "ru": "преданный; верный"
+    },
+    {
+     "pos": "adj",
+     "def": "zealous in devotion or affection",
+     "ru": "верный; преданный"
+    },
+    {
+     "pos": "adj",
+     "def": "Strongly emotionally attached; very fond of someone or something",
+     "ru": null,
+     "ex": "Bob and Sara are devoted to their children."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "devotedness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sack",
+   "en": "sack",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "уволить; увольнять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "put in a sack",
+     "ru": "уволить; увольнять",
+     "ex": "Help me sack the groceries."
+    },
+    {
+     "pos": "verb",
+     "def": "If the company sacks you, they end your job; they fire you",
+     "ru": "уволить; увольнять",
+     "ex": "He was sacked last September."
+    },
+    {
+     "pos": "verb",
+     "def": "To plunder or pillage a captured town or city",
+     "ru": null,
+     "ex": "The barbarians sacked Rome in 410 CE."
+    },
+    {
+     "pos": "verb",
+     "def": "To bear or carry in a sack upon the back or the shoulders",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bag; especially a large bag of strong, coarse material for storage and handling of various commodities, such as potatoes, coal, coffee",
+     "ru": "мешок; куль"
+    },
+    {
+     "pos": "noun",
+     "def": "To sack is to plunder and pillage a captured town or city",
+     "ru": "разграбление; грабёж",
+     "ex": "the sack of Rome"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fire",
+     "plunder"
+    ],
+    "ant": [
+     "lose",
+     "hire"
+    ],
+    "fam": [
+     "sacking"
+    ],
+    "coll": [
+     "hit the sack",
+     "give the sack"
+    ]
+   }
+  },
+  {
+   "key": "B2:addiction",
+   "en": "addiction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зависимость; аддикция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Addiction is the state of being addicted",
+     "ru": "зависимость; аддикция"
+    },
+    {
+     "pos": "noun",
+     "def": "A habit or practice that damages, jeopardizes or shortens one's life but when ceased causes trauma",
+     "ru": "зависимость; пагубная привычка"
+    },
+    {
+     "pos": "noun",
+     "def": "A pathological relationship to mood altering experience that has life damaging consequences",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dependence",
+     "dependency",
+     "dependance",
+     "habituation"
+    ],
+    "ant": [],
+    "fam": [
+     "addict"
+    ],
+    "coll": [
+     "drug addiction",
+     "heroin addiction",
+     "addiction studies",
+     "alcohol addiction",
+     "cocaine addiction"
+    ]
+   }
+  },
+  {
+   "key": "B2:dismiss",
+   "en": "dismiss",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "увольнять; отклонять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you dismiss someone from a company, you fire and end the employment of the person, causing the person to become unemployed",
+     "ru": "увольнять; отклонять",
+     "ex": "The company dismissed me after less than a year."
+    },
+    {
+     "pos": "verb",
+     "def": "When you dismiss someone, you order the person to leave",
+     "ru": "отпускать",
+     "ex": "The soldiers were dismissed after the parade."
+    },
+    {
+     "pos": "verb",
+     "def": "To dismiss something is to refuse or reject it",
+     "ru": "отклонять",
+     "ex": "The court dismissed the case."
+    },
+    {
+     "pos": "verb",
+     "def": "To dispel; to rid one’s mind of",
+     "ru": null,
+     "ex": "He dismissed all thoughts of acting again."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ignore",
+     "discount",
+     "disregard"
+    ],
+    "ant": [],
+    "fam": [
+     "dismissal",
+     "dismissive",
+     "dismission",
+     "dismissible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:supplier",
+   "en": "supplier",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "поставщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A supplier is someone who supplies something. Most often, this is a company that supplies another company with things it needs",
+     "ru": "поставщик"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who assists (sets up) a goal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "provider"
+    ],
+    "ant": [],
+    "fam": [
+     "supply"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:colonial",
+   "en": "colonial",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "колониальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is colonial, it is related to a colony",
+     "ru": "колониальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to a period when a country or territory was a colony",
+     "ru": "колониальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the style of architecture prevalent at about the time of the Revolution",
+     "ru": "колониальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the ideals of colonialism",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person from a country that is or was controlled by another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A house that is built in a style reminiscent of the period of the colonization of New England",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "colony",
+     "colonialism",
+     "colonialist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:preliminary",
+   "en": "preliminary",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "предварительный; подготовительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is preliminary, it is a preparation for a main matter",
+     "ru": "предварительный; подготовительный",
+     "ex": "These are just the preliminary results."
+    },
+    {
+     "pos": "noun",
+     "def": "A preliminary is a preparation for a main matter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a series of sports events that determine the finalists",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "initial",
+     "preparatory",
+     "introductory",
+     "prior"
+    ],
+    "ant": [
+     "final",
+     "definitive"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:embassy",
+   "en": "embassy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "посольство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A temporary mission representing a sovereign state",
+     "ru": "посольство"
+    },
+    {
+     "pos": "noun",
+     "def": "An organization or group of officials who permanently represent a sovereign state in a second sovereign state or with respect to an international organization…",
+     "ru": null,
+     "ex": "The American embassy to France is located in Paris."
+    },
+    {
+     "pos": "noun",
+     "def": "The function or job of an ambassador",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The official office and living area of one country in another country. Such as an ambassador",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:solo",
+   "en": "solo",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "одиночный; самостоятельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is done solo, you do it without a companion",
+     "ru": "одиночный; самостоятельный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or relating to, a musical solo",
+     "ru": "соло; сольный"
+    },
+    {
+     "pos": "noun",
+     "def": "A solo is a piece of music for one performer",
+     "ru": "соло"
+    },
+    {
+     "pos": "noun",
+     "def": "A solo is something that is done by one person alone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you solo, you perform a solo",
+     "ru": "солировать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "soloist"
+    ],
+    "coll": [
+     "free solo"
+    ]
+   }
+  },
+  {
+   "key": "B2:migration",
+   "en": "migration",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "миграция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A migration is a large movement, usually of people or animals, to a new living place",
+     "ru": "миграция"
+    },
+    {
+     "pos": "noun",
+     "def": "Seasonal moving of animals, as mammals, birds or fish, especially between breeding and non-breeding areas",
+     "ru": "миграция"
+    },
+    {
+     "pos": "noun",
+     "def": "Movement in general",
+     "ru": null,
+     "ex": "The migration of lead from a can to the food inside it can cause lead poisoning."
+    },
+    {
+     "pos": "noun",
+     "def": "Instance of changing a platform from an environment to another one",
+     "ru": "миграция"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "migrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:surveillance",
+   "en": "surveillance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наблюдение; надзор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Surveillance is the close observation or monitoring of a person or group",
+     "ru": "наблюдение; надзор"
+    },
+    {
+     "pos": "noun",
+     "def": "Continuous monitoring of disease occurrence for example",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Systematic observation of places and people by visual, aural, electronic, photographic or other means",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In criminal law, an investigation process by which police gather evidence about crimes, or suspected crime, through continued observation of persons or places",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "electronic surveillance"
+    ]
+   }
+  }
+ ]
+}

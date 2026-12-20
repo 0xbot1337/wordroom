@@ -1,0 +1,850 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:depressing",
+   "en": "depressing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "унылый; депрессивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is depressing it makes you sad",
+     "ru": "унылый; депрессивный",
+     "ex": "The television news was depressing, so rather than start crying I turned it off."
+    },
+    {
+     "pos": "adj",
+     "def": "Causing a reduction in economic activity",
+     "ru": null,
+     "ex": "The policy may have a depressing effect on some branches of industry."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "cheerful"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:accidental",
+   "en": "accidental",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "случайный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Accidental means done unintentionally; inadvertently, not on purpose; not deliberately",
+     "ru": "случайный",
+     "ex": "The discovery was purely accidental."
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to accident and not essence; thus, inessential; incidental; secondary",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Occurring sometimes, by chance; occasional",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Nonessential to something's inherent nature (especially in Aristotelian thought)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A property which is not essential; a nonessential; anything happening accidentally",
+     "ru": "случайность"
+    },
+    {
+     "pos": "noun",
+     "def": "Those fortuitous effects produced by luminous rays falling on certain objects so that some parts stand forth in abnormal brightness and other parts are cast…",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inadvertent",
+     "incidental",
+     "accident"
+    ],
+    "ant": [],
+    "fam": [
+     "accidentally"
+    ],
+    "coll": [
+     "accidental death",
+     "accidental property"
+    ]
+   }
+  },
+  {
+   "key": "B1:primary school",
+   "en": "primary school",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "начальная школа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a school for young children; usually the first 6 or 8 grades",
+     "ru": "начальная школа",
+     "ex": "The child's mother was tearful as he boarded the bus for his first day of primary school."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sticky",
+   "en": "sticky",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "липкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Tending to stick; able to adhere via the drying of a viscous substance",
+     "ru": "липкий",
+     "ex": "Is this tape sticky enough to stay on that surface?"
+    },
+    {
+     "pos": "adj",
+     "def": "Difficult, awkward",
+     "ru": null,
+     "ex": "This is a sticky situation. We could be in this for weeks if we're not careful."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a death: unpleasant, grisly",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "hot or warm and humid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sticky note, such as a post-it note",
+     "ru": null,
+     "ex": "Her desk is covered with yellow stickies."
+    },
+    {
+     "pos": "noun",
+     "def": "A small adhesive particle found in wastepaper",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fix (a discussion thread) at the top of the list of topics or threads so as to keep it in view",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gummy",
+     "viscous",
+     "pasty",
+     "adhesive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sticky end",
+     "sticky bit",
+     "sticky situation",
+     "sticky note",
+     "sticky tape"
+    ]
+   }
+  },
+  {
+   "key": "B1:uncover",
+   "en": "uncover",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "снимать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you uncover something, you remove the cover from it",
+     "ru": "снимать",
+     "ex": "The model railway was uncovered."
+    },
+    {
+     "pos": "verb",
+     "def": "If you uncover something, you reveal the identity of it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To show openly; to disclose; to reveal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove one's hat or cap as a mark of respect",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "expose"
+    ],
+    "ant": [
+     "cover"
+    ],
+    "fam": [
+     "cover"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:librarian",
+   "en": "librarian",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "библиотекарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A librarian is a person who manages a library",
+     "ru": "библиотекарь"
+    },
+    {
+     "pos": "noun",
+     "def": "One who cares for the publications, files etc. in a library, whether staff or volunteer",
+     "ru": "библиотекарь"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who processes and organizes information",
+     "ru": "библиотекарь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "library"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:chaos",
+   "en": "chaos",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хаос; беспорядок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Chaos is a state of disorder or confusion",
+     "ru": "хаос; беспорядок",
+     "ex": "to descend into chaos"
+    },
+    {
+     "pos": "noun",
+     "def": "The unordered state of matter in classical accounts of cosmogony",
+     "ru": "хаос"
+    },
+    {
+     "pos": "noun",
+     "def": "A behavior of iterative nonlinear systems in which arbitrarily small variations in initial conditions become magnified over time",
+     "ru": "хаос"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the two metaphysical forces of the world in some fantasy settings, as opposed to law",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "pandemonium",
+     "bedlam",
+     "topsy-turvydom",
+     "topsy-turvyness"
+    ],
+    "ant": [
+     "order"
+    ],
+    "fam": [
+     "chaotic",
+     "chaotically"
+    ],
+    "coll": [
+     "chaos magic",
+     "controlled chaos",
+     "chaos cooking"
+    ]
+   }
+  },
+  {
+   "key": "B1:sophomore",
+   "en": "sophomore",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "второкурсник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A student in his or her second year in a college or university, or the second year in a four-year high school",
+     "ru": "второкурсник",
+     "ex": "She was very mature for a sophomore and had several friends who were juniors or even seniors."
+    },
+    {
+     "pos": "noun",
+     "def": "A three-year-old horse",
+     "ru": null,
+     "ex": "The filly had looked promising as a sophomore, but concerns over her health had prompted the owner to pull her from the season’s early races."
+    },
+    {
+     "pos": "adj",
+     "def": "The second thing in a series, especially an artist's second album or the second of four years in high school or college",
+     "ru": "второй",
+     "ex": "The band’s sophomore album built upon the success of their debut release, catapulting them to megastardom."
+    },
+    {
+     "pos": "adj",
+     "def": "Sophomoric",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sparkle",
+   "en": "sparkle",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сверкание; искорка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Brilliance; luster",
+     "ru": "сверкание; искорка",
+     "ex": "the sparkle of a diamond"
+    },
+    {
+     "pos": "noun",
+     "def": "A sparkle is a small spark",
+     "ru": "искорка"
+    },
+    {
+     "pos": "noun",
+     "def": "Liveliness; vivacity",
+     "ru": null,
+     "ex": "the sparkle of his conversation over dinner"
+    },
+    {
+     "pos": "noun",
+     "def": "Sparkle is how shiny something is",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "emit or produce sparks",
+     "ru": "искриться",
+     "ex": "The wood was sparkling in the bonfire."
+    },
+    {
+     "pos": "verb",
+     "def": "If something sparkles, then it shines and gives off sparks",
+     "ru": null,
+     "ex": "The stars sparkle in the sky."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "spark",
+     "twinkle",
+     "light",
+     "shine",
+     "glitter",
+     "flash"
+    ],
+    "ant": [],
+    "fam": [
+     "sparkly",
+     "sparkling"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:violently",
+   "en": "violently",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "сильно; неистово",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens violently, it happens in a very strong or vigorous manner",
+     "ru": "сильно; неистово",
+     "ex": "I found myself violently disagreeing with him."
+    },
+    {
+     "pos": "adv",
+     "def": "in a violent manner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "violent"
+    ],
+    "coll": [
+     "shake violently"
+    ]
+   }
+  },
+  {
+   "key": "B1:golfer",
+   "en": "golfer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "игрок в гольф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A golfer is someone who plays the outdoor game of golf",
+     "ru": "игрок в гольф"
+    },
+    {
+     "pos": "noun",
+     "def": "One who takes part in code golf or regex golf",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "golf"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:jewel",
+   "en": "jewel",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "драгоценность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a precious or semiprecious stone incorporated into a piece of jewelry",
+     "ru": "драгоценность"
+    },
+    {
+     "pos": "noun",
+     "def": "A valuable gem; a precious stone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything precious or valuable",
+     "ru": "драгоценность",
+     "ex": "Galveston was the jewel of Texas prior to the hurricane."
+    },
+    {
+     "pos": "noun",
+     "def": "A bearing for a pivot in a watch, formed of a crystal or precious stone",
+     "ru": "камень"
+    },
+    {
+     "pos": "verb",
+     "def": "To bejewel; to decorate or bedeck with jewels or gems",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gem",
+     "gemstone"
+    ],
+    "ant": [],
+    "fam": [
+     "jeweler",
+     "jewelry"
+    ],
+    "coll": [
+     "jewel case",
+     "jewel box",
+     "crown jewels"
+    ]
+   }
+  },
+  {
+   "key": "B1:cabbage",
+   "en": "cabbage",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "капуста",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cabbage is a green, round vegetable",
+     "ru": "капуста",
+     "ex": "Cabbage is good for you."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various cultivars of the species Brassica oleracea",
+     "ru": "капуста; кочанная капуста"
+    },
+    {
+     "pos": "noun",
+     "def": "An edible plant (Brassica oleracea var. capitata) having a head of green leaves",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Money",
+     "ru": "капуста"
+    },
+    {
+     "pos": "verb",
+     "def": "To form a head like that of the cabbage",
+     "ru": null,
+     "ex": "to make lettuce cabbage"
+    },
+    {
+     "pos": "verb",
+     "def": "To embezzle or purloin; to pilfer, to steal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cole",
+     "greens"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "water cabbage",
+     "cabbage head",
+     "red cabbage"
+    ]
+   }
+  },
+  {
+   "key": "B1:souvenir",
+   "en": "souvenir",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сувенир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something of sentimental value",
+     "ru": "сувенир"
+    },
+    {
+     "pos": "verb",
+     "def": "To take (something) as a souvenir, especially illicitly, for example during wartime",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "memento",
+     "token",
+     "relic",
+     "memorabilia"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:lettuce",
+   "en": "lettuce",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "салат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Lettuce is a round green vegetable",
+     "ru": "салат",
+     "ex": "I’ll have a ham sandwich with lettuce and tomato."
+    },
+    {
+     "pos": "noun",
+     "def": "leaves of any of various plants of Lactuca sativa",
+     "ru": "салат; салат-латук"
+    },
+    {
+     "pos": "noun",
+     "def": "United States paper currency; dollars",
+     "ru": "капуста",
+     "ex": "Twenty dollars an hour? That's a lot of lettuce!"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong yellow-green color, like that of lettuce (also called lettuce green)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sugar",
+     "bread",
+     "scratch",
+     "dough",
+     "cabbage",
+     "kale"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "water lettuce",
+     "sea lettuce"
+    ]
+   }
+  },
+  {
+   "key": "B1:cucumber",
+   "en": "cucumber",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "огурец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The edible fruit of this plant, having a green rind and crisp white flesh",
+     "ru": "огурец"
+    },
+    {
+     "pos": "noun",
+     "def": "A cucumber is a type of vine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is calm and self-possessed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:dull",
+   "en": "dull",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "скучный; тупой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking the ability to cut easily; not sharp",
+     "ru": "скучный; тупой",
+     "ex": "All these knives are dull."
+    },
+    {
+     "pos": "adj",
+     "def": "A dull person is boring and not interesting",
+     "ru": "скучный",
+     "ex": "He sat through the dull lecture and barely stayed awake."
+    },
+    {
+     "pos": "adj",
+     "def": "Not shiny; having a matte finish or no particular luster or brightness",
+     "ru": "тусклый; матовый",
+     "ex": "Choose a dull finish to hide fingerprints."
+    },
+    {
+     "pos": "adj",
+     "def": "slow to learn or understand; lacking intellectual acuity",
+     "ru": "тупой; глупый"
+    },
+    {
+     "pos": "verb",
+     "def": "When you dull something, you make it softer or less sharp",
+     "ru": "тупить; иступить",
+     "ex": "Years of misuse have dulled the tools."
+    },
+    {
+     "pos": "verb",
+     "def": "make dull or blunt",
+     "ru": "притуплять",
+     "ex": "He drinks to dull the pain."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "blunt",
+     "stupid",
+     "foolish",
+     "sluggish",
+     "obtuse"
+    ],
+    "ant": [
+     "bright",
+     "sharp",
+     "lively",
+     "smart"
+    ],
+    "fam": [
+     "dullness"
+    ],
+    "coll": [
+     "dull fish"
+    ]
+   }
+  },
+  {
+   "key": "B1:meditate",
+   "en": "meditate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "медитировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To contemplate; to keep the mind fixed upon something; to study",
+     "ru": "медитировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To sit or lie down and come to a deep rest while still remaining conscious",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To consider; to reflect on",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "contemplate",
+     "reflect",
+     "muse",
+     "speculate",
+     "ponder",
+     "mull"
+    ],
+    "ant": [],
+    "fam": [
+     "meditation",
+     "meditative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:proverb",
+   "en": "proverb",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пословица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A commonly used sentence expressing popular wisdom",
+     "ru": "пословица"
+    },
+    {
+     "pos": "verb",
+     "def": "To write or utter proverbs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To name in, or as, a proverb",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "saw",
+     "saying",
+     "maxim"
+    ],
+    "ant": [],
+    "fam": [
+     "proverbial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:creativity",
+   "en": "creativity",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "креативность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The ability to use imagination to produce a novel idea or product",
+     "ru": "креативность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "originality"
+    ],
+    "ant": [],
+    "fam": [
+     "creative"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

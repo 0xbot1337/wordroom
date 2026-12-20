@@ -1,0 +1,712 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:impossibility",
+   "en": "impossibility",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "невозможность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The impossibility of something is the quality of it being impossible",
+     "ru": "невозможность"
+    },
+    {
+     "pos": "noun",
+     "def": "An impossibility is something that cannot happen",
+     "ru": null,
+     "ex": "Meeting the deadline is an impossibility; there is no way we can be ready in time."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "possibility",
+     "inevitability"
+    ],
+    "fam": [
+     "impossible",
+     "possibility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ointment",
+   "en": "ointment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "мазь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A viscous preparation of oils and/or fats, usually containing medication, used as a treatment or as an emollient",
+     "ru": "мазь",
+     "ex": "The doctor prescribed an antibiotic ointment for the wound."
+    },
+    {
+     "pos": "noun",
+     "def": "A substance used to anoint, as in religious rituals",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "salve",
+     "balm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spectacle",
+   "en": "spectacle",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "зрелище; спектакль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An exciting or extraordinary scene, exhibition, performance etc",
+     "ru": "зрелище; спектакль",
+     "ex": "The horse race was a thrilling spectacle."
+    },
+    {
+     "pos": "noun",
+     "def": "Drama and excitement in a display, product, performance, exhibition, etc",
+     "ru": null,
+     "ex": "I enjoyed her presentation, but it needs more spectacle."
+    },
+    {
+     "pos": "noun",
+     "def": "An embarrassing or unedifying scene or situation",
+     "ru": null,
+     "ex": "He made a spectacle out of himself."
+    },
+    {
+     "pos": "noun",
+     "def": "A frame with different coloured lenses on a semaphore signal through which light from a lamp shines at night, often a part of the signal arm",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "show",
+     "pageant"
+    ],
+    "ant": [],
+    "fam": [
+     "spectacular"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:respiration",
+   "en": "respiration",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дыхание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Respiration is the process of cells taking in oxygen, using it, and putting out carbon dioxide",
+     "ru": "дыхание"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of breathing: a single breath",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar process in an organism that lacks lungs that exchanges gases with its environment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process by which cells obtain chemical energy by the consumption of oxygen and the release of carbon dioxide",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "breathing",
+     "ventilation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:abnormally",
+   "en": "abnormally",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "аномально; ненормально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When something is done abnormally, it is done in a way that is not normal; it is done in an abnormal way",
+     "ru": "аномально; ненормально"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unusually",
+     "extraordinarily"
+    ],
+    "ant": [],
+    "fam": [
+     "abnormal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:circuitry",
+   "en": "circuitry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "график",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "electronic equipment consisting of a system of circuits",
+     "ru": "график"
+    },
+    {
+     "pos": "noun",
+     "def": "The brain's neural network",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "circuit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:emphatically",
+   "en": "emphatically",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "настойчиво",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In an emphatic manner; with emphasis",
+     "ru": "настойчиво",
+     "ex": "The leaders feel emphatically that each side must prove good faith before they'll will resume their talks."
+    },
+    {
+     "pos": "adv",
+     "def": "Most definitely; truly",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "decidedly",
+     "definitely",
+     "unquestionably",
+     "decisively"
+    ],
+    "ant": [],
+    "fam": [
+     "emphatic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:purposeful",
+   "en": "purposeful",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "целенаправленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is purposeful, it was done on purpose",
+     "ru": "целенаправленный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a purpose in mind; resolute; determined, full of determination",
+     "ru": "решительный; целеустремлённый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "deliberate"
+    ],
+    "ant": [],
+    "fam": [
+     "purpose",
+     "purposefully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:programming",
+   "en": "programming",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "программирование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The designing, scheduling or planning of a radio or television program/programme",
+     "ru": "программирование",
+     "ex": "The network changed its programming to mess with DVRs again."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of writing a computer program",
+     "ru": "программирование",
+     "ex": "Management wanted to know how much programming the project would need."
+    },
+    {
+     "pos": "noun",
+     "def": "The design and scheduling of a performance such as ballet",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The software that controls a machine, or the logic expressed in such software; operating instructions",
+     "ru": null,
+     "ex": "A robot's programming doesn't allow for love."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "scheduling",
+     "programing"
+    ],
+    "ant": [],
+    "fam": [
+     "programme"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:jeweler",
+   "en": "jeweler",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ювелир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jeweler is someone who sells jewels",
+     "ru": "ювелир"
+    },
+    {
+     "pos": "noun",
+     "def": "The shop or business of such a person",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "jewel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:practicality",
+   "en": "practicality",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "практичность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being practical or feasible",
+     "ru": "практичность"
+    },
+    {
+     "pos": "noun",
+     "def": "The practical aspect of something",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "practical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:penicillin",
+   "en": "penicillin",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "пенициллин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of various antibiotics obtained from Penicillium molds (or produced synthetically) and used in the treatment of various infections and diseases",
+     "ru": "пенициллин"
+    },
+    {
+     "pos": "noun",
+     "def": "A blue mold of the genus Penicillium that produces penicillin",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:thirdly",
+   "en": "thirdly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "в-третьих",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you are somewhere thirdly, you are in the third place",
+     "ru": "в-третьих"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "third"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tropic",
+   "en": "tropic",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "тропик",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or relating to the tropics; tropical",
+     "ru": "тропик"
+    },
+    {
+     "pos": "adj",
+     "def": "Hot and humid",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to, involving, or of the nature of a trope or tropes",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the quality of indirectly inducing a biological or chemical change in a system or substrate",
+     "ru": null,
+     "ex": "The binding of oxygen to hemoglobin is allosterically regulated by various tropic factors, such as BPG and acidity."
+    },
+    {
+     "pos": "noun",
+     "def": "The component of tone or rhetoric in a sentence",
+     "ru": "тропик"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "tropical"
+    ],
+    "ant": [],
+    "fam": [
+     "subtropical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:snowball",
+   "en": "snowball",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "снежок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A snowball is a ball made of snow",
+     "ru": "снежок"
+    },
+    {
+     "pos": "noun",
+     "def": "A cocktail made from lemonade and advocaat",
+     "ru": "снежок"
+    },
+    {
+     "pos": "noun",
+     "def": "ball of ice cream covered with coconut and usually chocolate sauce",
+     "ru": null,
+     "ex": "It didn't take long to eat a packetful of snowballs — they are simply delicious."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that snowballs (grows rapidly out of control)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Snowball is something that gets out of control rapidly",
+     "ru": null,
+     "ex": "The high unemployment rates quickly snowballed into a major budget problem for the government."
+    },
+    {
+     "pos": "verb",
+     "def": "throw snowballs at",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of something with rapid growth, often uncontrolled. Compare snowball effect",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "snow"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lush",
+   "en": "lush",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "пышный (о растительности); буйный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Juicy, succulent",
+     "ru": "пышный (о растительности); буйный"
+    },
+    {
+     "pos": "adj",
+     "def": "Dense, teeming with life; luxuriant",
+     "ru": "буйный"
+    },
+    {
+     "pos": "adj",
+     "def": "Mellow; soft; (of ground or soil) easily turned; fertile",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Savoury, delicious",
+     "ru": null,
+     "ex": "That meal was lush! We have to go to that restaurant again sometime!"
+    },
+    {
+     "pos": "verb",
+     "def": "If you lush, you drink liquor to excess",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "luscious",
+     "exuberant",
+     "sappy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:standstill",
+   "en": "standstill",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "остановка; бездействие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A complete immobility; a halt",
+     "ru": "остановка; бездействие",
+     "ex": "The wreck brought traffic to a standstill for hours."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stalemate",
+     "deadlock",
+     "impasse",
+     "stand",
+     "dead end",
+     "grind"
+    ],
+    "ant": [
+     "movement",
+     "motion"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rafter",
+   "en": "rafter",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "стропило",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "one of several parallel sloping beams that support a roof",
+     "ru": "стропило"
+    },
+    {
+     "pos": "noun",
+     "def": "A flock of turkeys",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A raftsman",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "provide (a ceiling) with rafters",
+     "ru": "ставить стропила"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish (a building) with rafters",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "balk"
+    ],
+    "ant": [],
+    "fam": [
+     "raft"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:downsize",
+   "en": "downsize",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "сокращать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To reduce the workforce of",
+     "ru": "сокращать",
+     "ex": "They downsized the division by offering attractive early-retirement packages and selling off an office building."
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce in size or number",
+     "ru": null,
+     "ex": "Joe and Edna moved to a bungalow after deciding to downsize when the children had left home."
+    },
+    {
+     "pos": "verb",
+     "def": "To terminate the employment of",
+     "ru": "увольнять; сокращать",
+     "ex": "Joe got downsized and became a plumber."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:delicately",
+   "en": "delicately",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "тонко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done delicately, it is done in a delicate manner",
+     "ru": "тонко",
+     "ex": "The gingerbread was delicately, if imprecisely, captured by the brushstrokes."
+    },
+    {
+     "pos": "adv",
+     "def": "Tactfully",
+     "ru": null,
+     "ex": "He approached the main subject delicately."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "exquisitely",
+     "fine",
+     "finely"
+    ],
+    "ant": [],
+    "fam": [
+     "delicate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,947 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:ethnic",
+   "en": "ethnic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "этнический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An ethnic group is a group related by race, culture, and/or nationality",
+     "ru": "этнический"
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of a foreign or a minority group's culture",
+     "ru": null,
+     "ex": "I like to eat ethnic food"
+    },
+    {
+     "pos": "adj",
+     "def": "Heathen, not Jewish, Christian, or Muslim",
+     "ru": "языческий"
+    },
+    {
+     "pos": "adj",
+     "def": "Representative of a folk or traditional mode of expression",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a member of an ethnic minority",
+     "ru": "представитель этнической группы"
+    },
+    {
+     "pos": "noun",
+     "def": "The demonym of an Ancient Greek city",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cultural"
+    ],
+    "ant": [],
+    "fam": [
+     "ethnicity"
+    ],
+    "coll": [
+     "ethnic groups",
+     "ethnic origin"
+    ]
+   }
+  },
+  {
+   "key": "B2:punch",
+   "en": "punch",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "удар; пунш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hit done with your fist",
+     "ru": "удар; пунш"
+    },
+    {
+     "pos": "noun",
+     "def": "Power; impact; strength; oomph",
+     "ru": "энергия",
+     "ex": "The tornado is finally losing its punch."
+    },
+    {
+     "pos": "noun",
+     "def": "(boxing) a blow with the fist",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tool for punching holes in paper or other thin material",
+     "ru": "кернер; дырокол"
+    },
+    {
+     "pos": "verb",
+     "def": "To strike with one's fist",
+     "ru": "ударить",
+     "ex": "If she punches me, I'm gonna break her nose."
+    },
+    {
+     "pos": "verb",
+     "def": "To herd (cattle) as a cowboy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lick",
+     "poke",
+     "slug",
+     "biff"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "milk punch"
+    ]
+   }
+  },
+  {
+   "key": "B2:faith",
+   "en": "faith",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вера; доверие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trust or confidence in the intentions or abilities of a person, object, or ideal from prior empirical evidence",
+     "ru": "вера; доверие",
+     "ex": "The faithfulness of Old Faithful gives us faith in it."
+    },
+    {
+     "pos": "noun",
+     "def": "A conviction about abstractions, ideas, or beliefs, without empirical evidence, experience, or observation",
+     "ru": "вера",
+     "ex": "I have faith that my prayers will be answered."
+    },
+    {
+     "pos": "noun",
+     "def": "A faith is a system of religious belief",
+     "ru": "вера; вероисповедание",
+     "ex": "The Christian faith."
+    },
+    {
+     "pos": "noun",
+     "def": "An obligation of loyalty or fidelity and the observance of such an obligation",
+     "ru": "вера",
+     "ex": "He acted in good faith to restore broken diplomatic ties after defeating the incumbent."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "trust",
+     "religion",
+     "religious belief"
+    ],
+    "ant": [],
+    "fam": [
+     "faithful",
+     "faithfully",
+     "faithfulness",
+     "interfaith",
+     "faithless"
+    ],
+    "coll": [
+     "faith cure",
+     "good faith",
+     "faith healing",
+     "article of faith",
+     "christian faith",
+     "blind faith"
+    ]
+   }
+  },
+  {
+   "key": "B2:smash",
+   "en": "smash",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "разбивать; разбить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you smash something, you break it into many small parts",
+     "ru": "разбивать; разбить",
+     "ex": "The demolition team smashed the buildings to rubble."
+    },
+    {
+     "pos": "verb",
+     "def": "To be destroyed by being smashed",
+     "ru": "разбиться",
+     "ex": "The crockery smashed as it hit the floor."
+    },
+    {
+     "pos": "verb",
+     "def": "hit violently",
+     "ru": "ударить; грохнуть",
+     "ex": "He smashed his head against the table."
+    },
+    {
+     "pos": "verb",
+     "def": "To ruin completely and suddenly",
+     "ru": "разгромить",
+     "ex": "The news smashed any hopes of a reunion."
+    },
+    {
+     "pos": "noun",
+     "def": "The sound of something smashing",
+     "ru": "грохот",
+     "ex": "I could hear the screech of the brakes, then the horrible smash of cars colliding."
+    },
+    {
+     "pos": "noun",
+     "def": "Something very successful or popular (as music, food, fashion, etc)",
+     "ru": "успех",
+     "ex": "This new show is sure to be a smash."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "break",
+     "boom",
+     "blast",
+     "shatter",
+     "crash",
+     "dash"
+    ],
+    "ant": [],
+    "fam": [
+     "smashing",
+     "smasher"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sail",
+   "en": "sail",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "плыть; плыть под парусами",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To ride in a boat, especially a sailboat",
+     "ru": "плыть; плыть под парусами"
+    },
+    {
+     "pos": "verb",
+     "def": "If you sail, you move by catching the wind, usually by ship on water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move through or on the water; to swim, as a fish or a waterfowl",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To set sail; to begin a voyage",
+     "ru": null,
+     "ex": "We sail for Australia tomorrow."
+    },
+    {
+     "pos": "noun",
+     "def": "A sail is a large piece of fabric (cloth) to catch wind, used on a boat or a ship",
+     "ru": "парус; ветрило"
+    },
+    {
+     "pos": "noun",
+     "def": "A trip in a boat, especially a sailboat",
+     "ru": null,
+     "ex": "Let's go for a sail."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sailor",
+     "sailing",
+     "sailboat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:feedback",
+   "en": "feedback",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обратная связь; фидбэк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Critical assessment of a process or activity or of their results",
+     "ru": "обратная связь; фидбэк",
+     "ex": "After you hand in your essays, I will give both grades and feedback."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of an output signal that is looped back into the input to control or modify a system",
+     "ru": "обратная связь; фидбэк"
+    },
+    {
+     "pos": "noun",
+     "def": "The high-pitched noise that you can hear when there's a loop between a microphone and a speaker",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To generate the high-frequency sound by allowing a speaker to cause vibration of the sound generator of a musical instrument connected by an amplifier…",
+     "ru": null,
+     "ex": "The show ended with a riot of feedbacking guitars."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide informational feedback to",
+     "ru": null,
+     "ex": "His employees feedbacked him a lot more than he wanted."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "assessment",
+     "evaluation",
+     "critique",
+     "estimation"
+    ],
+    "ant": [],
+    "fam": [
+     "feed back"
+    ],
+    "coll": [
+     "feedback loop",
+     "feedback circuit",
+     "negative feedback",
+     "positive feedback"
+    ]
+   }
+  },
+  {
+   "key": "B2:flee",
+   "en": "flee",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "убегать; бежать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you flee, you run away or escape",
+     "ru": "убегать; бежать",
+     "ex": "The prisoner tried to flee, but was caught by the guards."
+    },
+    {
+     "pos": "verb",
+     "def": "If you flee a place, you escape from it",
+     "ru": "убежать; убегать",
+     "ex": "Many people fled the country as war loomed."
+    },
+    {
+     "pos": "verb",
+     "def": "To disappear quickly; to vanish; to fleet",
+     "ru": "улетучиваться",
+     "ex": "Ethereal products flee once freely exposed to air."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fly",
+     "take flight"
+    ],
+    "ant": [],
+    "fam": [
+     "flight",
+     "fleer"
+    ],
+    "coll": [
+     "flee the scene"
+    ]
+   }
+  },
+  {
+   "key": "C1:diversity",
+   "en": "diversity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "разнообразие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Diversity is the property of having many different kinds of things or people",
+     "ru": "разнообразие"
+    },
+    {
+     "pos": "noun",
+     "def": "A variety; diverse types or examples",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Equal-opportunity inclusion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "variety"
+    ],
+    "ant": [],
+    "fam": [
+     "diverse",
+     "diversify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lap",
+   "en": "lap",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "круг; колени",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The loose part of a coat; the lower part of a garment that plays loosely; a skirt; an apron",
+     "ru": "круг; колени"
+    },
+    {
+     "pos": "noun",
+     "def": "An edge; a border; a hem, as of cloth",
+     "ru": "край"
+    },
+    {
+     "pos": "noun",
+     "def": "The upper legs of a seated person",
+     "ru": "колени",
+     "ex": "The boy was sitting on his mother's lap."
+    },
+    {
+     "pos": "noun",
+     "def": "The thighs. Usually used when one is sitting down",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enfold; to hold as in one's lap; to cherish",
+     "ru": "лакать"
+    },
+    {
+     "pos": "verb",
+     "def": "To fold; to bend and lay over or on something",
+     "ru": null,
+     "ex": "to lap a piece of cloth"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pace lap",
+     "lap joint",
+     "lap covering"
+    ]
+   }
+  },
+  {
+   "key": "B2:interpretation",
+   "en": "interpretation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "трактовка; толкование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an explanation that results from interpreting something",
+     "ru": "трактовка; толкование",
+     "ex": "The interpretation of a dream, or of an enigma"
+    },
+    {
+     "pos": "noun",
+     "def": "An interpretation is one meaning that something might have, or one way that one person understands something",
+     "ru": "интерпретация; трактовка",
+     "ex": "Commentators give various interpretations of the same passage of Scripture."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of interpreting something as expressed in an artistic performance",
+     "ru": "интерпретация; трактовка"
+    },
+    {
+     "pos": "noun",
+     "def": "The discipline or study of translating one spoken or signed language into another ",
+     "ru": "устный перевод"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "reading",
+     "version",
+     "gloss"
+    ],
+    "ant": [],
+    "fam": [
+     "interpret"
+    ],
+    "coll": [
+     "broad interpretation",
+     "literal interpretation"
+    ]
+   }
+  },
+  {
+   "key": "B2:nightmare",
+   "en": "nightmare",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кошмар; страшный сон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nightmare is a bad or frightening dream",
+     "ru": "кошмар; страшный сон",
+     "ex": "I had a nightmare that I tried to run but could neither move nor breathe."
+    },
+    {
+     "pos": "noun",
+     "def": "Any bad, miserable, difficult or terrifying situation or experience that arouses anxiety, terror, agony or great displeasure",
+     "ru": "кошмар",
+     "ex": "Cleaning up after identity theft can be a nightmare of phone calls and letters."
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of extreme anxiety or suffocation experienced during sleep; sleep paralysis",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To experience a nightmare",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To imagine (someone or something) as in a nightmare",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incubus"
+    ],
+    "ant": [],
+    "fam": [
+     "nightmarish"
+    ],
+    "coll": [
+     "nightmare fuel",
+     "worst nightmare"
+    ]
+   }
+  },
+  {
+   "key": "B2:alter",
+   "en": "alter",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "менять; изменить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you alter something, you change it, usually in a small way",
+     "ru": "менять; изменить"
+    },
+    {
+     "pos": "verb",
+     "def": "To become different",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To tailor clothes to make them fit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To castrate, neuter or spay (a dog or other animal)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the personalities, identities, or selves in a person with dissociative identity disorder or another form of multiplicity",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "change",
+     "modify",
+     "vary",
+     "tweak"
+    ],
+    "ant": [],
+    "fam": [
+     "alteration",
+     "alterable"
+    ],
+    "coll": [
+     "alter or change",
+     "alter ego"
+    ]
+   }
+  },
+  {
+   "key": "B2:eagle",
+   "en": "eagle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "орёл; орлица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of several large carnivorous and carrion-eating birds in the family Accipitridae, having a powerful hooked bill and keen vision",
+     "ru": "орёл; орлица"
+    },
+    {
+     "pos": "noun",
+     "def": "An old gold coin in the United States worth $10",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A 13th-century coin minted in Europe and circulated in England as a debased sterling silver penny, outlawed under Edward I of England",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A score of two under par for a hole",
+     "ru": null,
+     "ex": "I got an eagle in the third hole."
+    },
+    {
+     "pos": "verb",
+     "def": "If you eagle a golf hole, you score two under par on it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bird of Jove"
+    ],
+    "ant": [],
+    "fam": [
+     "eaglet"
+    ],
+    "coll": [
+     "eagle ray",
+     "bald eagle",
+     "fish eagle",
+     "golden eagle"
+    ]
+   }
+  },
+  {
+   "key": "B2:detect",
+   "en": "detect",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обнаруживать; обнаружить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you detect something, you use your senses to find or notice it",
+     "ru": "обнаруживать; обнаружить"
+    },
+    {
+     "pos": "verb",
+     "def": "To work or solve cases as a detective",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "find",
+     "notice",
+     "discover",
+     "observe"
+    ],
+    "ant": [],
+    "fam": [
+     "detector",
+     "detection",
+     "detecting",
+     "detective",
+     "detectable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:controversy",
+   "en": "controversy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "спор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A debate or discussion of opposing opinions; (generally) strife",
+     "ru": "спор"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "argument",
+     "contention",
+     "arguing",
+     "tilt"
+    ],
+    "ant": [
+     "agreement",
+     "consensus"
+    ],
+    "fam": [
+     "controversial"
+    ],
+    "coll": [
+     "spark controversy"
+    ]
+   }
+  },
+  {
+   "key": "B2:exceed",
+   "en": "exceed",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "превышать; превосходить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you exceed something, you go beyond (farther than) the limits, beyond the regular level or beyond what is allowed",
+     "ru": "превышать; превосходить",
+     "ex": "Your password cannot exceed eight characters."
+    },
+    {
+     "pos": "verb",
+     "def": "If x exceeds y, x is or becomes larger or better than y",
+     "ru": null,
+     "ex": "The company's 2005 revenue exceeds that of 2004."
+    },
+    {
+     "pos": "verb",
+     "def": "To be better than (something)",
+     "ru": "превосходить",
+     "ex": "The quality of her essay has exceeded my expectations."
+    },
+    {
+     "pos": "verb",
+     "def": "To predominate",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "top",
+     "transcend",
+     "surpass",
+     "outweigh"
+    ],
+    "ant": [],
+    "fam": [
+     "excessive",
+     "exceedingly"
+    ],
+    "coll": [
+     "exceed expectations"
+    ]
+   }
+  },
+  {
+   "key": "B2:torture",
+   "en": "torture",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "мучить; пытать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you torture, you cause severe pain to another person",
+     "ru": "мучить; пытать",
+     "ex": "People who torture often have sadistic tendencies."
+    },
+    {
+     "pos": "noun",
+     "def": "Severe pain or anguish, of mind or body",
+     "ru": "пытка; истязание"
+    },
+    {
+     "pos": "noun",
+     "def": "The infliction of severe pain or anguish, especially as an interrogation technique or punishment",
+     "ru": null,
+     "ex": "People confess to anything under torture."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rack",
+     "torment",
+     "excruciate"
+    ],
+    "ant": [],
+    "fam": [
+     "torturing",
+     "torturer",
+     "torturous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:psychology",
+   "en": "psychology",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "психология; психика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The study of the mind and behaviour",
+     "ru": "психология; психика"
+    },
+    {
+     "pos": "noun",
+     "def": "The study of human or animal behavior",
+     "ru": "психология"
+    },
+    {
+     "pos": "noun",
+     "def": "The mental, emotional, and behavioral characteristics pertaining to a specified person, group, or activity",
+     "ru": "психология"
+    },
+    {
+     "pos": "noun",
+     "def": "The study of the soul",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "psychological science"
+    ],
+    "ant": [],
+    "fam": [
+     "psychological",
+     "psychologist"
+    ],
+    "coll": [
+     "child psychology",
+     "depth psychology",
+     "animal psychology",
+     "evolutionary psychology"
+    ]
+   }
+  },
+  {
+   "key": "B2:laptop",
+   "en": "laptop",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ноутбук; лэптоп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A laptop computer",
+     "ru": "ноутбук; лэптоп",
+     "ex": "He was playing a video game on his laptop."
+    },
+    {
+     "pos": "adj",
+     "def": "Designed for use on a lap",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use a laptop computer",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "laptop computer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new laptop",
+     "laptop computer"
+    ]
+   }
+  },
+  {
+   "key": "B2:stability",
+   "en": "stability",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стабильность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The condition of being stable or in equilibrium, and thus resistant to change",
+     "ru": "стабильность",
+     "ex": "This platform offers good stability"
+    },
+    {
+     "pos": "noun",
+     "def": "The tendency to recover from perturbations",
+     "ru": null,
+     "ex": "emotional stability"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "instability"
+    ],
+    "fam": [
+     "stable"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

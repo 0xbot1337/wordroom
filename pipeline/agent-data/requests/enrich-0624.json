@@ -1,0 +1,698 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:propulsion",
+   "en": "propulsion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "движущая сила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Propulsion is a force that makes something move, by pushing it or pulling on it",
+     "ru": "движущая сила"
+    },
+    {
+     "pos": "noun",
+     "def": "That which propels",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "propel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:restructure",
+   "en": "restructure",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "реструктурировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you restructure something, you change the structure of it; you change the organization of it",
+     "ru": "реструктурировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To modify the terms of a loan, providing relief to a debtor who would otherwise be forced to default",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A reorganization",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:strut",
+   "en": "strut",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стойка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strut is a rod that supports the framework of something",
+     "ru": "стойка"
+    },
+    {
+     "pos": "noun",
+     "def": "A step or walk done stiffly and with the head held high, often due to haughtiness or pride; affected dignity in walking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instrument for adjusting the pleats of a ruff",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of strutting (“bracing or supporting (something) by a strut or struts (sense 1); attaching diagonally; bending at a sharp angle”)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To walk haughtily or proudly with one's head held high",
+     "ru": "важничать; ходить с напыщенным видом",
+     "ex": "He strutted about the yard, thinking himself master of all he surveyed."
+    },
+    {
+     "pos": "verb",
+     "def": "If a fowl struts, it walks with a stiff posture and has its tail erect and spread out",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "rib",
+     "swagger"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:abnormality",
+   "en": "abnormality",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ненормальность; аномалия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An abnormality is something that is not normal",
+     "ru": "ненормальность; аномалия"
+    },
+    {
+     "pos": "noun",
+     "def": "Something abnormal; an aberration; an abnormal occurrence or feature",
+     "ru": "аномалия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "normality"
+    ],
+    "fam": [
+     "abnormal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:populist",
+   "en": "populist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "популист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A politician who wants to create programs just because they are popular",
+     "ru": "популист"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who wants more democracy",
+     "ru": "народник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who advocates populism ",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Democratic",
+     "ru": "народнический"
+    },
+    {
+     "pos": "adj",
+     "def": "Put forward just because it would be popular",
+     "ru": "популистский"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "populism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:edgy",
+   "en": "edgy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нервный; взволнованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Nervous, apprehensive",
+     "ru": "нервный; взволнованный"
+    },
+    {
+     "pos": "adj",
+     "def": "On the edge between acceptable and offensive; pushing the boundaries of good taste; risqué",
+     "ru": "вызывающий; на грани фола"
+    },
+    {
+     "pos": "adj",
+     "def": "Creatively challenging; cutting edge; leading edge",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having some of the forms, such as drapery or the like, too sharply defined",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "uptight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:evasion",
+   "en": "evasion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "уклонение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An evasion is the action of evading something",
+     "ru": "уклонение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shift"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:repercussion",
+   "en": "repercussion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "последствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A repercussion is a consequence of some action",
+     "ru": "последствие",
+     "ex": "You realize this little stunt of yours is going to have some pretty serious repercussions."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of driving back, or the state of being driven back; reflection; reverberation",
+     "ru": null,
+     "ex": "the repercussion of sound"
+    },
+    {
+     "pos": "noun",
+     "def": "Rapid reiteration of the same sound",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The subsidence of a tumour or eruption by the action of a repellent",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "consequence",
+     "result"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reluctance",
+   "en": "reluctance",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "нежелание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Reluctance is the unwillingness to do something",
+     "ru": "нежелание",
+     "ex": "Our new dog shows reluctance to go on walks, preferring to be indoors."
+    },
+    {
+     "pos": "noun",
+     "def": "Hesitancy in taking some action",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(physics) opposition to magnetic flux (analogous to electric resistance)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reluctant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vape",
+   "en": "vape",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "парить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to use an electronic cigarette",
+     "ru": "парить"
+    },
+    {
+     "pos": "noun",
+     "def": "An electronic cigarette",
+     "ru": null,
+     "ex": "I won't buy a vape anytime soon because one may cost up to $20."
+    },
+    {
+     "pos": "noun",
+     "def": "The smoking of a non-combustible cigarette, most commonly an electronic cigarette",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:filth",
+   "en": "filth",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "грязь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Dirt; foul matter; that which soils or defiles",
+     "ru": "грязь",
+     "ex": "Before we start cooking we need to clean up the filth in this kitchen."
+    },
+    {
+     "pos": "noun",
+     "def": "Smut; that which sullies or defiles the moral character; corruption; pollution",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "filthy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:anonymously",
+   "en": "anonymously",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "анонимно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something anonymously, then you do it without giving out your name/identity; you do it in an anonymous manner",
+     "ru": "анонимно"
+    },
+    {
+     "pos": "adv",
+     "def": "In an anonymous manner; without individuality",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "anonymous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mindfulness",
+   "en": "mindfulness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "внимательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Paying attention on purpose, in the present moment, and non-judgementally",
+     "ru": "внимательность"
+    },
+    {
+     "pos": "noun",
+     "def": "Awareness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of secular meditation practice with roots in Buddhist meditation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mindful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:relive",
+   "en": "relive",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "переживать; оживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "experience again, often in the imagination",
+     "ru": "переживать; оживать",
+     "ex": "I relive that horrible accident every night and wake screaming."
+    },
+    {
+     "pos": "verb",
+     "def": "To come back to life",
+     "ru": "оживать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pinky",
+   "en": "pinky",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мизинец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A baby mouse, especially when used as food for a snake, etc",
+     "ru": "мизинец"
+    },
+    {
+     "pos": "noun",
+     "def": "The Australasian snapper or pink snapper (Chrysophrys auratus)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of fishing schooner of New England",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pinky, also known as the little finger, is the smallest finger on the hand or foot",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pinkish",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "winking",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pink"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:strife",
+   "en": "strife",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "раздор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strife is an angry or bitter conflict",
+     "ru": "раздор"
+    },
+    {
+     "pos": "noun",
+     "def": "Striving; earnest endeavor; hard work",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Exertion or contention for superiority, either by physical or intellectual means",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trouble of any kind",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "discord",
+     "contention",
+     "altercation",
+     "conflict"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:depose",
+   "en": "depose",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "низлагать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you depose a leader or rule, you remove them from service",
+     "ru": "низлагать",
+     "ex": "A deposed monarch may go into exile as pretender to the lost throne, hoping to be restored in a subsequent revolution."
+    },
+    {
+     "pos": "verb",
+     "def": "To put down; to lay down; to deposit; to lay aside; to put away",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take or swear an oath",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To testify; to bear witness; to claim; to assert; to affirm",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "restore"
+    ],
+    "fam": [
+     "deposition"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:partake",
+   "en": "partake",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "принимать участие",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To take part in an activity; to participate",
+     "ru": "принимать участие"
+    },
+    {
+     "pos": "verb",
+     "def": "If you partake something, you take a share or portion it",
+     "ru": null,
+     "ex": "Will you partake of some food?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:openness",
+   "en": "openness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "открытость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Accommodating attitude or opinion, as in receptivity to new ideas, behaviors, cultures, peoples, environments, experiences, etc., different from the familiar",
+     "ru": "открытость"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being open, literally or figuratively",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The degree to which a person, group, organization, institution, or society exhibits this liberal attitude or opinion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of secrecy; candour, transparency",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "closeness"
+    ],
+    "fam": [
+     "open"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:threesome",
+   "en": "threesome",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "трое; трио",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "three people considered as a unit",
+     "ru": "трое; трио"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "trio",
+     "trinity",
+     "triad",
+     "leash",
+     "three",
+     "trey"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,581 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:once again",
+   "en": "once again",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "ещё раз",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Again, once more, one more time",
+     "ru": "ещё раз"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "again"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:upside",
+   "en": "upside",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "верх; рост",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the highest or uppermost side of anything",
+     "ru": "верх; рост"
+    },
+    {
+     "pos": "noun",
+     "def": "A favourable aspect of something that also has an unfavourable aspect",
+     "ru": "плюс"
+    },
+    {
+     "pos": "noun",
+     "def": "An upward tendency, especially in a financial market etc",
+     "ru": "рост"
+    },
+    {
+     "pos": "prep",
+     "def": "On the top of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "top"
+    ],
+    "ant": [
+     "downside"
+    ],
+    "fam": [],
+    "coll": [
+     "upside down",
+     "turn upside down"
+    ]
+   }
+  },
+  {
+   "key": "B1:tax-free",
+   "en": "tax-free",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "не облагаемый налогом",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "free from tax",
+     "ru": "не облагаемый налогом"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in charge",
+   "en": "in charge",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "ответственный за",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Having the responsibility of leading or overseeing",
+     "ru": "ответственный за",
+     "ex": "He left his daughter in charge of watching her younger sisters."
+    },
+    {
+     "pos": "phrase",
+     "def": "Having the power of command or control",
+     "ru": "управляющий; заведующий",
+     "ex": "This internet browser puts you in charge of your personal settings."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in peace",
+   "en": "in peace",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "с миром; спокойно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "With someone's favour or blessing",
+     "ru": "с миром; спокойно",
+     "ex": "You may go in peace."
+    },
+    {
+     "pos": "phrase",
+     "def": "Without interruption; in tranquility; peacefully",
+     "ru": "спокойно",
+     "ex": "Now the children have gone, perhaps I can get on with my work in peace."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:self-control",
+   "en": "self-control",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "самообладание; самоконтроль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the ability to control what you do or say when you have strong feelings",
+     "ru": "самообладание; самоконтроль"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:skinny",
+   "en": "skinny",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "худой; тощий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "being very thin",
+     "ru": "худой; тощий",
+     "ex": "Her recent weight loss has made her look rather skinny than slender"
+    },
+    {
+     "pos": "adj",
+     "def": "Of food or a beverage, having reduced fat or calories",
+     "ru": null,
+     "ex": "skinny flat white"
+    },
+    {
+     "pos": "adj",
+     "def": "Tight-fitting",
+     "ru": null,
+     "ex": "skinny jeans"
+    },
+    {
+     "pos": "adj",
+     "def": "Naked; nude ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The details or facts; especially, those obtained by gossip or rumor",
+     "ru": null,
+     "ex": "She called to get the skinny on the latest goings-on in the club."
+    },
+    {
+     "pos": "noun",
+     "def": "A state of nakedness; nudity",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce or cut down",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bony",
+     "underweight",
+     "scrawny"
+    ],
+    "ant": [],
+    "fam": [
+     "skin"
+    ],
+    "coll": [
+     "skinny fat",
+     "skinny latte",
+     "skinny jeans"
+    ]
+   }
+  },
+  {
+   "key": "B2:after dark",
+   "en": "after dark",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "после наступления темноты",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "After nightfall; at night",
+     "ru": "после наступления темноты"
+    },
+    {
+     "pos": "noun",
+     "def": "An 18+ account of a content creator, typically on Twitter (X)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sort of",
+   "en": "sort of",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "как бы; в некотором роде",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Sometimes expressing hesitation, reluctance, etc.: to some extent but not entirely; approximately, in a way, not quite, somewhat",
+     "ru": "как бы",
+     "ex": "It sort of makes sense the way he explains it, but I still don’t really understand."
+    },
+    {
+     "pos": "adj",
+     "def": "Preceded by a (and sometimes also followed by a): of a person, thing, etc.: similar but not identical to another person, thing, etc",
+     "ru": "своего рода; нечто вроде"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "kinda",
+     "rather",
+     "partially"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:from now on",
+   "en": "from now on",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "с этого момента; отныне",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Starting from this moment and continuing indefinitely",
+     "ru": "с этого момента; отныне"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:once more",
+   "en": "once more",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "ещё раз",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Again, a further time, once again",
+     "ru": "ещё раз"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see once, more",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "again"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:for sale",
+   "en": "for sale",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на продажу",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Being offered for purchase",
+     "ru": "на продажу",
+     "ex": "- Is this ladder for sale? - No, it is used to reach the products on the upper shelves."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:drop by",
+   "en": "drop by",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "заходить",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "visit informally and spontaneously",
+     "ru": "заходить",
+     "ex": "I dropped by on Thursday, but you were out."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:as good as",
+   "en": "as good as",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "почти",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "almost, virtually, practically; tantamount to",
+     "ru": "почти"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see as, good",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:on the way",
+   "en": "on the way",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "дорогой; в пути",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Coming; approaching",
+     "ru": "дорогой; в пути",
+     "ex": "Don't panic! Reinforcements are on the way."
+    },
+    {
+     "pos": "phrase",
+     "def": "Heading to a certain place",
+     "ru": null,
+     "ex": "We are on our way to the train station."
+    },
+    {
+     "pos": "phrase",
+     "def": "On the direct route that one intends to travel",
+     "ru": null,
+     "ex": "I can drop you at the station, as it is on my way home."
+    },
+    {
+     "pos": "phrase",
+     "def": "On one's way",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:as though",
+   "en": "as though",
+   "pos": "conj",
+   "level": "B1",
+   "ru": "будто",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "As to suggest the idea that; as if, as would be true if",
+     "ru": "будто",
+     "ex": "I felt sick, as though I'd just eaten a dozen bad oysters."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "like"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leave alone",
+   "en": "leave alone",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "оставить в покое",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To stop bothering (a person)",
+     "ru": "оставить в покое",
+     "ex": "I wish he'd leave me alone."
+    },
+    {
+     "pos": "phrase",
+     "def": "To desist or refrain from involvement with",
+     "ru": null,
+     "ex": "It's safest to leave dangerous chemicals alone."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "leave"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pay attention",
+   "en": "pay attention",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "обращать внимание; обратить внимание",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To attend; to be attentive; to focus one's attention",
+     "ru": "обращать внимание; обратить внимание",
+     "ex": "Please pay attention to the danger signs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:long for",
+   "en": "long for",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "скучать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To miss (someone)",
+     "ru": "скучать"
+    },
+    {
+     "pos": "phrasal",
+     "def": "To have a desire for (a thing or an event)",
+     "ru": null,
+     "ex": "He was the object of my affection; I longed for him to notice me."
+    },
+    {
+     "pos": "adj",
+     "def": "likely to remain for a long time",
+     "ru": null,
+     "ex": "I asked the doctor if I was long for this world"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:by the way",
+   "en": "by the way",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "кстати",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Incidentally; used in referencing a parenthetical statement not timely, central, or crucial to the topic at hand",
+     "ru": "кстати",
+     "ex": "His mother will be coming for dinner tomorrow, and, by the way, she recently sold her collection of ceramic eggs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

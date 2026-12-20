@@ -1,0 +1,615 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:frau",
+   "en": "frau",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "фрау",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A woman, especially a German woman",
+     "ru": "фрау"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:emulator",
+   "en": "emulator",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "эмулятор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A piece of software or hardware that simulates another system",
+     "ru": "эмулятор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing that emulates",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "ape",
+     "copycat",
+     "imitator"
+    ],
+    "ant": [],
+    "fam": [
+     "emulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wristband",
+   "en": "wristband",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "манжета; браслет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the cuff of a sleeve that wraps around the wrist",
+     "ru": "манжета; браслет"
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of material worn around the wrist, e.g. to absorb perspiration, especially in sports",
+     "ru": "повязка на запястье; напульсник"
+    },
+    {
+     "pos": "noun",
+     "def": "a band that holds a wristwatch on the wrist",
+     "ru": "браслет"
+    },
+    {
+     "pos": "noun",
+     "def": "A cord worn around the wrist, used to hold a small object such as a knife: a lanyard",
+     "ru": "темляк"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scrappy",
+   "en": "scrappy",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "задиристый; отрывочный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Consisting of scraps; fragmentary; lacking unity or consistency",
+     "ru": "задиристый",
+     "ex": "That was a scrappy lecture."
+    },
+    {
+     "pos": "adj",
+     "def": "full of fighting spirit",
+     "ru": null,
+     "ex": "He's a scrappy dog and will charge at you if you taunt him."
+    },
+    {
+     "pos": "adj",
+     "def": "(Of a fight) characterised by lots of ungainly or wild punches, grabs, wrestling, etc",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "(Of a sports match) characterised by awkward or clumsy play",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "disconnected"
+    ],
+    "ant": [],
+    "fam": [
+     "scrap"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:quartermaster",
+   "en": "quartermaster",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "квартирмейстер; интендант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an army officer who provides clothing and subsistence for troops",
+     "ru": "квартирмейстер; интендант"
+    },
+    {
+     "pos": "noun",
+     "def": "A leadership position within a troop whose responsibility it is to track and maintain the troop's equipment, for example stoves, Dutch ovens, utensils",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A petty officer who attends to the helm, binnacle, signals, and the like, under the direction of the master. Once master of the quarterdeck",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a quartermaster",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:exchanger",
+   "en": "exchanger",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "меновщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person or thing that exchanges one thing for another",
+     "ru": "меновщик"
+    },
+    {
+     "pos": "noun",
+     "def": "An antiporter",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exchange"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tumultuous",
+   "en": "tumultuous",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "шумный; буйный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a situation is tumultuous, it is loud and chaotic",
+     "ru": "шумный; буйный"
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by unrest or disorder or insubordination",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "noisy",
+     "troubled",
+     "turbulent",
+     "disruptive"
+    ],
+    "ant": [],
+    "fam": [
+     "tumult"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:homegrown",
+   "en": "homegrown",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "домашний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Raised or cultivated at home, on one's own land, or in one's own country; domestic; indigenous",
+     "ru": "домашний",
+     "ex": "Each spring they planted a garden and each summer they enjoyed homegrown vegetables."
+    },
+    {
+     "pos": "adj",
+     "def": "Produced or coming from one's own country or a particular place; local; native; self-produced",
+     "ru": "доморощенный",
+     "ex": "The young politician is a homegrown talent we are all proud of here."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something which originated locally",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:biopic",
+   "en": "biopic",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "кино байопик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motion picture based on the life (or lives) of a real, rather than fictional, person (or people)",
+     "ru": "кино байопик"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:magneto",
+   "en": "magneto",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "магнето",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small magnetic dynamo, especially one that provides power to the spark plugs of a small internal combustion engine (now mostly used in aircraft)",
+     "ru": "магнето"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:liturgical",
+   "en": "liturgical",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "литургический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Pertaining to liturgy",
+     "ru": "литургический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "liturgy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:diffraction",
+   "en": "diffraction",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "дифракция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The breaking up of an electromagnetic wave as it passes a geometric structure (e.g. a slit), followed by reconstruction of the wave by interference",
+     "ru": "дифракция"
+    },
+    {
+     "pos": "noun",
+     "def": "Diffraction is the bending of a wave around an obstacle",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thoracic",
+   "en": "thoracic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "грудной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of the thorax",
+     "ru": "грудной"
+    },
+    {
+     "pos": "noun",
+     "def": "One of a group of fishes having the ventral fins placed beneath the thorax or beneath the pectoral fins",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "pectoral"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:overcrowding",
+   "en": "overcrowding",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "переполнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action or event of a space having more occupants than that space can accommodate",
+     "ru": "переполнение"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "congestion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:actuator",
+   "en": "actuator",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "исполнительный механизм; привод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that actuates something else",
+     "ru": "исполнительный механизм",
+     "ex": "The mind is the actuator of the body."
+    },
+    {
+     "pos": "noun",
+     "def": "A usually electric device that causes a mechanical device (i.e., a mechanism) to be switched on or off. For example",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A relay that controls the flow of electricity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The mechanism that moves the head assembly on a disk drive",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "actuate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:metastasis",
+   "en": "metastasis",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "метастаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A change in nature, form, or quality",
+     "ru": "метастаз"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden or rapid transition from one point, topic or argument to another, often to evade an uncomfortable subject or to redirect the discussion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the spreading of a disease (especially cancer) to another part of the body",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "metastatic",
+     "metastasize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:webcast",
+   "en": "webcast",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "вебкаст",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A video and/or audio broadcast transmitted via the Internet",
+     "ru": "вебкаст"
+    },
+    {
+     "pos": "verb",
+     "def": "To make such a broadcast",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:genealogical",
+   "en": "genealogical",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "генеалогический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to genealogy",
+     "ru": "генеалогический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the relationships among individuals within a species",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Genetic ",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "genealogy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:connective",
+   "en": "connective",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "союз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which connects",
+     "ru": "союз"
+    },
+    {
+     "pos": "noun",
+     "def": "A function that operates on truth values to give another truth value",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A word used to connect words, clauses and sentences, most commonly applied to conjunctions",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The tissue which connects the locules of an anthers together",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is connective, it serves or tends to connect",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "conjunction"
+    ],
+    "ant": [],
+    "fam": [
+     "connect",
+     "connectivity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hatchback",
+   "en": "hatchback",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "хетчбэк; хэтчбек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A car with a sloping, hinged rear door that opens upward",
+     "ru": "хетчбэк; хэтчбек"
+    },
+    {
+     "pos": "noun",
+     "def": "The door itself",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hatch"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

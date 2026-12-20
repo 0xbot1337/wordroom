@@ -1,0 +1,959 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:rope",
+   "en": "rope",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "верёвка; трос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rope is a long thick line made of hemp twisted together. They are used to pull things, for example to pull sails on boats, and to attach things together",
+     "ru": "верёвка; трос",
+     "ex": "Nylon rope is usually stronger than similar rope made of plant fibers."
+    },
+    {
+     "pos": "noun",
+     "def": "An individual length of such material",
+     "ru": null,
+     "ex": "The swinging bridge is constructed of 40 logs and 30 ropes."
+    },
+    {
+     "pos": "noun",
+     "def": "A cohesive strand of something",
+     "ru": null,
+     "ex": "The duchess wore a rope of pearls to the soirée."
+    },
+    {
+     "pos": "noun",
+     "def": "A continuous stream",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you rope something, you tie it with rope",
+     "ru": null,
+     "ex": "The robber roped the victims."
+    },
+    {
+     "pos": "verb",
+     "def": "To throw a rope around (something)",
+     "ru": null,
+     "ex": "The cowboy roped the calf."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "line",
+     "string",
+     "cord"
+    ],
+    "ant": [],
+    "fam": [
+     "ropy",
+     "ropey"
+    ],
+    "coll": [
+     "guy rope",
+     "rope tow",
+     "jump rope",
+     "rope burn",
+     "tie a rope",
+     "rope ladder",
+     "climbing rope"
+    ]
+   }
+  },
+  {
+   "key": "A2:plenty",
+   "en": "plenty",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "много; изобилие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A more-than-adequate amount; plenitude; a great deal",
+     "ru": "много; изобилие",
+     "ex": "We are lucky to live in a land of peace and plenty."
+    },
+    {
+     "pos": "adv",
+     "def": "More than sufficiently",
+     "ru": "много; достаточно",
+     "ex": "This office is plenty big enough for our needs."
+    },
+    {
+     "pos": "adv",
+     "def": "Used as an intensifier, very",
+     "ru": null,
+     "ex": "She was plenty mad at him."
+    },
+    {
+     "pos": "det",
+     "def": "much, enough",
+     "ru": null,
+     "ex": "There'll be plenty time later for that"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "abundance"
+    ],
+    "ant": [],
+    "fam": [
+     "plenteous"
+    ],
+    "coll": [
+     "horn of plenty",
+     "more than plenty"
+    ]
+   }
+  },
+  {
+   "key": "A2:statue",
+   "en": "statue",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "статуя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sculpture representing a human or animal",
+     "ru": "статуя"
+    },
+    {
+     "pos": "noun",
+     "def": "A portrait",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form a statue of; to make into a statue",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "statuette",
+     "statuary"
+    ],
+    "coll": [
+     "nude statue",
+     "statue maker",
+     "bronze statue"
+    ]
+   }
+  },
+  {
+   "key": "A2:diamond",
+   "en": "diamond",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бриллиант; алмаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A diamond is a precious gemstone made from the mineral diamond",
+     "ru": "бриллиант; алмаз",
+     "ex": "The dozen loose diamonds sparkled in the light."
+    },
+    {
+     "pos": "noun",
+     "def": "Diamond is a very hard mineral made from carbon that is shiny like glass",
+     "ru": null,
+     "ex": "The saw is coated with diamond."
+    },
+    {
+     "pos": "noun",
+     "def": "A very pale blue color",
+     "ru": "алмазный"
+    },
+    {
+     "pos": "noun",
+     "def": "In cards games, a diamond is a card of the diamond suit",
+     "ru": null,
+     "ex": "What a beautiful engagement diamond."
+    },
+    {
+     "pos": "adj",
+     "def": "Made of, or containing diamond, a diamond or diamonds",
+     "ru": "алмазный",
+     "ex": "He gave her diamond earrings."
+    },
+    {
+     "pos": "adj",
+     "def": "Of, relating to, or being a sixtieth anniversary",
+     "ru": "бриллиантовый",
+     "ex": "Today is their diamond wedding anniversary."
+    },
+    {
+     "pos": "verb",
+     "def": "To adorn with or as if with diamonds",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diamondback"
+    ],
+    "coll": [
+     "real diamond",
+     "diamond ring",
+     "diamond necklace",
+     "diamond earrings"
+    ]
+   }
+  },
+  {
+   "key": "A2:unfair",
+   "en": "unfair",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "несправедливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not just",
+     "ru": "несправедливый",
+     "ex": "It was unfair for the boss to give larger bonuses to his friends."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "unjust"
+    ],
+    "ant": [
+     "fair",
+     "just",
+     "equitable"
+    ],
+    "fam": [
+     "unfairness",
+     "fair",
+     "unfairly"
+    ],
+    "coll": [
+     "unfair competition",
+     "unfair dismissal",
+     "unfair rules",
+     "unfair to someone",
+     "manifestly unfair",
+     "unfair advantage"
+    ]
+   }
+  },
+  {
+   "key": "A2:invention",
+   "en": "invention",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "изобретение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something that has been invented",
+     "ru": "изобретение",
+     "ex": "My new invention will let you alphabetize your matchbook collection in half the usual time."
+    },
+    {
+     "pos": "noun",
+     "def": "the action of inventing something",
+     "ru": "создание; изобретение",
+     "ex": "The invention of the printing press was probably the most significant innovation of the medieval ages."
+    },
+    {
+     "pos": "noun",
+     "def": "the ability to invent",
+     "ru": "изобретательность; находчивость",
+     "ex": "It took quite a bit of invention to come up with a plan, but we did it."
+    },
+    {
+     "pos": "noun",
+     "def": "A small, self-contained composition, particularly those in J.S. Bach’s Two- and Three-part Inventions",
+     "ru": "инвенция",
+     "ex": "I particularly like the inventions in C-minor."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "innovation",
+     "design",
+     "discovery",
+     "conception",
+     "finding"
+    ],
+    "ant": [],
+    "fam": [
+     "invent"
+    ],
+    "coll": [
+     "new invention"
+    ]
+   }
+  },
+  {
+   "key": "A2:happily",
+   "en": "happily",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "счастливо; с радостью",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a happy or cheerful manner",
+     "ru": "счастливо; с радостью",
+     "ex": "This time next month I’ll be happily fishing at the beach."
+    },
+    {
+     "pos": "adv",
+     "def": "By a good chance",
+     "ru": "с удовольствием; с радостью",
+     "ex": "I will happily help you look for your lost wallet."
+    },
+    {
+     "pos": "adv",
+     "def": "By good chance; fortunately, successfully",
+     "ru": "к счастью"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "merrily",
+     "gayly",
+     "blithely",
+     "jubilantly",
+     "cheerfully"
+    ],
+    "ant": [
+     "sadly",
+     "unhappily"
+    ],
+    "fam": [
+     "happy"
+    ],
+    "coll": [
+     "happily married"
+    ]
+   }
+  },
+  {
+   "key": "A2:clown",
+   "en": "clown",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "клоун; шут",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who acts in a silly fashion",
+     "ru": "клоун; шут",
+     "ex": "He was regarded as the clown of the school, always playing pranks."
+    },
+    {
+     "pos": "noun",
+     "def": "A clown is a person that entertains people, usually at a circus. He dresses in bright colors, has paint on his face, and wears clothes that are too big for him",
+     "ru": "клоун; шут"
+    },
+    {
+     "pos": "noun",
+     "def": "A stupid person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A clown is also a person whose behaviour is a bit silly, not serious",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act in a silly or playful fashion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To ridicule, make fun of",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "buffoon",
+     "fool"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "clown about",
+     "clown school",
+     "act like a clown"
+    ]
+   }
+  },
+  {
+   "key": "A2:dinosaur",
+   "en": "dinosaur",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "динозавр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Those animals of the clade Dinosauria that existed during the Triassic, Jurassic and Cretaceous periods and are now extinct",
+     "ru": "динозавр",
+     "ex": "Despite what some cartoons portray, no humans were around when dinosaurs roamed the Earth."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the animals belonging to the clade Dinosauria, including its sole surviving lineage: Neornithes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something that is very old or old-fashioned, especially someone who is not willing to change and adapt",
+     "ru": null,
+     "ex": "She may be a tough old bird, but it's a mistake to write her off as a dinosaur; you do so at your own risk."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything no longer in common use or practice",
+     "ru": null,
+     "ex": "I couldn't believe it when I saw the equipment that they were still using. Those machines were all dinosaurs, but they were busily cranking out production."
+    },
+    {
+     "pos": "verb",
+     "def": "To treat something as outdated, obsolete, or no longer worth keeping",
+     "ru": "динозавр"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dinosaur oil",
+     "dinosaur plant",
+     "dinosaur hunter",
+     "dinosaur juice",
+     "dinosaur toy",
+     "dinosaur fossil",
+     "dinosaur bones"
+    ]
+   }
+  },
+  {
+   "key": "A2:cab",
+   "en": "cab",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "такси",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A similar compartment in other vehicles",
+     "ru": "такси"
+    },
+    {
+     "pos": "noun",
+     "def": "A compartment at the front of a truck or train for the driver",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shelter at the top of an air traffic control tower or fire lookout tower",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several two- or four-wheeled carriages; a cabriolet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "ride in a taxicab",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "taxi",
+     "taxicab",
+     "coach",
+     "carriage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cab fare",
+     "gypsy cab",
+     "cab driver"
+    ]
+   }
+  },
+  {
+   "key": "A2:lamp",
+   "en": "lamp",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "лампа; лампочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lamp is something that makes light ",
+     "ru": "лампа; лампочка"
+    },
+    {
+     "pos": "noun",
+     "def": "A device containing oil, burnt through a wick for illumination; an oil lamp",
+     "ru": "лампа; светильник"
+    },
+    {
+     "pos": "noun",
+     "def": "a piece of furniture holding one or more electric light bulbs",
+     "ru": "лампа; светильник"
+    },
+    {
+     "pos": "noun",
+     "def": "An eye",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make (something, such as a vase or urn) into a table lamp",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hunt at night using a lamp, during which bright lights are used to dazzle the hunted animal or to attract insects for capture",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hit",
+     "beat",
+     "punch"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "desk lamp",
+     "magic lamp",
+     "fluorescent lamp",
+     "lamp post"
+    ]
+   }
+  },
+  {
+   "key": "A2:fog",
+   "en": "fog",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "туман; мгла",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thick cloud that forms near the ground; the obscurity of such a cloud",
+     "ru": "туман; мгла",
+     "ex": "a bank of fog"
+    },
+    {
+     "pos": "noun",
+     "def": "Fog is a mist or film that covers a surface",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "confusion characterized by lack of clarity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A silver deposit or other blur on a negative or developed photographic image",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something gets fogged, it becomes covered with condensation or drops of water, preventing you from being able to see the object",
+     "ru": "запотевать",
+     "ex": "The mirror fogged every time he showered."
+    },
+    {
+     "pos": "verb",
+     "def": "If something becomes fogged, it becomes covered in fog",
+     "ru": "затуманиваться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "haze",
+     "mist"
+    ],
+    "ant": [],
+    "fam": [
+     "foggy"
+    ],
+    "coll": [
+     "thick fog",
+     "dense fog",
+     "heavy fog"
+    ]
+   }
+  },
+  {
+   "key": "A2:menu",
+   "en": "menu",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "меню",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a list of dishes available at a restaurant",
+     "ru": "меню",
+     "ex": "They took the chicken sandwich off their menu."
+    },
+    {
+     "pos": "noun",
+     "def": "The details of the food to be served at a banquet; a bill of fare",
+     "ru": null,
+     "ex": "After the wedding celebration was over the menu was displayed for dinner."
+    },
+    {
+     "pos": "noun",
+     "def": "A list or agenda",
+     "ru": null,
+     "ex": "What's on the menu for today's meeting?"
+    },
+    {
+     "pos": "verb",
+     "def": "To include (something) in a menu",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "card",
+     "carte",
+     "bill of fare"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "computer menu",
+     "main menu"
+    ]
+   }
+  },
+  {
+   "key": "B1:smartphone",
+   "en": "smartphone",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "смартфон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A smartphone is a mobile personal computer with a mobile operating system with features useful for mobile or handheld use",
+     "ru": "смартфон"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "smart"
+    ],
+    "coll": [
+     "latest smartphone",
+     "charge a smartphone"
+    ]
+   }
+  },
+  {
+   "key": "A2:Thai",
+   "en": "Thai",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "тайский; таец; тайка; тайский язык",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "from or connected with Thailand or its people",
+     "ru": "тайский"
+    },
+    {
+     "pos": "noun",
+     "def": "a person from Thailand",
+     "ru": "таец; тайка"
+    },
+    {
+     "pos": "noun",
+     "def": "a language widely spoken in Thailand",
+     "ru": "тайский язык"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:old friend",
+   "en": "old friend",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "старый друг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A long-standing friend",
+     "ru": "старый друг"
+    },
+    {
+     "pos": "noun",
+     "def": "A friend who is old / aged",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:association",
+   "en": "association",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ассоциация; связь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An association is a way that two things are similar, belong together, or are connected or related",
+     "ru": "ассоциация; связь"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being associated; a connection to or an affiliation with something",
+     "ru": "объединение; соединение"
+    },
+    {
+     "pos": "noun",
+     "def": "An association is a group of people who have a common goal or interest",
+     "ru": "объединение; ассоциация"
+    },
+    {
+     "pos": "noun",
+     "def": "Relationship between classes of objects that allows one object instance to cause another to perform an action on its behalf",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [
+     "disassociation"
+    ],
+    "fam": [
+     "associate"
+    ],
+    "coll": [
+     "association area",
+     "free association",
+     "press association",
+     "association cortex",
+     "close association",
+     "professional association"
+    ]
+   }
+  },
+  {
+   "key": "A2:zone",
+   "en": "zone",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зона; район",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A zone is an area that is known for a particular use",
+     "ru": "зона; район"
+    },
+    {
+     "pos": "noun",
+     "def": "Any given region or area of the world",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A restricted category or virtual place",
+     "ru": null,
+     "ex": "The discussion was veering off into a danger zone."
+    },
+    {
+     "pos": "noun",
+     "def": "A band or area of growth encircling anything",
+     "ru": null,
+     "ex": "a zone of evergreens on a mountain"
+    },
+    {
+     "pos": "verb",
+     "def": "To divide into or assign to sections or areas",
+     "ru": null,
+     "ex": "Please zone off our staging area, a section for each group."
+    },
+    {
+     "pos": "verb",
+     "def": "To define the property use classification of (an area)",
+     "ru": null,
+     "ex": "This area was zoned for industrial use."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "belt",
+     "area",
+     "district",
+     "region"
+    ],
+    "ant": [],
+    "fam": [
+     "zonary"
+    ],
+    "coll": [
+     "time zone",
+     "comfort zone",
+     "war zone"
+    ]
+   }
+  },
+  {
+   "key": "A2:establish",
+   "en": "establish",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "установить; создать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make stable or firm; to confirm",
+     "ru": "установить; создать"
+    },
+    {
+     "pos": "verb",
+     "def": "set up or found",
+     "ru": "учредить; учреждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To appoint or adopt, as officers, laws, regulations, guidelines, etc.; to enact; to ordain",
+     "ru": "назначить"
+    },
+    {
+     "pos": "verb",
+     "def": "To prove and cause to be accepted as true; to demonstrate",
+     "ru": "показать; продемонстрировать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "found",
+     "launch"
+    ],
+    "ant": [
+     "abolish"
+    ],
+    "fam": [
+     "establishment",
+     "reestablish"
+    ],
+    "coll": [
+     "establish a company",
+     "establish a rule",
+     "establish the facts",
+     "establish contact"
+    ]
+   }
+  },
+  {
+   "key": "A2:editor",
+   "en": "editor",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "редактор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An editor is someone who edits or changes the text in a document",
+     "ru": "редактор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person at a newspaper, publisher or similar institution who edits stories and/or decides which ones to publish",
+     "ru": "редактор",
+     "ex": "John is the city editor at the Daily Times."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who edited a specific document",
+     "ru": null,
+     "ex": "John Johnson wrote this term paper and the editor was Joan Johnson."
+    },
+    {
+     "pos": "noun",
+     "def": "A copy editor",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "editor in chief"
+    ],
+    "ant": [],
+    "fam": [
+     "edit",
+     "editorial",
+     "editorship"
+    ],
+    "coll": [
+     "art editor",
+     "city editor",
+     "book editor",
+     "film editor",
+     "chief editor"
+    ]
+   }
+  }
+ ]
+}

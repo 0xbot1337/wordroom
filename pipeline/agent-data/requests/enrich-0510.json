@@ -1,0 +1,867 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:niche",
+   "en": "niche",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ниша",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cavity, hollow, or recess, generally within the thickness of a wall, for a statue, bust, or other erect ornament",
+     "ru": "ниша"
+    },
+    {
+     "pos": "noun",
+     "def": "a position particularly well suited to the person who or organization which occupies it",
+     "ru": "ниша",
+     "ex": "I managed to carve out a niche for myself in the world of investigative journalism."
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar position, literal or figurative",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A niche is a good opportunity in the market for a specific kind of service",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place in a niche",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To specialize in a niche, or particular narrow section of the market",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to or intended for a market niche; having specific appeal; obscure",
+     "ru": "нишевый",
+     "ex": "niche products"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "nook"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:constraint",
+   "en": "constraint",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ограничение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A constraint is a limit",
+     "ru": "ограничение",
+     "ex": "An engineer must recognize the difference between a constraint (to work within) and a problem (to be eliminated via resolution)."
+    },
+    {
+     "pos": "noun",
+     "def": "An irresistible force or compulsion",
+     "ru": null,
+     "ex": "They confessed, but only under severe constraint."
+    },
+    {
+     "pos": "noun",
+     "def": "The repression of one's feelings",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A condition that a solution to an optimization problem must satisfy",
+     "ru": "ограничение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "restraint"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:likelihood",
+   "en": "likelihood",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вероятность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The likelihood of something is the chance or probability that it will happen",
+     "ru": "вероятность",
+     "ex": "In all likelihood the meeting will be cancelled."
+    },
+    {
+     "pos": "noun",
+     "def": "Likeness, resemblance",
+     "ru": "сходство"
+    },
+    {
+     "pos": "noun",
+     "def": "the probability of a specified outcome",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "probability"
+    ],
+    "ant": [],
+    "fam": [
+     "likely"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:accountability",
+   "en": "accountability",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ответственность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Accountability is the state of being open and honest about your responsibilities, especially when there are problems",
+     "ru": "ответственность"
+    },
+    {
+     "pos": "noun",
+     "def": "An open determination of one's responsibility for something and imposition of consequences",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An acceptance of good faith of one's responsibility for something and of its consequences",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The obligation imposed by law or regulation on an officer or other person for keeping an accurate record of property, documents, or funds",
+     "ru": "компетентность"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "accountable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:suburban",
+   "en": "suburban",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "пригородный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be suburban, something is about or characteristic of a suburb",
+     "ru": "пригородный",
+     "ex": "a new electoral district embracing both suburban and urban areas"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who lives in a suburb",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An automobile with a station wagon body on a truck chassis",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "urban",
+     "suburb",
+     "suburbia"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bypass",
+   "en": "bypass",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "байпас",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To bypass is to go around an object in order to avoid it",
+     "ru": "байпас"
+    },
+    {
+     "pos": "verb",
+     "def": "To ignore the usual channels or procedures",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A road that passes around something, such as a residential area or business district",
+     "ru": "обходной путь; обходная дорога"
+    },
+    {
+     "pos": "noun",
+     "def": "A section of pipe that conducts a fluid around some other fixture",
+     "ru": "байпас"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:methodology",
+   "en": "methodology",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "методология; методика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Methodology is the study of methods used in a particular field or activity",
+     "ru": "методология; методика",
+     "ex": "research methodology"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of methods, practices, procedures and rules used by those who work in some field",
+     "ru": "методика",
+     "ex": "agile methodology"
+    },
+    {
+     "pos": "noun",
+     "def": "The implementation of such methods etc",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "methodological",
+     "method",
+     "methodologically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gem",
+   "en": "gem",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "драгоценный камень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A precious stone, usually of substantial monetary value or prized for its beauty or shine",
+     "ru": "драгоценный камень"
+    },
+    {
+     "pos": "noun",
+     "def": "Any precious or highly valued thing or person",
+     "ru": "жемчужина; драгоценность",
+     "ex": "She's an absolute gem."
+    },
+    {
+     "pos": "noun",
+     "def": "A gem is anything beautiful, even if it is not a rock or mineral",
+     "ru": null,
+     "ex": "a gem of wit"
+    },
+    {
+     "pos": "noun",
+     "def": "A geometrid moth of the species Orthonama obstipata",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To adorn with, or as if with, gems",
+     "ru": "украшать драгоценными камнями"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gemstone",
+     "treasure",
+     "jewel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gem clip"
+    ]
+   }
+  },
+  {
+   "key": "C1:numb",
+   "en": "numb",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "онемелый; неметь",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is numb, they cannot sense or feel something",
+     "ru": "онемелый",
+     "ex": "fingers numb with cold"
+    },
+    {
+     "pos": "adj",
+     "def": "Emotionally unable to feel or respond in a normal way",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Dumb or stupid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (a feeling) to be less intense",
+     "ru": "цепенеть",
+     "ex": "He turned to alcohol to numb his pain."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to become numb (physically or emotionally)",
+     "ru": null,
+     "ex": "The dentist gave me novocaine to numb my tooth before drilling, thank goodness."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dead",
+     "asleep"
+    ],
+    "ant": [
+     "sensitive",
+     "sensible"
+    ],
+    "fam": [
+     "numbness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:manipulation",
+   "en": "manipulation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "манипуляция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The practice of manipulating or the state of being manipulated",
+     "ru": "манипуляция",
+     "ex": "The dealer's manipulations could have removed cards from the deck."
+    },
+    {
+     "pos": "noun",
+     "def": "Manipulation is the act of using your hands skillfully to move, play or operate something",
+     "ru": null,
+     "ex": "After a few minutes of manipulation each week, she obtained days of relief from her neck pain."
+    },
+    {
+     "pos": "noun",
+     "def": "The usage of psychological influence over a person, event, or situation to gain a desired outcome",
+     "ru": null,
+     "ex": "The counselor was able to reach the disturbed teen through positive psychological manipulation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "use"
+    ],
+    "ant": [],
+    "fam": [
+     "manipulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:discourse",
+   "en": "discourse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "дискурс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Discourse is communication in words of either talking or writing",
+     "ru": "дискурс"
+    },
+    {
+     "pos": "noun",
+     "def": "A formal lengthy exposition of some subject, either spoken or written",
+     "ru": "доклад; лекция",
+     "ex": "The preacher gave us a long discourse on duty."
+    },
+    {
+     "pos": "noun",
+     "def": "Discourse is conversation",
+     "ru": "разговор; беседа"
+    },
+    {
+     "pos": "noun",
+     "def": "A discourse is any reasonable expression or reason",
+     "ru": "рациональность; разумность"
+    },
+    {
+     "pos": "verb",
+     "def": "carry on a conversation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone discourses, they write or talk formally and for a good length of time",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "conversation",
+     "communication",
+     "expression",
+     "sermon",
+     "talk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fuse",
+   "en": "fuse",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "предохранять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fuse is to melt with heat",
+     "ru": "предохранять"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with a fuse, to install a fuse on",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Fuse is to mix or join two or more things together",
+     "ru": null,
+     "ex": "sensations and ideas fusing intimately together"
+    },
+    {
+     "pos": "verb",
+     "def": "To liquify by heat; melt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A wick or cord used to convey flame to gunpowder, a bomb, or similar explosive",
+     "ru": "фитиль; огнепроводный шнур"
+    },
+    {
+     "pos": "noun",
+     "def": "an electrical device that can interrupt the flow of electrical current when it is overloaded",
+     "ru": "пробка; плавкий предохранитель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "meld",
+     "mix",
+     "combine",
+     "blend",
+     "merge",
+     "flux"
+    ],
+    "ant": [
+     "defuse"
+    ],
+    "fam": [
+     "refuse",
+     "defuse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:injustice",
+   "en": "injustice",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "несправедливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Violation of the rights of another person or people",
+     "ru": "несправедливость",
+     "ex": "Silence in the face of gross injustice, or support for it, or even active involvement therein, comes at a price."
+    },
+    {
+     "pos": "noun",
+     "def": "an unjust act",
+     "ru": "несправедливость; бесправие"
+    },
+    {
+     "pos": "noun",
+     "def": "An injustice is an unfair act or situation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unfairness",
+     "iniquity"
+    ],
+    "ant": [
+     "justice"
+    ],
+    "fam": [
+     "justice"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:immense",
+   "en": "immense",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "огромный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is immense, then it is very large or big",
+     "ru": "огромный"
+    },
+    {
+     "pos": "adj",
+     "def": "Supremely good",
+     "ru": "потрясающий; сногсшибательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Major; to a great degree",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Immense extent or expanse; immensity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "huge",
+     "vast"
+    ],
+    "ant": [],
+    "fam": [
+     "immensely"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:credibility",
+   "en": "credibility",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "достоверность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A believability of statements by a witness, as measured by whether the testimony is probable or improbable when judged by common experience",
+     "ru": "достоверность"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being believable or trustworthy",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "credible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stray",
+   "en": "stray",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "бродить; сворачивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you stray, go do not do something the normal way; you wander",
+     "ru": "бродить; сворачивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To wander from company or outside proper limits; to rove or roam at large; to go astray",
+     "ru": "блуждать; плутать"
+    },
+    {
+     "pos": "verb",
+     "def": "To wander from the path of duty or rectitude; to err",
+     "ru": "сбиться с пути; сбиваться с пути"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to stray; lead astray",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stray is a domestic animal that has no proper place to live at",
+     "ru": "бездомный; бродячий"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of wandering off or going astray",
+     "ru": "шальной; заблудившийся"
+    },
+    {
+     "pos": "adj",
+     "def": "Having gone astray; strayed; wandering",
+     "ru": "бездомный; заблудившийся",
+     "ex": "The alley is full of stray cats rummaging through the garbage."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "drift",
+     "range",
+     "cast",
+     "roll",
+     "swan",
+     "wander"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "stray bullet"
+    ]
+   }
+  },
+  {
+   "key": "C2:encompass",
+   "en": "encompass",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "охватывать; включать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A encompasses B, A forms a circle around B",
+     "ru": "охватывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To include within its scope; to circumscribe or go round so as to surround; to enclose; to contain",
+     "ru": "включить; включать"
+    },
+    {
+     "pos": "verb",
+     "def": "To include completely; to describe fully or comprehensively",
+     "ru": null,
+     "ex": "This book on English grammar encompasses all irregular verbs."
+    },
+    {
+     "pos": "verb",
+     "def": "To go around, especially, to circumnavigate",
+     "ru": null,
+     "ex": "Drake encompassed the globe."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "embrace",
+     "cover",
+     "comprehend"
+    ],
+    "ant": [],
+    "fam": [
+     "compass"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:irony",
+   "en": "irony",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ирония",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality of a statement that, when taken in context, may actually mean something different from, or the opposite of, what is written literally",
+     "ru": "ирония"
+    },
+    {
+     "pos": "noun",
+     "def": "incongruity between what might be expected and what actually occurs",
+     "ru": "ирония"
+    },
+    {
+     "pos": "noun",
+     "def": "An ironic statement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Dramatic irony: a theatrical effect in which the meaning of a situation, or some incongruity in the plot, is understood by the audience",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is irony, it has to do with the metal iron",
+     "ru": null,
+     "ex": "The food had an irony taste to it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "satire",
+     "sarcasm"
+    ],
+    "ant": [],
+    "fam": [
+     "ironic",
+     "iron"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:psychiatric",
+   "en": "psychiatric",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "психиатрический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is psychiatric, it is related to psychiatry",
+     "ru": "психиатрический"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who has a psychiatric disorder",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychiatry"
+    ],
+    "coll": [
+     "psychiatric hospital"
+    ]
+   }
+  },
+  {
+   "key": "C1:appliance",
+   "en": "appliance",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "устройство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A useful object made for a specific purpose. Appliances are often powered by electricity or by a small motor, used in homes and in offices",
+     "ru": "устройство",
+     "ex": "Many house fires are caused by faulty appliances, such as refrigerators, washing machines and dryers."
+    },
+    {
+     "pos": "noun",
+     "def": "An implement, an instrument or apparatus designed (or at least used) as a means to a specific end, especially",
+     "ru": "прибор; приспособление"
+    },
+    {
+     "pos": "noun",
+     "def": "An attachment or part of some tool; equipment attachment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "convenience",
+     "gadget",
+     "widget",
+     "contraption"
+    ],
+    "ant": [],
+    "fam": [
+     "apply"
+    ],
+    "coll": [
+     "electrical appliance"
+    ]
+   }
+  }
+ ]
+}

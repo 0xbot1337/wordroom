@@ -1,0 +1,723 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:aversion",
+   "en": "aversion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "отвращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An aversion is a dislike of something without any reasoning",
+     "ru": "отвращение",
+     "ex": "Due to her aversion to the outdoors she complained throughout the entire camping trip."
+    },
+    {
+     "pos": "noun",
+     "def": "An object of dislike or repugnance",
+     "ru": null,
+     "ex": "Pushy salespeople are a major aversion of mine."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "antipathy",
+     "distaste",
+     "reluctance"
+    ],
+    "ant": [],
+    "fam": [
+     "avert"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:metabolite",
+   "en": "metabolite",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "метаболит",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any substance produced by, or taking part in, a metabolic reaction",
+     "ru": "метаболит"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:benefactor",
+   "en": "benefactor",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "благодетель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Somebody who gives a gift, often money to a charity",
+     "ru": "благодетель",
+     "ex": "anonymous benefactor"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who performs good or noble deeds",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "helper"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vertebrate",
+   "en": "vertebrate",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "позвоночное",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vertebrate is an animal having a backbone",
+     "ru": "позвоночное"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a backbone",
+     "ru": "позвоночный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, being, or pertaining to Vertebrata, animals with backbones",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "invertebrate"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:custodian",
+   "en": "custodian",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "опекун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A custodian is someone who is trusted with the custody or care of something or someone",
+     "ru": "опекун",
+     "ex": "After their parents' death, their aunt became the children's custodian."
+    },
+    {
+     "pos": "noun",
+     "def": "An administrator",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A gaolkeeper",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A protector or guard",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "keeper",
+     "steward"
+    ],
+    "ant": [],
+    "fam": [
+     "custodial",
+     "custody"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sprinkler",
+   "en": "sprinkler",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "разбрызгиватель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anything that sprinkles",
+     "ru": "разбрызгиватель"
+    },
+    {
+     "pos": "noun",
+     "def": "A sprinkler is an irrigation device that sprays water into the air while spinning",
+     "ru": "опрыскиватель; разбрызгиватель"
+    },
+    {
+     "pos": "noun",
+     "def": "A fire sprinkler is a heat-activated fire extinguisher that is located on the ceiling",
+     "ru": "противопожарный спринклер"
+    },
+    {
+     "pos": "noun",
+     "def": "A dance move in which the dancer places one hand on the head behind the ear, with elbow bent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fit with automatic sprinklers for fire prevention",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sprinkle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:richness",
+   "en": "richness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "богатство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "abundant wealth",
+     "ru": "богатство"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of having many examples or cases; abundance; profusion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The result or product of being rich",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The number of types in a community",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rich"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heinous",
+   "en": "heinous",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "гнусный; мерзкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Totally reprehensible",
+     "ru": "гнусный; мерзкий",
+     "ex": "I hope they catch the person responsible for that heinous crime."
+    },
+    {
+     "pos": "adj",
+     "def": "Bad, evil or villainous",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "horrible",
+     "abominable",
+     "odious"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heinous crime"
+    ]
+   }
+  },
+  {
+   "key": "C1:uncut",
+   "en": "uncut",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "несокращённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is uncut, it is not cut",
+     "ru": "несокращённый"
+    },
+    {
+     "pos": "adj",
+     "def": "not cut",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "not trimmed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a play, film, etc., not edited or abridged by a censor",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "cut"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:uninterrupted",
+   "en": "uninterrupted",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "непрерывный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Continuing with no interruption",
+     "ru": "непрерывный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "solid"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:jig",
+   "en": "jig",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "джига; кондуктор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lively dance in 6/8 (double jig), 9/8 (slip jig) or 12/8 (single jig) time; a tune suitable for such a dance",
+     "ru": "джига; кондуктор",
+     "ex": "They danced a jig."
+    },
+    {
+     "pos": "noun",
+     "def": "A jig is a device that is used in manufacturing or woodworking and is used to control the location and movement of the workpiece",
+     "ru": "шаблон; кондуктор",
+     "ex": "Cutting circles out of pinewood is best done with a compass-style jig."
+    },
+    {
+     "pos": "noun",
+     "def": "A type of lure consisting of a hook molded into a weight, usually with a bright or colorful body",
+     "ru": "блесна"
+    },
+    {
+     "pos": "noun",
+     "def": "A jig is a light, quick musical dance or movement",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move briskly, especially as a dance",
+     "ru": null,
+     "ex": "The guests were jigging around on the dance floor."
+    },
+    {
+     "pos": "verb",
+     "def": "To move with a skip or rhythm; to move with vibrations or jerks",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pitfall",
+   "en": "pitfall",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "западня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of trap consisting of a concealed pit in the ground, into which the victim is supposed to fall and not be able to get out from",
+     "ru": "западня"
+    },
+    {
+     "pos": "noun",
+     "def": "A potential, unsuspected, hidden problem, hazard, or danger that is easily encountered but not immediately obvious",
+     "ru": null,
+     "ex": "It's usually a simple task, but you should know the pitfalls before you attempt it yourself."
+    },
+    {
+     "pos": "noun",
+     "def": "Subsidence below ground in a mine, which can cause the ground level above to drop",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An antipattern",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To trap, snare, or ensnare someone or something",
+     "ru": "ловушка; западня"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:jinx",
+   "en": "jinx",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сглазить; сглаз",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cast a spell on",
+     "ru": "сглазить"
+    },
+    {
+     "pos": "verb",
+     "def": "To bring bad luck to",
+     "ru": "принести несчастье; сглазить"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause something to happen by mentioning it. Often used sarcastically",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause a bad outcome through verbal expression of certainty about a good situation or result. See knocking on wood, which is supposed to mitigate this effect",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an evil spell",
+     "ru": "дурной глаз; сглаз"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing supposed to bring bad luck",
+     "ru": "колдун; колдунья"
+    },
+    {
+     "pos": "interj",
+     "def": "Used after the same thing is said by two people simultaneously",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "witch",
+     "glamour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reliever",
+   "en": "reliever",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "обезболивающее; заместитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something which relieves (pain, etc.)",
+     "ru": "обезболивающее",
+     "ex": "Pepto-Bismol is an upset-stomach reliever."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who fills in for another",
+     "ru": null,
+     "ex": "I'll be the reliever today so that you can each take a break."
+    },
+    {
+     "pos": "noun",
+     "def": "A relief pitcher",
+     "ru": null,
+     "ex": "The first reliever got the last two outs of the sixth."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "relief",
+     "backup",
+     "substitute"
+    ],
+    "ant": [],
+    "fam": [
+     "relieve"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:plutonium",
+   "en": "plutonium",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "плутоний",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An atom of this element",
+     "ru": "плутоний"
+    },
+    {
+     "pos": "noun",
+     "def": "Plutonium is a man-made element of the periodic table, with atomic number 94 and symbol Pu",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:insidious",
+   "en": "insidious",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "коварный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "intended to entrap",
+     "ru": "коварный",
+     "ex": "Hansel and Gretel were lured by the witch’s insidious gingerbread house."
+    },
+    {
+     "pos": "adj",
+     "def": "Causing harm in a stealthy, often gradual, manner",
+     "ru": "скрытый; коварный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cunning",
+     "sly",
+     "treacherous",
+     "crafty",
+     "deceitful",
+     "artful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unreleased",
+   "en": "unreleased",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неизданный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not released",
+     "ru": "неизданный",
+     "ex": "Fans were soon sharing the band's unreleased songs on the Internet."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a stop consonant, remaining occluded when spoken",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:corroborate",
+   "en": "corroborate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "подкреплять; подтверждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you corroborate a story or idea, you confirm, support or provide evidence for it",
+     "ru": "подкреплять; подтверждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make strong; to strengthen",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "support",
+     "confirm",
+     "sustain",
+     "affirm",
+     "substantiate"
+    ],
+    "ant": [],
+    "fam": [
+     "corroboration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tripod",
+   "en": "tripod",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тренога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A three-legged stand or mount",
+     "ru": "тренога",
+     "ex": "Cameras often have tripod attachments, which help when taking steady photographs."
+    },
+    {
+     "pos": "noun",
+     "def": "A fictional three-legged Martian war machine from H.G. Wells's novel The War of the Worlds (1897)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organism with three limbs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enter the tripod position showing signs of exhaustion or distress",
+     "ru": "принять позу треножника",
+     "ex": "I tripodded after my 6-mile run."
+    },
+    {
+     "pos": "verb",
+     "def": "Of a lizard, to raise its body upright bracing itself on hind legs and tail",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:abomination",
+   "en": "abomination",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мерзость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An abomination is something very nasty or unpleasant",
+     "ru": "мерзость"
+    },
+    {
+     "pos": "noun",
+     "def": "a person who is loathsome or disgusting",
+     "ru": "отвращение; омерзение"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is abominable, shamefully vile; an object that excites disgust and hatred (often with religious undertones)",
+     "ru": "гадость; мерзость"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "perversion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

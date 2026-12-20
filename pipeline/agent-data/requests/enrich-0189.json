@@ -1,0 +1,824 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:similarity",
+   "en": "similarity",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сходство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Closeness of appearance to something else",
+     "ru": "сходство"
+    },
+    {
+     "pos": "noun",
+     "def": "The relation of sharing properties",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A transformation (of a Euclidean space) that preserves angles and the ratios of distances",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being similar",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "difference"
+    ],
+    "fam": [
+     "similar"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:electron",
+   "en": "electron",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "электрон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An electron is a particle that orbits the nucleus of an atom that has a negative charge",
+     "ru": "электрон"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "positron"
+    ],
+    "fam": [
+     "electric"
+    ],
+    "coll": [
+     "free electron",
+     "electron number",
+     "electron gun",
+     "electron pair"
+    ]
+   }
+  },
+  {
+   "key": "B1:necklace",
+   "en": "necklace",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ожерелье; колье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A necklace is a piece of jewelry that is worn around the neck. Usually, it is a string of metal, gems or beads",
+     "ru": "ожерелье; колье"
+    },
+    {
+     "pos": "noun",
+     "def": "Necklace can also be the name given to an item that is shaped like a necklace",
+     "ru": "ожерелье",
+     "ex": "a necklace of coral islands"
+    },
+    {
+     "pos": "noun",
+     "def": "A device used in necklacing (an informal execution); a rubber tyre that is filled with petrol. It is placed around the victim's chest and arms, and set on fire",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To informally execute by necklacing; by setting on fire a petrol-filled rubber tyre which has been put around the bound victim's neck",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "neck"
+    ],
+    "coll": [
+     "pearl necklace",
+     "diamond necklace",
+     "gold necklace"
+    ]
+   }
+  },
+  {
+   "key": "B1:backpack",
+   "en": "backpack",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рюкзак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A backpack is a bag that is supported by straps and is worn on a person’s back for the purpose of carrying things",
+     "ru": "рюкзак"
+    },
+    {
+     "pos": "noun",
+     "def": "A similarly placed item containing a parachute or other life support equipment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person backpacks, they hike and camp overnight with minimal luggage and cheap accommodation",
+     "ru": null,
+     "ex": "I spent a month backpacking in the Rockies."
+    },
+    {
+     "pos": "verb",
+     "def": "To place or carry (an item or items) in a backpack",
+     "ru": null,
+     "ex": "Astronauts backpack oxygen during spacewalks."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "backpacker",
+     "backpacking"
+    ],
+    "coll": [
+     "backpack funding",
+     "backpack rap",
+     "heavy backpack"
+    ]
+   }
+  },
+  {
+   "key": "B1:rubbish",
+   "en": "rubbish",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мусор; чушь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nonsense",
+     "ru": "мусор; чушь",
+     "ex": "Everything the teacher said during that lesson was rubbish. How can she possibly think that a bass viol and a cello are the same thing?"
+    },
+    {
+     "pos": "noun",
+     "def": "Refuse, waste, garbage, junk, trash",
+     "ru": null,
+     "ex": "The rubbish is collected every Thursday in Gloucester, but on Wednesdays in Cheltenham."
+    },
+    {
+     "pos": "noun",
+     "def": "An item, or items, of low quality",
+     "ru": null,
+     "ex": "Much of what they sell is utter rubbish."
+    },
+    {
+     "pos": "verb",
+     "def": "To criticize, to denigrate, to denounce, to disparage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To litter",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express that something is exceedingly bad, awful, or terrible",
+     "ru": null,
+     "ex": "- The one day I actually practice my violin, the teacher cancels the lesson. - Aw, rubbish! Though at least this means you have time to play football."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "trash",
+     "scrap"
+    ],
+    "ant": [
+     "treasure"
+    ],
+    "fam": [
+     "rubbishy"
+    ],
+    "coll": [
+     "take out the rubbish",
+     "household rubbish",
+     "complete rubbish",
+     "rubbish bin"
+    ]
+   }
+  },
+  {
+   "key": "A2:unpleasant",
+   "en": "unpleasant",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "неприятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something unpleasant is nasty, bad, offensive, the opposite of pleasant",
+     "ru": "неприятный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "pleasant"
+    ],
+    "fam": [
+     "unpleasantness",
+     "pleasant"
+    ],
+    "coll": [
+     "unpleasant feeling"
+    ]
+   }
+  },
+  {
+   "key": "B1:inspired",
+   "en": "inspired",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "вдохновлённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having excellence through inspiration",
+     "ru": "вдохновлённый",
+     "ex": "The actor's inspired performance of Hamlet's soliloquy left the audience dumbfounded."
+    },
+    {
+     "pos": "adj",
+     "def": "Filled with inspiration or motivated",
+     "ru": null,
+     "ex": "The artist was inspired to paint a true masterpiece."
+    },
+    {
+     "pos": "adj",
+     "def": "Drawn into the lungs; inhaled",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Infused with power or knowledge granted from a supernatural entity; possessing inspiration from the divine",
+     "ru": null,
+     "ex": "Korean shamans are thought to be capable of inspired speech, in which they convey the words of the gods."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "divine"
+    ],
+    "ant": [],
+    "fam": [
+     "uninspired"
+    ],
+    "coll": [
+     "be inspired by something"
+    ]
+   }
+  },
+  {
+   "key": "B1:provider",
+   "en": "provider",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "провайдер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A provider is someone who provides a service or commodity",
+     "ru": "провайдер"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "supplier"
+    ],
+    "ant": [],
+    "fam": [
+     "provide"
+    ],
+    "coll": [
+     "service provider"
+    ]
+   }
+  },
+  {
+   "key": "B1:other side",
+   "en": "other side",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "загробный мир; другая сторона",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The afterlife, as a supernatural realm inhabited by spirits of deceased people",
+     "ru": "загробный мир"
+    },
+    {
+     "pos": "noun",
+     "def": "The time after the solution or completion of a problem, adversity, or challenge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see other, side",
+     "ru": null,
+     "ex": "We crossed to the other side of the road."
+    },
+    {
+     "pos": "noun",
+     "def": "The other side of the Atlantic Ocean ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:buried",
+   "en": "buried",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "похороненный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "placed in a grave",
+     "ru": "похороненный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is buried, it is hidden; it is concealed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "buried treasure"
+    ]
+   }
+  },
+  {
+   "key": "B1:classified",
+   "en": "classified",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "секретный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is classified, it is a secret of the government. It is considered to be illegal for people to know without permission",
+     "ru": "секретный",
+     "ex": "We do not discuss specific interrogation techniques because they are classified information."
+    },
+    {
+     "pos": "adj",
+     "def": "arranged into classes",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not meant to be disclosed by a person or organization",
+     "ru": null,
+     "ex": "I won't say who I'm going to the prom with; that's classified."
+    },
+    {
+     "pos": "noun",
+     "def": "A classified is a type of advertisement in newspapers and magazines that is sorted into different classes or categories",
+     "ru": null,
+     "ex": "He ran a classified for the tools he wanted to sell."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "classified ad",
+     "classified advertisement",
+     "classified document",
+     "classified files",
+     "classified section"
+    ]
+   }
+  },
+  {
+   "key": "B1:marijuana",
+   "en": "marijuana",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "марихуана",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Marijuana is the hemp plant itself, Cannabis sativa",
+     "ru": "марихуана",
+     "ex": "After smoking a bowl of that fine marijuana, they ate some brownies."
+    },
+    {
+     "pos": "noun",
+     "def": "The hemp plant itself, Cannabis sativa",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "medical marijuana",
+     "marijuana use",
+     "legalize marijuana"
+    ]
+   }
+  },
+  {
+   "key": "B1:ethics",
+   "en": "ethics",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "этика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Morality",
+     "ru": "этика",
+     "ex": "Her decision was guided by her strong personal ethics."
+    },
+    {
+     "pos": "noun",
+     "def": "The standards that govern the conduct of a person, especially a member of a profession",
+     "ru": null,
+     "ex": "The professor teaches a course on business ethics."
+    },
+    {
+     "pos": "noun",
+     "def": "motivation based on ideas of right and wrong",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "morality",
+     "morals"
+    ],
+    "ant": [],
+    "fam": [
+     "ethical"
+    ],
+    "coll": [
+     "code of ethics",
+     "medical ethics",
+     "professional ethics"
+    ]
+   }
+  },
+  {
+   "key": "B1:meme",
+   "en": "meme",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мем",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a cultural unit that is passed from one person to another by non-genetic means (as by imitation)",
+     "ru": "мем"
+    },
+    {
+     "pos": "noun",
+     "def": "Media, usually humorous, which is copied and circulated online with slight adaptations, such as basic pictures, video templates, etc",
+     "ru": "мем",
+     "ex": "He posted a meme that went viral within a few hours on social media."
+    },
+    {
+     "pos": "noun",
+     "def": "A specific instance of a meme, such as an image macro or a video, often with humorous superimposed text",
+     "ru": null,
+     "ex": "This meme generator lets you make your own memes by adding a caption to existing images, or by uploading your own image."
+    },
+    {
+     "pos": "noun",
+     "def": "A work produced and shared in response to a prompt or suggestion within an online group",
+     "ru": null,
+     "ex": "kink meme"
+    },
+    {
+     "pos": "verb",
+     "def": "To create and use humorous memes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To turn into a meme; to use a meme, especially to achieve a goal in real life",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "meme stock",
+     "forced meme",
+     "create a meme",
+     "funny meme",
+     "internet meme"
+    ]
+   }
+  },
+  {
+   "key": "B2:inside out",
+   "en": "inside out",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "наизнанку",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "With the inside surface turned to be on the outside",
+     "ru": "наизнанку",
+     "ex": "I now realise that I have my shirt on inside out."
+    },
+    {
+     "pos": "phrase",
+     "def": "Thoroughly; extremely well",
+     "ru": "назубок; вдоль и поперёк",
+     "ex": "I know IBM Assembler Language inside out."
+    },
+    {
+     "pos": "phrase",
+     "def": "Completely; through and through; to the core",
+     "ru": null,
+     "ex": "We're hometown hockey fans inside out."
+    },
+    {
+     "pos": "phrase",
+     "def": "Describes the hitting of a ball that pitched outside of leg stump to the off side of the field",
+     "ru": null,
+     "ex": "He hit the ball inside out in an ugly manner, but scored a four."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ranch",
+   "en": "ranch",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ранчо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large plot of land used for raising cattle, sheep or other livestock",
+     "ru": "ранчо"
+    },
+    {
+     "pos": "noun",
+     "def": "A small farm that cultivates vegetables or livestock, especially one in the Southwestern United States",
+     "ru": "ферма; ранчо"
+    },
+    {
+     "pos": "noun",
+     "def": "A house or property on a plot of ranch land",
+     "ru": "ферма; ранчо"
+    },
+    {
+     "pos": "noun",
+     "def": "A ranch-style house",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To operate a ranch; to engage in ranching",
+     "ru": null,
+     "ex": "Formally the widow still ranches, but in fact she leaves all ranching to the foreman."
+    },
+    {
+     "pos": "verb",
+     "def": "If you ranch, you work on a ranch, or you encourage ranching",
+     "ru": null,
+     "ex": "Bill had ranched only five years when his dad made him foreman."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "spread"
+    ],
+    "ant": [],
+    "fam": [
+     "rancher"
+    ],
+    "coll": [
+     "ranch house",
+     "raised ranch",
+     "dude ranch",
+     "guest ranch"
+    ]
+   }
+  },
+  {
+   "key": "B2:liquor",
+   "en": "liquor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "алкоголь; спирт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Liquor is a liquid that is obtained by cooking meat or vegetables",
+     "ru": "алкоголь; спирт"
+    },
+    {
+     "pos": "noun",
+     "def": "Liquor is any alcoholic drink that is made through fermentation and distillation",
+     "ru": "алкогольный напиток; спиртной напиток"
+    },
+    {
+     "pos": "noun",
+     "def": "A parsley sauce commonly served with traditional pies and mash",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any alcoholic beverage",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone liquors, they drink excess liquor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause someone to drink liquor, usually to excess",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "spirits",
+     "booze",
+     "stock",
+     "broth",
+     "beverage",
+     "drink"
+    ],
+    "ant": [
+     "solid",
+     "soft drink"
+    ],
+    "fam": [],
+    "coll": [
+     "in liquor",
+     "liquor up",
+     "well liquor",
+     "hard liquor",
+     "liquor license"
+    ]
+   }
+  },
+  {
+   "key": "B1:go crazy",
+   "en": "go crazy",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "сходить с ума",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To suddenly behave irrationally; to go mad",
+     "ru": "сходить с ума"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:horizontal",
+   "en": "horizontal",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "горизонтальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "parallel to or in the plane of the horizon or a base line",
+     "ru": "горизонтальный",
+     "ex": "horizontal lines"
+    },
+    {
+     "pos": "adj",
+     "def": "To be horizontal means to have something to do with the horizon",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Involving wines of the same vintages but from different wineries",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the two notes sound successively",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A horizontal component of a structure",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A Tasmanian shrub or small tree whose main trunk tends to lean over and grow horizontally, Anodopetalum biglandulosum",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "vertical",
+     "inclined",
+     "upright"
+    ],
+    "fam": [
+     "horizontally"
+    ],
+    "coll": [
+     "horizontal run",
+     "horizontal market",
+     "horizontal standard",
+     "horizontal position",
+     "horizontal axis"
+    ]
+   }
+  },
+  {
+   "key": "B1:job title",
+   "en": "job title",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "название должности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the official name of a person's position at work",
+     "ru": "название должности"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

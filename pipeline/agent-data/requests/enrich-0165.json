@@ -1,0 +1,991 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:painful",
+   "en": "painful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "болезненный; мучительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is painful, is causes pain, either physical or mental",
+     "ru": "болезненный; мучительный"
+    },
+    {
+     "pos": "adj",
+     "def": "If a part of your body feels painful, it is affected by pain",
+     "ru": "больной"
+    },
+    {
+     "pos": "adj",
+     "def": "Requiring effort or labor; difficult, laborious",
+     "ru": "тяжёлый; тягостный"
+    },
+    {
+     "pos": "adj",
+     "def": "Very bad, poor",
+     "ru": null,
+     "ex": "His violin playing is painful."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "painless"
+    ],
+    "fam": [
+     "painfulness",
+     "pain",
+     "painfully"
+    ],
+    "coll": [
+     "painful bladder syndrome",
+     "painful injury",
+     "painful to watch",
+     "painful experience",
+     "painful memories",
+     "painful sting"
+    ]
+   }
+  },
+  {
+   "key": "B1:ocean",
+   "en": "ocean",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "океан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ocean is a large area of salt water",
+     "ru": "океан"
+    },
+    {
+     "pos": "noun",
+     "def": "Water belonging to an ocean",
+     "ru": null,
+     "ex": "The island is surrounded by ocean"
+    },
+    {
+     "pos": "noun",
+     "def": "The continuous body of salt water covering a majority of the Earth's surface",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "anything apparently limitless in quantity or volume",
+     "ru": null,
+     "ex": "the boundless ocean of eternity"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "oceanic",
+     "oceanography"
+    ],
+    "coll": [
+     "pacific ocean",
+     "atlantic ocean",
+     "ocean view",
+     "deep ocean",
+     "ocean cruise",
+     "a drop in the ocean"
+    ]
+   }
+  },
+  {
+   "key": "B1:poison",
+   "en": "poison",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "яд; отрава",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substance that is harmful or lethal to a living organism when ingested",
+     "ru": "яд; отрава",
+     "ex": "We used a poison to kill the weeds."
+    },
+    {
+     "pos": "noun",
+     "def": "An alcoholic drink",
+     "ru": null,
+     "ex": "— What's your poison? — I'll have a glass of whiskey."
+    },
+    {
+     "pos": "noun",
+     "def": "anything that harms or destroys",
+     "ru": null,
+     "ex": "Gossip is a malicious poison."
+    },
+    {
+     "pos": "noun",
+     "def": "Any substance that inhibits catalytic activity",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If x poisons y, x puts poison in y",
+     "ru": "травить; отравлять",
+     "ex": "The assassin poisoned the king."
+    },
+    {
+     "pos": "verb",
+     "def": "spoil as if by poison",
+     "ru": "травить; отравлять",
+     "ex": "That factory is poisoning the river."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "toxicant",
+     "poisonous substance",
+     "toxin"
+    ],
+    "ant": [],
+    "fam": [
+     "poisonous"
+    ],
+    "coll": [
+     "rat poison",
+     "poison gas",
+     "poison ivy",
+     "deadly poison"
+    ]
+   }
+  },
+  {
+   "key": "B1:pub",
+   "en": "pub",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бар; паб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place which serves alcoholic and non-alcoholic drinks, and sometimes food. Pub is a short for public house, which is less commonly used",
+     "ru": "бар; паб"
+    },
+    {
+     "pos": "verb",
+     "def": "To go to one or more public houses",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to publish",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "saloon",
+     "gin mill",
+     "pothouse",
+     "taphouse",
+     "tavern"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pub crawl",
+     "local pub",
+     "go to the pub",
+     "pub food"
+    ]
+   }
+  },
+  {
+   "key": "B1:iron",
+   "en": "iron",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "железо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An element with the symbol Fe and the atomic number 26",
+     "ru": "железо",
+     "ex": "Today we studied about metals — including iron — at school."
+    },
+    {
+     "pos": "noun",
+     "def": "A tool which uses heat to remove wrinkles from cloth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several other tools traditionally made of wrought iron, now usually of steel",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Shackles",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove wrinkles with an iron",
+     "ru": "погладить; гладить",
+     "ex": "You'd be wise to iron that shirt before you wear it."
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish, clad, or arm with iron",
+     "ru": "покрыть; покрывать",
+     "ex": "to iron a wagon"
+    },
+    {
+     "pos": "adj",
+     "def": "Made of the metal iron",
+     "ru": "железный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Fe",
+     "atomic number 26",
+     "press"
+    ],
+    "ant": [
+     "wood"
+    ],
+    "fam": [
+     "ironing",
+     "ironclad"
+    ],
+    "coll": [
+     "iron age",
+     "iron man",
+     "iron oak",
+     "iron ore",
+     "cast iron",
+     "waffle iron",
+     "iron fist",
+     "iron your pants",
+     "iron your trousers"
+    ]
+   }
+  },
+  {
+   "key": "B1:unlikely",
+   "en": "unlikely",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "маловероятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not likely; improbable; not to be reasonably expected",
+     "ru": "маловероятный",
+     "ex": "It is pretty unlikely that you'll win, but I will pray that at least you do well."
+    },
+    {
+     "pos": "adj",
+     "def": "Not holding out a prospect of success; likely to fail; unpromising",
+     "ru": null,
+     "ex": "unlikely means"
+    },
+    {
+     "pos": "adv",
+     "def": "In an improbable manner",
+     "ru": "вряд ли; навряд ли"
+    },
+    {
+     "pos": "noun",
+     "def": "Something or somebody considered unlikely",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "improbable"
+    ],
+    "ant": [
+     "likely"
+    ],
+    "fam": [
+     "unlikeliness",
+     "likely"
+    ],
+    "coll": [
+     "highly unlikely",
+     "seem unlikely",
+     "unlikely to succeed"
+    ]
+   }
+  },
+  {
+   "key": "B1:architect",
+   "en": "architect",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "архитектор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An architect is a person who designs and plans buildings",
+     "ru": "архитектор",
+     "ex": "Plato made the causes of things to be matter, ideas, and an efficient architect."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who plans, devises or contrives the achievement of a desired result",
+     "ru": null,
+     "ex": "Peisistratus was the first architect of the Iliad and the Odyssey."
+    },
+    {
+     "pos": "noun",
+     "def": "An honorific given to architects. Usually capitalized or abbreviated as Arch./Ar. before the person's name",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To design, plan, or orchestrate",
+     "ru": "планировать",
+     "ex": "He architected the military coup against the government."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "designer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "landscape architect",
+     "famous architect"
+    ]
+   }
+  },
+  {
+   "key": "B1:arrange",
+   "en": "arrange",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "организовать; договориться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you arrange something, you put it in order or you organise it",
+     "ru": "организовать; договориться"
+    },
+    {
+     "pos": "verb",
+     "def": "To plan; to prepare in advance",
+     "ru": null,
+     "ex": "to arrange to meet; to arrange for supper"
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare and adapt an already-written composition for presentation in other than its original form",
+     "ru": "аранжировать"
+    },
+    {
+     "pos": "noun",
+     "def": "rearranged rendition of a song; arrangement",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "range"
+    ],
+    "ant": [
+     "disarrange"
+    ],
+    "fam": [
+     "arrangement",
+     "arranger",
+     "rearrange"
+    ],
+    "coll": [
+     "arrange someone's funeral",
+     "arrange a meeting",
+     "arrange a trip",
+     "arrange for something",
+     "arrange to meet"
+    ]
+   }
+  },
+  {
+   "key": "B1:height",
+   "en": "height",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "высота; рост",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The distance of something from the bottom of it to the top; how tall something is",
+     "ru": "высота; рост"
+    },
+    {
+     "pos": "noun",
+     "def": "The highest part of something",
+     "ru": null,
+     "ex": "— What's your height? — 180 centimetres."
+    },
+    {
+     "pos": "noun",
+     "def": "elevation especially above sea level or above the earth's surface",
+     "ru": null,
+     "ex": "We flew at a height of 15 000 meters."
+    },
+    {
+     "pos": "noun",
+     "def": "The amplitude of a sinusoid",
+     "ru": "высота; вышина"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "stature"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "same height",
+     "average height",
+     "full height"
+    ]
+   }
+  },
+  {
+   "key": "B1:talented",
+   "en": "talented",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "талантливый; одарённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is talented, he or she has one or more talents",
+     "ru": "талантливый; одарённый",
+     "ex": "talented child"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gifted"
+    ],
+    "ant": [
+     "untalented"
+    ],
+    "fam": [],
+    "coll": [
+     "talented musician",
+     "talented artist",
+     "talented painter"
+    ]
+   }
+  },
+  {
+   "key": "B1:proud",
+   "en": "proud",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "гордый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Feeling honoured (by something); feeling happy or satisfied about an event or fact; gratified",
+     "ru": "гордый",
+     "ex": "We're proud of having won / to have won."
+    },
+    {
+     "pos": "adj",
+     "def": "Possessed of a due sense of what one deserves or is worth",
+     "ru": "гордый",
+     "ex": "I was too proud to apologise."
+    },
+    {
+     "pos": "adj",
+     "def": "If you are proud of or about something you have done, you feel good about it",
+     "ru": null,
+     "ex": "That was not the proudest thing I did but I can’t deny it."
+    },
+    {
+     "pos": "adj",
+     "def": "Generating a sense of pride; being a cause for pride",
+     "ru": null,
+     "ex": "It was a proud day when we finally won the championship."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "arrogant"
+    ],
+    "ant": [
+     "humble",
+     "embarrassed",
+     "modest",
+     "humiliated"
+    ],
+    "fam": [
+     "proudly"
+    ],
+    "coll": [
+     "too proud",
+     "proud moment",
+     "feel proud"
+    ]
+   }
+  },
+  {
+   "key": "B1:ingredient",
+   "en": "ingredient",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ингредиент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ingredient is an item used in the making of food",
+     "ru": "ингредиент",
+     "ex": "The ingredients of a Spanish omelette are potatoes, eggs, onion, and a little salt."
+    },
+    {
+     "pos": "noun",
+     "def": "A necessary element to achieve a certain goal; a component",
+     "ru": null,
+     "ex": "Innovation is just one ingredient for continued growth."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "component",
+     "constituent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "active ingredient",
+     "inactive ingredient",
+     "main ingredient",
+     "secret ingredient"
+    ]
+   }
+  },
+  {
+   "key": "B1:according to",
+   "en": "according to",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "согласно; по словам",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Based on what is said or stated by; on the authority of; by the order of",
+     "ru": "согласно; по словам",
+     "ex": "According to the directions, the glue takes 24 hours to dry."
+    },
+    {
+     "pos": "prep",
+     "def": "In a manner conforming or corresponding to; in proportion to; in accordance with",
+     "ru": "соответственно",
+     "ex": "You might expect him to balk, according to his temperament."
+    },
+    {
+     "pos": "prep",
+     "def": "Depending on",
+     "ru": null,
+     "ex": "They might come or not, according to their whim."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "following",
+     "per"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pie",
+   "en": "pie",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пирог; пирожок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A baked food that has a crust outside and a filling inside, as well as a crust on top",
+     "ru": "пирог; пирожок",
+     "ex": "The family had steak and kidney pie for dinner and cherry pie for dessert."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various other, non-pastry dishes that maintain the general concept of a shell with a filling",
+     "ru": null,
+     "ex": "Shepherd's pie is made of mince covered with mashed potato."
+    },
+    {
+     "pos": "noun",
+     "def": "A pizza",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A paper plate covered in cream, shaving foam or custard that is thrown or rubbed in someone’s face for comical purposes, to raise money for charity",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hit in the face with a pie, either for comic effect or as a means of protest",
+     "ru": null,
+     "ex": "I'd like to see someone pie the chairman of the board."
+    },
+    {
+     "pos": "verb",
+     "def": "To go around (a corner) in a guarded manner",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "apple pie",
+     "pumpkin pie",
+     "cherry pie",
+     "pie chart"
+    ]
+   }
+  },
+  {
+   "key": "A2:occupation",
+   "en": "occupation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "оккупация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the control of a country by military forces of a foreign power",
+     "ru": "оккупация"
+    },
+    {
+     "pos": "noun",
+     "def": "An occupation is a job or a career",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act, process or state of possessing a place",
+     "ru": "занятие; завладение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "job",
+     "business",
+     "line",
+     "employment",
+     "profession"
+    ],
+    "ant": [],
+    "fam": [
+     "occupy",
+     "occupational"
+    ],
+    "coll": [
+     "occupation number",
+     "oldest occupation"
+    ]
+   }
+  },
+  {
+   "key": "B1:reception",
+   "en": "reception",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "приём; банкет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of receiving",
+     "ru": "приём; банкет",
+     "ex": "We have poor TV reception in the valley."
+    },
+    {
+     "pos": "noun",
+     "def": "A social engagement, usually to formally welcome someone",
+     "ru": "приём; банкет",
+     "ex": "After the wedding we proceeded to the reception."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "response",
+     "receipt"
+    ],
+    "ant": [],
+    "fam": [
+     "receive",
+     "receptionist"
+    ],
+    "coll": [
+     "warm reception",
+     "wedding reception"
+    ]
+   }
+  },
+  {
+   "key": "B1:loud",
+   "en": "loud",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "громкий; шумный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Noisy",
+     "ru": "громкий; шумный",
+     "ex": "a loud party that went on all night"
+    },
+    {
+     "pos": "adj",
+     "def": "Having unpleasantly and tastelessly contrasting colours or patterns; gaudy",
+     "ru": "кричащий",
+     "ex": "a loud style of dress; loud colors"
+    },
+    {
+     "pos": "adj",
+     "def": "Of great intensity",
+     "ru": null,
+     "ex": "Turn that music down; it's too loud."
+    },
+    {
+     "pos": "adj",
+     "def": "Not subtle or reserved, brash",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Loudly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A loud sound or part of a sound",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "soft",
+     "quiet"
+    ],
+    "fam": [
+     "loudness",
+     "loudly",
+     "loudspeaker"
+    ],
+    "coll": [
+     "too loud",
+     "loud voice",
+     "out loud",
+     "loud noise",
+     "loud music",
+     "loud bang",
+     "loud and clear",
+     "loud sound",
+     "loud knocking",
+     "loud scream",
+     "loud whisper"
+    ]
+   }
+  },
+  {
+   "key": "B1:carpet",
+   "en": "carpet",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ковёр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carpet is a floor covering, usually made of nylon or wool",
+     "ru": "ковёр"
+    },
+    {
+     "pos": "noun",
+     "def": "a natural object that resembles or suggests a carpet",
+     "ru": "ковёр"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a number of moths in the geometrid subfamily Larentiinae",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lay carpet, or to have carpet installed, in an area",
+     "ru": null,
+     "ex": "After the fire, they carpeted over the blackened hardwood flooring."
+    },
+    {
+     "pos": "verb",
+     "def": "If something carpets a place, it covers the ground",
+     "ru": null,
+     "ex": "Popcorn and candy wrappers carpeted the floor of the cinema."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rug",
+     "carpeting"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new carpet",
+     "red carpet",
+     "thick carpet"
+    ]
+   }
+  },
+  {
+   "key": "B1:accent",
+   "en": "accent",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "акцент; выговор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A higher-pitched or stronger (louder or longer) articulation of a particular syllable of a word or phrase in order to distinguish it from the others…",
+     "ru": "акцент; выговор",
+     "ex": "In the word \"careful\", the accent is placed on the first syllable."
+    },
+    {
+     "pos": "noun",
+     "def": "a diacritical mark used to indicate stress or placed above a vowel to indicate a special pronunciation",
+     "ru": "ударение; знак ударения",
+     "ex": "The name Cézanne is written with an acute accent."
+    },
+    {
+     "pos": "noun",
+     "def": "Emphasis or importance in general",
+     "ru": "акцент; ударение",
+     "ex": "At this hotel, the accent is on luxury."
+    },
+    {
+     "pos": "noun",
+     "def": "A mark used in writing, in order to indicate the place of the spoken stress",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mark emphatically; to emphasize; to accentuate; to make prominent",
+     "ru": "акцентировать; подчёркивать"
+    },
+    {
+     "pos": "verb",
+     "def": "put stress on; utter with an accent",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "stress"
+    ],
+    "ant": [],
+    "fam": [
+     "accentuate",
+     "accentual"
+    ],
+    "coll": [
+     "foreign accent",
+     "strong accent",
+     "southern accent"
+    ]
+   }
+  },
+  {
+   "key": "B1:classical",
+   "en": "classical",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "классический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to the first class or rank, especially in literature or art",
+     "ru": "классический"
+    },
+    {
+     "pos": "adj",
+     "def": "of or pertaining to or characteristic of the ancient Greeks and Romans, especially their art, literature, or culture",
+     "ru": "классический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to established principles in a discipline",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Conforming to the best authority in literature and art; chaste; pure; refined",
+     "ru": "классический",
+     "ex": "classical dance"
+    },
+    {
+     "pos": "noun",
+     "def": "One that is classical in some way; for example, a classical economist",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "classic"
+    ],
+    "ant": [
+     "modern"
+    ],
+    "fam": [
+     "class",
+     "classically"
+    ],
+    "coll": [
+     "classical music",
+     "classical literature",
+     "classical architecture",
+     "classical theory",
+     "classical education",
+     "classical ballet"
+    ]
+   }
+  }
+ ]
+}

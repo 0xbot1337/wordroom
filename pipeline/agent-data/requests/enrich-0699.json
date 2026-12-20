@@ -1,0 +1,708 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:secretive",
+   "en": "secretive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "скрытный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is secretive, they do things without letting others know what it is about",
+     "ru": "скрытный",
+     "ex": "She's a secretive girl, not giving away much about her life."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to secretion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "close",
+     "sly"
+    ],
+    "ant": [],
+    "fam": [
+     "secrete",
+     "secret"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cleanliness",
+   "en": "cleanliness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "чистота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cleanliness is the state or quality of being clean",
+     "ru": "чистота"
+    },
+    {
+     "pos": "noun",
+     "def": "Ritual purity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cleanly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:replenish",
+   "en": "replenish",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "набрать ещё раз",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To refill; to renew; to supply again or to add a fresh quantity to",
+     "ru": "набрать ещё раз",
+     "ex": "It's a popular product, and they have to replenish their stock of it frequently."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "refill",
+     "refresh"
+    ],
+    "ant": [
+     "deplete"
+    ],
+    "fam": [
+     "replenishment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heartache",
+   "en": "heartache",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "душевная боль; рана",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Emotional distress or pain, often caused by a loved one or their absence",
+     "ru": "душевная боль; рана"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "grief",
+     "heartbreak"
+    ],
+    "ant": [],
+    "fam": [
+     "heart"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:epoch",
+   "en": "epoch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эпоха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An epoch is a period of history made important by certain events",
+     "ru": "эпоха"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific instant in time, chosen as the point of reference or zero value of a system that involves identifying instants of time",
+     "ru": "эпоха",
+     "ex": "UNIX epoch; J2000 epoch"
+    },
+    {
+     "pos": "noun",
+     "def": "A notable event which marks the beginning of such a period",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One complete presentation of the training data set to an iterative machine learning algorithm",
+     "ru": null,
+     "ex": "The neural network was trained over 500 epochs."
+    },
+    {
+     "pos": "verb",
+     "def": "To divide (data) into segments by time period",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "era",
+     "age"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:downturn",
+   "en": "downturn",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "спад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A downward trend, or the beginnings of one",
+     "ru": "спад",
+     "ex": "The downturn in the economy made it harder to find jobs."
+    },
+    {
+     "pos": "verb",
+     "def": "To turn downwards",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To decline",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "decline"
+    ],
+    "ant": [
+     "increase",
+     "improvement",
+     "uptick"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:masquerade",
+   "en": "masquerade",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "маскарад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A masquerade is a party of people wearing fancy masks and costumes",
+     "ru": "маскарад",
+     "ex": "I was invited to the masquerade at their home."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of living under false pretenses; a concealment of something by a false or unreal show; a disguise, a pretence; also, a pretentious display",
+     "ru": "маскарад"
+    },
+    {
+     "pos": "noun",
+     "def": "a party of guests wearing costumes and masks",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An assembly of varied, often fanciful, things",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "take part in a masquerade",
+     "ru": null,
+     "ex": "I’m going to masquerade as an old-fashioned pilot. What are you going to dress up as?"
+    },
+    {
+     "pos": "verb",
+     "def": "To pass oneself off as a different person or a person with qualities that one does not possess; also, to make a pretentious show of being what one is not",
+     "ru": null,
+     "ex": "He masqueraded as my friend until the truth finally came out."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "mask"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:corny",
+   "en": "corny",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "банальный; сентиментальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is corny, it is too dramatic or sentimental",
+     "ru": "банальный; сентиментальный",
+     "ex": "The movie was okay, but the love scene was really corny."
+    },
+    {
+     "pos": "adj",
+     "def": "Boring and unoriginal",
+     "ru": null,
+     "ex": "The duct tape and wire was a pretty corny solution."
+    },
+    {
+     "pos": "adj",
+     "def": "Having or pertaining to corns (a type of callus)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cheesy"
+    ],
+    "ant": [],
+    "fam": [
+     "corn"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:booby",
+   "en": "booby",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "балда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A booby is a stupid person",
+     "ru": "балда"
+    },
+    {
+     "pos": "noun",
+     "def": "A booby is a large tropical seabirds from the genera Sula",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In the game of croquet, a ball that has not passed through the first wicket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you booby a place, you install a booby trap there",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "dope",
+     "dummy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:misrepresent",
+   "en": "misrepresent",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "исказить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "represent falsely",
+     "ru": "исказить",
+     "ex": "The fraudster misrepresented himself as a lawyer."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "misrepresentation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:adherent",
+   "en": "adherent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "липкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is adherent, it is adhesive and sticks to something",
+     "ru": "липкий"
+    },
+    {
+     "pos": "adj",
+     "def": "sticking fast",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Attaching or pressing against a different organ",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Showing adherence to a treatment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An adherent is a person who supports or follows a group, association or religion",
+     "ru": "сторонник; приверженец"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adhere",
+     "adherence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bittersweet",
+   "en": "bittersweet",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "древогубец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vine, of the genus Celastrus, having small orange fruit that open to reveal red seeds",
+     "ru": "древогубец"
+    },
+    {
+     "pos": "noun",
+     "def": "Bittersweet nightshade (Solanum dulcamara)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Bittersweetness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of apple with a bittersweet taste",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "A bittersweet feeling is both sad and happy",
+     "ru": "горько-сладкий",
+     "ex": "bittersweet chocolate"
+    },
+    {
+     "pos": "adj",
+     "def": "Expressing contrasting emotions of pain and pleasure",
+     "ru": null,
+     "ex": "The break-up was very bittersweet; they both hurt to end it, but were glad it was over."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:housekeeping",
+   "en": "housekeeping",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "домоводство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Housekeeping is work done to keep a place such as a restaurant, hotel or home clean",
+     "ru": "домоводство"
+    },
+    {
+     "pos": "noun",
+     "def": "Any general tasks that involve preparation",
+     "ru": null,
+     "ex": "The computer program does some general housekeeping involving initializing variables and opening files before beginning the main processing."
+    },
+    {
+     "pos": "noun",
+     "def": "the work of cleaning and running a house",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Announcements that must be made before a show or event can begin",
+     "ru": null,
+     "ex": "Thank you all for coming! Just some quick housekeeping before we get underway, the emergency exits are to your left..."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "housework"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:religiously",
+   "en": "religiously",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "религиозно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Related to religion",
+     "ru": "религиозно"
+    },
+    {
+     "pos": "adv",
+     "def": "with extreme conscientiousness",
+     "ru": null,
+     "ex": "It is odd he gets so many cavities since he brushes his teeth religiously, every night, rain or shine."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "religious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:consensual",
+   "en": "consensual",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "согласованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "With permission, with consensus, without coercion; allowed without objecting or resisting",
+     "ru": "согласованный"
+    },
+    {
+     "pos": "adj",
+     "def": "existing by consent",
+     "ru": null,
+     "ex": "a consensual contract"
+    },
+    {
+     "pos": "adj",
+     "def": "Excited or caused by sensation, sympathy, or reflex action, and not by conscious volition",
+     "ru": null,
+     "ex": "consensual motions"
+    },
+    {
+     "pos": "adj",
+     "def": "Contralaterally corresponding rather than ipsilaterally induced",
+     "ru": null,
+     "ex": "direct and consensual pupillary reflexes produce bilateral constriction from a unilateral stimulus"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "coordinated"
+    ],
+    "ant": [],
+    "fam": [
+     "consensus"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:undertaker",
+   "en": "undertaker",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гробовщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An undertaker is a person whose business is preparing dead bodies for burial or cremation and making arrangements for funerals",
+     "ru": "гробовщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A person receiving land in Ireland during the Elizabethan era, so named because they gave an undertaking to abide by several conditions regarding marriage",
+     "ru": null,
+     "ex": "In 1588, Edmund Spenser became an undertaker in the first Elizabethan plantation, receiving the forfeited Irish estate of Kilcolman Castle."
+    },
+    {
+     "pos": "noun",
+     "def": "A contractor for the royal revenue in England, one of those who undertook to manage the House of Commons for the king in the Addled Parliament of 1614",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:comical",
+   "en": "comical",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "смешной; забавный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is comical it is funny, it makes you laugh",
+     "ru": "смешной; забавный",
+     "ex": "The tutor excelled in comical scoldings."
+    },
+    {
+     "pos": "adj",
+     "def": "Laughable; ridiculous",
+     "ru": null,
+     "ex": "He's just put salt in his tea instead of sugar. What a comical error!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "comic",
+     "funny",
+     "amusing",
+     "laughable"
+    ],
+    "ant": [],
+    "fam": [
+     "comically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:untitled",
+   "en": "untitled",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "безымянный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having no title",
+     "ru": "безымянный",
+     "ex": "an untitled book"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unnamed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:biologically",
+   "en": "biologically",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "биологически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With regard to biology",
+     "ru": "биологически"
+    },
+    {
+     "pos": "adv",
+     "def": "In a biological manner",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "biological"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:filmmaking",
+   "en": "filmmaking",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кино",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The activity of preparing edited video works, formerly principally films, whether for entertainment or other purposes",
+     "ru": "кино"
+    },
+    {
+     "pos": "noun",
+     "def": "The manufacture of physical film",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "film"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

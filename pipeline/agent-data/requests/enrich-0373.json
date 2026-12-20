@@ -1,0 +1,754 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:rainy season",
+   "en": "rainy season",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сезон дождей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The portion of the year during which the most rain falls",
+     "ru": "сезон дождей"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "monsoon"
+    ],
+    "ant": [
+     "dry season"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:baby boy",
+   "en": "baby boy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мальчик; малыш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A very young male human being, from birth to a couple of years old",
+     "ru": "мальчик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:acquisition",
+   "en": "acquisition",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "приобретение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Acquisition is the act of getting something, often by buying it",
+     "ru": "приобретение",
+     "ex": "The acquisition of sports equipment can be fun in itself."
+    },
+    {
+     "pos": "noun",
+     "def": "An acquisition is something that you got",
+     "ru": "приобретение",
+     "ex": "That graphite tennis racquet is quite an acquisition."
+    },
+    {
+     "pos": "noun",
+     "def": "The process of sampling signals that measure real world physical conditions and converting these signals into digital numeric values that can be manipulated…",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accession",
+     "purchase",
+     "procurement"
+    ],
+    "ant": [
+     "abandonment"
+    ],
+    "fam": [
+     "acquire"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:legislative",
+   "en": "legislative",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "законодательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone has a legislative role, they have the power to make a law",
+     "ru": "законодательный",
+     "ex": "a legislative act"
+    },
+    {
+     "pos": "noun",
+     "def": "That branch of government which is responsible for making, or having the power to make, a law or laws",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "legislation",
+     "legislature",
+     "legislate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:additionally",
+   "en": "additionally",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "дополнительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "As well as; in addition to",
+     "ru": "дополнительно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:presidency",
+   "en": "presidency",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "президентство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Presidency is the time when a person is serving as a president",
+     "ru": "президентство",
+     "ex": "After many years as a party leader, she finally ascended to the presidency."
+    },
+    {
+     "pos": "noun",
+     "def": "The bureaucratic organization and governmental initiatives devolving directly from the president",
+     "ru": null,
+     "ex": "Because of the president's lame duck status, the presidency was often hampered by congressional actions."
+    },
+    {
+     "pos": "noun",
+     "def": "the office and function of president",
+     "ru": null,
+     "ex": "In France, a presidency lasts for five years."
+    },
+    {
+     "pos": "noun",
+     "def": "A supreme local council made up of three persons; the highest authority",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "administration"
+    ],
+    "ant": [],
+    "fam": [
+     "president",
+     "presidential"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:retailer",
+   "en": "retailer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "розничный торговец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A retailer is a person or company that sells goods",
+     "ru": "розничный торговец"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "retail"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:outlook",
+   "en": "outlook",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вид; точка зрения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outlook is the view from some place",
+     "ru": "вид; точка зрения"
+    },
+    {
+     "pos": "noun",
+     "def": "An outlook is a place from which something can be viewed",
+     "ru": null,
+     "ex": "Perched on the edge of the cliff was a hidden outlook."
+    },
+    {
+     "pos": "noun",
+     "def": "An outlook is an attitude or a point of view",
+     "ru": "взгляд; точка зрения",
+     "ex": "He has a positive outlook on life."
+    },
+    {
+     "pos": "noun",
+     "def": "An outlook is an expectation",
+     "ru": "перспективы; виды на будущее",
+     "ex": "The outlook for temperature rises is worrying."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "prospect",
+     "mindset",
+     "mentality",
+     "overlook",
+     "attitude"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:delegate",
+   "en": "delegate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "делегат; делегировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A delegate is a person authorized to act as representative for one or more other people, especially at a conference or in government",
+     "ru": "делегат"
+    },
+    {
+     "pos": "noun",
+     "def": "A representative at a conference, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a person appointed or elected to represent others",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a governmental legislature who lacks voting power",
+     "ru": null,
+     "ex": "The house of delegates in apartheid-era South Africa lacked any real voting power."
+    },
+    {
+     "pos": "verb",
+     "def": "To commit (a task or responsibility) to someone, especially a subordinate",
+     "ru": "поручить; поручать"
+    },
+    {
+     "pos": "verb",
+     "def": "To commit tasks and responsibilities to others, especially subordinates",
+     "ru": null,
+     "ex": "delegate to someone"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "delegation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:recreation",
+   "en": "recreation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "отдых",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Recreation is any activity that amuses or is fun",
+     "ru": "отдых"
+    },
+    {
+     "pos": "noun",
+     "def": "The recreation of something is when it is created again",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The result of this process",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "leisure",
+     "diversion"
+    ],
+    "ant": [],
+    "fam": [
+     "recreational",
+     "creation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mobility",
+   "en": "mobility",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "подвижность; мобильность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Mobility is the ability to move or be moved freely and easily",
+     "ru": "подвижность; мобильность"
+    },
+    {
+     "pos": "noun",
+     "def": "A tendency to sudden change; mutability, changeableness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of a military unit to move or be transported to a new position",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The degree to which particles of a liquid or gas are in movement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mobile"
+    ],
+    "coll": [
+     "social mobility",
+     "upward mobility"
+    ]
+   }
+  },
+  {
+   "key": "B2:effectiveness",
+   "en": "effectiveness",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "эффективность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The effectiveness of something is defined as how effective it is",
+     "ru": "эффективность"
+    },
+    {
+     "pos": "noun",
+     "def": "The degree to which something achieves results",
+     "ru": "эффективность; результативность",
+     "ex": "He questioned the effectiveness of the treatment."
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity or potential for achieving results",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "effective"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:remainder",
+   "en": "remainder",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "остаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A remainder is a part remaining or the parts remaining after other parts have been removed from an object",
+     "ru": "остаток",
+     "ex": "My son ate part of his cake and I ate the remainder."
+    },
+    {
+     "pos": "noun",
+     "def": "Excess stock items left unsold and subject to reduction in price",
+     "ru": "остаток",
+     "ex": "I got a really good price on this shirt because it was a remainder."
+    },
+    {
+     "pos": "noun",
+     "def": "A remainder is the amount left over after subtracting the divisor as many times as possible from the dividend without producing a negative result",
+     "ru": "остаток",
+     "ex": "17 leaves a remainder of 2 when divided by 3."
+    },
+    {
+     "pos": "noun",
+     "def": "The number left over after a simple subtraction",
+     "ru": "остаток; разность",
+     "ex": "10 minus 4 leaves a remainder of 6"
+    },
+    {
+     "pos": "verb",
+     "def": "To mark or declare items left unsold as subject to reduction in price",
+     "ru": "уценять нераспроданный тираж",
+     "ex": "The bookstore remaindered the unsold copies of that book at the end of summer."
+    },
+    {
+     "pos": "adj",
+     "def": "Remaining",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rest",
+     "residue",
+     "balance",
+     "residual",
+     "remnant"
+    ],
+    "ant": [
+     "deficit",
+     "shortage",
+     "deficiency",
+     "dearth"
+    ],
+    "fam": [
+     "remain"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:profitable",
+   "en": "profitable",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "прибыльный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is profitable, it means it is money-making or it produces other good results",
+     "ru": "прибыльный"
+    },
+    {
+     "pos": "adj",
+     "def": "Beneficial, serviceable, of use",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unprofitable"
+    ],
+    "fam": [
+     "profitability",
+     "profit",
+     "unprofitable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:relay",
+   "en": "relay",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "эстафета; передача",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A new set of hounds",
+     "ru": "эстафета; передача"
+    },
+    {
+     "pos": "noun",
+     "def": "A new set of anything",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A relay is a electrical component that allows a small electrical voltage or current to control a larger voltage or current",
+     "ru": "реле"
+    },
+    {
+     "pos": "noun",
+     "def": "A new set of horses kept along a specific route so that they can replace animals that are tired",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you relay a message of information, you pass on or transfer it to someone or something",
+     "ru": "передавать; транслировать",
+     "ex": "The CCTV cameras relay what's going on to the headquarters."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "relay link",
+     "relay race"
+    ]
+   }
+  },
+  {
+   "key": "B2:correspond",
+   "en": "correspond",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "соответствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be equivalent or similar in character, quantity, quality, origin, structure, function etc",
+     "ru": "соответствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "exchange messages",
+     "ru": null,
+     "ex": "I've been corresponding with my German pen pal for three years."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "check",
+     "match",
+     "agree",
+     "fit",
+     "tally"
+    ],
+    "ant": [],
+    "fam": [
+     "correspondent",
+     "correspondence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:aluminum",
+   "en": "aluminum",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "алюминий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Aluminum is a metallic (meaning made of metal) element with an atomic number of 13 and the symbol Al",
+     "ru": "алюминий"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aluminium"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:publicity",
+   "en": "publicity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "реклама; огласка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Advertising or other activity designed to rouse public interest in something",
+     "ru": "реклама; огласка"
+    },
+    {
+     "pos": "noun",
+     "def": "Public interest attracted in this way",
+     "ru": "слава; известность"
+    },
+    {
+     "pos": "noun",
+     "def": "The condition of being the object of public attention",
+     "ru": "гласность; паблисити"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being open to public view",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "promotion",
+     "packaging",
+     "promo",
+     "promotional material",
+     "advertisement"
+    ],
+    "ant": [],
+    "fam": [
+     "public"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rim",
+   "en": "rim",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "край",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rim is the outer edge of something, especially if the thing is circular",
+     "ru": "край"
+    },
+    {
+     "pos": "noun",
+     "def": "A wheelrim",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A semicircular copydesk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The narrow surface of wine that meets the glass when it is tilted, used in identifying the age, body, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To follow the contours, possibly creating a circuit",
+     "ru": "снабжать ободком",
+     "ex": "Palm trees rim the beach."
+    },
+    {
+     "pos": "verb",
+     "def": "If you rim something, you form a rim around it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:compensate",
+   "en": "compensate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "компенсировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To do (something good) after (something bad) happens",
+     "ru": "компенсировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To pay or reward someone in exchange for work done or some other consideration",
+     "ru": null,
+     "ex": "It is hard work, but they will compensate you well for it."
+    },
+    {
+     "pos": "verb",
+     "def": "To make up for; to do something in place of something else; to correct, satisfy",
+     "ru": "сбалансировать; скомпенсировать",
+     "ex": "His loud voice cannot compensate for a lack of personality."
+    },
+    {
+     "pos": "verb",
+     "def": "adjust for",
+     "ru": null,
+     "ex": "I hate that old car because it steers a little to the left and I'm always compensating for that when I drive it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "correct",
+     "counterbalance"
+    ],
+    "ant": [],
+    "fam": [
+     "compensation"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

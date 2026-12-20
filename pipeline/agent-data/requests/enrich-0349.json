@@ -1,0 +1,872 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:programmer",
+   "en": "programmer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "программист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A programmer is a person who writes computer programs; a software developer",
+     "ru": "программист"
+    },
+    {
+     "pos": "noun",
+     "def": "A device that installs or controls a software program in some other machine",
+     "ru": "программатор"
+    },
+    {
+     "pos": "noun",
+     "def": "One who decides which programs will be shown on a television station, or which songs will be played on a radio station",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "program"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:whiskey",
+   "en": "whiskey",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "виски",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An alcoholic liquor made from fermented grain",
+     "ru": "виски"
+    },
+    {
+     "pos": "noun",
+     "def": "A drink of whiskey",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light gig or carriage drawn by one horse",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "whisky"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "corn whiskey",
+     "malt whiskey"
+    ]
+   }
+  },
+  {
+   "key": "B2:grin",
+   "en": "grin",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "усмешка; ухмылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grin is a small smile, or a smile where you can see the teeth",
+     "ru": "усмешка; ухмылка"
+    },
+    {
+     "pos": "verb",
+     "def": "If you grin, you smile a little bit, or with your teeth visible",
+     "ru": "ухмыляться; ухмыльнуться",
+     "ex": "Why do you grin? Did I say something funny?"
+    },
+    {
+     "pos": "verb",
+     "def": "To express by grinning",
+     "ru": null,
+     "ex": "She grinned pleasure at his embarrassment."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "smile",
+     "smiling"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:conception",
+   "en": "conception",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зачатие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Conception is the act of conceiving",
+     "ru": "зачатие"
+    },
+    {
+     "pos": "noun",
+     "def": "Conception is the start of pregnancy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Conception is an image or idea formed in the mind",
+     "ru": "понятие; концепция"
+    },
+    {
+     "pos": "noun",
+     "def": "The start of pregnancy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "concept",
+     "construct"
+    ],
+    "ant": [
+     "misconception"
+    ],
+    "fam": [
+     "conceive",
+     "preconception"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fossil",
+   "en": "fossil",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ископаемое",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fossil is the remains of an animal or plant preserved in rock for millions of years",
+     "ru": "ископаемое"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything extremely old, extinct, or outdated",
+     "ru": "ископаемое"
+    },
+    {
+     "pos": "noun",
+     "def": "Any preserved evidence of ancient life, including shells, imprints, burrows, coprolites, and organically-produced chemicals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fossil is a person or thing that is outdated or not willing to accept change",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dodo"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fossil record",
+     "dinosaur fossil"
+    ]
+   }
+  },
+  {
+   "key": "B2:vomit",
+   "en": "vomit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рвота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Vomit is stuff from your stomach that might come out your mouth if you are sick",
+     "ru": "рвота"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of vomiting",
+     "ru": "блевание"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of regurgitating",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that is worthless; rubbish; trash",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you vomit, anything in your stomach comes out of your mouth; you puke",
+     "ru": "рвать; блевать"
+    },
+    {
+     "pos": "verb",
+     "def": "To eject from any hollow place; to belch forth; to emit",
+     "ru": null,
+     "ex": "She snapped and started vomiting curses at us."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "puke",
+     "barf",
+     "spew"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "black vomit"
+    ]
+   }
+  },
+  {
+   "key": "B2:eyebrow",
+   "en": "eyebrow",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бровь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The eyebrow is the hair that grows on the bony ridge above the eye",
+     "ru": "бровь"
+    },
+    {
+     "pos": "noun",
+     "def": "A dormer, usually of small size, whose roof line over the upright face is typically an arched curve",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A clump of waste fibres that builds up in a roller machine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To build up waste fibres in a roller machine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To signal with one's eyebrows",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:betray",
+   "en": "betray",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "предать; выдать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "deliver to an enemy by treachery",
+     "ru": "предать; выдать",
+     "ex": "An officer betrayed the city."
+    },
+    {
+     "pos": "verb",
+     "def": "To prove faithless or treacherous to, as to a trust or one who trusts; to be false to; to deceive",
+     "ru": "предать; предавать",
+     "ex": "to betray a person or a cause"
+    },
+    {
+     "pos": "verb",
+     "def": "To violate the confidence of, by disclosing a secret, or that which one is bound in honor not to make known",
+     "ru": "предать; предавать"
+    },
+    {
+     "pos": "verb",
+     "def": "reveal unintentionally",
+     "ru": "выдать; выдавать",
+     "ex": "Though he had lived in England for many years, a faint accent betrayed his Swedish origin."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sell"
+    ],
+    "ant": [],
+    "fam": [
+     "betrayal",
+     "betrayer"
+    ],
+    "coll": [
+     "betray your trust"
+    ]
+   }
+  },
+  {
+   "key": "B2:underground",
+   "en": "underground",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "подземный; подпольный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or about being under the ground",
+     "ru": "подземный; подпольный",
+     "ex": "There is an underground tunnel that takes you across the river."
+    },
+    {
+     "pos": "adj",
+     "def": "secret or not well known",
+     "ru": "подпольный",
+     "ex": "These criminals operate through an underground network."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to an art forms (such as music) or subculture that is outside the mainstream, especially one that is unofficial and hidden from the authorities",
+     "ru": "андеграунд; андерграунд",
+     "ex": "underground music"
+    },
+    {
+     "pos": "noun",
+     "def": "A movement or organization of people who resist political convention",
+     "ru": "подполье",
+     "ex": "the French underground during World War II"
+    },
+    {
+     "pos": "noun",
+     "def": "A movement or organization of people who resist artistic convention",
+     "ru": "андеграунд; андерграунд"
+    },
+    {
+     "pos": "adv",
+     "def": "Below the ground",
+     "ru": "под землёй",
+     "ex": "The tunnel goes underground at this point."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "subterranean"
+    ],
+    "ant": [
+     "mainstream"
+    ],
+    "fam": [
+     "ground"
+    ],
+    "coll": [
+     "go underground"
+    ]
+   }
+  },
+  {
+   "key": "B2:vacant",
+   "en": "vacant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "свободный; пустой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is vacant, it is unused, unoccupied or empty",
+     "ru": "свободный; пустой",
+     "ex": "a vacant room"
+    },
+    {
+     "pos": "adj",
+     "def": "Showing no intelligence or interest",
+     "ru": "пустой; отсутствующий",
+     "ex": "a vacant stare"
+    },
+    {
+     "pos": "adj",
+     "def": "Blank",
+     "ru": null,
+     "ex": "a vacant page"
+    },
+    {
+     "pos": "adj",
+     "def": "Not present; absent",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "vacuous"
+    ],
+    "ant": [],
+    "fam": [
+     "vacate",
+     "vacancy"
+    ],
+    "coll": [
+     "vacant lot"
+    ]
+   }
+  },
+  {
+   "key": "B2:sufficiently",
+   "en": "sufficiently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "достаточно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done sufficiently it is done to a sufficient manner or extent",
+     "ru": "достаточно"
+    },
+    {
+     "pos": "adv",
+     "def": "to a sufficient degree",
+     "ru": null,
+     "ex": "We wanted to build a tepee, but we couldn't find sufficiently long sticks."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "insufficiently"
+    ],
+    "fam": [
+     "sufficient",
+     "insufficiently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:multiply",
+   "en": "multiply",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "умножать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something multiplies, more and more of it exist",
+     "ru": "умножать",
+     "ex": "when you multiply 3 by 7, you get 21; he multiplied several numbers"
+    },
+    {
+     "pos": "verb",
+     "def": "To increase the amount, degree or number of (something)",
+     "ru": "приумножить"
+    },
+    {
+     "pos": "verb",
+     "def": "To grow in number",
+     "ru": "умножаться; приумножаться"
+    },
+    {
+     "pos": "verb",
+     "def": "If you multiply x by y, you add x to itself y times",
+     "ru": "умножать",
+     "ex": "He had been multiplying, but it occurred to him he needed to resolve the exponents, first."
+    },
+    {
+     "pos": "adv",
+     "def": "In many or multiple ways",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of multiplying",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "divide"
+    ],
+    "fam": [
+     "multiplication",
+     "multiplier",
+     "multiple"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:herb",
+   "en": "herb",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "трава; растение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plant whose roots, leaves or seeds are used in medicine",
+     "ru": "трава; растение",
+     "ex": "If any medicinal herbs used by witches were supposedly evil, then how come people from at least the past benefited from the healing properties of such herbs?"
+    },
+    {
+     "pos": "noun",
+     "def": "Any plant or part of a plant that is used to flavor or season food",
+     "ru": "растение; трава"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant whose stem is not woody",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "herbaceous plant"
+    ],
+    "ant": [],
+    "fam": [
+     "herbal"
+    ],
+    "coll": [
+     "herb tea",
+     "herb bennet",
+     "herb doctor",
+     "herb garden"
+    ]
+   }
+  },
+  {
+   "key": "B2:cherry",
+   "en": "cherry",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вишня; вишнёвое дерево",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cherry is a roundish small piece of fruit with a core inside. Its color varies from pale yellow to red or purple and even nearly black",
+     "ru": "вишня; вишнёвое дерево"
+    },
+    {
+     "pos": "noun",
+     "def": "The wood of which a cherry tree is made of",
+     "ru": "вишня; черешня"
+    },
+    {
+     "pos": "noun",
+     "def": "Prunus subg. Cerasus, trees or shrubs that bear cherries",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Cherry is also the color of the fruit, bright red or purple",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Containing or having the taste of cherries",
+     "ru": "вишнёвый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a bright red color; cherry red",
+     "ru": "вишнёвый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "eat cherries",
+     "big cherry",
+     "old cherry",
+     "sour cherry",
+     "wild cherry",
+     "cherry pie"
+    ]
+   }
+  },
+  {
+   "key": "B2:harmless",
+   "en": "harmless",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "безвредный; безобидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is harmless, it does not cause harm or danger",
+     "ru": "безвредный; безобидный",
+     "ex": "This snake looks nearly the same as its poisonous cousin but is harmless."
+    },
+    {
+     "pos": "adj",
+     "def": "Not intended to harm; inoffensive",
+     "ru": null,
+     "ex": "His humor can be annoying but is harmless."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "innocuous",
+     "innocent",
+     "benign"
+    ],
+    "ant": [
+     "harmful",
+     "threatening",
+     "damaging",
+     "deleterious"
+    ],
+    "fam": [
+     "harm"
+    ],
+    "coll": [
+     "hold harmless",
+     "harmless prank"
+    ]
+   }
+  },
+  {
+   "key": "B2:disappearance",
+   "en": "disappearance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "исчезновение; пропажа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The disappearance of something is when it is gone and we can't find it or it doesn't exist anymore",
+     "ru": "исчезновение; пропажа",
+     "ex": "Wireless phone technology led to the disappearance of once-common coiled cords for telephone handsets."
+    },
+    {
+     "pos": "noun",
+     "def": "Passing out of sight",
+     "ru": null,
+     "ex": "From the shore, they watched the disappearance of the ships' masts into the haze."
+    },
+    {
+     "pos": "noun",
+     "def": "Leaving secretly of without explanation",
+     "ru": null,
+     "ex": "The prosecuting attorney was concerned about the potential disappearance of witnesses."
+    },
+    {
+     "pos": "noun",
+     "def": "ceasing to exist",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "disappearing"
+    ],
+    "ant": [
+     "appearance"
+    ],
+    "fam": [
+     "disappear"
+    ],
+    "coll": [
+     "forced disappearance",
+     "mysterious disappearance"
+    ]
+   }
+  },
+  {
+   "key": "B2:pee",
+   "en": "pee",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "писать; пописать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To release human liquid waste; to urinate",
+     "ru": "писать; пописать",
+     "ex": "The schoolboy called out to his friend while he was peeing in the urinal."
+    },
+    {
+     "pos": "noun",
+     "def": "The name of the Latin script letter P/p",
+     "ru": "пи; пэ"
+    },
+    {
+     "pos": "noun",
+     "def": "Pence; penny",
+     "ru": null,
+     "ex": "I bought these carrots for fifty pee."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "make",
+     "piss",
+     "wee",
+     "puddle",
+     "urinate",
+     "water"
+    ],
+    "ant": [],
+    "fam": [
+     "peeing"
+    ],
+    "coll": [
+     "pee bottle",
+     "pee your pants"
+    ]
+   }
+  },
+  {
+   "key": "B2:dictator",
+   "en": "dictator",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "диктатор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A leader of a country who has total control over everything",
+     "ru": "диктатор"
+    },
+    {
+     "pos": "noun",
+     "def": "A tyrannical boss or authority figure",
+     "ru": "диктатор"
+    },
+    {
+     "pos": "noun",
+     "def": "A magistrate without colleague in republican Ancient Rome, who held full executive authority for a term granted by the Senate, typically to conduct a war",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dictate",
+     "dictatorial",
+     "dictatorship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:embarrassment",
+   "en": "embarrassment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "смущение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A feeling of discomfort, shame, self-consciousness or humiliation",
+     "ru": "смущение"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing which causes another person to feel shame or humiliation",
+     "ru": null,
+     "ex": "Jack, you are an embarrassment to this family."
+    },
+    {
+     "pos": "noun",
+     "def": "A state of confusion; hesitation; uncertainty",
+     "ru": "замешательство; затруднение"
+    },
+    {
+     "pos": "noun",
+     "def": "A large collection of good or valuable things, especially one that exceeds requirements or causes some sort of hindrance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trouble",
+     "difficulty",
+     "obstruction",
+     "impediment"
+    ],
+    "ant": [
+     "confidence",
+     "composure",
+     "contentment"
+    ],
+    "fam": [
+     "embarrass"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ecological",
+   "en": "ecological",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "экологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is ecological it is related to ecology, the interrelationships of organisms and their environment",
+     "ru": "экологический"
+    },
+    {
+     "pos": "adj",
+     "def": "Not harmful to the environment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ecology",
+     "ecologically"
+    ],
+    "coll": [
+     "ecological footprint"
+    ]
+   }
+  }
+ ]
+}

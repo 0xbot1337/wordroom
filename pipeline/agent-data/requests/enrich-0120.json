@@ -1,0 +1,967 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:inspiration",
+   "en": "inspiration",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "вдохновение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of inhaling; the drawing in of air (or other gases) as in breathing",
+     "ru": "вдохновение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of an elevating or stimulating influence upon the intellect, emotions or creativity",
+     "ru": "вдохновение",
+     "ex": "She was waiting for inspiration to write a book."
+    },
+    {
+     "pos": "noun",
+     "def": "A supernatural divine influence on the prophets, apostles, or sacred writers",
+     "ru": "вдохновение"
+    },
+    {
+     "pos": "noun",
+     "def": "A single inward breath (intake of air)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inhalation"
+    ],
+    "ant": [
+     "expiration"
+    ],
+    "fam": [
+     "inspire",
+     "inspirational"
+    ],
+    "coll": [
+     "a flash of inspiration"
+    ]
+   }
+  },
+  {
+   "key": "A2:satisfy",
+   "en": "satisfy",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "удовлетворять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be enough (for)",
+     "ru": "удовлетворять",
+     "ex": "That brief explanation will never satisfy."
+    },
+    {
+     "pos": "verb",
+     "def": "If you satisfy something, you fulfill it or meet its needs",
+     "ru": null,
+     "ex": "The final rehearsal of the day seemed to satisfy the director."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide what is wanted or required for (something)",
+     "ru": null,
+     "ex": "Even three giant helpings of turkey and ham didn't satisfy her appetite."
+    },
+    {
+     "pos": "verb",
+     "def": "To pay to the extent of what is claimed or due",
+     "ru": null,
+     "ex": "to satisfy a creditor"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fulfill",
+     "fulfil"
+    ],
+    "ant": [
+     "disappoint"
+    ],
+    "fam": [
+     "satisfactory",
+     "satisfaction"
+    ],
+    "coll": [
+     "satisfy oneself",
+     "satisfy the customer",
+     "satisfy someone's curiosity",
+     "satisfy your hunger"
+    ]
+   }
+  },
+  {
+   "key": "A2:bay",
+   "en": "bay",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "залив; бухта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A body of water (especially the sea) contained by a concave shoreline",
+     "ru": "залив; бухта",
+     "ex": "This hotel has a great view across the bay."
+    },
+    {
+     "pos": "noun",
+     "def": "A bank or dam to keep back water",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tree or shrub of species Laurus nobilis (family Lauraceae), having dark green leaves and berries",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An opening in a wall, especially between two columns",
+     "ru": "просвет; пролёт"
+    },
+    {
+     "pos": "verb",
+     "def": "To howl",
+     "ru": "лаять"
+    },
+    {
+     "pos": "verb",
+     "def": "To bark at; hence, to follow with barking; to bring or drive to bay",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a reddish-brown colour with a black mane and tail",
+     "ru": "гнедой"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "embayment",
+     "gulf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bay rum",
+     "red bay",
+     "bay leaf",
+     "bay tree"
+    ]
+   }
+  },
+  {
+   "key": "A2:float",
+   "en": "float",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "плот; поплавок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A buoyant used to help balance in water or another liquid",
+     "ru": "плот; поплавок",
+     "ex": "Attach the float and the weight to the fishing line, above the hook."
+    },
+    {
+     "pos": "noun",
+     "def": "A sort of trowel used for finishing concrete surfaces or smoothing plaster",
+     "ru": "мастерок; гладилка",
+     "ex": "When pouring a new driveway, you can use a two-by-four as a float."
+    },
+    {
+     "pos": "noun",
+     "def": "A nicely decorated vehicle, to show in a parade or pageant",
+     "ru": "платформа",
+     "ex": "That float covered in roses is very pretty."
+    },
+    {
+     "pos": "noun",
+     "def": "A mass of timber or boards fastened together, and conveyed down a stream by the current; a raft",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you float, it means that your density is lower than the density of the liquid you are in, which makes you be at the surface of the liquid",
+     "ru": "плавать; всплывать",
+     "ex": "The boat floated on the water."
+    },
+    {
+     "pos": "verb",
+     "def": "To be capable of floating",
+     "ru": "держаться на воде",
+     "ex": "That boat doesn't float."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "floaty"
+    ],
+    "coll": [
+     "milk float",
+     "prone float",
+     "ice-cream float",
+     "root beer float"
+    ]
+   }
+  },
+  {
+   "key": "B1:tablet",
+   "en": "tablet",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "таблетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A slab of clay, stone or wood used for inscription",
+     "ru": "таблетка"
+    },
+    {
+     "pos": "noun",
+     "def": "A pill; a small, easily swallowed portion of a substance in solid form",
+     "ru": null,
+     "ex": "Many people take vitamin tablets as a food supplement."
+    },
+    {
+     "pos": "noun",
+     "def": "a number of sheets of paper fastened together along one edge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A short scripture written by the founders of the Baháʼí Faith",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pill"
+    ],
+    "ant": [],
+    "fam": [
+     "tabloid"
+    ],
+    "coll": [
+     "sleeping tablet",
+     "carbon tablet",
+     "a tablet of soap"
+    ]
+   }
+  },
+  {
+   "key": "A2:artificial",
+   "en": "artificial",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "искусственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "artificially formal",
+     "ru": "искусственный",
+     "ex": "The flowers were artificial, and he thought them rather tacky."
+    },
+    {
+     "pos": "adj",
+     "def": "Not natural or normal: imposed arbitrarily or without regard to the specifics or normal circumstances of a person, a situation, etc",
+     "ru": "искусственный; ненатуральный"
+    },
+    {
+     "pos": "adj",
+     "def": "Insincere; fake, forced, or feigned",
+     "ru": null,
+     "ex": "Her manner was somewhat artificial."
+    },
+    {
+     "pos": "adj",
+     "def": "Based on characteristics useful for identification, without regard for the formal differences used in classification",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unreal"
+    ],
+    "ant": [
+     "natural"
+    ],
+    "fam": [
+     "artificially"
+    ],
+    "coll": [
+     "artificial life",
+     "artificial person",
+     "artificial language",
+     "artificial intelligence",
+     "artificial grass",
+     "artificial sweetener"
+    ]
+   }
+  },
+  {
+   "key": "A2:indoor",
+   "en": "indoor",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "внутренний; домашний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An indoor event happens in a building, not outside",
+     "ru": "внутренний; домашний",
+     "ex": "These fireworks are not for indoor use!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "outdoor"
+    ],
+    "fam": [
+     "door"
+    ],
+    "coll": [
+     "indoor games",
+     "indoor market",
+     "indoor plants",
+     "indoor pool"
+    ]
+   }
+  },
+  {
+   "key": "A2:bargain",
+   "en": "bargain",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сделка; выгодная покупка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an agreement between parties (usually arrived at after discussion) fixing obligations of each",
+     "ru": "сделка; выгодная покупка"
+    },
+    {
+     "pos": "noun",
+     "def": "An item purchased for significantly less than the usual, or recommended, price",
+     "ru": "товар, купленный по дешёвке"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement or stipulation; mutual pledge",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an advantageous purchase",
+     "ru": null,
+     "ex": "to buy (something) at a bargain"
+    },
+    {
+     "pos": "verb",
+     "def": "To bargain is to make a deal",
+     "ru": "заключить сделку; заключать сделку",
+     "ex": "They had to bargain for a few minutes to get a decent price for the rug."
+    },
+    {
+     "pos": "verb",
+     "def": "To bargain is to barter; to trade",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "deal",
+     "steal",
+     "agreement",
+     "transaction",
+     "compact"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bargain rate",
+     "plea bargain",
+     "bargain hunter",
+     "travel bargain",
+     "real bargain",
+     "bargain sale"
+    ]
+   }
+  },
+  {
+   "key": "A2:nowadays",
+   "en": "nowadays",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "в наши дни; сейчас",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Now and recently; in this time",
+     "ru": "в наши дни; сейчас",
+     "ex": "Cars nowadays are more efficient."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "now",
+     "today",
+     "currently"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:anxious",
+   "en": "anxious",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "беспокойный; тревожный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be anxious, you are worried or scared about what might happen in the future",
+     "ru": "беспокойный; тревожный",
+     "ex": "She was anxious to hear how her test results were."
+    },
+    {
+     "pos": "adj",
+     "def": "eagerly desirous",
+     "ru": "стремящийся",
+     "ex": "He is anxious to please, so you can count on him."
+    },
+    {
+     "pos": "adj",
+     "def": "Nervous and worried",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "causing or fraught with or showing anxiety",
+     "ru": null,
+     "ex": "anxious labor"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dying",
+     "restless",
+     "disturbed",
+     "worrisome"
+    ],
+    "ant": [],
+    "fam": [
+     "anxiousness",
+     "anxiously"
+    ],
+    "coll": [
+     "anxious bench",
+     "anxious about something",
+     "anxious parents",
+     "anxious to please"
+    ]
+   }
+  },
+  {
+   "key": "A2:importantly",
+   "en": "importantly",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "важно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Importantly is used to emphasize that something is significant, important, or worth noting",
+     "ru": "важно"
+    },
+    {
+     "pos": "adv",
+     "def": "in an important way",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "significantly"
+    ],
+    "ant": [],
+    "fam": [
+     "important"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:junior",
+   "en": "junior",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "младший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Younger",
+     "ru": "младший"
+    },
+    {
+     "pos": "adj",
+     "def": "Low in rank; having a subordinate role, job, or situation",
+     "ru": null,
+     "ex": "He uses the leverage of seniority with the more junior employees."
+    },
+    {
+     "pos": "adj",
+     "def": "Belonging to a younger person, or an earlier time of life",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "The third academic year in a high school or university",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A younger person",
+     "ru": "младший",
+     "ex": "four years his junior"
+    },
+    {
+     "pos": "noun",
+     "def": "A name ending used after a son's name when his father has the same name. It is often shortened to Jr",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To work in a junior role (on something)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "senior"
+    ],
+    "fam": [],
+    "coll": [
+     "junior high",
+     "junior school",
+     "major junior",
+     "junior doctor",
+     "junior member",
+     "junior team",
+     "junior staff"
+    ]
+   }
+  },
+  {
+   "key": "A2:independence",
+   "en": "independence",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "независимость; самостоятельность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "freedom from control or influence of another or others",
+     "ru": "независимость; самостоятельность",
+     "ex": "In 1947, India gained independence from the British Empire."
+    },
+    {
+     "pos": "noun",
+     "def": "The state of having sufficient means for a comfortable livelihood",
+     "ru": "независимость; самостоятельность"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "independency"
+    ],
+    "ant": [],
+    "fam": [
+     "independent",
+     "dependence"
+    ],
+    "coll": [
+     "independence day",
+     "independence number",
+     "independence war",
+     "gain independence",
+     "declare independence"
+    ]
+   }
+  },
+  {
+   "key": "A2:bench",
+   "en": "bench",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "скамейка; лавка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bench is a long, hard seat for more than one person",
+     "ru": "скамейка; лавка",
+     "ex": "the government front bench"
+    },
+    {
+     "pos": "noun",
+     "def": "a long seat for more than one person",
+     "ru": null,
+     "ex": "They sat on a park bench and tossed bread crumbs to the ducks and pigeons."
+    },
+    {
+     "pos": "noun",
+     "def": "The bench is the place where players of a sport sit when they are not playing",
+     "ru": "скамейка запасных",
+     "ex": "He spent the first three games on the bench, watching."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove a player from play",
+     "ru": "усадить на скамейку запасных",
+     "ex": "They benched him for the rest of the game because they thought he was injured."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove someone from a position of responsibility temporarily",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "benchmark"
+    ],
+    "coll": [
+     "park bench",
+     "wooden bench"
+    ]
+   }
+  },
+  {
+   "key": "A2:robbery",
+   "en": "robbery",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ограбление; грабёж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "To take money or property without permission, sometimes with violence",
+     "ru": "ограбление; грабёж",
+     "ex": "bank robbery"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or practice of robbing",
+     "ru": "ограбление; грабёж"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rob"
+    ],
+    "coll": [
+     "armed robbery",
+     "highway robbery",
+     "robbery suspect",
+     "robbery conviction",
+     "bank robbery"
+    ]
+   }
+  },
+  {
+   "key": "A2:flour",
+   "en": "flour",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "мука",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "fine powdery foodstuff obtained by grinding and sifting the meal of a cereal grain",
+     "ru": "мука"
+    },
+    {
+     "pos": "noun",
+     "def": "Powder of other material",
+     "ru": "порошок; мука",
+     "ex": "almond flour"
+    },
+    {
+     "pos": "noun",
+     "def": "The food made by grinding and bolting cleaned wheat (not durum or red durum) until it meets specified levels of fineness, dryness",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cover with flour",
+     "ru": "посыпать мукой",
+     "ex": "Flour the surface before rolling out the dough."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "floor",
+     "flower"
+    ],
+    "ant": [
+     "clean"
+    ],
+    "fam": [],
+    "coll": [
+     "strong flour",
+     "sift the flour",
+     "tablespoon of flour"
+    ]
+   }
+  },
+  {
+   "key": "A2:fortune",
+   "en": "fortune",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "состояние; удача",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Destiny, especially favorable",
+     "ru": "состояние; удача",
+     "ex": "She read my fortune. Apparently I will have a good love life this week, but I will have a bad week for money."
+    },
+    {
+     "pos": "noun",
+     "def": "Fortune is chance or luck",
+     "ru": "удача; фортуна",
+     "ex": "fame and fortune"
+    },
+    {
+     "pos": "noun",
+     "def": "The arrival of something in a sudden or unexpected manner; chance; accident",
+     "ru": "возможность; шанс"
+    },
+    {
+     "pos": "noun",
+     "def": "A fortune is a very large amount of money",
+     "ru": "состояние; богатство",
+     "ex": "He's amassed a small fortune working in the Middle East."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide (someone) with a fortune",
+     "ru": "случаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To tell the fortune of (someone); to presage",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "chance",
+     "luck",
+     "hazard"
+    ],
+    "ant": [],
+    "fam": [
+     "unfortunate",
+     "fortunate"
+    ],
+    "coll": [
+     "good fortune",
+     "small fortune",
+     "cost a fortune"
+    ]
+   }
+  },
+  {
+   "key": "A2:car park",
+   "en": "car park",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "парковка; паркинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a lot where cars are parked",
+     "ru": "парковка; паркинг"
+    },
+    {
+     "pos": "noun",
+     "def": "A rectangular section, usually marked by painted lines, designated for the parking of a single car",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A road with serious traffic congestion preventing the movement of vehicles",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "park"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:underwater",
+   "en": "underwater",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "подводный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is underwater, it is located beneath the surface of a waterbody",
+     "ru": "подводный",
+     "ex": "Watch out for underwater obstacles."
+    },
+    {
+     "pos": "adj",
+     "def": "beneath the surface of the water",
+     "ru": null,
+     "ex": "When the ship was brought into dry dock, it was found that she had underwater damage."
+    },
+    {
+     "pos": "adj",
+     "def": "In difficulty, especially financially",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having negative equity; owing more on an asset than its market value",
+     "ru": null,
+     "ex": "We've been underwater on our mortgage ever since the housing crash."
+    },
+    {
+     "pos": "noun",
+     "def": "Underlying water or body of water, for example in an aquifer or the deep ocean",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of lure which lies beneath the water surface",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "So as to go beneath the surface of the water",
+     "ru": "подводно",
+     "ex": "Can you swim underwater?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "submerged",
+     "submarine"
+    ],
+    "ant": [],
+    "fam": [
+     "water"
+    ],
+    "coll": [
+     "underwater lake",
+     "underwater hockey",
+     "underwater rugby",
+     "underwater basket weaving",
+     "underwater world",
+     "underwater cave",
+     "underwater camera",
+     "underwater photography"
+    ]
+   }
+  },
+  {
+   "key": "A2:quiz",
+   "en": "quiz",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "викторина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A competition in the answering of questions",
+     "ru": "викторина",
+     "ex": "We came second in the pub quiz."
+    },
+    {
+     "pos": "noun",
+     "def": "A school examination of less importance, or of greater brevity, than others given in the same course",
+     "ru": "тест; контрольная работа"
+    },
+    {
+     "pos": "noun",
+     "def": "An odd, puzzling or absurd person or thing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who questions or interrogates; a prying person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To question (someone) closely, to interrogate",
+     "ru": null,
+     "ex": "He quizzed the suspect for around half an hour."
+    },
+    {
+     "pos": "verb",
+     "def": "To instruct (someone) by means of a quiz",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "quiz kid",
+     "pop quiz",
+     "quiz bowl",
+     "pub quiz"
+    ]
+   }
+  }
+ ]
+}

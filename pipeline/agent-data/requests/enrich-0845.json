@@ -1,0 +1,688 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:regularity",
+   "en": "regularity",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "регулярность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A regularity is something that happens repeatedly in the same way",
+     "ru": "регулярность",
+     "ex": "I have been watching that show with regularity."
+    },
+    {
+     "pos": "noun",
+     "def": "A particular regular occurrence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A topic in the study of partial differential equations, regarding the integrability and differentiability of weak solutions",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "irregularity"
+    ],
+    "fam": [
+     "regular"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:juncture",
+   "en": "juncture",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "конъюнктура; положение дел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A juncture is a critical point in time",
+     "ru": "конъюнктура; положение дел",
+     "ex": "We're at a crucial juncture in our relationship."
+    },
+    {
+     "pos": "noun",
+     "def": "A juncture is a place where things meet or join",
+     "ru": "соединение; стык"
+    },
+    {
+     "pos": "noun",
+     "def": "The manner of moving (transition) or mode of relationship between two consecutive sounds",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "occasion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:islet",
+   "en": "islet",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "островок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A islet is a small island",
+     "ru": "островок",
+     "ex": "There is an islet on the other side of this body of water."
+    },
+    {
+     "pos": "noun",
+     "def": "An isolated piece of tissue that has a specific function",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "isle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:raze",
+   "en": "raze",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "разрушать до основания",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "tear down so as to make flat with the ground",
+     "ru": "разрушать до основания"
+    },
+    {
+     "pos": "verb",
+     "def": "If you raze something, you destroy it completely",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To erase (a record, text, etc.), originally by scraping; to rub out, to scratch out",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To wound (someone or part of their body) superficially; to graze",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A swinging fence in a watercourse to prevent cattle passing through",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "level",
+     "dismantle",
+     "destroy"
+    ],
+    "ant": [],
+    "fam": [
+     "razer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:conductive",
+   "en": "conductive",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "проводящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Able to conduct electrical current or heat",
+     "ru": "проводящий",
+     "ex": "Distilled water is very slightly electrically conductive."
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or relating to conductivity of a material",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Eggcorn of conducive",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "conduct",
+     "conductivity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:celebratory",
+   "en": "celebratory",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "праздничный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is celebratory, it is done for or is part of a celebration",
+     "ru": "праздничный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "celebrate",
+     "celebration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:headway",
+   "en": "headway",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "продвижение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Headway is the distance or time between two vehicles moving in the same direction, especially in transportation",
+     "ru": "продвижение"
+    },
+    {
+     "pos": "noun",
+     "def": "forward movement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The clearance beneath an object, such as an arch, ceiling or bridge; headroom",
+     "ru": "высота; просвет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "clearance",
+     "headroom"
+    ],
+    "ant": [],
+    "fam": [
+     "head"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:behemoth",
+   "en": "behemoth",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "чудище; бегемот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any great and mighty monster",
+     "ru": "чудище; бегемот"
+    },
+    {
+     "pos": "noun",
+     "def": "A great and mighty beast which God shows to Job in Job 40:15–24",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something which has the qualities of great power and might, and monstrous proportions",
+     "ru": "гигант; великан"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "giant",
+     "colossus",
+     "monster"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wok",
+   "en": "wok",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "вок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wok is a large frying pan with a round bottom. It is typically used in Chinese cooking",
+     "ru": "вок"
+    },
+    {
+     "pos": "noun",
+     "def": "A wok can also be a dish prepared in such a pan",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare oriental cuisine using a wok",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:criminalize",
+   "en": "criminalize",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "криминализовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is criminalized, it is made a crime",
+     "ru": "криминализовать"
+    },
+    {
+     "pos": "verb",
+     "def": "treat as a criminal",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "decriminalize"
+    ],
+    "fam": [
+     "criminal",
+     "criminalization",
+     "decriminalize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:eschew",
+   "en": "eschew",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "избегать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To eschew something means to avoid or reject something",
+     "ru": "избегать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shun"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tarmac",
+   "en": "tarmac",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "асфальт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any bituminous road surfacing material",
+     "ru": "асфальт"
+    },
+    {
+     "pos": "noun",
+     "def": "A tarmac is a mixture of tar and very small stones, it is used for making roads",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The area of an airport, other than the runway, where planes park or maneuver",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The driveable surface of a road",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spend time idling on a runway, usually waiting for takeoff clearance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pave with tarmacadam or a similar material",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "asphalt"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:whey",
+   "en": "whey",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "сыворотка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Whey is the remaining liquid after milk has been curdled and strained in the process of making cheese",
+     "ru": "сыворотка"
+    },
+    {
+     "pos": "interj",
+     "def": "A shout of enthusiasm or delight",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Shouted when someone drops a glass or other crockery, especially in a pub",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:narcissism",
+   "en": "narcissism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "нарциссизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Excessive love of oneself",
+     "ru": "нарциссизм"
+    },
+    {
+     "pos": "noun",
+     "def": "A self-centered personality disorder in which the person is infatuated with their own characteristics and image that are idealized while others…",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "narcissistic",
+     "narcissist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unwritten",
+   "en": "unwritten",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "неписаный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An unwritten language is one which is not usually written down, usually because it has no writing system",
+     "ru": "неписаный"
+    },
+    {
+     "pos": "adj",
+     "def": "Implicit or understood but not formally articulated",
+     "ru": "негласный; неписаный",
+     "ex": "It's an unwritten rule that you lock the gate when you leave the swimming pool."
+    },
+    {
+     "pos": "adj",
+     "def": "Oral or otherwise communicated without writing",
+     "ru": "устный"
+    },
+    {
+     "pos": "adj",
+     "def": "Containing no writing; blank",
+     "ru": "чистый",
+     "ex": "unwritten paper"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "written",
+     "stated",
+     "codified"
+    ],
+    "fam": [
+     "written"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:macroeconomic",
+   "en": "macroeconomic",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "макроэкономический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to macroeconomics",
+     "ru": "макроэкономический"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the entire economy, including the growth rate, money and credit, exchange rates, the total amount of goods and services produced",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "macroeconomics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:decadent",
+   "en": "decadent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "декадентский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Characterized by moral or cultural decline",
+     "ru": "декадентский"
+    },
+    {
+     "pos": "adj",
+     "def": "luxuriously self-indulgent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person affected by moral decay",
+     "ru": "декадент"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "decay",
+     "decadence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vamp",
+   "en": "vamp",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "ставить передок",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you vamp something, patch or repair it",
+     "ru": "ставить передок"
+    },
+    {
+     "pos": "verb",
+     "def": "provide (a shoe) with a new vamp",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cobble together, to extemporize, to improvise",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To delay or stall for time, as for an audience",
+     "ru": null,
+     "ex": "Keep vamping! Something’s wrong with the mic!"
+    },
+    {
+     "pos": "noun",
+     "def": "A vamp is the top part of a boot or shoe",
+     "ru": "вамп"
+    },
+    {
+     "pos": "noun",
+     "def": "Something added to give an old thing a new appearance",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "revamp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:receivable",
+   "en": "receivable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "годный к принятию",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of being received, especially of a debt, from the perspective of the creditor",
+     "ru": "годный к принятию"
+    },
+    {
+     "pos": "noun",
+     "def": "A debt owed, usually to a business, from the perspective of that business",
+     "ru": null,
+     "ex": "One man's receivable is another man's payable."
+    },
+    {
+     "pos": "noun",
+     "def": "A debt arising from a sale on account or on credit",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "receive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rheumatoid",
+   "en": "rheumatoid",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "ревматоидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or pertaining to arthritis",
+     "ru": "ревматоидный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "rheumatic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

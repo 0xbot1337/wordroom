@@ -1,0 +1,600 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:over again",
+   "en": "over again",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "заново; снова",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "anew",
+     "ru": "заново",
+     "ex": "I lost my essay and had to write it over again."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "again"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:waste time",
+   "en": "waste time",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "терять время",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To allow time to elapse in an unproductive manner",
+     "ru": "терять время"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:well off",
+   "en": "well off",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "состоятельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a person: in fortunate circumstances, especially having financial security, at any level from intermediate (comfortably off) to high (wealthy)",
+     "ru": "состоятельный",
+     "ex": "He is very well off as a result of his stock portfolio containing some big winners over the years."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "arm",
+     "bankrupt"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:apart from",
+   "en": "apart from",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "кроме",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Except for; besides",
+     "ru": "кроме"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:over and over",
+   "en": "over and over",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "снова и снова",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "repeatedly",
+     "ru": "снова и снова",
+     "ex": "The children loved the slide, and they went on it over and over until it got dark outside."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repeatedly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:big deal",
+   "en": "big deal",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "важное дело; большое дело",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone very important; a VIP",
+     "ru": "важное дело; большое дело",
+     "ex": "She's a big deal in music in Spain."
+    },
+    {
+     "pos": "noun",
+     "def": "anything of great importance or consequence",
+     "ru": null,
+     "ex": "It's a big deal to him to get this promotion."
+    },
+    {
+     "pos": "interj",
+     "def": "Indicates that something is not important or impressive; so what",
+     "ru": "ну и что ж; подумаешь",
+     "ex": "He can run a mile in six minutes? Big deal! Some people can do it in four."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:about time",
+   "en": "about time",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "давно пора",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Close to the right time",
+     "ru": "давно пора",
+     "ex": "It's about time for the wedding to start, let's run to the church."
+    },
+    {
+     "pos": "phrase",
+     "def": "Far past the desired time",
+     "ru": null,
+     "ex": "Our food has finally arrived. ― (And) about time (too), if you ask me! We've been waiting about 45 minutes for it!"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see about, time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:blood pressure",
+   "en": "blood pressure",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "давление крови; артериальное давление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The pressure exerted by the blood against the walls of the arteries and veins",
+     "ru": "давление крови; артериальное давление",
+     "ex": "the great majority of people who have serious conditions from high blood pressure suffer debilitating illness"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dress up",
+   "en": "dress up",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "наряжаться",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To put on special or fancy clothes",
+     "ru": "наряжаться",
+     "ex": "Everyone dressed up for the graduation ball."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To put on a costume portraying oneself as a particular type of character or well-known person",
+     "ru": "наряжаться",
+     "ex": "We're having a party on Saturday, but you must dress up as a famous historical figure."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To put a costume on (someone) portraying them as a particular type of character or well-known person",
+     "ru": null,
+     "ex": "The cat hated when they dressed him up for Halloween."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To present in a favorable light",
+     "ru": null,
+     "ex": "You can dress up that proposal however you want; it's still going to go over like a lead balloon."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "attire"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:take advantage",
+   "en": "take advantage",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "воспользоваться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To profit from a situation deliberately",
+     "ru": "воспользоваться",
+     "ex": "She took advantage of the economic crisis to exchange some money."
+    },
+    {
+     "pos": "phrase",
+     "def": "To make use of something",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "capitalize"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lose weight",
+   "en": "lose weight",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "похудеть; худеть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To become less heavy or obese",
+     "ru": "похудеть; худеть",
+     "ex": "You look slimmer these days? Have you lost weight?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:the other day",
+   "en": "the other day",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на днях",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Recently; lately; a few days ago",
+     "ru": "на днях",
+     "ex": "I saw your friend William the other day. He says hi."
+    },
+    {
+     "pos": "phrase",
+     "def": "The day before yesterday",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the day before yesterday",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:as long as",
+   "en": "as long as",
+   "pos": "conj",
+   "level": "B1",
+   "ru": "пока",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "For the entire duration that; while; since",
+     "ru": "пока",
+     "ex": "As long as you're here, you may as well help me with the garden."
+    },
+    {
+     "pos": "conj",
+     "def": "Provided that, if, assuming ",
+     "ru": null,
+     "ex": "I don't mind if he stays there, as long as he cleans up after himself when he's done."
+    },
+    {
+     "pos": "conj",
+     "def": "Used other than figuratively or idiomatically: see as, long",
+     "ru": null,
+     "ex": "It took three times as long as I expected (= three times longer than I did)."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:give birth",
+   "en": "give birth",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "родить; рожать",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "If a woman or female animal gives birth, her new baby comes out of her",
+     "ru": "родить; рожать",
+     "ex": "She gave birth to a beautiful baby girl."
+    },
+    {
+     "pos": "phrase",
+     "def": "To release live offspring from the body into the environment",
+     "ru": null,
+     "ex": "It was clear that she was about to give birth."
+    },
+    {
+     "pos": "phrase",
+     "def": "To become the source of",
+     "ru": "породить; порождать",
+     "ex": "Einstein gave birth to a famous equation relating energy to mass."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bear",
+     "have",
+     "birth",
+     "deliver"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fresh air",
+   "en": "fresh air",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "свежий воздух",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The natural, clean air from outside, as opposed to the relatively stuffy air inside",
+     "ru": "свежий воздух",
+     "ex": "Farmers are generally very healthy people, because they have a healthy diet and get lots of fresh air."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:kick out",
+   "en": "kick out",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "вышвырнуть",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To eject, dismiss, expel, or forcefully remove (someone or something)",
+     "ru": "вышвырнуть",
+     "ex": "They will kick out a disruptive patron."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To stop, stall, or disconnect suddenly",
+     "ru": null,
+     "ex": "I was driving and the motor just kicked out."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To perform a kickout",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "expel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:on duty",
+   "en": "on duty",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на дежурстве",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Actively engaged in an assigned task, duty or occupation",
+     "ru": "на дежурстве",
+     "ex": "I'm supposed to go on duty at 0800 hours."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:footstep",
+   "en": "footstep",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "шаг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the sound of a step of someone walking",
+     "ru": "шаг",
+     "ex": "The footsteps of the students echoed in the empty hall."
+    },
+    {
+     "pos": "noun",
+     "def": "The mark or impression left by a foot; a track",
+     "ru": null,
+     "ex": "The child watched as his footsteps in the sand were washed away by the waves."
+    },
+    {
+     "pos": "noun",
+     "def": "A step, as in a stair",
+     "ru": "ступенька",
+     "ex": "The garden path had a small footstep down to the main walkway."
+    },
+    {
+     "pos": "noun",
+     "def": "The indications or waypoints of a course or direction taken",
+     "ru": "след",
+     "ex": "To walk the footsteps of greatness requires that you start at the bottom of a long stair."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "step",
+     "track",
+     "footprint"
+    ],
+    "ant": [],
+    "fam": [
+     "foot"
+    ],
+    "coll": [
+     "hear footsteps",
+     "heavy footsteps"
+    ]
+   }
+  },
+  {
+   "key": "C1:in the end",
+   "en": "in the end",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "в конце концов",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Eventually, finally",
+     "ru": "в конце концов",
+     "ex": "We had a great day at the beach and in the end we had ice cream."
+    },
+    {
+     "pos": "phrase",
+     "def": "After a thorough examination of the situation",
+     "ru": null,
+     "ex": "In the end I think she'll be better off going to the same school as her friends."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:somewhere else",
+   "en": "somewhere else",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "в другое место; в другом месте",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To some other place",
+     "ru": "в другое место; в другом месте"
+    },
+    {
+     "pos": "phrase",
+     "def": "In or at some other place",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "Distracted; in a daydream, (of the mind) unable to interact with events in the here and now",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A place other than here; another place",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

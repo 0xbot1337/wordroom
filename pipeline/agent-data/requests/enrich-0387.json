@@ -1,0 +1,760 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:preview",
+   "en": "preview",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "предварительный просмотр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An advance showing of a film, exhibition etc",
+     "ru": "предварительный просмотр"
+    },
+    {
+     "pos": "noun",
+     "def": "An experience of something in advance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of seeing something in advance",
+     "ru": "предосмотр"
+    },
+    {
+     "pos": "noun",
+     "def": "A short collection of clips edited together to advertise a film, television show, etc.; a trailer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To show or watch something, or part of it, before it is complete",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To show something in advance, a facility for viewing and checking a document or photo, or changes to it, before saving or printing it",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "trailer"
+    ],
+    "ant": [],
+    "fam": [
+     "view"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:enzyme",
+   "en": "enzyme",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "фермент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The protein type specifically",
+     "ru": "фермент"
+    },
+    {
+     "pos": "noun",
+     "def": "A biomolecule that catalyses a biological chemical reaction: either a globular protein with this function or an RNA molecule with this function",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Leavened bread, as opposed to azyme",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "adaptive enzyme"
+    ]
+   }
+  },
+  {
+   "key": "B2:chronicle",
+   "en": "chronicle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "летопись",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chronicle is a written account of events in the order of when they happened",
+     "ru": "летопись"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is chronicled, it is recorded in or as a chronicle",
+     "ru": "заносить"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "history",
+     "story",
+     "account",
+     "record",
+     "journal",
+     "archives"
+    ],
+    "ant": [],
+    "fam": [
+     "chronicler"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:clearance",
+   "en": "clearance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "разрешение; очистка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Clearance is the process of getting official permission for something",
+     "ru": "разрешение; очистка",
+     "ex": "The plane got clearance from air traffic control, and we were off."
+    },
+    {
+     "pos": "noun",
+     "def": "Clearance is a period when goods are sold cheaply to make space for new goods",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Clearance is the space between two objects so that one can move without touching the other",
+     "ru": "зазор; люфт"
+    },
+    {
+     "pos": "noun",
+     "def": "A permission to have access to sensitive or secret documents or other information",
+     "ru": "разрешение; виза"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "clear"
+    ],
+    "coll": [
+     "clearance sale"
+    ]
+   }
+  },
+  {
+   "key": "B2:reactor",
+   "en": "reactor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "реактор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device which uses atomic energy to produce heat",
+     "ru": "реактор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who responds to a suggestion, stimulation or other influence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A structure used to contain chemical or other reactions",
+     "ru": "реактор"
+    },
+    {
+     "pos": "noun",
+     "def": "A chemical substance which responds to the presence of, or contact with, another substance",
+     "ru": "реагент; реактив"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hot reactor",
+     "fast reactor",
+     "nuclear reactor",
+     "chemical reactor"
+    ]
+   }
+  },
+  {
+   "key": "B2:statute",
+   "en": "statute",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "устав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A statute is a law",
+     "ru": "устав",
+     "ex": "The new statute limited working hours."
+    },
+    {
+     "pos": "noun",
+     "def": "A rule of an organization or institution",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Legal status of being subject to this",
+     "ru": "устав; статут"
+    },
+    {
+     "pos": "noun",
+     "def": "A statute fair",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "statutory"
+    ],
+    "coll": [
+     "statute law"
+    ]
+   }
+  },
+  {
+   "key": "B2:startup",
+   "en": "startup",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стартап; запуск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A startup is a new business",
+     "ru": "стартап; запуск"
+    },
+    {
+     "pos": "noun",
+     "def": "A startup is the act or process of starting a process or machine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A folder (especially in Windows), containing shortcuts of applications or programs that start up automatically after a user signs in",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "shutdown"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:uber",
+   "en": "uber",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "элитный; высший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Super; high-level; high-ranking",
+     "ru": "элитный"
+    },
+    {
+     "pos": "adv",
+     "def": "Very; super",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:artillery",
+   "en": "artillery",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "артиллерия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an army unit that uses big guns",
+     "ru": "артиллерия"
+    },
+    {
+     "pos": "noun",
+     "def": "Gunnery (design and manufacture of guns)",
+     "ru": "артиллерия"
+    },
+    {
+     "pos": "noun",
+     "def": "Large projectile weapons, in modern usage usually large guns, but also rocket artillery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gun",
+     "ordnance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heavy artillery"
+    ]
+   }
+  },
+  {
+   "key": "B2:velocity",
+   "en": "velocity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "скорость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vector quantity that denotes the rate of change of position with respect to time, combining speed with a directional component",
+     "ru": "скорость",
+     "ex": "A car racing in a circle may retain the same speed while continually changing its velocity."
+    },
+    {
+     "pos": "noun",
+     "def": "A rapidity of motion",
+     "ru": "скорость; быстрота",
+     "ex": "The train was travelling at a slower velocity than usual."
+    },
+    {
+     "pos": "noun",
+     "def": "The rate of occurrence",
+     "ru": "скорость; быстрота"
+    },
+    {
+     "pos": "noun",
+     "def": "The number of times that an average unit of currency is spent during a specific period of time",
+     "ru": "скорость"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "speed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "velocity potential",
+     "velocity curve",
+     "high velocity",
+     "constant velocity"
+    ]
+   }
+  },
+  {
+   "key": "B2:dodger",
+   "en": "dodger",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ловкач",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person full of tricks or street smarts",
+     "ru": "ловкач"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who dodges (avoids something by quickly moving)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A frame-supported canvas over the companionway (entrance) of a sailboat providing the on-deck crew partial cover from the splashes of the seas that break…",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fox"
+    ],
+    "ant": [],
+    "fam": [
+     "dodge"
+    ],
+    "coll": [
+     "draft dodger"
+    ]
+   }
+  },
+  {
+   "key": "B2:intercept",
+   "en": "intercept",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "перехватывать; задерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you intercept something, you stop or divert something that is in progress or motion",
+     "ru": "перехватывать; задерживать",
+     "ex": "The police intercepted the package of stolen goods while it was in transit."
+    },
+    {
+     "pos": "verb",
+     "def": "To gain possession of (the ball) in a ball game",
+     "ru": "перехватывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To perform an aeronautical action in which a fighter approaches a suspicious aircraft to escort it away from a prohibited area",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of a defensive player: to steal a pass thrown by the opposing team, gaining possession of the ball",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An interception of a radio broadcast or a telephone call",
+     "ru": "прослушивание; перехват"
+    },
+    {
+     "pos": "noun",
+     "def": "An intercept is the coordinate of the point where the curve cuts through an axis",
+     "ru": "пересечение",
+     "ex": "the y intercept"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stop"
+    ],
+    "ant": [],
+    "fam": [
+     "interception",
+     "interceptor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:therapeutic",
+   "en": "therapeutic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "терапевтический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Therapeutic means to relate to the healing, treatment, or curing of diseases, disorders, or injuries",
+     "ru": "терапевтический"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a positive effect on the body or mind",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A therapeutic agent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remedial",
+     "healing"
+    ],
+    "ant": [],
+    "fam": [
+     "therapy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prescribed",
+   "en": "prescribed",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "установленный; предписанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a procedure, specified to a great degree of detail; established as following a strict procedure or set of rules",
+     "ru": "установленный",
+     "ex": "Short-term energy monitoring tuning follows a very prescribed procedure; building shell parameters are adjusted first, then HVAC efficiency."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rivalry",
+   "en": "rivalry",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "соперничество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rivalry is a situation in which two groups see themselves as being in long-term competition",
+     "ru": "соперничество",
+     "ex": "Binocular rivalry is a visual phenomenon in which perception alternates between different images presented to each eye."
+    },
+    {
+     "pos": "noun",
+     "def": "An ongoing relationship between (usually two) rivals who compete for superiority",
+     "ru": null,
+     "ex": "The Boston Bruins have a longstanding rivalry with the Montreal Canadiens."
+    },
+    {
+     "pos": "noun",
+     "def": "The characteristic of being a rivalrous good, such that it can be consumed or used by only one person at a time",
+     "ru": null,
+     "ex": "Common goods are those which are rivalrous in consumption but non-excludable"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "contention",
+     "competition"
+    ],
+    "ant": [],
+    "fam": [
+     "rival"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:homicide",
+   "en": "homicide",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "убийство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A homicide the crime of intentionally killing another person",
+     "ru": "убийство"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who kills another",
+     "ru": "убийца"
+    },
+    {
+     "pos": "noun",
+     "def": "The department within a police force that investigates cases of homicide",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A victim of homicide; a person who has been unlawfully killed by someone else",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "killing",
+     "murder",
+     "assassination",
+     "slaughter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:trump",
+   "en": "trump",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "козырять; козырь",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone or something trumps another, it matters more or is more powerful",
+     "ru": "козырять",
+     "ex": "He knew the hand was lost when his ace was trumped."
+    },
+    {
+     "pos": "verb",
+     "def": "To supersede",
+     "ru": null,
+     "ex": "In this election, it would seem issues of national security trumped economic issues."
+    },
+    {
+     "pos": "verb",
+     "def": "get the better of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To outweigh; be stronger, greater, bigger than or in other way superior to",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In a game of cards, a trump is a card of the most powerful suit",
+     "ru": "козырь",
+     "ex": "Diamonds were declared trump(s)."
+    },
+    {
+     "pos": "noun",
+     "def": "A playing card of that suit",
+     "ru": "козырь; козырная карта",
+     "ex": "He played an even higher trump."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "trump up",
+     "no trump",
+     "last trump",
+     "play your trump card",
+     "trump someone's idea"
+    ]
+   }
+  },
+  {
+   "key": "B2:trillion",
+   "en": "trillion",
+   "pos": "num",
+   "level": "B2",
+   "ru": "триллион",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "A million (times a) million: 1 followed by twelve zeros, 10¹²",
+     "ru": "триллион"
+    },
+    {
+     "pos": "num",
+     "def": "A million (times a) million (times a) million: 1 followed by eighteen zeros, 10¹⁸",
+     "ru": "квинтиллион"
+    },
+    {
+     "pos": "num",
+     "def": "An unspecified very large number",
+     "ru": null,
+     "ex": "There were trillions of people at the concert."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:feminism",
+   "en": "feminism",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "феминизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "feminism is the political movement in which women fight for equal rights",
+     "ru": "феминизм"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "feminist",
+     "feminine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:seeker",
+   "en": "seeker",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "искатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A seeker is someone who seeks",
+     "ru": "искатель"
+    },
+    {
+     "pos": "noun",
+     "def": "Especially, a religious seeker: a pilgrim, or one who aspires to enlightenment or salvation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Quidditch or Muggle quidditch, the player who is supposed to catch the snitch",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "seek"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

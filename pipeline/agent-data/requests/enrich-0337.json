@@ -1,0 +1,889 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:condemn",
+   "en": "condemn",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "осуждать; приговорить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To strongly criticise or denounce; to excoriate",
+     "ru": "осуждать; приговорить"
+    },
+    {
+     "pos": "verb",
+     "def": "demonstrate the guilt of (someone)",
+     "ru": "осуждать; осудить"
+    },
+    {
+     "pos": "verb",
+     "def": "To confer eternal divine punishment upon",
+     "ru": "проклинать; проклясть"
+    },
+    {
+     "pos": "verb",
+     "def": "To judicially announce a verdict upon a finding of guilt; To sentence",
+     "ru": null,
+     "ex": "The judge condemned him to death."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "decry",
+     "excoriate"
+    ],
+    "ant": [
+     "condone",
+     "acquit"
+    ],
+    "fam": [
+     "condemnation",
+     "condemnatory"
+    ],
+    "coll": [
+     "condemn to"
+    ]
+   }
+  },
+  {
+   "key": "B2:stake",
+   "en": "stake",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ставка; кол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a strong wooden or metal post with a point at one end so it can be driven into the ground",
+     "ru": "ставка; кол",
+     "ex": "We have surveyor's stakes at all four corners of this field, to mark exactly its borders."
+    },
+    {
+     "pos": "noun",
+     "def": "The piece of timber to which a person condemned to death was affixed to be burned",
+     "ru": "столб",
+     "ex": "Thomas Cranmer was burnt at the stake."
+    },
+    {
+     "pos": "noun",
+     "def": "A stick or similar object (e.g., steel channel or angle stock) inserted upright in a lop, eye, or mortise, at the side or end of a cart, flat car",
+     "ru": "кол; щеколда"
+    },
+    {
+     "pos": "noun",
+     "def": "A share or interest in a business or a given situation",
+     "ru": "доля; процент",
+     "ex": "The owners let the managers eventually earn a stake in the business."
+    },
+    {
+     "pos": "verb",
+     "def": "tie or fasten to a stake",
+     "ru": "укрепить; укреплять",
+     "ex": "to stake vines or plants"
+    },
+    {
+     "pos": "verb",
+     "def": "put at risk",
+     "ru": "ставить на карту; ставить на кон"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "interest"
+    ],
+    "ant": [],
+    "fam": [
+     "stakeholder"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rack",
+   "en": "rack",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "полка; стойка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rack is a series of shelves stacked on top of each other",
+     "ru": "полка; стойка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various kinds of frame for holding luggage or other objects on a vehicle or vessel",
+     "ru": "вешалка"
+    },
+    {
+     "pos": "noun",
+     "def": "an instrument of torture that stretches or disjoints or mutilates victims",
+     "ru": "дыба"
+    },
+    {
+     "pos": "noun",
+     "def": "A distaff",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "go at a rack",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you rack somethin, you put it on a rack",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bike rack",
+     "bomb rack",
+     "luggage rack",
+     "rack your brains"
+    ]
+   }
+  },
+  {
+   "key": "B2:beam",
+   "en": "beam",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "балка; луч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "long thick piece of wood or metal or concrete, etc., used in construction",
+     "ru": "балка; луч"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the principal horizontal structural members, usually of steel, timber, or concrete, of a building",
+     "ru": "балка; перекладина"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the transverse members of a ship's frame on which the decks are laid",
+     "ru": "траверз; бимс"
+    },
+    {
+     "pos": "noun",
+     "def": "The central bar of a plow, to which the handles and colter are secured, and to the end of which are attached the oxen or horses that draw it",
+     "ru": "грядиль"
+    },
+    {
+     "pos": "verb",
+     "def": "To emit beams of light; to shine; to radiate",
+     "ru": "сиять",
+     "ex": "to beam forth light"
+    },
+    {
+     "pos": "verb",
+     "def": "To smile broadly or especially cheerfully",
+     "ru": null,
+     "ex": "to beam with pride"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "radio beam"
+    ],
+    "ant": [],
+    "fam": [
+     "beamy"
+    ],
+    "coll": [
+     "box beam",
+     "ion beam",
+     "low beam",
+     "balance beam",
+     "laser beam"
+    ]
+   }
+  },
+  {
+   "key": "B2:descend",
+   "en": "descend",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "происходить; спускаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "come as if by falling",
+     "ru": "происходить; спускаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To pass from a higher to a lower part of ; to go down along or upon",
+     "ru": null,
+     "ex": "they descended the river in boats"
+    },
+    {
+     "pos": "verb",
+     "def": "Of a flight of stairs, a road, etc.: to lead down (a hill, a slope, etc.)",
+     "ru": null,
+     "ex": "They took the steep path that descends the hill down to the beach."
+    },
+    {
+     "pos": "verb",
+     "def": "Of a zodiac sign: to move away from the zenith towards the horizon; to sink; also, of a planet: to move to a place where it has less astrological significance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fall"
+    ],
+    "ant": [
+     "ascend",
+     "rise",
+     "climb"
+    ],
+    "fam": [
+     "descent",
+     "descendant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ethical",
+   "en": "ethical",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "этический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An ethical issue, problem, etc. relates to questions of good or bad, right or wrong",
+     "ru": "этический",
+     "ex": "The philosopher Kant is particularly known for his ethical writings."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the accepted principles of right and wrong, especially those of some organization or profession",
+     "ru": "этический",
+     "ex": "All employees must familiarize themselves with our ethical guidelines."
+    },
+    {
+     "pos": "adj",
+     "def": "Morally approvable; good",
+     "ru": "этичный",
+     "ex": "We are trying to decide what the most ethical course of action would be."
+    },
+    {
+     "pos": "adj",
+     "def": "Only dispensed on the prescription of a physician",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unethical"
+    ],
+    "fam": [
+     "ethics",
+     "ethic",
+     "ethically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cocktail",
+   "en": "cocktail",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коктейль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cocktail is an alcoholic drink made from a spirit or several spirits mixed with fruit juice, lemonade, or cream",
+     "ru": "коктейль",
+     "ex": "They visited a bar noted for its wide range of cocktails."
+    },
+    {
+     "pos": "noun",
+     "def": "A mixture of other substances or things",
+     "ru": null,
+     "ex": "Scientists found a cocktail of pollutants in the river downstream from the chemical factory."
+    },
+    {
+     "pos": "noun",
+     "def": "A horse, not of pure breed, but having only one eighth or one sixteenth impure blood in its veins",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A species of rove beetle, so called from its habit of elevating the tail",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat (a person) to cocktails",
+     "ru": "пить коктейль",
+     "ex": "He dined and cocktailed her at the most exclusive bars and restaurants."
+    },
+    {
+     "pos": "verb",
+     "def": "To adulterate (fuel, etc.) by mixing in other substances",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "crab cocktail",
+     "drug cocktail",
+     "cocktail dress",
+     "cocktail waitress"
+    ]
+   }
+  },
+  {
+   "key": "B2:overlook",
+   "en": "overlook",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "не заметить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "look past, fail to notice",
+     "ru": "не заметить",
+     "ex": "These errors were overlooked by the proofreaders."
+    },
+    {
+     "pos": "verb",
+     "def": "To pretend not to have noticed ; to pass over (something) without censure or punishment",
+     "ru": "смотреть сквозь пальцы; прощать",
+     "ex": "I’m not willing to overlook such bad behaviour."
+    },
+    {
+     "pos": "verb",
+     "def": "To offer a view (of something) from a higher position",
+     "ru": null,
+     "ex": "Our hotel room overlooks the lake."
+    },
+    {
+     "pos": "verb",
+     "def": "To overlook something, you look down upon it from a place that is higher up",
+     "ru": null,
+     "ex": "The hill overlooks the valley."
+    },
+    {
+     "pos": "noun",
+     "def": "A vista or point that gives a view down toward something else",
+     "ru": "вид; обзор"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ignore",
+     "oversee",
+     "overpass"
+    ],
+    "ant": [],
+    "fam": [
+     "look"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:navy",
+   "en": "navy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "военно-морской флот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A country's entire maritime military force, including ships and personnel",
+     "ru": "военно-морской флот",
+     "ex": "People who get seasick easily shouldn't join the navy."
+    },
+    {
+     "pos": "noun",
+     "def": "Navy is a dark blue color",
+     "ru": "синий"
+    },
+    {
+     "pos": "noun",
+     "def": "A governmental department in charge of a country's maritime military force",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the dark blue colour of navy blue",
+     "ru": "тёмно-синий"
+    },
+    {
+     "pos": "adj",
+     "def": "Belonging to the navy; typical of the navy",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "naval forces"
+    ],
+    "ant": [],
+    "fam": [
+     "naval"
+    ],
+    "coll": [
+     "navy man",
+     "navy base",
+     "navy bean",
+     "navy blue"
+    ]
+   }
+  },
+  {
+   "key": "B2:sprint",
+   "en": "sprint",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "спринт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sprint is a short race at a very fast speed",
+     "ru": "спринт"
+    },
+    {
+     "pos": "noun",
+     "def": "A sprint is a burst of speed or activity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Agile software development, a period of development of a fixed time that is preceded and followed by meetings",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you sprint, you run quickly for a short time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dash"
+    ],
+    "ant": [],
+    "fam": [
+     "sprinter"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:laundry",
+   "en": "laundry",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бельё; стирка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Laundry is clothes that need to be washed or that have been newly washed",
+     "ru": "бельё; стирка",
+     "ex": "In our family of five, we have to do the laundry every other day."
+    },
+    {
+     "pos": "noun",
+     "def": "That which needs to be, is being, or has been laundered",
+     "ru": "бельё",
+     "ex": "You've left your dirty laundry all over the house."
+    },
+    {
+     "pos": "noun",
+     "def": "A place or room where laundering is done - including, by extension, other forms of laundering than clothes washing",
+     "ru": "прачечная"
+    },
+    {
+     "pos": "noun",
+     "def": "A business whose primary purpose is to conceal the origins of money received illegally",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wash",
+     "washing",
+     "washables"
+    ],
+    "ant": [],
+    "fam": [
+     "launder"
+    ],
+    "coll": [
+     "dirty laundry",
+     "do the laundry",
+     "laundry basket"
+    ]
+   }
+  },
+  {
+   "key": "B2:constant",
+   "en": "constant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "постоянный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is constant, it doesn't change over time",
+     "ru": "постоянный"
+    },
+    {
+     "pos": "adj",
+     "def": "Consistently recurring over time; persistent",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Steady in purpose, action, feeling, etc",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Firm; solid; not fluid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which is permanent or invariable",
+     "ru": "постоянная; константа"
+    },
+    {
+     "pos": "noun",
+     "def": "A quantity that remains at a fixed value throughout a given discussion or operation",
+     "ru": "постоянная; константа"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inconstant",
+     "variable"
+    ],
+    "fam": [
+     "constancy"
+    ],
+    "coll": [
+     "constant time",
+     "constant problem",
+     "form constant",
+     "constant fear",
+     "constant companion",
+     "constant struggle",
+     "constant velocity"
+    ]
+   }
+  },
+  {
+   "key": "B2:creepy",
+   "en": "creepy",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "жуткий; жутковатый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Moving by creeping along",
+     "ru": "жуткий; жутковатый",
+     "ex": "creepy-crawlies"
+    },
+    {
+     "pos": "adj",
+     "def": "When something is creepy, it produces a nervous and uneasy feeling, as if something is crawling on your skin",
+     "ru": "жуткий; бросающий в дрожь",
+     "ex": "creepy ghosts"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is strange, eccentric and repelling",
+     "ru": "криповый"
+    },
+    {
+     "pos": "adj",
+     "def": "Feeling an uneasy fearful sensation; creeped out",
+     "ru": "криповый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "spooky"
+    ],
+    "ant": [],
+    "fam": [
+     "creep",
+     "creepiness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:instinct",
+   "en": "instinct",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инстинкт; интуиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An instinct is a natural tendency or feeling for a living thing",
+     "ru": "инстинкт; интуиция",
+     "ex": "Many animals fear fire by instinct."
+    },
+    {
+     "pos": "noun",
+     "def": "An intuitive reaction not based on rational conscious thought",
+     "ru": "интуиция",
+     "ex": "an instinct for order; to be modest by instinct"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inherent aptitude"
+    ],
+    "ant": [],
+    "fam": [
+     "instinctively",
+     "instinctive"
+    ],
+    "coll": [
+     "death instinct",
+     "trust your instincts",
+     "survival instinct",
+     "killer instinct"
+    ]
+   }
+  },
+  {
+   "key": "B2:relieve",
+   "en": "relieve",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "облегчать; снимать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "provide physical relief, as from pain",
+     "ru": "облегчать; снимать"
+    },
+    {
+     "pos": "verb",
+     "def": "To ease (a person, person's thoughts etc.) from mental distress; to stop (someone) feeling anxious or worried, to alleviate the distress of",
+     "ru": null,
+     "ex": "I was greatly relieved by the jury's verdict."
+    },
+    {
+     "pos": "verb",
+     "def": "To alleviate ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide comfort or assistance to ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "alleviate"
+    ],
+    "ant": [],
+    "fam": [
+     "reliever"
+    ],
+    "coll": [
+     "relieve stress"
+    ]
+   }
+  },
+  {
+   "key": "B2:clarify",
+   "en": "clarify",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "прояснять; уточнять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you clarify something, you make it clearer",
+     "ru": "прояснять; уточнять",
+     "ex": "What's the best way to clarify cooking oil?"
+    },
+    {
+     "pos": "verb",
+     "def": "To make or become clear or easily understood; to explain or resolve in order to remove doubt or obscurity",
+     "ru": "прояснять",
+     "ex": "Please clarify what you mean by this."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clear up",
+     "elucidate"
+    ],
+    "ant": [
+     "obfuscate"
+    ],
+    "fam": [
+     "clarification"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:temporarily",
+   "en": "temporarily",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "временно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens temporarily, it happens for a short amount of time",
+     "ru": "временно"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "permanently"
+    ],
+    "fam": [
+     "temporary"
+    ],
+    "coll": [
+     "temporarily closed",
+     "temporarily suspended"
+    ]
+   }
+  },
+  {
+   "key": "B2:politically",
+   "en": "politically",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "политически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done politically, it is done for a political reason",
+     "ru": "политически",
+     "ex": "tackle a matter politically"
+    },
+    {
+     "pos": "adv",
+     "def": "with regard to government",
+     "ru": null,
+     "ex": "politically insensitive"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "political"
+    ],
+    "coll": [
+     "politically correct",
+     "politically homeless",
+     "politically incorrect"
+    ]
+   }
+  },
+  {
+   "key": "B2:independently",
+   "en": "independently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "независимо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something independently, you do it without the help of others",
+     "ru": "независимо",
+     "ex": "Both teams worked out the answers independently."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "independent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:first language",
+   "en": "first language",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "родной язык",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The first language one is taught to speak; one's native language",
+     "ru": "родной язык",
+     "ex": "She was born and raised in France, although her first language is Portuguese because her parents are from Brazil."
+    },
+    {
+     "pos": "noun",
+     "def": "The language one feels most comfortable and capable with",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see first, language",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

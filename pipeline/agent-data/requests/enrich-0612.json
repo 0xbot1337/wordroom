@@ -1,0 +1,688 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:psychedelic",
+   "en": "psychedelic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "психоделический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "producing distorted sensory perceptions and feelings or altered states of awareness or sometimes states resembling psychosis",
+     "ru": "психоделический"
+    },
+    {
+     "pos": "adj",
+     "def": "Awesome, cool, groovy",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "trippy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rightful",
+   "en": "rightful",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "законный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The rightful owner of something is the person who has the right to it",
+     "ru": "законный",
+     "ex": "rightful owner"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "legitimate"
+    ],
+    "ant": [
+     "wrongful",
+     "wrong",
+     "unlawful"
+    ],
+    "fam": [
+     "right"
+    ],
+    "coll": [
+     "rightful heir"
+    ]
+   }
+  },
+  {
+   "key": "C1:cutie",
+   "en": "cutie",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "милашка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cutie is a cute person",
+     "ru": "милашка"
+    },
+    {
+     "pos": "noun",
+     "def": "A clementine: a small, waxy-peeled orange hybrid cultivar that is easy to peel by hand",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any small mandarin orange variety such as a tangerine or a satsuma",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:separatist",
+   "en": "separatist",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "сепаратистский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Advocating or seeking the separation of one country or territory into two politically independent countries or territories",
+     "ru": "сепаратистский",
+     "ex": "He is a Scottish nationalist and has a large collection of separatist literature."
+    },
+    {
+     "pos": "adj",
+     "def": "Advocating ecclesiastical separation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who advocates or seeks the splitting of one country or territory into two politically independent countries or territories",
+     "ru": "сепаратист",
+     "ex": "On rare occasions French-Canadian separatists have resorted to violence."
+    },
+    {
+     "pos": "noun",
+     "def": "an advocate of secession or separation from a larger group",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "breakaway"
+    ],
+    "ant": [],
+    "fam": [
+     "separate",
+     "separatism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:muzzle",
+   "en": "muzzle",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "морда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The protruding part of an animal's head which includes the nose, mouth and jaws",
+     "ru": "морда"
+    },
+    {
+     "pos": "noun",
+     "def": "Muzzle is a device (such as for a dog) that does not let an animal bite",
+     "ru": "намордник"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of the forward end of the plow-beam by which the traces are attached",
+     "ru": "дуло; жерло"
+    },
+    {
+     "pos": "noun",
+     "def": "the open circular discharging end of a gun",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bind or confine an animal's mouth by putting a muzzle, as to prevent it from eating or biting",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To restrain ; to gag; to silence; to censor",
+     "ru": null,
+     "ex": "Those who want to muzzle everyone else are likely nothing less than pseudovirtuous."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "snout"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tapestry",
+   "en": "tapestry",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гобелен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a heavy textile with a woven design; used for curtains and upholstery",
+     "ru": "гобелен"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything with variegated or complex details",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To decorate with tapestry, or as if with a tapestry",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:paste",
+   "en": "paste",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "паштет; клей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One of pounded foods, such as fish paste, liver paste, or tomato paste",
+     "ru": "паштет; клей"
+    },
+    {
+     "pos": "noun",
+     "def": "One used as an adhesive, especially for putting up wallpapers, etc",
+     "ru": "клей; клейстер"
+    },
+    {
+     "pos": "noun",
+     "def": "One of flour, fat, or similar ingredients used in making pastry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a hard, brilliant lead glass that is used in making artificial jewelry",
+     "ru": "страз"
+    },
+    {
+     "pos": "verb",
+     "def": "To stick things together using paste",
+     "ru": "вставить"
+    },
+    {
+     "pos": "verb",
+     "def": "To insert a piece of media (e.g. text, picture, audio, video) previously copied or cut from somewhere else",
+     "ru": "вставить; вставлять"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pasty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:morphine",
+   "en": "morphine",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "морфин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Morphine is a pain medication that is found naturally in opium",
+     "ru": "морфин"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shoreline",
+   "en": "shoreline",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "береговая линия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The shoreline is a line that divides land and a body of water",
+     "ru": "береговая линия"
+    },
+    {
+     "pos": "noun",
+     "def": "The line on a map that illustrates this",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:seep",
+   "en": "seep",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "просачиваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a liquid or gas seeps out of where it was held, or into where it doesn't belong, it moves slowly in small amounts",
+     "ru": "просачиваться",
+     "ex": "Water has seeped through the roof."
+    },
+    {
+     "pos": "verb",
+     "def": "(of a crack etc.) To allow a liquid to pass through, to leak",
+     "ru": null,
+     "ex": "The crack is seeping water."
+    },
+    {
+     "pos": "verb",
+     "def": "To enter or penetrate slowly; to spread or diffuse",
+     "ru": null,
+     "ex": "Woe seeped through her heart thinking of what had befallen their ethnic group."
+    },
+    {
+     "pos": "verb",
+     "def": "To diminish or wane away slowly",
+     "ru": null,
+     "ex": "The resistance movement against the invaders had slowly seeped away."
+    },
+    {
+     "pos": "noun",
+     "def": "A seep is a spring or a place where liquid or oil comes out in small amounts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Moisture, liquid, gas, etc. that seeps out; a seepage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ooze",
+     "leak"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coerce",
+   "en": "coerce",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "заставлять; удерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To use force, threat, fraud, or intimidation in an attempt to compel one to act against their will",
+     "ru": "заставлять; удерживать",
+     "ex": "They coerced their children into going to the country park."
+    },
+    {
+     "pos": "verb",
+     "def": "To restrain by force, especially by law or authority; to repress; to curb",
+     "ru": "удержать; удерживать"
+    },
+    {
+     "pos": "verb",
+     "def": "To force an attribute, normally of a data type, to take on the attribute of another data type",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "force",
+     "pressure",
+     "squeeze",
+     "hale",
+     "hustle"
+    ],
+    "ant": [],
+    "fam": [
+     "coercion",
+     "coercive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:forage",
+   "en": "forage",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фураж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fodder for animals, especially cattle and horses",
+     "ru": "фураж"
+    },
+    {
+     "pos": "noun",
+     "def": "Forage is food for animals, especially plants",
+     "ru": "кормление"
+    },
+    {
+     "pos": "verb",
+     "def": "If animals or people forage for food, they walk about in search of it",
+     "ru": "фуражировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To rampage through, gathering and destroying as one goes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grass",
+     "pasture",
+     "fodder"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antidepressant",
+   "en": "antidepressant",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "антидепрессант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An antidepressant is a medicine given to treat depression",
+     "ru": "антидепрессант"
+    },
+    {
+     "pos": "adj",
+     "def": "Preventing or counteracting depression",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dysfunctional",
+   "en": "dysfunctional",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "дисфункциональный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Functioning incorrectly or abnormally; especially, designating of a business, family or social group with harmful, aberrant, strange or abnormal behavior",
+     "ru": "дисфункциональный",
+     "ex": "Live dysfunctional, likely die dysfunctional; live eufunctional, likely die eufunctional."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is dysfunctional, it is not performing for its intended function",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "functional",
+     "operational",
+     "cooperative"
+    ],
+    "fam": [
+     "dysfunction"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:feudal",
+   "en": "feudal",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "феодальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or relating to feudalism",
+     "ru": "феодальный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "feudalism",
+     "feud"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pathological",
+   "en": "pathological",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "патологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Pertaining to pathology",
+     "ru": "патологический"
+    },
+    {
+     "pos": "adj",
+     "def": "caused by or evidencing a mentally disturbed condition",
+     "ru": "патологический"
+    },
+    {
+     "pos": "adj",
+     "def": "Having properties which are counterintuitive or difficult to handle",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having properties that cause unusually bad behaviour, especially regarding correctness or performance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pathology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:idiotic",
+   "en": "idiotic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "идиотский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Pertaining to or resembling an idiot; characterised with behaviour resembling idiocy",
+     "ru": "идиотский"
+    },
+    {
+     "pos": "adj",
+     "def": "Having the quality of idiocy; very foolish",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nonsensical"
+    ],
+    "ant": [],
+    "fam": [
+     "idiot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:adolescence",
+   "en": "adolescence",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "юность; отрочество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the time period between the beginning of puberty and adulthood",
+     "ru": "юность; отрочество",
+     "ex": "During adolescence, the body and mind go through many complex changes, some of which are difficult to deal with."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adolescent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:conspicuous",
+   "en": "conspicuous",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "заметный; очевидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Noticeable or attracting attention, especially if unattractive",
+     "ru": "заметный; очевидный",
+     "ex": "He had a conspicuous lump on his forehead."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is conspicuous, it is easy to notice",
+     "ru": null,
+     "ex": "He was conspicuous by his absence."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inconspicuous"
+    ],
+    "fam": [
+     "conspicuously",
+     "inconspicuous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:devastation",
+   "en": "devastation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "опустошение; разорение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of devastating, or the state of being devastated; a laying waste",
+     "ru": "опустошение; разорение"
+    },
+    {
+     "pos": "noun",
+     "def": "Waste or misapplication of the assets of a deceased person by an executor or administrator; devastavit",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "desolation",
+     "destruction"
+    ],
+    "ant": [],
+    "fam": [
+     "devastate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

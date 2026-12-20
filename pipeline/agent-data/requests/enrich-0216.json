@@ -1,0 +1,766 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:cub",
+   "en": "cub",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лисёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cub is the baby of some animals like the bear, fox, wolf, and the lion",
+     "ru": "лисёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A boy or young man",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone cubs, they give birth to a cub",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hunt fox cubs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rookie",
+     "baby"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lion cub",
+     "tiger cub"
+    ]
+   }
+  },
+  {
+   "key": "B2:in private",
+   "en": "in private",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "наедине",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Privately, in an area where no one else can see or hear",
+     "ru": "наедине",
+     "ex": "We found a secluded spot where we could make out in private."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "in public"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pier",
+   "en": "pier",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пирс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pier is a raised place over the water for walking or tying boats to that connects to land",
+     "ru": "пирс",
+     "ex": "Your boat is docked at the pier."
+    },
+    {
+     "pos": "noun",
+     "def": "a support for two adjacent bridge spans",
+     "ru": "бык; свая"
+    },
+    {
+     "pos": "noun",
+     "def": "A rectangular pillar, or similar structure, that supports an arch, wall or roof, or the hinges of a gate",
+     "ru": "столб; простенок"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar structure, especially at a seaside resort, used to provide entertainment",
+     "ru": null,
+     "ex": "There is a gaming arcade on the pier."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dock",
+     "wharf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pier table",
+     "chain pier",
+     "finger pier"
+    ]
+   }
+  },
+  {
+   "key": "B2:lounge",
+   "en": "lounge",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "отдыхать; бездельничать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "sit or recline comfortably",
+     "ru": "отдыхать; бездельничать",
+     "ex": "We like to spend our Sundays lounging about at home in our pyjamas."
+    },
+    {
+     "pos": "verb",
+     "def": "To walk or go in a leisurely manner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A room of a house for casual relaxing and entertaining",
+     "ru": "салон; гостиная",
+     "ex": "Let's go hang out in the lounge."
+    },
+    {
+     "pos": "noun",
+     "def": "A lounge is a waiting room in an office, airport",
+     "ru": "зал ожидания; приёмная"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lounge around",
+     "lounge in the sun"
+    ]
+   }
+  },
+  {
+   "key": "B2:tenth",
+   "en": "tenth",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "десятый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The tenth thing is the one that is number ten (10) in order",
+     "ru": "десятый"
+    },
+    {
+     "pos": "adj",
+     "def": "Being one of ten equal parts of a whole",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tenth is one of ten equal parts of a whole",
+     "ru": "десятая"
+    },
+    {
+     "pos": "noun",
+     "def": "position ten in a countable series of things",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To divide by ten, into tenths",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tenth grade",
+     "submerged tenth",
+     "tenth birthday",
+     "tenth floor"
+    ]
+   }
+  },
+  {
+   "key": "B2:charger",
+   "en": "charger",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "зарядка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A charger is a device that charges or recharges",
+     "ru": "зарядка",
+     "ex": "Put the batteries in the charger overnight so we can use them tomorrow."
+    },
+    {
+     "pos": "noun",
+     "def": "One who charges",
+     "ru": "заряжающий"
+    },
+    {
+     "pos": "noun",
+     "def": "A large platter",
+     "ru": "блюдо"
+    },
+    {
+     "pos": "noun",
+     "def": "formerly a strong swift horse ridden into battle",
+     "ru": "строевой конь; строевая лошадь",
+     "ex": "The knight rode a white charger."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "charge"
+    ],
+    "coll": [
+     "power charger",
+     "wall charger",
+     "battery charger",
+     "phone charger"
+    ]
+   }
+  },
+  {
+   "key": "B2:it happens",
+   "en": "it happens",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "бывает",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Worrying is not necessary, since it is common to make this mistake or for this to occur",
+     "ru": "бывает",
+     "ex": "John said, \"I'm sorry for knocking you over.\" Linda said, \"It's okay. It happens.\""
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:anthem",
+   "en": "anthem",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гимн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hymn of praise or loyalty",
+     "ru": "гимн",
+     "ex": "The choir sang a selection of Christmas anthems at the service just before the big day."
+    },
+    {
+     "pos": "noun",
+     "def": "A choral or vocal composition, often with a religious or political lyric",
+     "ru": null,
+     "ex": "The school's anthem sang of its many outstanding qualities, and it was hard to keep a straight face while singing."
+    },
+    {
+     "pos": "noun",
+     "def": "An anthem is a type of song",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To celebrate with anthems",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "national anthem",
+     "apartheid anthem"
+    ]
+   }
+  },
+  {
+   "key": "B2:oh no",
+   "en": "oh no",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "о нет",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An exclamation or expression of alarm about a problem or error",
+     "ru": "о нет",
+     "ex": "Oh, no! The rug is on fire!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:full time",
+   "en": "full time",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "полный рабочий день",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The full number of hours usually worked in a day or week, in distinction to part-time work",
+     "ru": "полный рабочий день"
+    },
+    {
+     "pos": "noun",
+     "def": "The end of a sporting match",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rod",
+   "en": "rod",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "прут; стержень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rod is a long, thin round thing, usually made of metal",
+     "ru": "прут; стержень",
+     "ex": "The circus strong man proved his strength by bending an iron rod, and then straightening it."
+    },
+    {
+     "pos": "noun",
+     "def": "A long slender usually tapering pole used for angling; fishing rod",
+     "ru": "удочка; удилище",
+     "ex": "When I hooked a snake and not a fish, I got so scared I dropped my rod in the water."
+    },
+    {
+     "pos": "noun",
+     "def": "A stick, pole, or bundle of switches or twigs (such as a birch), used for personal defense or to administer corporal punishment by whipping",
+     "ru": "прут; розга"
+    },
+    {
+     "pos": "noun",
+     "def": "A longitudinal pole used for forming part of a framework such as an awning or tent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To reinforce concrete with metal rods",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with rods, especially lightning rods",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "staff",
+     "bar",
+     "stick",
+     "shaft",
+     "cane"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rod line",
+     "control rod",
+     "hot rod",
+     "green rod",
+     "fishing rod",
+     "lightning rod"
+    ]
+   }
+  },
+  {
+   "key": "B2:shotgun",
+   "en": "shotgun",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дробовик; ружьё",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gun which fires loads typically consisting of small metal balls, called shot, from a cartridge",
+     "ru": "дробовик; ружьё"
+    },
+    {
+     "pos": "noun",
+     "def": "The shotgun seat in a car is the seat that is next to the driver seat",
+     "ru": "сиденье",
+     "ex": "I call shotgun!"
+    },
+    {
+     "pos": "noun",
+     "def": "A one-story dwelling with no hallways or corridors, with the rooms arranged in a straight line",
+     "ru": null,
+     "ex": "Elvis Presley was born in a two-bedroom shotgun in Tupelo, Mississippi."
+    },
+    {
+     "pos": "noun",
+     "def": "Relating to shotguns, either in a present or past sense",
+     "ru": null,
+     "ex": "shotgun cartridges"
+    },
+    {
+     "pos": "verb",
+     "def": "To verbally lay claim to (something)",
+     "ru": null,
+     "ex": "I got a day off because I shotgunned it."
+    },
+    {
+     "pos": "verb",
+     "def": "To hit the ball directly back at the pitcher",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fire",
+     "shoot"
+    ],
+    "ant": [
+     "load",
+     "back"
+    ],
+    "fam": [
+     "shot"
+    ],
+    "coll": [
+     "shotgun start",
+     "shotgun double",
+     "shotgun approach",
+     "shotgun marriage"
+    ]
+   }
+  },
+  {
+   "key": "B2:hurricane",
+   "en": "hurricane",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ураган",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hurricane is a type of tropical cyclone, which is a storm system that has a low pressure center, many thunderstorms, and strong winds",
+     "ru": "ураган",
+     "ex": "Janice was a tropical depression 10 days ago, a tropical storm 5 days ago, and a hurricane yesterday and today."
+    },
+    {
+     "pos": "noun",
+     "def": "A severe tropical cyclone; an intense storm rotating around a central eye",
+     "ru": null,
+     "ex": "Whole villages have been leveled by the hurricane coastal residents braced for."
+    },
+    {
+     "pos": "noun",
+     "def": "A sweet alcoholic drink made with rum, lemon juice (or sometimes other fruit juice), and either passion fruit syrup or fassionola",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A great forceful onrush",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be violent, with winds of 119 km/h (74 miles per hour) or greater, usually accompanied by rain, lightning, and thunder",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move noisily, quickly, and dramatically, becoming the center of attention",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "typhoon",
+     "cyclone"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hurricane party",
+     "hurricane glass",
+     "hurricane deck"
+    ]
+   }
+  },
+  {
+   "key": "B2:behavioral",
+   "en": "behavioral",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "поведенческий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Behavioral problems, changes, outcomes, etc. are related to how someone or something acts",
+     "ru": "поведенческий"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "behavioural"
+    ],
+    "ant": [],
+    "fam": [
+     "behavior"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:dough",
+   "en": "dough",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "тесто",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a thick mixture of flour and liquid used to make bread or other baked foods",
+     "ru": "тесто"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lump",
+   "en": "lump",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ком",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that protrudes, sticks out, or sticks together; a cluster or blob; a mound or mass of no particular shape",
+     "ru": "ком",
+     "ex": "Stir the gravy until there are no more lumps."
+    },
+    {
+     "pos": "noun",
+     "def": "A swelling or nodule of tissue under the skin or in an internal part of the body",
+     "ru": null,
+     "ex": "Lumps in the breasts are an indicator of breast cancer."
+    },
+    {
+     "pos": "noun",
+     "def": "A group, set, or unit",
+     "ru": null,
+     "ex": "The money arrived all at once as one big lump sum payment."
+    },
+    {
+     "pos": "noun",
+     "def": "A small, shaped mass of sugar, typically about a teaspoonful",
+     "ru": null,
+     "ex": "Do you want one lump or two with your coffee?"
+    },
+    {
+     "pos": "verb",
+     "def": "To treat as a single unit; to group together in a casual or chaotic manner ",
+     "ru": null,
+     "ex": "People tend to lump turtles and tortoises together, when in fact they are different creatures."
+    },
+    {
+     "pos": "verb",
+     "def": "To bear (a heavy or awkward burden); to carry (something unwieldy) from one place to another",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ball",
+     "chunk",
+     "clump"
+    ],
+    "ant": [],
+    "fam": [
+     "lumpy"
+    ],
+    "coll": [
+     "lump work",
+     "lump together",
+     "sugar lump",
+     "lump sum"
+    ]
+   }
+  },
+  {
+   "key": "B1:pop-up",
+   "en": "pop-up",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "всплывающее окно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small window that appears over a web page",
+     "ru": "всплывающее окно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:since when",
+   "en": "since when",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "с каких это пор",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "From what time",
+     "ru": "с каких это пор",
+     "ex": "Since when do I need your permission?"
+    },
+    {
+     "pos": "phrase",
+     "def": "(as an interrogative interjection) Used to indicate doubt as to the veracity of a statement",
+     "ru": null,
+     "ex": "The moon is made of green cheese. Since when?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cuisine",
+   "en": "cuisine",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кухня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the practice or manner of preparing food or the food so prepared",
+     "ru": "кухня",
+     "ex": "French cuisine is considered to be one of the world's most refined and elegant styles of cooking."
+    },
+    {
+     "pos": "noun",
+     "def": "The food prepared using such style",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "kitchen"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fusion cuisine",
+     "spa cuisine",
+     "chef de cuisine",
+     "eastern cuisine"
+    ]
+   }
+  },
+  {
+   "key": "B2:vodka",
+   "en": "vodka",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "водка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Vodka is a kind of clear alcoholic drink",
+     "ru": "водка"
+    },
+    {
+     "pos": "noun",
+     "def": "A serving of the above beverage",
+     "ru": "водка"
+    },
+    {
+     "pos": "noun",
+     "def": "Neutral spirits distilled (or treated after distillation) so as to have no distinctive character, aroma, taste, or color",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "vodka sauce",
+     "cheap vodka",
+     "shot of vodka",
+     "vodka martini"
+    ]
+   }
+  }
+ ]
+}

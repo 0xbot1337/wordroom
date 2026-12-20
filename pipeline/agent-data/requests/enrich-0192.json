@@ -1,0 +1,940 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:offensive",
+   "en": "offensive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "обидный; оскорбительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "causing anger or annoyance",
+     "ru": "обидный; оскорбительный"
+    },
+    {
+     "pos": "adj",
+     "def": "for the purpose of attack rather than defense",
+     "ru": "наступательный",
+     "ex": "The army's offensive capabilities. An offensive weapon."
+    },
+    {
+     "pos": "adj",
+     "def": "Socially disrespectful; insensitive",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having to do with play directed at scoring",
+     "ru": "наступательный",
+     "ex": "The offensive coordinator is responsible for ordering all rushing plays."
+    },
+    {
+     "pos": "noun",
+     "def": "An attack",
+     "ru": "наступление; атака",
+     "ex": "The Marines today launched a major offensive."
+    },
+    {
+     "pos": "noun",
+     "def": "In a position of attacking or being able to attack",
+     "ru": null,
+     "ex": "He took the offensive in the press, accusing his opponent of corruption."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "defensive",
+     "inoffensive"
+    ],
+    "fam": [
+     "offend",
+     "offensiveness",
+     "offensively",
+     "inoffensive"
+    ],
+    "coll": [
+     "on the offensive",
+     "offensive joke",
+     "offensive remark"
+    ]
+   }
+  },
+  {
+   "key": "B1:acknowledge",
+   "en": "acknowledge",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "признавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "declare to be true or admit the existence or reality or truth of",
+     "ru": "признавать",
+     "ex": "to acknowledge the being of a god"
+    },
+    {
+     "pos": "verb",
+     "def": "report the receipt of",
+     "ru": "подтверждать",
+     "ex": "This is to acknowledge your kind invitation to participate in the upcoming debate."
+    },
+    {
+     "pos": "verb",
+     "def": "To be grateful of (e.g. a benefit or a favour)",
+     "ru": null,
+     "ex": "to acknowledge a favor"
+    },
+    {
+     "pos": "verb",
+     "def": "To own or recognize in a particular quality, character or relationship; to admit the claims or authority of; to give recognition to",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "admit",
+     "recognize"
+    ],
+    "ant": [],
+    "fam": [
+     "acknowledgment",
+     "acknowledgeable"
+    ],
+    "coll": [
+     "acknowledge a mistake",
+     "acknowledge receipt",
+     "publicly acknowledge"
+    ]
+   }
+  },
+  {
+   "key": "B1:urge",
+   "en": "urge",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "желание; порыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a strong restless desire",
+     "ru": "желание; порыв",
+     "ex": "After seeing the advert for a soft drink, I had a sudden urge to buy a bottle."
+    },
+    {
+     "pos": "verb",
+     "def": "To urge something is to press or push it forward",
+     "ru": "подгонять; подстёгивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To provoke; to exasperate",
+     "ru": "провоцировать; подстрекать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "impulse",
+     "motive"
+    ],
+    "ant": [],
+    "fam": [
+     "urgent",
+     "urgency"
+    ],
+    "coll": [
+     "resist the urge",
+     "sudden urge",
+     "strong urge"
+    ]
+   }
+  },
+  {
+   "key": "B1:laboratory",
+   "en": "laboratory",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лаборатория",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A laboratory is a place for scientists to experiment on new things",
+     "ru": "лаборатория"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lab",
+     "science lab",
+     "research lab"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "laboratory coat",
+     "laboratory bench",
+     "space laboratory",
+     "biology laboratory",
+     "research laboratory"
+    ]
+   }
+  },
+  {
+   "key": "B1:civil",
+   "en": "civil",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "гражданский; вежливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "About the citizens of a country, especially as opposed to the government, army, police, religion, etc",
+     "ru": "гражданский; вежливый",
+     "ex": "She went into civil service because she wanted to help the people."
+    },
+    {
+     "pos": "adj",
+     "def": "Behaving in a reasonable or polite manner; avoiding displays of hostility",
+     "ru": "воспитанный; цивилизованный",
+     "ex": "It was very civil of him to stop the argument."
+    },
+    {
+     "pos": "adj",
+     "def": "Secular",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or befitting citizens as individuals",
+     "ru": null,
+     "ex": "a civil case"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "civic"
+    ],
+    "ant": [
+     "uncivil",
+     "sidereal"
+    ],
+    "fam": [
+     "civility",
+     "civilian",
+     "civilize"
+    ],
+    "coll": [
+     "civil time",
+     "civil year",
+     "civil day",
+     "civil power",
+     "civil war",
+     "civil engineer",
+     "civil rights",
+     "civil servant",
+     "civil society",
+     "civil defense",
+     "civil aviation",
+     "civil twilight"
+    ]
+   }
+  },
+  {
+   "key": "B1:funeral",
+   "en": "funeral",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "похороны",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A funeral is a ceremony that honors someone who has died",
+     "ru": "похороны",
+     "ex": "Many mourners turned up at the local artist's funeral to pay homage."
+    },
+    {
+     "pos": "noun",
+     "def": "A funeral sermon",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "obsequy"
+    ],
+    "ant": [],
+    "fam": [
+     "funerary",
+     "funereal"
+    ],
+    "coll": [
+     "funeral home",
+     "funeral pyre",
+     "funeral chapel"
+    ]
+   }
+  },
+  {
+   "key": "B1:announcement",
+   "en": "announcement",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "объявление; анонс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An announcement is something that informs people about a topic or an issue",
+     "ru": "объявление; анонс",
+     "ex": "He raised his hand to make his announcement and said, \"Excuse me everyone, I have an announcement to make.\""
+    },
+    {
+     "pos": "noun",
+     "def": "That which conveys what is announced",
+     "ru": "объявление; анонс",
+     "ex": "This announcement was made during the first training session."
+    },
+    {
+     "pos": "noun",
+     "def": "The content which is announced",
+     "ru": "объявление",
+     "ex": "The announcement implied that somebody needed a spare Toshiba charger."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "declaration",
+     "proclamation",
+     "annunciation"
+    ],
+    "ant": [],
+    "fam": [
+     "announce"
+    ],
+    "coll": [
+     "important announcement",
+     "official announcement"
+    ]
+   }
+  },
+  {
+   "key": "B1:spiritual",
+   "en": "spiritual",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "духовный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is spiritual, it is of or about the spirit or soul",
+     "ru": "духовный",
+     "ex": "Respect towards ancestors is an essential part of Thai spiritual practice."
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is spiritual, it is of or about God; they are sacred",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is spiritual, they are made up of spirit; it is not material",
+     "ru": null,
+     "ex": "a spiritual substance or being"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is spiritual, it is of or about spirits or the supernatural",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spiritual is a Christian folk song",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spiritual is a job, office, or matter that is sacred in nature",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "religious"
+    ],
+    "ant": [],
+    "fam": [
+     "spirit",
+     "spirituality",
+     "spiritualism",
+     "spiritually"
+    ],
+    "coll": [
+     "spiritual world",
+     "spiritual leader",
+     "spiritual violence",
+     "spiritual plane",
+     "spiritual needs"
+    ]
+   }
+  },
+  {
+   "key": "B1:combine",
+   "en": "combine",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "объединять; комбинировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you combine two or more things, you put them together",
+     "ru": "объединять; комбинировать",
+     "ex": "Combine the milk and the hot water in a large bowl."
+    },
+    {
+     "pos": "verb",
+     "def": "To have two or more things or properties that function together",
+     "ru": null,
+     "ex": "Joe combines the intelligence of a rock with the honesty of a politician."
+    },
+    {
+     "pos": "verb",
+     "def": "To come together; to unite",
+     "ru": null,
+     "ex": "two substances that easily combine"
+    },
+    {
+     "pos": "verb",
+     "def": "In the game of casino, to play a card which will take two or more cards whose aggregate number of pips equals those of the card played",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An industrial conglomeration in a socialist country, particularly in the former Soviet bloc",
+     "ru": "комбинат",
+     "ex": "His grandmother worked in the stamping plant of the sheet and tin combine."
+    },
+    {
+     "pos": "noun",
+     "def": "Especially, a joint enterprise of whatever legal form for a purpose of business or in any way promoting the interests of the participants",
+     "ru": null,
+     "ex": "The telecom companies were accused of having formed an illegal combine in order to hike up the network charges."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unite",
+     "join"
+    ],
+    "ant": [
+     "separate",
+     "divide"
+    ],
+    "fam": [
+     "combination"
+    ],
+    "coll": [
+     "combine driver",
+     "combine forces",
+     "combine ingredients",
+     "combine with something"
+    ]
+   }
+  },
+  {
+   "key": "B1:equally",
+   "en": "equally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "поровну; одинаково",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is equally distributed, it is distributed into equal parts",
+     "ru": "поровну; одинаково",
+     "ex": "All citizens are equally taxed."
+    },
+    {
+     "pos": "adv",
+     "def": "In equal degree or extent; just as",
+     "ru": null,
+     "ex": "The gas stations are equally far from the highway."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to link two or more coordinate elements",
+     "ru": null,
+     "ex": "John suffered setbacks at his job. Equally, Frank's business slowed."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "as",
+     "evenly",
+     "every bit"
+    ],
+    "ant": [
+     "unequally"
+    ],
+    "fam": [
+     "equal"
+    ],
+    "coll": [
+     "divide equally"
+    ]
+   }
+  },
+  {
+   "key": "B1:fitness",
+   "en": "fitness",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "фитнес",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fitness is the condition of being physically healthy",
+     "ru": "фитнес"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being suitable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organism's or species' degree of success in finding a mate and producing offspring",
+     "ru": "пригодность; годность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fit"
+    ],
+    "coll": [
+     "water fitness",
+     "fitness club",
+     "fitness center",
+     "fitness model",
+     "physical fitness",
+     "fitness instructor"
+    ]
+   }
+  },
+  {
+   "key": "B1:humanity",
+   "en": "humanity",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "человечество; человечность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Humanity is what makes people human",
+     "ru": "человечество; человечность"
+    },
+    {
+     "pos": "noun",
+     "def": "Humanity is human-kind, all humans",
+     "ru": "человечность"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being humane",
+     "ru": "человечность; гуманность"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "human",
+     "humanitarian"
+    ],
+    "coll": [
+     "crime against humanity",
+     "criminal against humanity",
+     "all of humanity"
+    ]
+   }
+  },
+  {
+   "key": "B1:resist",
+   "en": "resist",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "противиться; сопротивляться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To attempt to counter the actions or effects of",
+     "ru": "противиться; сопротивляться"
+    },
+    {
+     "pos": "verb",
+     "def": "To withstand the actions of",
+     "ru": "противостоять; сопротивляться"
+    },
+    {
+     "pos": "verb",
+     "def": "refuse to comply",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A protective coating or covering",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "refuse",
+     "oppose",
+     "defy",
+     "withstand"
+    ],
+    "ant": [
+     "surrender",
+     "submit",
+     "obey"
+    ],
+    "fam": [
+     "resistance",
+     "resistant",
+     "resister",
+     "resistive",
+     "irresistible",
+     "resistor",
+     "irresistibly"
+    ],
+    "coll": [
+     "resist change",
+     "resist pressure",
+     "resist arrest",
+     "resist the urge",
+     "resist temptation"
+    ]
+   }
+  },
+  {
+   "key": "B1:commonly",
+   "en": "commonly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "часто; обычно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "As a rule; frequently; usually",
+     "ru": "часто; обычно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "usually",
+     "normally",
+     "ordinarily"
+    ],
+    "ant": [],
+    "fam": [
+     "common"
+    ],
+    "coll": [
+     "commonly used"
+    ]
+   }
+  },
+  {
+   "key": "B1:agriculture",
+   "en": "agriculture",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сельское хозяйство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The art or science of cultivating the ground, including the growing and harvesting of crops, and the rearing and management of livestock",
+     "ru": "сельское хозяйство"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "farming",
+     "husbandry",
+     "agribusiness"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "modern agriculture",
+     "agriculture industry"
+    ]
+   }
+  },
+  {
+   "key": "B1:wound",
+   "en": "wound",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рана; травма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An injury to a person by which the skin is divided or its continuity broken",
+     "ru": "рана; травма"
+    },
+    {
+     "pos": "noun",
+     "def": "An injury, such as a cut, stab, or tear, to a (usually external) part of the body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hurt to a person's feelings, reputation, prospects, etc",
+     "ru": null,
+     "ex": "It took a long time to get over the wound of that insult."
+    },
+    {
+     "pos": "verb",
+     "def": "To hurt or injure (someone) by cutting, piercing, or tearing the skin",
+     "ru": "ранить; поранить",
+     "ex": "The police officer wounded the suspect during the fight that ensued."
+    },
+    {
+     "pos": "verb",
+     "def": "hurt the feelings of",
+     "ru": null,
+     "ex": "The actor's pride was wounded when the leading role went to his rival."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "injury",
+     "lesion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "raw wound",
+     "wound tumor virus",
+     "open wound",
+     "bullet wound",
+     "wound soldier"
+    ]
+   }
+  },
+  {
+   "key": "B1:survivor",
+   "en": "survivor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "выживший",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A survivor is a person who is alive after a tragedy or major accident",
+     "ru": "выживший",
+     "ex": "From this moment on, I choose to live not as a victim, but as a survivor."
+    },
+    {
+     "pos": "noun",
+     "def": "One who knew a specific decedent",
+     "ru": "знакомый умершего",
+     "ex": "She was from a large family and had many friends, so the funeral was crowded with mourning survivors."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is able to endure hardship",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "subsister"
+    ],
+    "ant": [],
+    "fam": [
+     "survive"
+    ],
+    "coll": [
+     "only survivor"
+    ]
+   }
+  },
+  {
+   "key": "B1:aggressive",
+   "en": "aggressive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "агрессивный; воинственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Tends to attack the player while unprovoked",
+     "ru": "агрессивный; воинственный",
+     "ex": "Zombies are aggressive once you are near them."
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by aggression; highly combative; prone to behave in a way that involves attacking (especially if unjustly) or arguing",
+     "ru": null,
+     "ex": "an aggressive policy, war, person, nation"
+    },
+    {
+     "pos": "adj",
+     "def": "Female but having a male or masculine gender presentation; butch",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Exploiting every opportunity to be applied",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is aggressive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A (Black) woman who presents as masculine; a butch",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unaggressive",
+     "passive"
+    ],
+    "fam": [
+     "aggressiveness",
+     "aggress",
+     "aggressively"
+    ],
+    "coll": [
+     "aggressive driver",
+     "aggressive behavior"
+    ]
+   }
+  },
+  {
+   "key": "B1:attraction",
+   "en": "attraction",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "достопримечательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An attraction is a force that pulls two things together",
+     "ru": "достопримечательность",
+     "ex": "The Moon is held in its orbit by the attraction of the Earth's gravity."
+    },
+    {
+     "pos": "noun",
+     "def": "An attraction is a popular feature at an event or site",
+     "ru": "влечение",
+     "ex": "I can't resist his attraction."
+    },
+    {
+     "pos": "noun",
+     "def": "An event, location, or business that has a tendency to draw interest from visitors, and in many cases, local residents",
+     "ru": null,
+     "ex": "The new mall should be a major attraction."
+    },
+    {
+     "pos": "noun",
+     "def": "The feeling of being attracted (to something), that is, being drawn toward it; a desire to be near or involved (in something)",
+     "ru": null,
+     "ex": "I kept returning there because I felt a strange attraction towards the place."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pull"
+    ],
+    "ant": [
+     "repulsion"
+    ],
+    "fam": [
+     "attract"
+    ],
+    "coll": [
+     "local attraction",
+     "star attraction",
+     "tourist attraction",
+     "fatal attraction",
+     "main attraction"
+    ]
+   }
+  },
+  {
+   "key": "A2:overseas",
+   "en": "overseas",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "за границу; за границей",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Abroad",
+     "ru": "за границу; за границей",
+     "ex": "He emigrated and now lives overseas."
+    },
+    {
+     "pos": "adv",
+     "def": "beyond or across the sea",
+     "ru": "за море; за морем",
+     "ex": "She travelled overseas."
+    },
+    {
+     "pos": "adj",
+     "def": "Abroad, especially across the sea",
+     "ru": "иностранный; заграничный",
+     "ex": "Overseas branches of the company are doing well."
+    },
+    {
+     "pos": "adj",
+     "def": "being or passing over or across the sea",
+     "ru": "заморский; заокеанский",
+     "ex": "Her overseas trip went well."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "abroad"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "overseas department",
+     "overseas cap"
+    ]
+   }
+  }
+ ]
+}

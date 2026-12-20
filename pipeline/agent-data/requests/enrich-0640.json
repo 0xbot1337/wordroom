@@ -1,0 +1,731 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:cot",
+   "en": "cot",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "койка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cot is a simple bed, one that can be portable or used only for a short time, such as when camping",
+     "ru": "койка"
+    },
+    {
+     "pos": "noun",
+     "def": "A cot is a crib (child's bed)",
+     "ru": "детская кроватка"
+    },
+    {
+     "pos": "noun",
+     "def": "A pen, coop, or similar shelter for small domestic animals, such as sheep or pigeons",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cover or sheath; a fingerstall",
+     "ru": null,
+     "ex": "a roller cot (the clothing of a drawing roller in a spinning frame)"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "crib"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prosthetic",
+   "en": "prosthetic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "протезный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is prosthetic, it is an artificial thing that is used to substitute for a part of the body",
+     "ru": "протезный",
+     "ex": "prosthetic leg/arm"
+    },
+    {
+     "pos": "adj",
+     "def": "Prothetic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A prosthetic is an artificial body part",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An addition to an actor etc.'s body as part of a costume, intended to transform the person's appearance",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "prosthesis"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:untold",
+   "en": "untold",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "несметный; бесчисленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not told; not related; not revealed; secret",
+     "ru": "несметный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not numbered or counted",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not able to be counted, measured, told, expressed in words, or described; extremely large in scale, number, quantity, suffering, damage, etc",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:housemate",
+   "en": "housemate",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сосед по дому",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A housemate is a person who lives in the same house as you",
+     "ru": "сосед по дому"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "roommate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dissipate",
+   "en": "dissipate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "рассеивать; рассеиваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To drive away, disperse",
+     "ru": "рассеивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To use up or waste; squander",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To vanish by dispersion",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause energy to be lost through its conversion to heat",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disperse",
+     "scatter",
+     "dispel"
+    ],
+    "ant": [],
+    "fam": [
+     "dissipation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fiasco",
+   "en": "fiasco",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фиаско",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ludicrous or humiliating situation. Some effort that went quite wrong",
+     "ru": "фиаско"
+    },
+    {
+     "pos": "noun",
+     "def": "A fiasco is a sudden or unexpected failure",
+     "ru": null,
+     "ex": "The event turned into a complete fiasco when the power went out."
+    },
+    {
+     "pos": "noun",
+     "def": "A wine bottle in a (usually straw) jacket",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "debacle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:spew",
+   "en": "spew",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "блевать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you spew something, you eject it forcefully and in a stream",
+     "ru": "блевать"
+    },
+    {
+     "pos": "verb",
+     "def": "To be forcibly ejected",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you spew, you speak or write quickly and voluminously, especially words that are not worth listening to or reading",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be written or spoken voluminously",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Nonsense or lies",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Material that has been ejected in a stream, or the act of spewing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "spit",
+     "gush"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:granted",
+   "en": "granted",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "правда; действительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Used to concede a point or to express acknowledgment or awareness, often before stating some contrasting or competing information",
+     "ru": "правда; действительно",
+     "ex": "He's a good student and usually does well. Granted, he did fail that one test, but I think there were good reasons for that."
+    },
+    {
+     "pos": "adj",
+     "def": "used to mark the premise of a syllogistic argument",
+     "ru": null,
+     "ex": "Granted that he has done nothing wrong, he should be set free."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "true",
+     "admittedly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "granted permission"
+    ]
+   }
+  },
+  {
+   "key": "C1:beige",
+   "en": "beige",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "беж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Beige is a slightly yellowish gray colour",
+     "ru": "беж"
+    },
+    {
+     "pos": "noun",
+     "def": "Debeige; a kind of woollen or mixed dress goods",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a slightly yellowish gray colour, as that of unbleached wool",
+     "ru": "бежевый"
+    },
+    {
+     "pos": "adj",
+     "def": "Comfortably dull and unadventurous, in a way that suggests middle-class suburbia",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cyborg",
+   "en": "cyborg",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "киборг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A being which is part machine and part organic",
+     "ru": "киборг"
+    },
+    {
+     "pos": "noun",
+     "def": "A human, animal or other being with electronic or bionic prostheses",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To convert (something) into a cyborg",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inaccessible",
+   "en": "inaccessible",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "недоступный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is inaccessible, it can’t be reached or accessed",
+     "ru": "недоступный",
+     "ex": "physically inaccessible"
+    },
+    {
+     "pos": "adj",
+     "def": "Not able to be reached; unattainable",
+     "ru": "недоступный"
+    },
+    {
+     "pos": "noun",
+     "def": "An uncountable regular cardinal number that is a limit cardinal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "accessible"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:punishable",
+   "en": "punishable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "наказуемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be punishable someone must do, or have done, something that needs to be punished",
+     "ru": "наказуемый",
+     "ex": "Littering in this area is punishable by a fine of up to $100."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "penal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:crotch",
+   "en": "crotch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "промежность; вилка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The crotch is the part where the legs and torso joins",
+     "ru": "промежность; вилка",
+     "ex": "Every mile they rode their crotches felt worse saddlepain."
+    },
+    {
+     "pos": "noun",
+     "def": "The crotch of a thing is the area where it separates into different directions",
+     "ru": "развилка; разветвление",
+     "ex": "There is a child sitting in a crotch of that tree."
+    },
+    {
+     "pos": "noun",
+     "def": "the region of the angle formed by the junction of two branches",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In the three-ball carom game, a small space at each corner of the table",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide with a crotch; to give the form of a crotch to",
+     "ru": null,
+     "ex": "to crotch the ends of ropes in splicing or tying knots"
+    },
+    {
+     "pos": "verb",
+     "def": "To shoplift or smuggle by hiding between one's thighs or in one's underwear",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fork"
+    ],
+    "ant": [
+     "branch"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:snuff",
+   "en": "snuff",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "нюхательный табак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fine-ground or minced tobacco, dry or moistened, intended for use by placing a pinch behind the lip or beneath the tongue",
+     "ru": "нюхательный табак"
+    },
+    {
+     "pos": "noun",
+     "def": "finely powdered tobacco for sniffing up the nose",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A snuff is powdered tobacco that is inhaled through the nose",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you snuff, you inhale through the nose",
+     "ru": "нюхать табак"
+    },
+    {
+     "pos": "verb",
+     "def": "inhale (something) through the nose",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "dip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:literate",
+   "en": "literate",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "грамотный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is literate, they are able to read and write",
+     "ru": "грамотный"
+    },
+    {
+     "pos": "adj",
+     "def": "Knowledgeable in literature, writing; literary; well-read",
+     "ru": "образованный; начитанный"
+    },
+    {
+     "pos": "adj",
+     "def": "Which is used in writing (of a language or dialect)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Able to understand and evaluate something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A literate is a person who is able to read and write",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who was educated but had not taken a university degree; especially a candidate to take holy orders",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "illiterate"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:spectre",
+   "en": "spectre",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "призрак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "UK and Australia standard spelling of specter",
+     "ru": "призрак"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "specter",
+     "phantom",
+     "apparition"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cheaply",
+   "en": "cheaply",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "дёшево",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something cheaply, it doesn't cost you a lot of money",
+     "ru": "дёшево"
+    },
+    {
+     "pos": "adv",
+     "def": "For a low score",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cheap"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sorcerer",
+   "en": "sorcerer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "колдун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In fiction or mythology, a sorcerer is a person who uses magical powers",
+     "ru": "колдун"
+    },
+    {
+     "pos": "noun",
+     "def": "A person whose skills or abilities appear almost magical",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wizard",
+     "magician"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:macho",
+   "en": "macho",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мужик; крутой парень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A macho person; a man who is masculine in an overly assertive or aggressive way",
+     "ru": "мужик; крутой парень"
+    },
+    {
+     "pos": "noun",
+     "def": "A very masculine man",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Machismo",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The striped mullet of California (Mugil cephalus, syn. Mugil mexicanus)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Masculine in an overly assertive or aggressive way. Very masculine",
+     "ru": null,
+     "ex": "macho culture"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "fairy",
+     "cupcake"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blowout",
+   "en": "blowout",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "разгром; прокол шины",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sudden puncturing of a pneumatic tyre/tire",
+     "ru": "разгром"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden release of oil and gas from a well",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The cleaning of the flues of a boiler from scale, etc., by a blast of steam",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An extreme and unexpected increase in costs, such as in government estimates for a project",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "runaway",
+     "romp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

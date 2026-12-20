@@ -1,0 +1,592 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:chocolate chip",
+   "en": "chocolate chip",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "шоколадная крошка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small, usually near-conical piece of chocolate",
+     "ru": "шоколадная крошка",
+     "ex": "I poured a bag of chocolate chips into the cookie dough mixture."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:herbicide",
+   "en": "herbicide",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гербицид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Herbicide is a chemical substance that is used to kill plants",
+     "ru": "гербицид"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:strewn",
+   "en": "strewn",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "усыпанный; разбросанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Covered, scattered or overspread with objects",
+     "ru": "усыпанный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:civilised",
+   "en": "civilised",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "цивилизованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Non-Oxford British English spelling of civilized",
+     "ru": "цивилизованный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "civilized"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prioritise",
+   "en": "prioritise",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "расставлять приоритеты",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Non-Oxford British standard spelling of prioritize",
+     "ru": "расставлять приоритеты"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "prioritize"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:eggplant",
+   "en": "eggplant",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "баклажан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The plant Solanum melongena or its edible fruit; an aubergine",
+     "ru": "баклажан"
+    },
+    {
+     "pos": "noun",
+     "def": "A 180 backside rotated invert in which the front hand is planted on the lip of the halfpipe wall",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dark purple color, like that of the skin of this fruit",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aubergine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cuss",
+   "en": "cuss",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "ругаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To use cursing, to use bad language, to speak profanely",
+     "ru": "ругаться"
+    },
+    {
+     "pos": "noun",
+     "def": "Another form of the word curse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fellow, person",
+     "ru": null,
+     "ex": "He's an abrupt-sounding cuss, but good-hearted too."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "curse",
+     "swear"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:eraser",
+   "en": "eraser",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ластик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An eraser is a thing that is used to remove something that has been written or drawn by a pen or a pencil",
+     "ru": "ластик",
+     "ex": "I have worn out the eraser on this pencil."
+    },
+    {
+     "pos": "noun",
+     "def": "One who erases",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an implement used to erase something",
+     "ru": "тряпка"
+    },
+    {
+     "pos": "noun",
+     "def": "An overwriter program used to prevent data recovery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rubber",
+     "bungee"
+    ],
+    "ant": [],
+    "fam": [
+     "erase"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dew",
+   "en": "dew",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "роса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Moisture in the air that settles on plants, etc in the morning or evening, resulting in drops",
+     "ru": "роса"
+    },
+    {
+     "pos": "noun",
+     "def": "Any moisture from the atmosphere condensed by cool bodies upon their surfaces",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of such moisture settling on plants, etc",
+     "ru": null,
+     "ex": "There was a heavy dew this morning."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that falls lightly and in a refreshing manner",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To wet with, or as if with, dew; to moisten",
+     "ru": "оросить"
+    },
+    {
+     "pos": "verb",
+     "def": "To deposit dew",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dewy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boycott",
+   "en": "boycott",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "бойкотировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you boycott something, then you stop using a product or buying from a store on purpose. People mainly boycott as a form of protest",
+     "ru": "бойкотировать"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of boycotting",
+     "ru": "бойкот"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "black",
+     "cancel",
+     "embargo",
+     "blacklist"
+    ],
+    "ant": [
+     "patronize"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sturdy",
+   "en": "sturdy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "крепкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sturdy, it is solid, strong or firm",
+     "ru": "крепкий",
+     "ex": "a sturdy oak tree"
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is sturdy, they are solid in structure or personality",
+     "ru": "мощный; солидный",
+     "ex": "It was a sturdy building, able to withstand strong winds and cold weather."
+    },
+    {
+     "pos": "adj",
+     "def": "Resolute, in a good sense; or firm, unyielding quality",
+     "ru": null,
+     "ex": "a man of sturdy piety or patriotism"
+    },
+    {
+     "pos": "noun",
+     "def": "A disease caused by a coenurus infestation in the brain of an animal, especially a sheep or canid; coenurosis",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hardy",
+     "stalwart",
+     "stout"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:intelligently",
+   "en": "intelligently",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "разумно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in an intelligent manner",
+     "ru": "разумно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "stupidly"
+    ],
+    "fam": [
+     "intelligent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unregistered",
+   "en": "unregistered",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "незарегистрированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not registered",
+     "ru": "незарегистрированный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "registered"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:photoshoot",
+   "en": "photoshoot",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фотосессия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A session in which a photographer takes a number of photographs of a person or group of people",
+     "ru": "фотосессия"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:olive tree",
+   "en": "olive tree",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "олива",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a tree of the genus Olea cultivated for its fruit",
+     "ru": "олива"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "olive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tsk",
+   "en": "tsk",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "цокать языком",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make such sound of disapproval",
+     "ru": "цокать языком"
+    },
+    {
+     "pos": "interj",
+     "def": "Used to indicate disapproval, disappointment, or discontent",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:toolbox",
+   "en": "toolbox",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ящик для инструментов; панель инструментов",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A storage case for tools",
+     "ru": "ящик для инструментов; панель инструментов"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of pre-existing routines for use in writing new programs",
+     "ru": "панель инструментов"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of skills or competences",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tool"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dresser",
+   "en": "dresser",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "комод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An item of bedroom furniture, like a low chest of drawers (bureau), often with a mirror",
+     "ru": "комод"
+    },
+    {
+     "pos": "noun",
+     "def": "a cabinet with shelves",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who dresses in a particular way",
+     "ru": null,
+     "ex": "He's a very snappy dresser."
+    },
+    {
+     "pos": "noun",
+     "def": "a wardrobe assistant for an actor",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chest",
+     "bureau",
+     "chest of drawers"
+    ],
+    "ant": [],
+    "fam": [
+     "dress"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bottle opener",
+   "en": "bottle opener",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "открывашка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device used to remove the cap from a bottle",
+     "ru": "открывашка"
+    },
+    {
+     "pos": "noun",
+     "def": "A device used to remove the cork from a bottle",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:maiden name",
+   "en": "maiden name",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "девичья фамилия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the family name that a married woman used before she was married, and still uses in an office",
+     "ru": "девичья фамилия"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

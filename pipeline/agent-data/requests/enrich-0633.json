@@ -1,0 +1,678 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:cuteness",
+   "en": "cuteness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "милота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cuteness is the state of being cute",
+     "ru": "милота"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nosy",
+   "en": "nosy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "любопытный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are nosy, you are curious in a negative way",
+     "ru": "любопытный",
+     "ex": "They built tall fences, yet the nosy neighbors always seemed to know everything about them."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a large or elongated nose",
+     "ru": "носатый"
+    },
+    {
+     "pos": "verb",
+     "def": "To pry into something",
+     "ru": null,
+     "ex": "My brother always nosies into my diary."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:scorer",
+   "en": "scorer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бомбардир; счётчик очков",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scorer is a person who scores",
+     "ru": "бомбардир",
+     "ex": "Alan Shearer finished among the top ten goal scorers in 10 out of his 14 seasons in the Premier League and won the top scorer title three times.."
+    },
+    {
+     "pos": "noun",
+     "def": "a player who makes a score in a game or contest",
+     "ru": null,
+     "ex": "The team was making goals so fast the scorer could barely keep up."
+    },
+    {
+     "pos": "noun",
+     "def": "Either of a pair of people, one provided by each side, who record in a specially formatted book, every ball bowled, every run scored",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "score"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lever",
+   "en": "lever",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рычаг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a rigid bar pivoted about a fulcrum",
+     "ru": "рычаг"
+    },
+    {
+     "pos": "noun",
+     "def": "A small such piece to trigger or control a mechanical device (like a switch or a button)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bar, as a capstan bar, applied to a rotatory piece to turn it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lever is to move or lift something with lever",
+     "ru": "использовать рычаг",
+     "ex": "With great effort and a big crowbar I managed to lever the beam off the floor."
+    },
+    {
+     "pos": "verb",
+     "def": "To use, operate or move (something) like a lever (physically)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leverage"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:thorn",
+   "en": "thorn",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "шип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thorn is a sharp thing on part of a plant",
+     "ru": "шип"
+    },
+    {
+     "pos": "noun",
+     "def": "A modified branch that is hard and sharp like a spike",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A letter used in Old English and some other languages, but not used in English today. Thorn is written as \"Þ.\"",
+     "ru": "торн"
+    },
+    {
+     "pos": "noun",
+     "def": "Any shrub or small tree that bears thorns, especially a hawthorn",
+     "ru": null,
+     "ex": "the white thorn"
+    },
+    {
+     "pos": "verb",
+     "def": "To pierce with, or as if with, a thorn (sharp pointed object)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "irritant",
+     "spine"
+    ],
+    "ant": [],
+    "fam": [
+     "thorny"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:readjust",
+   "en": "readjust",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "заново настраивать; перенастраивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you readjust something, you adjust it again",
+     "ru": "заново настраивать"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:amphitheater",
+   "en": "amphitheater",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "амфитеатр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "American form of amphitheatre",
+     "ru": "амфитеатр",
+     "ex": "The symphony warmed up inside the amphitheater while the audience crowded around outside."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:syntactic",
+   "en": "syntactic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "синтаксический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is syntactic, it is related to syntax",
+     "ru": "синтаксический",
+     "ex": "The sentence “I saw he” contains a syntactic mistake."
+    },
+    {
+     "pos": "adj",
+     "def": "Containing morphemes that are combined in the same order as they would be if they were separate words e.g. greenfinch",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "syntax"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shoelace",
+   "en": "shoelace",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "шнурок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a lace used for fastening shoes",
+     "ru": "шнурок",
+     "ex": "untied shoelace"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shoestring"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:quirky",
+   "en": "quirky",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "причудливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something or someone is quirky, they are strange in an interesting or appealing way",
+     "ru": "причудливый",
+     "ex": "She has a quirky laugh."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "kinky",
+     "offbeat"
+    ],
+    "ant": [],
+    "fam": [
+     "quirk"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:aqua",
+   "en": "aqua",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "цвет морской волны",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a greenish-blue colour",
+     "ru": "цвет морской волны"
+    },
+    {
+     "pos": "noun",
+     "def": "Water (as a compound)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a shade of blue tinged with green",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:neutralize",
+   "en": "neutralize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "нейтрализовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A neutralizes B, A makes B inactive or ineffective",
+     "ru": "нейтрализовать",
+     "ex": "The antidote neutralized the toxin."
+    },
+    {
+     "pos": "verb",
+     "def": "make politically neutral and thus inoffensive",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make chemically neutral",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you neutralize a person, you kill them",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "counteract"
+    ],
+    "ant": [],
+    "fam": [
+     "neutralization",
+     "neutral"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:principally",
+   "en": "principally",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "главным образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a primary manner; pertaining to the principal of a matter",
+     "ru": "главным образом"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "mainly",
+     "chiefly",
+     "primarily",
+     "usually",
+     "mostly"
+    ],
+    "ant": [],
+    "fam": [
+     "principal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:divergent",
+   "en": "divergent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "расходящийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "(said of a sequence or series) Diverging; not approaching a limit",
+     "ru": "расходящийся"
+    },
+    {
+     "pos": "adj",
+     "def": "Growing further apart; diverging",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Disagreeing from something given; differing",
+     "ru": null,
+     "ex": "a divergent statement"
+    },
+    {
+     "pos": "adj",
+     "def": "Causing divergence of rays",
+     "ru": null,
+     "ex": "a divergent lens"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "different"
+    ],
+    "ant": [
+     "convergent"
+    ],
+    "fam": [
+     "diverge",
+     "divergence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:eclectic",
+   "en": "eclectic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "эклектичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "selecting what seems best of various styles or ideas",
+     "ru": "эклектичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unrelated and unspecialized; heterogeneous",
+     "ru": "разнородный"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who selects according to the eclectic method",
+     "ru": "эклектик"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "standard",
+     "uniform",
+     "orthodox",
+     "homogeneous"
+    ],
+    "fam": [
+     "eclectically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:firewall",
+   "en": "firewall",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "брандмауэр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a fireproof (or fire-resistant) wall designed to prevent the spread of fire through a building or a vehicle",
+     "ru": "брандмауэр"
+    },
+    {
+     "pos": "noun",
+     "def": "The software that monitors traffic in and out of a private network or a personal computer and allows or blocks such traffic depending on its perceived threat",
+     "ru": "брандмауэр; межсетевой экран"
+    },
+    {
+     "pos": "noun",
+     "def": "An ethical wall; an organizational or legal separation between two entities that might otherwise cause conflicts of interest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unwritten agreement among major political parties to refuse to govern or cooperate with national conservative and ultranationalist parties",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you firewall, you set up software to protect your electronic item from viruses",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To block with a firewall",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fire"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:extortion",
+   "en": "extortion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вымогательство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Extortion refers to forcing a person to give you money or other property by making threats to the person",
+     "ru": "вымогательство"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "extort"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:readable",
+   "en": "readable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "читаемый; интересный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Which can be read—i.e. accessed or played—by a certain technical type of device",
+     "ru": "читаемый; интересный",
+     "ex": "No sale, those aren't readable with my DVD-player!"
+    },
+    {
+     "pos": "adj",
+     "def": "Enjoyable to read, of an acceptable stylistic quality or at least functionally composed",
+     "ru": "читаемый; читабельный",
+     "ex": "These assembly instructions aren't readable, I still don't have a clue how to start!"
+    },
+    {
+     "pos": "adj",
+     "def": "Legible, possible to read or at least decipher",
+     "ru": null,
+     "ex": "If that sign were still readable we'd know where we are!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "legible",
+     "clear"
+    ],
+    "ant": [
+     "unreadable",
+     "illegible"
+    ],
+    "fam": [
+     "readability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:expedite",
+   "en": "expedite",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "быстро выполнять; способствовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "process fast and efficiently",
+     "ru": "быстро выполнять; способствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To accelerate the progress of",
+     "ru": null,
+     "ex": "He expedited the search by alphabetizing the papers."
+    },
+    {
+     "pos": "verb",
+     "def": "To perform the duties of an expediter",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Free of impediment; unimpeded",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Expeditious; quick; prompt",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "hasten"
+    ],
+    "ant": [
+     "impede"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:screenwriter",
+   "en": "screenwriter",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кинодраматург; сценарист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who writes screenplays",
+     "ru": "кинодраматург; сценарист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "screen"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

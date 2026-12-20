@@ -1,0 +1,861 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:backyard",
+   "en": "backyard",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "задний двор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A backyard is an area that is located behind a house",
+     "ru": "задний двор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person's neighborhood, or an area nearby to a person's usual residence or place of work and where the person is likely to go",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An area nearby to a country or other jurisdiction's legal boundaries, particularly an area in which the country feels it has an interest",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "forecourt",
+     "front yard"
+    ],
+    "fam": [
+     "back"
+    ],
+    "coll": [
+     "backyard cricket",
+     "in one's backyard"
+    ]
+   }
+  },
+  {
+   "key": "B2:probe",
+   "en": "probe",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зонд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Probe is a medical instrument which is used to explore organs, wounds and cavities",
+     "ru": "зонд"
+    },
+    {
+     "pos": "noun",
+     "def": "An investigation or inquiry",
+     "ru": "исследование; расследование",
+     "ex": "They launched a probe into the cause of the accident."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of probing; a prod, a poke",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small, usually uncrewed, spacecraft used to acquire information or measurements about its surroundings",
+     "ru": "зонд; АМС"
+    },
+    {
+     "pos": "verb",
+     "def": "To explore, investigate, question, test, or prove",
+     "ru": "исследовать; расследовать",
+     "ex": "If you probe further, you may discover different reasons."
+    },
+    {
+     "pos": "verb",
+     "def": "If you probe something, you insert a probe into it",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "investigation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sharply",
+   "en": "sharply",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "резко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If the price of something increases sharply, the price increases suddenly by a large amount",
+     "ru": "резко",
+     "ex": "The stick was sharply tapered at one end."
+    },
+    {
+     "pos": "adv",
+     "def": "Rapidly, abruptly",
+     "ru": null,
+     "ex": "When I touched the snake it recoiled sharply."
+    },
+    {
+     "pos": "adv",
+     "def": "Precisely, accurately",
+     "ru": null,
+     "ex": "a sharply focused essay"
+    },
+    {
+     "pos": "adv",
+     "def": "Suddenly and intensely like a gasp, but typically as the result of an emotional reaction",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "aggressively"
+    ],
+    "ant": [],
+    "fam": [
+     "sharp"
+    ],
+    "coll": [
+     "contrast sharply",
+     "rise sharply"
+    ]
+   }
+  },
+  {
+   "key": "B2:pearl",
+   "en": "pearl",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "жемчужина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Pearl is nacre or mother-of-pearl",
+     "ru": "жемчужина"
+    },
+    {
+     "pos": "noun",
+     "def": "Something precious",
+     "ru": "жемчужина; перл"
+    },
+    {
+     "pos": "noun",
+     "def": "A pearl is a light colored tern",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A capsule of gelatin or similar substance containing liquid for, e.g., medicinal application",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you pearl something, you make it into small, round grains, as with barley",
+     "ru": "добывать",
+     "ex": "to pearl barley"
+    },
+    {
+     "pos": "verb",
+     "def": "If you pearl something, you adorn it with pearls",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pearly"
+    ],
+    "coll": [
+     "pearl ash",
+     "pearl diver",
+     "pearl onion",
+     "pearl necklace"
+    ]
+   }
+  },
+  {
+   "key": "B2:banker",
+   "en": "banker",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "банкир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who conducts the business of banking; one who, individually, or as a member of a company, keeps an establishment for the deposit or loan of money",
+     "ru": "банкир"
+    },
+    {
+     "pos": "noun",
+     "def": "the person in charge of the bank in a gambling game",
+     "ru": "банкомёт"
+    },
+    {
+     "pos": "noun",
+     "def": "The stone bench on which a mason cuts or squares his work",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of envelope with a diamond shape or V-flap that opens on the long edge",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bank"
+    ],
+    "coll": [
+     "investment banker"
+    ]
+   }
+  },
+  {
+   "key": "B2:dawn",
+   "en": "dawn",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рассвет; восход солнца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Half-light in the sky before sunrise",
+     "ru": "рассвет; восход солнца"
+    },
+    {
+     "pos": "noun",
+     "def": "The time when the sun rises",
+     "ru": "рассвет; восход солнца",
+     "ex": "She rose before dawn to meet the train."
+    },
+    {
+     "pos": "noun",
+     "def": "The rising of the sun",
+     "ru": "восход; восход солнца"
+    },
+    {
+     "pos": "noun",
+     "def": "the earliest period",
+     "ru": "заря",
+     "ex": "The dawn of civilization didn't imply twilight of barbarity."
+    },
+    {
+     "pos": "verb",
+     "def": "To begin to brighten with daylight",
+     "ru": "наступать; рассветать",
+     "ex": "A new day dawns."
+    },
+    {
+     "pos": "verb",
+     "def": "appear or develop",
+     "ru": "озарять; осенять",
+     "ex": "I don’t want to be there when the truth dawns on him."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "morning",
+     "sunrise",
+     "aurora",
+     "daybreak"
+    ],
+    "ant": [
+     "dusk",
+     "sunset"
+    ],
+    "fam": [],
+    "coll": [
+     "dawn horse"
+    ]
+   }
+  },
+  {
+   "key": "B2:devote",
+   "en": "devote",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "посвятить; посвящать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to give one's time, focus one's efforts, commit oneself, etc. entirely for, on, or to a certain matter; to consecrate",
+     "ru": "посвятить; посвящать",
+     "ex": "They devoted their lives to following Jesus Christ."
+    },
+    {
+     "pos": "verb",
+     "def": "to consign over; to doom",
+     "ru": null,
+     "ex": "to devote one to destruction"
+    },
+    {
+     "pos": "verb",
+     "def": "to execrate; to curse",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "commit",
+     "give",
+     "dedicate"
+    ],
+    "ant": [],
+    "fam": [
+     "devotion",
+     "devotee"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:traitor",
+   "en": "traitor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "изменник; изменница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who betrays any confidence or trust",
+     "ru": "изменник; изменница"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who betrays their country by committing treason",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who takes arms and levies war against their country; or one who aids an enemy in conquering their country",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act the traitor toward; to betray; to deceive",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Traitorous",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "betrayer",
+     "treasonist",
+     "deserter"
+    ],
+    "ant": [
+     "supporter"
+    ],
+    "fam": [
+     "traitorous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:millionaire",
+   "en": "millionaire",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "миллионер; миллионерша",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A millionaire is a person who has one million dollars or more",
+     "ru": "миллионер; миллионерша"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:navigate",
+   "en": "navigate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "плыть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you navigate a ship or airplane somewhere, you plan where it should go and drive it there",
+     "ru": "плыть",
+     "ex": "He navigated the bomber to the Ruhr."
+    },
+    {
+     "pos": "verb",
+     "def": "To give directions, as from a map, to someone driving a vehicle",
+     "ru": null,
+     "ex": "You drive. I'll navigate."
+    },
+    {
+     "pos": "verb",
+     "def": "To travel over water in a ship; to sail",
+     "ru": null,
+     "ex": "We navigated to France in the dinghy."
+    },
+    {
+     "pos": "verb",
+     "def": "To move between web pages, menus, etc. by means of hyperlinks, mouse clicks, or any other mechanism",
+     "ru": null,
+     "ex": "It was difficult to navigate back to the home page."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "sail",
+     "voyage"
+    ],
+    "ant": [],
+    "fam": [
+     "navigation",
+     "navigator",
+     "navigable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pointless",
+   "en": "pointless",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "бессмысленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is pointless, it does not have a point or a sharp tip",
+     "ru": "бессмысленный",
+     "ex": "a pointless sword"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no prominent or important feature, as of an argument, discourse, etc",
+     "ru": "бессмысленный",
+     "ex": "a pointless remark"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no purpose; purposeless; unable to effect an aim",
+     "ru": "бессмысленный; бесцельный",
+     "ex": "Since the decision has already been made, further discussion seems pointless."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is pointless, it has purpose",
+     "ru": null,
+     "ex": "After four matches and four defeats, United remain pointless at the foot of the table."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "pointed",
+     "sharp"
+    ],
+    "fam": [
+     "pointlessness",
+     "point"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:critically",
+   "en": "critically",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "критично",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a critical manner",
+     "ru": "критично",
+     "ex": "I looked critically at the frayed carpet of the hotel room."
+    },
+    {
+     "pos": "adv",
+     "def": "With close discernment; accurately; exactly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "critical"
+    ],
+    "coll": [
+     "critically endangered"
+    ]
+   }
+  },
+  {
+   "key": "B2:recession",
+   "en": "recession",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рецессия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recession is a time when there is less economic activity",
+     "ru": "рецессия",
+     "ex": "Statisticians often define a recession as negative real GDP growth during two consecutive quarters."
+    },
+    {
+     "pos": "noun",
+     "def": "The act or an instance of receding or withdrawing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A period of low temperatures that causes a reduction in species; ice age",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The ceremonial filing out of clergy and/or choir at the end of a church service",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "withdrawal"
+    ],
+    "ant": [],
+    "fam": [
+     "recede",
+     "recess"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:telescope",
+   "en": "telescope",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "телескоп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a magnifier of images of distant objects",
+     "ru": "телескоп"
+    },
+    {
+     "pos": "noun",
+     "def": "A retractable tubular support for lights",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of goldfish with protruding eyes, first bred in China",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To extend or contract in the manner of a telescope",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To slide or pass one within another, after the manner of the sections of a small telescope or spyglass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "scope"
+    ],
+    "ant": [],
+    "fam": [
+     "telescopic",
+     "telescopically"
+    ],
+    "coll": [
+     "optical telescope"
+    ]
+   }
+  },
+  {
+   "key": "B2:imprison",
+   "en": "imprison",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "сажать в тюрьму; лишать свободы",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you imprison someone, you put them in prison",
+     "ru": "сажать в тюрьму; лишать свободы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jail",
+     "lag",
+     "jug",
+     "remand",
+     "prison"
+    ],
+    "ant": [],
+    "fam": [
+     "imprisonment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cope",
+   "en": "cope",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "справиться; справляться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To deal effectively with something, especially if difficult",
+     "ru": "справиться; справляться"
+    },
+    {
+     "pos": "verb",
+     "def": "To cut and form a mitred joint in wood or metal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To clip the beak or talons of a bird",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "deal",
+     "manage",
+     "contend",
+     "grapple",
+     "hack"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cope with"
+    ]
+   }
+  },
+  {
+   "key": "B2:dread",
+   "en": "dread",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "опасаться; бояться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you dread something, you have a strong fear of meeting, facing, or dealing with it",
+     "ru": "опасаться; бояться",
+     "ex": "I'm dreading getting the results of the test, as it could decide my whole life."
+    },
+    {
+     "pos": "verb",
+     "def": "To fear greatly",
+     "ru": "бояться"
+    },
+    {
+     "pos": "verb",
+     "def": "To be in dread, or great fear",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To style (the hair) into dreadlocks",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "fearful expectation or anticipation",
+     "ru": "страх; боязнь",
+     "ex": "My visit to the doctor is filling me with dread."
+    },
+    {
+     "pos": "noun",
+     "def": "Reverential or respectful fear; awe",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Terrible; greatly feared; dreaded",
+     "ru": "страшный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fear"
+    ],
+    "ant": [],
+    "fam": [
+     "dreadful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bruise",
+   "en": "bruise",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ушиб; синяк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bruise is a purplish mark on the skin due to the blood leaking from blood vessels under the surface of the skin, usually due to impact against the area",
+     "ru": "ушиб; синяк"
+    },
+    {
+     "pos": "noun",
+     "def": "A dark mark on fruit or vegetables caused by a blow to the surface",
+     "ru": "побитость; помятость"
+    },
+    {
+     "pos": "verb",
+     "def": "To strike (a person), originally with something flat or heavy, but now specifically in such a way as to discolour the skin without breaking it; to contuse",
+     "ru": "ушибить; ушибать"
+    },
+    {
+     "pos": "verb",
+     "def": "Of fruit or vegetables, to gain bruises through being handled roughly",
+     "ru": "мять; помять",
+     "ex": "Bananas bruise easily."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "contusion"
+    ],
+    "ant": [],
+    "fam": [
+     "bruiser"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unacceptable",
+   "en": "unacceptable",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "недопустимый; неприемлемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unacceptable, it is not acceptable",
+     "ru": "недопустимый; неприемлемый"
+    },
+    {
+     "pos": "adj",
+     "def": "not conforming to standard usage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is not acceptable",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inadmissible"
+    ],
+    "ant": [
+     "acceptable"
+    ],
+    "fam": [
+     "unacceptability",
+     "unacceptableness",
+     "acceptable"
+    ],
+    "coll": [
+     "completely unacceptable"
+    ]
+   }
+  },
+  {
+   "key": "B2:optimistic",
+   "en": "optimistic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "оптимистичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A person who is optimistic expects the best in all possible ways",
+     "ru": "оптимистичный",
+     "ex": "in an optimistic mood"
+    },
+    {
+     "pos": "adj",
+     "def": "Allowing other processes to perform transactions on the same data at the same time, and checking for conflicts only when changes need to be written back",
+     "ru": null,
+     "ex": "optimistic concurrency"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "upbeat",
+     "rosy"
+    ],
+    "ant": [
+     "pessimistic"
+    ],
+    "fam": [
+     "optimism"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

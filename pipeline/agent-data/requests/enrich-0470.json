@@ -1,0 +1,713 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:startle",
+   "en": "startle",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "напугать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are startled, you jump or move suddenly, often opening your eyes wide, because of a surprise",
+     "ru": "напугать",
+     "ex": "a horse that startles easily"
+    },
+    {
+     "pos": "verb",
+     "def": "move or jump suddenly, as if in surprise or alarm",
+     "ru": "пугать; испугать"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden motion or shock caused by an unexpected alarm, surprise, or apprehension of danger",
+     "ru": "испуг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "start",
+     "galvanize",
+     "surprise"
+    ],
+    "ant": [],
+    "fam": [
+     "startling",
+     "startled"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gulp",
+   "en": "gulp",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "глоток; глотать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The usual amount swallowed",
+     "ru": "глоток"
+    },
+    {
+     "pos": "noun",
+     "def": "A gulp is the sound of swallowing, sometimes indicating fear",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unspecified small number of bytes, often two",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to swallow hurriedly or greedily or in one draught",
+     "ru": "глотать; глотнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "If you gulp, you react nervously by swallowing",
+     "ru": "сглотнуть; сглатывать"
+    },
+    {
+     "pos": "interj",
+     "def": "An indication of (the sound of) an involuntary fear reaction in the form of a swallowing motion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "draft",
+     "swig",
+     "slug"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:goodwill",
+   "en": "goodwill",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "доброжелательность; благосклонность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Goodwill is the friendly and helpful attitude towards someone or something",
+     "ru": "доброжелательность; благосклонность"
+    },
+    {
+     "pos": "noun",
+     "def": "The value of a business entity not directly attributable to its tangible assets and liabilities, deriving from factors such as consumer loyalty to the brand",
+     "ru": "деловая репутация"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability of an individual or business to exert influence within a community, club, market or another type of group",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The willingness of a worker to perform activities not strictly within the scope of the employment contract and not just work to rule",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To voluntarily provide or cover some or all of the cost of (something) to maintain goodwill",
+     "ru": null,
+     "ex": "The company goodwilled the cost of the repairs."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "benevolence"
+    ],
+    "ant": [
+     "ill will"
+    ],
+    "fam": [
+     "good"
+    ],
+    "coll": [
+     "goodwill ambassador"
+    ]
+   }
+  },
+  {
+   "key": "B2:shopkeeper",
+   "en": "shopkeeper",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "торговец; владелец магазина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shopkeeper is a trader who sells goods in a shop",
+     "ru": "торговец; владелец магазина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shop"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:displeasure",
+   "en": "displeasure",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "неудовольствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Displeasure is a feeling of being displeased with something or someone",
+     "ru": "неудовольствие"
+    },
+    {
+     "pos": "noun",
+     "def": "That which displeases; cause of irritation or annoyance; offence; injury",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A state of disgrace or disfavour",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disapproval",
+     "condemnation",
+     "discontent",
+     "dissatisfaction",
+     "unhappiness"
+    ],
+    "ant": [
+     "pleasure",
+     "approval",
+     "happiness",
+     "satisfaction"
+    ],
+    "fam": [
+     "displease",
+     "pleasure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:powerfully",
+   "en": "powerfully",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "мощно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a powerful manner",
+     "ru": "мощно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "strongly",
+     "vigorously",
+     "forcefully"
+    ],
+    "ant": [],
+    "fam": [
+     "powerful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:intravenous",
+   "en": "intravenous",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "внутривенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Inside the veins",
+     "ru": "внутривенный"
+    },
+    {
+     "pos": "noun",
+     "def": "A dose of medicine administered from a drip, down through a hollow needle inserted into a patient's vein",
+     "ru": null,
+     "ex": "Get his morphine intravenous started stat!"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:resonant",
+   "en": "resonant",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "звонкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Resounding, echoing",
+     "ru": "звонкий",
+     "ex": "From across the valley came the resonant sound of a distant church bell."
+    },
+    {
+     "pos": "adj",
+     "def": "Adjusted as to dimensions so that currents or electric surgings are produced by the passage of electric waves of a given frequency",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sonorant vowel or consonant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the Proto-Indo-European consonants *l, *m, *n, *r, *w (*u̯), and *y (*i̯) or its descendants in an Indo-European language",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "resounding"
+    ],
+    "ant": [],
+    "fam": [
+     "resonance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:skillful",
+   "en": "skillful",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "умелый; искусный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A skillful person is someone who is skilled in doing something",
+     "ru": "умелый; искусный",
+     "ex": "she's a skillful mechanical"
+    },
+    {
+     "pos": "adj",
+     "def": "Requiring skill",
+     "ru": null,
+     "ex": "a skillful task"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "good",
+     "expert",
+     "practiced",
+     "adept",
+     "proficient"
+    ],
+    "ant": [],
+    "fam": [
+     "skill",
+     "skillfully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:suitably",
+   "en": "suitably",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "подходяще; должным образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a suitable manner; with propriety",
+     "ru": "подходяще"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "properly",
+     "appropriately",
+     "duly"
+    ],
+    "ant": [],
+    "fam": [
+     "suitable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:subculture",
+   "en": "subculture",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "субкультура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portion of a culture distinguished by its customs or other features, often in contrast to the larger mainstream culture",
+     "ru": "субкультура",
+     "ex": "The goth subculture has its own mode of dress, and it has a characteristic musical style."
+    },
+    {
+     "pos": "noun",
+     "def": "A culture made by transferring microorganisms from a previous culture to a fresh growth medium",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer (microorganisms) to a fresh growth medium in order to start a new culture",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spokeswoman",
+   "en": "spokeswoman",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "представительница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spokeswoman is someone that speaks for a group of people",
+     "ru": "представительница"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:breezy",
+   "en": "breezy",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "свежий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A breezy environment is a place with a breeze blowing",
+     "ru": "свежий"
+    },
+    {
+     "pos": "adj",
+     "def": "With a cheerful, casual, lively and light-hearted manner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A young woman",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "breeze"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dove",
+   "en": "dove",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "голубь; голубка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dove is a pigeon, especially one smaller in size; they are often shown in art as being white",
+     "ru": "голубь; голубка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person favouring conciliation and negotiation rather than conflict",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment for one regarded as pure and gentle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A greyish, bluish, pinkish colour like that of the bird",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hawk"
+    ],
+    "fam": [
+     "dovetail"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cocoa",
+   "en": "cocoa",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "какао",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The dried and partially fermented fatty seeds of the cacao tree from which chocolate is made",
+     "ru": "какао"
+    },
+    {
+     "pos": "noun",
+     "def": "A hot drink made with milk, cocoa powder, and sugar",
+     "ru": "какао",
+     "ex": "Do you like cocoa?"
+    },
+    {
+     "pos": "noun",
+     "def": "A light to medium brown colour",
+     "ru": "какао"
+    },
+    {
+     "pos": "noun",
+     "def": "Cocoa is a powder made from roasted and ground cacao seeds",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a light to medium brown colour, like that of cocoa powder",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "chocolate",
+     "hot chocolate",
+     "drinking chocolate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:adaptable",
+   "en": "adaptable",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "приспособляемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is adaptable, it can be adapted",
+     "ru": "приспособляемый",
+     "ex": "an adaptable electric plug for international use"
+    },
+    {
+     "pos": "adj",
+     "def": "Willing or able to adapt to circumstances; flexible",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adapt",
+     "adaptability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:artistry",
+   "en": "artistry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "артистизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Significant artistic skill",
+     "ru": "артистизм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "art",
+     "prowess"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:atypical",
+   "en": "atypical",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "нетипичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not conforming to the normal type",
+     "ru": "нетипичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is atypical is not typical; it is strange and unusual",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An atypical antipsychotic",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "typical",
+     "average",
+     "normal",
+     "usual"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wondrous",
+   "en": "wondrous",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "изумительный; чудесный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Wonderful; amazing, inspiring awe; marvelous",
+     "ru": "изумительный; чудесный",
+     "ex": "We all stared open-mouthed at the wondrous sight."
+    },
+    {
+     "pos": "adv",
+     "def": "In a wonderful degree; remarkably; wondrously",
+     "ru": "удивительно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "marvelous",
+     "grand",
+     "wonderful",
+     "fantastic",
+     "tremendous",
+     "terrific"
+    ],
+    "ant": [
+     "basic"
+    ],
+    "fam": [
+     "wonder"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:economics",
+   "en": "economics",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "экономика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the branch of social science that deals with the production and distribution and consumption of goods and services and their management",
+     "ru": "экономика",
+     "ex": "Mary studied economics for five years before going into banking."
+    },
+    {
+     "pos": "noun",
+     "def": "Now chiefly home economics: the art or science of household management, especially relating to the appropriate organization of resources; housekeeping",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Management of household finances; also, the financial situation of a household",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Chiefly with a descriptive word: the application of this study to a particular domain",
+     "ru": null,
+     "ex": "rural economics"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "economic",
+     "economy"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

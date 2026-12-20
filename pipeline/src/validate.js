@@ -171,18 +171,24 @@ function main() {
         }
         ok(Object.values(perPos).every((n) => n <= 5), `${id}: more than 5 senses for one POS`);
         if (d.examples !== undefined) {
-          ok(Array.isArray(d.examples) && d.examples.length >= 1 && d.examples.length <= 6, `${id}: examples count ${d.examples?.length}`);
+          ok(Array.isArray(d.examples) && d.examples.length >= 1 && d.examples.length <= 10, `${id}: examples count ${d.examples?.length}`);
           for (const x of d.examples || []) {
             ok(typeof x.en === 'string' && x.en.length > 0, `${id}: example without en`);
             if (x.src === 'tatoeba') ok(Number.isInteger(x.sid), `${id}: tatoeba example without sid`);
           }
         }
-        for (const [k, max] of [['synonyms', 6], ['antonyms', 4], ['family', 8], ['related', 8], ['collocations', 8]]) {
+        for (const [k, max] of [['synonyms', 10], ['antonyms', 6], ['family', 10], ['related', 8], ['collocations', 8]]) {
           if (d[k] === undefined) continue;
           ok(Array.isArray(d[k]) && d[k].length > 0 && d[k].length <= max && d[k].every((x) => typeof x === 'string' && x), `${id}: ${k} invalid (max ${max}, absent when empty)`);
         }
         if (d.ipa !== undefined) ok(Object.keys(d.ipa).every((k) => k === 'us' || k === 'uk') && Object.values(d.ipa).every((v) => typeof v === 'string' && !/[/[\]]/.test(v)), `${id}: bad ipa`);
         if (d.forms !== undefined) ok(Object.keys(d.forms).every((k) => ['plural', 'past', 'pp', 'ing', 'third', 'comparative', 'superlative'].includes(k)), `${id}: bad forms keys`);
+        for (const k of ['soundalike', 'similar']) {
+          if (d[k] === undefined) continue;
+          ok(Array.isArray(d[k]) && d[k].length > 0 && d[k].length <= 5 && d[k].every((x) => x && typeof x.en === 'string' && x.en && typeof x.ru === 'string' && x.ru), `${id}: ${k} invalid`);
+        }
+        if (d.relRu !== undefined) ok(d.relRu && typeof d.relRu === 'object' && Object.values(d.relRu).every((v) => typeof v === 'string' && v), `${id}: relRu invalid`);
+        if (d.tip !== undefined) ok(typeof d.tip === 'string' && d.tip.length > 0 && d.tip.length <= 260, `${id}: tip invalid`);
         ok(Array.isArray(d.srcs) && d.srcs.length > 0, `${id}: srcs missing`);
       }
     });

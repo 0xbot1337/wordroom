@@ -1,0 +1,795 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:spider",
+   "en": "spider",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "паук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A spider is an arthropod with eight legs that makes webs to catch its food",
+     "ru": "паук"
+    },
+    {
+     "pos": "noun",
+     "def": "A program which follows links on the World Wide Web in order to gather information",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A float (drink) made by mixing ice-cream and a soda or fizzy drink (such as lemonade)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Implement for moving food in and out of hot oil for deep frying, with a circular metal mesh attached to a long handle; a spider skimmer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move like a spider",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover a surface like a cobweb",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cop"
+    ],
+    "ant": [],
+    "fam": [
+     "spidery"
+    ],
+    "coll": [
+     "big spider",
+     "huge spider",
+     "spider web"
+    ]
+   }
+  },
+  {
+   "key": "A2:textbook",
+   "en": "textbook",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "учебник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A textbook is a book that is used in school, university, or college to study an academic topic",
+     "ru": "учебник"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to textbooks or their style, especially in being dry and pedagogical; textbooky, textbooklike",
+     "ru": "учебный; академический"
+    },
+    {
+     "pos": "adj",
+     "def": "according to or characteristic of a casebook or textbook; typical",
+     "ru": "эталонный",
+     "ex": "textbook case"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "text"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "English textbook",
+     "open your textbook"
+    ]
+   }
+  },
+  {
+   "key": "A2:disadvantage",
+   "en": "disadvantage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "недостаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A disadvantage is something that is a handicap or a weakness",
+     "ru": "недостаток",
+     "ex": "The disadvantage to owning a food processor is that you have to store it somewhere."
+    },
+    {
+     "pos": "noun",
+     "def": "A setback or handicap",
+     "ru": "неудобство",
+     "ex": "My height is a disadvantage for reaching high shelves."
+    },
+    {
+     "pos": "noun",
+     "def": "Loss; detriment; hindrance",
+     "ru": "помеха; затруднение"
+    },
+    {
+     "pos": "verb",
+     "def": "To place at a disadvantage",
+     "ru": null,
+     "ex": "They fear it might disadvantage honest participants to allow automated entries."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "minus",
+     "con",
+     "debit",
+     "downside",
+     "drawback"
+    ],
+    "ant": [
+     "advantage"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tense",
+   "en": "tense",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "напряжённый; нервный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Stressed; nervous",
+     "ru": "напряжённый; нервный",
+     "ex": "You need to relax, all this overtime and stress is making you tense."
+    },
+    {
+     "pos": "adj",
+     "def": "Pulled taut, without any slack",
+     "ru": "тугой; натянутый"
+    },
+    {
+     "pos": "adj",
+     "def": "Characterized by strain (on the nerves, emotions, etc)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Produced with relative constriction of the vocal tract",
+     "ru": "напряжённый"
+    },
+    {
+     "pos": "verb",
+     "def": "To make or become tense",
+     "ru": null,
+     "ex": "tensing a verb"
+    },
+    {
+     "pos": "verb",
+     "def": "To make tense",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The property of indicating the point in time at which an action or state of being occurs or exists",
+     "ru": "время",
+     "ex": "Dyirbal verbs are not inflected for tense."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "taut",
+     "stressed",
+     "tight"
+    ],
+    "ant": [
+     "relaxed",
+     "lax",
+     "loose",
+     "easy"
+    ],
+    "fam": [
+     "tensity",
+     "tenseness",
+     "tension",
+     "tensor"
+    ],
+    "coll": [
+     "tense up",
+     "past tense",
+     "perfect tense",
+     "present tense"
+    ]
+   }
+  },
+  {
+   "key": "B1:flu",
+   "en": "flu",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "грипп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Short for influenza",
+     "ru": "грипп",
+     "ex": "catch/transmit flu"
+    },
+    {
+     "pos": "noun",
+     "def": "Stomach flu",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "influenza",
+     "grippe",
+     "grip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "flu shot",
+     "catch the flu",
+     "bird flu"
+    ]
+   }
+  },
+  {
+   "key": "B1:terrified",
+   "en": "terrified",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "испуганный; в ужасе",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Extremely frightened",
+     "ru": "испуганный",
+     "ex": "Remi is terrified of spiders."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "frightened"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "absolutely terrified",
+     "look terrified",
+     "terrified look"
+    ]
+   }
+  },
+  {
+   "key": "B1:able",
+   "en": "able",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "способный; в состоянии",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Free from constraints preventing completion of task; permitted to; not prevented from",
+     "ru": "способный; в состоянии",
+     "ex": "In a democratic world you'd be able to say what you thought wherever you were."
+    },
+    {
+     "pos": "adj",
+     "def": "Gifted with skill, intelligence, knowledge, or competence",
+     "ru": "способный; умелый",
+     "ex": "The chairman was also an able sailor."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the necessary powers or the needed resources to accomplish a task",
+     "ru": null,
+     "ex": "She is able to lift the box without assistance."
+    },
+    {
+     "pos": "adj",
+     "def": "Legally qualified or competent",
+     "ru": "компетентный; полноправный",
+     "ex": "He is able to practice law in six states."
+    },
+    {
+     "pos": "noun",
+     "def": "The letter \"A\" in Navy Phonetic Alphabet",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unable"
+    ],
+    "fam": [
+     "ability",
+     "unable",
+     "enable",
+     "disabled",
+     "disable"
+    ],
+    "coll": [
+     "willing and able",
+     "be able to",
+     "perfectly able",
+     "very able"
+    ]
+   }
+  },
+  {
+   "key": "B1:like that",
+   "en": "like that",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "так",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In such, the same, a similar way, in that particular manner",
+     "ru": "так",
+     "ex": "We don't talk like that around here."
+    },
+    {
+     "pos": "phrase",
+     "def": "suddenly; unexpectedly",
+     "ru": "просто так",
+     "ex": "He was playing in the yard and, then, like that, he was gone."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used to indicate agreement with another speaker's statement",
+     "ru": "так",
+     "ex": "\"And then the truck turned, the box fell out the back, and the truck just kept going.\" / \"Yeah, like that.\""
+    },
+    {
+     "pos": "phrase",
+     "def": "Of the same, a similar, that particular kind",
+     "ru": null,
+     "ex": "We don't say stuff like that around here."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:at all",
+   "en": "at all",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вообще; совсем",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "in the slightest degree or in any respect",
+     "ru": "вообще; совсем",
+     "ex": "You mustn't speak to her at all."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "any",
+     "whatsoever"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:think of",
+   "en": "think of",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "придумать",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To create in one's mind; to originate an idea through thought",
+     "ru": "придумать",
+     "ex": "I only had ten minutes to think of a solution."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used to suggest an aberrant thought, idea or action",
+     "ru": null,
+     "ex": "Oh no! I put the casserole in the freezer and the ice cream in the oven. What was I thinking of?"
+    },
+    {
+     "pos": "phrase",
+     "def": "look on as or consider",
+     "ru": null,
+     "ex": "We can't employ a gardener as well as a handyman. Think of the expense!"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see think, of. (to think on the subject of)",
+     "ru": null,
+     "ex": "I spend a lot of time thinking of Karen and the times we shared."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remember"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:make it",
+   "en": "make it",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "успеть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "succeed in a big way; get to the top",
+     "ru": "успеть",
+     "ex": "He never made it to Italy despite talking about it all his life."
+    },
+    {
+     "pos": "phrase",
+     "def": "To succeed in surviving, in living through something",
+     "ru": "выжить; выживать"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see make, it",
+     "ru": null,
+     "ex": "The blisters on my foot made it a problem to walk without a cane."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "survive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:about to",
+   "en": "about to",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "собираться; вот-вот",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Indicates something that will happen very soon; indicates action that is imminent; ready to; went to",
+     "ru": "собираться",
+     "ex": "He's standing at the edge, and I think he's about to jump."
+    },
+    {
+     "pos": "phrase",
+     "def": "Indicates that one has no intention of doing the stated thing at any time in the future",
+     "ru": null,
+     "ex": "I'm not about to let the lockdown stop me from going to the beach every day."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:be right",
+   "en": "be right",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "быть правым",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To be correct in one's judgment or statement about something. (This entry is a translation hub.)",
+     "ru": "быть правым"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "err",
+     "be wrong"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:so much",
+   "en": "so much",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "так сильно; так много",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To a great degree or extent; very much",
+     "ru": "так сильно",
+     "ex": "I love you so much."
+    },
+    {
+     "pos": "phrase",
+     "def": "To such a degree or extent",
+     "ru": null,
+     "ex": "Will you please stop complaining so much!"
+    },
+    {
+     "pos": "phrase",
+     "def": "Making a comparison with another situation; as much",
+     "ru": null,
+     "ex": "I used to like her a lot, but now I don't like her so much."
+    },
+    {
+     "pos": "phrase",
+     "def": "To a (usually large) extent sufficient to bring about a given consequence",
+     "ru": null,
+     "ex": "Identical twins are so much alike, it is difficult to identify them."
+    },
+    {
+     "pos": "det",
+     "def": "A particular amount of (something), often a large or excessive amount",
+     "ru": "столько",
+     "ex": "How could you eat so much ice-cream?"
+    },
+    {
+     "pos": "pron",
+     "def": "As determiner, above, but with the complement omitted and stated elsewhere or understood from context",
+     "ru": null,
+     "ex": "How could you eat so much?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:this time",
+   "en": "this time",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "на этот раз; в этот раз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "On this occasion (as opposed to last time or next time)",
+     "ru": "на этот раз; в этот раз"
+    },
+    {
+     "pos": "noun",
+     "def": "On or near the same date (in the past or in the future); by this time",
+     "ru": null,
+     "ex": "(By) this time next week I'll be lying on the beach."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:in love",
+   "en": "in love",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "влюблённый в",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Enamored (of a person, etc.)",
+     "ru": "влюблённый в",
+     "ex": "I think John is in love."
+    },
+    {
+     "pos": "phrase",
+     "def": "Very fond (of an idea, etc.)",
+     "ru": "влюблённый в",
+     "ex": "I'm not exactly in love with the idea of having to start again from scratch."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:as if",
+   "en": "as if",
+   "pos": "conj",
+   "level": "B1",
+   "ru": "будто; как будто",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "As though; in a manner suggesting",
+     "ru": "будто; как будто",
+     "ex": "The old man stumbled, as if he were about to fall."
+    },
+    {
+     "pos": "conj",
+     "def": "In mimicry of",
+     "ru": "будто; как будто",
+     "ex": "When the teacher’s back was turned, the class clown would hold his stomach as if he were ill."
+    },
+    {
+     "pos": "conj",
+     "def": "Indicating something that the speaker deems very unlikely, or is adamant that he or she would not do",
+     "ru": null,
+     "ex": "How can you even think that? As if I would inform on you to the police!"
+    },
+    {
+     "pos": "interj",
+     "def": "Indicates that the speaker deems something highly unlikely",
+     "ru": "если бы; неужели",
+     "ex": "\"I'm going to clean your whole house.\" — \"As if!\""
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "like"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:all over",
+   "en": "all over",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "повсюду; везде",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "over the entire area",
+     "ru": "повсюду",
+     "ex": "He was covered all over with mud."
+    },
+    {
+     "pos": "phrase",
+     "def": "Everywhere",
+     "ru": null,
+     "ex": "I've looked all over for it."
+    },
+    {
+     "pos": "phrase",
+     "def": "In every way; thoroughly",
+     "ru": null,
+     "ex": "Dancing with everyone, singing show tunes all night: that was Luke all over."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: all over",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Implying a lengthy, exhausting or unpleasant experience",
+     "ru": null,
+     "ex": "I just spent two hours in the dentist's chair. Thank God it's all over."
+    },
+    {
+     "pos": "adj",
+     "def": "Implying loss or sadness",
+     "ru": null,
+     "ex": "Just as soon as Christmas arrives, it seems it's all over."
+    },
+    {
+     "pos": "prep",
+     "def": "Everywhere; covering completely",
+     "ru": null,
+     "ex": "He dropped the bucket and got paint all over the floor and his clothes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "over"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tech",
+   "en": "tech",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "технологии; техника",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "technology, especially computers and electronic equipment",
+     "ru": "технологии; техника"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:one day",
+   "en": "one day",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "однажды",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "At some unspecified time in the future",
+     "ru": "однажды",
+     "ex": "One day I shall upgrade my software, but not just yet."
+    },
+    {
+     "pos": "phrase",
+     "def": "At some unspecified time in the past",
+     "ru": "однажды; когда-то",
+     "ex": "One day I was playing with a girl from my class."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see one, day",
+     "ru": null,
+     "ex": "You can stay one day or two."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

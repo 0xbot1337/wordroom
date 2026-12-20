@@ -1,0 +1,843 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:working",
+   "en": "working",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "рабочий; работающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "That is or are functioning",
+     "ru": "рабочий; работающий",
+     "ex": "a working ventilator"
+    },
+    {
+     "pos": "adj",
+     "def": "That suffices but requires additional work; provisional",
+     "ru": "рабочий",
+     "ex": "a working copy of the script"
+    },
+    {
+     "pos": "adj",
+     "def": "In paid employment",
+     "ru": "работающий",
+     "ex": "Working mothers have recently joined the factory's workforce."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to employment",
+     "ru": null,
+     "ex": "the working week"
+    },
+    {
+     "pos": "noun",
+     "def": "Operation; action",
+     "ru": "действие; функционирование"
+    },
+    {
+     "pos": "noun",
+     "def": "Method of operation",
+     "ru": "действие; оперирование"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "on the job",
+     "functioning"
+    ],
+    "ant": [],
+    "fam": [
+     "work"
+    ],
+    "coll": [
+     "working time",
+     "even working",
+     "working day",
+     "working life",
+     "working hard",
+     "working class"
+    ]
+   }
+  },
+  {
+   "key": "B1:jazz",
+   "en": "jazz",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "джаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A musical art form rooted in West African cultural and musical expression and in the African American blues tradition, with diverse influences over time",
+     "ru": "джаз"
+    },
+    {
+     "pos": "noun",
+     "def": "The substance or makeup of a thing; unspecified thing(s)",
+     "ru": null,
+     "ex": "and all that jazz"
+    },
+    {
+     "pos": "noun",
+     "def": "Something of excellent quality, the genuine article",
+     "ru": null,
+     "ex": "That show was the jazz!"
+    },
+    {
+     "pos": "noun",
+     "def": "Nonsense",
+     "ru": null,
+     "ex": "Stop talking jazz."
+    },
+    {
+     "pos": "verb",
+     "def": "To play (jazz music)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To dance to the tunes of jazz music",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wind",
+     "nothingness",
+     "malarkey",
+     "malarky"
+    ],
+    "ant": [],
+    "fam": [
+     "jazzy"
+    ],
+    "coll": [
+     "play jazz",
+     "jazz musician",
+     "jazz band",
+     "jazz club"
+    ]
+   }
+  },
+  {
+   "key": "B1:bark",
+   "en": "bark",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лай; кора",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loud sound made by a dog or seal",
+     "ru": "лай; кора"
+    },
+    {
+     "pos": "noun",
+     "def": "tough protective covering of the woody stems and roots of trees and other woody plants",
+     "ru": "кора"
+    },
+    {
+     "pos": "noun",
+     "def": "An abrupt loud vocal utterance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(video games) A short, repeatable, and unobtrusive voiceline spoken by an NPC",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a short, loud, explosive noise with the vocal organs (said of animals, especially dogs)",
+     "ru": "лаять; гавкать",
+     "ex": "The neighbour's dog is always barking."
+    },
+    {
+     "pos": "verb",
+     "def": "To bark is to speak in a sharp way",
+     "ru": "рявкнуть; рявкать",
+     "ex": "The sergeant barked an order."
+    },
+    {
+     "pos": "interj",
+     "def": "The sound of a dog barking",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tan"
+    ],
+    "ant": [],
+    "fam": [
+     "barky",
+     "barker",
+     "embark"
+    ],
+    "coll": [
+     "bark louse",
+     "birch bark"
+    ]
+   }
+  },
+  {
+   "key": "B1:valve",
+   "en": "valve",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "клапан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Such a device that admits fuel and air into the cylinder of an internal combustion engine, or one that allows combustion gases to exit",
+     "ru": "клапан",
+     "ex": "In nearly all internal combustion engines, the valves are of the poppet type."
+    },
+    {
+     "pos": "noun",
+     "def": "control consisting of a mechanical device for controlling the flow of a fluid",
+     "ru": null,
+     "ex": "open the valve"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the leaves of a folding door or of a window sash",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To control (flow) by means of a valve",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "stop valve",
+     "head valve",
+     "side valve",
+     "check valve",
+     "close the valve"
+    ]
+   }
+  },
+  {
+   "key": "B1:get well",
+   "en": "get well",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "поправиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To recover from an illness or injury",
+     "ru": "поправиться"
+    },
+    {
+     "pos": "phrase",
+     "def": "To recover from financial straits",
+     "ru": null,
+     "ex": "With a single blockbuster, the studio got well."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bundle",
+   "en": "bundle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пачка; связка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bundle is a stack of objects that are held together by wrapping or tying them",
+     "ru": "пачка; связка",
+     "ex": "a bundle of straw or of paper"
+    },
+    {
+     "pos": "noun",
+     "def": "A bundle is a package that is wrapped or tied together so that it is easier to carry",
+     "ru": "пакет; свёрток"
+    },
+    {
+     "pos": "noun",
+     "def": "A bundle is a stack of money",
+     "ru": "пачка",
+     "ex": "The inventor of that gizmo must have made a bundle."
+    },
+    {
+     "pos": "noun",
+     "def": "A group of products or services sold together as a unit",
+     "ru": null,
+     "ex": "This software bundle includes a wordprocessor, a spreadsheet, and two games."
+    },
+    {
+     "pos": "verb",
+     "def": "When you bundle things, you wrap or tie them together",
+     "ru": "связывать в узел"
+    },
+    {
+     "pos": "verb",
+     "def": "make into a bundle",
+     "ru": "утепляться; утеплиться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "package",
+     "packet",
+     "parcel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bundle together",
+     "hair bundle",
+     "bundle branch",
+     "sacred bundle",
+     "bundle of joy"
+    ]
+   }
+  },
+  {
+   "key": "B1:nice guy",
+   "en": "nice guy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "добряк; славный парень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see nice, guy",
+     "ru": "добряк",
+     "ex": "Michael may seem a bit rough around the edges, but he really is a nice guy."
+    },
+    {
+     "pos": "noun",
+     "def": "An inoffensive adult male who desires romantic companionship but who is too bland and uninspiring to be attractive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:superhero",
+   "en": "superhero",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "супергерой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A superhero is a good person who has special powers and does heroic things",
+     "ru": "супергерой"
+    },
+    {
+     "pos": "noun",
+     "def": "A particularly renowned real-world hero, or one who has seemingly impossible abilities",
+     "ru": null,
+     "ex": "The power is out but you're watching TV? You must be a superhero."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "supervillain"
+    ],
+    "fam": [
+     "super",
+     "hero"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bullying",
+   "en": "bullying",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "травля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "repeatedly hurting or frightening someone who finds it hard to defend themselves",
+     "ru": "травля"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:polar",
+   "en": "polar",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "полярный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Polar ice, regions, animals, etc. are those near or related to the north or south pole",
+     "ru": "полярный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a coordinate system, specifying the location of a point in a plane by using a radius and an angle",
+     "ru": "полярный"
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by opposite extremes; completely opposed",
+     "ru": null,
+     "ex": "polar viewpoints"
+    },
+    {
+     "pos": "adj",
+     "def": "located at or near or coming from the earth's poles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A polar is the line that joins the tangents drawn to meet a curve from a point",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "polarization",
+     "polarize"
+    ],
+    "coll": [
+     "polar night",
+     "polar body",
+     "polar question",
+     "polar star",
+     "polar bears",
+     "polar ice",
+     "polar opposites",
+     "polar regions"
+    ]
+   }
+  },
+  {
+   "key": "B2:broke",
+   "en": "broke",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "безденежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Without any money, penniless",
+     "ru": "безденежный",
+     "ex": "dead broke; flat broke"
+    },
+    {
+     "pos": "adj",
+     "def": "Financially ruined, bankrupt",
+     "ru": null,
+     "ex": "He was broke after spending all his money into video games."
+    },
+    {
+     "pos": "adj",
+     "def": "Demoted, deprived of a commission",
+     "ru": null,
+     "ex": "He was broke and rendered unfit to serve His Majesty at sea."
+    },
+    {
+     "pos": "noun",
+     "def": "Paper or board that is discarded and repulped during the manufacturing process",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a broker; to transact business for another; synonym of broker",
+     "ru": null,
+     "ex": "Agents broking with various other carriers can offer additional options."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bust"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "stone broke",
+     "go for broke",
+     "broke your heart",
+     "broke the vase"
+    ]
+   }
+  },
+  {
+   "key": "B2:intrigue",
+   "en": "intrigue",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "интрига",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An intrigue is when someone plots (plans) to do something in a secret and complicated way; a conspiracy, secret scheme",
+     "ru": "интрига",
+     "ex": "His betrayal was the beginning of a complex intrigue intended to give him control of the company."
+    },
+    {
+     "pos": "noun",
+     "def": "The plot of a play, poem or romance; the series of complications in which a writer involves their imaginary characters",
+     "ru": "сюжет; фабула",
+     "ex": "The story's intrigue was boring and reminiscent of a thousand better movies."
+    },
+    {
+     "pos": "noun",
+     "def": "A desire to understand something; interest or fascination",
+     "ru": null,
+     "ex": "Your idea has aroused my intrigue."
+    },
+    {
+     "pos": "verb",
+     "def": "To conceive or carry out a secret plan intended to harm; to form a plot or scheme",
+     "ru": "строить козни; замышлять"
+    },
+    {
+     "pos": "verb",
+     "def": "If something or someone intrigues you, it interests you",
+     "ru": "интриговать; заинтриговать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "political intrigue",
+     "a web of intrigue"
+    ]
+   }
+  },
+  {
+   "key": "B2:expel",
+   "en": "expel",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "исключать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To remove from membership",
+     "ru": "исключать",
+     "ex": "He was expelled from school multiple times for disruptive behaviour."
+    },
+    {
+     "pos": "verb",
+     "def": "If someone or something is expelled, they are thrown out; they are ejected; it erupted",
+     "ru": "вытолкнуть; выталкивать"
+    },
+    {
+     "pos": "verb",
+     "def": "If someone expels a person, they force them to leave a country; they deport them",
+     "ru": "депортировать; высылать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "impel"
+    ],
+    "fam": [],
+    "coll": [
+     "expel a student",
+     "expel air",
+     "expel diplomats"
+    ]
+   }
+  },
+  {
+   "key": "B2:old age",
+   "en": "old age",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "старость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The latter part of life, when one is an older adult; especially, the years from age 65 onward",
+     "ru": "старость",
+     "ex": "People often become hard of hearing in old age."
+    },
+    {
+     "pos": "noun",
+     "def": "A cause of death representing natural death through the expected accumulation of health problems in advanced age",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "age",
+     "years"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mammal",
+   "en": "mammal",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "млекопитающее",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mammal is one member of a large group of animals with warm blood, fur, and milk production abilities",
+     "ru": "млекопитающее"
+    },
+    {
+     "pos": "noun",
+     "def": "A vertebrate with three bones in the inner ear and one in the jaw",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mammalian"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "small mammal",
+     "marine mammal"
+    ]
+   }
+  },
+  {
+   "key": "B2:above all",
+   "en": "above all",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "прежде всего",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Of prime importance; before anything else; especially",
+     "ru": "прежде всего"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:beetle",
+   "en": "beetle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "жук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "insect having biting mouthparts and front wings modified to form horny covers overlying the membranous rear wings",
+     "ru": "жук"
+    },
+    {
+     "pos": "noun",
+     "def": "A game of chance in which players attempt to complete a drawing of a beetle, different dice rolls allowing them to add the various body parts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of mallet with a large wooden head, used to drive wedges, beat pavements, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A machine in which fabrics are subjected to a hammering process while passing over rollers, as in cotton mills; a beetling machine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move (away) quickly, to scurry away",
+     "ru": null,
+     "ex": "He beetled off on his vacation."
+    },
+    {
+     "pos": "verb",
+     "def": "To loom over; to extend or jut (above)",
+     "ru": null,
+     "ex": "The heavy chimney beetled over the thatched roof."
+    },
+    {
+     "pos": "adj",
+     "def": "jutting or overhanging",
+     "ru": null,
+     "ex": "beetle brows"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bug"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beetle drive"
+    ]
+   }
+  },
+  {
+   "key": "B2:way to go",
+   "en": "way to go",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "молодец",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An expression of congratulations, encouragement, or approval",
+     "ru": "молодец",
+     "ex": "The team finished ahead of schedule and under budget. Way to go!"
+    },
+    {
+     "pos": "noun",
+     "def": "A route, course of action; a preferred decision or choice",
+     "ru": null,
+     "ex": "They are about the same quality, so if you can get a discount on the color you like, that would be the way to go."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shepherd",
+   "en": "shepherd",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пастух",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shepherd manages a herd of sheep",
+     "ru": "пастух"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who watches over, looks after, or guides somebody",
+     "ru": "пастырь"
+    },
+    {
+     "pos": "noun",
+     "def": "A male sheep tender",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A male watcher/guardian/guider/leader",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To watch over; to guide",
+     "ru": "руководить"
+    },
+    {
+     "pos": "verb",
+     "def": "To obstruct an opponent from getting to the ball, either when a teammate has it or is going for it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pastor"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "shepherd king",
+     "chief shepherd",
+     "shepherd dog",
+     "shepherd tree",
+     "old shepherd",
+     "shepherd boy"
+    ]
+   }
+  },
+  {
+   "key": "C1:burn down",
+   "en": "burn down",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "сгореть дотла",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To burn completely, so that nothing remains",
+     "ru": "сгореть дотла",
+     "ex": "A fire which started in the bedroom caused the cottage to burn down."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To cause (a structure) to burn to nothing",
+     "ru": null,
+     "ex": "The police are hoping to find the people who burned down the cottage."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

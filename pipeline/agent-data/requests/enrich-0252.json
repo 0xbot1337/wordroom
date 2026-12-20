@@ -1,0 +1,715 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:politely",
+   "en": "politely",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "вежливо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done politely, it is done in a polite way",
+     "ru": "вежливо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "impolitely"
+    ],
+    "fam": [
+     "polite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:honesty",
+   "en": "honesty",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "честность; искренность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An honesty is a kind of plant",
+     "ru": "честность; искренность",
+     "ex": "academic / artistic / emotional / intellectual honesty"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various crucifers in the genus Lunaria, several of which are grown as ornamentals, particularly annual honesty (Lunaria annua)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "honestness"
+    ],
+    "ant": [
+     "dishonesty"
+    ],
+    "fam": [
+     "honest"
+    ],
+    "coll": [
+     "honesty box",
+     "annual honesty",
+     "honesty bar",
+     "intellectual honesty"
+    ]
+   }
+  },
+  {
+   "key": "B1:comet",
+   "en": "comet",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "комета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(astronomy) a relatively small extraterrestrial body consisting of a frozen mass that travels around the sun in a highly elliptical orbit",
+     "ru": "комета"
+    },
+    {
+     "pos": "noun",
+     "def": "A celestial phenomenon with the appearance of such a body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several species of hummingbird found in the Andes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "great comet",
+     "dead comet",
+     "comet tail"
+    ]
+   }
+  },
+  {
+   "key": "B1:thankful",
+   "en": "thankful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "благодарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "feeling or showing gratitude",
+     "ru": "благодарный",
+     "ex": "I'm thankful that you helped me out today. How can I ever repay you?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grateful"
+    ],
+    "ant": [
+     "thankless"
+    ],
+    "fam": [
+     "thankfully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:babysit",
+   "en": "babysit",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "няньчиться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you babysit a child, you watch or tend to them for a period of time",
+     "ru": "няньчиться",
+     "ex": "My daughter is babysitting for the Morgans at number ten, who are going out on a date night."
+    },
+    {
+     "pos": "verb",
+     "def": "To watch or attend anything or anyone more closely than ought to be needed; to have to help or coax too much",
+     "ru": "няньчиться",
+     "ex": "He left me to babysit the new guy while he got some work done."
+    },
+    {
+     "pos": "verb",
+     "def": "To watch or tend a thing or process without normally intervening in it, e.g. as a precaution should an emergency happen",
+     "ru": null,
+     "ex": "The reaction takes several hours, so we leave a graduate student to babysit it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "babysit your kids"
+    ]
+   }
+  },
+  {
+   "key": "B1:affiliate",
+   "en": "affiliate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "присоединяться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To attach (to) or unite (with); to receive into a society as a member, and initiate into its mysteries, plans, etc",
+     "ru": "присоединяться"
+    },
+    {
+     "pos": "verb",
+     "def": "To adopt; to receive into a family as one's offspring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fix the paternity of",
+     "ru": null,
+     "ex": "to affiliate the child to (or on or upon) one man rather than another"
+    },
+    {
+     "pos": "verb",
+     "def": "to bring or receive into close connection; to ally",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An affiliate is someone or something that is associated with or a member of something",
+     "ru": null,
+     "ex": "Our local TV channel is an affiliate of NBC."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "associate",
+     "consort",
+     "combine"
+    ],
+    "ant": [],
+    "fam": [
+     "affiliation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vault",
+   "en": "vault",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "свод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An arched masonry structure supporting and forming a ceiling, whether freestanding or forming part of a larger building",
+     "ru": "свод",
+     "ex": "The decoration of the vault of Sainte-Chapelle was much brighter before its 19th-century restoration."
+    },
+    {
+     "pos": "noun",
+     "def": "a burial chamber (usually underground)",
+     "ru": "склеп",
+     "ex": "Family members had been buried in the vault for centuries."
+    },
+    {
+     "pos": "noun",
+     "def": "Any cellar or underground storeroom",
+     "ru": "подвал; погреб"
+    },
+    {
+     "pos": "noun",
+     "def": "Any arched ceiling or roof",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person vaults over a wall, they jump or leap over it",
+     "ru": "перепрыгивать",
+     "ex": "The fugitive vaulted over the fence to escape."
+    },
+    {
+     "pos": "verb",
+     "def": "To build as, or cover with a vault",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "vault toilet"
+    ]
+   }
+  },
+  {
+   "key": "B1:anyways",
+   "en": "anyways",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "в любом случае",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Anyway, anyhow, in any case",
+     "ru": "в любом случае"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "anyway",
+     "anyhow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cannabis",
+   "en": "cannabis",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "конопля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cannabis is a type of plant from Central Asia",
+     "ru": "конопля"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of drug taken from the cannabis plant parts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The purified and decarboxylated resin of the cannabis plant used for medicinal purposes rather than for any intoxicating effects",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hemp",
+     "marijuana"
+    ],
+    "ant": [],
+    "fam": [
+     "cannabinoid"
+    ],
+    "coll": [
+     "medical cannabis",
+     "cannabis use disorder"
+    ]
+   }
+  },
+  {
+   "key": "B1:right hand",
+   "en": "right hand",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "правая рука",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trusted assistant",
+     "ru": "правая рука"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "right"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:toddler",
+   "en": "toddler",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ребёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A toddler is a very young child, about two or three years old",
+     "ru": "ребёнок",
+     "ex": "I can't believe Vanessa's baby is now a toddler already!"
+    },
+    {
+     "pos": "noun",
+     "def": "One unsteady on their feet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "toddler seat"
+    ]
+   }
+  },
+  {
+   "key": "B1:good life",
+   "en": "good life",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "благополучная жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A way of living that is morally good, often one that is healthy and simple",
+     "ru": "благополучная жизнь",
+     "ex": "The couple lived the good life on a remote farm."
+    },
+    {
+     "pos": "noun",
+     "def": "A life of material comforts and luxuries",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:long term",
+   "en": "long term",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "долгосрочная перспектива",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The longer period, dealing with more than the short-term effects or concerns",
+     "ru": "долгосрочная перспектива"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:go bad",
+   "en": "go bad",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "портиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To spoil, rot, or otherwise become unusable due to age or storage conditions",
+     "ru": "портиться"
+    },
+    {
+     "pos": "phrase",
+     "def": "to cease to be reputable and instead become delinquent, criminal, immoral, corrupt or poorly behaved",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "To become unsafe",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "go",
+     "break",
+     "die",
+     "fail"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:renovation",
+   "en": "renovation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ремонт; обновление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A renovation is the process of changing or fixing a building to make it look newer and better",
+     "ru": "ремонт; обновление",
+     "ex": "His room was currently under renovation."
+    },
+    {
+     "pos": "noun",
+     "def": "A regeneration",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "overhaul",
+     "redevelopment",
+     "restoration"
+    ],
+    "ant": [],
+    "fam": [
+     "renovate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:foam",
+   "en": "foam",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Foam is a substance that is full of bubbles",
+     "ru": "пена"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of small bubbles created when the surface of a body of water is moved by tides, wind, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a mass of small bubbles formed in or on a liquid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something foams, it form or gives off foam",
+     "ru": "пениться"
+    },
+    {
+     "pos": "verb",
+     "def": "To coat or cover with foam",
+     "ru": null,
+     "ex": "It used to be common practice to foam the runway prior to an emergency landing, in case a fuel-fed fire occurred."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "froth"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "foam up",
+     "foam party",
+     "foam board",
+     "foam roller"
+    ]
+   }
+  },
+  {
+   "key": "B2:scoop",
+   "en": "scoop",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "совок; ковш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any cup-shaped or bowl-shaped tool, usually with a handle, used to lift and move loose or soft solid material",
+     "ru": "совок; ковш",
+     "ex": "She kept a scoop in the dog food."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of scooping, or taking with a scoop or ladle; a motion with a scoop, as in dipping or shovelling",
+     "ru": "зачерпывание",
+     "ex": "with a quick scoop, she fished the frog out of the pond."
+    },
+    {
+     "pos": "noun",
+     "def": "A scoop is a news story that is released before others release it",
+     "ru": "горячая новость",
+     "ex": "He listened carefully, in hopes of getting the scoop on the debate."
+    },
+    {
+     "pos": "noun",
+     "def": "The amount or volume of loose or solid material held by a particular scoop",
+     "ru": null,
+     "ex": "Use one scoop of coffee for each pot."
+    },
+    {
+     "pos": "verb",
+     "def": "If you scoop something, you move it using a scoop",
+     "ru": "собирать; сгребать",
+     "ex": "He used both hands to scoop water and splash it on his face."
+    },
+    {
+     "pos": "verb",
+     "def": "To make hollow; to dig out",
+     "ru": null,
+     "ex": "I tried scooping a hole in the sand with my fingers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dip",
+     "bail"
+    ],
+    "ant": [
+     "hill"
+    ],
+    "fam": [],
+    "coll": [
+     "scoop in",
+     "scoop up",
+     "scoop out",
+     "scoop shot"
+    ]
+   }
+  },
+  {
+   "key": "B2:grenade",
+   "en": "grenade",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "граната",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grenade is a hand-held military bomb that has a timed fuse",
+     "ru": "граната"
+    },
+    {
+     "pos": "noun",
+     "def": "A charge similar to a fireball, and made of a disc-shaped bomb shell, but with only one set of flames at the top",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use grenade(s) upon",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grenadier",
+     "grenadine"
+    ],
+    "coll": [
+     "fire grenade"
+    ]
+   }
+  },
+  {
+   "key": "B2:rant",
+   "en": "rant",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "тирада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A criticism done by ranting",
+     "ru": "тирада"
+    },
+    {
+     "pos": "noun",
+     "def": "A wild, emotional, and sometimes incoherent articulation",
+     "ru": "гневная тирада"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of dance step usually performed in clogs, and particularly (but not exclusively) associated with the English North West Morris tradition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To speak or shout at length in uncontrollable anger",
+     "ru": "негодовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To disseminate one's own opinions in a—typically—one-sided, strong manner",
+     "ru": null,
+     "ex": "Harry was ranting about his boss again, but nobody paid any attention."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rant and rave"
+    ]
+   }
+  },
+  {
+   "key": "B1:lose control",
+   "en": "lose control",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "терять контроль",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To become unable to control one's emotions or actions; to abandon rationality or reason",
+     "ru": "терять контроль",
+     "ex": "When he said that she lost control, and punched him in the nose."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

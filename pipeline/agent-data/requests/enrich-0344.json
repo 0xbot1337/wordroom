@@ -1,0 +1,935 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:dock",
+   "en": "dock",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "причал; пирс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of certain coarse weedy plants with long taproots, sometimes used as table greens or in folk medicine",
+     "ru": "причал; пирс"
+    },
+    {
+     "pos": "noun",
+     "def": "A burdock plant, or the leaves of that plant",
+     "ru": "лопух; репей"
+    },
+    {
+     "pos": "noun",
+     "def": "a short or shortened tail of certain animals",
+     "ru": "репица"
+    },
+    {
+     "pos": "noun",
+     "def": "A leather case used to cover the clipped or cut tail of a horse",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "deduct from someone's wages",
+     "ru": "сокращать; урезать",
+     "ex": "Her wages were docked by ten dollars."
+    },
+    {
+     "pos": "verb",
+     "def": "To cut off, bar, or destroy",
+     "ru": "подрезать; укорачивать",
+     "ex": "to dock an entail"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "docker",
+     "dockyard"
+    ],
+    "coll": [
+     "dry dock",
+     "bitter dock",
+     "dock worker"
+    ]
+   }
+  },
+  {
+   "key": "B2:overtime",
+   "en": "overtime",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "сверхурочно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Exceeding regular working hours",
+     "ru": "сверхурочно"
+    },
+    {
+     "pos": "adv",
+     "def": "Beyond the normal or usual extent",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Working time outside of one's regular hours",
+     "ru": "сверхурочная работа; сверхурочное время",
+     "ex": "Workers are usually paid extra for working overtime."
+    },
+    {
+     "pos": "noun",
+     "def": "An overtime is an extra period of time that is played when two teams end regulation (the normal number of periods) tied",
+     "ru": "дополнительное время; овертайм",
+     "ex": "That last-second shot ties the game 99-99 and sends it to overtime!"
+    },
+    {
+     "pos": "verb",
+     "def": "To measure something incorrectly, as taking more time than it actually did",
+     "ru": "передерживать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "ban overtime",
+     "overtime ban"
+    ]
+   }
+  },
+  {
+   "key": "B2:mortal",
+   "en": "mortal",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "смертный; смертельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone or something that is mortal can age, be injured, die, or disappear",
+     "ru": "смертный; смертельный"
+    },
+    {
+     "pos": "adj",
+     "def": "causing or capable of causing death",
+     "ru": "смертельный"
+    },
+    {
+     "pos": "adj",
+     "def": "subject to death",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Fatally vulnerable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A human; someone susceptible to death",
+     "ru": "смертный",
+     "ex": "Her wisdom was beyond that of a mere mortal."
+    },
+    {
+     "pos": "adv",
+     "def": "Mortally; enough to cause death",
+     "ru": null,
+     "ex": "It's mortal cold out there."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "immortal",
+     "vital",
+     "everlasting",
+     "natal"
+    ],
+    "fam": [
+     "mortality"
+    ],
+    "coll": [
+     "mortal combat",
+     "mortal sin",
+     "mortal coil",
+     "mere mortal"
+    ]
+   }
+  },
+  {
+   "key": "B2:conductor",
+   "en": "conductor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кондуктор; дирижёр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who takes tickets on public transportation and also helps passengers",
+     "ru": "кондуктор; дирижёр",
+     "ex": "train conductor"
+    },
+    {
+     "pos": "noun",
+     "def": "One who conducts or leads; a guide; a director",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conductor is a person who controls the tempo of an orchestra",
+     "ru": "дирижёр"
+    },
+    {
+     "pos": "noun",
+     "def": "A conductor is a substance that can conduct electricity and/or heat",
+     "ru": "проводник"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "director",
+     "music director"
+    ],
+    "ant": [
+     "insulator"
+    ],
+    "fam": [
+     "conduct",
+     "superconductor"
+    ],
+    "coll": [
+     "lightning conductor"
+    ]
+   }
+  },
+  {
+   "key": "B2:nursery",
+   "en": "nursery",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ясли; детская",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a child's room for a baby",
+     "ru": "ясли; детская"
+    },
+    {
+     "pos": "noun",
+     "def": "An institution for small children who not yet have begun primary school during daytime (when their parents work); a daycare centre",
+     "ru": "детский сад; ясли"
+    },
+    {
+     "pos": "noun",
+     "def": "A nursery is place where babies are kept",
+     "ru": "ясли; рассадник"
+    },
+    {
+     "pos": "noun",
+     "def": "The first year of pre-school",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "baby's room"
+    ],
+    "ant": [],
+    "fam": [
+     "nurse"
+    ],
+    "coll": [
+     "nursery school",
+     "nursery rhyme"
+    ]
+   }
+  },
+  {
+   "key": "B2:collector",
+   "en": "collector",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коллекционер; сборщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A collector is somebody who collects things, usually things that are rare and interesting",
+     "ru": "коллекционер; сборщик",
+     "ex": "She is an avid collector of nineteenth-century postage stamps."
+    },
+    {
+     "pos": "noun",
+     "def": "The amplified terminal on a bipolar junction transistor",
+     "ru": "коллектор"
+    },
+    {
+     "pos": "noun",
+     "def": "A debt collector is somebody who tries to make people pay their debts when payment is late",
+     "ru": null,
+     "ex": "She works for the government as a tax collector."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who collects things",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "aggregator"
+    ],
+    "ant": [],
+    "fam": [
+     "collect"
+    ],
+    "coll": [
+     "coin collector",
+     "garbage collector"
+    ]
+   }
+  },
+  {
+   "key": "B2:disguise",
+   "en": "disguise",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "маскировка; маска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Disguise is a thing (e.g. clothing) used to hide one's identity or pretend to be another",
+     "ru": "маскировка; маска",
+     "ex": "A cape and moustache completed his disguise."
+    },
+    {
+     "pos": "noun",
+     "def": "The appearance of something on the outside which masks what’s beneath",
+     "ru": "маскировка",
+     "ex": "old ideas in a new guise"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or state of disguising, notably as a ploy",
+     "ru": null,
+     "ex": "Any disguise may expose soldiers to be deemed enemy spies."
+    },
+    {
+     "pos": "verb",
+     "def": "To change the appearance of (a person or thing) so as to hide, or to assume an identity",
+     "ru": "маскироваться; замаскироваться",
+     "ex": "Spies often disguise themselves."
+    },
+    {
+     "pos": "verb",
+     "def": "To not reveal (something secret)",
+     "ru": "скрыть; скрывать",
+     "ex": "He disguised his true intentions."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "camouflage",
+     "mask",
+     "pretense"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a blessing in disguise"
+    ]
+   }
+  },
+  {
+   "key": "B2:unconscious",
+   "en": "unconscious",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "без сознания; неосознанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is unconscious, the person is not awake, almost asleep, unaware",
+     "ru": "без сознания; неосознанный",
+     "ex": "After the anesthetist administered the general anesthetic the patient was unconscious."
+    },
+    {
+     "pos": "adj",
+     "def": "Without directed thought or awareness",
+     "ru": "подсознательный",
+     "ex": "My sudden fright was an unconscious response."
+    },
+    {
+     "pos": "adj",
+     "def": "without conscious volition",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That part of mind that is not consciously perceived",
+     "ru": "подсознательное"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "conscious",
+     "responsive"
+    ],
+    "fam": [
+     "unconsciousness",
+     "unconsciously"
+    ],
+    "coll": [
+     "he's unconscious"
+    ]
+   }
+  },
+  {
+   "key": "B2:manual",
+   "en": "manual",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "ручной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is manual, it is done with the hands or through physical work",
+     "ru": "ручной"
+    },
+    {
+     "pos": "adj",
+     "def": "Performed by a human rather than a machine",
+     "ru": null,
+     "ex": "The teacher urged the students to do a manual check, because some errors aren't picked up by the spell checker."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to the hands",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A booklet that instructs on the usage of a particular machine or product",
+     "ru": "руководство; инструкция",
+     "ex": "The dishwasher isn't working; can you remember where we put the manual?"
+    },
+    {
+     "pos": "noun",
+     "def": "A manual transmission; a gearbox, especially of a motorized vehicle, shifted by the operator",
+     "ru": "ручная трансмиссия; ручная коробка передач",
+     "ex": "Tom's transmission shop can fix both manuals and automatics."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "textbook"
+    ],
+    "ant": [
+     "automatic"
+    ],
+    "fam": [
+     "manually"
+    ],
+    "coll": [
+     "manual work",
+     "love manual"
+    ]
+   }
+  },
+  {
+   "key": "B2:overlap",
+   "en": "overlap",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "нахлёст; перекрытие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of overlapping. The amount that two things overlap on each other",
+     "ru": "нахлёст; перекрытие"
+    },
+    {
+     "pos": "noun",
+     "def": "The payment of a spouse's or other dependant's annuity benefits concurrently with the member's benefits, on death of the member during the guarantee period",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a situation in the game where an attacking line has more players in it than the defensive line coming to meet it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "extend over and cover a part of",
+     "ru": "накрывать; перекрывать",
+     "ex": "The mouse-mat overlapped the edge of the desk."
+    },
+    {
+     "pos": "verb",
+     "def": "To have an area, range, character or function in common",
+     "ru": "пересекаться",
+     "ex": "The two maps overlapped at the east and west edges."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "intersection",
+     "convergence"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exotic",
+   "en": "exotic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "экзотичный; экзотический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is foreign, with the connotation of excitingly foreign",
+     "ru": "экзотичный; экзотический",
+     "ex": "an exotic appearance"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is exotic, it is not native to the ecosystem",
+     "ru": "экзотический"
+    },
+    {
+     "pos": "adj",
+     "def": "extraterrestial, alien",
+     "ru": null,
+     "ex": "exotic materials"
+    },
+    {
+     "pos": "adj",
+     "def": "Unusual to keep or undomesticated",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organism that is exotic to an environment; an introduced species",
+     "ru": "экзот"
+    },
+    {
+     "pos": "noun",
+     "def": "A person not native to a particular area; a foreigner",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "alien"
+    ],
+    "ant": [],
+    "fam": [
+     "exoticness",
+     "exotically"
+    ],
+    "coll": [
+     "exotic star",
+     "exotic species",
+     "exotic dancer",
+     "exotic sphere"
+    ]
+   }
+  },
+  {
+   "key": "B2:rejection",
+   "en": "rejection",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "отказ; неприятие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rejection is the act of rejecting someone or something",
+     "ru": "отказ; неприятие",
+     "ex": "My offer was met with rejection"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being rejected",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A blocked shot",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An immune reaction of a host organism to a foreign biological tissue, such as in an organ transplant",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "acceptance"
+    ],
+    "fam": [
+     "reject"
+    ],
+    "coll": [
+     "mental rejection"
+    ]
+   }
+  },
+  {
+   "key": "B2:adore",
+   "en": "adore",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обожать; боготворить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To love with one's entire heart and soul; regard with deep respect and affection",
+     "ru": "обожать; боготворить",
+     "ex": "It is obvious to everyone that Gerry adores Heather."
+    },
+    {
+     "pos": "verb",
+     "def": "To worship",
+     "ru": "поклоняться; боготворить"
+    },
+    {
+     "pos": "verb",
+     "def": "To be very fond of",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fancy",
+     "cherish",
+     "praise",
+     "worship",
+     "love"
+    ],
+    "ant": [
+     "disdain"
+    ],
+    "fam": [
+     "adorable",
+     "adorer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:salon",
+   "en": "salon",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "салон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "elegant sitting room where guests are received",
+     "ru": "салон"
+    },
+    {
+     "pos": "noun",
+     "def": "An art gallery or exhibition; especially the Paris salon or autumn salon",
+     "ru": "галерея"
+    },
+    {
+     "pos": "noun",
+     "def": "A gathering of people for a social or intellectual meeting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A beauty salon or similar establishment",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "hall",
+     "lounge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beauty salon",
+     "nail salon"
+    ]
+   }
+  },
+  {
+   "key": "B2:last minute",
+   "en": "last minute",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "в последнюю минуту",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An arbitrary (non-specific) point in time, too close to a deadline to reasonably begin a critical task",
+     "ru": "в последнюю минуту",
+     "ex": "I like to do everything at the last minute. It does tend to make me late for things, though."
+    },
+    {
+     "pos": "adj",
+     "def": "Very close to a deadline",
+     "ru": null,
+     "ex": "That last minute revision really paid off in the exam!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:underestimate",
+   "en": "underestimate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "недооценить; недооценивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make too low an estimate of",
+     "ru": "недооценить; недооценивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To perceive or expect (someone or something) to be less significant or difficult than it actually is",
+     "ru": null,
+     "ex": "I totally underestimated the task."
+    },
+    {
+     "pos": "noun",
+     "def": "An estimate that is too low",
+     "ru": "недооценка"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "undervalue"
+    ],
+    "ant": [
+     "overestimate",
+     "overstate",
+     "overdo"
+    ],
+    "fam": [
+     "underestimation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:weave",
+   "en": "weave",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "узор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "­A type or way of weaving",
+     "ru": "узор",
+     "ex": "That rug has a very tight weave."
+    },
+    {
+     "pos": "noun",
+     "def": "Human or artificial hair that is worn to change your appearance, either in addition to or by covering the natural hair altogether",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form something by passing lengths or strands of material over and under one another",
+     "ru": "ткать; соткать",
+     "ex": "This loom weaves yarn into cloth."
+    },
+    {
+     "pos": "verb",
+     "def": "To spin a cocoon or a web",
+     "ru": "плести; сплести",
+     "ex": "Spiders weave beautiful but deadly webs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "weaver",
+     "interweave"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dye",
+   "en": "dye",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "краска; краситель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a usually soluble substance for staining or coloring e.g. fabrics or hair",
+     "ru": "краска; краситель"
+    },
+    {
+     "pos": "noun",
+     "def": "Any hue or color",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you dye a fabric, you color it with dye",
+     "ru": "красить",
+     "ex": "You look different. Have you had your hair dyed?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dyestuff",
+     "coloring",
+     "pigment"
+    ],
+    "ant": [
+     "bleach"
+    ],
+    "fam": [],
+    "coll": [
+     "lac dye",
+     "acid dye",
+     "hair dye"
+    ]
+   }
+  },
+  {
+   "key": "B2:goat",
+   "en": "goat",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "коза; козёл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The meat of these animals",
+     "ru": "коза; козёл"
+    },
+    {
+     "pos": "noun",
+     "def": "Any ruminant of the genus Capra",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A scapegoat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is not easily understood by a speech recognition system; contrasted with sheep",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To allow goats to feed on",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To scapegoat",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "caprine animal"
+    ],
+    "ant": [],
+    "fam": [
+     "goatee"
+    ],
+    "coll": [
+     "goat cheese"
+    ]
+   }
+  },
+  {
+   "key": "B2:cooperative",
+   "en": "cooperative",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "готовый к сотрудничеству; кооперативный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "In a cooperative effort, project, etc., a number of people work together to do something",
+     "ru": "готовый к сотрудничеству; кооперативный",
+     "ex": "The patient was rarely cooperative, and tended to refuse treatment."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to a cooperative or cooperatives",
+     "ru": "кооперативный"
+    },
+    {
+     "pos": "adj",
+     "def": "Involving cooperation between individuals or parties",
+     "ru": null,
+     "ex": "a cooperative game"
+    },
+    {
+     "pos": "noun",
+     "def": "A cooperative is a type of business that is owned by the people working there or by its customers",
+     "ru": "кооператив; товарищество"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "united"
+    ],
+    "ant": [
+     "uncooperative",
+     "competitive",
+     "adversarial"
+    ],
+    "fam": [
+     "cooperate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

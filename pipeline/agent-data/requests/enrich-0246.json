@@ -1,0 +1,881 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:light bulb",
+   "en": "light bulb",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "лампочка; лампа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bulb-shaped object usually made of glass and metal that gives off light when given electricity",
+     "ru": "лампочка; лампа"
+    },
+    {
+     "pos": "noun",
+     "def": "An article that resembles such a bulb and converts electricity to light by any process",
+     "ru": null,
+     "ex": "a fluorescent light bulb"
+    },
+    {
+     "pos": "noun",
+     "def": "Used in reference to the sudden arrival of a realization, an inspiration, an idea, or the like",
+     "ru": null,
+     "ex": "a light-bulb moment"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bulb"
+    ],
+    "ant": [],
+    "fam": [
+     "light"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pair of scissors",
+   "en": "pair of scissors",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ножницы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an edge tool having two crossed pivoting blades",
+     "ru": "ножницы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "scissors"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:composition",
+   "en": "composition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "состав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The general makeup of a thing or person",
+     "ru": "состав"
+    },
+    {
+     "pos": "noun",
+     "def": "A mixture or compound; the result of composing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The parts that make up something",
+     "ru": "соединение; составление"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of putting together; assembly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "composite",
+     "constitution"
+    ],
+    "ant": [],
+    "fam": [
+     "compose",
+     "decomposition"
+    ],
+    "coll": [
+     "composition book",
+     "composition metal",
+     "chemical composition",
+     "composition fee"
+    ]
+   }
+  },
+  {
+   "key": "B1:inquiry",
+   "en": "inquiry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "запрос",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inquiry is a request for information",
+     "ru": "запрос"
+    },
+    {
+     "pos": "noun",
+     "def": "a search for knowledge",
+     "ru": null,
+     "ex": "Scientific inquiry"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "research",
+     "question",
+     "query"
+    ],
+    "ant": [],
+    "fam": [
+     "inquire"
+    ],
+    "coll": [
+     "hard inquiry",
+     "domestic inquiry",
+     "soft inquiry",
+     "disciplinary inquiry"
+    ]
+   }
+  },
+  {
+   "key": "B1:guidance",
+   "en": "guidance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "руководство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or process of guiding",
+     "ru": "руководство"
+    },
+    {
+     "pos": "noun",
+     "def": "Guidance is the advice or counselling on a topic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Guidance is any process or system that controls the way a vehicle, missile etc, travels",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "direction",
+     "counsel",
+     "orientation",
+     "counseling"
+    ],
+    "ant": [],
+    "fam": [
+     "guide"
+    ],
+    "coll": [
+     "space guidance",
+     "marriage guidance",
+     "command guidance",
+     "guidance counselor"
+    ]
+   }
+  },
+  {
+   "key": "B1:prominent",
+   "en": "prominent",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "выступающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Standing out, or projecting; jutting; protuberant",
+     "ru": "выступающий",
+     "ex": "The bird was perching on the prominent ledge at the top of the rocks"
+    },
+    {
+     "pos": "adj",
+     "def": "conspicuous in position or importance",
+     "ru": "заметный",
+     "ex": "Place the slogan in a more prominent position."
+    },
+    {
+     "pos": "adj",
+     "def": "Eminent; distinguished above others",
+     "ru": "выдающийся; видный",
+     "ex": "prominent members of the press"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various moths having a conspicuous projection on the inner margin of the wings",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Nazi concentration camps, an inmate entrusted with minor supervisory duties and rewarded with perquisites",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "outstanding",
+     "salient",
+     "striking",
+     "spectacular"
+    ],
+    "ant": [],
+    "fam": [
+     "prominence",
+     "prominently"
+    ],
+    "coll": [
+     "prominent moth"
+    ]
+   }
+  },
+  {
+   "key": "A2:rating",
+   "en": "rating",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рейтинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An evaluation of status, especially of financial status",
+     "ru": "рейтинг",
+     "ex": "They have a poor credit rating."
+    },
+    {
+     "pos": "noun",
+     "def": "A rating is where something is on a scale of quality, popularity, value, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A number, letter, or other mark that refers to the ability of something",
+     "ru": null,
+     "ex": "He has a high chess rating."
+    },
+    {
+     "pos": "noun",
+     "def": "A quantitative measure of the audience of a television program",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "evaluation",
+     "valuation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "age rating",
+     "output rating"
+    ]
+   }
+  },
+  {
+   "key": "B1:outline",
+   "en": "outline",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "обвести; план",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you outline something, you are summarizing something",
+     "ru": "обвести",
+     "ex": "Wikipedia items featuring books usually outline them after giving their background."
+    },
+    {
+     "pos": "verb",
+     "def": "To draw an outline of; to describe",
+     "ru": "очерчивать; обрисовывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To optimize for size by replacing repeated code fragments with function calls",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the line that appears to bound an object",
+     "ru": "контур; очертание"
+    },
+    {
+     "pos": "noun",
+     "def": "An outline is a sketch that shows the general shape of an object",
+     "ru": "контур; очертание"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sketch"
+    ],
+    "ant": [],
+    "fam": [
+     "line"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:admission",
+   "en": "admission",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вход; признание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of admitting someone to enter",
+     "ru": "вход; признание",
+     "ex": "I request admission for two adults."
+    },
+    {
+     "pos": "noun",
+     "def": "An admission is when you admit (confess) something",
+     "ru": "приём"
+    },
+    {
+     "pos": "noun",
+     "def": "A fact, point, or statement admitted; as, admission made out of court are received in evidence",
+     "ru": "признание"
+    },
+    {
+     "pos": "noun",
+     "def": "The granting of an argument or position not fully proved; the act of acknowledging something asserted; acknowledgement; concession",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "admittance",
+     "access"
+    ],
+    "ant": [],
+    "fam": [
+     "admit",
+     "readmission"
+    ],
+    "coll": [
+     "open admission",
+     "legacy admission",
+     "request for admission"
+    ]
+   }
+  },
+  {
+   "key": "B1:preference",
+   "en": "preference",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "предпочтение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A preference is something that you like more than others",
+     "ru": "предпочтение",
+     "ex": "He has a preference for crisp wines."
+    },
+    {
+     "pos": "noun",
+     "def": "The option to so select, and the one selected",
+     "ru": "выбор; преференция",
+     "ex": "Can I keep my preferences when I upgrade to the new version of this application?"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being preferred over others",
+     "ru": "выбор; предпочтение"
+    },
+    {
+     "pos": "noun",
+     "def": "a strong liking",
+     "ru": "предпочтение"
+    },
+    {
+     "pos": "verb",
+     "def": "To give preferential treatment to; to give a preference to",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "taste",
+     "penchant",
+     "way"
+    ],
+    "ant": [],
+    "fam": [
+     "prefer",
+     "preferential"
+    ],
+    "coll": [
+     "time preference",
+     "preference share",
+     "preference stock",
+     "sexual preference"
+    ]
+   }
+  },
+  {
+   "key": "B1:limitation",
+   "en": "limitation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ограничение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A limitation is a restriction that is caused by something or by a certain circumstance",
+     "ru": "ограничение",
+     "ex": "Getting into his wheelchair after his amputation, it felt like a limitation you could roll in."
+    },
+    {
+     "pos": "noun",
+     "def": "A limitation is a time period after which some legal action may no longer be continued",
+     "ru": "ограничение"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being limited or restricted",
+     "ru": "ограничение"
+    },
+    {
+     "pos": "noun",
+     "def": "(law) a time period after which suits cannot be brought",
+     "ru": "срок давности",
+     "ex": "The lawyer obtained impunity by dragging his obviously guilty client's case beyond the ten-year limitation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "restriction"
+    ],
+    "ant": [],
+    "fam": [
+     "limit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:slavery",
+   "en": "slavery",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рабство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Slavery is the act of using or owning human beings as an object or as slaves, usually using them to do forced labor. It is a crime in most places in the world",
+     "ru": "рабство",
+     "ex": "abolition of slavery"
+    },
+    {
+     "pos": "noun",
+     "def": "A condition of servitude endured by a slave",
+     "ru": "рабство"
+    },
+    {
+     "pos": "noun",
+     "def": "Forced labor in general, regardless of legality",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Covered in slaver; slobbery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bondage"
+    ],
+    "ant": [],
+    "fam": [
+     "slave"
+    ],
+    "coll": [
+     "white slavery",
+     "sexual slavery",
+     "debt slavery"
+    ]
+   }
+  },
+  {
+   "key": "B1:historian",
+   "en": "historian",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "историк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A historian is a person who studies or writes about history",
+     "ru": "историк"
+    },
+    {
+     "pos": "noun",
+     "def": "One who studies or researches history",
+     "ru": "историк"
+    },
+    {
+     "pos": "noun",
+     "def": "One who recounts their own medical history",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "commentator"
+    ],
+    "ant": [],
+    "fam": [
+     "history"
+    ],
+    "coll": [
+     "family historian",
+     "social historian",
+     "media historian"
+    ]
+   }
+  },
+  {
+   "key": "B1:moreover",
+   "en": "moreover",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "кроме того; более того",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In addition to what has been said",
+     "ru": "кроме того; более того"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "furthermore",
+     "also",
+     "additionally",
+     "again",
+     "further"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:buddy",
+   "en": "buddy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "приятель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A buddy is a friend or casual acquaintance",
+     "ru": "приятель",
+     "ex": "They have been buddies since they were in school."
+    },
+    {
+     "pos": "noun",
+     "def": "A buddy is a partner for an activity",
+     "ru": null,
+     "ex": "drinking buddies"
+    },
+    {
+     "pos": "noun",
+     "def": "A workmate assigned to work closely with another",
+     "ru": null,
+     "ex": "training buddies [mentor/mentee]"
+    },
+    {
+     "pos": "noun",
+     "def": "Buddy is an informal and friendly address to a stranger",
+     "ru": null,
+     "ex": "Hey, buddy, I think you dropped this."
+    },
+    {
+     "pos": "pron",
+     "def": "A person far removed from the conversation",
+     "ru": "приятель; дружок",
+     "ex": "I found some earphones in the pocket, buddy must have been pissed."
+    },
+    {
+     "pos": "verb",
+     "def": "To assign a buddy, or partner, to",
+     "ru": "дружить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bud",
+     "mate",
+     "friend",
+     "pal",
+     "sidekick",
+     "chum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:separation",
+   "en": "separation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "разделение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Separation is the time when two things are apart and separated",
+     "ru": "разделение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or condition of two or more people being separated from one another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act or condition of a married couple living in separate homes while remaining legally married",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The place at which a division occurs",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "detachment",
+     "division",
+     "rupture",
+     "severance"
+    ],
+    "ant": [
+     "combination",
+     "union",
+     "fusion",
+     "composite"
+    ],
+    "fam": [
+     "separate"
+    ],
+    "coll": [
+     "separation pay",
+     "separation energy",
+     "legal separation",
+     "color separation"
+    ]
+   }
+  },
+  {
+   "key": "B1:bishop",
+   "en": "bishop",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "епископ; слон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An overseer of congregations: either any such overseer, generally speaking",
+     "ru": "епископ; слон"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar official or chief priest in another religion",
+     "ru": "епископ"
+    },
+    {
+     "pos": "noun",
+     "def": "A chief of the Festival of Fools or St. Nicholas Day",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "(chess) a piece that can be moved diagonally over unoccupied squares of the same color",
+     "ru": "офицер; слон"
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a bishop, to perform the duties of a bishop, especially to confirm another's membership in the church",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a bishop",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "episcopal",
+     "bishopric"
+    ],
+    "coll": [
+     "bishop pine"
+    ]
+   }
+  },
+  {
+   "key": "B1:emphasize",
+   "en": "emphasize",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "подчеркнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you emphasize something, you give it particular attention or importance",
+     "ru": "подчеркнуть",
+     "ex": "His two-fingered gesture emphasized what he had told his boss to do with his job."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stress",
+     "emphasise",
+     "underline",
+     "underscore",
+     "accent",
+     "accentuate"
+    ],
+    "ant": [
+     "downplay"
+    ],
+    "fam": [
+     "emphasis"
+    ],
+    "coll": [
+     "emphasize the importance"
+    ]
+   }
+  },
+  {
+   "key": "B1:constitution",
+   "en": "constitution",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "конституция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The formal or informal system of primary principles and laws that regulates a government or other institutions",
+     "ru": "конституция"
+    },
+    {
+     "pos": "noun",
+     "def": "the way in which someone or something is composed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The general health of a person",
+     "ru": "телосложение; комплекция"
+    },
+    {
+     "pos": "noun",
+     "def": "A legal document describing such a formal system",
+     "ru": "конституция"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "constitute",
+     "constitutional"
+    ],
+    "coll": [
+     "living constitution"
+    ]
+   }
+  },
+  {
+   "key": "B1:ward",
+   "en": "ward",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "палата; округ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action of a watchman; monitoring, surveillance (usually in phrases keep ward etc.)",
+     "ru": "палата; округ"
+    },
+    {
+     "pos": "noun",
+     "def": "Guardianship, especially of a child or prisoner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An enchantment or spell placed over a designated area or social unit, that prevents any trespasser from entering; approaching",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A section or subdivision of a prison",
+     "ru": "район; округ"
+    },
+    {
+     "pos": "verb",
+     "def": "To keep in safety, to watch over, to guard",
+     "ru": "охранять; сторожить"
+    },
+    {
+     "pos": "verb",
+     "def": "To defend, to protect",
+     "ru": "защищать"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "outward"
+    ],
+    "coll": [
+     "hospital ward"
+    ]
+   }
+  }
+ ]
+}

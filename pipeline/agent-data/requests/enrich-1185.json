@@ -1,0 +1,584 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:summery",
+   "en": "summery",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "летний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is summery, it is like or related to the summer",
+     "ru": "летний",
+     "ex": "She wore a light summery dress."
+    },
+    {
+     "pos": "adj",
+     "def": "Of weather, typical of summer",
+     "ru": "летний"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "autumnal",
+     "wintry"
+    ],
+    "fam": [
+     "summer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ornithology",
+   "en": "ornithology",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "орнитология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the branch of zoology that studies birds",
+     "ru": "орнитология"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ornithologist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:zippy",
+   "en": "zippy",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "живой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "quick and energetic",
+     "ru": "живой"
+    },
+    {
+     "pos": "adj",
+     "def": "Quick, speedy",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "brisk",
+     "alert",
+     "lively",
+     "merry",
+     "snappy"
+    ],
+    "ant": [
+     "dull",
+     "idle",
+     "dormant",
+     "fallow"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wilco",
+   "en": "wilco",
+   "pos": "interj",
+   "level": "C2+",
+   "ru": "да",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Indicates agreement and compliance",
+     "ru": "да",
+     "ex": "Wilco, Bravo Six Three will take the north road. Bravo Six Four will take the south road, out."
+    },
+    {
+     "pos": "noun",
+     "def": "A species of South American tree, Anadenanthera colubrina",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:newsprint",
+   "en": "newsprint",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "газета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inexpensive paper used for printing newspapers",
+     "ru": "газета"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "newspaper"
+    ],
+    "ant": [],
+    "fam": [
+     "news"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:subsonic",
+   "en": "subsonic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "дозвуковой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "(of speed) less than that of sound in a designated medium",
+     "ru": "дозвуковой"
+    },
+    {
+     "pos": "adj",
+     "def": "having a frequency too low to be audible",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "very quiet, almost inaudible",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "with a Mach number such that 0.3 < Ma < 0.8",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an aircraft whose maximum speed is less than the speed of sound",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sonic",
+     "supersonic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sinuous",
+   "en": "sinuous",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "волнистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "curved or curving in and out",
+     "ru": "волнистый",
+     "ex": "We followed every bend of the sinuous river."
+    },
+    {
+     "pos": "adj",
+     "def": "Moving gracefully and in a supple manner",
+     "ru": null,
+     "ex": "We were entranced by her sinuous dance."
+    },
+    {
+     "pos": "adj",
+     "def": "Morally crooked; shifty",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "windy",
+     "curvy",
+     "serpentine"
+    ],
+    "ant": [
+     "straight",
+     "flat"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sacral",
+   "en": "sacral",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "сакральный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of the sacrum",
+     "ru": "сакральный"
+    },
+    {
+     "pos": "adj",
+     "def": "Sacred",
+     "ru": "сакральный"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the sacral bones that make up the sacrum",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sacrum"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:egalitarianism",
+   "en": "egalitarianism",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "эгалитаризм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The political doctrine that holds that all people in a society should have equal rights from birth",
+     "ru": "эгалитаризм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:digitization",
+   "en": "digitization",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "оцифровка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "conversion of analog information into digital information",
+     "ru": "оцифровка"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "digitize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:peritoneal",
+   "en": "peritoneal",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "перитонеальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, relating to, or affecting the peritoneum",
+     "ru": "перитонеальный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:masochistic",
+   "en": "masochistic",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "мазохистский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A masochistic person is someone who gains pleasure from abuse or being punish",
+     "ru": "мазохистский"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sadistic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unpleasantness",
+   "en": "unpleasantness",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "неприятность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The unpleasantness of something is how unpleasant it is",
+     "ru": "неприятность"
+    },
+    {
+     "pos": "noun",
+     "def": "An unpleasant behaviour, occurrence, etc",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "unpleasant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ominously",
+   "en": "ominously",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "зловеще",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done ominously, it is done in an ominous manner; it is done with a lot of foreboding",
+     "ru": "зловеще"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ominous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:shinobi",
+   "en": "shinobi",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "ниндзя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A male ninja",
+     "ru": "ниндзя"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "ninja"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stringy",
+   "en": "stringy",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "волокнистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If your food is stringy, it is difficult to bite as it contains too much sinew",
+     "ru": "волокнистый",
+     "ex": "The meat was quite stringy."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is stringy, it contains or resembles strings",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "lean and sinewy",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling or involving text strings",
+     "ru": "волокнистый"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "wiry",
+     "fibrous"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:creditable",
+   "en": "creditable",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "достоверный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Credible or believable",
+     "ru": "достоверный"
+    },
+    {
+     "pos": "adj",
+     "def": "That brings credit or honour; respectable",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That can be assigned; assignable",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "credible",
+     "believable"
+    ],
+    "ant": [
+     "incredible",
+     "unbelievable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cerebrospinal",
+   "en": "cerebrospinal",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "спинномозговой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to the brain and spinal cord",
+     "ru": "спинномозговой",
+     "ex": "There was an infection of the cerebrospinal fluid."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:disassembly",
+   "en": "disassembly",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "демонтаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of disassembling",
+     "ru": "демонтаж"
+    },
+    {
+     "pos": "noun",
+     "def": "The code generated by a disassembler",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "assembly"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unsalted",
+   "en": "unsalted",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "несолёный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To which salt has not been added",
+     "ru": "несолёный"
+    },
+    {
+     "pos": "adj",
+     "def": "without salt or seasoning",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "salted"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,781 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:examiner",
+   "en": "examiner",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "инспектор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An examiner is a person who investigates someone or something",
+     "ru": "инспектор"
+    },
+    {
+     "pos": "noun",
+     "def": "An examiner is a person who sets or marks an examination",
+     "ru": "экзаменатор"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who sets an examination",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "tester"
+    ],
+    "ant": [],
+    "fam": [
+     "examine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:public transport",
+   "en": "public transport",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "общественный транспорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Public transport refers to any types of transport that allows the general public to use (usually with a fee). This is different from transport via private cars",
+     "ru": "общественный транспорт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:entertainer",
+   "en": "entertainer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "эстрадный артист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An entertainer is a person who entertains or amuses other people",
+     "ru": "эстрадный артист"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who puts on a show for the entertainment or enjoyment of others",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who accommodates guests",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "entertain"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:lawful",
+   "en": "lawful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "законный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If an activity, agreement, or organization is lawful, it is allowed or recognized by law",
+     "ru": "законный",
+     "ex": "Lawful money is always a land asset and can only be issued by an actual land jurisdiction government — not a corporation."
+    },
+    {
+     "pos": "adj",
+     "def": "authorized, sanctioned by, or in accordance with law",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a character: having an alignment which makes them tend to follow the laws and conventions of society",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A character having a lawful alignment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "legal",
+     "legitimate",
+     "just",
+     "valid",
+     "constitutional"
+    ],
+    "ant": [
+     "unlawful",
+     "illegal",
+     "illicit",
+     "criminal"
+    ],
+    "fam": [
+     "law",
+     "lawfully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:northwest",
+   "en": "northwest",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "северо-запад",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "situated in or oriented toward the northwest",
+     "ru": "северо-запад",
+     "ex": "a northwest course"
+    },
+    {
+     "pos": "adj",
+     "def": "coming from the northwest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The direction in between north and west; northwest can be shortened to NW",
+     "ru": "северо-запад; норд-вест"
+    },
+    {
+     "pos": "adv",
+     "def": "to, toward, or in the northwest",
+     "ru": null,
+     "ex": "We are travelling northwest at the moment."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "northwestern"
+    ],
+    "ant": [],
+    "fam": [
+     "north"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ration",
+   "en": "ration",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "паёк; норма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ration is a portion of a limited resource that is given to a person",
+     "ru": "паёк; норма",
+     "ex": "Jack gathered his meager ration of food."
+    },
+    {
+     "pos": "verb",
+     "def": "To portion out ; to limit access to",
+     "ru": "ограничивать; квотировать",
+     "ex": "By the third day on the raft, we had to ration our water."
+    },
+    {
+     "pos": "verb",
+     "def": "To supply with a ration; to limit (someone) to a specific allowance of something",
+     "ru": null,
+     "ex": "We rationed ourselves to three sips of water a day until we were rescued."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:informative",
+   "en": "informative",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "информативный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is informative, it provides interesting or useful information",
+     "ru": "информативный",
+     "ex": "I read a very informative newspaper article on that subject last week."
+    },
+    {
+     "pos": "adj",
+     "def": "providing or conveying information",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "instructive"
+    ],
+    "ant": [],
+    "fam": [
+     "inform"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:runaway",
+   "en": "runaway",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "беглец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A runaway is someone who runs away from home",
+     "ru": "беглец",
+     "ex": "Runaways are vulnerable to criminal exploitation."
+    },
+    {
+     "pos": "noun",
+     "def": "A vehicle (especially, a train) that is out of control",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An object or process that is out of control or out of equilibrium",
+     "ru": null,
+     "ex": "A trim runaway can make an airplane almost impossible to fly."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of running away, especially of a horse or teams",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having run away; escaped; fugitive; fleeting",
+     "ru": null,
+     "ex": "a runaway thief"
+    },
+    {
+     "pos": "adj",
+     "def": "completely out of control",
+     "ru": null,
+     "ex": "a runaway donkey"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "blowout",
+     "romp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:inhale",
+   "en": "inhale",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "вдыхать; вдохнуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you inhale, you pull air in through your mouth",
+     "ru": "вдыхать; вдохнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "draw in (air)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To eat very quickly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An inhalation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inspire"
+    ],
+    "ant": [
+     "exhale",
+     "expire"
+    ],
+    "fam": [
+     "inhalation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gymnastics",
+   "en": "gymnastics",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "гимнастика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sport that requires people to be able to balance and bend to show their agility and coordination",
+     "ru": "гимнастика",
+     "ex": "Gymnastics was a significant part of the physical education curriculum."
+    },
+    {
+     "pos": "noun",
+     "def": "Complex intellectual or artistic exercises or feats of physical agility",
+     "ru": "гимнастика",
+     "ex": "His mental gymnastics are legendary."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "gymnastic",
+     "gymnast"
+    ],
+    "coll": [
+     "artistic gymnastics",
+     "rhythmic gymnastics"
+    ]
+   }
+  },
+  {
+   "key": "B1:lessen",
+   "en": "lessen",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "уменьшать; смягчать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you lessen something, you make it less",
+     "ru": "уменьшать; смягчать"
+    },
+    {
+     "pos": "verb",
+     "def": "If something lessens it becomes less",
+     "ru": "уменьшаться"
+    },
+    {
+     "pos": "conj",
+     "def": "unless",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decrease",
+     "fall",
+     "diminish",
+     "blunt"
+    ],
+    "ant": [],
+    "fam": [
+     "less"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:liberate",
+   "en": "liberate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "освобождать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person is liberated, they are set free from imprisonment, slavery, or oppression",
+     "ru": "освобождать"
+    },
+    {
+     "pos": "verb",
+     "def": "To free (someone or something) from discriminatory or oppressive attitudes, inhibition, or restraint",
+     "ru": null,
+     "ex": "You need to free your mind and liberate yourself from prejudice."
+    },
+    {
+     "pos": "verb",
+     "def": "To release (someone) from slavery; to manumit",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To free from an occupying force, or from oppression such as unjust rule",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A writ issued out of the Chancery to authorize the Exchequer to pay a debt, pension, etc., on behalf of the Crown",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A writ issued to a jailer to release a prisoner on bail",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "free"
+    ],
+    "ant": [],
+    "fam": [
+     "liberty",
+     "liberation",
+     "liberator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:travel agent",
+   "en": "travel agent",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "турагент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A consultant who arranges personal travel and accommodation for travellers",
+     "ru": "турагент"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:wetland",
+   "en": "wetland",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "заболоченная территория",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wetland is a lowland area that is covered mostly with water",
+     "ru": "заболоченная территория"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:improper",
+   "en": "improper",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неправильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not according to facts; inaccurate or erroneous",
+     "ru": "неправильный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not in keeping with conventional mores or good manners; indecent or immodest",
+     "ru": null,
+     "ex": "improper conduct"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is improper, it is not suitable to the needs or circumstances of something",
+     "ru": "неподходящий; неуместный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not consistent with established facts; incorrect",
+     "ru": "неправильный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "proper"
+    ],
+    "fam": [
+     "proper",
+     "improperly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:southwest",
+   "en": "southwest",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "юго-запад",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "situated in or oriented toward the southwest",
+     "ru": "юго-запад",
+     "ex": "A southwest course."
+    },
+    {
+     "pos": "adj",
+     "def": "coming from the southwest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The direction in between south and west; southwest can be shortened to SW",
+     "ru": "юго-запад; зюйд-вест"
+    },
+    {
+     "pos": "adv",
+     "def": "to, toward, or in the southwest",
+     "ru": null,
+     "ex": "We are travelling southwest at the moment."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "south"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hostel",
+   "en": "hostel",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хостел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hostel is an inexpensive place for people such as students, travelers and workers to live in.",
+     "ru": "хостел",
+     "ex": "a rundown hostel"
+    },
+    {
+     "pos": "noun",
+     "def": "A temporary refuge for the homeless providing a bed and sometimes food",
+     "ru": "приют; ночлежка"
+    },
+    {
+     "pos": "noun",
+     "def": "A university or school dormitory, a place of accommodation for students",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stay in a hostel during one's travels",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lodge (a person) in a hostel",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "lodge",
+     "inn"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:webcam",
+   "en": "webcam",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "веб-камера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A video camera whose output may be viewed in real time over a computer network, originally the World Wide Web",
+     "ru": "веб-камера"
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in a video communication using a webcam",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To film and broadcast with a webcam",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bare",
+   "en": "bare",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "голый; пустой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Minimal; that is or are just sufficient",
+     "ru": "голый; пустой",
+     "ex": "a bare majority"
+    },
+    {
+     "pos": "adj",
+     "def": "Being bare is being without cover; being naked; without decoration",
+     "ru": "голый"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no decoration",
+     "ru": "пустой; голый",
+     "ex": "The walls of this room are bare — why not hang some paintings on them?"
+    },
+    {
+     "pos": "adj",
+     "def": "Having no supplies",
+     "ru": null,
+     "ex": "a room bare of furniture"
+    },
+    {
+     "pos": "verb",
+     "def": "To bare is to uncover or show",
+     "ru": "обнажить",
+     "ex": "She bared her teeth at him."
+    },
+    {
+     "pos": "adv",
+     "def": "Barely",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "naked",
+     "minimal",
+     "nude",
+     "mere",
+     "empty",
+     "slim"
+    ],
+    "ant": [
+     "covered",
+     "ample",
+     "plentiful",
+     "sufficient"
+    ],
+    "fam": [
+     "bareness",
+     "barely",
+     "barefoot",
+     "bareback"
+    ],
+    "coll": [
+     "bare hand",
+     "bare board",
+     "bare king",
+     "bare metal",
+     "lay bare"
+    ]
+   }
+  },
+  {
+   "key": "B1:narrate",
+   "en": "narrate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "рассказывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone is narrating, they are telling a story or speech",
+     "ru": "рассказывать",
+     "ex": "narrate a story"
+    },
+    {
+     "pos": "verb",
+     "def": "To give an account",
+     "ru": null,
+     "ex": "narrate the meeting"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "tell"
+    ],
+    "ant": [],
+    "fam": [
+     "narration",
+     "narrative",
+     "narrator"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,659 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:soapy",
+   "en": "soapy",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "мыльный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is soapy, then it has soap on or in it",
+     "ru": "мыльный",
+     "ex": "Bases dissolve skin oils and have a soapy feel to them."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is soapy, then it is like soap in one or more ways",
+     "ru": "мыльный",
+     "ex": "The dishwasher uses hot soapy water to clean the dishes and silverware."
+    },
+    {
+     "pos": "adj",
+     "def": "Covered in soap",
+     "ru": "мыльный; намыленный",
+     "ex": "His skin was still soapy after the shower."
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling a soap opera",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An erotic massage that involves lots of soap and body contact",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "soap"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mouthwash",
+   "en": "mouthwash",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "жидкость для полоскания рта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A liquid used to clean one's mouth",
+     "ru": "жидкость для полоскания рта"
+    },
+    {
+     "pos": "verb",
+     "def": "To clean one's mouth with mouthwash",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gargle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bento",
+   "en": "bento",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "бэнто",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Japanese takeaway lunch served in a box, often with the food arranged into an elaborate design",
+     "ru": "бэнто"
+    },
+    {
+     "pos": "noun",
+     "def": "A generic meal packed in a disposable bento box",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A menu icon of nine squares in a grid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A layout consisting of cards arranged in a modular, irregularly partitioned grid",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:courier",
+   "en": "courier",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "курьер; экскурсовод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who carries a message",
+     "ru": "курьер; экскурсовод"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who looks after and guides tourists",
+     "ru": "гид; экскурсовод"
+    },
+    {
+     "pos": "noun",
+     "def": "A courier is a person or company that transports goods or documents",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you courier something, you deliver by courier",
+     "ru": null,
+     "ex": "We'll have the contract couriered to you."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "messenger"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:traumatize",
+   "en": "traumatize",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "травмировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you traumatize someone, you cause them to have a trauma",
+     "ru": "травмировать",
+     "ex": "I was traumatized by a childhood experience."
+    },
+    {
+     "pos": "verb",
+     "def": "To injure, e.g. tissues, by force or by thermal, chemical or other agents",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shock"
+    ],
+    "ant": [],
+    "fam": [
+     "trauma",
+     "traumatized"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stupor",
+   "en": "stupor",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "ступор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of greatly dulled or completely suspended consciousness or sensibility",
+     "ru": "ступор"
+    },
+    {
+     "pos": "noun",
+     "def": "A state of extreme apathy or torpor resulting often from stress or shock",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place into a stupor; to stupefy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "daze",
+     "shock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bearer",
+   "en": "bearer",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "носильщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bearer is a person who bears or carries people or things",
+     "ru": "носильщик"
+    },
+    {
+     "pos": "noun",
+     "def": "One who possesses a cheque, bond, or other notes promising payment",
+     "ru": "податель; предъявитель",
+     "ex": "I promise to pay the bearer on demand."
+    },
+    {
+     "pos": "noun",
+     "def": "one of the mourners carrying the coffin at a funeral",
+     "ru": "носильщик"
+    },
+    {
+     "pos": "noun",
+     "def": "someone whose employment involves carrying something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "carrier"
+    ],
+    "ant": [],
+    "fam": [
+     "bear"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:genesis",
+   "en": "genesis",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "генезис; происхождение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The origin, start, or point at which something comes into being",
+     "ru": "генезис; происхождение",
+     "ex": "Some point to the creation of Magna Carta as the genesis of English common law."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "generation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cranny",
+   "en": "cranny",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "щель; трещина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cranny is a small, narrow opening in a wall, or other substance",
+     "ru": "щель; трещина"
+    },
+    {
+     "pos": "noun",
+     "def": "A tool for forming the necks of bottles, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To break into, or become full of, crannies",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To haunt or enter by crannies",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "crack",
+     "chap",
+     "fissure",
+     "crevice"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:defecate",
+   "en": "defecate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "испражняться; срать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person or animal defecates, they get rid of feces from the anus",
+     "ru": "испражняться; срать"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "shit",
+     "crap",
+     "make",
+     "stool"
+    ],
+    "ant": [],
+    "fam": [
+     "defecation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:snowshoe",
+   "en": "snowshoe",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "снегоступ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flat item of footwear worn to facilitate walking in deep snow",
+     "ru": "снегоступ"
+    },
+    {
+     "pos": "verb",
+     "def": "travel on snowshoes",
+     "ru": "ходить"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:emotionless",
+   "en": "emotionless",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "бесстрастный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking emotion",
+     "ru": "бесстрастный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:iris",
+   "en": "iris",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "ирис",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An iris is a type of flowering plant",
+     "ru": "ирис"
+    },
+    {
+     "pos": "noun",
+     "def": "muscular diaphragm that controls the size of the pupil which in turn controls the amount of light that enters the eye; it forms the colored portion of the eye",
+     "ru": "радужная оболочка; радужка"
+    },
+    {
+     "pos": "noun",
+     "def": "A diaphragm used to regulate the size of a hole, especially as a way of controlling the amount of light reaching a lens",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A constricted opening in the path inside a waveguide, used to form a resonator",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To open or close in the manner of an iris",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (something) to shine with the colours of the rainbow; to make iridescent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "flag",
+     "rainbow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:replant",
+   "en": "replant",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "пересаживать (растение)",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you replant, you plant again",
+     "ru": "пересаживать (растение)"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of planting again",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:jaunt",
+   "en": "jaunt",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "кататься",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To ramble here and there; to stroll; to make an excursion",
+     "ru": "кататься"
+    },
+    {
+     "pos": "verb",
+     "def": "To ride on a jaunting car",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "When you take a jaunt, you take a short trip, usually for pleasure",
+     "ru": "короткая прогулка"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "travel",
+     "trip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scrawny",
+   "en": "scrawny",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "тощий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A scrawny person is thin and weak",
+     "ru": "тощий"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "skinny",
+     "bony",
+     "underweight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:uninhabitable",
+   "en": "uninhabitable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "непригодный для жилья; нежилой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not fit for people (or other living things) to live in; not able to be inhabited",
+     "ru": "непригодный для жилья; нежилой",
+     "ex": "The earthquake left many homes in the area uninhabitable."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:matchbox",
+   "en": "matchbox",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "спичечный коробок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a box for holding matches",
+     "ru": "спичечный коробок"
+    },
+    {
+     "pos": "noun",
+     "def": "Any small, die-cast toy car, usually a collectible",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gawk",
+   "en": "gawk",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "смотреть с глупым видом; пялиться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person gawks, they stare at something stupidly",
+     "ru": "смотреть с глупым видом; пялиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To stare conspicuously",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an awkward stupid person",
+     "ru": "раззява"
+    },
+    {
+     "pos": "noun",
+     "def": "A cuckoo; (sometimes by extension) any gawky bird",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "gape",
+     "goggle"
+    ],
+    "ant": [],
+    "fam": [
+     "gawker"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:suckle",
+   "en": "suckle",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "кормить грудью; сосать грудь",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a mother suckles, she feeds her baby from her breast",
+     "ru": "кормить грудью; сосать грудь"
+    },
+    {
+     "pos": "verb",
+     "def": "suck milk from the mother's breasts",
+     "ru": "сосать грудь"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of suckling",
+     "ru": null,
+     "ex": "The baby was having a suckle at its mother's breast."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "suck"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

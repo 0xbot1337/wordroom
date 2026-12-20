@@ -1,0 +1,926 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:amongst",
+   "en": "amongst",
+   "pos": "prep",
+   "level": "B2",
+   "ru": "среди",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Denotes a mingling or intermixing with distinct or separable objects. See usage note at amidst",
+     "ru": "среди",
+     "ex": "Janek feels very at ease amongst his friends, but gets incredibly nervous when meeting new people."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "among",
+     "amid",
+     "amidst"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "amongst friends",
+     "amongst the trees",
+     "amongst the first"
+    ]
+   }
+  },
+  {
+   "key": "B2:biological",
+   "en": "biological",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "биологический; родной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is biological, it is related to biology or life",
+     "ru": "биологический; родной"
+    },
+    {
+     "pos": "adj",
+     "def": "Your biological parents are related to you by blood",
+     "ru": "биологический; кровный",
+     "ex": "biological mother"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to anatomy; anatomic, anatomical",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A biological product",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "biologic"
+    ],
+    "ant": [
+     "adoptive"
+    ],
+    "fam": [
+     "biology",
+     "biologically"
+    ],
+    "coll": [
+     "biological father",
+     "biological sex"
+    ]
+   }
+  },
+  {
+   "key": "B2:leak",
+   "en": "leak",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "течь; утечка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The entrance or escape of a fluid through a crack, fissure, or other aperture",
+     "ru": "течь; утечка",
+     "ex": "The leak gained on the ship's pumps."
+    },
+    {
+     "pos": "noun",
+     "def": "an accidental hole that allows something (fluid or light etc.) to enter or escape",
+     "ru": "течь; протечка"
+    },
+    {
+     "pos": "noun",
+     "def": "A divulgation, or disclosure, of information previously held secret",
+     "ru": "утечка; слив",
+     "ex": "The leaks by Chelsea Manning showed the secrets of the US military."
+    },
+    {
+     "pos": "noun",
+     "def": "The person through whom such divulgation, or disclosure, occurs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To allow fluid or gas to pass through an opening that should be sealed",
+     "ru": "течь; протекать",
+     "ex": "The wells are believed to have been leaking oil for decades, long after the operating company ceased to exist."
+    },
+    {
+     "pos": "verb",
+     "def": "(of a fluid or gas) To pass through an opening that should be sealed",
+     "ru": null,
+     "ex": "The faucet has been leaking since last month."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leaky",
+     "leakage"
+    ],
+    "coll": [
+     "gas leak"
+    ]
+   }
+  },
+  {
+   "key": "B2:assure",
+   "en": "assure",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "уверять; заверять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To give (someone) confidence in the trustworthiness of (something)",
+     "ru": "уверять; заверять",
+     "ex": "I assure you that the program will work smoothly when we demonstrate it to the client."
+    },
+    {
+     "pos": "verb",
+     "def": "To make sure and secure; ensure",
+     "ru": "обеспечивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To reassure",
+     "ru": "обнадёживать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ensure",
+     "guarantee",
+     "secure"
+    ],
+    "ant": [
+     "alarm",
+     "warn",
+     "jeopardize",
+     "imperil"
+    ],
+    "fam": [
+     "assurance",
+     "reassure"
+    ],
+    "coll": [
+     "assure someone that",
+     "assure someone of support"
+    ]
+   }
+  },
+  {
+   "key": "B2:insult",
+   "en": "insult",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оскорбление; обида",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An insult is a rude word or action",
+     "ru": "оскорбление; обида"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that causes offence ",
+     "ru": null,
+     "ex": "The way the orchestra performed tonight was an insult to my ears."
+    },
+    {
+     "pos": "noun",
+     "def": "Something causing disease or injury to the body or bodily processes; the injury so caused",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be insensitive, insolent, or rude to (somebody); to affront or demean (someone)",
+     "ru": "оскорблять; обижать",
+     "ex": "- Marvel owns your gods! - Insulting is not arguing."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "abuse",
+     "affront",
+     "contumely",
+     "revilement",
+     "outrage"
+    ],
+    "ant": [
+     "compliment"
+    ],
+    "fam": [],
+    "coll": [
+     "insult to injury",
+     "insult one's intelligence",
+     "add insult to injury"
+    ]
+   }
+  },
+  {
+   "key": "B2:bloody",
+   "en": "bloody",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "кровавый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a thing or person is bloody, it is covered in or characterized by blood",
+     "ru": "кровавый",
+     "ex": "All that remained of his right hand after the accident was a bloody stump."
+    },
+    {
+     "pos": "adj",
+     "def": "You use bloody to emphasize what you're saying",
+     "ru": "кровавый; кровопролитный",
+     "ex": "There have been bloody battles between the two tribes."
+    },
+    {
+     "pos": "adj",
+     "def": "Badly behaved; unpleasant; beastly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cover with blood",
+     "ru": "окровавить",
+     "ex": "The butcher often bloodied his apron in the course of his work."
+    },
+    {
+     "pos": "verb",
+     "def": "If you bloody your opponent in a fight, you make them bleed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gory",
+     "bleeding",
+     "very"
+    ],
+    "ant": [
+     "bloodless",
+     "humane",
+     "merciful"
+    ],
+    "fam": [
+     "blood"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:genre",
+   "en": "genre",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "жанр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A genre is a style or category of literature, art or music",
+     "ru": "жанр",
+     "ex": "The still life has been a popular genre in painting since the 17th century."
+    },
+    {
+     "pos": "verb",
+     "def": "To assign or conform to a genre, to make genre-specific",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "kind",
+     "class",
+     "type"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:extract",
+   "en": "extract",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "экстракт; вытяжка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portion of a book, document, recording etc. incorporated distinctly in another work ",
+     "ru": "экстракт; вытяжка",
+     "ex": "I used an extract of Hemingway's book to demonstrate culture shock."
+    },
+    {
+     "pos": "noun",
+     "def": "An extract is something that has been taken out of something else, usually something that it was part of",
+     "ru": "экстракт; извлечение"
+    },
+    {
+     "pos": "noun",
+     "def": "A decoction, solution, or infusion made by drawing out from any substance that which gives it its essential and characteristic virtue",
+     "ru": "экстракт; вытяжка",
+     "ex": "vanilla extract"
+    },
+    {
+     "pos": "noun",
+     "def": "a solution obtained by steeping or soaking a substance (usually in water)",
+     "ru": null,
+     "ex": "quinine is the most important extract of Peruvian bark."
+    },
+    {
+     "pos": "verb",
+     "def": "To draw out; to pull out; to remove forcibly from a fixed position, as by traction or suction, etc",
+     "ru": "извлечь; извлекать",
+     "ex": "to extract a tooth from its socket, a stump from the earth, or a splinter from the finger"
+    },
+    {
+     "pos": "verb",
+     "def": "extract by the process of distillation",
+     "ru": null,
+     "ex": "to extract an essential oil from a plant"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "infusion"
+    ],
+    "ant": [
+     "insert"
+    ],
+    "fam": [
+     "extraction",
+     "extractor"
+    ],
+    "coll": [
+     "cola extract",
+     "lemon extract",
+     "almond extract"
+    ]
+   }
+  },
+  {
+   "key": "B2:legend",
+   "en": "legend",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "легенда; поверье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A story of unknown origin describing plausible but extraordinary past events",
+     "ru": "легенда; поверье",
+     "ex": "The legend of Troy was discovered to have a historical basis."
+    },
+    {
+     "pos": "noun",
+     "def": "The life story of a saint ",
+     "ru": null,
+     "ex": "As a child she had nothing to read but the legends of early Christian martyrs."
+    },
+    {
+     "pos": "noun",
+     "def": "A plausible story set in the historical past, but whose historicity is uncertain",
+     "ru": null,
+     "ex": "the legend of Robin Hood"
+    },
+    {
+     "pos": "noun",
+     "def": "A story in which a kernel of truth is embellished to an unlikely degree",
+     "ru": null,
+     "ex": "The 1984 Rose Bowl prank has spawned many legends. Here's the real story."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fable",
+     "myth"
+    ],
+    "ant": [],
+    "fam": [
+     "legendary"
+    ],
+    "coll": [
+     "urban legend"
+    ]
+   }
+  },
+  {
+   "key": "B2:cooperation",
+   "en": "cooperation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сотрудничество; кооперация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cooperation is the act of working together to achieve a shared goal",
+     "ru": "сотрудничество; кооперация"
+    },
+    {
+     "pos": "noun",
+     "def": "Active help from a person, organization, etc., such as an orderly sharing of space or resources",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Association for mutual benefit, such as for purposes of production or purchase",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "compliance"
+    ],
+    "ant": [
+     "competition"
+    ],
+    "fam": [
+     "cooperate",
+     "operation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:outlet",
+   "en": "outlet",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "выход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something which allows for the release of one's desires",
+     "ru": "выход",
+     "ex": "Jamie found doing martial arts was a great outlet for her stress."
+    },
+    {
+     "pos": "noun",
+     "def": "A vent or similar passage to allow the escape of something",
+     "ru": "выход; отдушина"
+    },
+    {
+     "pos": "noun",
+     "def": "A river that runs out of a lake",
+     "ru": "сток"
+    },
+    {
+     "pos": "noun",
+     "def": "A shop that sells the products of a particular manufacturer or supplier",
+     "ru": "магазин; торговая точка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:intent",
+   "en": "intent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сосредоточенный; стремящийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Firmly fixed or concentrated on something",
+     "ru": "сосредоточенный; стремящийся",
+     "ex": "a mind intent on self-improvement"
+    },
+    {
+     "pos": "adj",
+     "def": "Engrossed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Unwavering from a course of action",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Your intent is what you have in your mind as you plan, goal, wish, etc",
+     "ru": "намерение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of someone’s mind at the time of committing an offence",
+     "ru": "умысел"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "wrapped",
+     "captive",
+     "absorbed",
+     "engrossed"
+    ],
+    "ant": [],
+    "fam": [
+     "intentness",
+     "intend"
+    ],
+    "coll": [
+     "direct intent",
+     "intent filter"
+    ]
+   }
+  },
+  {
+   "key": "B2:particle",
+   "en": "particle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "частица; крупица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A particle is a very small, tiny piece",
+     "ru": "частица; крупица"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various physical objects making up the constituent parts of an atom; an elementary particle or subatomic particle",
+     "ru": "частица"
+    },
+    {
+     "pos": "noun",
+     "def": "In the Roman Catholic church, a crumb of consecrated bread; also the smaller breads used in the communion of the laity",
+     "ru": null,
+     "ex": "the Sacred Particle"
+    },
+    {
+     "pos": "noun",
+     "def": "A part of speech which cannot be inflected",
+     "ru": "частица"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "atom",
+     "speck",
+     "molecule",
+     "mote"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beta particle",
+     "particle beam",
+     "alpha particle",
+     "elementary particle",
+     "particle physics"
+    ]
+   }
+  },
+  {
+   "key": "B2:hardware",
+   "en": "hardware",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оборудование; хардвер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Equipment",
+     "ru": "оборудование; хардвер",
+     "ex": "military hardware"
+    },
+    {
+     "pos": "noun",
+     "def": "Fixtures, equipment, fasteners, tools, and devices used for general-purpose construction and repair of a structure or object",
+     "ru": null,
+     "ex": "He needed a hammer, nails, screws, nuts, bolts and other assorted hardware, so he went to the hardware store."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of the computer that is not software; the part that includes the motherboard and memory disks",
+     "ru": "аппаратура; хардвер"
+    },
+    {
+     "pos": "noun",
+     "def": "Metal implements",
+     "ru": null,
+     "ex": "The designers have put their logo on the hardware of this bag here."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "software"
+    ],
+    "fam": [
+     "hard"
+    ],
+    "coll": [
+     "hardware error",
+     "hardware store",
+     "computer hardware"
+    ]
+   }
+  },
+  {
+   "key": "B2:icon",
+   "en": "icon",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "икона",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person or thing that is the best example of something",
+     "ru": "икона",
+     "ex": "That man is an icon in the business; he personifies loyalty and good business sense."
+    },
+    {
+     "pos": "noun",
+     "def": "An image, picture, or other representation of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A religious painting that is often done on wooden panels",
+     "ru": "образ; икона"
+    },
+    {
+     "pos": "noun",
+     "def": "A small picture which represents something (such as an icon on a computer screen)",
+     "ru": "иконка; пиктограмма",
+     "ex": "Click the loudspeaker icon to configure audio settings."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "iconic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:perception",
+   "en": "perception",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "восприятие; представление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Conscious understanding of something",
+     "ru": "восприятие; представление",
+     "ex": "have perception of time"
+    },
+    {
+     "pos": "noun",
+     "def": "The organisation, identification and interpretation of sensory information",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Vision (ability)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Acuity",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "percept",
+     "perceptual experience"
+    ],
+    "ant": [],
+    "fam": [
+     "perceive",
+     "perceptual"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:medication",
+   "en": "medication",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лекарство; медикамент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The medicine(s) that a patient takes",
+     "ru": "лекарство; медикамент",
+     "ex": "Have you been taking your medication? [uncountable]"
+    },
+    {
+     "pos": "noun",
+     "def": "The administration of medicine",
+     "ru": null,
+     "ex": "Such behavior, if it doesn't abate, will necessitate medication and supervision."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "medicine",
+     "medicament",
+     "medicinal drug"
+    ],
+    "ant": [],
+    "fam": [
+     "medicate"
+    ],
+    "coll": [
+     "giving medication"
+    ]
+   }
+  },
+  {
+   "key": "B2:conversion",
+   "en": "conversion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "превращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chemical reaction wherein a substrate is transformed into a product",
+     "ru": "превращение"
+    },
+    {
+     "pos": "noun",
+     "def": "Conversion is the act or process of changing from one form to another",
+     "ru": null,
+     "ex": "His conversion to Christianity"
+    },
+    {
+     "pos": "noun",
+     "def": "A software product converted from one platform to another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An online advertising performance metric representing a visitor performing whatever the intended result of an ad is defined to be",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "transition",
+     "transformation",
+     "metamorphosis"
+    ],
+    "ant": [],
+    "fam": [
+     "convert"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pirate",
+   "en": "pirate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пират; корсар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A criminal who plunders at sea; commonly attacking merchant vessels, though often pillaging port towns",
+     "ru": "пират; корсар",
+     "ex": "You should be cautious due to the Somali pirates."
+    },
+    {
+     "pos": "noun",
+     "def": "An armed ship or vessel that sails for the purpose of plundering other vessels",
+     "ru": "пиратский корабль"
+    },
+    {
+     "pos": "noun",
+     "def": "One who breaks intellectual property laws by reproducing protected works without permission",
+     "ru": "пират"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of marble in children's games",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To engage in piracy",
+     "ru": "пиратить; спиратить",
+     "ex": "He pirated in the Atlantic for years before becoming a privateer for the Queen."
+    },
+    {
+     "pos": "verb",
+     "def": "To appropriate by piracy; to plunder at sea",
+     "ru": null,
+     "ex": "They pirated the tanker and sailed to a port where they could sell the ship and cargo."
+    },
+    {
+     "pos": "adj",
+     "def": "Illegally imitated or reproduced, said of a trademarked product or copyrighted work, or of the counterfeit itself",
+     "ru": "пиратский"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "buccaneer",
+     "plagiarist",
+     "corsair"
+    ],
+    "ant": [],
+    "fam": [
+     "piratical",
+     "piracy"
+    ],
+    "coll": [
+     "pirate flag",
+     "pirate ship",
+     "literary pirate",
+     "pirate bug",
+     "pirate copies"
+    ]
+   }
+  },
+  {
+   "key": "B2:enforce",
+   "en": "enforce",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обеспечивать соблюдение; навязывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To enforce means to make sure that something will be made into effect and followed",
+     "ru": "обеспечивать соблюдение",
+     "ex": "The police are there to enforce the law."
+    },
+    {
+     "pos": "verb",
+     "def": "To apply a rule or enforcement action to a person or user account",
+     "ru": null,
+     "ex": "This will give us the tools we need to enforce accounts like these."
+    },
+    {
+     "pos": "verb",
+     "def": "To give strength or force to; to affirm, to emphasize",
+     "ru": null,
+     "ex": "The victim was able to enforce his evidence against the alleged perpetrator."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "apply",
+     "implement",
+     "compel",
+     "coerce"
+    ],
+    "ant": [
+     "exempt"
+    ],
+    "fam": [
+     "enforcement",
+     "enforcer",
+     "enforceable"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

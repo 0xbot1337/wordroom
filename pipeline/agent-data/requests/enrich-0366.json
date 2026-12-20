@@ -1,0 +1,715 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:socket",
+   "en": "socket",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "розетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An opening into which a plug or other connecting part is designed to fit (e.g. a light bulb socket)",
+     "ru": "розетка"
+    },
+    {
+     "pos": "noun",
+     "def": "a bony hollow into which a structure fits",
+     "ru": "глазница"
+    },
+    {
+     "pos": "noun",
+     "def": "The socket head for a socket wrench",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hollow tool for grasping and lifting tools dropped in a well-boring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place or fit in a socket",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jack",
+     "outlet",
+     "receptacle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sane",
+   "en": "sane",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "в своём уме; здравомыслящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Being in a healthy condition; not deranged; thinking rationally",
+     "ru": "в своём уме; здравомыслящий",
+     "ex": "a sane mind"
+    },
+    {
+     "pos": "adj",
+     "def": "Mentally sound; possessing a rational mind; having the mental faculties in such condition as to be able to anticipate and judge the effect of one's actions…",
+     "ru": "здравомыслящий",
+     "ex": "a sane person"
+    },
+    {
+     "pos": "adj",
+     "def": "Rational; reasonable; sensible",
+     "ru": null,
+     "ex": "Try to go to bed at a sane time before your exams."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reasonable"
+    ],
+    "ant": [
+     "insane",
+     "crazy",
+     "unbalanced"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:long run",
+   "en": "long run",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "долгий срок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extended period of time",
+     "ru": "долгий срок",
+     "ex": "in it for the long run"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:paradigm",
+   "en": "paradigm",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "парадигма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pattern, a way of doing something; especially a pattern of thought, a system of beliefs, a conceptual framework",
+     "ru": "парадигма"
+    },
+    {
+     "pos": "noun",
+     "def": "A paradigm is an example, model or pattern, especially the most basic or central one",
+     "ru": "образец; парадигма"
+    },
+    {
+     "pos": "noun",
+     "def": "(Grammar) A paradigm is the set of all word forms",
+     "ru": "парадигма",
+     "ex": "The paradigm of \"to sing\" is \"sing, sang, sung\". The verb \"to ring\" follows the same paradigm."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "model",
+     "style",
+     "worldview"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "paradigm shift"
+    ]
+   }
+  },
+  {
+   "key": "C1:vengeance",
+   "en": "vengeance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "месть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Revenge taken for an insult, injury, or other wrong",
+     "ru": "месть"
+    },
+    {
+     "pos": "noun",
+     "def": "Desire for revenge",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "revenge",
+     "retribution",
+     "payback"
+    ],
+    "ant": [
+     "reconciliation"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:overflow",
+   "en": "overflow",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "переполнять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause an overflow",
+     "ru": "переполнять"
+    },
+    {
+     "pos": "verb",
+     "def": "If something overflows, it submerges the brim of the container",
+     "ru": null,
+     "ex": "The waters overflowed into the Ninth Ward."
+    },
+    {
+     "pos": "verb",
+     "def": "flow or run over (a limit or brim)",
+     "ru": null,
+     "ex": "The river overflowed the levee into the road."
+    },
+    {
+     "pos": "verb",
+     "def": "To be subject to a load that exceeds limits or capacity",
+     "ru": "переполняться",
+     "ex": "The hospital ER was overflowing with flu cases."
+    },
+    {
+     "pos": "noun",
+     "def": "The spillage resultant from overflowing",
+     "ru": "переполнение; перелив"
+    },
+    {
+     "pos": "noun",
+     "def": "An outlet for escape of excess material",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "overrun"
+    ],
+    "ant": [],
+    "fam": [
+     "flow"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:time of day",
+   "en": "time of day",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "время",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loosely specified period of time, minutes or hours in duration, especially daytime, or point in time",
+     "ru": "время",
+     "ex": "\"At what time of day and year are the winds strongest?\" / \"Winter mornings, I think, or maybe at day’s end.\""
+    },
+    {
+     "pos": "noun",
+     "def": "clock time",
+     "ru": "привет; время суток",
+     "ex": "to give/bid someone the time of day"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hour",
+     "time"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:brutally",
+   "en": "brutally",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "жестоко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a direct way that does not attempt to hide, disguise, or mask unpleasantness; directly",
+     "ru": "жестоко",
+     "ex": "He was not an expert but he was brutally honest by saying he couldn’t help the customer find a solution."
+    },
+    {
+     "pos": "adv",
+     "def": "If something is done brutally, it is done in a brutal manner",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "viciously",
+     "savagely"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:waffle",
+   "en": "waffle",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "лить воду; болтать попусту",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Often followed by on: to speak or write (something) at length without any clear aim or point; to ramble",
+     "ru": "лить воду; болтать попусту"
+    },
+    {
+     "pos": "verb",
+     "def": "If someone waffles, they speak or write a lot without saying anything important",
+     "ru": null,
+     "ex": "He waffled on for much of the earnings call without addressing the fall in share price."
+    },
+    {
+     "pos": "verb",
+     "def": "Of a bird: to move in a side-to-side motion while descending before landing",
+     "ru": null,
+     "ex": "The geese waffled as they approached the water."
+    },
+    {
+     "pos": "verb",
+     "def": "Of an aircraft or motor vehicle: to travel in a slow and unhurried manner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A flat pastry pressed with a grid pattern, often eaten hot with butter and/or honey or syrup",
+     "ru": "вафля",
+     "ex": "The brunch was waffles with strawberries and whipped cream."
+    },
+    {
+     "pos": "noun",
+     "def": "In full potato waffle: a savoury flat potato cake with the same kind of grid pattern",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hesitate",
+     "waver"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "waffle iron"
+    ]
+   }
+  },
+  {
+   "key": "C1:diabetic",
+   "en": "diabetic",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "диабетик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A diabetic is a person with the disease called diabetes",
+     "ru": "диабетик"
+    },
+    {
+     "pos": "adj",
+     "def": "Diabetic is something for or about the disease called diabetes",
+     "ru": null,
+     "ex": "diabetic complications"
+    },
+    {
+     "pos": "adj",
+     "def": "suffering from diabetes",
+     "ru": null,
+     "ex": "diabetic patients (patients with diabetes)"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diabetes"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lockdown",
+   "en": "lockdown",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "изоляция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lockdown is when people must stay in a room (or their prison cell) for safety after a disturbance or threat",
+     "ru": "изоляция"
+    },
+    {
+     "pos": "noun",
+     "def": "A contrivance to fasten logs together in rafting",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:heart disease",
+   "en": "heart disease",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "болезнь сердца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a disease of the heart",
+     "ru": "болезнь сердца"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:big day",
+   "en": "big day",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "важный день",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The day of one's wedding",
+     "ru": "важный день"
+    },
+    {
+     "pos": "noun",
+     "def": "Any day on which something significant or momentous happens",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A birding event in which teams compete against one another to see as many different bird species as possible in a certain area over the course of a day…",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inferior",
+   "en": "inferior",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "худший; нижний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lower in rank, status, or quality",
+     "ru": "худший; нижний",
+     "ex": "Anna had always felt inferior to her brother due to poor school grades."
+    },
+    {
+     "pos": "adj",
+     "def": "Of low rank, standard or quality",
+     "ru": null,
+     "ex": "an inferior officer"
+    },
+    {
+     "pos": "adj",
+     "def": "(of a court or tribunal) Susceptible to having its decisions overturned by a higher court",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Denoting goods or services which are in greater demand during a recession than in a boom, for example second-hand clothes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person of lower rank, stature, or ability to another",
+     "ru": "подчинённый",
+     "ex": "As you are my inferior, I can tell you to do anything I want."
+    },
+    {
+     "pos": "noun",
+     "def": "An inferior of x is something or someone that is inferior to x",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "superior",
+     "major",
+     "higher",
+     "greater"
+    ],
+    "fam": [
+     "inferiority"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mow",
+   "en": "mow",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "косить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you mow a lawn, you cut grass or crops",
+     "ru": "косить",
+     "ex": "He mowed the lawn every few weeks in the summer."
+    },
+    {
+     "pos": "verb",
+     "def": "To make grimaces, mock",
+     "ru": "строить рожи; гримасничать"
+    },
+    {
+     "pos": "verb",
+     "def": "To put into mows",
+     "ru": "стоговать; скирдовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cut down or slaughter in great numbers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of mowing (a garden, grass, etc.)",
+     "ru": "скирда",
+     "ex": "The lawn hasn't had a mow for a couple of months, so it's like a jungle out there!"
+    },
+    {
+     "pos": "noun",
+     "def": "Mow is a place in a barn for storing hay, straw and grain",
+     "ru": "стог; скирда"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mower"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:work of art",
+   "en": "work of art",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "произведение искусства",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A product of the fine arts; a painting, sculpture, etc",
+     "ru": "произведение искусства"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything beautiful, exquisite, or finely crafted",
+     "ru": "произведение искусства"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "artwork"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:imam",
+   "en": "imam",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "имам",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Shi'ite Muslim leader descended from the prophet Muhammad and functioning as his spiritual successor",
+     "ru": "имам"
+    },
+    {
+     "pos": "noun",
+     "def": "One who leads the salat prayers in a mosque",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of the Twelve imams, descendants of Muhammad from the seventh to ninth centuries CE who lived exemplary lives",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fig tree",
+   "en": "fig tree",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инжирное дерево",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any tree that bears figs (Ficus spp.)",
+     "ru": "инжирное дерево"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fairy tale",
+   "en": "fairy tale",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сказка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fairy tale is a story that has fantasy characters like fairies, wizards, mermaids, or goblins",
+     "ru": "сказка",
+     "ex": "I used to love reading fairy tales when I was a child."
+    },
+    {
+     "pos": "noun",
+     "def": "The literary genre of these stories",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fabricated or misleading account meant to deceive, such as an exaggerated excuse",
+     "ru": null,
+     "ex": "He's telling us another fairy tale about how great the software will be."
+    },
+    {
+     "pos": "noun",
+     "def": "A delightful and ideal situation of a kind attained by very few",
+     "ru": null,
+     "ex": "I've been living in a fairy tale since I met Joe."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:billy goat",
+   "en": "billy goat",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "козёл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "male goat",
+     "ru": "козёл"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "billy",
+     "buck"
+    ],
+    "ant": [
+     "doe"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

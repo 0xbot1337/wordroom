@@ -1,0 +1,734 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:rename",
+   "en": "rename",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "переименовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rename something, you give it a new name",
+     "ru": "переименовать"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of renaming",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fundamentally",
+   "en": "fundamentally",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "по сути; принципиально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is fundamentally true, it is true in a basic or most important way",
+     "ru": "по сути"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "basically",
+     "essentially"
+    ],
+    "ant": [],
+    "fam": [
+     "fundamental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pact",
+   "en": "pact",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пакт; соглашение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pact is an agreement between two or more governments",
+     "ru": "пакт; соглашение",
+     "ex": "write up a pact"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement between two or more nations",
+     "ru": "договор; пакт"
+    },
+    {
+     "pos": "noun",
+     "def": "An alliance or coalition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form a pact; to agree formally",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accord",
+     "treaty"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:neural",
+   "en": "neural",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "нервный; нейронный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to the nervous system",
+     "ru": "нервный",
+     "ex": "neural connections"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to neurons",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "nervous",
+     "neuronal"
+    ],
+    "ant": [],
+    "fam": [
+     "neuron"
+    ],
+    "coll": [
+     "neural network"
+    ]
+   }
+  },
+  {
+   "key": "B2:playlist",
+   "en": "playlist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "плейлист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A list of recorded songs scheduled to be played on a radio station",
+     "ru": "плейлист"
+    },
+    {
+     "pos": "noun",
+     "def": "A list of tracks or videos to be played in a particular sequence, as from an audio CD or a streaming service",
+     "ru": "список воспроизведения; плейлист"
+    },
+    {
+     "pos": "noun",
+     "def": "a list of musical selections for performance or for broadcast by radio",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To include (a track) on a playlist",
+     "ru": null,
+     "ex": "She achieved success when her first single was playlisted on national radio."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "play"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wield",
+   "en": "wield",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "орудовать; владеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To handle with skill and ease, especially a weapon or tool",
+     "ru": "орудовать; владеть"
+    },
+    {
+     "pos": "verb",
+     "def": "have and exercise",
+     "ru": "обладать; властвовать"
+    },
+    {
+     "pos": "noun",
+     "def": "Rule, command; power, control, wielding",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "maintain",
+     "exert"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wield influence"
+    ]
+   }
+  },
+  {
+   "key": "B2:validate",
+   "en": "validate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "утверждать; ратифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you validate something, you check if something is correct, appropriate, and acceptable",
+     "ru": "утверждать; ратифицировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To check or prove the validity of; verify",
+     "ru": "проводить валидацию; провести валидацию"
+    },
+    {
+     "pos": "verb",
+     "def": "To have its validity successfully proven",
+     "ru": null,
+     "ex": "The data file cannot be imported because it doesn't validate."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "invalidate",
+     "disprove"
+    ],
+    "fam": [
+     "validation",
+     "valid"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ignition",
+   "en": "ignition",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зажигание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Ignition is the act of igniting something",
+     "ru": "зажигание"
+    },
+    {
+     "pos": "noun",
+     "def": "Ignition is a system for activating combustion in a combustion engine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An ignition is a receptacle for a key used to start the engine in a vehicle",
+     "ru": null,
+     "ex": "Put the key in the ignition and turn it right."
+    },
+    {
+     "pos": "noun",
+     "def": "A system for activating combustion in a combustion engine",
+     "ru": "зажигание"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inflammation"
+    ],
+    "ant": [],
+    "fam": [
+     "ignite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:validation",
+   "en": "validation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ратификация; утверждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Validation is the process of making sure that something is correct, appropriate, and acceptable",
+     "ru": "ратификация; утверждение"
+    },
+    {
+     "pos": "noun",
+     "def": "Something, such as a certificate, that validates something; attestation, authentication, confirmation, proof or verification",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process whereby others confirm the validity of one's emotions or perspective",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process of identifying a new prisoner's gang affiliation",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "proof"
+    ],
+    "ant": [],
+    "fam": [
+     "validate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:refine",
+   "en": "refine",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "очищать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To purify; reduce to a fine, unmixed, or pure state; to free from impurities",
+     "ru": "очищать",
+     "ex": "to refine gold"
+    },
+    {
+     "pos": "verb",
+     "def": "To purify of coarseness, vulgarity, inelegance, etc.; to polish",
+     "ru": "облагораживать",
+     "ex": "to refine someone's manners"
+    },
+    {
+     "pos": "verb",
+     "def": "To improve in accuracy, delicacy, or excellence",
+     "ru": "уточнять; детализировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To become pure; to be cleared of impure matter",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "down"
+    ],
+    "ant": [],
+    "fam": [
+     "refinement",
+     "refiner",
+     "refinery"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:acne",
+   "en": "acne",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "угри; акне",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Acne is an infection of the skin, usually on the face, usually in teens",
+     "ru": "угри; акне",
+     "ex": "He struggled with severe acne during his teenage years."
+    },
+    {
+     "pos": "noun",
+     "def": "A pattern of blemishes in an area of skin resulting from the skin condition",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several other skin conditions that resemble acne vulgaris",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:contraction",
+   "en": "contraction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сокращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shortened form of a word; in English the omitted letters are often replaced by an apostrophe or a diacritical mark",
+     "ru": "сокращение",
+     "ex": "Don’t is a contraction of do not; and ’til is a contraction of until."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of incurring debt; also (generally), an act of acquiring something (generally negative)",
+     "ru": null,
+     "ex": "Our contraction of debt in this quarter has reduced our ability to attract investors."
+    },
+    {
+     "pos": "noun",
+     "def": "A shortening of a muscle during its use; specifically, a strong and often painful shortening of the uterine muscles prior to or during childbirth",
+     "ru": "сокращение; сжатие"
+    },
+    {
+     "pos": "noun",
+     "def": "the process or result of becoming smaller or pressed together",
+     "ru": null,
+     "ex": "the contraction of malaria"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "contract"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:motif",
+   "en": "motif",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мотив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recurring or dominant element; an artistic theme",
+     "ru": "мотив",
+     "ex": "See how the artist repeats the scroll motif throughout the work?"
+    },
+    {
+     "pos": "noun",
+     "def": "A decorative figure that is repeated in a design or pattern",
+     "ru": "мотив"
+    },
+    {
+     "pos": "noun",
+     "def": "A short melodic or lyrical passage that is repeated in several parts of a work",
+     "ru": "мотив"
+    },
+    {
+     "pos": "noun",
+     "def": "A decorative appliqué design or figure, as of lace or velvet, used in trimming",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "motive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boutique",
+   "en": "boutique",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бутик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boutique is a shop. It normally sells more expensive items than most other shops",
+     "ru": "бутик"
+    },
+    {
+     "pos": "noun",
+     "def": "A small shop located within a larger one",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any company that has an exclusively smaller client base generally in a niche market or specializing in bespoke or custom-made products or services",
+     "ru": null,
+     "ex": "a boutique software consultancy"
+    },
+    {
+     "pos": "noun",
+     "def": "A film production company making only a few movies per year",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cracker",
+   "en": "cracker",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "крекер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dry, thin, crispy, and usually salty or savory biscuit",
+     "ru": "крекер"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing that cracks things ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The final section of certain whips, which is made of a short, thin piece of unravelled rope",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A firecracker",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "biscuit"
+    ],
+    "ant": [],
+    "fam": [
+     "crack"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:masturbate",
+   "en": "masturbate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "мастурбировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you masturbate, you touch your genitals (penis or vagina) with your hand so that you have sexual pleasure",
+     "ru": "мастурбировать",
+     "ex": "I'm looking for some hot videos to masturbate to."
+    },
+    {
+     "pos": "verb",
+     "def": "stimulate sexually",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "masturbation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sinister",
+   "en": "sinister",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "злой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A sinister person is someone who is threatening or evil",
+     "ru": "злой",
+     "ex": "sinister influences"
+    },
+    {
+     "pos": "adj",
+     "def": "Inauspicious, ominous, unlucky, illegitimate",
+     "ru": "зловещий; злополучный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "threatening",
+     "ominous",
+     "menacing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hectare",
+   "en": "hectare",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "гектар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(abbreviated ‘ha’) a unit of surface area equal to 100 ares (or 10,000 square meters)",
+     "ru": "гектар"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:knuckle",
+   "en": "knuckle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "костяшка (пальца); сустав пальца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A knuckle is the joint of a finger, especially the bottom joint of a finger",
+     "ru": "костяшка (пальца); сустав пальца"
+    },
+    {
+     "pos": "noun",
+     "def": "A mechanical joint",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The kneejoint of a quadruped, especially of a calf; formerly, the kneejoint of a human being",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cut of meat of various kinds",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "press or rub with the knuckles",
+     "ru": null,
+     "ex": "He knuckled the sleep from his eyes."
+    },
+    {
+     "pos": "verb",
+     "def": "To bend the fingers",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pervert",
+   "en": "pervert",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "извращать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To turn another way; to divert",
+     "ru": "извращать"
+    },
+    {
+     "pos": "verb",
+     "def": "to misinterpret designedly",
+     "ru": "извратить; извращать",
+     "ex": "pervert one's words"
+    },
+    {
+     "pos": "verb",
+     "def": "To corrupt; to cause to be untrue; corrupted or otherwise impure",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To misapply, misuse, use for a nefarious purpose",
+     "ru": null,
+     "ex": "He has perverted his talents to dishonest gain."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "corrupt",
+     "subvert",
+     "profane",
+     "steer",
+     "divert",
+     "veer"
+    ],
+    "ant": [],
+    "fam": [
+     "perversion"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

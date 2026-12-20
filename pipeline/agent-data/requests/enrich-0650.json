@@ -1,0 +1,696 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:gnaw",
+   "en": "gnaw",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "грызть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To bite something persistently, especially something tough",
+     "ru": "грызть",
+     "ex": "The dog gnawed the bone until it broke in two."
+    },
+    {
+     "pos": "verb",
+     "def": "To produce excessive anxiety or worry",
+     "ru": null,
+     "ex": "Her comment gnawed at me all day and I couldn't think about anything else."
+    },
+    {
+     "pos": "verb",
+     "def": "To corrode; to fret away; to waste",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of gnawing",
+     "ru": null,
+     "ex": "give something a gnaw"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inexcusable",
+   "en": "inexcusable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "непростительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not excusable",
+     "ru": "непростительный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:stiffen",
+   "en": "stiffen",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "напрягаться; твердеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you stiffen something, you make it stronger or harder so that it is more difficult to bend",
+     "ru": "напрягаться"
+    },
+    {
+     "pos": "verb",
+     "def": "If your muscles or joints stiffen, they become painful to move",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "loosen"
+    ],
+    "fam": [
+     "stiff"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:personification",
+   "en": "personification",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "персонификация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who represents an abstract quality",
+     "ru": "персонификация",
+     "ex": "The Grim Reaper is a personification of death."
+    },
+    {
+     "pos": "noun",
+     "def": "A person, thing, or name typifying a certain quality or idea; an embodiment or exemplification",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "representing an abstract quality or idea as a person or creature",
+     "ru": "персонификация",
+     "ex": "You might search in vain if you go looking for personification in his works: his style was very concrete."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "personify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:valuation",
+   "en": "valuation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "оценка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Valuation is an estimation of the worth of something, it is usually done by a valuer",
+     "ru": "оценка"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of estimating the value of a financial asset or liability",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An assignment of truth values to propositional variables, with a corresponding assignment of truth values to all propositional formulas with those variables ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A structure, and the corresponding assignment of a truth value to each sentence in the language for that structure",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "rating",
+     "evaluation"
+    ],
+    "ant": [],
+    "fam": [
+     "devaluation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:theological",
+   "en": "theological",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "теологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to theology",
+     "ru": "теологический"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "theology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inhibitor",
+   "en": "inhibitor",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ингибитор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any substance capable of stopping or slowing a specific chemical reaction",
+     "ru": "ингибитор"
+    },
+    {
+     "pos": "noun",
+     "def": "One who, or that which, inhibits",
+     "ru": null,
+     "ex": "I found daily meditation to be a useful inhibitor of negative thoughts."
+    },
+    {
+     "pos": "noun",
+     "def": "Any substance capable of stopping or slowing a specific biological process",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "activator"
+    ],
+    "fam": [
+     "inhibit",
+     "inhibitory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:optimization",
+   "en": "optimization",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "оптимизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The design and operation of a system or process to make it as good as possible in some defined sense",
+     "ru": "оптимизация"
+    },
+    {
+     "pos": "noun",
+     "def": "The reduction of a program or algorithm to its most efficient form, as during compilation",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "optimize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:caliber",
+   "en": "caliber",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "калибр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The caliber of a firearm is the diameter of its bore",
+     "ru": "калибр"
+    },
+    {
+     "pos": "noun",
+     "def": "The diameter of round or cylindrical body, as of a bullet, a projectile, or a column",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A nominal name for a cartridge type, which may not exactly indicate its true size and may include other measurements such as cartridge length or black powder…",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "diameter of a tube or gun barrel",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "quality"
+    ],
+    "ant": [],
+    "fam": [
+     "calibrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:metabolic",
+   "en": "metabolic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "метаболический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to metabolism",
+     "ru": "метаболический",
+     "ex": "metabolic activity"
+    },
+    {
+     "pos": "noun",
+     "def": "A nutritional supplement",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "metabolism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rotary",
+   "en": "rotary",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "вращающийся; ротационный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Rotary movement is rotation",
+     "ru": "вращающийся",
+     "ex": "A rotary engine revolves the heads rather than having pistons go back and forth."
+    },
+    {
+     "pos": "noun",
+     "def": "A roundabout, traffic circle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the clubs making up the international Rotary International movement for community service",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rotation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:second hand",
+   "en": "second hand",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "секундная стрелка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The second hand is the clock hand that shows the number of seconds passed",
+     "ru": "секундная стрелка"
+    },
+    {
+     "pos": "noun",
+     "def": "An intermediate person or means; intermediary",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "secondhand"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inauguration",
+   "en": "inauguration",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "инаугурация; торжественное открытие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Inauguration is the formal formal admission of someone to office",
+     "ru": "инаугурация; торжественное открытие"
+    },
+    {
+     "pos": "noun",
+     "def": "Inauguration is the formal beginning or initiation of any act",
+     "ru": null,
+     "ex": "The inauguration of the new bar was a success, with plenty of discounts."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "startup",
+     "dedication"
+    ],
+    "ant": [],
+    "fam": [
+     "inaugurate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:proceeding",
+   "en": "proceeding",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "поведение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An event or happening; something that happens",
+     "ru": "поведение",
+     "ex": "I had a grandstand view of the proceedings."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of one who proceeds, or who prosecutes a design or transaction",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A published collection of papers presented at an academic conference, or representing the acts of a learned society",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A measure or step taken in a course of business; a transaction",
+     "ru": null,
+     "ex": "an illegal proceeding"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "proceedings"
+    ],
+    "ant": [],
+    "fam": [
+     "proceed"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:interchange",
+   "en": "interchange",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "обмен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interchange is where two freeways connect with each other with ramps",
+     "ru": "обмен"
+    },
+    {
+     "pos": "noun",
+     "def": "A connection between two or more lines, services or modes of transport; a station at which such a connection can be made",
+     "ru": "развязка; пересадка",
+     "ex": "Holborn tube station is the only interchange between the London Underground Central and Piccadilly Lines."
+    },
+    {
+     "pos": "noun",
+     "def": "a junction of highways on different levels that permits traffic to move from one to another without crossing traffic streams",
+     "ru": "узел"
+    },
+    {
+     "pos": "noun",
+     "def": "A highway junction in which traffic may change from one road to another without crossing a stream of traffic",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to switch (each of two things)",
+     "ru": "обмениваться",
+     "ex": "to interchange places"
+    },
+    {
+     "pos": "verb",
+     "def": "give to, and receive from, one another",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "change"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fertilizer",
+   "en": "fertilizer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "удобрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fertilizer is something which is added to soil to help plants grow",
+     "ru": "удобрение",
+     "ex": "The farmer spread fertiliser across the fields."
+    },
+    {
+     "pos": "noun",
+     "def": "A chemical compound created to have the same effect",
+     "ru": "удобрение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fertilize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rationale",
+   "en": "rationale",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "обоснование; логика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rationale is an explanation or reasons given for an action",
+     "ru": "обоснование"
+    },
+    {
+     "pos": "noun",
+     "def": "A justification or rationalization for something",
+     "ru": "основание"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "reasoning",
+     "principle",
+     "rationalization"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:infuse",
+   "en": "infuse",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "настаивать; заваривать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To steep in a liquid, so as to extract the soluble constituents (usually medicinal or herbal)",
+     "ru": "настаивать; заваривать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to become an element of something; to insert or fill",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "fill, as with a certain quality",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To undergo infusion",
+     "ru": null,
+     "ex": "Let it infuse for five minutes."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "instill"
+    ],
+    "ant": [],
+    "fam": [
+     "infusion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:teaser",
+   "en": "teaser",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "задира; тизер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A teaser is someone who teases others",
+     "ru": "задира; тизер"
+    },
+    {
+     "pos": "noun",
+     "def": "A teaser is a preview of a product, such as a movie, released before its main release or opening",
+     "ru": "тизер; дразнилка"
+    },
+    {
+     "pos": "noun",
+     "def": "One who teases or pokes fun",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brief portion of a television episode or video that is shown at the beginning, often before the main title sequence",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tease"
+    ],
+    "coll": [
+     "brain teaser"
+    ]
+   }
+  },
+  {
+   "key": "C1:empowerment",
+   "en": "empowerment",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "доверенность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The achievement of political, social or economic power by an individual or group",
+     "ru": "доверенность"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of supporting another person or persons to discover and claim personal power",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being empowered (either generally, or specifically)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Government programs encouraging advancement of blacks",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "authorization",
+     "power"
+    ],
+    "ant": [],
+    "fam": [
+     "empower"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

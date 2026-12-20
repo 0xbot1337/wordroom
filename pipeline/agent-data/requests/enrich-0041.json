@@ -1,0 +1,908 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:soccer",
+   "en": "soccer",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "футбол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Association football",
+     "ru": "футбол"
+    },
+    {
+     "pos": "verb",
+     "def": "To kick the football directly off the ground, without using one's hands",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "association football",
+     "football"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "play soccer",
+     "watch soccer",
+     "professional soccer",
+     "soccer team",
+     "soccer player",
+     "soccer ball",
+     "soccer match",
+     "soccer practice",
+     "soccer field",
+     "soccer coach"
+    ]
+   }
+  },
+  {
+   "key": "A1:theater",
+   "en": "theater",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "театр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theater is a building with a big room with a stage and places for many people to sit, so that people can watch a play with actors in it",
+     "ru": "театр"
+    },
+    {
+     "pos": "noun",
+     "def": "A region where a particular action takes place; a specific field of action, usually with reference to war",
+     "ru": null,
+     "ex": "His grandfather was in the Pacific theater during the war."
+    },
+    {
+     "pos": "noun",
+     "def": "Drama or performance as a profession or art form",
+     "ru": "театр",
+     "ex": "I worked in theater for twenty-five years."
+    },
+    {
+     "pos": "noun",
+     "def": "A theater is a place where movies are shown",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "house",
+     "theatre"
+    ],
+    "ant": [],
+    "fam": [
+     "theatrical"
+    ],
+    "coll": [
+     "home theater",
+     "arena theater",
+     "movie theater",
+     "radio theater",
+     "musical theater"
+    ]
+   }
+  },
+  {
+   "key": "A1:strange",
+   "en": "strange",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "странный; чудной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unusual or odd",
+     "ru": "странный; чудной",
+     "ex": "He thought it strange that his girlfriend wore shorts in the winter."
+    },
+    {
+     "pos": "adj",
+     "def": "Unfamiliar, not yet part of one's experience",
+     "ru": "чужой; незнакомый",
+     "ex": "I moved to a strange town when I was ten."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the quantum mechanical property of strangeness",
+     "ru": "странный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an attractor: having a fractal structure",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A strange quark",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "unusual",
+     "weird"
+    ],
+    "ant": [
+     "familiar",
+     "standard",
+     "normal",
+     "regular"
+    ],
+    "fam": [
+     "strangeness",
+     "strangely"
+    ],
+    "coll": [
+     "strange noise",
+     "really strange",
+     "strange person",
+     "strange dream",
+     "sound strange",
+     "act strange",
+     "strange sound",
+     "strange creature",
+     "strange behaviour",
+     "strange thing",
+     "strange feeling"
+    ]
+   }
+  },
+  {
+   "key": "A1:jacket",
+   "en": "jacket",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "куртка; пиджак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jacket is a piece of clothing with long sleeves that you wear over a shirt. A jacket is not as long as a coat",
+     "ru": "куртка; пиджак"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of a person's suit, beside trousers and, sometimes, waistcoat; coat (US)",
+     "ru": "пиджак"
+    },
+    {
+     "pos": "noun",
+     "def": "An outer garment (usually white) intended for chefs and which may be taken to signify status",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A jacket is a covering on something such as a book or a record",
+     "ru": null,
+     "ex": "He's hoping to earn his jacket this year."
+    },
+    {
+     "pos": "verb",
+     "def": "To confine (someone) to a straitjacket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If x jackets y, x covers y",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "coat"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new jacket",
+     "leather jacket",
+     "blue jacket",
+     "wear a jacket",
+     "jacket pocket"
+    ]
+   }
+  },
+  {
+   "key": "A1:potato",
+   "en": "potato",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "картофель; картошка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The edible starchy tuber of the plant species Solanum tuberosum",
+     "ru": "картофель; картошка"
+    },
+    {
+     "pos": "noun",
+     "def": "The plant that produces this tuber",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conspicuous hole in a sock or stocking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Metaphor for a person or thing of little value",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hit with a thrown or fired potato",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "The rhythmic sound produced by a V-twin engine—a distinctive deep, throaty exhaust note",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "murphy",
+     "spud",
+     "tater",
+     "Irish potato"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "air potato",
+     "hot potato",
+     "potato bug",
+     "potato bean",
+     "mash potatoes",
+     "sweet potatoes",
+     "couch potato",
+     "boiled potatoes",
+     "potato chips",
+     "potato salad",
+     "potato crisps",
+     "potato farmer"
+    ]
+   }
+  },
+  {
+   "key": "A1:smith",
+   "en": "smith",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кузнец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A smith is a craftsman who works metal into different shapes using tools, such as a hammer",
+     "ru": "кузнец"
+    },
+    {
+     "pos": "noun",
+     "def": "One who makes anything; wright",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To forge, to form, usually on an anvil; by heating and pounding",
+     "ru": "ковать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "metalworker",
+     "forge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:dish",
+   "en": "dish",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "блюдо; тарелка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The contents of such a vessel",
+     "ru": "блюдо; тарелка",
+     "ex": "a dish of stew"
+    },
+    {
+     "pos": "noun",
+     "def": "a piece of dishware normally used as a container for holding or serving food",
+     "ru": "тарелка; миска"
+    },
+    {
+     "pos": "noun",
+     "def": "A dish is a particular kind of cooked or prepared food",
+     "ru": "еда; блюдо",
+     "ex": "a vegetable dish"
+    },
+    {
+     "pos": "noun",
+     "def": "Tableware that is to be or is being washed after being used to prepare, serve and eat a meal",
+     "ru": "посуда",
+     "ex": "It's your turn to wash the dishes."
+    },
+    {
+     "pos": "verb",
+     "def": "To dish is to gossip about something or somebody",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make concave; shape like a dish",
+     "ru": null,
+     "ex": "to dish a wheel by inclining the spokes"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "plate"
+    ],
+    "ant": [],
+    "fam": [
+     "dishy",
+     "dishwasher"
+    ],
+    "coll": [
+     "favorite dish",
+     "wash the dishes",
+     "dirty dishes",
+     "side dish",
+     "satellite dish",
+     "dish soap",
+     "spicy dish"
+    ]
+   }
+  },
+  {
+   "key": "A1:vegetable",
+   "en": "vegetable",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "овощ; растение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "edible seeds or roots or stems or leaves or bulbs or tubers or nonsweet fruits of any of numerous herbaceous plant",
+     "ru": "овощ; растение"
+    },
+    {
+     "pos": "noun",
+     "def": "The edible part of such a plant",
+     "ru": "овощ"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to vegetables",
+     "ru": "овощной"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to plants",
+     "ru": null,
+     "ex": "This substance is vegetable, not mineral."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "veggie",
+     "veg"
+    ],
+    "ant": [],
+    "fam": [
+     "vegetarian"
+    ],
+    "coll": [
+     "eat vegetables",
+     "fresh vegetables",
+     "buy vegetables",
+     "grow vegetables",
+     "raw vegetables",
+     "steam vegetables",
+     "vegetable garden",
+     "vegetable oil"
+    ]
+   }
+  },
+  {
+   "key": "A1:twelve",
+   "en": "twelve",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "двенадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after eleven and before thirteen, represented in Arabic numerals as 12 and in Roman numerals as XII",
+     "ru": "двенадцать",
+     "ex": "There are twelve months in a year."
+    },
+    {
+     "pos": "noun",
+     "def": "A set of twelve things or persons",
+     "ru": null,
+     "ex": "Fractions would be a little easier if we counted by twelves."
+    },
+    {
+     "pos": "noun",
+     "def": "To be twelve years old",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:taxi",
+   "en": "taxi",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "такси",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A taxi is a vehicle (usually a car) driven by a taxi driver; the taxi driver drives you somewhere if you pay them money",
+     "ru": "такси",
+     "ex": "I cabbed a package downtown in my father's taxi."
+    },
+    {
+     "pos": "noun",
+     "def": "The movement of an aircraft across an airport's surface under its own power; a phase of aircraft operation involving this movement",
+     "ru": null,
+     "ex": "During taxi, the flaps and slats are extended and the second engine (if not already running) is started."
+    },
+    {
+     "pos": "verb",
+     "def": "To drive an aircraft around an airport on the ground",
+     "ru": null,
+     "ex": "taxi down the runway"
+    },
+    {
+     "pos": "verb",
+     "def": "travel slowly",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cab",
+     "hack",
+     "taxicab"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "taxi driver",
+     "take a taxi",
+     "call a taxi",
+     "illegal taxi"
+    ]
+   }
+  },
+  {
+   "key": "A1:handsome",
+   "en": "handsome",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "красивый; привлекательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a man or boy: attractively manly, having a pleasing face and overall effect",
+     "ru": "красивый; привлекательный",
+     "ex": "I was struck dumb. Here was the most handsome man I’d ever seen in my life coming out of the surf."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a woman: statuesque, beautiful in a masculine or otherwise imposing way",
+     "ru": "статный",
+     "ex": "She was either handsome or her uniform created a flattering effect but—being very nearsighted—he couldn't tell from this distance."
+    },
+    {
+     "pos": "adj",
+     "def": "If a male is handsome, he is good-looking",
+     "ru": null,
+     "ex": "That is one handsome tree you've got there."
+    },
+    {
+     "pos": "adj",
+     "def": "Ample; moderately large",
+     "ru": "значительный",
+     "ex": "a handsome salary"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "good-looking",
+     "fine",
+     "beautiful"
+    ],
+    "ant": [],
+    "fam": [
+     "handsomeness",
+     "hand",
+     "handsomely"
+    ],
+    "coll": [
+     "handsome man",
+     "quite handsome",
+     "handsome son",
+     "really handsome",
+     "incredibly handsome",
+     "handsome prince"
+    ]
+   }
+  },
+  {
+   "key": "A1:salad",
+   "en": "salad",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "салат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A salad is a food that is made of uncooked vegetables. It is often served with a dressing or vinegar",
+     "ru": "салат",
+     "ex": "We'd like a couple of cheese salads and two Pepsis, please."
+    },
+    {
+     "pos": "noun",
+     "def": "One or more raw vegetables of the kind used in salads; typically greens (especially lettuce)",
+     "ru": null,
+     "ex": "sandwiches comprising a meat, a cheese, a salad, and a condiment"
+    },
+    {
+     "pos": "noun",
+     "def": "Any mixture of different things",
+     "ru": null,
+     "ex": "word salad"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "potato salad",
+     "fruit salad",
+     "herring salad",
+     "green salad"
+    ]
+   }
+  },
+  {
+   "key": "A1:zoo",
+   "en": "zoo",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "зоопарк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A zoo is a park that people go to where live animals can be seen",
+     "ru": "зоопарк",
+     "ex": "The London Zoo was built in 1828."
+    },
+    {
+     "pos": "noun",
+     "def": "Any place that is wild, crowded, or chaotic",
+     "ru": null,
+     "ex": "The shopping center was a zoo the week before Christmas."
+    },
+    {
+     "pos": "noun",
+     "def": "A large and varied collection of something",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "menagerie",
+     "zoological garden"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "zoo keeper",
+     "petting zoo",
+     "pet zoo",
+     "at the zoo"
+    ]
+   }
+  },
+  {
+   "key": "A1:sandwich",
+   "en": "sandwich",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "бутерброд; сэндвич",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sandwich is meat or other food between two pieces of bread",
+     "ru": "бутерброд; сэндвич"
+    },
+    {
+     "pos": "noun",
+     "def": "Any combination formed by layering one type of material between two layers of some other material",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A layer cake or sandwich cake",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put one thing between two other things",
+     "ru": "зажать; зажимать"
+    },
+    {
+     "pos": "verb",
+     "def": "To double penetrate",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a meal or serving size that is smaller than a dinner",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cheese sandwich",
+     "eat a sandwich",
+     "butter sandwich",
+     "ham sandwich",
+     "unwrap your sandwich"
+    ]
+   }
+  },
+  {
+   "key": "A1:pizza",
+   "en": "pizza",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пицца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pizza is a baked Italian food made of rolled bread dough crust, generally topped with tomato sauce, cheese and other ingredients",
+     "ru": "пицца",
+     "ex": "a slice of pizza"
+    },
+    {
+     "pos": "noun",
+     "def": "A single instance of this dish",
+     "ru": "пицца",
+     "ex": "He ate a whole pizza!"
+    },
+    {
+     "pos": "noun",
+     "def": "snowplow: a maneuver in which the tips of the skis or skates point inwards and the back ends point outwards",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pizza pie"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "eat pizza",
+     "order pizza",
+     "make pizza",
+     "cold pizza"
+    ]
+   }
+  },
+  {
+   "key": "A1:cookie",
+   "en": "cookie",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "печенье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cookie is a small baked cake. It is usually round and flat. Cookies are sweet",
+     "ru": "печенье"
+    },
+    {
+     "pos": "noun",
+     "def": "A sweet baked good (as in the previous sense) usually having chocolate chips, fruit, nuts, etc. baked into it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bun",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One's eaten food (e.g. lunch, etc.), especially one's stomach contents",
+     "ru": null,
+     "ex": "I lost my cookies after that roller coaster ride."
+    },
+    {
+     "pos": "verb",
+     "def": "To send a cookie to (a user, computer, etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "biscuit"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bake cookies",
+     "a chocolate chip cookie",
+     "a cookie jar",
+     "dog cookie",
+     "cookie jar"
+    ]
+   }
+  },
+  {
+   "key": "A1:umbrella",
+   "en": "umbrella",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "зонтик; зонт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cloth-covered frame used for protection against rain or sun",
+     "ru": "зонтик; зонт",
+     "ex": "Quick, grab that umbrella before you get rained on!"
+    },
+    {
+     "pos": "noun",
+     "def": "The main body of a jellyfish, excluding the tentacles",
+     "ru": "купол",
+     "ex": "Jellyfish are composed of more than 90% water and most of their umbrella mass is made up of gelatinous material."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that provides similar protection",
+     "ru": null,
+     "ex": "The fighters provide a defensive air umbrella over the battle group."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that provides similar overarching coverage of a range of concepts, purposes, groups, etc",
+     "ru": null,
+     "ex": "The test facility was established under the umbrella of the company's quality program."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover or protect, as if by an umbrella",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form the dome shape of an open umbrella",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new umbrella",
+     "umbrella cost",
+     "yellow umbrella",
+     "take an umbrella",
+     "leave your umbrella",
+     "forget your umbrella",
+     "bring an umbrella",
+     "borrow an umbrella"
+    ]
+   }
+  },
+  {
+   "key": "A1:Italy",
+   "en": "Italy",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Италия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a country in Southern Europe whose capital is Rome",
+     "ru": "Италия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Ireland",
+   "en": "Ireland",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Ирландия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an island west of Great Britain and the country covering most of it",
+     "ru": "Ирландия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Asia",
+   "en": "Asia",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Азия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the largest continent, east of Europe",
+     "ru": "Азия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

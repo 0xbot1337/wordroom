@@ -1,0 +1,767 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:feminine",
+   "en": "feminine",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "женский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Belonging to females; typically used by females",
+     "ru": "женский",
+     "ex": "Mary, Elizabeth, and Edith are feminine names."
+    },
+    {
+     "pos": "adj",
+     "def": "associated with women and not with men",
+     "ru": "женский; женственный"
+    },
+    {
+     "pos": "adj",
+     "def": "female (of grammatical gender)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In some languages, feminine is a gender that a word can have",
+     "ru": "женский"
+    },
+    {
+     "pos": "noun",
+     "def": "That which is feminine",
+     "ru": "женский род"
+    },
+    {
+     "pos": "noun",
+     "def": "The feminine gender",
+     "ru": "женский род"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "masculine",
+     "neuter",
+     "male",
+     "manly"
+    ],
+    "fam": [
+     "femininity"
+    ],
+    "coll": [
+     "feminine product",
+     "feminine ending",
+     "feminine hygiene",
+     "feminine rhyme",
+     "feminine form",
+     "feminine look"
+    ]
+   }
+  },
+  {
+   "key": "B2:erase",
+   "en": "erase",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "стереть; стирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you erase something, you remove markings or information",
+     "ru": "стереть; стирать",
+     "ex": "I erased that word from the page because it was wrong."
+    },
+    {
+     "pos": "verb",
+     "def": "To obliterate information from (a storage medium), such as to clear or (with magnetic storage) to demagnetize",
+     "ru": "стереть; стирать",
+     "ex": "I'm going to erase this tape."
+    },
+    {
+     "pos": "verb",
+     "def": "To obliterate (information) from a storage medium, such as to clear or to overwrite",
+     "ru": "стереть; стирать",
+     "ex": "I'm going to erase those files."
+    },
+    {
+     "pos": "verb",
+     "def": "To be erased ",
+     "ru": null,
+     "ex": "The chalkboard erased easily."
+    },
+    {
+     "pos": "noun",
+     "def": "The operation of deleting data",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "record"
+    ],
+    "fam": [
+     "erasure",
+     "eraser"
+    ],
+    "coll": [
+     "erase a file",
+     "erase a mistake",
+     "erase all traces"
+    ]
+   }
+  },
+  {
+   "key": "B1:in-laws",
+   "en": "in-laws",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "родственники мужа или жены",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the family of your husband or wife",
+     "ru": "родственники мужа или жены"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:carry-on",
+   "en": "carry-on",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ручная кладь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bag you can take into the passenger area of a plane",
+     "ru": "ручная кладь"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rot",
+   "en": "rot",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "гнить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To suffer decomposition due to biological action, especially by fungi or bacteria",
+     "ru": "гнить",
+     "ex": "The apple left in the cupboard all that time had started to rot."
+    },
+    {
+     "pos": "verb",
+     "def": "To (cause to) deteriorate in any way, as in morals; to corrupt",
+     "ru": "разлагать"
+    },
+    {
+     "pos": "verb",
+     "def": "To decline in function or utility",
+     "ru": null,
+     "ex": "Your brain will rot if you spend so much time on the computer, Tony!"
+    },
+    {
+     "pos": "verb",
+     "def": "To make putrid; to cause to be wholly or partially decomposed by natural processes",
+     "ru": null,
+     "ex": "to rot vegetable fiber"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of becoming rotten; putrefaction",
+     "ru": "гниение"
+    },
+    {
+     "pos": "noun",
+     "def": "Rot is the act of decaying (rotting)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decompose",
+     "decay"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rot off",
+     "rot through",
+     "rot away",
+     "rot in prison",
+     "rot quickly"
+    ]
+   }
+  },
+  {
+   "key": "B1:note-taking",
+   "en": "note-taking",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ведение записей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "writing down the main points of what you hear or read",
+     "ru": "ведение записей"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in particular",
+   "en": "in particular",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "в особенности; особенно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Especially, individually or specifically",
+     "ru": "в особенности; особенно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "in general"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:team leader",
+   "en": "team leader",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "руководитель группы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the person who guides a group of people at work",
+     "ru": "руководитель группы"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:forgiveness",
+   "en": "forgiveness",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "прощение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Forgiveness is when a person forgives another person for his bad action",
+     "ru": "прощение",
+     "ex": "He begged for forgiveness after being caught stealing from the shop."
+    },
+    {
+     "pos": "noun",
+     "def": "A readiness to forgive",
+     "ru": "снисходительность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remission"
+    ],
+    "ant": [],
+    "fam": [
+     "forgive"
+    ],
+    "coll": [
+     "full forgiveness",
+     "beg forgiveness"
+    ]
+   }
+  },
+  {
+   "key": "B2:gasoline",
+   "en": "gasoline",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бензин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flammable liquid consisting of a mixture of refined petroleum hydrocarbons, mainly used as a motor fuel; petrol",
+     "ru": "бензин",
+     "ex": "You can't put gasoline in this car. This car takes diesel fuel."
+    },
+    {
+     "pos": "noun",
+     "def": "Gasoline is also known as fuel for vehicles",
+     "ru": null,
+     "ex": "He was trying to invent a cleaner-burning gasoline."
+    },
+    {
+     "pos": "adj",
+     "def": "Made from or using gasoline",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gas",
+     "petrol"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "white gasoline",
+     "gasoline boy",
+     "gasoline stand",
+     "natural gasoline",
+     "buy gasoline",
+     "gasoline engine"
+    ]
+   }
+  },
+  {
+   "key": "B2:fireworks",
+   "en": "fireworks",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "фейерверк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An event or a display where fireworks are set off",
+     "ru": "фейерверк"
+    },
+    {
+     "pos": "noun",
+     "def": "A boisterous or violent event or situation",
+     "ru": "фейерверк"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fireworks night",
+     "fireworks display",
+     "New Year's fireworks",
+     "fireworks show"
+    ]
+   }
+  },
+  {
+   "key": "B2:atheist",
+   "en": "atheist",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "атеист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who is certain that no deities exist or who thinks that the existence of deities can be disproven",
+     "ru": "атеист"
+    },
+    {
+     "pos": "noun",
+     "def": "An atheist is a person who does not believe in a god or gods",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who doubts the existence of deities ",
+     "ru": "атеист; атеистка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who does not believe in a particular deity (but may believe in another deity)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to atheists or atheism; atheistic",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "theist"
+    ],
+    "fam": [
+     "atheism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:congress",
+   "en": "congress",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "конгресс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A congress is a formal meeting that is held to discuss or decide on a specific question",
+     "ru": "конгресс"
+    },
+    {
+     "pos": "noun",
+     "def": "An association, especially one consisting of other associations or representatives of interest groups",
+     "ru": "конгресс",
+     "ex": "the National Congress of American Indians"
+    },
+    {
+     "pos": "noun",
+     "def": "(often capitalized: Congress) A Congress is a legislative body of a state",
+     "ru": "конгресс; съезд"
+    },
+    {
+     "pos": "verb",
+     "def": "To assemble together",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you congress with some people, you meet with them",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "congressional",
+     "congressman",
+     "congresswoman"
+    ],
+    "coll": [
+     "congress grass",
+     "suspended congress",
+     "congress shoe",
+     "international congress"
+    ]
+   }
+  },
+  {
+   "key": "B2:ditch",
+   "en": "ditch",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "бросать; бросить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To throw away, discard or abandon",
+     "ru": "бросать; бросить",
+     "ex": "Once the sun came out we ditched our rain-gear and started a campfire."
+    },
+    {
+     "pos": "verb",
+     "def": "To dig ditches",
+     "ru": "окапывать",
+     "ex": "Enclosure led to fuller winter employment in hedging and ditching."
+    },
+    {
+     "pos": "verb",
+     "def": "crash or crash-land",
+     "ru": null,
+     "ex": "When the second engine failed, the pilot was forced to ditch; their last location was just south of the Azores."
+    },
+    {
+     "pos": "verb",
+     "def": "To deliberately not attend classes; to play hookey",
+     "ru": null,
+     "ex": "The truant officer caught Louise ditching with her friends, and her parents were forced to pay a fine."
+    },
+    {
+     "pos": "noun",
+     "def": "A trench; a long, shallow hole that is used for irrigation or drainage",
+     "ru": "канава; траншея",
+     "ex": "Digging ditches has long been considered one of the most demanding forms of manual labor."
+    },
+    {
+     "pos": "noun",
+     "def": "A raised bank of earth and the hedgerow on top",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "drain",
+     "gutter"
+    ],
+    "ant": [
+     "stand by"
+    ],
+    "fam": [],
+    "coll": [
+     "ditch out",
+     "ditch a habit",
+     "ditch school"
+    ]
+   }
+  },
+  {
+   "key": "B2:all but",
+   "en": "all but",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "почти",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Very nearly; everything short of. Most often precedes a verb or adjective",
+     "ru": "почти",
+     "ex": "The food is all but finished."
+    },
+    {
+     "pos": "phrase",
+     "def": "Everything except. Typically precedes a noun or noun phrase",
+     "ru": null,
+     "ex": "All but three of the students skipped school the day of the parade."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:renovate",
+   "en": "renovate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "ремонтировать; восстанавливать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you renovate something, you fix and change it to make it look newer and better",
+     "ru": "ремонтировать; восстанавливать",
+     "ex": "This house is shabby: it needs renovating."
+    },
+    {
+     "pos": "verb",
+     "def": "To restore to freshness or vigor",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "destroy",
+     "ruin",
+     "demolish"
+    ],
+    "fam": [
+     "renovation"
+    ],
+    "coll": [
+     "completely renovate",
+     "renovate a house",
+     "newly renovated"
+    ]
+   }
+  },
+  {
+   "key": "B2:paranoid",
+   "en": "paranoid",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "параноидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is being paranoid, they feel worried and have fear about something",
+     "ru": "параноидный"
+    },
+    {
+     "pos": "adj",
+     "def": "Exhibiting excessive fear, suspicion, or distrust",
+     "ru": "параноический"
+    },
+    {
+     "pos": "noun",
+     "def": "a person afflicted with paranoia",
+     "ru": "параноик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "paranoid schizophrenia",
+     "paranoid personality disorder",
+     "a bit paranoid",
+     "paranoid delusions"
+    ]
+   }
+  },
+  {
+   "key": "B2:dialect",
+   "en": "dialect",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "диалект",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A variety of a language that is characteristic of a particular area, community, or social group",
+     "ru": "диалект"
+    },
+    {
+     "pos": "noun",
+     "def": "A lect as part of a group or family of languages, especially if they are viewed as a single language",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A variant of a non-standardized programming language",
+     "ru": null,
+     "ex": "Home computers in the 1980s had many incompatible dialects of BASIC."
+    },
+    {
+     "pos": "noun",
+     "def": "A variant form of the vocalizations of a bird species restricted to a certain area or population",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accent",
+     "idiom"
+    ],
+    "ant": [],
+    "fam": [
+     "dialectic"
+    ],
+    "coll": [
+     "dialect island",
+     "local dialect",
+     "regional dialect"
+    ]
+   }
+  },
+  {
+   "key": "C1:leftover",
+   "en": "leftover",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "остаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Leftovers are things that are left behind or is an excess or remainder",
+     "ru": "остаток",
+     "ex": "It's a leftover from yesterday, but it's still perfectly good."
+    },
+    {
+     "pos": "noun",
+     "def": "Remaining after a meal is complete or eaten for a later meal or snack",
+     "ru": null,
+     "ex": "Not leftovers again!"
+    },
+    {
+     "pos": "adj",
+     "def": "Remaining; left behind; extra; odd; in reserve",
+     "ru": "оставшийся",
+     "ex": "Do you want some of the leftover supplies from the event?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remnant"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:driveway",
+   "en": "driveway",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "проезд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A driveway is a very short road leading to a house or garage. It is where cars are often parked at home",
+     "ru": "проезд"
+    },
+    {
+     "pos": "noun",
+     "def": "a road leading up to a private house",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "drive"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "driveway access",
+     "shared driveway",
+     "block the driveway",
+     "long driveway",
+     "gravel driveway"
+    ]
+   }
+  }
+ ]
+}

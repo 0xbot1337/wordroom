@@ -1,0 +1,939 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:component",
+   "en": "component",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "компонент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A component is one part that connects to other parts",
+     "ru": "компонент",
+     "ex": "A CPU is a component of a computer."
+    },
+    {
+     "pos": "noun",
+     "def": "an abstract part of something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Making up a larger whole",
+     "ru": "составной",
+     "ex": "a component word"
+    },
+    {
+     "pos": "adj",
+     "def": "Made up of smaller complete units in combination",
+     "ru": null,
+     "ex": "a component stereo"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "constituent",
+     "element",
+     "factor",
+     "ingredient",
+     "part"
+    ],
+    "ant": [],
+    "fam": [
+     "compose"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:panel",
+   "en": "panel",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "панель; щит",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A (usually) rectangular section of a surface, or of a covering or of a wall, fence etc",
+     "ru": "панель; щит",
+     "ex": "Behind the picture was a panel on the wall."
+    },
+    {
+     "pos": "noun",
+     "def": "A panel is a group of people who come together at a table to talk or to judge, usually in front of many other people",
+     "ru": "группа; комиссия",
+     "ex": "Today’s panel includes John Smith."
+    },
+    {
+     "pos": "noun",
+     "def": "An individual frame or drawing in a comic",
+     "ru": "панель",
+     "ex": "The last panel of a comic strip usually contains a punchline."
+    },
+    {
+     "pos": "noun",
+     "def": "A sunken compartment with raised margins, moulded or otherwise, as in ceilings, wainscotings, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put panels on something",
+     "ru": "обшивать панелями"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "panelist",
+     "panellist"
+    ],
+    "coll": [
+     "panel light",
+     "panel truck"
+    ]
+   }
+  },
+  {
+   "key": "B2:investigate",
+   "en": "investigate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "расследовать; исследовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To inquire into or study in order to ascertain facts or information",
+     "ru": "расследовать; исследовать",
+     "ex": "to investigate the causes of natural phenomena"
+    },
+    {
+     "pos": "verb",
+     "def": "To examine, look into, or scrutinize in order to discover something hidden or secret",
+     "ru": "изучать; расследовать"
+    },
+    {
+     "pos": "verb",
+     "def": "To conduct an inquiry or examination",
+     "ru": "расследовать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "look into"
+    ],
+    "ant": [],
+    "fam": [
+     "investigation",
+     "investigating",
+     "investigator",
+     "investigative",
+     "investigatory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:found",
+   "en": "found",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "основать; основывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To start some type of organization or company",
+     "ru": "основать; основывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To begin building",
+     "ru": "основать; основывать"
+    },
+    {
+     "pos": "verb",
+     "def": "set up or found",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To melt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Food and lodging; board",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The period of time when a furnace is at its hottest; the interval in which the furnace is meant to fully melt glass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "launch",
+     "establish"
+    ],
+    "ant": [
+     "dissolve",
+     "abolish"
+    ],
+    "fam": [
+     "foundation",
+     "founder",
+     "founding"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:publication",
+   "en": "publication",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "публикация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of publishing printed or other matter",
+     "ru": "публикация"
+    },
+    {
+     "pos": "noun",
+     "def": "the business of issuing printed matter for sale or distribution",
+     "ru": "издание; публикация"
+    },
+    {
+     "pos": "noun",
+     "def": "The communication of information to the general public etc",
+     "ru": "оглашение; обнародование"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "publish",
+     "public"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stock",
+   "en": "stock",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "запас; инвентарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If something is in stock it is at the store and available for sale",
+     "ru": "запас; инвентарь",
+     "ex": "We have a stock of televisions on hand."
+    },
+    {
+     "pos": "noun",
+     "def": "A supply of anything, stored until used; especially, such a supply that is ready for use",
+     "ru": "запасы; инвентарь",
+     "ex": "Lay in a stock of wood for the winter season."
+    },
+    {
+     "pos": "noun",
+     "def": "If something is out of stock it is not at the store and available for sale",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Farm or ranch animals; livestock",
+     "ru": "скот; поголовье",
+     "ex": "Good ranchers must continually keep watch over the health of their stock."
+    },
+    {
+     "pos": "verb",
+     "def": "have on hand",
+     "ru": null,
+     "ex": "The store stocks all kinds of dried vegetables."
+    },
+    {
+     "pos": "verb",
+     "def": "To provide with material requisites; to store; to fill; to supply",
+     "ru": null,
+     "ex": "to stock a warehouse with goods"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a type normally available for purchase/in stock",
+     "ru": null,
+     "ex": "stock items"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "general",
+     "common"
+    ],
+    "ant": [],
+    "fam": [
+     "stocker",
+     "stockist",
+     "restock"
+    ],
+    "coll": [
+     "hot stock",
+     "beef stock",
+     "stock market",
+     "rolling stock",
+     "out of stock"
+    ]
+   }
+  },
+  {
+   "key": "B2:pitch",
+   "en": "pitch",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "площадка; поле",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sticky, gummy substance secreted by trees; tree sap",
+     "ru": "площадка; поле",
+     "ex": "It is hard to get this pitch off my hand."
+    },
+    {
+     "pos": "noun",
+     "def": "A dark, extremely viscous material still remaining after distilling crude oil or natural tar",
+     "ru": "пек; дёготь",
+     "ex": "They put pitch on the mast to protect it."
+    },
+    {
+     "pos": "noun",
+     "def": "A throw; a toss; a cast, as of something from the hand",
+     "ru": "бросок",
+     "ex": "a good pitch in quoits"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything similar to or derived from tree sap: resin; rosin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you pitch something, you throw it",
+     "ru": "бросить; бросать",
+     "ex": "He pitched the horseshoe."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover or smear with pitch",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Very dark black; pitch-black",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pitchy",
+     "pitchfork"
+    ],
+    "coll": [
+     "low pitch",
+     "high pitch",
+     "pitch pine",
+     "pitch pipe",
+     "perfect pitch",
+     "pitch black"
+    ]
+   }
+  },
+  {
+   "key": "B2:spin",
+   "en": "spin",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "вращать; крутить; прясть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To rotate, revolve, gyrate (usually quickly); to partially or completely rotate to face another direction",
+     "ru": "вращать; крутить; прясть",
+     "ex": "I spun myself around a few times."
+    },
+    {
+     "pos": "verb",
+     "def": "To make yarn by twisting and winding fibers together",
+     "ru": "прясть; спрясть",
+     "ex": "They spin the cotton into thread."
+    },
+    {
+     "pos": "verb",
+     "def": "To enter, or remain in, a spin (abnormal stalled flight mode)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cause to spin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spin is a rapid circular motion",
+     "ru": "вращение",
+     "ex": "The car went into a spin."
+    },
+    {
+     "pos": "noun",
+     "def": "A quantum angular momentum associated with subatomic particles, which also creates a magnetic moment",
+     "ru": "спин"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "reel",
+     "whirl"
+    ],
+    "ant": [],
+    "fam": [
+     "spinning",
+     "spinner"
+    ],
+    "coll": [
+     "spin a yarn"
+    ]
+   }
+  },
+  {
+   "key": "B2:specifically",
+   "en": "specifically",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "именно; в частности",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "You use specifically to focus attention on the particular or special reason that something is done",
+     "ru": "именно; в частности"
+    },
+    {
+     "pos": "adv",
+     "def": "In a specific manner, applying to or naming a particular thing or things, expressly, explicitly",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "generally"
+    ],
+    "fam": [
+     "specific"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:corporate",
+   "en": "corporate",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "корпоративный; деловой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Corporate finance, planning, management, etc. is related to business or a company",
+     "ru": "корпоративный; деловой",
+     "ex": "The one on Seventh Street is a corporate franchise."
+    },
+    {
+     "pos": "adj",
+     "def": "Unified into one body; collective",
+     "ru": "общий; коллективный",
+     "ex": "the corporate authorship of the working group"
+    },
+    {
+     "pos": "adj",
+     "def": "Formed into a institution; incorporated",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Soulless and inoffensive; sanitized and sterile, like a design from an institution",
+     "ru": null,
+     "ex": "It's not that their interior decorating is horrible; it's just that, well, it's so corporate."
+    },
+    {
+     "pos": "noun",
+     "def": "A bond issued by an institution",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An institution that franchises, as opposed to an individual franchise",
+     "ru": null,
+     "ex": "McDonald's corporate issued a new policy today."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "corpus",
+     "corporation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:perspective",
+   "en": "perspective",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "точка зрения; взгляд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A view, vista or outlook",
+     "ru": "точка зрения; взгляд"
+    },
+    {
+     "pos": "noun",
+     "def": "The appearance of depth in objects, especially as perceived using binocular vision",
+     "ru": "перспектива"
+    },
+    {
+     "pos": "noun",
+     "def": "Perspective is a way to show three dimensions in a two-dimensional image",
+     "ru": "перспектива; проекция"
+    },
+    {
+     "pos": "noun",
+     "def": "The choice of a single angle or point of view from which to sense, categorize, measure or codify experience",
+     "ru": "перспектива"
+    },
+    {
+     "pos": "adj",
+     "def": "Of, in or relating to perspective",
+     "ru": "перспективный",
+     "ex": "a perspective drawing"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "position",
+     "view"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "linear perspective"
+    ]
+   }
+  },
+  {
+   "key": "B2:submit",
+   "en": "submit",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "подать; подавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "yield to the control of another",
+     "ru": "подать; подавать",
+     "ex": "They will not submit to the destruction of their rights."
+    },
+    {
+     "pos": "verb",
+     "def": "To enter or put forward for approval, consideration, marking etc",
+     "ru": "предложить; предлагать",
+     "ex": "I submit these plans for your approval."
+    },
+    {
+     "pos": "verb",
+     "def": "put before",
+     "ru": null,
+     "ex": "I was submitted to a binding pledge."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "comply",
+     "conform"
+    ],
+    "ant": [],
+    "fam": [
+     "submission",
+     "submissive",
+     "submitter"
+    ],
+    "coll": [
+     "submit an application"
+    ]
+   }
+  },
+  {
+   "key": "B2:aircraft",
+   "en": "aircraft",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "самолёт; воздушное судно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An aircraft is a flying vehicle, usually an airplane",
+     "ru": "самолёт; воздушное судно",
+     "ex": "light aircraft"
+    },
+    {
+     "pos": "noun",
+     "def": "One that can carry a person or persons",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "attack aircraft",
+     "aircraft carrier",
+     "aircraft landing"
+    ]
+   }
+  },
+  {
+   "key": "B2:resolution",
+   "en": "resolution",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "решение; резолюция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A resolution is a personal decision (not) to do something",
+     "ru": "решение; резолюция",
+     "ex": "His stalwart resolution is perhaps admirable, perhaps foolish."
+    },
+    {
+     "pos": "noun",
+     "def": "A firm decision or an official decision",
+     "ru": "решение; постановление"
+    },
+    {
+     "pos": "noun",
+     "def": "A statement of intent, a vow",
+     "ru": "решение; постановление",
+     "ex": "By February, most New Year’s resolutions are forgotten."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of discerning detail",
+     "ru": "разрешение"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "resolve",
+     "declaration"
+    ],
+    "ant": [
+     "preparation"
+    ],
+    "fam": [],
+    "coll": [
+     "joint resolution"
+    ]
+   }
+  },
+  {
+   "key": "B2:payment",
+   "en": "payment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оплата; платёж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Payment is the act of paying",
+     "ru": "оплата; платёж",
+     "ex": "Payment will be made at the end of the month."
+    },
+    {
+     "pos": "noun",
+     "def": "a sum of money paid or a claim discharged",
+     "ru": "плата; вознаграждение"
+    },
+    {
+     "pos": "noun",
+     "def": "Something of value given in return for an act; payback; recompense; reward",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pay",
+     "paying"
+    ],
+    "ant": [
+     "nonpayment"
+    ],
+    "fam": [
+     "repayment",
+     "prepayment"
+    ],
+    "coll": [
+     "down payment",
+     "payment rate",
+     "final payment",
+     "advance payment",
+     "automatic payment",
+     "electronic payment"
+    ]
+   }
+  },
+  {
+   "key": "B2:portion",
+   "en": "portion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "порция; часть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portion is an amount of food for one person",
+     "ru": "порция; часть"
+    },
+    {
+     "pos": "noun",
+     "def": "One's fate; lot",
+     "ru": "доля"
+    },
+    {
+     "pos": "noun",
+     "def": "The part of an estate given or falling to a child or heir; an inheritance",
+     "ru": "доля"
+    },
+    {
+     "pos": "noun",
+     "def": "A portion is a part of something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To divide into amounts, as for allocation to specific purposes",
+     "ru": "делить на части"
+    },
+    {
+     "pos": "verb",
+     "def": "To endow with a portion or inheritance",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "part",
+     "component",
+     "constituent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "portion out",
+     "portion off",
+     "portion control",
+     "generous portion"
+    ]
+   }
+  },
+  {
+   "key": "B2:circumstance",
+   "en": "circumstance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "обстоятельство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Circumstance is the events that affect you but that you cannot control",
+     "ru": "обстоятельство",
+     "ex": "The report should focus on to the current circumstances of the organisation, to help us find a way to grow in the future."
+    },
+    {
+     "pos": "noun",
+     "def": "Condition in regard to worldly estate; state of property; situation; surroundings",
+     "ru": "материальное положение",
+     "ex": "She was born into comfortable circumstances."
+    },
+    {
+     "pos": "noun",
+     "def": "An event; a fact; a particular incident, occurrence, or condition (status)",
+     "ru": "случай; обстоятельство"
+    },
+    {
+     "pos": "verb",
+     "def": "To place in a particular situation, especially with regard to money or other resources",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "circumstantial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wage",
+   "en": "wage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "зарплата; жалование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Wages is the money a person is paid for doing their job",
+     "ru": "зарплата; жалование",
+     "ex": "Before her promotion, her wages were 20% less."
+    },
+    {
+     "pos": "verb",
+     "def": "To conduct or carry out (a war or other contest)",
+     "ru": "вести; проводить"
+    },
+    {
+     "pos": "verb",
+     "def": "To adventure, or lay out, for hire or reward; to hire out",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pay",
+     "salary",
+     "earnings",
+     "remuneration"
+    ],
+    "ant": [],
+    "fam": [
+     "wager"
+    ],
+    "coll": [
+     "minimum wage"
+    ]
+   }
+  },
+  {
+   "key": "B2:implement",
+   "en": "implement",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инструмент; орудие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An implement is a tool, usually a hand tool (e.g., a shovel)",
+     "ru": "инструмент; орудие",
+     "ex": "farming implements"
+    },
+    {
+     "pos": "verb",
+     "def": "To bring about; to put into practice; to carry out",
+     "ru": "выполнять; осуществлять",
+     "ex": "It’s a good thought, but it will be a difficult thing to implement."
+    },
+    {
+     "pos": "verb",
+     "def": "To realize a technical specification, e.g. of an algorithm, interface, or protocol",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "tool",
+     "instrument"
+    ],
+    "ant": [],
+    "fam": [
+     "implemental",
+     "implementation"
+    ],
+    "coll": [
+     "cutting implement",
+     "cleaning implement"
+    ]
+   }
+  },
+  {
+   "key": "C1:coverage",
+   "en": "coverage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "охват; покрытие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Coverage is the amount something or someone is covered",
+     "ru": "охват; покрытие",
+     "ex": "Don't go to lunch if we don't have enough coverage for the help-desk phones."
+    },
+    {
+     "pos": "noun",
+     "def": "Coverage is the amount of space or time given to an event in newspapers or television",
+     "ru": "освещение"
+    },
+    {
+     "pos": "noun",
+     "def": "The average number of reads representing a given nucleotide in the reconstructed sequence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The signal strength, reception of a radio signal",
+     "ru": null,
+     "ex": "Mobile phone coverage is poor in some areas."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cover"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

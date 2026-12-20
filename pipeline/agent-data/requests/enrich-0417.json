@@ -1,0 +1,691 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:inaccurate",
+   "en": "inaccurate",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is inaccurate, it is mistaken or not correct; it is not accurate",
+     "ru": "неточный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wrong",
+     "incorrect"
+    ],
+    "ant": [
+     "accurate",
+     "precise"
+    ],
+    "fam": [
+     "accurate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:amazingly",
+   "en": "amazingly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "невероятно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Difficult to believe; strange but true",
+     "ru": "невероятно",
+     "ex": "Amazingly, no one was injured in the crash."
+    },
+    {
+     "pos": "adv",
+     "def": "In an amazing manner; in a way that causes amazement; wonderfully",
+     "ru": null,
+     "ex": "That violin solo was played amazingly."
+    },
+    {
+     "pos": "adv",
+     "def": "To a wonder-inspiring extent",
+     "ru": "удивительно",
+     "ex": "The car has amazingly low fuel consumption."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "surprisingly",
+     "astonishingly"
+    ],
+    "ant": [],
+    "fam": [
+     "amazing"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:faulty",
+   "en": "faulty",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неисправный; ложный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is faulty it is not working, or has gone wrong",
+     "ru": "неисправный; ложный",
+     "ex": "They replaced the faulty wiring and it has worked fine ever since."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "defective"
+    ],
+    "ant": [
+     "faultless"
+    ],
+    "fam": [
+     "fault"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:solvent",
+   "en": "solvent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "растворитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A solvent is a liquid that dissolves a solute to form a solution",
+     "ru": "растворитель"
+    },
+    {
+     "pos": "noun",
+     "def": "That which resolves",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Able to pay all debts as they become due, and having no more liabilities than assets",
+     "ru": "платёжеспособный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having the power of dissolving; causing solution",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "solve",
+     "solvency"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:repetition",
+   "en": "repetition",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "повторение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an event that repeats",
+     "ru": "повторение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of performing a single, controlled exercise motion. A group of repetitions is a set",
+     "ru": "повторение; заучивание наизусть"
+    },
+    {
+     "pos": "verb",
+     "def": "To petition again",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repeat",
+     "recurrence"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:worsen",
+   "en": "worsen",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "ухудшать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A worsens B, A makes B worse",
+     "ru": "ухудшать",
+     "ex": "Global warming has worsened the weather."
+    },
+    {
+     "pos": "verb",
+     "def": "If something worsens, it becomes worse",
+     "ru": "ухудшаться; ухудшиться",
+     "ex": "The weather has worsened."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decline"
+    ],
+    "ant": [
+     "better",
+     "improve",
+     "mitigate",
+     "ameliorate"
+    ],
+    "fam": [
+     "worse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diligence",
+   "en": "diligence",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "прилежание; усердие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "persevering determination to perform a task",
+     "ru": "прилежание; усердие"
+    },
+    {
+     "pos": "noun",
+     "def": "Diligence is the careful and persistent effort given to a particular task or responsibility",
+     "ru": "рачительность"
+    },
+    {
+     "pos": "noun",
+     "def": "Steady application; industry; careful work involving long-term effort",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A four-wheeled public stage-coach, widely used in France before the general establishment of the railways",
+     "ru": "дилижанс"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "diligent"
+    ],
+    "coll": [
+     "due diligence"
+    ]
+   }
+  },
+  {
+   "key": "B2:inexperienced",
+   "en": "inexperienced",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неопытный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is inexperienced, they do not have a lot of experience in it; they do not know much about it",
+     "ru": "неопытный",
+     "ex": "Veteran Wiktionary editors frustrated with inexperienced newcomers should remember that they were once in that position."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "green"
+    ],
+    "ant": [
+     "experienced"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:disapprove",
+   "en": "disapprove",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "осуждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you disapprove of something, you think it is wrong and do not approve or agree with it",
+     "ru": "осуждать",
+     "ex": "She disapproves of rap music because of its sometimes aggressive lyrics."
+    },
+    {
+     "pos": "verb",
+     "def": "To have or express an unfavorable opinion",
+     "ru": null,
+     "ex": "Green washing schemes of corporations are disapproved by Greenpeace activists."
+    },
+    {
+     "pos": "verb",
+     "def": "To refuse to approve; reject",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "approve"
+    ],
+    "fam": [
+     "disapproval"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:foresee",
+   "en": "foresee",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "предвидеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To perceive (a situation or event) in advance",
+     "ru": "предвидеть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "anticipate"
+    ],
+    "ant": [],
+    "fam": [
+     "foreseeable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:turbulent",
+   "en": "turbulent",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "беспокойный; бурный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something becomes turbulent, it was violently disturbed or agitated",
+     "ru": "беспокойный; бурный",
+     "ex": "It is dangerous to sail in turbulent seas."
+    },
+    {
+     "pos": "adj",
+     "def": "If something isturbulent, it is being in, or causing disturbance or unrest",
+     "ru": "беспокойный",
+     "ex": "The mid-19th century was a turbulent time in American history."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "troubled",
+     "disruptive",
+     "tumultuous"
+    ],
+    "ant": [],
+    "fam": [
+     "turbulence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:endlessly",
+   "en": "endlessly",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "бесконечно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happens endlessly, it happens in an endless manner",
+     "ru": "бесконечно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "infinitely"
+    ],
+    "ant": [],
+    "fam": [
+     "endless"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:overboard",
+   "en": "overboard",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "за борт",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Over the edge; especially, off or outside of a boat",
+     "ru": "за борт",
+     "ex": "It was their practice to throw the scraps overboard."
+    },
+    {
+     "pos": "adv",
+     "def": "Excessively; too much",
+     "ru": null,
+     "ex": "They really went overboard with the party preparations."
+    },
+    {
+     "pos": "verb",
+     "def": "To throw over the edge of a boat into the water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover (a ceiling) with plasterboard to create a new surface",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Outside of a boat; in the water",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "board"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:karaoke",
+   "en": "karaoke",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "караоке",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Karaoke is a form of entertainment where people sing along to recorded music using a microphone",
+     "ru": "караоке"
+    },
+    {
+     "pos": "noun",
+     "def": "A karaoke session",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A karaoke parlour",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An exercise in which the feet are alternately placed in front of each other while walking sideways to stretch various parts of the lower body and core",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "to perform karaoke",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:adversity",
+   "en": "adversity",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "беда; несчастье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a state of misfortune or affliction",
+     "ru": "беда; несчастье"
+    },
+    {
+     "pos": "noun",
+     "def": "An event that is adverse; calamity",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "hardship"
+    ],
+    "ant": [],
+    "fam": [
+     "adverse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fixed",
+   "en": "fixed",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неизменный; фиксированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not changing, not able to be changed, staying the same",
+     "ru": "неизменный; фиксированный",
+     "ex": "fixed assets"
+    },
+    {
+     "pos": "adj",
+     "def": "Attached; affixed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "fixed and unmoving",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Unlikely to change; stable",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unfixed",
+     "dynamic",
+     "variable",
+     "changeable"
+    ],
+    "fam": [
+     "fixity",
+     "fixedness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:squash",
+   "en": "squash",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сквош",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Squash is a fast game played indoors with a small ball and a racquet",
+     "ru": "сквош",
+     "ex": "She plays squash every Saturday."
+    },
+    {
+     "pos": "noun",
+     "def": "A non-alcoholic drink made from a fruit-based concentrate diluted with water",
+     "ru": null,
+     "ex": "When I'm thirsty I drink squash; it tastes much nicer than plain water."
+    },
+    {
+     "pos": "noun",
+     "def": "A place or a situation where people have limited space to move",
+     "ru": null,
+     "ex": "It's a bit of a squash in this small room."
+    },
+    {
+     "pos": "noun",
+     "def": "A squash is a type of plant that has edible fruits",
+     "ru": "тыква; кабачок",
+     "ex": "We ate squash and green beans."
+    },
+    {
+     "pos": "verb",
+     "def": "To squash is to press something into a smaller space, or to put weight onto it",
+     "ru": "сдавить; сдавливать",
+     "ex": "Somehow, she squashed all her books into her backpack, which was now too heavy to carry."
+    },
+    {
+     "pos": "verb",
+     "def": "To beat or press into pulp or a flat mass; to crush",
+     "ru": "раздавливать; расплющивать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "squash vine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:perseverance",
+   "en": "perseverance",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "упорство; настойчивость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Continuing in a course of action without regard to discouragement, opposition or previous failure",
+     "ru": "упорство; настойчивость"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "persistence",
+     "tenacity"
+    ],
+    "ant": [],
+    "fam": [
+     "persevere"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:passionately",
+   "en": "passionately",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "страстно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something passionately, you do it with a very strong feeling",
+     "ru": "страстно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "passionate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dissatisfied",
+   "en": "dissatisfied",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "недовольный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not satisfied (e.g. with the quality of something)",
+     "ru": "недовольный",
+     "ex": "We offer refunds to dissatisfied customers."
+    },
+    {
+     "pos": "adj",
+     "def": "Feeling or displaying disappointment or a lack of contentment",
+     "ru": "недовольный; неудовлетворённый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disgruntled"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,827 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:detection",
+   "en": "detection",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "выявление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Detection is the act of discovering something that was hidden",
+     "ru": "выявление"
+    },
+    {
+     "pos": "noun",
+     "def": "the detection that a signal is being received",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "sensing"
+    ],
+    "ant": [],
+    "fam": [
+     "detect"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:complication",
+   "en": "complication",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "усложнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Complication is the process of making something more difficult",
+     "ru": "усложнение"
+    },
+    {
+     "pos": "noun",
+     "def": "a situation or condition that is complex or confused",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who doesn't fit in with the main scheme of things; an interloper",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A disease or diseases, or adventitious circumstances or conditions, coexistent with and modifying a primary disease, but not necessarily connected with it",
+     "ru": "осложнение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "difficulty",
+     "complexity"
+    ],
+    "ant": [],
+    "fam": [
+     "complicate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:doctrine",
+   "en": "doctrine",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "доктрина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A belief or tenet, especially about philosophical or theological matters",
+     "ru": "доктрина",
+     "ex": "The Incarnation is a basic doctrine of Christianity."
+    },
+    {
+     "pos": "noun",
+     "def": "A doctrine is something that is taught; teachings collectively: religious doctrine",
+     "ru": "учение; доктрина",
+     "ex": "What is the understanding of marriage and family in orthodox Marxist doctrine?"
+    },
+    {
+     "pos": "noun",
+     "def": "A self-imposed policy governing some aspect of a country's foreign relations",
+     "ru": null,
+     "ex": "the Monroe Doctrine the Brezhnev Doctrine the Negroponte Doctrine"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "philosophy",
+     "ism"
+    ],
+    "ant": [],
+    "fam": [
+     "doctrinal",
+     "indoctrinate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:allegedly",
+   "en": "allegedly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "якобы; будто бы",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a alleged manner, supposed, so-called",
+     "ru": "якобы; будто бы",
+     "ex": "The suspect was allegedly involved in the robbery, but his alibi placed him in another state at the time."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "alleged"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:warfare",
+   "en": "warfare",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "война; ведение войны",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the fighting in a war",
+     "ru": "война; ведение войны"
+    },
+    {
+     "pos": "noun",
+     "def": "Military operations of some particular kind e.g. guerrilla warfare",
+     "ru": "военные действия; военная операция"
+    },
+    {
+     "pos": "noun",
+     "def": "struggle, competition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lead a military life; to carry on continual wars",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "war"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "psychological warfare"
+    ]
+   }
+  },
+  {
+   "key": "B2:surgical",
+   "en": "surgical",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "хирургический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is surgical, it is related to or used in a surgery",
+     "ru": "хирургический"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is surgical, it is done with precision or high accuracy",
+     "ru": null,
+     "ex": "The building was destroyed with a surgical air-strike."
+    },
+    {
+     "pos": "adj",
+     "def": "Excruciatingly or wearyingly drawn-out",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "operative"
+    ],
+    "ant": [
+     "medical"
+    ],
+    "fam": [
+     "surgery",
+     "surgically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:foster",
+   "en": "foster",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "поощрять; лелеять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you foster something, you do cultivate and grow it",
+     "ru": "поощрять; лелеять",
+     "ex": "Our company fosters an appreciation for the arts."
+    },
+    {
+     "pos": "verb",
+     "def": "To nurture or bring up offspring, or to provide similar parental care to an unrelated child",
+     "ru": "воспитывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To nurse or cherish something",
+     "ru": "лелеять; холить"
+    },
+    {
+     "pos": "adj",
+     "def": "Providing parental care to children not related to oneself",
+     "ru": "приёмный",
+     "ex": "foster parents"
+    },
+    {
+     "pos": "adj",
+     "def": "Receiving such care",
+     "ru": "приёмный",
+     "ex": "a foster child"
+    },
+    {
+     "pos": "noun",
+     "def": "A foster parent",
+     "ru": null,
+     "ex": "Some fosters end up adopting."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "further",
+     "cultivate"
+    ],
+    "ant": [
+     "hamper"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:processor",
+   "en": "processor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "процессор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A processor is someone or something that processes things",
+     "ru": "процессор",
+     "ex": "The food processor shredded the vegetables."
+    },
+    {
+     "pos": "noun",
+     "def": "A microprocessor",
+     "ru": "процессор",
+     "ex": "This computer has two processors, but only one keyboard."
+    },
+    {
+     "pos": "noun",
+     "def": "someone who processes things",
+     "ru": null,
+     "ex": "He is a loan processor with a bank."
+    },
+    {
+     "pos": "noun",
+     "def": "A central processing unit",
+     "ru": null,
+     "ex": "This mainframe's processor is fast."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "process"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tribal",
+   "en": "tribal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "племенной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to tribes",
+     "ru": "племенной",
+     "ex": "social order through tribal law"
+    },
+    {
+     "pos": "adj",
+     "def": "Based on or organized according to tribes",
+     "ru": "племенной",
+     "ex": "a tribal society"
+    },
+    {
+     "pos": "adj",
+     "def": "Incorporating designs or styles typical of an indigenous people",
+     "ru": null,
+     "ex": "tribal techno music"
+    },
+    {
+     "pos": "adj",
+     "def": "Phylogenic",
+     "ru": null,
+     "ex": "tribal history"
+    },
+    {
+     "pos": "noun",
+     "def": "A design or image that has been influenced by indigenous peoples; especially such a tattoo",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a tribe",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tribe",
+     "tribalism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:authentic",
+   "en": "authentic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "аутентичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of the same origin as claimed; genuine",
+     "ru": "аутентичный",
+     "ex": "The experts confirmed it was an authentic signature."
+    },
+    {
+     "pos": "adj",
+     "def": "Conforming to reality and therefore worthy of trust, reliance, or belief",
+     "ru": "достоверный",
+     "ex": "an authentic writer; an authentic portrait; authentic information"
+    },
+    {
+     "pos": "adj",
+     "def": "Designating a mode having the final as the lowest note",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Designating a cadence in which the dominant chord precedes the tonic",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reliable",
+     "real",
+     "genuine"
+    ],
+    "ant": [
+     "fake",
+     "phony"
+    ],
+    "fam": [
+     "authenticity",
+     "authentication",
+     "authenticate",
+     "authentically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:meantime",
+   "en": "meantime",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тем временем; между тем",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The meantime is the time between two things",
+     "ru": "тем временем; между тем",
+     "ex": "We'll come back asap; just wait here for the meantime."
+    },
+    {
+     "pos": "adv",
+     "def": "during the intervening time",
+     "ru": "между тем; тем временем",
+     "ex": "Repairs will be done tomorrow so meantime restrain from using the bath."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "meanwhile",
+     "interim",
+     "lag"
+    ],
+    "ant": [],
+    "fam": [
+     "mean"
+    ],
+    "coll": [
+     "in the meantime"
+    ]
+   }
+  },
+  {
+   "key": "B2:pharmaceutical",
+   "en": "pharmaceutical",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "фармацевтический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Pharmaceutical companies, research, products, etc., are those dealing with the development and production of drugs or medicines",
+     "ru": "фармацевтический",
+     "ex": "pharmaceutical industry"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pharmacy",
+     "pharmacist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prey",
+   "en": "prey",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "добыча",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prey is an animal that is hunted and killed by another for food",
+     "ru": "добыча",
+     "ex": "The deer became prey to the lion."
+    },
+    {
+     "pos": "noun",
+     "def": "A living thing, usually an animal, that is eaten by another living thing",
+     "ru": null,
+     "ex": "The rabbit was eaten by the coyote, so the rabbit is the coyote's prey."
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing given up as a victim",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The victim of a disease",
+     "ru": null,
+     "ex": "He became the prey of dengue."
+    },
+    {
+     "pos": "verb",
+     "def": "If you are preying on something, you are acting like a predator",
+     "ru": "охотиться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "quarry",
+     "target"
+    ],
+    "ant": [
+     "predator"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reside",
+   "en": "reside",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "проживать; жить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To dwell permanently or for a considerable time; to have a settled abode for a time; to remain for a long time",
+     "ru": "проживать; жить",
+     "ex": "He still resides at his parents' house."
+    },
+    {
+     "pos": "verb",
+     "def": "To have a seat or fixed position; to inhere; to lie or be as in attribute or element",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To sink; to settle, as sediment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "occupy",
+     "domicile",
+     "live",
+     "dwell",
+     "inhabit",
+     "settle"
+    ],
+    "ant": [],
+    "fam": [
+     "resident",
+     "residence",
+     "residency"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:coup",
+   "en": "coup",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "переворот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A takeover of one group by another",
+     "ru": "переворот"
+    },
+    {
+     "pos": "noun",
+     "def": "a brilliant and notable success",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A coup is a successful act of achieving something difficult",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Of Native Americans, a blow against an enemy delivered in a way that demonstrates bravery",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To execute a coup",
+     "ru": "перевернуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To subject (a nation) to a coup d'état",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "takeover",
+     "roll"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:landmark",
+   "en": "landmark",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ориентир; веха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recognizable natural or man-made feature used for navigation",
+     "ru": "ориентир; веха"
+    },
+    {
+     "pos": "noun",
+     "def": "A notable location with historical, cultural, or geographical significance",
+     "ru": "достопримечательность"
+    },
+    {
+     "pos": "noun",
+     "def": "A major event or discovery",
+     "ru": "веха",
+     "ex": "an important landmark in human history"
+    },
+    {
+     "pos": "noun",
+     "def": "a mark showing the boundary of a piece of land",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To officially designate a site or building as a landmark",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mark",
+     "marker"
+    ],
+    "ant": [],
+    "fam": [
+     "land"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:expenditure",
+   "en": "expenditure",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "расходование; расход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Act of expending or paying out",
+     "ru": "расходование; расход"
+    },
+    {
+     "pos": "noun",
+     "def": "An expenditure refers to the amount of money spent on buying items",
+     "ru": null,
+     "ex": "The expenditure of time, money, and political capital on this project has been excessive."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "outlay",
+     "cost",
+     "charge",
+     "payment",
+     "expense",
+     "disbursement"
+    ],
+    "ant": [],
+    "fam": [
+     "expend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:counterpart",
+   "en": "counterpart",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "двойник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A counterpart is either of two parts that fit together, or complement one another",
+     "ru": "двойник",
+     "ex": "Those brass knobs and their hollow counterparts interlock perfectly."
+    },
+    {
+     "pos": "noun",
+     "def": "One who or that which has corresponding functions or characteristics",
+     "ru": "коллега; аналог",
+     "ex": "Her French counterpart attended the meeting via video call."
+    },
+    {
+     "pos": "noun",
+     "def": "One who or that which resembles another",
+     "ru": "копия; двойник"
+    },
+    {
+     "pos": "noun",
+     "def": "A counterpart is a duplicate of a legal document",
+     "ru": "копия; дубликат"
+    },
+    {
+     "pos": "verb",
+     "def": "To counterbalance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mate",
+     "complement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:predator",
+   "en": "predator",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "хищник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A predator is an animal that goes after other animals for food, or energy",
+     "ru": "хищник"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who attacks and plunders for gain",
+     "ru": "хищник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vulture",
+     "piranha"
+    ],
+    "ant": [
+     "prey"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:denial",
+   "en": "denial",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "отказ; отрицание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of refusing to comply (as with a request)",
+     "ru": "отказ; отрицание",
+     "ex": "The denial of medical treatment to those who cannot afford to pay is scandalous."
+    },
+    {
+     "pos": "noun",
+     "def": "An assertion of untruth",
+     "ru": null,
+     "ex": "The singer has issued a sweeping denial of all the rumors."
+    },
+    {
+     "pos": "noun",
+     "def": "The negation in logic",
+     "ru": "отрицание",
+     "ex": "The denial of \"There might be X\" is the null, \"False, there is no X.\""
+    },
+    {
+     "pos": "noun",
+     "def": "Refusal to believe that a problem exists",
+     "ru": null,
+     "ex": "We couldn't break through his denial about being alcoholic."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "refusal"
+    ],
+    "ant": [
+     "acceptance",
+     "confirmation"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

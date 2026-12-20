@@ -1,0 +1,916 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:blanket",
+   "en": "blanket",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "одеяло; покрывало",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A heavy, loosely woven fabric, usually large and woollen, used for warmth while sleeping or resting",
+     "ru": "одеяло; покрывало",
+     "ex": "The baby was cold, so his mother put a blanket over him."
+    },
+    {
+     "pos": "noun",
+     "def": "A layer of something",
+     "ru": "покров; покрывало",
+     "ex": "The city woke under a thick blanket of fog."
+    },
+    {
+     "pos": "noun",
+     "def": "A thick rubber mat used in the offset printing process to transfer ink from the plate to the paper being printed",
+     "ru": null,
+     "ex": "A press operator must carefully wash the blanket whenever changing a plate."
+    },
+    {
+     "pos": "noun",
+     "def": "A streak or layer of blubber in whales",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover something",
+     "ru": "покрывать (одеялом)",
+     "ex": "A fresh layer of snow blanketed the area."
+    },
+    {
+     "pos": "verb",
+     "def": "To traverse or complete thoroughly",
+     "ru": null,
+     "ex": "The salesman blanketed the entire neighborhood."
+    },
+    {
+     "pos": "adj",
+     "def": "Covering everything",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cover"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "extra blanket",
+     "warm blanket",
+     "wet blanket",
+     "electric blanket"
+    ]
+   }
+  },
+  {
+   "key": "A2:spill",
+   "en": "spill",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "проливать; пролить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "An act of accidentally hitting a cup of water and the water makes a mess on something",
+     "ru": "проливать; пролить",
+     "ex": "I spilled some sticky juice on the kitchen floor."
+    },
+    {
+     "pos": "verb",
+     "def": "To spread out or fall out, as above",
+     "ru": "пролиться; проливаться",
+     "ex": "Some sticky juice spilled onto the kitchen floor."
+    },
+    {
+     "pos": "verb",
+     "def": "To overflow out of a designated area",
+     "ru": null,
+     "ex": "The crowd spilled onto Maple Avenue."
+    },
+    {
+     "pos": "verb",
+     "def": "To drop something that was intended to be caught",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fall or stumble",
+     "ru": "пробка",
+     "ex": "The bruise is from a bad spill he had last week."
+    },
+    {
+     "pos": "noun",
+     "def": "liquid that is spilled",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "slop",
+     "splatter"
+    ],
+    "ant": [],
+    "fam": [
+     "spiller",
+     "spillage",
+     "spillway"
+    ],
+    "coll": [
+     "spill out",
+     "spill over",
+     "spill the beans",
+     "spill coffee",
+     "spill milk",
+     "spill paint"
+    ]
+   }
+  },
+  {
+   "key": "A2:proper",
+   "en": "proper",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "правильный; подходящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Suited or acceptable to the purpose or circumstances; fit, suitable",
+     "ru": "правильный; подходящий",
+     "ex": "the proper time to plant potatoes"
+    },
+    {
+     "pos": "adj",
+     "def": "Following the established standards of behavior or manners; correct or decorous",
+     "ru": "правильный",
+     "ex": "a very proper young lady"
+    },
+    {
+     "pos": "adj",
+     "def": "Such that the preimage of every compact set is compact",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Belonging to oneself or itself; own",
+     "ru": "собственный; присущий",
+     "ex": "proper motion — proper left — proper right"
+    },
+    {
+     "pos": "adv",
+     "def": "Properly",
+     "ru": "правильно"
+    },
+    {
+     "pos": "adv",
+     "def": "Properly; thoroughly; completely",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A part of the Christian liturgy that varies according to the date",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "peculiar"
+    ],
+    "ant": [
+     "improper",
+     "bad",
+     "wrong",
+     "incorrect"
+    ],
+    "fam": [
+     "properness",
+     "property"
+    ],
+    "coll": [
+     "proper time",
+     "city proper",
+     "proper name",
+     "proper job",
+     "proper meal",
+     "speak proper English"
+    ]
+   }
+  },
+  {
+   "key": "A2:sadly",
+   "en": "sadly",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "грустно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done sadly, it is done in a sad manner",
+     "ru": "грустно",
+     "ex": "“Only when we climb up can we see it,” he said sadly."
+    },
+    {
+     "pos": "adv",
+     "def": "in an unfortunate way",
+     "ru": null,
+     "ex": "If you think you’re getting out of this place alive, you are sadly mistaken, my friend."
+    },
+    {
+     "pos": "adv",
+     "def": "with sadness; in a sad manner",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Very much (of a desire etc.); dearly; urgently",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "heavily"
+    ],
+    "ant": [
+     "happily"
+    ],
+    "fam": [
+     "sad"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:embarrassing",
+   "en": "embarrassing",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "неловкий; смущающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Causing embarrassment; leading to a feeling of uncomfortable shame or self-consciousness",
+     "ru": "неловкий; смущающий"
+    },
+    {
+     "pos": "noun",
+     "def": "The action of the verb to embarrass; embarrassment",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "awkward",
+     "sticky",
+     "unenviable",
+     "shameful"
+    ],
+    "ant": [],
+    "fam": [
+     "embarrass"
+    ],
+    "coll": [
+     "embarrassing mistake",
+     "embarrassing question"
+    ]
+   }
+  },
+  {
+   "key": "A2:convenient",
+   "en": "convenient",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "удобный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Serving to reduce a difficulty, or accessible with minimum difficulty; expedient",
+     "ru": "удобный",
+     "ex": "Fast food might be convenient, but it's also very unhealthy."
+    },
+    {
+     "pos": "adj",
+     "def": "Suspicious due to suiting someone's purposes very well",
+     "ru": null,
+     "ex": "How convenient that you caught a cold the night before your essay was due."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "easy",
+     "simple",
+     "expedient"
+    ],
+    "ant": [
+     "inconvenient"
+    ],
+    "fam": [
+     "convenience"
+    ],
+    "coll": [
+     "convenient time",
+     "convenient location"
+    ]
+   }
+  },
+  {
+   "key": "A2:teenage",
+   "en": "teenage",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "подростковый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is teenage, that person is older than twelve years old, but younger than twenty years old",
+     "ru": "подростковый",
+     "ex": "Fred's teenage years were the most difficult of times."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "teen",
+     "adolescent",
+     "teenaged"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "teenage girl",
+     "teenage years",
+     "teenage son",
+     "teenage daughter"
+    ]
+   }
+  },
+  {
+   "key": "A2:bush",
+   "en": "bush",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "куст; кустарник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bush is a plant that is a short tree",
+     "ru": "куст; кустарник"
+    },
+    {
+     "pos": "noun",
+     "def": "A shrub cut off, or a shrublike branch of a tree",
+     "ru": null,
+     "ex": "bushes to support pea vines"
+    },
+    {
+     "pos": "noun",
+     "def": "The tail, or brush, of a fox",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shrub or branch, properly, a branch of ivy (sacred to Bacchus), hung out at vintners' doors, or as a tavern sign",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To set bushes for; to support with bushes",
+     "ru": null,
+     "ex": "to bush peas"
+    },
+    {
+     "pos": "verb",
+     "def": "To branch thickly in the manner of a bush",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not skilled; not professional; not major league",
+     "ru": null,
+     "ex": "They’re supposed to be a major league team, but so far they've been bush."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "shrub"
+    ],
+    "ant": [],
+    "fam": [
+     "bushy"
+    ],
+    "coll": [
+     "rose bushes"
+    ]
+   }
+  },
+  {
+   "key": "A2:fascinating",
+   "en": "fascinating",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "увлекательный; захватывающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having interesting qualities; captivating; attractive",
+     "ru": "увлекательный; захватывающий",
+     "ex": "utterly fascinating"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "enchanting",
+     "absorbing",
+     "gripping",
+     "riveting",
+     "engrossing",
+     "lovely"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fascinating person",
+     "fascinating place",
+     "absolutely fascinating",
+     "fascinating subject"
+    ]
+   }
+  },
+  {
+   "key": "A2:friendship",
+   "en": "friendship",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "дружба; приятельство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Friendship is being friends with someone",
+     "ru": "дружба; приятельство"
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being friends (or friendly)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Good will",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "friendly relationship"
+    ],
+    "ant": [],
+    "fam": [
+     "friend"
+    ],
+    "coll": [
+     "true friendship",
+     "beautiful friendship",
+     "close friendship",
+     "lasting friendship"
+    ]
+   }
+  },
+  {
+   "key": "A2:semester",
+   "en": "semester",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "семестр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A semester is half of a school year",
+     "ru": "семестр",
+     "ex": "I will graduate at the end of the spring semester."
+    },
+    {
+     "pos": "noun",
+     "def": "A semester is a period of six months",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "semester school",
+     "semester hours",
+     "first semester"
+    ]
+   }
+  },
+  {
+   "key": "A2:brilliant",
+   "en": "brilliant",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "блестящий; яркий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Shining brightly",
+     "ru": "блестящий; яркий",
+     "ex": "the brilliant lights along the promenade"
+    },
+    {
+     "pos": "adj",
+     "def": "Both bright and saturated",
+     "ru": "блестящий; сочный",
+     "ex": "butterflies with brilliant blue wings"
+    },
+    {
+     "pos": "adj",
+     "def": "of surpassing excellence",
+     "ru": "блестящий; блистательный",
+     "ex": "The actor's performance in the play was simply brilliant."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a sharp, clear tone",
+     "ru": "хрустальный"
+    },
+    {
+     "pos": "noun",
+     "def": "A finely cut gemstone, especially a diamond, cut in a particular form with numerous facets so as to maximize light return through the top (called \"table\")…",
+     "ru": "бриллиант; брильянт"
+    },
+    {
+     "pos": "noun",
+     "def": "The size of type between excelsior and diamond, standardized as 4-point",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cut (a diamond) with many facets, to make it into a brilliant",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "superb",
+     "shining"
+    ],
+    "ant": [],
+    "fam": [
+     "brilliance",
+     "brilliancy",
+     "brilliantly"
+    ],
+    "coll": [
+     "brilliant idea",
+     "brilliant future",
+     "brilliant mind",
+     "brilliant performance",
+     "absolutely brilliant"
+    ]
+   }
+  },
+  {
+   "key": "A2:admire",
+   "en": "admire",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "восхищаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To regard with wonder and delight",
+     "ru": "восхищаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To estimate or value highly; to hold in high esteem",
+     "ru": null,
+     "ex": "to admire a person of high moral worth"
+    },
+    {
+     "pos": "verb",
+     "def": "To look upon with an elevated feeling of pleasure, as something which calls out approbation, esteem, love or reverence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be enthusiastic about (doing something); to want or like (to do something). (Sometimes followed by to.)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "look up to"
+    ],
+    "ant": [
+     "look down on"
+    ],
+    "fam": [
+     "admirer",
+     "admiration",
+     "admirable"
+    ],
+    "coll": [
+     "always admired",
+     "admire someone for something",
+     "admire someone's work",
+     "admire someone's courage"
+    ]
+   }
+  },
+  {
+   "key": "A2:runner",
+   "en": "runner",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бегун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a trained athlete who competes in foot races",
+     "ru": "бегун",
+     "ex": "The first runner to cross the finish line wins the race."
+    },
+    {
+     "pos": "noun",
+     "def": "Any entrant, person or animal (especially a horse), for a race or any competition; a candidate for an election",
+     "ru": null,
+     "ex": "The mare is the stables' runner for the 5.15 race at Epsom."
+    },
+    {
+     "pos": "noun",
+     "def": "A runner is someone who runs",
+     "ru": null,
+     "ex": "The gunrunners were arrested leaving the airport."
+    },
+    {
+     "pos": "noun",
+     "def": "Somebody who controls or manages (e.g. a system)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "smuggler",
+     "racer"
+    ],
+    "ant": [],
+    "fam": [
+     "forerunner"
+    ],
+    "coll": [
+     "runner up",
+     "free runner",
+     "front runner",
+     "blue runner",
+     "fast runner",
+     "marathon runner"
+    ]
+   }
+  },
+  {
+   "key": "A2:fortunately",
+   "en": "fortunately",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "к счастью",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "by good fortune",
+     "ru": "к счастью"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "luckily",
+     "fortuitously",
+     "as luck would have it"
+    ],
+    "ant": [
+     "unfortunately"
+    ],
+    "fam": [
+     "fortunate",
+     "unfortunately"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:garlic",
+   "en": "garlic",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "чеснок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Garlic is a plant, similar to the onion, often used in cooking",
+     "ru": "чеснок"
+    },
+    {
+     "pos": "noun",
+     "def": "A preparation from Allium sativum used as a food ingredient or the flavor or other characteristics of such an ingredient",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To flavor with garlic",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fresh garlic",
+     "garlic bread",
+     "garlic press"
+    ]
+   }
+  },
+  {
+   "key": "A2:luckily",
+   "en": "luckily",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "к счастью; по счастливой случайности",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In an lucky manner, by good fortune, fortunately",
+     "ru": "к счастью; по счастливой случайности",
+     "ex": "They luckily escaped injury."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fortunately",
+     "fortuitously",
+     "as luck would have it"
+    ],
+    "ant": [
+     "unluckily",
+     "unfortunately"
+    ],
+    "fam": [
+     "lucky"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:meaning",
+   "en": "meaning",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "значение; смысл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The purpose, value, or significance (of something) beyond the fact of that thing's existence",
+     "ru": "значение; смысл",
+     "ex": "the meaning of life"
+    },
+    {
+     "pos": "noun",
+     "def": "The connotation associated with a word, expression, or symbol",
+     "ru": "значение; толкование"
+    },
+    {
+     "pos": "noun",
+     "def": "The denotation, referent, or idea connected with a word, expression, or symbol",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The meaning of something is the idea or message that it has. In language, meaning is what speech or writing is intended to convey to the listener or reader",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a (specified) intention",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Expressing some intention or significance; meaningful",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "significance",
+     "import",
+     "signification",
+     "point",
+     "use",
+     "purpose"
+    ],
+    "ant": [
+     "randomness"
+    ],
+    "fam": [
+     "mean",
+     "meaningful",
+     "meaningless",
+     "meaninglessly"
+    ],
+    "coll": [
+     "exact meaning",
+     "true meaning",
+     "deep meaning",
+     "derived meaning",
+     "semantic meaning"
+    ]
+   }
+  },
+  {
+   "key": "A2:grandchild",
+   "en": "grandchild",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "внук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grandchild is the grandson or granddaughter of someone. It is the child of someone's child",
+     "ru": "внук"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "grandparent"
+    ],
+    "fam": [],
+    "coll": [
+     "first grandchild",
+     "adult grandchild"
+    ]
+   }
+  },
+  {
+   "key": "A2:sunlight",
+   "en": "sunlight",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "солнечный свет; свет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sunlight is light from the sun",
+     "ru": "солнечный свет; свет",
+     "ex": "Sunlight on the skin gives you vitamin D."
+    },
+    {
+     "pos": "noun",
+     "def": "Brightness, hope; a positive outlook",
+     "ru": "свет"
+    },
+    {
+     "pos": "verb",
+     "def": "To work on the side (at a secondary job) during the daytime",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sunshine",
+     "sun",
+     "daylight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "direct sunlight",
+     "bright sunlight",
+     "warm sunlight"
+    ]
+   }
+  }
+ ]
+}

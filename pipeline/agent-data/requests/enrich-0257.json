@@ -1,0 +1,717 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:biologist",
+   "en": "biologist",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "биолог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A biologist is a person who studies biology",
+     "ru": "биолог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "biology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:evict",
+   "en": "evict",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "выселять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you evict someone, you take their home from them",
+     "ru": "выселять",
+     "ex": "evict a tenant"
+    },
+    {
+     "pos": "verb",
+     "def": "To eject from a memory cache to reduce the cache's size",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "eviction"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:speed limit",
+   "en": "speed limit",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ограничение скорости",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The maximum speed permitted by law for vehicles",
+     "ru": "ограничение скорости",
+     "ex": "John is a careful driver. He never exceeds the speed limit."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:acquainted",
+   "en": "acquainted",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "знакомый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Personally known; familiar",
+     "ru": "знакомый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:peek",
+   "en": "peek",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "заглянуть; заглядывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you peek at something, you look at it quickly",
+     "ru": "заглянуть; заглядывать",
+     "ex": "Close your eyes, and no peeking!"
+    },
+    {
+     "pos": "verb",
+     "def": "To briefly move out of cover (to gather visual information)",
+     "ru": null,
+     "ex": "Sniper watching the site; don't peek."
+    },
+    {
+     "pos": "verb",
+     "def": "To be only slightly, partially visible, as if peering out from a hiding place",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take a look at; to check out",
+     "ru": null,
+     "ex": "Peek my new shoes."
+    },
+    {
+     "pos": "noun",
+     "def": "A peek is a quick glance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "glance",
+     "peep"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "screen peek"
+    ]
+   }
+  },
+  {
+   "key": "B1:wise man",
+   "en": "wise man",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "мудрец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A man who is wise",
+     "ru": "мудрец"
+    },
+    {
+     "pos": "noun",
+     "def": "A man who is a sage or seer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A magus or wizard, now especially one of the three biblical magi",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cockroach",
+   "en": "cockroach",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "таракан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cockroach is a brown or black straight-winged insect",
+     "ru": "таракан"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "roach"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:watermelon",
+   "en": "watermelon",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "арбуз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plant of the species Citrullus lanatus, bearing a melon-like fruit",
+     "ru": "арбуз"
+    },
+    {
+     "pos": "noun",
+     "def": "A watermelon is a fruit. It is red on the inside and green on the outside. It contains a lot of juice",
+     "ru": "арбуз"
+    },
+    {
+     "pos": "noun",
+     "def": "Watermelon is a pinkish-red colour that is similar to that of watermelon flesh",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A project that is presented as on schedule when it actually has parts that are falling behind",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:awfully",
+   "en": "awfully",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "ужасно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done awfully, it is done in a bad and terrible manner",
+     "ru": "ужасно",
+     "ex": "She led after the swimming and cycling, but ran awfully and came in fourth."
+    },
+    {
+     "pos": "adv",
+     "def": "Very; exceedingly; extremely; excessively",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "terribly",
+     "awful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "awfully sad",
+     "awfully lonely"
+    ]
+   }
+  },
+  {
+   "key": "B1:hard worker",
+   "en": "hard worker",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "трудолюбивый человек; трудяга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hardworking person",
+     "ru": "трудолюбивый человек"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "slave"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fireman",
+   "en": "fireman",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пожарный",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone (especially male) who is skilled in the work of fighting fire",
+     "ru": "пожарный"
+    },
+    {
+     "pos": "noun",
+     "def": "A fireman is the person who puts coal in the fire of a steam engine on a train",
+     "ru": "кочегар",
+     "ex": "The fireman's job was about to get very interesting; they had just run out of coal!"
+    },
+    {
+     "pos": "noun",
+     "def": "An assistant on any locomotive, whether steam-powered or not",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A safety inspector in coal mines",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "firefighter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:from scratch",
+   "en": "from scratch",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "с нуля; с чистого листа",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "From the beginning; starting with no advantage or prior preparation",
+     "ru": "с нуля; с чистого листа",
+     "ex": "There were so many errors in the program that the programmer decided to rewrite it from scratch."
+    },
+    {
+     "pos": "phrase",
+     "def": "From basic materials or raw ingredients",
+     "ru": null,
+     "ex": "She said she wanted to build a new house from scratch."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:matrix",
+   "en": "matrix",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "матрица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A table of data",
+     "ru": "матрица"
+    },
+    {
+     "pos": "noun",
+     "def": "The cavity or mold in which anything is formed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The metaphorical place where something is made, formed, or given birth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the body substance in which tissue cells are embedded",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "matrix group",
+     "matrix management",
+     "matrix language",
+     "square matrix"
+    ]
+   }
+  },
+  {
+   "key": "B1:hair salon",
+   "en": "hair salon",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "парикмахерская; салон красоты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The establishment of a beautician or barber",
+     "ru": "парикмахерская"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:efficiency",
+   "en": "efficiency",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "эффективность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The extent to which a resource is used for the intended purpose",
+     "ru": "эффективность"
+    },
+    {
+     "pos": "noun",
+     "def": "The extent to which time is well used for the intended task",
+     "ru": "эффективность",
+     "ex": "The efficiency of the planning department is deplorable."
+    },
+    {
+     "pos": "noun",
+     "def": "A one-room apartment",
+     "ru": "студия",
+     "ex": "I have an efficiency available June through July."
+    },
+    {
+     "pos": "noun",
+     "def": "The quality of producing an effect or effects",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inefficiency"
+    ],
+    "fam": [
+     "efficient"
+    ],
+    "coll": [
+     "cost efficiency",
+     "efficiency engineer",
+     "efficiency ratio"
+    ]
+   }
+  },
+  {
+   "key": "B1:moderate",
+   "en": "moderate",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "умеренный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is moderate, it is balanced and not extreme",
+     "ru": "умеренный",
+     "ex": "moderate language"
+    },
+    {
+     "pos": "adj",
+     "def": "Mediocre",
+     "ru": "заурядный; посредственный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having an intermediate position between liberal and conservative",
+     "ru": "умеренный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not violent or rigorous; temperate; mild; gentle",
+     "ru": null,
+     "ex": "a moderate winter"
+    },
+    {
+     "pos": "verb",
+     "def": "To reduce the excessiveness of (something)",
+     "ru": "умерять",
+     "ex": "to moderate rage, action, desires, etc."
+    },
+    {
+     "pos": "verb",
+     "def": "If something moderates, it becomes more moderate",
+     "ru": null,
+     "ex": "He used to be an extremist but moderated later in life."
+    },
+    {
+     "pos": "noun",
+     "def": "a person who takes a position in the political center",
+     "ru": null,
+     "ex": "While the moderates usually propose political compromise, it's often only achieved when the extremists allow them so"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "moderation",
+     "moderator",
+     "moderately"
+    ],
+    "coll": [
+     "moderate breeze"
+    ]
+   }
+  },
+  {
+   "key": "B1:residential",
+   "en": "residential",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "жилой; жилищный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to a place of personal residence or to a location for such places",
+     "ru": "жилой; жилищный",
+     "ex": "They live in a residential neighborhood."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to residency",
+     "ru": null,
+     "ex": "There is a residential requirement for obtaining a marriage license here."
+    },
+    {
+     "pos": "adj",
+     "def": "A residential area is one where people live made up mostly of homes, rather than businesses or factories",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trip during which people temporarily live together",
+     "ru": null,
+     "ex": "The youth group organises annual residentials."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "commercial",
+     "industrial"
+    ],
+    "fam": [
+     "residence"
+    ],
+    "coll": [
+     "residential area"
+    ]
+   }
+  },
+  {
+   "key": "B1:stem",
+   "en": "stem",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "происходить; произойти",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a problem stems from an action, it is caused by or originates from the action",
+     "ru": "происходить; произойти",
+     "ex": "The current crisis stems from the short-sighted politics of the previous government."
+    },
+    {
+     "pos": "verb",
+     "def": "If you stem soemthing, you remove the stem from it",
+     "ru": null,
+     "ex": "to stem cherries; to stem tobacco leaves"
+    },
+    {
+     "pos": "verb",
+     "def": "To descend in a family line",
+     "ru": "произойти; происходить"
+    },
+    {
+     "pos": "verb",
+     "def": "To stop, hinder (for instance, a river or blood)",
+     "ru": "задерживать; противиться",
+     "ex": "to stem a tide"
+    },
+    {
+     "pos": "noun",
+     "def": "The stock of a family; a race or generation of progenitors",
+     "ru": "род"
+    },
+    {
+     "pos": "noun",
+     "def": "a slender or elongated structure that supports a plant or fungus or a plant part or plant organ",
+     "ru": "черенок; цветоножка",
+     "ex": "the stem of an apple or a cherry"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heavenly stem",
+     "stem cell"
+    ]
+   }
+  },
+  {
+   "key": "B1:accessible",
+   "en": "accessible",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "доступный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is accessible, they are friendly and easy to talk to",
+     "ru": "доступный",
+     "ex": "an accessible town or mountain"
+    },
+    {
+     "pos": "adj",
+     "def": "Open to the influence of",
+     "ru": "поддающийся; податливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Built or designed as to be usable by people with disabilities",
+     "ru": null,
+     "ex": "an accessible website"
+    },
+    {
+     "pos": "adj",
+     "def": "easily obtained",
+     "ru": "доступный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "approachable"
+    ],
+    "ant": [
+     "inaccessible",
+     "unavailable",
+     "unreachable"
+    ],
+    "fam": [
+     "accessibility",
+     "access"
+    ],
+    "coll": [
+     "accessible tourism"
+    ]
+   }
+  },
+  {
+   "key": "B1:nutrition",
+   "en": "nutrition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "питание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "nutrition is the organic process by which an organism takes in food for growth",
+     "ru": "питание",
+     "ex": "I accidentally ate a worm which was in my apple - my uncle said the extra nutrition would do me good."
+    },
+    {
+     "pos": "noun",
+     "def": "The organic process by which an organism assimilates food and uses it for growth and maintenance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the scientific study of food and drink (especially in humans)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nutritional",
+     "nutritionist",
+     "nutritious"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

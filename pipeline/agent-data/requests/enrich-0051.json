@@ -1,0 +1,997 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:living room",
+   "en": "living room",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "гостиная",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room in a private house used for general social and leisure activities",
+     "ru": "гостиная"
+    },
+    {
+     "pos": "noun",
+     "def": "Land intended for settlers",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "parlor",
+     "parlour",
+     "living-room",
+     "front room"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:pink",
+   "en": "pink",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "розовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "coloured pink",
+     "ru": "розовый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a fox-hunter's jacket: scarlet",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having conjunctivitis",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to women or girls",
+     "ru": null,
+     "ex": "pink-collar"
+    },
+    {
+     "pos": "noun",
+     "def": "A pink is a type of plant that grows flowers. Pinks are related to carnations",
+     "ru": "гвоздика",
+     "ex": "My new dress is a wonderful shade of pink."
+    },
+    {
+     "pos": "noun",
+     "def": "Pale red",
+     "ru": "розовый"
+    },
+    {
+     "pos": "verb",
+     "def": "To become pink in color, to redden",
+     "ru": "барахлить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pinkish"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "little pink",
+     "large pink",
+     "baby pink",
+     "tickle pink",
+     "hot pink",
+     "in the pink",
+     "pink dress",
+     "pink elephant",
+     "pink candy",
+     "pink shrimp"
+    ]
+   }
+  },
+  {
+   "key": "A1:beach",
+   "en": "beach",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пляж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large area of sand (or very small stones), next to an area of water",
+     "ru": "пляж"
+    },
+    {
+     "pos": "noun",
+     "def": "The shore of a body of water, especially when sandy or pebbly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The loose pebbles of the seashore, especially worn by waves; shingle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dry, dusty pitch or situation, as though playing on sand",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To run into an obstacle or rough or soft ground, so that the floor of the vehicle rests on the ground and the wheels cannot gain traction",
+     "ru": "садиться"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is beached, it has run onto a beach or sandbar",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "strand",
+     "sand"
+    ],
+    "ant": [],
+    "fam": [
+     "beachfront"
+    ],
+    "coll": [
+     "beach pea",
+     "beach flea",
+     "beach plum",
+     "near the beach",
+     "beautiful beaches",
+     "sandy beach",
+     "beach volleyball",
+     "beach towel",
+     "relax on the beach"
+    ]
+   }
+  },
+  {
+   "key": "A1:monkey",
+   "en": "monkey",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "обезьяна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A member of the clade Simiiformes other than those in the clade Hominoidea containing apes, generally (but not universally) distinguished by small size",
+     "ru": "обезьяна",
+     "ex": "He had been visiting an area zoo when a monkey swung from its tree perch, swiped his glasses and hurled them into a hippo hole."
+    },
+    {
+     "pos": "noun",
+     "def": "Any simian, including humans",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small trading vessel of the sixteenth century",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The weight of a pile driver or drop hammer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To meddle; to mess (with)",
+     "ru": "валять дурака",
+     "ex": "Please don't monkey with the controls if you don't know what you're doing."
+    },
+    {
+     "pos": "verb",
+     "def": "To mimic; to ape",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "monkey nut",
+     "monkey pod",
+     "pet monkey",
+     "silly monkeys",
+     "baby monkey",
+     "monkey wrench"
+    ]
+   }
+  },
+  {
+   "key": "A1:rice",
+   "en": "rice",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "рис",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cereal plants, Oryza sativa of the grass family whose seeds are used as food",
+     "ru": "рис"
+    },
+    {
+     "pos": "noun",
+     "def": "The seeds of this plant used as food",
+     "ru": "рис"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific variety of this plant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The seeds of wild rice, used as food",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To squeeze through a ricer; to mash or make into rice-sized pieces (especially potatoes)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To harvest wild rice (Zizania spp.)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "eat rice",
+     "cook rice",
+     "white rice",
+     "brown rice",
+     "fried rice",
+     "rice pudding"
+    ]
+   }
+  },
+  {
+   "key": "A1:surf",
+   "en": "surf",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "прибой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A surf is the mass of waves that break on an ocean shoreline",
+     "ru": "прибой"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance or session of riding a surfboard in the surf",
+     "ru": null,
+     "ex": "We went for a surf this morning."
+    },
+    {
+     "pos": "noun",
+     "def": "A dance popular in the 1960s in which the movements of a surfboard rider are mimicked",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom of a drain",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person surfs the waves, the ride a wave on a surfboard",
+     "ru": "заниматься сёрфингом"
+    },
+    {
+     "pos": "verb",
+     "def": "If you surf the web, you browse the Internet",
+     "ru": "сёрфить"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "breaker",
+     "breakers"
+    ],
+    "ant": [],
+    "fam": [
+     "surfing",
+     "surfer",
+     "surfboard"
+    ],
+    "coll": [
+     "surf fish",
+     "surf music",
+     "surf casting",
+     "surf fishing",
+     "big surf",
+     "crashing surf",
+     "surf the waves",
+     "surf the web",
+     "surf the internet"
+    ]
+   }
+  },
+  {
+   "key": "A1:foreigner",
+   "en": "foreigner",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "иностранец; иностранка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A foreigner is a person who is from a different country",
+     "ru": "иностранец; иностранка"
+    },
+    {
+     "pos": "noun",
+     "def": "A private job run by an employee at a trade factory rather than going through the business",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "alien",
+     "outsider",
+     "outlander",
+     "noncitizen"
+    ],
+    "ant": [
+     "native",
+     "local"
+    ],
+    "fam": [
+     "foreign"
+    ],
+    "coll": [
+     "feel like a foreigner",
+     "help a foreigner",
+     "young foreigner"
+    ]
+   }
+  },
+  {
+   "key": "A1:palace",
+   "en": "palace",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "дворец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a large ornate exhibition hall",
+     "ru": "дворец"
+    },
+    {
+     "pos": "noun",
+     "def": "official residence of an exalted person (as a sovereign)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "castle"
+    ],
+    "ant": [],
+    "fam": [
+     "palatial"
+    ],
+    "coll": [
+     "palace car",
+     "dance palace",
+     "picture palace",
+     "royal palace",
+     "presidential palace",
+     "old palace"
+    ]
+   }
+  },
+  {
+   "key": "A1:grape",
+   "en": "grape",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "виноград; виноградина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of various juicy fruit of the genus Vitis with green or purple skins; grow in clusters",
+     "ru": "виноград; виноградина",
+     "ex": "Grapes give us whole-fruit snacks, grape juice, raisins, wine, and more."
+    },
+    {
+     "pos": "noun",
+     "def": "A grape is a type of fruit that grows on a vine and is often used to make wine",
+     "ru": null,
+     "ex": "wild grape covering the back slope"
+    },
+    {
+     "pos": "noun",
+     "def": "A dark purplish-red colour, the colour of grapes",
+     "ru": null,
+     "ex": "For those seeking purply tones, the paint colors available include mauve, magenta, and grape."
+    },
+    {
+     "pos": "verb",
+     "def": "To pick grapes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of livestock, to develop tubercules as a result of tuberculosis",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Containing grapes or having a grape flavor",
+     "ru": "виноградный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grapy",
+     "grapey",
+     "grapevine"
+    ],
+    "coll": [
+     "fox grape",
+     "grape fern",
+     "grape vine",
+     "grape arbor",
+     "sour grapes",
+     "harvest grapes",
+     "grape juice"
+    ]
+   }
+  },
+  {
+   "key": "A1:am",
+   "en": "am",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "форма «быть» для «я»",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "A form of the verb be used about the person speaking",
+     "ru": "форма «быть» для «я»"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:sixty",
+   "en": "sixty",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "шестьдесят",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after fifty-nine and before sixty-one, represented in Roman numerals as LX and in Arabic numerals as 60",
+     "ru": "шестьдесят"
+    },
+    {
+     "pos": "noun",
+     "def": "A commercial lasting 60 seconds",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:doll",
+   "en": "doll",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кукла; пупс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small replica of a person; used as a toy",
+     "ru": "кукла; пупс"
+    },
+    {
+     "pos": "noun",
+     "def": "A good-natured, cooperative or helpful person",
+     "ru": null,
+     "ex": "Won't you be a doll and fetch me a glass of water?"
+    },
+    {
+     "pos": "noun",
+     "def": "The smallest or pet pig in a litter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A term of endearment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place a barrier in front of ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dolly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "rag doll",
+     "glove doll",
+     "paper doll",
+     "sawdust doll",
+     "lovely doll"
+    ]
+   }
+  },
+  {
+   "key": "A1:living",
+   "en": "living",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "живой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having life; alive",
+     "ru": "живой",
+     "ex": "a living, breathing child"
+    },
+    {
+     "pos": "adj",
+     "def": "still in existence",
+     "ru": "живой; живущий",
+     "ex": "Hunanese is a living language."
+    },
+    {
+     "pos": "adj",
+     "def": "True to life",
+     "ru": null,
+     "ex": "This is the living image of Fidel Castro."
+    },
+    {
+     "pos": "adj",
+     "def": "Continually updated; not static",
+     "ru": null,
+     "ex": "HTML is a living standard."
+    },
+    {
+     "pos": "noun",
+     "def": "the financial means whereby one lives",
+     "ru": "средства к существованию; пропитание",
+     "ex": "it's a living"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being alive",
+     "ru": "жизнь"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "extant"
+    ],
+    "ant": [
+     "dead"
+    ],
+    "fam": [],
+    "coll": [
+     "currently living",
+     "living thing",
+     "earn your living",
+     "living room",
+     "worth living",
+     "make a living",
+     "living abroad",
+     "living standards",
+     "living expenses",
+     "earn a living"
+    ]
+   }
+  },
+  {
+   "key": "A1:greet",
+   "en": "greet",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "приветствовать; здороваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To accost; to address",
+     "ru": "приветствовать; здороваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To welcome in a friendly manner, either in person or through another means such as writing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrive at or reach, or meet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "be perceived by",
+     "ru": null,
+     "ex": "A brilliant dawn greeted her eyes as she looked out of the window."
+    },
+    {
+     "pos": "adj",
+     "def": "Great",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "recognize",
+     "recognise"
+    ],
+    "ant": [],
+    "fam": [
+     "greeting",
+     "greeter"
+    ],
+    "coll": [
+     "greet your guests",
+     "greet each other",
+     "greet guests",
+     "greet someone with a smile",
+     "greet your visitors"
+    ]
+   }
+  },
+  {
+   "key": "A1:gray",
+   "en": "gray",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "серый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To be gray in color",
+     "ru": "серый"
+    },
+    {
+     "pos": "adj",
+     "def": "Dreary, gloomy, cloudy",
+     "ru": "серый"
+    },
+    {
+     "pos": "adj",
+     "def": "Indistinct, disputed or ambiguous, especially in respect of moral acceptability, legality, etc",
+     "ru": null,
+     "ex": "a gray area; a morally gray politician"
+    },
+    {
+     "pos": "adj",
+     "def": "Gray-haired",
+     "ru": null,
+     "ex": "I have already gone gray and lost my looks."
+    },
+    {
+     "pos": "noun",
+     "def": "An animal or thing of grey colour, such as a horse, badger, or salmon",
+     "ru": "серый"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the colors people can see. It is halfway between black and white",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become gray",
+     "ru": "сереть",
+     "ex": "My hair is beginning to gray."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grizzly",
+     "grey"
+    ],
+    "ant": [],
+    "fam": [
+     "grayness",
+     "grayish"
+    ],
+    "coll": [
+     "gray suit",
+     "dark gray",
+     "gray sky",
+     "gray area"
+    ]
+   }
+  },
+  {
+   "key": "A1:grass",
+   "en": "grass",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "трава; газон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any plant of the family Poaceae, characterized by leaves that arise from nodes in the stem and leaf bases that wrap around the stem",
+     "ru": "трава; газон"
+    },
+    {
+     "pos": "noun",
+     "def": "A lawn",
+     "ru": "газон; лужайка"
+    },
+    {
+     "pos": "noun",
+     "def": "Grass is a green, leafy plant that often covers the ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An informer; snitch, police informer; one who betrays a group (of criminals, etc) to the authorities",
+     "ru": "стукач; стукачка",
+     "ex": "What just happened must remain secret. Don't be a grass."
+    },
+    {
+     "pos": "verb",
+     "def": "cover with grass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "weed",
+     "herb"
+    ],
+    "ant": [],
+    "fam": [
+     "grassy"
+    ],
+    "coll": [
+     "bay grass",
+     "dog grass",
+     "grass pea",
+     "nut grass",
+     "tall grass",
+     "cut the grass",
+     "green grass",
+     "artificial grass"
+    ]
+   }
+  },
+  {
+   "key": "A1:reading",
+   "en": "reading",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "чтение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reading is a spoken performance of something written",
+     "ru": "чтение",
+     "ex": "The student is behind in his reading by several chapters."
+    },
+    {
+     "pos": "noun",
+     "def": "The process of interpreting a symbol, a sign or a measuring device",
+     "ru": "чтение"
+    },
+    {
+     "pos": "noun",
+     "def": "A value indicated by a measuring device",
+     "ru": "показание",
+     "ex": "He glanced across and took note of the speedometer reading."
+    },
+    {
+     "pos": "noun",
+     "def": "An interpretation",
+     "ru": "толкование"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "read"
+    ],
+    "coll": [
+     "palm reading",
+     "play reading",
+     "reading desk",
+     "reading lamp",
+     "finish reading",
+     "start reading",
+     "enjoy reading",
+     "worth reading",
+     "after reading"
+    ]
+   }
+  },
+  {
+   "key": "A1:butter",
+   "en": "butter",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "масло; сливочное масло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various foodstuffs made from other foods or oils, similar in consistency to, eaten like or intended as a substitute for butter ",
+     "ru": "масло; сливочное масло",
+     "ex": "peanut butter"
+    },
+    {
+     "pos": "noun",
+     "def": "A soft, fatty foodstuff made by churning the cream of milk (generally cow's milk)",
+     "ru": "масло; сливочное масло"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various substances made from other (especially plant-based) oils or fats, used in moisturizers, cosmetics, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something that butts",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you butter something, you put butter on it",
+     "ru": "намазать маслом; намаслить",
+     "ex": "Butter the toast."
+    },
+    {
+     "pos": "verb",
+     "def": "To move one's weight backwards or forwards onto the tips or tails of one's skis or snowboard so only the tip or tail is in contact with the snow",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "butt",
+     "buttery",
+     "butyraceous",
+     "buttercup",
+     "buttercream"
+    ],
+    "coll": [
+     "peanut butter",
+     "buy butter",
+     "bread butter",
+     "spread butter",
+     "melt the butter",
+     "butter sandwich",
+     "butter knife"
+    ]
+   }
+  },
+  {
+   "key": "A1:pants",
+   "en": "pants",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "брюки; трусы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An undergarment that covers the genitals and often the buttocks and the neighbouring parts of the body; underpants",
+     "ru": "брюки; трусы"
+    },
+    {
+     "pos": "noun",
+     "def": "An outer garment that covers the body from the waist downwards, covering each leg separately, usually as far as the ankles; trousers",
+     "ru": "штаны; брюки",
+     "ex": "The pants are fine, but the jacket will have to be altered."
+    },
+    {
+     "pos": "verb",
+     "def": "If you pants a person, you pull their pants down",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of inferior quality, rubbish",
+     "ru": "отстой",
+     "ex": "Your mobile is pants — why don’t you get one like mine?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "trousers",
+     "underwear",
+     "knickers"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a pair of pants",
+     "wear black pants",
+     "put on your pants",
+     "pee your pants",
+     "iron your pants",
+     "short pants",
+     "black pants",
+     "khaki pants",
+     "tight pants"
+    ]
+   }
+  },
+  {
+   "key": "A1:sixteen",
+   "en": "sixteen",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "шестнадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after fifteen and before seventeen, represented in Arabic numerals as 16 and in Roman numerals as XVI",
+     "ru": "шестнадцать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

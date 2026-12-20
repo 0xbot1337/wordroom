@@ -1,0 +1,990 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:graph",
+   "en": "graph",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "график",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a visual representation of the relations between certain quantities, represented as points, plotted with reference to a set of axes",
+     "ru": "график"
+    },
+    {
+     "pos": "noun",
+     "def": "A graph shows data (numbers) as a picture",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A set of vertices (or nodes) connected together by edges",
+     "ru": "граф"
+    },
+    {
+     "pos": "noun",
+     "def": "A topological space which represents some graph (ordered pair of sets) and which is constructed by representing the vertices as points and the edges as copies…",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To draw a graph",
+     "ru": "рисовать график"
+    },
+    {
+     "pos": "verb",
+     "def": "To draw a graph of a function",
+     "ru": "рисовать график; чертить график"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chart"
+    ],
+    "ant": [],
+    "fam": [
+     "graphical"
+    ],
+    "coll": [
+     "graph state",
+     "call graph",
+     "graph paper",
+     "knowledge graph",
+     "bar graph",
+     "draw a graph",
+     "line graph"
+    ]
+   }
+  },
+  {
+   "key": "B1:motorcycle",
+   "en": "motorcycle",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мотоцикл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motorcycle is a vehicle with two wheels and an engine",
+     "ru": "мотоцикл"
+    },
+    {
+     "pos": "verb",
+     "def": "When you motorcycle, you ride or use a motorcycle",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bike",
+     "motorbike",
+     "cycle",
+     "chopper",
+     "moped"
+    ],
+    "ant": [],
+    "fam": [
+     "motor"
+    ],
+    "coll": [
+     "new motorcycle",
+     "ride a motorcycle",
+     "old motorcycle"
+    ]
+   }
+  },
+  {
+   "key": "B1:reservation",
+   "en": "reservation",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бронирование; заказ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of reserving or withholding something",
+     "ru": "бронирование; заказ",
+     "ex": "The committee authorised the reservation of funds."
+    },
+    {
+     "pos": "noun",
+     "def": "A limiting qualification regarding certainty or risk; a doubt or concern",
+     "ru": "сомнение",
+     "ex": "I have reservations about your intentions."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is withheld or reserved",
+     "ru": "сохранение; оставление"
+    },
+    {
+     "pos": "noun",
+     "def": "The practice of reserving part of the consecrated bread of the Eucharist for the communion of the sick",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "reserve"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mental reservation",
+     "cancel a reservation"
+    ]
+   }
+  },
+  {
+   "key": "B1:advertise",
+   "en": "advertise",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "рекламировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To provide information about a person or goods and services to influence others",
+     "ru": "рекламировать",
+     "ex": "For personal needs, advertise on the internet or in a local newspaper."
+    },
+    {
+     "pos": "verb",
+     "def": "To give (especially public) notice of (something); to announce publicly",
+     "ru": "объявлять; информировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide public information about (a product, service etc.) in order to attract public awareness and increase sales",
+     "ru": "публиковать; рекламировать",
+     "ex": "Over the air, they advertise their product on drive-time radio talk shows and TV news shows."
+    },
+    {
+     "pos": "verb",
+     "def": "In gin rummy, to discard a card of one's preferred suit so as to mislead the opponent into thinking you do not want it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "promote",
+     "push",
+     "announce"
+    ],
+    "ant": [],
+    "fam": [
+     "advertising",
+     "advertisement",
+     "advertiser",
+     "advert"
+    ],
+    "coll": [
+     "advertise a job",
+     "advertise a product",
+     "advertise for"
+    ]
+   }
+  },
+  {
+   "key": "B1:puppy",
+   "en": "puppy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "щенок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A puppy is a young dog",
+     "ru": "щенок"
+    },
+    {
+     "pos": "noun",
+     "def": "a young dog",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bring forth whelps or give birth to pups",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pup"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mud puppy",
+     "puppy fat",
+     "hush puppy",
+     "puppy love",
+     "cute puppy",
+     "adorable puppy"
+    ]
+   }
+  },
+  {
+   "key": "B1:passport",
+   "en": "passport",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "паспорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A passport is an official document that identifies a person, and allows them to leave and come back to a country",
+     "ru": "паспорт",
+     "ex": "You will have to bring your passport to prove who you are."
+    },
+    {
+     "pos": "noun",
+     "def": "Any document that allows entry or passage",
+     "ru": "пропуск"
+    },
+    {
+     "pos": "noun",
+     "def": "Something which enables someone to do or achieve something",
+     "ru": null,
+     "ex": "The tenor's voice was his passport to the international concert circuit."
+    },
+    {
+     "pos": "noun",
+     "def": "An identification document used by firefighters, collected when they enter a dangerous area and returned when they leave",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To regulate how money given to a local authority must be spent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Providing the legal requirements to enable or legitimize cross-border economic activity",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pass"
+    ],
+    "ant": [],
+    "fam": [
+     "passer"
+    ],
+    "coll": [
+     "passport number",
+     "passport photo",
+     "lose your passport",
+     "valid passport"
+    ]
+   }
+  },
+  {
+   "key": "B1:lab",
+   "en": "lab",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "лаборатория",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Laboratory experiment, test, investigation or result",
+     "ru": "лаборатория",
+     "ex": "I dropped my mixture while doing my lab, so I had to start over."
+    },
+    {
+     "pos": "noun",
+     "def": "A laboratory",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hands-on educational experience; a workshop",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A Labrador retriever",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "laboratory",
+     "science lab",
+     "research lab",
+     "science laboratory"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bio lab",
+     "chem lab",
+     "lab coat",
+     "lab bench",
+     "lab test"
+    ]
+   }
+  },
+  {
+   "key": "B1:orbit",
+   "en": "orbit",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "орбита",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the (usually elliptical) path described by one celestial body in its revolution about another",
+     "ru": "орбита"
+    },
+    {
+     "pos": "noun",
+     "def": "An orbit is the hole in the skull containing the eyeball",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sphere of influence; an area or extent of activity, interest, or control",
+     "ru": "орбита",
+     "ex": "In the post WWII era, several eastern European countries came into the orbit of the Soviet Union."
+    },
+    {
+     "pos": "noun",
+     "def": "The path of an electron around an atomic nucleus",
+     "ru": "орбита"
+    },
+    {
+     "pos": "verb",
+     "def": "To circle or revolve around another object or position",
+     "ru": "вращаться",
+     "ex": "The Earth orbits the Sun."
+    },
+    {
+     "pos": "verb",
+     "def": "move in an orbit",
+     "ru": null,
+     "ex": "The harried mother had a cloud of children orbiting her, begging for sweets."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "orbital",
+     "orbiter"
+    ],
+    "coll": [
+     "orbit period",
+     "cranial orbit",
+     "electron orbit",
+     "celestial orbit",
+     "orbit the earth",
+     "orbit the sun"
+    ]
+   }
+  },
+  {
+   "key": "B1:sleeve",
+   "en": "sleeve",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рукав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sleeve is the part of a shirt that covers the arm",
+     "ru": "рукав",
+     "ex": "The sleeves on my coat are too long."
+    },
+    {
+     "pos": "noun",
+     "def": "A (usually tubular) covering or lining to protect a piece of machinery etc",
+     "ru": "рукав; втулка",
+     "ex": "This bearing requires a sleeve so the shaft will fit snugly."
+    },
+    {
+     "pos": "noun",
+     "def": "A protective jacket or case, especially for a record, containing art and information about the contents; also the analogous leaflet found in a packaged CD",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tattoo covering the whole arm",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fit and attach a sleeve to an upper garment or to a folder",
+     "ru": "пришивать рукав"
+    },
+    {
+     "pos": "verb",
+     "def": "To hide something up one's sleeve",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "arm"
+    ],
+    "ant": [],
+    "fam": [
+     "sleeveless"
+    ],
+    "coll": [
+     "air sleeve",
+     "sleeve board",
+     "record sleeve",
+     "drop sleeve",
+     "short sleeves"
+    ]
+   }
+  },
+  {
+   "key": "B1:persuade",
+   "en": "persuade",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "убеждать; уговаривать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To successfully convince (someone) to agree to, accept, or do something, usually through reasoning and verbal influence",
+     "ru": "убеждать; уговаривать",
+     "ex": "That salesman was able to persuade me into buying this bottle of lotion."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "carry",
+     "sway",
+     "convince",
+     "draw",
+     "coax"
+    ],
+    "ant": [
+     "dissuade",
+     "deter"
+    ],
+    "fam": [
+     "persuasive",
+     "persuasion",
+     "persuader",
+     "persuasible"
+    ],
+    "coll": [
+     "be persuaded by something",
+     "hard to persuade",
+     "persuade someone of something"
+    ]
+   }
+  },
+  {
+   "key": "B1:depressed",
+   "en": "depressed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "подавленный; унылый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is depressed, they are very sad and unhappy",
+     "ru": "подавленный; унылый"
+    },
+    {
+     "pos": "adj",
+     "def": "Suffering from clinical depression",
+     "ru": "в состоянии депрессии"
+    },
+    {
+     "pos": "adj",
+     "def": "Suffering damaging effects of economic recession",
+     "ru": "в состоянии депрессии; в состоянии застоя"
+    },
+    {
+     "pos": "adj",
+     "def": "lower than previously",
+     "ru": null,
+     "ex": "The cubic function x³ + cx + d = 0, where one of the terms has a coefficient of zero, is a depressed cubic."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "down"
+    ],
+    "ant": [
+     "cheerful"
+    ],
+    "fam": [],
+    "coll": [
+     "deeply depressed",
+     "depressed economy",
+     "feel depressed"
+    ]
+   }
+  },
+  {
+   "key": "B1:mud",
+   "en": "mud",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "грязь; слякоть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Mud is dirt (soil) with water in it",
+     "ru": "грязь; слякоть"
+    },
+    {
+     "pos": "noun",
+     "def": "A plaster-like mixture used to texture or smooth drywall",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "slanderous remarks or charges",
+     "ru": null,
+     "ex": "The campaign issues got lost in all the mud from both parties."
+    },
+    {
+     "pos": "noun",
+     "def": "Drilling fluid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "plaster with mud",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make turbid",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clay",
+     "dirt"
+    ],
+    "ant": [],
+    "fam": [
+     "muddy"
+    ],
+    "coll": [
+     "mud hen",
+     "mud pie",
+     "mud bath",
+     "mud flat",
+     "thick mud",
+     "mud puddle"
+    ]
+   }
+  },
+  {
+   "key": "B1:cruel",
+   "en": "cruel",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "жестокий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Intentionally causing or reveling in pain and suffering; merciless, heartless",
+     "ru": "жестокий",
+     "ex": "The supervisor was very cruel to Josh, as he would always give Josh the hardest, most degrading work he could find."
+    },
+    {
+     "pos": "adj",
+     "def": "Harsh; severe",
+     "ru": null,
+     "ex": "We're certainly having quite a cruel winter this year."
+    },
+    {
+     "pos": "verb",
+     "def": "To spoil or ruin (one's chance of success)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To violently provoke (a child) in the belief that this will make them more assertive",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "To a great degree; terribly",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fell",
+     "brutal",
+     "vicious",
+     "savage",
+     "inhuman",
+     "sadistic"
+    ],
+    "ant": [
+     "merciful"
+    ],
+    "fam": [
+     "cruelness",
+     "cruelly"
+    ],
+    "coll": [
+     "cruel man",
+     "cruel king",
+     "cruel joke",
+     "cruel fate"
+    ]
+   }
+  },
+  {
+   "key": "B1:liar",
+   "en": "liar",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "врун; лгун",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who says things that are not true, that is, someone who lies",
+     "ru": "врун; лгун"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "prevaricator"
+    ],
+    "ant": [
+     "square shooter"
+    ],
+    "fam": [
+     "lie"
+    ],
+    "coll": [
+     "liar loan",
+     "liar dice",
+     "compulsive liar",
+     "terrible liar"
+    ]
+   }
+  },
+  {
+   "key": "B1:molecule",
+   "en": "molecule",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "молекула",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(physics and chemistry) the simplest structural unit of an element or compound",
+     "ru": "молекула",
+     "ex": "Hydrogen chloride is a diatomic molecule, consisting of a hydrogen atom and a chlorine atom."
+    },
+    {
+     "pos": "noun",
+     "def": "A tiny amount",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "molecular"
+    ],
+    "coll": [
+     "fuel molecule",
+     "giant molecule",
+     "gram molecule",
+     "single molecule"
+    ]
+   }
+  },
+  {
+   "key": "B1:selfish",
+   "en": "selfish",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "эгоистичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is selfish, that person regards himself/herself as the standard in making decisions",
+     "ru": "эгоистичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having excessive or exclusive regard and concern for one's own well-being, profit or pleasure, with little or no consideration for others",
+     "ru": "эгоистичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of video game characters: relying on their own actions and capabilities to be effective in the game, rather than on other characters",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Related to or equivalent to a selfish gene; best understood as existing to preserve and replicate itself in competition with other entities at the same level…",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "self-centered",
+     "self-serving",
+     "self-centred",
+     "egocentric",
+     "greedy"
+    ],
+    "ant": [
+     "unselfish",
+     "selfless"
+    ],
+    "fam": [
+     "selfishness",
+     "self",
+     "selfishly"
+    ],
+    "coll": [
+     "selfish person",
+     "selfish attitude",
+     "selfish behaviour",
+     "selfish decision"
+    ]
+   }
+  },
+  {
+   "key": "B1:bore",
+   "en": "bore",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "надоедать; надоесть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "cause to be bored",
+     "ru": "надоедать; надоесть",
+     "ex": "to bore someone to death"
+    },
+    {
+     "pos": "verb",
+     "def": "If you bore a hole, you make a round hole by turning something round and round",
+     "ru": "сверлить; буравить"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a hole with, or as if with, a boring instrument; to cut a circular hole by the rotary motion of a tool",
+     "ru": null,
+     "ex": "to bore for water or oil"
+    },
+    {
+     "pos": "verb",
+     "def": "To form or enlarge (something) by means of a boring instrument or apparatus",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bore is the hole that was drilled through something",
+     "ru": "отверстие; скважина",
+     "ex": "the bore of a cannon"
+    },
+    {
+     "pos": "noun",
+     "def": "diameter of a tube or gun barrel",
+     "ru": "канал; калибр"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tire"
+    ],
+    "ant": [
+     "interest"
+    ],
+    "fam": [
+     "borer",
+     "bored",
+     "boredom",
+     "borehole"
+    ],
+    "coll": [
+     "bore in",
+     "bore out",
+     "bore off",
+     "full bore",
+     "bore a hole",
+     "bore into"
+    ]
+   }
+  },
+  {
+   "key": "B1:penny",
+   "en": "penny",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пенни; пенс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A penny is a small coin of little value; 100 pennies (or 100 pence) make a pound, a dollar, a euro, etc",
+     "ru": "пенни; пенс"
+    },
+    {
+     "pos": "noun",
+     "def": "a fractional monetary unit of Ireland and the United Kingdom; equal to one hundredth of a pound",
+     "ru": "пенни; пенс"
+    },
+    {
+     "pos": "noun",
+     "def": "In the US and (formerly) Canada, a one-cent coin, worth ¹⁄₁₀₀ of a dollar. Abbreviation: ¢",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Ireland, a coin worth ¹⁄₁₀₀ of an Irish pound before the introduction of the euro. Abbreviation: p",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "During a meal or as part of a drinking game, to drop a penny in a person's drink with the expectation that they finish it (or some such variation thereof)",
+     "ru": null,
+     "ex": "You got pennied! Down it, fresher."
+    },
+    {
+     "pos": "verb",
+     "def": "To circumvent the tripping of an electrical circuit breaker by the dangerous practice of inserting a coin in place of a fuse in a fuse socket",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cent"
+    ],
+    "ant": [],
+    "fam": [
+     "penniless"
+    ],
+    "coll": [
+     "new penny",
+     "penny ante",
+     "penny bank",
+     "penny grass",
+     "pretty penny"
+    ]
+   }
+  },
+  {
+   "key": "B1:shave",
+   "en": "shave",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "брить; бриться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you shave hair, you remove all of it with a sharp object such as a razor",
+     "ru": "брить; бриться",
+     "ex": "I had little time to shave this morning."
+    },
+    {
+     "pos": "verb",
+     "def": "cut closely",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you shave meat, you cut it into very thin slices",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shave is the act of shaving (hair being removed)",
+     "ru": "бритьё",
+     "ex": "I instructed the barber to give me a shave."
+    },
+    {
+     "pos": "noun",
+     "def": "A thin slice; a shaving",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shaving",
+     "shaver"
+    ],
+    "coll": [
+     "shave off",
+     "shave down",
+     "close shave",
+     "shave your head",
+     "shave your legs",
+     "quick shave",
+     "shave closely"
+    ]
+   }
+  },
+  {
+   "key": "B1:embarrassed",
+   "en": "embarrassed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "смущённый; сконфуженный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An embarrassed person is someone who feels shameful and discomfort",
+     "ru": "смущённый; сконфуженный",
+     "ex": "After returning from the pool, Aleshia felt significantly better, though she was still slightly embarrassed."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "abashed",
+     "chagrined"
+    ],
+    "ant": [
+     "proud",
+     "honored"
+    ],
+    "fam": [],
+    "coll": [
+     "temporarily embarrassed millionaire",
+     "deeply embarrassed",
+     "embarrassed by"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,1050 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:news",
+   "en": "news",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "новости; известия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "News is information about things that happened a short time ago, especially on the radio, TV or in newspapers",
+     "ru": "новости; известия",
+     "ex": "Is there any news about the storm?"
+    },
+    {
+     "pos": "noun",
+     "def": "information about recent and important events",
+     "ru": "новости; известия",
+     "ex": "Did you hear/read/see the latest news?"
+    },
+    {
+     "pos": "noun",
+     "def": "Messages posted on newsgroups",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "word",
+     "intelligence",
+     "tidings"
+    ],
+    "ant": [],
+    "fam": [
+     "newsy",
+     "newsletter",
+     "newscast",
+     "newsflash",
+     "newsfeed",
+     "newscaster"
+    ],
+    "coll": [
+     "good news",
+     "bad news",
+     "great news",
+     "big news",
+     "hear the news",
+     "exciting news",
+     "share the news",
+     "terrible news",
+     "wonderful news",
+     "international news",
+     "fantastic news",
+     "recent news"
+    ]
+   }
+  },
+  {
+   "key": "A1:skirt",
+   "en": "skirt",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "юбка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skirt is a loose cloth that a woman uses to cover her legs; the lower part of a dress",
+     "ru": "юбка"
+    },
+    {
+     "pos": "noun",
+     "def": "cloth covering that forms the part of a garment below the waist",
+     "ru": "пола; юбка"
+    },
+    {
+     "pos": "noun",
+     "def": "A loose edging to any part of a dress",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A petticoat",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "form the edge of",
+     "ru": "ограничивать",
+     "ex": "The plain was skirted by rows of trees."
+    },
+    {
+     "pos": "verb",
+     "def": "pass around or about; move along the border",
+     "ru": "обходить",
+     "ex": "skirt a mountain"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "outskirts"
+    ],
+    "coll": [
+     "red skirt",
+     "short skirt",
+     "blue skirt",
+     "white skirt"
+    ]
+   }
+  },
+  {
+   "key": "A1:temple",
+   "en": "temple",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "храм; место богослужения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A house of worship dedicated to a polytheistic faith",
+     "ru": "храм; место богослужения",
+     "ex": "The temple of Zeus was very large."
+    },
+    {
+     "pos": "noun",
+     "def": "A temple is a Mormon church",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any place seen as an important centre for some activity",
+     "ru": "святыня",
+     "ex": "a temple of commerce; a temple of drinking and dining"
+    },
+    {
+     "pos": "noun",
+     "def": "A meeting house of the Oddfellows fraternity; its members",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To build a temple for; to appropriate a temple to; to temple a god",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "old temples",
+     "rub your temples",
+     "ancient temple"
+    ]
+   }
+  },
+  {
+   "key": "A1:butterfly",
+   "en": "butterfly",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "бабочка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A butterfly is an insect with large, often colourful wings",
+     "ru": "бабочка"
+    },
+    {
+     "pos": "noun",
+     "def": "A flying insect of the order Lepidoptera, distinguished from moths by their diurnal activity and generally brighter colouring",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several plane curves that look like a butterfly; see Butterfly curve (transcendental) and Butterfly curve (algebraic)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A use of surgical tape, cut into thin strips and placed across an open wound to hold it closed",
+     "ru": null,
+     "ex": "butterfly tape; butterfly bandage; butterfly strips"
+    },
+    {
+     "pos": "verb",
+     "def": "To cut (food) almost entirely in half and spread the halves apart, in a shape suggesting the wings of a butterfly",
+     "ru": null,
+     "ex": "butterflied shrimp"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause events after the point of divergence to not happen as they did in real history",
+     "ru": null,
+     "ex": "Pearl Harbor not happening would've butterflied Taylor Swift."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "butter"
+    ],
+    "coll": [
+     "beautiful butterfly",
+     "catch butterflies",
+     "social butterfly",
+     "yellow butterflies",
+     "monarch butterfly"
+    ]
+   }
+  },
+  {
+   "key": "A1:leaf",
+   "en": "leaf",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "лист; листок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Anything resembling the leaf of a plant",
+     "ru": "лист; листок"
+    },
+    {
+     "pos": "noun",
+     "def": "A sheet of any substance beaten or rolled until very thin",
+     "ru": "лист",
+     "ex": "gold leaf"
+    },
+    {
+     "pos": "noun",
+     "def": "A sheet of a book, magazine, etc. ",
+     "ru": "лист"
+    },
+    {
+     "pos": "noun",
+     "def": "A big, flat part of a plant, often green",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make leaves",
+     "ru": "листать",
+     "ex": "The lettuce in our burgers is 100% hand-leafed."
+    },
+    {
+     "pos": "verb",
+     "def": "produce leaves, of plants",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "foliage",
+     "folio",
+     "leafage"
+    ],
+    "ant": [],
+    "fam": [
+     "leaflet",
+     "leafy"
+    ],
+    "coll": [
+     "bay leaf",
+     "fig leaf",
+     "leaf bud",
+     "leaf bug",
+     "rake leaves",
+     "autumn leaves",
+     "green leaves",
+     "dry leaves",
+     "leaf blower",
+     "leaf through"
+    ]
+   }
+  },
+  {
+   "key": "A1:towel",
+   "en": "towel",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "полотенце",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A towel is a large, soft piece of cloth that people use for drying themselves after they have a bath, or for drying dishes after they are washed",
+     "ru": "полотенце",
+     "ex": "He needed a towel for wiping the slippery floor."
+    },
+    {
+     "pos": "verb",
+     "def": "wipe with a towel",
+     "ru": null,
+     "ex": "He got out of the shower and toweled himself dry."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dry towel",
+     "wet towel",
+     "bath towel",
+     "wash your towels",
+     "beach towel",
+     "clean towel",
+     "towel dried",
+     "fold a towel"
+    ]
+   }
+  },
+  {
+   "key": "A1:eleven",
+   "en": "eleven",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "одиннадцать",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring after ten and before twelve. Represented as 11 in Arabic digits",
+     "ru": "одиннадцать"
+    },
+    {
+     "pos": "noun",
+     "def": "A cricket team of eleven players. Hence first eleven - the team of best cricket players (at a school), second eleven - the \"B\" team, etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a team that plays football",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "first eleven",
+     "second eleven",
+     "number eleven",
+     "third eleven"
+    ]
+   }
+  },
+  {
+   "key": "A1:jewelry",
+   "en": "jewelry",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "украшения; ювелирные изделия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "To make jewelry",
+     "ru": "украшения; ювелирные изделия"
+    },
+    {
+     "pos": "noun",
+     "def": "To adorn with jewelry or make into jewelry",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "jewel"
+    ],
+    "coll": [
+     "jewelry maker",
+     "jewelry store",
+     "jewelry dealer",
+     "steal jewelry",
+     "expensive jewelry"
+    ]
+   }
+  },
+  {
+   "key": "A1:turkey",
+   "en": "turkey",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "индейка; индюк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A domesticated bird of Meleagris gallopavo domesticus",
+     "ru": "индейка; индюк"
+    },
+    {
+     "pos": "noun",
+     "def": "A wild turkey of Meleagris gallopavo",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Turkey is the meat from this bird",
+     "ru": null,
+     "ex": "All week after Thanksgiving, I had turkey sandwiches for lunch."
+    },
+    {
+     "pos": "noun",
+     "def": "With a distinguishing word: a bird resembling the Meleagris gallopavo , and the water turkey (Anhinga anhinga))",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Meleagris gallopavo"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hen turkey",
+     "tom turkey",
+     "turkey leg",
+     "turkey oak",
+     "wild turkey",
+     "roast turkey"
+    ]
+   }
+  },
+  {
+   "key": "A1:bee",
+   "en": "bee",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пчела",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A community gathering to share labour, e.g. a sewing bee or a quilting bee",
+     "ru": "пчела"
+    },
+    {
+     "pos": "noun",
+     "def": "The name of the Latin script letter B/b",
+     "ru": "би; бэ"
+    },
+    {
+     "pos": "noun",
+     "def": "A contest, especially for spelling; see spelling bee",
+     "ru": null,
+     "ex": "geography bee"
+    },
+    {
+     "pos": "noun",
+     "def": "A flying insect, of the clade Anthophila within the hymenopteran superfamily Apoidea, known for its organised societies (though only a minority have them)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bee balm",
+     "bee moth",
+     "busy bee",
+     "honey bee",
+     "as busy as a bee"
+    ]
+   }
+  },
+  {
+   "key": "A1:princess",
+   "en": "princess",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "принцесса; царевна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A princess is the daughter of the king and queen of a country, and sister of the prince. The princess can also be the wife of a prince",
+     "ru": "принцесса; царевна"
+    },
+    {
+     "pos": "noun",
+     "def": "The wife of a prince; the female ruler of a principality",
+     "ru": null,
+     "ex": "Princess Grace was the Princess of Monaco."
+    },
+    {
+     "pos": "noun",
+     "def": "A woman or girl who excels in a given field or class",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A young girl; used as a term of endearment",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "prince"
+    ],
+    "fam": [
+     "prince"
+    ],
+    "coll": [
+     "princess pine",
+     "crown princess",
+     "princess royal",
+     "save the princess",
+     "little princess",
+     "fairy princess"
+    ]
+   }
+  },
+  {
+   "key": "A1:hat",
+   "en": "hat",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "шляпа; шапка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A covering for the head, often in the approximate form of a cone, dome or cylinder closed at its top end, and sometimes having a brim and other decoration",
+     "ru": "шляпа; шапка"
+    },
+    {
+     "pos": "noun",
+     "def": "A hat switch",
+     "ru": "шляпа; шапка"
+    },
+    {
+     "pos": "noun",
+     "def": "A particular role or capacity that a person might fill",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lottery or draw itself",
+     "ru": null,
+     "ex": "We're both in the hat: let's hope we come up against each other."
+    },
+    {
+     "pos": "verb",
+     "def": "To place a hat on",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To appoint as cardinal",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lid",
+     "chapeau",
+     "cap"
+    ],
+    "ant": [],
+    "fam": [
+     "hatter"
+    ],
+    "coll": [
+     "new hat",
+     "black hat",
+     "straw hat",
+     "red hat",
+     "wear a hat",
+     "top hat",
+     "at the drop of a hat"
+    ]
+   }
+  },
+  {
+   "key": "A1:subway",
+   "en": "subway",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "метро; подземка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An underground railway, especially for mass transit of people in urban areas",
+     "ru": "метро; подземка",
+     "ex": "He is going to Westminster by subway."
+    },
+    {
+     "pos": "noun",
+     "def": "A subway is a tunnel that is underground and is used by pedestrians",
+     "ru": "подземный переход"
+    },
+    {
+     "pos": "noun",
+     "def": "A train that runs on such an underground railway",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An underground route for pipes, sewers, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To travel by underground railway",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "underground",
+     "tube",
+     "metro",
+     "underpass",
+     "tunnel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "subway station",
+     "subway map",
+     "subway entrance",
+     "ride the subway",
+     "subway train"
+    ]
+   }
+  },
+  {
+   "key": "A1:best",
+   "en": "best",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "лучший; наилучший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Most; largest",
+     "ru": "лучший; наилучший",
+     "ex": "Unpacking took the best part of a week."
+    },
+    {
+     "pos": "adj",
+     "def": "Most superior; most favorable",
+     "ru": null,
+     "ex": "In my opinion, mushrooms are the best pizza toppings."
+    },
+    {
+     "pos": "noun",
+     "def": "The greatest effort that one can make",
+     "ru": "лучший; всё возможное",
+     "ex": "I did my best."
+    },
+    {
+     "pos": "noun",
+     "def": "The person (or persons; or thing or things) that is (are) most excellent",
+     "ru": "лучший",
+     "ex": "Even the best of us makes mistakes, but only a few with the best of intentions..."
+    },
+    {
+     "pos": "verb",
+     "def": "To beat in a contest",
+     "ru": "победить; превзойти"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "worst"
+    ],
+    "fam": [
+     "bestseller"
+    ],
+    "coll": [
+     "best friend",
+     "best way",
+     "best time",
+     "best player",
+     "try your best",
+     "all the best",
+     "best thing",
+     "best option",
+     "best of luck",
+     "Sunday best",
+     "personal best",
+     "best bro"
+    ]
+   }
+  },
+  {
+   "key": "A1:ruler",
+   "en": "ruler",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "линейка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ruler is a device used for measuring things",
+     "ru": "линейка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who rules or governs; someone or something that exercises dominion or controlling power over others",
+     "ru": "правитель; властелин"
+    },
+    {
+     "pos": "verb",
+     "def": "To beat with a ruler (as a traditional school punishment)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rule",
+     "swayer"
+    ],
+    "ant": [],
+    "fam": [
+     "rulership"
+    ],
+    "coll": [
+     "puppet ruler",
+     "borrow your ruler",
+     "good ruler"
+    ]
+   }
+  },
+  {
+   "key": "A1:past",
+   "en": "past",
+   "pos": "adv",
+   "level": "A1+",
+   "ru": "мимо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a direction that passes",
+     "ru": "мимо",
+     "ex": "I watched him walk past."
+    },
+    {
+     "pos": "adj",
+     "def": "Having already happened; in the past; finished",
+     "ru": "прошлый; минувший",
+     "ex": "past glories"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a period of time: having just gone by; previous. foregone, #",
+     "ru": "прошедший; ушедший",
+     "ex": "during the past year"
+    },
+    {
+     "pos": "noun",
+     "def": "the time that has elapsed",
+     "ru": "прошлое; былое",
+     "ex": "a book about a time machine that can transport people back into the past"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "by"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "time past",
+     "times past",
+     "past perfect",
+     "past simple",
+     "half past",
+     "quarter past",
+     "drive past",
+     "past midnight",
+     "past tense"
+    ]
+   }
+  },
+  {
+   "key": "A1:borrow",
+   "en": "borrow",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "занимать; брать в долг",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "get temporarily",
+     "ru": "занимать; брать в долг"
+    },
+    {
+     "pos": "verb",
+     "def": "To adopt (an idea) as one's own",
+     "ru": "позаимствовать; заимствовать",
+     "ex": "to borrow the style, manner, or opinions of another"
+    },
+    {
+     "pos": "verb",
+     "def": "To receive money from a bank or other lender under the agreement that the lender will be paid back over time",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To adopt a word from another language",
+     "ru": "заимствовать"
+    },
+    {
+     "pos": "noun",
+     "def": "Deviation of the path of a rolling ball from a straight line; slope; slant",
+     "ru": null,
+     "ex": "This putt has a big left-to right borrow on it."
+    },
+    {
+     "pos": "noun",
+     "def": "A borrow pit",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "adopt"
+    ],
+    "ant": [
+     "lend",
+     "return"
+    ],
+    "fam": [
+     "borrower",
+     "borrowing"
+    ],
+    "coll": [
+     "borrow money",
+     "borrow a book",
+     "borrow from a friend",
+     "borrow an umbrella",
+     "borrow your bicycle",
+     "borrow a pen",
+     "borrow someone's car",
+     "borrow a pencil",
+     "borrow your ruler"
+    ]
+   }
+  },
+  {
+   "key": "A1:cheese",
+   "en": "cheese",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "сыр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cheese is a food that is made by mixing bacteria with milk and aging it",
+     "ru": "сыр"
+    },
+    {
+     "pos": "noun",
+     "def": "Any particular variety of cheese",
+     "ru": "сыр"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of cheese, especially one moulded into a large round shape during manufacture",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A thick variety of jam (fruit preserve), as distinguished from a thinner variety (sometimes called jelly)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "wind onto a cheese",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make holes in a pattern of circuitry to decrease pattern density",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Said while being photographed, to give the impression of smiling",
+     "ru": "сыр",
+     "ex": "Say \"cheese\"!... and there we are!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "stop"
+    ],
+    "ant": [],
+    "fam": [
+     "cheesecake",
+     "cheeseburger"
+    ],
+    "coll": [
+     "goat cheese",
+     "cheese sandwich",
+     "cottage cheese",
+     "buy cheese",
+     "soft cheese"
+    ]
+   }
+  },
+  {
+   "key": "A1:airplane",
+   "en": "airplane",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "самолёт; аэроплан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An airplane is a vehicle with wings that can fly",
+     "ru": "самолёт; аэроплан",
+     "ex": "They use airplanes to deliver mail and supplies to the far northern villages."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various small flyable objects that are notionally comparable to such aircraft but aren't powered",
+     "ru": null,
+     "ex": "toy airplane"
+    },
+    {
+     "pos": "noun",
+     "def": "an aircraft that has a fixed wing and is powered by propellers or jets",
+     "ru": null,
+     "ex": "on an airplane"
+    },
+    {
+     "pos": "noun",
+     "def": "A game to encourage small children to eat, in which the parent or carer pretends that a spoonful of food is an aircraft flying into the child's mouth",
+     "ru": null,
+     "ex": "Here comes the airplane! Open wide!"
+    },
+    {
+     "pos": "verb",
+     "def": "To fly in an aeroplane",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To transport by aeroplane",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "plane",
+     "aircraft"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "airplane pilot",
+     "airplane ticket",
+     "airplane landing",
+     "airplane maneuver",
+     "paper airplane",
+     "model airplane",
+     "fly an airplane",
+     "board the airplane",
+     "airplane mode"
+    ]
+   }
+  },
+  {
+   "key": "A1:frog",
+   "en": "frog",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "лягушка; жаба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small hopping amphibian",
+     "ru": "лягушка; жаба"
+    },
+    {
+     "pos": "noun",
+     "def": "An organ on the bottom of a horse’s hoof that assists in the circulation of blood",
+     "ru": "стрелка"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of this class that is not a toad",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The part of a railway switch or turnout where the running rails cross ",
+     "ru": "крестовина"
+    },
+    {
+     "pos": "verb",
+     "def": "hunt frogs for food",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spatchcock (a chicken)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "toad",
+     "anuran",
+     "toad frog"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "frog kick",
+     "frog legs",
+     "toad frog",
+     "tree frog",
+     "swallow a frog",
+     "green frog"
+    ]
+   }
+  }
+ ]
+}

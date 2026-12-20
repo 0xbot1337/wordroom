@@ -1,0 +1,712 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:old hat",
+   "en": "old hat",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "старьё; избитая вещь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something regarded as very familiar and unoriginal, hackneyed, or out of date",
+     "ru": "старьё"
+    },
+    {
+     "pos": "adj",
+     "def": "Very familiar and unoriginal; common, hackneyed, out of date",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:drag show",
+   "en": "drag show",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "драг-шоу",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A type of performance involving men wearing women's clothing or, less often, the other way round",
+     "ru": "драг-шоу"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nappy",
+   "en": "nappy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "подгузник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shallow, flat-bottomed earthenware or glass bowl with sloping sides",
+     "ru": "подгузник"
+    },
+    {
+     "pos": "noun",
+     "def": "A nappy is a diaper, baby's napkin for between their legs",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a nap (of cloth etc.); downy; shaggy",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Foamy; having a large head",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put a nappy on",
+     "ru": null,
+     "ex": "The mother nappied the baby."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "diaper",
+     "napkin"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:herring",
+   "en": "herring",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сельдь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Herring is a small, oily fish of the genus Clupea, often used as food",
+     "ru": "сельдь"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of small, oily fish of the genus Clupea, often used as food",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fish in the family Clupeidae",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "red herring",
+     "herring salad"
+    ]
+   }
+  },
+  {
+   "key": "C2:sergeant",
+   "en": "sergeant",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сержант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sergeant is an officer in the police force, higher in rank than a constable but lower than an inspector",
+     "ru": "сержант"
+    },
+    {
+     "pos": "noun",
+     "def": "A sergeant is a noncomissioned officer in the army, higher in rank than a corporal but lower in rank than a staff sergeant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A title sometimes given to the servants of the sovereign",
+     "ru": null,
+     "ex": "sergeant surgeon, i.e. a servant, or attendant, surgeon"
+    },
+    {
+     "pos": "noun",
+     "def": "A bailiff",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ripen",
+   "en": "ripen",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "созревать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When a fruit or grain ripens, it becomes softer, sweeter, and ready to eat",
+     "ru": "созревать",
+     "ex": "Grapes ripen in the sun."
+    },
+    {
+     "pos": "verb",
+     "def": "grow ripe",
+     "ru": null,
+     "ex": "The warm sun ripened the corn."
+    },
+    {
+     "pos": "verb",
+     "def": "To approach or come to perfection",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mature; to fit or prepare; to bring to perfection",
+     "ru": null,
+     "ex": "ripen the judgment"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mature"
+    ],
+    "ant": [],
+    "fam": [
+     "ripe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:foolishness",
+   "en": "foolishness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "глупость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Foolishness is the state of being foolish",
+     "ru": "глупость"
+    },
+    {
+     "pos": "noun",
+     "def": "the quality of being rash and foolish",
+     "ru": "глупость"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "folly",
+     "stupidity"
+    ],
+    "ant": [
+     "wisdom"
+    ],
+    "fam": [
+     "foolish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:confound",
+   "en": "confound",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сбивать с толку; путать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fail to see the difference; to mix up; to confuse right and wrong",
+     "ru": "сбивать с толку; путать"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to be ashamed; to abash",
+     "ru": "посрамлять",
+     "ex": "His actions confounded the skeptics."
+    },
+    {
+     "pos": "verb",
+     "def": "To perplex or puzzle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stun or amaze",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A confounding variable",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "confuse",
+     "throw",
+     "fox"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:soulmate",
+   "en": "soulmate",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "родственная душа; друг сердца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone, especially a romantic partner, with whom one is exceptionally or uniquely compatible or has a special, almost spiritual connection",
+     "ru": "родственная душа; друг сердца"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "soul"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wring",
+   "en": "wring",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "выжимать; выжать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you wring (out) something wet, you squeeze or twist it tightly to force out the liquid in it",
+     "ru": "выжимать; выжать",
+     "ex": "I didn’t have a towel so I just wrung my hair dry."
+    },
+    {
+     "pos": "verb",
+     "def": "twist and press out of shape",
+     "ru": "сжать; сжимать",
+     "ex": "to wring someone’s hand"
+    },
+    {
+     "pos": "verb",
+     "def": "To squeeze water (from an item of wet clothing) by passing through a wringer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "twist, squeeze, or compress in order to extract liquid",
+     "ru": null,
+     "ex": "Put the berries into a cheesecloth and wring the juice into a bowl."
+    },
+    {
+     "pos": "noun",
+     "def": "a twisting squeeze",
+     "ru": "скручивание",
+     "ex": "I grasped his hand and gave it a grateful wring."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "distort",
+     "deform"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wring your neck"
+    ]
+   }
+  },
+  {
+   "key": "C2:evasive",
+   "en": "evasive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "уклончивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is being evasive, they speak in a way that avoids an issue",
+     "ru": "уклончивый",
+     "ex": "evasive behaviour"
+    },
+    {
+     "pos": "adj",
+     "def": "Directed towards avoidance or escape",
+     "ru": "уклоняющийся",
+     "ex": "take evasive action"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "straightforward"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:muffled",
+   "en": "muffled",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "приглушённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Stifled or covered up; diminished by interference",
+     "ru": "приглушённый",
+     "ex": "A muffled curse escaped my lips."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "dull"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:blacksmith",
+   "en": "blacksmith",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кузнец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blacksmith is a person who forges iron",
+     "ru": "кузнец"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who shoes horses",
+     "ru": "кузнец"
+    },
+    {
+     "pos": "noun",
+     "def": "A blackish fish of the Pacific coast (Chromis punctipinnis)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To work as a blacksmith",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "black"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:multilingual",
+   "en": "multilingual",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "многоязычный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is multilingual is related to many languages",
+     "ru": "многоязычный"
+    },
+    {
+     "pos": "adj",
+     "def": "Able to communicate in a number of languages",
+     "ru": "многоязычный"
+    },
+    {
+     "pos": "noun",
+     "def": "A polyglot",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:prickly",
+   "en": "prickly",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "колючий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is prickly, it is covered with sharp points",
+     "ru": "колючий",
+     "ex": "The prickly pear is a cactus; you have to peel it before eating it to remove the spines and the tough skin."
+    },
+    {
+     "pos": "adj",
+     "def": "A prickly person is someone who is irritated easily",
+     "ru": null,
+     "ex": "He has a prickly personality. He doesn't get along with people because he is easily set off."
+    },
+    {
+     "pos": "adj",
+     "def": "Difficult; complicated; hairy or thorny",
+     "ru": null,
+     "ex": "It was a prickly situation."
+    },
+    {
+     "pos": "adv",
+     "def": "In a prickly manner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that gives a pricking sensation; a sharp object",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "thorny"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dislocated",
+   "en": "dislocated",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "вывихнутый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Out of place; in a place other than is usual",
+     "ru": "вывихнутый"
+    },
+    {
+     "pos": "adj",
+     "def": "Disconnected",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "separated"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:radish",
+   "en": "radish",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "редиска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a cruciferous plant of the genus Raphanus having a pungent edible root",
+     "ru": "редиска"
+    },
+    {
+     "pos": "noun",
+     "def": "Some other root plant of genus Raphanus or family Brassicaceae",
+     "ru": null,
+     "ex": "rat-tail radish (Raphanus caudatus); wild radish (Raphanus raphanistrum)"
+    },
+    {
+     "pos": "noun",
+     "def": "Eurasian plant widely cultivated for its edible pungent root usually eaten raw",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:weld",
+   "en": "weld",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "сваривать; объединять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If two things are welded together, they are joined together, usually using metal",
+     "ru": "сваривать; объединять"
+    },
+    {
+     "pos": "verb",
+     "def": "If you weld two things, you bring them together very closely",
+     "ru": "объединять; сплачивать",
+     "ex": "The arrows pierced through the welded ranks of the opposing army."
+    },
+    {
+     "pos": "verb",
+     "def": "To make something by welding",
+     "ru": null,
+     "ex": "I've welded a metal sculpture."
+    },
+    {
+     "pos": "noun",
+     "def": "European mignonette cultivated as a source of yellow dye; naturalized in North America",
+     "ru": "сварной шов"
+    },
+    {
+     "pos": "noun",
+     "def": "The yellow coloring matter or dye extracted from this plant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "welder"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:intricacy",
+   "en": "intricacy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "запутанность; сложность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state or quality of being intricate or entangled",
+     "ru": "запутанность; сложность",
+     "ex": "the intricacy of a knot"
+    },
+    {
+     "pos": "noun",
+     "def": "Perplexity",
+     "ru": "сложность"
+    },
+    {
+     "pos": "noun",
+     "def": "marked by elaborately complex detail",
+     "ru": null,
+     "ex": "There are many intricacies in the plot of this novel."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "elaboration"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:thud",
+   "en": "thud",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "глухой звук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sound of a dull impact",
+     "ru": "глухой звук"
+    },
+    {
+     "pos": "noun",
+     "def": "A hard, dull impact",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A slower, dull impact with a wide surface area",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make a dull sound",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "thump",
+     "clump"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

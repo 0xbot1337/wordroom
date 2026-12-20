@@ -1,0 +1,958 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:theft",
+   "en": "theft",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кража",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theft is when someone steals something",
+     "ru": "кража",
+     "ex": "resource theft"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "stealing",
+     "thieving",
+     "larceny",
+     "thievery"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "grand theft",
+     "identity theft",
+     "alleged theft"
+    ]
+   }
+  },
+  {
+   "key": "B1:grave",
+   "en": "grave",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "могила; гроб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grave is the place where a dead body is buried in the earth",
+     "ru": "могила; гроб"
+    },
+    {
+     "pos": "noun",
+     "def": "Any place of interment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any place containing one or more corpses",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "death of a person",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Characterised by a dignified sense of seriousness",
+     "ru": "серьёзный"
+    },
+    {
+     "pos": "adj",
+     "def": "Low in pitch, tone etc",
+     "ru": "низкий"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tomb",
+     "grave accent",
+     "lot",
+     "plot",
+     "low",
+     "deep"
+    ],
+    "ant": [
+     "light",
+     "acute",
+     "life"
+    ],
+    "fam": [
+     "gravity",
+     "graveyard",
+     "gravestone"
+    ],
+    "coll": [
+     "grave mound",
+     "grave digger"
+    ]
+   }
+  },
+  {
+   "key": "B1:whisper",
+   "en": "whisper",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "шёпот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A whisper is an act of talking to someone very quietly",
+     "ru": "шёпот",
+     "ex": "I spoke in a near whisper."
+    },
+    {
+     "pos": "noun",
+     "def": "A rumor",
+     "ru": null,
+     "ex": "There are whispers of rebellion all around."
+    },
+    {
+     "pos": "noun",
+     "def": "A faint trace or hint (of something)",
+     "ru": null,
+     "ex": "The soup had just a whisper of basil."
+    },
+    {
+     "pos": "noun",
+     "def": "A low rustling sound, like that of the wind in leaves",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "speak softly; in a low voice",
+     "ru": "прошептать"
+    },
+    {
+     "pos": "verb",
+     "def": "To say (something) softly or under one's breath, so as to be heard only by one near at hand",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "whispering",
+     "susurration"
+    ],
+    "ant": [],
+    "fam": [
+     "whisperer"
+    ],
+    "coll": [
+     "loud whisper",
+     "soft whisper"
+    ]
+   }
+  },
+  {
+   "key": "B1:bunch",
+   "en": "bunch",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "куча; группа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a grouping of a number of similar things",
+     "ru": "куча; группа",
+     "ex": "a bunch of grapes"
+    },
+    {
+     "pos": "noun",
+     "def": "an informal body of friends",
+     "ru": "компания",
+     "ex": "He still hangs out with the same bunch."
+    },
+    {
+     "pos": "noun",
+     "def": "A considerable amount",
+     "ru": "много; куча",
+     "ex": "a bunch of trouble"
+    },
+    {
+     "pos": "noun",
+     "def": "An unmentioned amount; a number",
+     "ru": null,
+     "ex": "A bunch of them went down to the field."
+    },
+    {
+     "pos": "verb",
+     "def": "To bunch things is to gather or collect them into a group",
+     "ru": "сбивать в кучу"
+    },
+    {
+     "pos": "verb",
+     "def": "To gather fabric into folds",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gang",
+     "cluster",
+     "group",
+     "clump",
+     "gather"
+    ],
+    "ant": [],
+    "fam": [
+     "bunchy"
+    ],
+    "coll": [
+     "bunch grass"
+    ]
+   }
+  },
+  {
+   "key": "B1:disappoint",
+   "en": "disappoint",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "разочаровать; подвести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "fail to meet the hopes or expectations of",
+     "ru": "разочаровать; подвести"
+    },
+    {
+     "pos": "verb",
+     "def": "To sadden or displease (someone) by underperforming, or by not delivering something promised or hoped for",
+     "ru": null,
+     "ex": "His lack of respect disappointed her."
+    },
+    {
+     "pos": "verb",
+     "def": "To deprive ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To show (an opinion, belief, etc.) to be mistaken",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "let down"
+    ],
+    "ant": [
+     "satisfy"
+    ],
+    "fam": [
+     "disappointment",
+     "appoint"
+    ],
+    "coll": [
+     "disappoint the fans",
+     "disappoint your parents"
+    ]
+   }
+  },
+  {
+   "key": "B1:tin",
+   "en": "tin",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "олово; жесть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A malleable, ductile, metallic element, resistant to corrosion, with atomic number 50 and symbol Sn",
+     "ru": "олово; жесть"
+    },
+    {
+     "pos": "noun",
+     "def": "airtight sealed metal container for food or drink or paint etc",
+     "ru": "жестянка; консервная банка",
+     "ex": "a tin of baked beans; a tobacco tin; a tin of shoe polish"
+    },
+    {
+     "pos": "noun",
+     "def": "A can; a metal thing with food in it",
+     "ru": "жесть",
+     "ex": "muffin tin"
+    },
+    {
+     "pos": "noun",
+     "def": "Iron or steel sheet metal that is coated with tin as an anticorrosion protectant",
+     "ru": null,
+     "ex": "The roof was made of tin, which had been cut with tin snips."
+    },
+    {
+     "pos": "verb",
+     "def": "preserve in a can or tin",
+     "ru": "консервировать"
+    },
+    {
+     "pos": "verb",
+     "def": "plate with tin",
+     "ru": "лудить; полудить"
+    },
+    {
+     "pos": "adj",
+     "def": "Made of tin",
+     "ru": "оловянный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "can",
+     "Sn"
+    ],
+    "ant": [],
+    "fam": [
+     "tinny"
+    ],
+    "coll": [
+     "tin can",
+     "tin hat",
+     "cake tin",
+     "tin roof",
+     "tin whistle",
+     "biscuit tin"
+    ]
+   }
+  },
+  {
+   "key": "B1:unbelievable",
+   "en": "unbelievable",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "невероятный; неправдоподобный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unbelievable, it cannot be believed; it is not believable",
+     "ru": "невероятный; неправдоподобный"
+    },
+    {
+     "pos": "adj",
+     "def": "Implausible or improbable",
+     "ru": null,
+     "ex": "His excuse seems rather unbelievable."
+    },
+    {
+     "pos": "adj",
+     "def": "Amazing, astonishing; so surprising that one is almost, or figuratively, unable to believe",
+     "ru": "невероятный",
+     "ex": "The most unbelievable thing happened to me today!"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incredible",
+     "unlikely",
+     "improbable"
+    ],
+    "ant": [
+     "likely",
+     "probable",
+     "feasible",
+     "plausible"
+    ],
+    "fam": [
+     "unbelievably"
+    ],
+    "coll": [
+     "absolutely unbelievable",
+     "unbelievable news"
+    ]
+   }
+  },
+  {
+   "key": "B1:freshman",
+   "en": "freshman",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "первокурсник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A freshman is a student on his first year of high school or university",
+     "ru": "первокурсник",
+     "ex": "At the time I was a wide-eyed freshman, but I was soon to grow jaded and cynical."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fresh"
+    ],
+    "coll": [
+     "freshman fifteen",
+     "college freshman"
+    ]
+   }
+  },
+  {
+   "key": "B1:tick",
+   "en": "tick",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "клещ; тиканье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A relatively quiet but sharp sound generally made repeatedly by moving machinery",
+     "ru": "клещ; тиканье",
+     "ex": "The steady tick of the clock provided a comforting background for the conversation."
+    },
+    {
+     "pos": "noun",
+     "def": "A tiny woodland arachnid of the suborder Ixodida",
+     "ru": "клещ"
+    },
+    {
+     "pos": "noun",
+     "def": "A short period of time, particularly a second",
+     "ru": "миг; мгновение",
+     "ex": "I'll be back in a tick."
+    },
+    {
+     "pos": "noun",
+     "def": "A mark on any scale of measurement; a unit of measurement",
+     "ru": null,
+     "ex": "At midday, the long bond is up a tick."
+    },
+    {
+     "pos": "verb",
+     "def": "If something ticks, it is making clicking noises",
+     "ru": "тикать; тикнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To work or operate, especially mechanically",
+     "ru": null,
+     "ex": "He took the computer apart to see how it ticked."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ticking"
+    ],
+    "ant": [],
+    "fam": [
+     "ticker",
+     "uptick"
+    ],
+    "coll": [
+     "deer tick",
+     "hard tick",
+     "soft tick",
+     "wood tick",
+     "in a tick",
+     "tick bite",
+     "tight as a tick"
+    ]
+   }
+  },
+  {
+   "key": "B1:democracy",
+   "en": "democracy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "демократия; народовластие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Rule by the people, especially as a form of government, such as",
+     "ru": "демократия; народовластие"
+    },
+    {
+     "pos": "noun",
+     "def": "A government under the direct or representative rule of the people of its jurisdiction",
+     "ru": "демократия"
+    },
+    {
+     "pos": "noun",
+     "def": "Democracy is a system of government where everyone is equal and everyone has some power. It is a system of government in which the people elect their leaders",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of government where the people vote directly on laws and government decisions (direct democracy)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "Democratic",
+     "democratize",
+     "democratic"
+    ],
+    "coll": [
+     "social democracy",
+     "parliamentary democracy",
+     "direct democracy",
+     "representative democracy"
+    ]
+   }
+  },
+  {
+   "key": "B1:ashamed",
+   "en": "ashamed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "пристыженный; стыдящийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Feeling shame or guilt",
+     "ru": "пристыженный; стыдящийся"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unashamed",
+     "proud"
+    ],
+    "fam": [],
+    "coll": [
+     "deeply ashamed",
+     "ashamed of"
+    ]
+   }
+  },
+  {
+   "key": "B1:emotionally",
+   "en": "emotionally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "эмоционально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done emotionally, it is done with lots of emotion",
+     "ru": "эмоционально",
+     "ex": "\"For a long time, I thought I'd never live to see this day,\" he said emotionally. \"Thank you all for everything you did in my behalf.\""
+    },
+    {
+     "pos": "adv",
+     "def": "Regarding emotions",
+     "ru": null,
+     "ex": "Physically, it was easy, but emotionally it was the hardest thing I've ever done."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unemotionally"
+    ],
+    "fam": [
+     "emotional"
+    ],
+    "coll": [
+     "emotionally disturbed",
+     "emotionally unstable"
+    ]
+   }
+  },
+  {
+   "key": "B1:interval",
+   "en": "interval",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "интервал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A distance in space or in time",
+     "ru": "интервал",
+     "ex": "the interval between contractions during childbirth"
+    },
+    {
+     "pos": "noun",
+     "def": "A distance in space",
+     "ru": "промежуток; интервал"
+    },
+    {
+     "pos": "noun",
+     "def": "In music, an interval is the difference in pitch between two notes",
+     "ru": "интервал"
+    },
+    {
+     "pos": "noun",
+     "def": "(mostly British) An intermission",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "space",
+     "distance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "interval time",
+     "time interval",
+     "bit interval",
+     "interval class",
+     "long interval",
+     "short interval"
+    ]
+   }
+  },
+  {
+   "key": "B1:choke",
+   "en": "choke",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "задыхаться; душить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Not being able to breathe because something stops your windpipe",
+     "ru": "задыхаться; душить",
+     "ex": "Ever since he choked on a bone, he has refused to eat fish."
+    },
+    {
+     "pos": "verb",
+     "def": "To prevent (someone) from breathing or talking by strangling or filling the windpipe",
+     "ru": "задушить; душить",
+     "ex": "The collar of this shirt is too tight; it’s choking me."
+    },
+    {
+     "pos": "verb",
+     "def": "To obstruct (a passage, etc.) by filling it up or clogging it",
+     "ru": null,
+     "ex": "to choke a cave passage with boulders and mud"
+    },
+    {
+     "pos": "verb",
+     "def": "To perform badly at an important part of a contest because you are fearful, especially when you are winning",
+     "ru": null,
+     "ex": "He has a lot of talent, but he tends to choke under pressure."
+    },
+    {
+     "pos": "noun",
+     "def": "A control on a carburetor to change the air or fuel mixture when the engine is cold",
+     "ru": "заслонка"
+    },
+    {
+     "pos": "noun",
+     "def": "A pressure at the muzzle part of a shotgun barrel which changes the spread of the shot",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "choking",
+     "choker"
+    ],
+    "coll": [
+     "choke up",
+     "choke off",
+     "choke back",
+     "choke down",
+     "choke back tears",
+     "choke off supplies",
+     "choke on something"
+    ]
+   }
+  },
+  {
+   "key": "B1:coal",
+   "en": "coal",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "уголь; уголёк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Coal is a fuel which comes from under the ground. It is black, or sometimes brown. People often burn it for heat",
+     "ru": "уголь; уголёк",
+     "ex": "The coal in this region was prized by ironmasters in centuries past, who mined it in the spots where the drainage methods of the day permitted."
+    },
+    {
+     "pos": "noun",
+     "def": "A type of coal, such as bituminous, anthracite, or lignite, and grades and varieties thereof, as a fuel commodity ready to buy and burn",
+     "ru": null,
+     "ex": "Put some coal on the fire."
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of coal used for burning",
+     "ru": null,
+     "ex": "Put some coals on the fire."
+    },
+    {
+     "pos": "noun",
+     "def": "A glowing or charred piece of coal, wood, or other solid fuel",
+     "ru": null,
+     "ex": "hot coals"
+    },
+    {
+     "pos": "verb",
+     "def": "supply with coal",
+     "ru": null,
+     "ex": "to coal a steamer"
+    },
+    {
+     "pos": "adj",
+     "def": "Black like coal; coal-black",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "coalfield"
+    ],
+    "coll": [
+     "coal car",
+     "coal oil",
+     "coal tar",
+     "coal miner"
+    ]
+   }
+  },
+  {
+   "key": "B1:circus",
+   "en": "circus",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "цирк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A circus is a group of travelling performers, often with clowns, acrobats, jugglers, and even animals",
+     "ru": "цирк",
+     "ex": "The circus will be in town next week."
+    },
+    {
+     "pos": "noun",
+     "def": "A round open space in a town or city where multiple streets meet",
+     "ru": "круглая площадь",
+     "ex": "Oxford Circus in London is at the north end of Regent Street."
+    },
+    {
+     "pos": "noun",
+     "def": "A spectacle; a noisy fuss; a chaotic and/or crowded place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of puffins",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in a circus; or to be displayed as if in a circus",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "circus tent",
+     "circus show",
+     "circus performer"
+    ]
+   }
+  },
+  {
+   "key": "B1:powder",
+   "en": "powder",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "порошок; пудра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Powder is the small parts that are made from any dry substance that is pounded, or ground into dust",
+     "ru": "порошок; пудра"
+    },
+    {
+     "pos": "noun",
+     "def": "A mixture of fine dry, sweet-smelling particles applied to the face or other body parts, to reduce shine or to alleviate chaffing",
+     "ru": "пудра"
+    },
+    {
+     "pos": "noun",
+     "def": "A powder is an explosive mixture used in blasting",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you powder something, you put powder on it",
+     "ru": "пудрить; напудрить"
+    },
+    {
+     "pos": "verb",
+     "def": "apply powder to",
+     "ru": "пудриться; напудриться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pulverisation",
+     "pulverization",
+     "flour"
+    ],
+    "ant": [],
+    "fam": [
+     "powdery",
+     "powderize"
+    ],
+    "coll": [
+     "powder keg",
+     "baby powder",
+     "bath powder",
+     "face powder",
+     "chili powder",
+     "curry powder"
+    ]
+   }
+  },
+  {
+   "key": "B1:fond",
+   "en": "fond",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "любящий; нежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Affectionate",
+     "ru": "любящий; нежный",
+     "ex": "a fond farewell"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a liking or affection (for)",
+     "ru": null,
+     "ex": "I am fond of this song!"
+    },
+    {
+     "pos": "adj",
+     "def": "Indulgent, doting",
+     "ru": null,
+     "ex": "I have fond grandparents who spoil me."
+    },
+    {
+     "pos": "adj",
+     "def": "Outlandish; foolish; silly",
+     "ru": null,
+     "ex": "Your fond dreams of flying to Jupiter have been quashed by the facts of reality."
+    },
+    {
+     "pos": "noun",
+     "def": "Brown residue in pans from cooking meats and vegetables",
+     "ru": null,
+     "ex": "He used the fond to make a classic French pan sauce."
+    },
+    {
+     "pos": "noun",
+     "def": "The background design in lace-making",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tender",
+     "affectionate"
+    ],
+    "ant": [],
+    "fam": [
+     "fondness",
+     "fondly"
+    ],
+    "coll": [
+     "fond memories",
+     "fond of",
+     "fond smile"
+    ]
+   }
+  },
+  {
+   "key": "B1:beautifully",
+   "en": "beautifully",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "красиво; прекрасно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is described with the adverb beautifully, it is said to be acting or existing in a beautiful manner",
+     "ru": "красиво; прекрасно"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "attractively"
+    ],
+    "ant": [],
+    "fam": [
+     "beautiful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:amazed",
+   "en": "amazed",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "поражён",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Astonished or confounded with fear, surprise, or wonder; greatly surprised ",
+     "ru": "поражён"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stunned",
+     "astonished",
+     "astounded"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "amazed look",
+     "amazed silence",
+     "be amazed at"
+    ]
+   }
+  }
+ ]
+}

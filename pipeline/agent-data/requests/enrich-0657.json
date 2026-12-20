@@ -1,0 +1,611 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:supercar",
+   "en": "supercar",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "суперкар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any high-performance sports car; especially, any superexpensive one of a socially exclusive marque designed to be among the fastest on Earth with no expense…",
+     "ru": "суперкар",
+     "ex": "These billionaires' world is one of yachts, McLarens, and Lamborghinis — supercars out of reach of the 99%."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stroller",
+   "en": "stroller",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "детская коляска; странник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A seat or chair on wheels, pushed by somebody walking behind it, typically used for transporting babies and young children",
+     "ru": "детская коляска; странник"
+    },
+    {
+     "pos": "noun",
+     "def": "A vagrant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who strolls",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Men's semiformal daytime dress comprising a grey or black single- or double-breasted coat, grey striped or checked formal trousers, a grey or silver necktie",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stroll"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pseudonym",
+   "en": "pseudonym",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "псевдоним",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pseudonym is a fake name",
+     "ru": "псевдоним",
+     "ex": "The Reverend Charles Lutwidge Dodgson wrote \"Alice's Adventures in Wonderland\" under the pseudonym Lewis Carroll."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fawn",
+   "en": "fawn",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "ласкаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To exhibit affection toward someone",
+     "ru": "ласкаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To give birth to a fawn",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "show submission or fear",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To attempt to please someone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fawn is a baby deer",
+     "ru": "оленёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A pale brown colour tinted with yellow, like that of a fawn",
+     "ru": "палевый; желтовато-коричневый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of the fawn colour",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "creep",
+     "crawl",
+     "cringe"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gunpoint",
+   "en": "gunpoint",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дуло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the gun muzzle's direction",
+     "ru": "дуло"
+    },
+    {
+     "pos": "noun",
+     "def": "If you hold someone at gunpoint, you threaten them by or aiming a firearm at them",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "point"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cartoonist",
+   "en": "cartoonist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "карикатурист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cartoonist is someone who draws cartoons",
+     "ru": "карикатурист"
+    },
+    {
+     "pos": "noun",
+     "def": "One who both writes and illustrates comic books or graphic novels",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cartoon"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:campground",
+   "en": "campground",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "площадка для кемпинга; площадка для лагеря",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A campground is an area or place that is used for camping",
+     "ru": "площадка для кемпинга; площадка для лагеря"
+    },
+    {
+     "pos": "noun",
+     "def": "An area where a camp meeting (a retreat) is held",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "campsite",
+     "encampment"
+    ],
+    "ant": [],
+    "fam": [
+     "camp"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:circumference",
+   "en": "circumference",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "окружность; периметр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The circumference of a circle or other round shape is the length around it",
+     "ru": "окружность; периметр"
+    },
+    {
+     "pos": "noun",
+     "def": "The length of such a line",
+     "ru": "периметр; длина окружности"
+    },
+    {
+     "pos": "noun",
+     "def": "The length of the longest cycle of a graph",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "perimeter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:companionship",
+   "en": "companionship",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "компания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Companionship is the state of having a friend with you",
+     "ru": "компания",
+     "ex": "seek companionship"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being a journeyman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organized group of people",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "company",
+     "fellowship",
+     "society"
+    ],
+    "ant": [],
+    "fam": [
+     "companion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:variously",
+   "en": "variously",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "по-разному",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "You use variously to say something happens or exists in a number of different ways",
+     "ru": "по-разному",
+     "ex": "My caravan served variously as a changing room, office and bedroom."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "various"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chug",
+   "en": "chug",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "пыхтеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you chug, you make dull explosive sounds",
+     "ru": "пыхтеть"
+    },
+    {
+     "pos": "verb",
+     "def": "If you chug, you drink a large amount (especially of beer) in a single action/without breathing. People usually chant this at the person who is drinking",
+     "ru": "дёрнуть; намахнуть",
+     "ex": "Chug! Chug! Chug!"
+    },
+    {
+     "pos": "verb",
+     "def": "If you chug, you move or travel while making such sounds",
+     "ru": null,
+     "ex": "We were chugging along a back road when the engine cut out."
+    },
+    {
+     "pos": "verb",
+     "def": "To move or travel at a steady, although not especially fast, pace",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A chug is a large gulp of drink",
+     "ru": "глоток"
+    },
+    {
+     "pos": "noun",
+     "def": "A chug is a dull and fairly quick explosive sound, as if made by a laboring engine",
+     "ru": "пыхтение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fertilize",
+   "en": "fertilize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "удобрять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Fertilizing helps to make the soil more fertile by adding nutrients to it",
+     "ru": "удобрять"
+    },
+    {
+     "pos": "verb",
+     "def": "make fertile or productive",
+     "ru": null,
+     "ex": "to fertilize one's imagination"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to produce offspring through insemination; to inseminate",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "feed"
+    ],
+    "ant": [],
+    "fam": [
+     "fertilizer",
+     "fertilization",
+     "fertile"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:holster",
+   "en": "holster",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кобура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A holster is a case for carrying a gun",
+     "ru": "кобура"
+    },
+    {
+     "pos": "noun",
+     "def": "a belt with loops or slots for carrying small hand tools",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you holster a gun, you put the gun in a holster",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pheasant",
+   "en": "pheasant",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фазан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pheasant is a bird that is often hunted for food",
+     "ru": "фазан"
+    },
+    {
+     "pos": "noun",
+     "def": "The meat of this bird, eaten as food",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tunic",
+   "en": "tunic",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "туника",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A garment worn with or without sleeves, and of various lengths reaching from the hips to the ankles. It is worn over the torso",
+     "ru": "туника"
+    },
+    {
+     "pos": "noun",
+     "def": "an enveloping or covering membrane or layer of body tissue",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unconditionally",
+   "en": "unconditionally",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "безусловно; безоговорочно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done unconditionally, it is done without any conditions; without any stipulations or caveats",
+     "ru": "безусловно; безоговорочно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "in any case"
+    ],
+    "ant": [
+     "conditionally"
+    ],
+    "fam": [
+     "unconditional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pop music",
+   "en": "pop music",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "поп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Music intended for or accepted by a wide audience, usually with a commercial basis and distinguished from other genres such as classical music and folk music",
+     "ru": "поп",
+     "ex": "Pop music, despite its commercial focus, includes many artistic gems."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pop"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:house arrest",
+   "en": "house arrest",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "домашний арест",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Confinement of a person to his or her residence, sometimes with a limited travel allowance",
+     "ru": "домашний арест"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coast guard",
+   "en": "coast guard",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "береговая охрана",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The organisation or officer enforcing maritime law and policing the seas within territorial waters",
+     "ru": "береговая охрана"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "coast"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:last resort",
+   "en": "last resort",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "последняя надежда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The only remaining, often least desirable, option when all others have been excluded",
+     "ru": "последняя надежда",
+     "ex": "I wouldn't recommend doing surgery on yourself, unless it is a last resort."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

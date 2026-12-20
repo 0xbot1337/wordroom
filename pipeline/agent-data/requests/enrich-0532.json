@@ -1,0 +1,829 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:inclined",
+   "en": "inclined",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "склонный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a tendency, preference, likelihood, or disposition",
+     "ru": "склонный",
+     "ex": "I am inclined to believe you."
+    },
+    {
+     "pos": "adj",
+     "def": "At an angle to the horizontal; slanted or sloped",
+     "ru": null,
+     "ex": "The take-off ramp was inclined at 20 degrees."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "vertical",
+     "horizontal"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:memo",
+   "en": "memo",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "записка; меморандум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A memo is a short message or note",
+     "ru": "записка; меморандум"
+    },
+    {
+     "pos": "noun",
+     "def": "A record of partial results that can be reused later without recomputation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To send someone a note about something, for the record",
+     "ru": null,
+     "ex": "I made sure to memo him about the client's complaints."
+    },
+    {
+     "pos": "verb",
+     "def": "To record something; to make a note of something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "memorandum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:marketplace",
+   "en": "marketplace",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "рынок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An open area in a town housing a public market",
+     "ru": "рынок"
+    },
+    {
+     "pos": "noun",
+     "def": "A marketplace is an open area where a market is",
+     "ru": null,
+     "ex": "Some high-street retailers were slow to enter the new digital marketplace of the Internet."
+    },
+    {
+     "pos": "noun",
+     "def": "The world of commerce and trade",
+     "ru": "рынок"
+    },
+    {
+     "pos": "noun",
+     "def": "A place or sphere for the exchange of anything, such as ideas or fashions",
+     "ru": "рынок; биржа",
+     "ex": "marketplace of ideas"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "market"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:epidemic",
+   "en": "epidemic",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "эпидемия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An epidemic is a widespread illness, this spreads quickly to many people",
+     "ru": "эпидемия"
+    },
+    {
+     "pos": "noun",
+     "def": "a widespread outbreak of an infectious disease; many people are infected at the same time",
+     "ru": "эпидемия"
+    },
+    {
+     "pos": "noun",
+     "def": "A heightened occurrence of anything harmful",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The spreading of an idea or belief amongst a population",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Like an epidemic: widespread in a bad way",
+     "ru": "эпидемический",
+     "ex": "Epidemic hysteria occurred upon the incumbent’s reelection."
+    },
+    {
+     "pos": "adj",
+     "def": "Of, related to, or being an epidemic: a widespread outbreak of disease in humans",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:casino",
+   "en": "casino",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "казино",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A casino is a place where people can play gambling games to try to win money",
+     "ru": "казино",
+     "ex": "We valeted our car and entered the casino."
+    },
+    {
+     "pos": "noun",
+     "def": "A certain Italian card game for two to four players",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of certain cards with special meanings in this game",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:milestone",
+   "en": "milestone",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "веха",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a significant event in your life (or in a project)",
+     "ru": "веха"
+    },
+    {
+     "pos": "noun",
+     "def": "stone post at side of a road to show distances",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place milestones along (a road, etc.)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To plan out a project as a series of major steps",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:contend",
+   "en": "contend",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "бороться; соперничать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To struggle or exert oneself to obtain or retain possession of, or to defend",
+     "ru": "бороться; соперничать"
+    },
+    {
+     "pos": "verb",
+     "def": "to make the subject of dispute, contention, or litigation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be in debate; to engage in discussion; to dispute; to argue",
+     "ru": "утверждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To believe (something is reasonable) and argue (for it); to advocate",
+     "ru": null,
+     "ex": "In this paper the author contends that no useful results can be obtained if this method is used."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fight",
+     "combat",
+     "oppose",
+     "vie"
+    ],
+    "ant": [],
+    "fam": [
+     "contention",
+     "contender"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lethal",
+   "en": "lethal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "смертельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, pertaining to, or causing death; deadly; mortal; fatal",
+     "ru": "смертельный"
+    },
+    {
+     "pos": "noun",
+     "def": "Any weapon that causes death",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An allele that causes the death of the organism that carries it",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "deadly",
+     "fatal",
+     "mortal"
+    ],
+    "ant": [
+     "vital"
+    ],
+    "fam": [
+     "lethality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sole",
+   "en": "sole",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "единственный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "only",
+     "ru": "единственный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unique; unsurpassed",
+     "ru": null,
+     "ex": "The sole brilliance of this gem."
+    },
+    {
+     "pos": "adj",
+     "def": "Unmarried (especially of a woman); widowed",
+     "ru": "холостой; неженатый"
+    },
+    {
+     "pos": "adj",
+     "def": "With independent power; unfettered",
+     "ru": null,
+     "ex": "A sole authority."
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom of a foot",
+     "ru": "подошва; ступня"
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom of a shoe",
+     "ru": "подошва; подмётка"
+    },
+    {
+     "pos": "verb",
+     "def": "put a new sole on",
+     "ru": "подбить новые подмётки"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "exclusive",
+     "only",
+     "single"
+    ],
+    "ant": [],
+    "fam": [
+     "insole"
+    ],
+    "coll": [
+     "sole heir"
+    ]
+   }
+  },
+  {
+   "key": "B2:sovereignty",
+   "en": "sovereignty",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "суверенитет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "government free from external control",
+     "ru": "суверенитет"
+    },
+    {
+     "pos": "noun",
+     "def": "A ruler's sovereignty is their supreme power over everything",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Of a person: the liberty to decide one's actions and thoughts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Pre-eminent or superior excellence; also, superior ability to achieve something; mastery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "independence",
+     "nationality"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:autonomy",
+   "en": "autonomy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "автономия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Autonomy can be the condition of being autonomous; self-government, or the right of self-government; independence",
+     "ru": "автономия"
+    },
+    {
+     "pos": "noun",
+     "def": "An autonomy is a self-governing community",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity to make an informed, uncoerced decision",
+     "ru": "самостоятельность"
+    },
+    {
+     "pos": "noun",
+     "def": "The status of a church whose highest-ranking bishop is appointed by the patriarch of the mother church, but which is self-governing in all other respects",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "liberty"
+    ],
+    "ant": [
+     "dependency",
+     "servitude"
+    ],
+    "fam": [
+     "autonomous",
+     "autonomic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:fragile",
+   "en": "fragile",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "хрупкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Readily disrupted or destroyed",
+     "ru": "хрупкий",
+     "ex": "The UN tries to maintain the fragile peace process in the region."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is fragile then it is delicate and it will break easily",
+     "ru": null,
+     "ex": "She caught the fragile vase before it could shatter on the floor."
+    },
+    {
+     "pos": "adj",
+     "def": "Thin-skinned or oversensitive",
+     "ru": null,
+     "ex": "He is a very fragile person and gets easily depressed."
+    },
+    {
+     "pos": "adj",
+     "def": "Feeling weak or easily disturbed as a result of illness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is fragile",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "delicate",
+     "frail",
+     "uneasy"
+    ],
+    "ant": [
+     "unbreakable",
+     "durable",
+     "indestructible"
+    ],
+    "fam": [
+     "fragility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:adolescent",
+   "en": "adolescent",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "подросток; девушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An adolescent is a person or animal that is older than a child but younger than an adult",
+     "ru": "подросток; девушка"
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or peculiar to or suggestive of an adolescent",
+     "ru": "юношеский; подростковый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "teen",
+     "teenager"
+    ],
+    "ant": [],
+    "fam": [
+     "adolescence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:storyline",
+   "en": "storyline",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "фабула",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The plot of a story; one of several within a story, usually interwoven",
+     "ru": "фабула",
+     "ex": "That film had a wonderful storyline, but the poor acting let it down."
+    },
+    {
+     "pos": "noun",
+     "def": "A narrative description of a given modeling scenario, highlighting its main characteristics and underlying technical and socioeconomic drivers",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "plot"
+    ],
+    "ant": [],
+    "fam": [
+     "story"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:presume",
+   "en": "presume",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "полагать; предполагать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "take to be the case or to be true; accept without verification or proof",
+     "ru": "полагать; предполагать",
+     "ex": "Paw-prints in the snow allow us to presume a visit from next door's cat."
+    },
+    {
+     "pos": "verb",
+     "def": "If you presume something, you believe that it is true without evidence",
+     "ru": null,
+     "ex": "I don't want to pretend to be an authority on this line of business, so I would never presume to tell you how to run your own company."
+    },
+    {
+     "pos": "verb",
+     "def": "take upon oneself; act presumptuously, without permission",
+     "ru": null,
+     "ex": "Thanks, but I can't accept the money; I would not want to presume on the generosity of a stranger'"
+    },
+    {
+     "pos": "verb",
+     "def": "To take as a premise; to assume for the sake of argument",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "assume",
+     "suppose"
+    ],
+    "ant": [],
+    "fam": [
+     "presumption",
+     "presumptive",
+     "presumably"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spinal",
+   "en": "spinal",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "спинной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to the spine",
+     "ru": "спинной",
+     "ex": "spinal injury"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the spinal cord",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a pithed brain, but an intact surgically isolated spinal cord",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A spinal anesthesia",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spine"
+    ],
+    "coll": [
+     "spinal column"
+    ]
+   }
+  },
+  {
+   "key": "B2:differentiate",
+   "en": "differentiate",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "различать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you something from another, you are trying to show or highlight the differences between them",
+     "ru": "различать",
+     "ex": "What differentiates an alligator from a crocodile?"
+    },
+    {
+     "pos": "verb",
+     "def": "become distinct and acquire a different character",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To recognize as different or distinct",
+     "ru": null,
+     "ex": "How do you differentiate a fake smile from a genuine one?"
+    },
+    {
+     "pos": "verb",
+     "def": "mark as different",
+     "ru": "различать; отличать"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that has been differentiated or stratified",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "distinguish",
+     "tell",
+     "separate"
+    ],
+    "ant": [
+     "integrate",
+     "equate"
+    ],
+    "fam": [
+     "difference",
+     "differentiation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cancellation",
+   "en": "cancellation",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "отмена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cancellation is the act or process of cancelling something",
+     "ru": "отмена"
+    },
+    {
+     "pos": "noun",
+     "def": "A postmark that marks a postage stamp so as to prevent its reuse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The operation of striking out common factors, e.g. in both the dividend and divisor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In United States intellectual property law, a proceeding in which an interested party seeks to cancel the registration of a trademark or patent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cancel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:precedent",
+   "en": "precedent",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "прецедент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act in the past which may be used as an example to help decide the outcome of similar instances in the future",
+     "ru": "прецедент"
+    },
+    {
+     "pos": "noun",
+     "def": "A decided case which is cited or used as an example to justify a judgment in a subsequent case",
+     "ru": "прецедент"
+    },
+    {
+     "pos": "noun",
+     "def": "An established habit or custom",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The previous version",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "preceding in time, order, or significance",
+     "ru": "предыдущий; предшествующий"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide precedents for",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "precede",
+     "precedence",
+     "unprecedented"
+    ],
+    "coll": [
+     "set a precedent"
+    ]
+   }
+  },
+  {
+   "key": "C1:nationally",
+   "en": "nationally",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "по всей стране; общенационально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done nationally it applies to the whole nation",
+     "ru": "по всей стране",
+     "ex": "The speech was televised nationally."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "national"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

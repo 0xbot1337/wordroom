@@ -1,0 +1,757 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:depletion",
+   "en": "depletion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "истощение; исчерпание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Depletion is the process of using up all of the supplies available",
+     "ru": "истощение"
+    },
+    {
+     "pos": "noun",
+     "def": "The consumption of a resource faster than it can be replenished",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "gradual expense or use of natural resources over time",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "deplete"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:phew",
+   "en": "phew",
+   "pos": "interj",
+   "level": "C1+",
+   "ru": "уф; фух",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Used to show disgust",
+     "ru": "уф; фух",
+     "ex": "Phew, it stinks in here!"
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express relief of tension, fatigue, or surprise",
+     "ru": null,
+     "ex": "Phew, that took a long time to cook!"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "yuck"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:soggy",
+   "en": "soggy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "промокший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is soggy, it is soaked with moisture or liquid",
+     "ru": "промокший"
+    },
+    {
+     "pos": "adj",
+     "def": "Uninteresting, dull",
+     "ru": null,
+     "ex": "a soggy film"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "muddy",
+     "sloppy",
+     "swampy",
+     "waterlogged"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tentatively",
+   "en": "tentatively",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "неуверенно; экспериментально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If an event is scheduled tentatively, its schedule is subject to confirmation and not definite",
+     "ru": "неуверенно; экспериментально"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tentative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gasket",
+   "en": "gasket",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "прокладка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gasket is a piece of rubber that is used to seal up the space between two objects so as to prevent leakage",
+     "ru": "прокладка"
+    },
+    {
+     "pos": "noun",
+     "def": "A length of rope or canvas band used for reefing a sail, or holding a stowed sail in place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A material which may be clamped between faces and acts as a static seal. Gaskets may be cut, formed, or molded to the desired configuration",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a wide variety of seals or packings used between matched machine parts or around pipe joints to prevent the escape of a gas or fluid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fit a gasket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To seal with a gasket",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tarnish",
+   "en": "tarnish",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "тускнеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To discolor a metal due to exposure to the air",
+     "ru": "тускнеть",
+     "ex": "Careful storage of silver will prevent it from tarnishing."
+    },
+    {
+     "pos": "verb",
+     "def": "To soil, sully, damage or compromise",
+     "ru": "порочить; пятнать",
+     "ex": "He is afraid that she will tarnish his reputation if he disagrees with her."
+    },
+    {
+     "pos": "verb",
+     "def": "To lose its lustre or attraction; to become dull",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use a sign, image, expression, etc. sufficiently close to a trademarked one that it brings disrepute to it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The discoloration of some metals when exposed to air",
+     "ru": "окисление; потускнение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stain",
+     "sully",
+     "defile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rationalize",
+   "en": "rationalize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "рационализировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rationalize, you try to explain something with logical reasons",
+     "ru": "рационализировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To justify a discreditable act, or irrational behaviour",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "structure and run according to rational or scientific principles in order to achieve desired results",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove radicals, without changing the value of an expression or the roots of an equation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "excuse",
+     "apologize",
+     "apologise"
+    ],
+    "ant": [],
+    "fam": [
+     "rationalization",
+     "rational"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:drinker",
+   "en": "drinker",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "пьяница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A drinker is a person who drinks alcohol regularly, and sometimes drinks too much of it",
+     "ru": "пьяница",
+     "ex": "a heavy drinker"
+    },
+    {
+     "pos": "noun",
+     "def": "a person who drinks liquids",
+     "ru": null,
+     "ex": "a bell drinker"
+    },
+    {
+     "pos": "noun",
+     "def": "A lasiocampid moth of species Euthrix potatoria, having an orange-brown colour",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alcoholic"
+    ],
+    "ant": [],
+    "fam": [
+     "drink"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:puffy",
+   "en": "puffy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "напыщенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Speaking or writing in an exaggeratedly eloquent and self-important manner",
+     "ru": "напыщенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Coming or exhaling in puffs",
+     "ru": null,
+     "ex": "puffy breath"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is puffy, it is swollen or inflated in shape",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having inflated cheeks",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "puff"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hooligan",
+   "en": "hooligan",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хулиган",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hooligan is a person who causes trouble or violence",
+     "ru": "хулиган"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of fish, an anadromous smelt, Thaleichthys pacificus, found in the North Pacific",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a hooligan (etymology 1, noun sense 1)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat (a person) roughly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bully",
+     "tough",
+     "rowdy",
+     "ruffian"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:roost",
+   "en": "roost",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "насест",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A group of birds roosting together",
+     "ru": "насест"
+    },
+    {
+     "pos": "noun",
+     "def": "The place where a bird sleeps (usually its nest or a branch)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bedroom",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kick which causes the ball to travel a long distance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To settle on a perch in order to sleep or rest",
+     "ru": "усаживаться на насест"
+    },
+    {
+     "pos": "verb",
+     "def": "To kick (a ball) a long distance",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rooster"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vex",
+   "en": "vex",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "раздражать; волновать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone feels vexed, they feel annoyed and frustrated, especially with trivial matters",
+     "ru": "раздражать; волновать",
+     "ex": "Billy's professor was vexed by his continued failure to improve his grades."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (mental) suffering to; to distress",
+     "ru": "волновать"
+    },
+    {
+     "pos": "verb",
+     "def": "To toss back and forth; to agitate; to disquiet",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bother",
+     "annoy",
+     "irritate",
+     "nettle",
+     "devil",
+     "gravel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:astral",
+   "en": "astral",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "звёздный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to or resembling the stars; starry",
+     "ru": "звёздный"
+    },
+    {
+     "pos": "adj",
+     "def": "Composed of ethereal material or non-physical (sometimes supersensible)",
+     "ru": "астральный"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to an aster",
+     "ru": null,
+     "ex": "astral rays"
+    },
+    {
+     "pos": "noun",
+     "def": "A supernatural being from the astral plane",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "stellar"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:angelic",
+   "en": "angelic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "ангельский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Belonging to, or proceeding from, angels; resembling, characteristic of, or partaking of the nature of, an angel",
+     "ru": "ангельский"
+    },
+    {
+     "pos": "adj",
+     "def": "Very sweet-natured, well-behaved, or beautiful",
+     "ru": null,
+     "ex": "an angelic child"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to angels",
+     "ru": null,
+     "ex": "an angelic ester"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "saintly"
+    ],
+    "ant": [
+     "demonic"
+    ],
+    "fam": [
+     "angel"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:endearing",
+   "en": "endearing",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "милый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Inspiring affection or love, often in a childlike way",
+     "ru": "милый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "adorable",
+     "cute",
+     "lovely"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sizzle",
+   "en": "sizzle",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "шипеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make the sound of water boiling on a hot surface",
+     "ru": "шипеть",
+     "ex": "The sausages were sizzling on the barbecue."
+    },
+    {
+     "pos": "verb",
+     "def": "To cook (something) in a manner which causes that sound",
+     "ru": null,
+     "ex": "I sizzled the bacon for a few minutes in the pan."
+    },
+    {
+     "pos": "verb",
+     "def": "To be exciting or dazzling",
+     "ru": null,
+     "ex": "The song sizzled with energy."
+    },
+    {
+     "pos": "noun",
+     "def": "The sound of water boiling on a hot surface",
+     "ru": "шипение; шкварчание",
+     "ex": "We heard the sizzle of the onions hitting the pan."
+    },
+    {
+     "pos": "noun",
+     "def": "The process of being cooked which involves that sound",
+     "ru": null,
+     "ex": "Give them a sizzle for a few more minutes before serving."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:behead",
+   "en": "behead",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "обезглавить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you behead an animal, you remove its head",
+     "ru": "обезглавить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lexicon",
+   "en": "lexicon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лексикон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The vocabulary of a language",
+     "ru": "лексикон"
+    },
+    {
+     "pos": "noun",
+     "def": "A dictionary of Classical Greek, Hebrew, Latin, or Aramaic",
+     "ru": "лексикон; словарь лексем"
+    },
+    {
+     "pos": "noun",
+     "def": "The vocabulary used by or known to an individual. (Also called lexical knowledge.)",
+     "ru": "запас слов; лексикон"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of vocabulary specific to a certain subject",
+     "ru": null,
+     "ex": "the baseball lexicon"
+    },
+    {
+     "pos": "verb",
+     "def": "To add to a lexicon",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To shorten a soundtrack to fit a shortened version of a movie",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "vocabulary"
+    ],
+    "ant": [],
+    "fam": [
+     "lexical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:namesake",
+   "en": "namesake",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тёзка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A namesake is a person with the same name as another",
+     "ru": "тёзка",
+     "ex": "The statesman Winston Churchill has a namesake, the American novelist Winston Churchill."
+    },
+    {
+     "pos": "noun",
+     "def": "a person with the same name as another",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A namesake is one who is named after another, or for whom another is named",
+     "ru": null,
+     "ex": "Bill Sr's namesake, Bill Jr, is 30 years younger."
+    },
+    {
+     "pos": "noun",
+     "def": "One for whom another is named, often the parent or ancestor who gave the name to a child",
+     "ru": null,
+     "ex": "Bill Jr's namesake, Bill Sr, is 30 years older."
+    },
+    {
+     "pos": "verb",
+     "def": "To name (somebody) after somebody else",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:constipation",
+   "en": "constipation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "запор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Constipation is a condition in which a person has infrequent bowel movements, or the intestines become filled with hardened faeces",
+     "ru": "запор"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of crowding anything into a lesser space, or the state of being crowded or pressed together; condensation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "irregularity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

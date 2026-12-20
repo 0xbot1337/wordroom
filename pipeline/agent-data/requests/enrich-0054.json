@@ -1,0 +1,870 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:couch",
+   "en": "couch",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "диван; софа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An item of furniture, often upholstered, for the comfortable seating of more than one person; a sofa",
+     "ru": "диван; софа"
+    },
+    {
+     "pos": "noun",
+     "def": "A bed, a resting-place",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The den of an otter",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mass of steeped barley spread upon a floor to germinate, in malting; or the floor occupied by the barley",
+     "ru": null,
+     "ex": "a couch of malt"
+    },
+    {
+     "pos": "verb",
+     "def": "To lie down; to recline (upon a couch or other place of repose)",
+     "ru": "формулировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To bend the body, as in reverence, pain, labor, etc.; to stoop; to crouch",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sofa",
+     "lounge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "couch potato",
+     "studio couch",
+     "covered couch",
+     "leather couch"
+    ]
+   }
+  },
+  {
+   "key": "A1:autumn",
+   "en": "autumn",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "осень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the season when the leaves fall from the trees",
+     "ru": "осень",
+     "ex": "autumn leaves"
+    },
+    {
+     "pos": "noun",
+     "def": "The time period when someone or something is past its prime",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person with relatively dark hair and a warm skin tone, seen as best suited to certain colours in clothing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spend the autumn (in a particular place)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To (cause to) undergo the changes associated with autumn, such as leaves changing color and falling from trees",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fall",
+     "harvest"
+    ],
+    "ant": [
+     "spring"
+    ],
+    "fam": [
+     "autumnal"
+    ],
+    "coll": [
+     "in autumn",
+     "early autumn",
+     "autumn leaves",
+     "mid autumn",
+     "late autumn",
+     "autumn sunshine"
+    ]
+   }
+  },
+  {
+   "key": "A1:clever",
+   "en": "clever",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "умный; хитрый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Nimble with hands or body; dexterous; skillful; adept",
+     "ru": "умный; хитрый"
+    },
+    {
+     "pos": "adj",
+     "def": "A person that is clever is able to think quickly and sharply",
+     "ru": "умный; разумный"
+    },
+    {
+     "pos": "adj",
+     "def": "mentally quick and resourceful",
+     "ru": null,
+     "ex": "clever like a fox"
+    },
+    {
+     "pos": "adj",
+     "def": "Quick to understand, learn, and devise or apply ideas; intelligent",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cagey",
+     "talented",
+     "intelligent",
+     "witty"
+    ],
+    "ant": [
+     "stupid",
+     "clumsy"
+    ],
+    "fam": [
+     "cleverness"
+    ],
+    "coll": [
+     "clever boy",
+     "clever dog",
+     "clever kid",
+     "clever idea"
+    ]
+   }
+  },
+  {
+   "key": "A1:credit card",
+   "en": "credit card",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кредитная карта; кредитка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plastic card, usually with a magnetic strip or an embedded microchip, connected to a credit account and used to buy goods or services",
+     "ru": "кредитная карта; кредитка",
+     "ex": "Can you pay by credit card in that store? - Sure, actually I've used my credit card this very morning."
+    },
+    {
+     "pos": "noun",
+     "def": "Any type of bank card",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:mobile phone",
+   "en": "mobile phone",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "мобильный телефон; мобильник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portable (handheld) telephone that connects with the cellular telephone network",
+     "ru": "мобильный телефон; мобильник"
+    },
+    {
+     "pos": "noun",
+     "def": "A portable telephone (for example, one installed in a car) that connects with the telephone network, typically by means of radio transmissions",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cell",
+     "cellphone",
+     "cellular phone",
+     "cellular telephone",
+     "mobile",
+     "cellular"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:shy",
+   "en": "shy",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "застенчивый; робкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Reserved; disinclined to familiar approach",
+     "ru": "застенчивый; робкий",
+     "ex": "He is very shy with strangers."
+    },
+    {
+     "pos": "adj",
+     "def": "When you are shy, you are easily frightened, afraid, or careful",
+     "ru": "робкий; пугливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Cautious; wary; suspicious",
+     "ru": "осторожный; нерешительный"
+    },
+    {
+     "pos": "adj",
+     "def": "short",
+     "ru": null,
+     "ex": "By our count your shipment came up two shy of the bill of lading amount."
+    },
+    {
+     "pos": "verb",
+     "def": "To jump back in fear",
+     "ru": "отскочить; отпрянуть",
+     "ex": "The horse shied at the unexpected approach of a motor vehicle."
+    },
+    {
+     "pos": "verb",
+     "def": "To avoid due to caution, embarrassment or timidness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a quick throw",
+     "ru": null,
+     "ex": "coconut shy"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "timid",
+     "unsure",
+     "diffident",
+     "quiet",
+     "submissive"
+    ],
+    "ant": [
+     "bold",
+     "brazen",
+     "confident",
+     "forward"
+    ],
+    "fam": [
+     "shyness"
+    ],
+    "coll": [
+     "look shy",
+     "fight shy",
+     "coconut shy",
+     "bit shy",
+     "extremely shy",
+     "fairly shy"
+    ]
+   }
+  },
+  {
+   "key": "A1:good afternoon",
+   "en": "good afternoon",
+   "pos": "interj",
+   "level": "A1+",
+   "ru": "добрый день",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "A greeting you might use in the afternoon",
+     "ru": "добрый день",
+     "ex": "Good afternoon everyone and thank you for coming to our special meeting today."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:trousers",
+   "en": "trousers",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "брюки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Trousers are clothes worn over the lower body, with two legs",
+     "ru": "брюки",
+     "ex": "The trousers need to be shortened."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pant"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "a pair of trousers",
+     "wear loose trousers",
+     "put on your trousers",
+     "iron your trousers",
+     "baggy trousers",
+     "wear the trousers"
+    ]
+   }
+  },
+  {
+   "key": "A1:interesting",
+   "en": "interesting",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "интересный; занятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Interesting means to cause a person to want to know more about someone or something or to like someone or something or to like doing something",
+     "ru": "интересный; занятный"
+    },
+    {
+     "pos": "adj",
+     "def": "Pregnant. (used with situation and condition)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "compelling",
+     "absorbing"
+    ],
+    "ant": [
+     "uninteresting",
+     "boring",
+     "soggy"
+    ],
+    "fam": [
+     "interestingness",
+     "interestingly"
+    ],
+    "coll": [
+     "interesting story",
+     "interesting book",
+     "really interesting",
+     "interesting question",
+     "pretty interesting",
+     "interesting idea",
+     "interesting place"
+    ]
+   }
+  },
+  {
+   "key": "A1:saw",
+   "en": "saw",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "пила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A saw is a tool with sharp teeth used to cut something hard like wood",
+     "ru": "пила"
+    },
+    {
+     "pos": "noun",
+     "def": "Such a tool with an abrasive coating instead of teeth",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A musical saw",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sawtooth wave",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To saw something means to cut it with a saw",
+     "ru": "пилить",
+     "ex": "The timber saws smoothly."
+    },
+    {
+     "pos": "verb",
+     "def": "cut with a saw",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "proverb",
+     "adage",
+     "byword",
+     "cut"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "saw log",
+     "back saw",
+     "band saw",
+     "saw a ghost",
+     "circular saw",
+     "hand saw",
+     "chain saw"
+    ]
+   }
+  },
+  {
+   "key": "A1:vase",
+   "en": "vase",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "ваза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vase is something used for putting flowers in it",
+     "ru": "ваза",
+     "ex": "a vase of flowers"
+    },
+    {
+     "pos": "noun",
+     "def": "The body of the Corinthian capital",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To place in a vase or similar container",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "break the vase",
+     "broke the vase",
+     "broken vase",
+     "beautiful vase"
+    ]
+   }
+  },
+  {
+   "key": "A1:dictionary",
+   "en": "dictionary",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "словарь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a reference book containing an alphabetical list of words with information about them",
+     "ru": "словарь",
+     "ex": "If you want to know the meaning of a word, look it up in the dictionary."
+    },
+    {
+     "pos": "noun",
+     "def": "A reference work on a particular subject or activity in which the entries are arranged alphabetically; an alphabetical encyclopedia",
+     "ru": null,
+     "ex": "a law dictionary"
+    },
+    {
+     "pos": "noun",
+     "def": "A synchronic dictionary of a standardised language held to only contain words that are properly part of the language",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something regarded as a repository or compendium of information",
+     "ru": null,
+     "ex": "walking dictionary"
+    },
+    {
+     "pos": "verb",
+     "def": "To look up in a dictionary",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To add to a dictionary",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lexicon"
+    ],
+    "ant": [],
+    "fam": [
+     "diction"
+    ],
+    "coll": [
+     "expensive dictionary",
+     "good dictionary",
+     "same dictionary",
+     "best dictionary",
+     "online dictionary",
+     "consult a dictionary",
+     "refer to a dictionary",
+     "electronic dictionary",
+     "bilingual dictionary"
+    ]
+   }
+  },
+  {
+   "key": "A1:coke",
+   "en": "coke",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "кола; кока-кола",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "carbon fuel produced by distillation of coal",
+     "ru": "кола; кока-кола",
+     "ex": "The plant should produce approximately 550,000 tons of screened blast furnace coke per year."
+    },
+    {
+     "pos": "verb",
+     "def": "become coke",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "diet coke",
+     "coke oven gas"
+    ]
+   }
+  },
+  {
+   "key": "A1:interested",
+   "en": "interested",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "заинтересованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is interested in something, they want to pay attention to or be involved with something",
+     "ru": "заинтересованный",
+     "ex": "I'm very interested in going to see that play."
+    },
+    {
+     "pos": "adj",
+     "def": "Having an interest (stake); being a stakeholder; motivated by considerations of self-interest; self-serving",
+     "ru": null,
+     "ex": "all interested parties [≈ all stakeholders]"
+    },
+    {
+     "pos": "adj",
+     "def": "Owning a share of a company; being a shareholder",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "uninterested",
+     "deaf",
+     "indifferent",
+     "apathetic"
+    ],
+    "fam": [
+     "interestedness"
+    ],
+    "coll": [
+     "particularly interested",
+     "be interested in",
+     "keep someone interested"
+    ]
+   }
+  },
+  {
+   "key": "A1:waitress",
+   "en": "waitress",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "официантка; кельнерша",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A waitress is a woman who serves at a restaurant; a female waiter",
+     "ru": "официантка; кельнерша",
+     "ex": "a waitress in a cocktail bar"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "waiter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tip the waitress",
+     "cocktail waitress",
+     "young waitress"
+    ]
+   }
+  },
+  {
+   "key": "A1:yogurt",
+   "en": "yogurt",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "йогурт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Yogurt is a creamy, white food that is made when bacteria is added to milk",
+     "ru": "йогурт"
+    },
+    {
+     "pos": "noun",
+     "def": "Any similar product based on other substances (e.g. soy yogurt)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "yoghourt"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "frozen yogurt",
+     "blueberry yogurt",
+     "freeze yogurt",
+     "strain yogurt"
+    ]
+   }
+  },
+  {
+   "key": "A1:sunshine",
+   "en": "sunshine",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "солнечный свет; солнце",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sunshine is the light, rays, or warmth of the Sun",
+     "ru": "солнечный свет; солнце",
+     "ex": "We were warmed by the bright sunshine."
+    },
+    {
+     "pos": "noun",
+     "def": "the rays of the sun",
+     "ru": null,
+     "ex": "We moved out of the shade and into the sunshine."
+    },
+    {
+     "pos": "noun",
+     "def": "Geniality or cheerfulness",
+     "ru": null,
+     "ex": "I enjoyed the sunshine of her smile."
+    },
+    {
+     "pos": "noun",
+     "def": "The effect which the sun has when it lights and warms some place",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Open to and permitting public access, especially with regard to activities that were previously closed-door or back-room meetings",
+     "ru": null,
+     "ex": "Because of the sunshine law, we could go to the planning meeting."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sun",
+     "sunlight"
+    ],
+    "ant": [
+     "night",
+     "darkness"
+    ],
+    "fam": [],
+    "coll": [
+     "sunshine pop",
+     "spring sunshine",
+     "warm sunshine",
+     "autumn sunshine",
+     "bright sunshine"
+    ]
+   }
+  },
+  {
+   "key": "A1:grandma",
+   "en": "grandma",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "бабушка; бабуля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Grandma (informal for grandmother) is the mother of your father or mother",
+     "ru": "бабушка; бабуля"
+    },
+    {
+     "pos": "noun",
+     "def": "Any elderly woman, regardless of if she has grandchildren",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To address (someone) as “grandma”",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be or act as a grandmother to (someone)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grandmother",
+     "granny",
+     "nan",
+     "gran"
+    ],
+    "ant": [
+     "grandfather",
+     "grandpa",
+     "granddaughter"
+    ],
+    "fam": [
+     "grand"
+    ],
+    "coll": [
+     "grandma chic",
+     "grandma's cookies",
+     "grandma's house"
+    ]
+   }
+  },
+  {
+   "key": "A1:lily",
+   "en": "lily",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "лилия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any liliaceous plant of the genus Lilium having showy pendulous flowers",
+     "ru": "лилия"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of several species of herbaceous flower which may or may not resemble the genus Lilium in some way, and which are not closely related to it or each other",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The end of a compass needle that should point north, traditionally often ornamented with the figure of a lily or fleur-de-lis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The thirtieth Lenormand card, representing calmness and maturity",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "white lily",
+     "lily pad"
+    ]
+   }
+  },
+  {
+   "key": "A1:interviewer",
+   "en": "interviewer",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "интервьюер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interviewer is a person who is asking questions in an interview",
+     "ru": "интервьюер"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "interview"
+    ],
+    "coll": [
+     "meet the interviewer",
+     "experienced interviewer",
+     "friendly interviewer"
+    ]
+   }
+  }
+ ]
+}

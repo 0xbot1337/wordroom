@@ -1,0 +1,493 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:waiting room",
+   "en": "waiting room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зал ожидания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A waiting room is a room for people to wait in or to rest; a place for waiting",
+     "ru": "зал ожидания"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lounge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:meeting room",
+   "en": "meeting room",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "конференц-зал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A room in a building, such as an office building, set aside for the use of people to hold meetings",
+     "ru": "конференц-зал"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:if possible",
+   "en": "if possible",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "если возможно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Contingent upon the possibility or convenience of the request",
+     "ru": "если возможно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:job interview",
+   "en": "job interview",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "собеседование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an interview to determine whether an applicant is suitable for a position of employment",
+     "ru": "собеседование"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:police car",
+   "en": "police car",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полицейская машина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An automobile used by a police officer when on duty. Usually marked with police livery; sometimes an unmarked car",
+     "ru": "полицейская машина"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cruiser"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gas station",
+   "en": "gas station",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "заправка; АЗС",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a service station that sells gasoline",
+     "ru": "заправка; АЗС"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:metro",
+   "en": "metro",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "метро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A metro is a train that runs on a underground railway system",
+     "ru": "метро",
+     "ex": "He is going to the stadium by metro."
+    },
+    {
+     "pos": "noun",
+     "def": "An urban rapid transit rail transport system, normally with lighter track and light trains (i.e. an S-Bahn or similar), or a train in such systems",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A metro is an underground railway system",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "metropolitan",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tube",
+     "subway",
+     "underground"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "light metro",
+     "metro station",
+     "metro escalator"
+    ]
+   }
+  },
+  {
+   "key": "B2:photo album",
+   "en": "photo album",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "фотоальбом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blank book in which a collection of photographs can be mounted",
+     "ru": "фотоальбом"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:as usual",
+   "en": "as usual",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "как обычно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "As is usually the case",
+     "ru": "как обычно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "usually",
+     "generally",
+     "typically",
+     "normally"
+    ],
+    "ant": [
+     "surprisingly",
+     "unusually"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:application form",
+   "en": "application form",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "заявление; анкета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a form to use when making an application",
+     "ru": "заявление; анкета",
+     "ex": "When applying for a position here, attach your resumé and cover letter to the application form before submitting it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:restroom",
+   "en": "restroom",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "туалет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A restroom is a room containing a public toilet",
+     "ru": "туалет",
+     "ex": "Could you tell me where I can find the restroom?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "convenience",
+     "bathroom"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:the next day",
+   "en": "the next day",
+   "pos": "phrase",
+   "level": "A2+",
+   "ru": "на следующий день",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "The day that follows the one just spoken about. (This entry is a translation hub.)",
+     "ru": "на следующий день"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wedding dress",
+   "en": "wedding dress",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "свадебное платье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a gown worn by the bride at a wedding",
+     "ru": "свадебное платье"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:back pain",
+   "en": "back pain",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "боль в спине",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Pain felt in the back",
+     "ru": "боль в спине"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:short story",
+   "en": "short story",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "рассказ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a prose narrative shorter than a novel",
+     "ru": "рассказ"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "conte"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:parking lot",
+   "en": "parking lot",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "парковка; паркинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A parking lot is an open area where you can park your car",
+     "ru": "парковка; паркинг",
+     "ex": "Should we park in that parking lot, or in the garage up the street?"
+    },
+    {
+     "pos": "noun",
+     "def": "A road blocked by stop-start traffic",
+     "ru": null,
+     "ex": "The 101 was a parking lot again today."
+    },
+    {
+     "pos": "noun",
+     "def": "A holding area in which to set aside some question or concern for likely future consideration",
+     "ru": null,
+     "ex": "Let's put this question in the parking lot for now, and we'll follow up on it later this week."
+    },
+    {
+     "pos": "noun",
+     "def": "A place in a state of complete destruction, especially one achieved through military means",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "park"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:parking space",
+   "en": "parking space",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "парковка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a space where an automobile can be parked",
+     "ru": "парковка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "parking"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:radio station",
+   "en": "radio station",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "радиостанция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "station for the production and transmission of AM or FM radio broadcasts",
+     "ru": "радиостанция"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dinner party",
+   "en": "dinner party",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "званый ужин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A relatively formal meal at which invited guests eat in the home of the host",
+     "ru": "званый ужин"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dinner"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:concert hall",
+   "en": "concert hall",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "концертный зал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a hall where concerts are given",
+     "ru": "концертный зал"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

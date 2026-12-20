@@ -1,0 +1,916 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:camel",
+   "en": "camel",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "верблюд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mammalian beast of burden, much used in desert areas, of the genus Camelus",
+     "ru": "верблюд"
+    },
+    {
+     "pos": "noun",
+     "def": "Camel is a tannish color",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel or tank, typically paired, used to make an object more buoyant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fairy chess piece that is moved three squares in one direction and one at right angles to that direction in a single move",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a light brown color like that of a camel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "young camel",
+     "camel driver"
+    ]
+   }
+  },
+  {
+   "key": "B1:sneeze",
+   "en": "sneeze",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "чихание; чихать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sneeze, is a sudden blowing of air out of your nose and mouth because of a feeling in your nose",
+     "ru": "чихание",
+     "ex": "Jared's hay fever gives him terrible sneezes."
+    },
+    {
+     "pos": "verb",
+     "def": "To expel air as a reflex induced by an irritation in the nose",
+     "ru": "чихать; чихнуть",
+     "ex": "To avoid passing on your illness, you should sneeze into your sleeve."
+    },
+    {
+     "pos": "verb",
+     "def": "If you sneeze, a feeling in your nose makes you suddenly blow air out of your nose and mouth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:leisure",
+   "en": "leisure",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "досуг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Freedom provided by the cessation of activities",
+     "ru": "досуг"
+    },
+    {
+     "pos": "noun",
+     "def": "Leisure is time that is free from work or other duties, when a person can relax and do what they enjoy",
+     "ru": "свободное время; досуг"
+    },
+    {
+     "pos": "noun",
+     "def": "time available for ease and relaxation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "leisurely"
+    ],
+    "coll": [
+     "at leisure",
+     "leisure time",
+     "leisure class",
+     "leisure centre"
+    ]
+   }
+  },
+  {
+   "key": "B1:controller",
+   "en": "controller",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "контроллер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A controller is something or someone that controls",
+     "ru": "контроллер"
+    },
+    {
+     "pos": "noun",
+     "def": "The chief accounting officer which audits, and manages the financial affairs of a company or government; a comptroller",
+     "ru": "контроллер"
+    },
+    {
+     "pos": "noun",
+     "def": "One who controls something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hardware device designed to allow the user to play video games",
+     "ru": "контроллер"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "comptroller",
+     "accountant"
+    ],
+    "ant": [],
+    "fam": [
+     "control"
+    ],
+    "coll": [
+     "data controller",
+     "flight controller",
+     "wind controller",
+     "motion controller"
+    ]
+   }
+  },
+  {
+   "key": "B2:oriented",
+   "en": "oriented",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "ориентированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a specific orientation (positioning or direction)",
+     "ru": "ориентированный",
+     "ex": "During assembly, keep the tab oriented toward the slot that it will later enter."
+    },
+    {
+     "pos": "adj",
+     "def": "Having had an orientation (an introduction to a topic or place)",
+     "ru": null,
+     "ex": "They are now oriented with the main campus."
+    },
+    {
+     "pos": "adj",
+     "def": "Having (something) as a primary concern or guiding principle; focused on (something)",
+     "ru": null,
+     "ex": "a Marxist-oriented approach to economics"
+    },
+    {
+     "pos": "adj",
+     "def": "In any of various technical senses, admitting or being equipped with a notion of handedness . See Orientability on Wikipedia.Wikipedia",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "oriented link",
+     "oriented surface",
+     "oriented graph",
+     "oriented knot"
+    ]
+   }
+  },
+  {
+   "key": "B2:dispatch",
+   "en": "dispatch",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "отправлять; выслать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To send (a shipment) with promptness",
+     "ru": "отправлять; выслать"
+    },
+    {
+     "pos": "verb",
+     "def": "To send (a person) away hastily",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you dispatch a message, package, etc., you send it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To send (a journalist) to a place in order to report",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of doing something quickly",
+     "ru": "экспедиция",
+     "ex": "We must act with dispatch in this matter."
+    },
+    {
+     "pos": "noun",
+     "def": "an official report (usually sent in haste)",
+     "ru": "депеша"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "send"
+    ],
+    "ant": [
+     "recall"
+    ],
+    "fam": [],
+    "coll": [
+     "with dispatch",
+     "dispatch money",
+     "dispatch case"
+    ]
+   }
+  },
+  {
+   "key": "B2:static",
+   "en": "static",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "статический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not in physical motion",
+     "ru": "статический"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is static, it does not change",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Making no progress; stalled, without movement or advancement",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Computed, created, or allocated before the program starts running, as opposed to at runtime",
+     "ru": "статический"
+    },
+    {
+     "pos": "noun",
+     "def": "Interference on a broadcast signal caused by atmospheric disturbances; heard as crackles on radio, or seen as random specks on television",
+     "ru": "помехи",
+     "ex": "The World Series was on, but there was so much static that we could barely even follow the action."
+    },
+    {
+     "pos": "noun",
+     "def": "Static electricity",
+     "ru": null,
+     "ex": "This stupid carpet is always giving me a shock from the static."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "still",
+     "inactive",
+     "motionless"
+    ],
+    "ant": [
+     "dynamic",
+     "fluid",
+     "fickle",
+     "changeable"
+    ],
+    "fam": [
+     "antistatic"
+    ],
+    "coll": [
+     "static water",
+     "static line",
+     "static class",
+     "static fire",
+     "static electricity"
+    ]
+   }
+  },
+  {
+   "key": "B2:renewable",
+   "en": "renewable",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "возобновляемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is renewable, it can be renewed",
+     "ru": "возобновляемый"
+    },
+    {
+     "pos": "adj",
+     "def": "Sustainable; able to be regrown or renewed; having an ongoing or continuous source of supply",
+     "ru": null,
+     "ex": "renewable resource"
+    },
+    {
+     "pos": "noun",
+     "def": "A renewable resource or source of energy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A renewable fuse; a fuse which can be opened in order to replace the element",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "renewable energy"
+    ]
+   }
+  },
+  {
+   "key": "B2:autism",
+   "en": "autism",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "аутизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a spectrum disorder marked by characteristics such as social communication, sensory processing differences, focused interests, and repetitive behaviors",
+     "ru": "аутизм"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "autistic"
+    ],
+    "coll": [
+     "autism mom",
+     "digital autism",
+     "classic autism",
+     "childhood autism"
+    ]
+   }
+  },
+  {
+   "key": "B2:tractor",
+   "en": "tractor",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "трактор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A vehicle used on farms for pulling equipment, preparing the fields, and so on",
+     "ru": "трактор"
+    },
+    {
+     "pos": "noun",
+     "def": "A truck (or lorry) for pulling a semi-trailer or trailer",
+     "ru": "тягач; трактор-тягач"
+    },
+    {
+     "pos": "noun",
+     "def": "A movable coop without a floor to allow for free ranging",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any piece of machinery or thing that pulls something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare (land) with a tractor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To drive a tractor",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "traction"
+    ],
+    "coll": [
+     "tractor unit",
+     "walking tractor",
+     "tractor pull"
+    ]
+   }
+  },
+  {
+   "key": "B2:lure",
+   "en": "lure",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "соблазн; приманка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lure is an artificial bait that is attached to a fishing line to attract fishes",
+     "ru": "соблазн; приманка"
+    },
+    {
+     "pos": "noun",
+     "def": "A lure is something that tempts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bunch of feathers attached to a line, used in falconry to recall the hawk",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A velvet smoothing brush",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To attract by temptation, appeal, or guile",
+     "ru": "соблазнять; приманивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To attract fish with a lure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "spoon lure"
+    ]
+   }
+  },
+  {
+   "key": "B2:radius",
+   "en": "radius",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "радиус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The length of this line segment",
+     "ru": "радиус"
+    },
+    {
+     "pos": "noun",
+     "def": "The long bone in the forearm, on the side of the thumb",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lighter bone (or fused portion of bone) in the forelimb of an animal",
+     "ru": "лучевая кость"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything resembling a radius, such as the spoke of a wheel, the movable arm of a sextant, or one of the radiating lines of a spider's web",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To give a rounded edge to",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "radial"
+    ],
+    "coll": [
+     "radius bar",
+     "radius arm",
+     "sight radius",
+     "blast radius"
+    ]
+   }
+  },
+  {
+   "key": "B2:differential",
+   "en": "differential",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дифференциал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The differential gear in an automobile, etc",
+     "ru": "дифференциал"
+    },
+    {
+     "pos": "noun",
+     "def": "A differential is a difference between amounts or values",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of two coils of conducting wire so related to one another or to a magnet or armature common to both",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of conductor used for dividing and distributing the current to a series of electric lamps so as to maintain equal action in all",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "A differential effect, impact, change, etc. is different for different cases",
+     "ru": "дифференциальный",
+     "ex": "differential characteristics"
+    },
+    {
+     "pos": "adj",
+     "def": "Dependent on, or making a difference; distinctive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "derivative"
+    ],
+    "ant": [],
+    "fam": [
+     "difference",
+     "differentiation"
+    ],
+    "coll": [
+     "time differential",
+     "open differential",
+     "differential form",
+     "differential structure",
+     "differential equation",
+     "differential calculus",
+     "differential geometry"
+    ]
+   }
+  },
+  {
+   "key": "B2:or what",
+   "en": "or what",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "или как",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Or something else; allows for the existence of an unexpressed alternative to what was said",
+     "ru": "или как"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stalk",
+   "en": "stalk",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "стебель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The stalk of a plant is the stem or main axis of a plant, which supports the seed-carrying parts",
+     "ru": "стебель",
+     "ex": "a stalk of wheat, rye, or oats; the stalks of maize or hemp"
+    },
+    {
+     "pos": "noun",
+     "def": "The petiole, pedicel, or peduncle of a plant",
+     "ru": null,
+     "ex": "grape stalks"
+    },
+    {
+     "pos": "noun",
+     "def": "Something resembling the stalk of a plant, such as the stem of a quill",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An ornament in the Corinthian capital resembling the stalk of a plant, from which the volutes and helices spring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you stalk someone, you try to follow or contact someone constantly, often resulting in harassment",
+     "ru": "преследовать; сталкерить",
+     "ex": "My ex-girlfriend is stalking me."
+    },
+    {
+     "pos": "verb",
+     "def": "If you stalk, you approach slowly and quietly in order not to be discovered when getting closer",
+     "ru": "подкрадываться к; красться за"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "straw",
+     "stubble",
+     "husk",
+     "chaff"
+    ],
+    "ant": [],
+    "fam": [
+     "stalker"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:elf",
+   "en": "elf",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "эльф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A supernatural being or spirit associated with illness, mischief, and harmful or dangerous magical influence",
+     "ru": "эльф"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a race of tall, slender, graceful beings with pointed ears, typically immortal or very long-lived and possessing wisdom and magical abilities",
+     "ru": "эльф"
+    },
+    {
+     "pos": "noun",
+     "def": "A small, magical creature similar to a fairy, often mischievous, playful, or occasionally helpful",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any small box truck or delivery truck, regardless of the actual brand",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "imp",
+     "brownie",
+     "fairy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "light elf",
+     "elf king",
+     "dark elf",
+     "machine elf"
+    ]
+   }
+  },
+  {
+   "key": "B2:excite",
+   "en": "excite",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "возбуждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something excites you, it makes you feel interested, happy, and awake",
+     "ru": "возбуждать",
+     "ex": "The fireworks which opened the festivities excited anyone present."
+    },
+    {
+     "pos": "verb",
+     "def": "arouse or elicit a feeling",
+     "ru": "возбудить; возбуждать",
+     "ex": "Favoritism tends to excite jealousy in the ones not being favored."
+    },
+    {
+     "pos": "verb",
+     "def": "raise to a higher energy level",
+     "ru": "возбудить; возбуждать",
+     "ex": "By applying electric potential to the neon atoms, the electrons become excited, then emit a photon when returning to normal."
+    },
+    {
+     "pos": "verb",
+     "def": "produce a magnetic field in",
+     "ru": null,
+     "ex": "to excite a dynamo"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "move",
+     "touch",
+     "affect"
+    ],
+    "ant": [
+     "calm",
+     "relax"
+    ],
+    "fam": [
+     "excitement",
+     "excitation",
+     "excitable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:algebra",
+   "en": "algebra",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "алгебра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Algebra is a kind of mathematics where a letter (called a variable) can replace a number that is not known",
+     "ru": "алгебра"
+    },
+    {
+     "pos": "noun",
+     "def": "An algebraic structure consisting of a module over a commutative ring (or a vector space over a field) along with an additional binary operation…",
+     "ru": "алгебра"
+    },
+    {
+     "pos": "noun",
+     "def": "Abstract algebra: A broad field of study in modern mathematics (often mentioned alongside analysis) loosely characterized by its concern for abstraction…",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A universal algebra",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "algebraic"
+    ],
+    "coll": [
+     "free algebra",
+     "simple algebra",
+     "modern algebra",
+     "division algebra",
+     "abstract algebra",
+     "linear algebra"
+    ]
+   }
+  },
+  {
+   "key": "B2:fingerprint",
+   "en": "fingerprint",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "отпечаток пальца",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The natural pattern of ridges on the tips of human fingers, unique to each individual",
+     "ru": "отпечаток пальца"
+    },
+    {
+     "pos": "noun",
+     "def": "The pattern left on a surface where an uncovered fingertip has touched, especially as used to identify the person who touched the surface",
+     "ru": "отпечаток пальца; отпечатки пальцев"
+    },
+    {
+     "pos": "noun",
+     "def": "A unique combination of features that serves as an identification of something",
+     "ru": null,
+     "ex": "acoustic fingerprint"
+    },
+    {
+     "pos": "noun",
+     "def": "A trace that gives evidence of someone's involvement",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you fingerprint someone, you take their fingerprints",
+     "ru": "снимать отпечатки пальцев; дактилоскопировать",
+     "ex": "The jail staff fingerprints its inmates routinely"
+    },
+    {
+     "pos": "verb",
+     "def": "To identify something uniquely by a combination of measurements",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "finger"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:huh",
+   "en": "huh",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "что",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Used to express doubt or confusion",
+     "ru": "что",
+     "ex": "Huh? Where did they go?"
+    },
+    {
+     "pos": "interj",
+     "def": "Used to express amusement or subtle surprise",
+     "ru": "что; а",
+     "ex": "Huh! I'm sure I locked it when I left."
+    },
+    {
+     "pos": "interj",
+     "def": "Used to reinforce a question",
+     "ru": "да; а",
+     "ex": "Where were you last night? Huh?"
+    },
+    {
+     "pos": "interj",
+     "def": "Used to indicate that one did not hear what was said",
+     "ru": "да; угу",
+     "ex": "Huh? Could you speak up?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "uh huh"
+    ]
+   }
+  }
+ ]
+}

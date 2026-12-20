@@ -1,0 +1,770 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:thunderstorm",
+   "en": "thunderstorm",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гроза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thunderstorm is a type of weather with rain, wind, lightning and thunder",
+     "ru": "гроза"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "thunder"
+    ],
+    "coll": [
+     "heavy thunderstorm",
+     "violent thunderstorm"
+    ]
+   }
+  },
+  {
+   "key": "A2:noon",
+   "en": "noon",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полдень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The mean time of solar noon, marked as twelve o'clock on most clocks",
+     "ru": "полдень"
+    },
+    {
+     "pos": "noun",
+     "def": "The time of day when the Sun seems to reach its highest point in the sky; solar noon",
+     "ru": null,
+     "ex": "On Saturdays, I love to have a lie-in until noon."
+    },
+    {
+     "pos": "noun",
+     "def": "The letter ن in the Arabic script",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The highest point; culmination",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To relax or sleep around midday",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "midday",
+     "noonday",
+     "noontide",
+     "high noon"
+    ],
+    "ant": [
+     "midnight"
+    ],
+    "fam": [],
+    "coll": [
+     "high noon",
+     "twelve noon"
+    ]
+   }
+  },
+  {
+   "key": "A2:worse",
+   "en": "worse",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "хуже; худший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Less skillfully",
+     "ru": "хуже; худший",
+     "ex": "He drives worse than anyone else I know."
+    },
+    {
+     "pos": "adj",
+     "def": "More severely or seriously",
+     "ru": null,
+     "ex": "The bad news affected me worse than it did my brother."
+    },
+    {
+     "pos": "adj",
+     "def": "Used to start a sentence describing something that is worse",
+     "ru": null,
+     "ex": "Her leg is infected. Still worse, she's developing a fever."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is worse; something less good",
+     "ru": null,
+     "ex": "Do not think the worse of him for his enterprise."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "better"
+    ],
+    "fam": [],
+    "coll": [
+     "even worse",
+     "lot worse",
+     "worse call",
+     "get worse",
+     "for the worse"
+    ]
+   }
+  },
+  {
+   "key": "A2:web page",
+   "en": "web page",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "веб-страница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a document connected to the World Wide Web and viewable by anyone connected to the internet who has a web browser",
+     "ru": "веб-страница"
+    },
+    {
+     "pos": "noun",
+     "def": "A website, by extension from the home page of the site",
+     "ru": null,
+     "ex": "Be sure to check out my web page on the Internet when you get home."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:silently",
+   "en": "silently",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "молча",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done silently, it is done without making any noise",
+     "ru": "молча"
+    },
+    {
+     "pos": "adv",
+     "def": "Of an edit or change to a text, without explicit acknowledgment",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "loudly"
+    ],
+    "fam": [
+     "silent"
+    ],
+    "coll": [
+     "yell silently"
+    ]
+   }
+  },
+  {
+   "key": "A2:pilgrim",
+   "en": "pilgrim",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "паломник; пилигрим",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pilgrim is a person who travels, usually on a journey to a place that of significant religious importance",
+     "ru": "паломник; пилигрим"
+    },
+    {
+     "pos": "noun",
+     "def": "An early American settler",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A silk screen formerly attached to the back of a woman's bonnet to protect the neck",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a pilgrimage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pilgrimage"
+    ],
+    "coll": [
+     "group of pilgrims",
+     "join the pilgrims"
+    ]
+   }
+  },
+  {
+   "key": "A2:inexpensive",
+   "en": "inexpensive",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "недорогой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is inexpensive, it is not expensive",
+     "ru": "недорогой"
+    },
+    {
+     "pos": "adj",
+     "def": "Not extravagant in expenditure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cheap",
+     "economical"
+    ],
+    "ant": [
+     "expensive",
+     "dear",
+     "costly"
+    ],
+    "fam": [],
+    "coll": [
+     "inexpensive gift",
+     "inexpensive restaurant",
+     "inexpensive hotel"
+    ]
+   }
+  },
+  {
+   "key": "A2:plural",
+   "en": "plural",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "множественное число",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The form of a word that normally refers to other than one thing",
+     "ru": "множественное число"
+    },
+    {
+     "pos": "noun",
+     "def": "the form of a word that is used to denote more than one",
+     "ru": "множественное число",
+     "ex": "The plural of 'cat' is 'cats', but the plural of 'child' is 'children'."
+    },
+    {
+     "pos": "noun",
+     "def": "A person with some form of multiplicity, particularly dissociative identity disorder",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Consisting of or containing more than one of something",
+     "ru": "множественный",
+     "ex": "The notion of culture is one whose meanings are plural and shifting."
+    },
+    {
+     "pos": "adj",
+     "def": "A plural person is someone with dissociative identity disorder",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "singular"
+    ],
+    "fam": [
+     "plurality",
+     "pluralism"
+    ],
+    "coll": [
+     "plural system",
+     "plural wife",
+     "sound plural",
+     "double plural"
+    ]
+   }
+  },
+  {
+   "key": "A2:adjective",
+   "en": "adjective",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "прилагательное",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A word that modifies a noun or noun phrase or describes a noun’s referent",
+     "ru": "прилагательное",
+     "ex": "The words “big” and “heavy” are English adjectives."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or functioning as an adjective",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Applying to methods of enforcement and rules of procedure",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make an adjective of; to form or convert into an adjective",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "superlative adjective"
+    ]
+   }
+  },
+  {
+   "key": "A2:walking",
+   "en": "walking",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "ходьба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Characterized by or suitable for walking",
+     "ru": "ходьба",
+     "ex": "a walking tour"
+    },
+    {
+     "pos": "noun",
+     "def": "Incarnate as a human; living",
+     "ru": null,
+     "ex": "Elizabeth knows so many words that they call her the walking dictionary."
+    },
+    {
+     "pos": "noun",
+     "def": "Able to walk in spite of injury or sickness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Heavily characterized by some given quality",
+     "ru": "настоящий; ходячий"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "walk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fire walking",
+     "walking fern",
+     "walking leaf",
+     "walking shoe",
+     "walking distance",
+     "walking zombie"
+    ]
+   }
+  },
+  {
+   "key": "A2:motorway",
+   "en": "motorway",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "автострада; автомагистраль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motorway is a large, high-speed road",
+     "ru": "автострада; автомагистраль"
+    },
+    {
+     "pos": "noun",
+     "def": "A racetrack venue designated especially for the sport of auto racing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "freeway",
+     "expressway",
+     "highway",
+     "pike"
+    ],
+    "ant": [],
+    "fam": [
+     "motor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:handbag",
+   "en": "handbag",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сумочка; сумка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A handbag is a small bag used by women (and sometimes men) to carry a few small personal items",
+     "ru": "сумочка; сумка"
+    },
+    {
+     "pos": "verb",
+     "def": "To attack verbally or subject to criticism (typically used of a woman)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "purse",
+     "bag"
+    ],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": [
+     "small handbag",
+     "designer handbag"
+    ]
+   }
+  },
+  {
+   "key": "A2:chin",
+   "en": "chin",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "подбородок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the protruding part of the lower jaw",
+     "ru": "подбородок",
+     "ex": "To paint chins of aircraft"
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom of a face, (specifically) the typically jutting jawline below the mouth",
+     "ru": null,
+     "ex": "What does it mean to have a pointy chin instead of a flat chin?"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability to withstand being punched in the chin without being knocked out",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom part of a mobile phone, below the screen",
+     "ru": null,
+     "ex": "The phone's chin looks different from the rest of it."
+    },
+    {
+     "pos": "verb",
+     "def": "raise oneself while hanging from one's hands until one's chin is level with the support bar",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To punch or hit (someone), especially on the chin (part of the body)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mentum",
+     "chat",
+     "chatter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "chin wag",
+     "chin rest",
+     "chin strap",
+     "double chin"
+    ]
+   }
+  },
+  {
+   "key": "A2:tour guide",
+   "en": "tour guide",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гид; проводник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who provides assistance and information to people on organised tours",
+     "ru": "гид; проводник"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:pronunciation",
+   "en": "pronunciation",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "произношение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "How a word is said, how a word sounds",
+     "ru": "произношение",
+     "ex": "What is the pronunciation of \"hiccough\"?"
+    },
+    {
+     "pos": "noun",
+     "def": "The characteristic sounds of a particular language, accent, or individual's speech",
+     "ru": null,
+     "ex": "His Italian pronunciation is terrible."
+    },
+    {
+     "pos": "noun",
+     "def": "the manner in which someone utters a word",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pronunciation dictionary",
+     "correct pronunciation",
+     "good pronunciation"
+    ]
+   }
+  },
+  {
+   "key": "A2:cupboard",
+   "en": "cupboard",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шкаф; буфет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cupboard is a piece of furniture with shelves to hold dishes, towels, food, etc",
+     "ru": "шкаф; буфет",
+     "ex": "Put the cups back into the cupboard."
+    },
+    {
+     "pos": "noun",
+     "def": "A closet for storing coats",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To collect, as into a cupboard; to hoard",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "closet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "kitchen cupboard",
+     "clean out a cupboard"
+    ]
+   }
+  },
+  {
+   "key": "A2:digital camera",
+   "en": "digital camera",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "цифровой фотоаппарат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An electronic, often battery-powered device for recording and storing photographs in digital format, especially on a flash card",
+     "ru": "цифровой фотоаппарат"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:timetable",
+   "en": "timetable",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "расписание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A timetable is a kind of schedule with times of when the events are going to happen, usually used by schools to schedule lesson times",
+     "ru": "расписание",
+     "ex": "The timetable has been changed several times since it was first announced."
+    },
+    {
+     "pos": "noun",
+     "def": "a schedule of times of arrivals and departures",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange a specific time for (an event, a class, etc)",
+     "ru": null,
+     "ex": "I've timetabled the meeting for Monday afternoon."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "schedule",
+     "timeline"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "train timetable",
+     "check the timetable",
+     "school timetable"
+    ]
+   }
+  },
+  {
+   "key": "A2:reunion",
+   "en": "reunion",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "встреча; воссоединение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reunion is the act of coming back together",
+     "ru": "встреча; воссоединение",
+     "ex": "The reunion took forever, but it was worth it."
+    },
+    {
+     "pos": "noun",
+     "def": "A planned event at which members of a dispersed group meet together",
+     "ru": null,
+     "ex": "Are you going to the high-school reunion this year?"
+    },
+    {
+     "pos": "verb",
+     "def": "To form a reunion or an act of reuniting",
+     "ru": "встреча; воссоединение"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reunite",
+     "reunify",
+     "union"
+    ],
+    "coll": [
+     "family reunion",
+     "class reunion",
+     "happy reunion",
+     "attend a reunion"
+    ]
+   }
+  },
+  {
+   "key": "A2:marvelous",
+   "en": "marvelous",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "чудесный; великолепный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is marvelous, it is extremely good or wonderful",
+     "ru": "чудесный; великолепный",
+     "ex": "I went to a marvelous party last week."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wonderful",
+     "grand",
+     "fantastic",
+     "tremendous",
+     "terrific",
+     "phenomenal"
+    ],
+    "ant": [
+     "terrible",
+     "dreadful",
+     "awful"
+    ],
+    "fam": [
+     "marvel"
+    ],
+    "coll": [
+     "marvelous idea",
+     "marvelous news",
+     "absolutely marvelous"
+    ]
+   }
+  }
+ ]
+}

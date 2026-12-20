@@ -1,0 +1,753 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:interlude",
+   "en": "interlude",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "интерлюдия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interlude is an intervening period of time",
+     "ru": "интерлюдия"
+    },
+    {
+     "pos": "noun",
+     "def": "An entertainment between the acts of a play",
+     "ru": "интерлюдия"
+    },
+    {
+     "pos": "noun",
+     "def": "A short piece put between the parts of a longer composition",
+     "ru": "интерлюдия"
+    },
+    {
+     "pos": "verb",
+     "def": "perform an interlude",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:archetype",
+   "en": "archetype",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "архетип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An archetype is something that all other similar ideas or objects are copied from",
+     "ru": "архетип"
+    },
+    {
+     "pos": "noun",
+     "def": "An ideal example of something; a quintessence",
+     "ru": "образец"
+    },
+    {
+     "pos": "noun",
+     "def": "A character, object, or story that is based on a known character, object, or story",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "According to Swiss psychologist Carl Jung: a universal pattern of thought, present in an individual's unconscious",
+     "ru": "архетип"
+    },
+    {
+     "pos": "verb",
+     "def": "To depict as, model using, or otherwise associate an object or subject with an archetype",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "original",
+     "pilot",
+     "prototype"
+    ],
+    "ant": [],
+    "fam": [
+     "archetypal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cull",
+   "en": "cull",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "отбирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you cull, you pick or take someone or something from a large group",
+     "ru": "отбирать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you cull animals, you reduce its population killing them selectively",
+     "ru": "браковать; выбраковывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To gather, collect",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lay off in order to reduce the numbers of; get rid of",
+     "ru": null,
+     "ex": "The company culled more employees this month."
+    },
+    {
+     "pos": "noun",
+     "def": "A cull is an organized killing of selected animals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An organized killing of selected animals",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:autopilot",
+   "en": "autopilot",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "автопилот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mechanical, electrical, or hydraulic system used to guide a vehicle without assistance from a human being",
+     "ru": "автопилот",
+     "ex": "I set the autopilot to due south, so I could get some rest."
+    },
+    {
+     "pos": "noun",
+     "def": "A state of mind where one no longer thinks about doing one's actions, but acts mechanically",
+     "ru": null,
+     "ex": "I've been doing this 12 hours non-stop, and am so hungry and tired that I've stopped thinking: I'm now on autopilot."
+    },
+    {
+     "pos": "verb",
+     "def": "To pilot itself; to drive or travel automatically",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:magnate",
+   "en": "magnate",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "магнат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A magnate is a wealthy and powerful person, especially in a business",
+     "ru": "магнат",
+     "ex": "I have decided to become an oil magnate, after spending quite some time reading the dictionary definition of the word magnate."
+    },
+    {
+     "pos": "noun",
+     "def": "A person of rank, influence or distinction in any sphere",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In medieval and early modern Italy, a member of a legally defined category of especially wealthy patrician families",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "tycoon",
+     "mogul",
+     "power",
+     "king",
+     "baron"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stipulation",
+   "en": "stipulation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "условие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A stipulation is a condition or requirement that is specified in an agreement or contract",
+     "ru": "условие",
+     "ex": "The stipulations of the contract won't allow you to do that."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of stipulating; a contracting or bargaining; an agreement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The situation, arrangement, and structure of the stipules",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A goal to be achieved in a chess problem; for example, to checkmate Black within a specified number of moves",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stipulate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:proverbial",
+   "en": "proverbial",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "общеизвестный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "widely known and spoken of",
+     "ru": "общеизвестный",
+     "ex": "I grew up in a prefab house on Main Street in 1950s suburbia, the second and last child of a proverbial nuclear family."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or resembling or expressed in a proverb",
+     "ru": null,
+     "ex": "The busyness of a beaver is proverbial."
+    },
+    {
+     "pos": "adj",
+     "def": "Optionally placed before an element of a well-known proverb or metaphor to emphasize that the element is not being used in a literal sense",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Used to replace a word that might be considered unacceptable in a particular situation, when using a well-known phrase",
+     "ru": null,
+     "ex": "I think we should be prepared in case the proverbial hits the fan."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "proverb"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gambit",
+   "en": "gambit",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "гамбит",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gambit is an opening in chess in which a pawn is sacrificed to gain an advantage",
+     "ru": "гамбит",
+     "ex": "Her clever gambit gave her an advantage."
+    },
+    {
+     "pos": "noun",
+     "def": "Any ploy or stratagem",
+     "ru": "уловка; гамбит",
+     "ex": "Their promise to lower taxes is clearly an election-year gambit."
+    },
+    {
+     "pos": "noun",
+     "def": "A remark intended to open a conversation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you gambit, you sacrifice a pawn to gain an advantage",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ploy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wayward",
+   "en": "wayward",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "своенравный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Obstinate, contrary and unpredictable",
+     "ru": "своенравный"
+    },
+    {
+     "pos": "adj",
+     "def": "Given to a wilful, perverse deviation from the expected norm; tending to stray",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not on target",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone, especially a young woman or girl, who is wayward",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "contrary",
+     "perverse",
+     "obstinate",
+     "unruly",
+     "intractable",
+     "wilful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:tacit",
+   "en": "tacit",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "негласный; молчаливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Implied, but not made explicit, especially through silence",
+     "ru": "негласный; молчаливый",
+     "ex": "tacit consent"
+    },
+    {
+     "pos": "adj",
+     "def": "Not derived from formal principles of reasoning; based on induction rather than deduction",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "understood",
+     "silent"
+    ],
+    "ant": [],
+    "fam": [
+     "tacitly"
+    ],
+    "coll": [
+     "tacit approval"
+    ]
+   }
+  },
+  {
+   "key": "C2:utilitarian",
+   "en": "utilitarian",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "утилитарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Practical and functional, present for use, not just for show",
+     "ru": "утилитарный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to utility",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to utilitarianism",
+     "ru": "утилитаристский"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who practices or advocates utilitarianism",
+     "ru": "утилитарист"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "useful"
+    ],
+    "ant": [],
+    "fam": [
+     "utility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:contagion",
+   "en": "contagion",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "зараза; инфекция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any disease easily transmitted by contact",
+     "ru": "зараза; инфекция"
+    },
+    {
+     "pos": "noun",
+     "def": "A disease spread by contact",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The passing on of manners or behaviour through a closed community or household",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A recession or crisis developed in such manner",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "infection"
+    ],
+    "ant": [],
+    "fam": [
+     "contagious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cloister",
+   "en": "cloister",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "монастырь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "residence that is a place of religious seclusion (such as a monastery)",
+     "ru": "монастырь"
+    },
+    {
+     "pos": "noun",
+     "def": "such an arcade in a monastery;",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "such an arcade fitted with representations of the stages of Christ's Passion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The monastic life",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become a Roman Catholic religious",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you cloister yourself, you confine yourself in a convent or monastery",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cloistered"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:minefield",
+   "en": "minefield",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "минное поле",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a region in which explosives mines have been placed",
+     "ru": "минное поле"
+    },
+    {
+     "pos": "noun",
+     "def": "A matter or situation presenting multiple risks, dangers, complications or difficulties",
+     "ru": "минное поле",
+     "ex": "Be careful. Foreign property investments are a minefield, and some people have lost a lot of money."
+    },
+    {
+     "pos": "noun",
+     "def": "A quiz that terminates when the test-taker answers a question incorrectly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pitch that has dried out and crumbled and on which the ball is bouncing and spinning unpredictably",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:veritable",
+   "en": "veritable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "истинный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is veritable, it is true; genuine",
+     "ru": "истинный",
+     "ex": "He is a veritable genius."
+    },
+    {
+     "pos": "adj",
+     "def": "often used as intensifiers",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "regular",
+     "true"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:preoccupation",
+   "en": "preoccupation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "озабоченность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an idea that preoccupies the mind and holds the attention",
+     "ru": "озабоченность"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of occupying something before someone else",
+     "ru": "занятие места заранее; занятие места раньше другого"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "absorption"
+    ],
+    "ant": [],
+    "fam": [
+     "preoccupy",
+     "occupation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:exorcist",
+   "en": "exorcist",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "экзорцист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An exorcist is a person, especially a priest, who practices exorcism (a ritual to fight demons)",
+     "ru": "экзорцист"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exorcism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ephemeral",
+   "en": "ephemeral",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "эфемерный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "lasting a very short time",
+     "ru": "эфемерный"
+    },
+    {
+     "pos": "adj",
+     "def": "Existing for only one day, as with some flowers, insects, and diseases",
+     "ru": "однодневный"
+    },
+    {
+     "pos": "adj",
+     "def": "Usually dry, but filling with water for brief periods during and after precipitation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something which lasts for a short period of time",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "transitory",
+     "transient",
+     "temporary",
+     "passing",
+     "short",
+     "volatile"
+    ],
+    "ant": [
+     "permanent",
+     "eternal",
+     "timeless",
+     "everlasting"
+    ],
+    "fam": [
+     "ephemera",
+     "ephemerality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:enabler",
+   "en": "enabler",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "фактор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who or that which helps something to happen",
+     "ru": "фактор"
+    },
+    {
+     "pos": "noun",
+     "def": "One who gives someone else the power to behave in a certain way",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:exorcism",
+   "en": "exorcism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "экзорцизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Exorcism is a ritual where evil spirits are commanded to leave a person or place that has been possessed",
+     "ru": "экзорцизм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "exorcist"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

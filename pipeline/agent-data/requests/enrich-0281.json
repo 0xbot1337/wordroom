@@ -1,0 +1,711 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:unheard",
+   "en": "unheard",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неслышный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something that someone said is unheard, it is not heard",
+     "ru": "неслышный",
+     "ex": "Her cries for help remained unheard."
+    },
+    {
+     "pos": "adj",
+     "def": "If something that someone said is unheard, it is not listened to",
+     "ru": "неуслышанный; невыслушанный",
+     "ex": "There are no \"bad\" emotions; rather, there are only heard emotions and unheard emotions."
+    },
+    {
+     "pos": "adj",
+     "def": "Not known to fame; not illustrious or celebrated; obscure",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "inaudible"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:regarding",
+   "en": "regarding",
+   "pos": "prep",
+   "level": "B1+",
+   "ru": "о; насчёт",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Concerning, respecting",
+     "ru": "о; насчёт"
+    },
+    {
+     "pos": "noun",
+     "def": "The act by which something is regarded or observed",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "about",
+     "concerning"
+    ],
+    "ant": [],
+    "fam": [
+     "regard"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:remote control",
+   "en": "remote control",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пульт; дистанционное управление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a device that can be used to control a machine or apparatus from a distance",
+     "ru": "пульт; дистанционное управление"
+    },
+    {
+     "pos": "noun",
+     "def": "A device used to operate an appliance from a short distance away",
+     "ru": "пульт дистанционного управления; ПДУ"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remote"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:mischief",
+   "en": "mischief",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вред",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Conduct that playfully causes petty annoyance",
+     "ru": "вред",
+     "ex": "Drink led to mischief."
+    },
+    {
+     "pos": "noun",
+     "def": "A playfully annoying action",
+     "ru": null,
+     "ex": "John's mischief, tying his shoelaces together, irked George at first."
+    },
+    {
+     "pos": "noun",
+     "def": "A nest or pack of mice or rats",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The Devil; used as an expletive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mischievous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:terrify",
+   "en": "terrify",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "ужасать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you terrify someone, you frighten the person greatly; to fill with terror",
+     "ru": "ужасать"
+    },
+    {
+     "pos": "verb",
+     "def": "To menace or intimidate",
+     "ru": "запугать; запугивать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "terrorize"
+    ],
+    "ant": [],
+    "fam": [
+     "terror"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:superstition",
+   "en": "superstition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "суеверие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an irrational belief arising from ignorance or fear",
+     "ru": "суеверие"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "superstitious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:razor",
+   "en": "razor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бритва",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "edge tool used in shaving",
+     "ru": "бритва"
+    },
+    {
+     "pos": "noun",
+     "def": "The sharp tusk of a wild boar",
+     "ru": "клык; бивень"
+    },
+    {
+     "pos": "noun",
+     "def": "A keen-edged knife of peculiar shape, used in shaving the hair from the face or other parts of the body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conceptual device that allows one to shave away unlikely explanations for a phenomenon",
+     "ru": null,
+     "ex": "Occam's razor, Hanlon's razor"
+    },
+    {
+     "pos": "verb",
+     "def": "shave with a razor",
+     "ru": "брить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "razor clam",
+     "razor edge",
+     "razor fish",
+     "safety razor"
+    ]
+   }
+  },
+  {
+   "key": "B1:biochemistry",
+   "en": "biochemistry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "биохимия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Biochemistry is about the science of compounds that occur in living organisms and the processes that occurs within them",
+     "ru": "биохимия",
+     "ex": "My aunt has a degree in biochemistry."
+    },
+    {
+     "pos": "noun",
+     "def": "The chemical characteristics of a particular living organism",
+     "ru": null,
+     "ex": "The biochemistries of fungal and bacterial cells are quite distinct."
+    },
+    {
+     "pos": "noun",
+     "def": "The biochemical activity associated with a particular chemical or condition",
+     "ru": null,
+     "ex": "Our study compared the biochemistries of epilepsy and Parkinson's."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "biochemical",
+     "biochemist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unfairly",
+   "en": "unfairly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "несправедливо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done unfairly, it is done in a way that is not fair",
+     "ru": "несправедливо",
+     "ex": "The carnival games were unfairly difficult, and hardly anybody won a prize."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unjustly"
+    ],
+    "ant": [
+     "fairly",
+     "justly"
+    ],
+    "fam": [
+     "unfair",
+     "fairly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:oily",
+   "en": "oily",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "масляный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is oily it is covered with or contains oil",
+     "ru": "масляный",
+     "ex": "oily machinery; oily rags; oily fish; oily cooking"
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling oil",
+     "ru": "масляный",
+     "ex": "oily swells; oily seas"
+    },
+    {
+     "pos": "adj",
+     "def": "Excessively friendly or polite but insincere",
+     "ru": "елейный"
+    },
+    {
+     "pos": "noun",
+     "def": "A marble with an oily lustre",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Oilskins. (waterproof garment)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "greasy"
+    ],
+    "ant": [],
+    "fam": [
+     "oil"
+    ],
+    "coll": [
+     "oily skin"
+    ]
+   }
+  },
+  {
+   "key": "B1:science fiction",
+   "en": "science fiction",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "фантастика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Technology that, while theoretically possible, is not yet practical",
+     "ru": "фантастика",
+     "ex": "Despite decades of research, mass-market personal aircraft are still science fiction."
+    },
+    {
+     "pos": "noun",
+     "def": "Science fiction is technology that can exist, but that it is very difficult to use now",
+     "ru": "фантастика; научная фантастика"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to this genre",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bedside",
+   "en": "bedside",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "изголовье кровати",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A position at the side of one's bed",
+     "ru": "изголовье кровати"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the side panels of the bed of a truck",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:parachute",
+   "en": "parachute",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "парашют",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A parachute is something, usually a large piece of fabric, that helps to slow a person or object that is falling",
+     "ru": "парашют"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various mushrooms with broad, domed caps",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A large sheet of fabric used in children's physical education, often colorful, with handles allowing many people to control its motion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A web or fold of skin extending between the legs of gliding mammals, such as the flying squirrel and colugo",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you parachute, you jump or fall using a parachute",
+     "ru": "прыгать с парашютом"
+    },
+    {
+     "pos": "verb",
+     "def": "To introduce into a place using such a device",
+     "ru": null,
+     "ex": "The soldiers were parachuted behind enemy lines."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "chute"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:furnish",
+   "en": "furnish",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "меблировать; снабжать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To furnish is to give a place furniture or other supplies",
+     "ru": "меблировать; снабжать"
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish something is to supply or give to it",
+     "ru": "снабжать; снабдить",
+     "ex": "The street outside my window furnishes meager entertainment."
+    },
+    {
+     "pos": "verb",
+     "def": "To supply or give (something)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Material used to create an engineered product",
+     "ru": "отделка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "provide",
+     "supply",
+     "offer",
+     "deliver",
+     "render",
+     "finish"
+    ],
+    "ant": [],
+    "fam": [
+     "furniture"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:continual",
+   "en": "continual",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "непрерывный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Recurring in steady, rapid succession",
+     "ru": "непрерывный",
+     "ex": "the continual noise of dogs' barking"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sporadic"
+    ],
+    "fam": [
+     "continue",
+     "continually"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pleasantly",
+   "en": "pleasantly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "приятно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something happened pleasantly, it happened in a pleasant way",
+     "ru": "приятно",
+     "ex": "He smiled pleasantly at passersby."
+    },
+    {
+     "pos": "adv",
+     "def": "Lightly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pleasant"
+    ],
+    "coll": [
+     "pleasantly surprised"
+    ]
+   }
+  },
+  {
+   "key": "B1:ought to",
+   "en": "ought to",
+   "pos": "modal",
+   "level": "B1+",
+   "ru": "должен",
+   "senses": [
+    {
+     "pos": "modal",
+     "def": "Indicating duty or obligation",
+     "ru": "должен"
+    },
+    {
+     "pos": "modal",
+     "def": "Indicating advisability or prudence",
+     "ru": null
+    },
+    {
+     "pos": "modal",
+     "def": "Indicating desirability",
+     "ru": null
+    },
+    {
+     "pos": "modal",
+     "def": "Indicating likelihood or probability",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ivory",
+   "en": "ivory",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "слоновая кость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hard creamy-white substance taken from the long tooth of an elephant",
+     "ru": "слоновая кость"
+    },
+    {
+     "pos": "noun",
+     "def": "Ivory is a creamy-white color",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something made from or resembling ivory",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The keys of a piano; or, the white keys, as opposed to the black keys (ebonies)",
+     "ru": null,
+     "ex": "to tickle the ivories"
+    },
+    {
+     "pos": "adj",
+     "def": "Made of ivory",
+     "ru": "сделанный из слоновой кости"
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling or having the colour of ivory",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tusk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:innovator",
+   "en": "innovator",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "новатор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An innovator is a person who innovates",
+     "ru": "новатор"
+    },
+    {
+     "pos": "noun",
+     "def": "An early adopter",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "pioneer",
+     "trailblazer"
+    ],
+    "ant": [],
+    "fam": [
+     "innovate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sweatshirt",
+   "en": "sweatshirt",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "свитер; толстовка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sweatshirt is a loose shirt that is usually made of cotton. It is worn when exercising or as a casual apparel",
+     "ru": "свитер; толстовка"
+    },
+    {
+     "pos": "noun",
+     "def": "A shirt worn against the skin, usually under other clothing, to absorb sweat",
+     "ru": "толстовка; фуфайка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sweat"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

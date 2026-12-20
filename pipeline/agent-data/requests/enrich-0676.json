@@ -1,0 +1,535 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:hang gliding",
+   "en": "hang gliding",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дельтапланеризм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "gliding in a hang glider",
+     "ru": "дельтапланеризм"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:solar eclipse",
+   "en": "solar eclipse",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "солнечное затмение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A solar eclipse is an event where the Moon passes between the Earth and the sun",
+     "ru": "солнечное затмение",
+     "ex": "A solar eclipse is one of nature's most impressive sights."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:theory of relativity",
+   "en": "theory of relativity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "теория относительности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(physics) the theory that space and time are relative concepts rather than absolute concepts",
+     "ru": "теория относительности"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "relativity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:standing ovation",
+   "en": "standing ovation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бурные аплодисменты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Enthusiastic applause given by people who rise from a sitting position",
+     "ru": "бурные аплодисменты"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ovation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:maternity leave",
+   "en": "maternity leave",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "декретный отпуск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A leave of absence from a job for a mother to care of a baby",
+     "ru": "декретный отпуск",
+     "ex": "My wife is on a two year maternity leave while she takes care of her newborn baby."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:salad dressing",
+   "en": "salad dressing",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "заправка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sauce, such as mayonnaise, used to flavour or season a salad",
+     "ru": "заправка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "dressing"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:law of nature",
+   "en": "law of nature",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "закон природы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scientific generalization about nature based upon empirical observation",
+     "ru": "закон природы"
+    },
+    {
+     "pos": "noun",
+     "def": "A generally shared legal or moral principle",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "law"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:confer",
+   "en": "confer",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "обсуждать; придавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To talk together, to consult, discuss; to collogue",
+     "ru": "обсуждать; придавать",
+     "ex": "They were in a huddle, conferring about something."
+    },
+    {
+     "pos": "verb",
+     "def": "To grant as a possession; to bestow",
+     "ru": null,
+     "ex": "The college has conferred an honorary degree upon the visiting Prime Minister."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "consult",
+     "confabulate",
+     "afford"
+    ],
+    "ant": [],
+    "fam": [
+     "conference"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bushy",
+   "en": "bushy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "кустистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is bushy, it looks like a bush",
+     "ru": "кустистый",
+     "ex": "the bushy tail of a squirrel"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is bushy, it grows thickly",
+     "ru": null,
+     "ex": "bushy eyebrows"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shaggy"
+    ],
+    "ant": [],
+    "fam": [
+     "bush"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:capsize",
+   "en": "capsize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "перевернуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To overturn",
+     "ru": "перевернуть"
+    },
+    {
+     "pos": "verb",
+     "def": "overturn accidentally",
+     "ru": "переворачивать; опрокидывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To deform under stress",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of, or occurrence of capsizing or overturning",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "turtle",
+     "upset"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:silent treatment",
+   "en": "silent treatment",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "молчаливый бойкот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A form of communication refusal where one person deliberately ignores or withholds interaction from another, often in order to express anger, disapproval",
+     "ru": "молчаливый бойкот",
+     "ex": "to give someone the silent treatment"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:foster care",
+   "en": "foster care",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "приёмная семья",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A situation, in modern settings a formal arrangement, by which a child whose parents cannot care for them for the time being is cared for in a family setting…",
+     "ru": "приёмная семья"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:high ground",
+   "en": "high ground",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выгодная позиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a position of superiority over opponents or competitors",
+     "ru": "выгодная позиция"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see high, ground",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:screw loose",
+   "en": "screw loose",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "не все дома",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state of insanity or eccentricity",
+     "ru": "не все дома",
+     "ex": "I think there's a screw loose in that brain of hers!"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:osteoporosis",
+   "en": "osteoporosis",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "остеопороз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Osteoporosis is a disease in which the bones become very porous and brittle",
+     "ru": "остеопороз"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unsatisfied",
+   "en": "unsatisfied",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неудовлетворённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not having been satisfied",
+     "ru": "неудовлетворённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Not gratified; not having been fulfilled or met",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:remarry",
+   "en": "remarry",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "вступить в новый брак",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person remarries, they marry for a second or subsequent time",
+     "ru": "вступить в новый брак",
+     "ex": "After his wife's death, he never remarried."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:troublemaker",
+   "en": "troublemaker",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "смутьян; нарушитель спокойствия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A troublemaker is someone who causes problems or makes trouble",
+     "ru": "смутьян; нарушитель спокойствия",
+     "ex": "local troublemaker"
+    },
+    {
+     "pos": "noun",
+     "def": "A complainer",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "class troublemaker"
+    ]
+   }
+  },
+  {
+   "key": "C2:perfectionist",
+   "en": "perfectionist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "перфекционист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who always tries to be perfect or who has very high standards",
+     "ru": "перфекционист"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the Bible Communists or Free-lovers, a small American sect founded by J. H",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Demanding perfection; being a perfectionist; imposing overly high standards",
+     "ru": "перфекционистский",
+     "ex": "perfectionistic parents"
+    },
+    {
+     "pos": "adj",
+     "def": "Inclined or related to perfectionism",
+     "ru": "перфекционистский"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "perfection",
+     "perfectionism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:downpour",
+   "en": "downpour",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ливень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a heavy rain",
+     "ru": "ливень",
+     "ex": "They got caught in a downpour without an umbrella and came back soaked."
+    },
+    {
+     "pos": "verb",
+     "def": "To pour down; rain heavily",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "torrent",
+     "deluge",
+     "rainstorm"
+    ],
+    "ant": [],
+    "fam": [
+     "down"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

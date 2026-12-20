@@ -1,0 +1,579 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:red wine",
+   "en": "red wine",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "красное вино",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "wine having a red color derived from skins of dark-colored grapes",
+     "ru": "красное вино"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:the day before",
+   "en": "the day before",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "накануне",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "On the preceding day; the day before. (This entry is a translation hub.)",
+     "ru": "накануне"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fill out",
+   "en": "fill out",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "заполнять",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "write all the required information onto a form",
+     "ru": "заполнять",
+     "ex": "Please fill out this application if you are interested in the job."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To have one's physique expand with maturity or with surplus weight",
+     "ru": "расширяться",
+     "ex": "He began to fill out once he started college."
+    },
+    {
+     "pos": "phrasal",
+     "def": "Used other than figuratively or idiomatically: see fill, out",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "complete",
+     "populate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lay down",
+   "en": "lay down",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "сдаваться",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To place or install on the ground, e.g. a railway on a trackbed",
+     "ru": "сдаваться",
+     "ex": "lay down a mat; lay down asphalt; lay down a road"
+    },
+    {
+     "pos": "phrasal",
+     "def": "To give up, surrender, or yield (e.g. a weapon), usually by placing it on the ground",
+     "ru": null,
+     "ex": "The police urged the gunman to lay down his weapon."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To intentionally take a fall while riding a motorcycle, in order to prevent a more serious collision",
+     "ru": null,
+     "ex": "He laid down his brand-new Harley-Davidson to avoid the oncoming bus."
+    },
+    {
+     "pos": "phrasal",
+     "def": "institute, enact, or establish",
+     "ru": null,
+     "ex": "Let's lay down the rules right at the beginning, so we are consistent."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "make",
+     "establish"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:keep quiet",
+   "en": "keep quiet",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "молчать",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To remain silent",
+     "ru": "молчать",
+     "ex": "Granny is asleep, so keep quiet while you play."
+    },
+    {
+     "pos": "phrase",
+     "def": "To refrain from talking about something; to keep a secret",
+     "ru": "умалчивать; утаивать",
+     "ex": "Remember it's a surprise party, so keep quiet about it. — Okay. I'll keep it still"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "talk"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:a number of",
+   "en": "a number of",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "несколько; ряд",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Several",
+     "ru": "несколько; ряд",
+     "ex": "A number of people have commented on it."
+    },
+    {
+     "pos": "phrase",
+     "def": "Several of",
+     "ru": "несколько; ряд",
+     "ex": "I spoke with a number of them about it."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see a, number, of",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:get drunk",
+   "en": "get drunk",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "напиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To intoxicate oneself with alcohol. (This entry is a translation hub.)",
+     "ru": "напиться",
+     "ex": "I'm going out tonight to get drunk."
+    },
+    {
+     "pos": "phrase",
+     "def": "To make drunk. (This entry is a translation hub.)",
+     "ru": "напоить",
+     "ex": "We got him drunk by spiking the punch."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hang up",
+   "en": "hang up",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "повесить; вешать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To put up to hang",
+     "ru": "повесить; вешать",
+     "ex": "I hung up my wash on the line."
+    },
+    {
+     "pos": "phrasal",
+     "def": "put a telephone receiver back in its cradle",
+     "ru": "положить трубку; класть трубку",
+     "ex": "When my mother started telling me to be careful over the phone, I threatened to hang up on her."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To keep delayed, suspended, held up, or stuck",
+     "ru": null
+    },
+    {
+     "pos": "phrasal",
+     "def": "To stop talking",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:take a look",
+   "en": "take a look",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "взглянуть; посмотреть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To examine or observe",
+     "ru": "взглянуть; посмотреть",
+     "ex": "Can you take a look at the engine to see what's wrong?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:native language",
+   "en": "native language",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "родной язык",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One's first language, learned in early childhood",
+     "ru": "родной язык"
+    },
+    {
+     "pos": "noun",
+     "def": "The language of a Native or Aboriginal people",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:to the point",
+   "en": "to the point",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "по делу",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Relevant or pertinent; succinct; specific",
+     "ru": "по делу",
+     "ex": "His letter was short and to the point."
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see to, point",
+     "ru": null,
+     "ex": "confident to the point of imperiousness"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:solar system",
+   "en": "solar system",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "солнечная система",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A solar system is made of planets moving around a star (a sun)",
+     "ru": "солнечная система"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:in order to",
+   "en": "in order to",
+   "pos": "conj",
+   "level": "B1",
+   "ru": "чтобы",
+   "senses": [
+    {
+     "pos": "conj",
+     "def": "before an infinitive: As a means of achieving the specified end; to",
+     "ru": "чтобы",
+     "ex": "In order to be fit, you've gotta train hard every day."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:as far as",
+   "en": "as far as",
+   "pos": "prep",
+   "level": "B1",
+   "ru": "до; насколько",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "Used other than figuratively or idiomatically: see as, far, as",
+     "ru": "до",
+     "ex": "as far as the next town"
+    },
+    {
+     "pos": "conj",
+     "def": "To the degree or extent that",
+     "ru": "насколько",
+     "ex": "as far as the eye can see"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:be silent",
+   "en": "be silent",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "молчать",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To refrain from speaking; to say nothing. (This entry is a translation hub.)",
+     "ru": "молчать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "talk",
+     "speak"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:take care of",
+   "en": "take care of",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "заботиться; позаботиться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To look after, to care for",
+     "ru": "заботиться; позаботиться",
+     "ex": "My elderly mother needs to be taken care of."
+    },
+    {
+     "pos": "phrase",
+     "def": "To deal with, handle",
+     "ru": "заниматься; заняться",
+     "ex": "Can somebody take care of the customers while I clean this mess?"
+    },
+    {
+     "pos": "phrase",
+     "def": "To kill",
+     "ru": "разобраться; разбираться"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nurse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:do you mind",
+   "en": "do you mind",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "не возражаете ли вы",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Used to politely ask someone for a favor",
+     "ru": "не возражаете ли вы",
+     "ex": "Do you mind if I turn on the radio?"
+    },
+    {
+     "pos": "phrase",
+     "def": "A rhetorical question used to inform someone that they are being intrusive or annoying",
+     "ru": null,
+     "ex": "Do you mind? I'm trying to work here!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:no matter what",
+   "en": "no matter what",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "несмотря ни на что; во что бы то ни стало",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Regardless; in any case; even in adverse circumstances",
+     "ru": "несмотря ни на что; во что бы то ни стало",
+     "ex": "This project will be finished by July no matter what."
+    },
+    {
+     "pos": "phrase",
+     "def": "Regardless of, in spite of, whatever",
+     "ru": null,
+     "ex": "I'm going running tomorrow no matter what the weather is doing."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:on the street",
+   "en": "on the street",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "на улице",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Without a home; without the means to afford good shelter",
+     "ru": "на улице",
+     "ex": "We haven't been able to pay rent for five months. Next month we'll be on the street."
+    },
+    {
+     "pos": "phrase",
+     "def": "In public, including daily life and the crime that sometimes occurs there",
+     "ru": null,
+     "ex": "At that time, a greenback was worth more on the street than it was at the foreign exchange office."
+    },
+    {
+     "pos": "phrase",
+     "def": "In actual practice, as opposed to in a laboratory, classroom, etc",
+     "ru": null,
+     "ex": "These students are eager to test their knowledge on the street instead of in the exam book."
+    },
+    {
+     "pos": "phrase",
+     "def": "Publicly known",
+     "ru": null,
+     "ex": "She put it on the street, so now everyone knows."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:for some reason",
+   "en": "for some reason",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "почему-то",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Expressing uncertainty for the cause or justification of some event or happening",
+     "ru": "почему-то"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

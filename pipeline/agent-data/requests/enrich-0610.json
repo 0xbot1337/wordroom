@@ -1,0 +1,779 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:abort",
+   "en": "abort",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "прервать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "terminate before completion",
+     "ru": "прервать"
+    },
+    {
+     "pos": "verb",
+     "def": "To end prematurely; to stop in the preliminary stages; to turn back",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To miscarry; to bring forth (non-living) offspring prematurely",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stop or fail at something in the preliminary stages",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An early termination of a mission, action, or procedure in relation to missiles or spacecraft; the craft making such a mission",
+     "ru": "аборт",
+     "ex": "We've had aborts on three of our last seven launches."
+    },
+    {
+     "pos": "noun",
+     "def": "An event in which a process is aborted",
+     "ru": null,
+     "ex": "We've had three aborts over the last two days."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "abortion",
+     "abortive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:streamline",
+   "en": "streamline",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "модернизировать; ускорять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To modernize",
+     "ru": "модернизировать; ускорять"
+    },
+    {
+     "pos": "verb",
+     "def": "When you streamline something, you make it into a shape that allows it to move through a fluid easily using little energy",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To simplify or organize a process in order to increase its efficiency",
+     "ru": "ускорять; рационализировать"
+    },
+    {
+     "pos": "noun",
+     "def": "A line that is tangent to the velocity of flow of a fluid; equivalent to the path of a specific particle in that flow",
+     "ru": "линия воздушного потока; линия обтекания"
+    },
+    {
+     "pos": "noun",
+     "def": "On a weather chart, a line that is tangent to the flow of the wind",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:swirl",
+   "en": "swirl",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "водоворот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A whirling eddy",
+     "ru": "водоворот"
+    },
+    {
+     "pos": "noun",
+     "def": "A swirl is something that is moving in a twisting or spiraling pattern",
+     "ru": "завиток"
+    },
+    {
+     "pos": "noun",
+     "def": "The upward rushing of a fish through the water to take the bait",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To twist or whirl, as an eddy",
+     "ru": null,
+     "ex": "I swirled my brush around in the paint."
+    },
+    {
+     "pos": "verb",
+     "def": "If something is swirling, it is move in a twisting or spiraling pattern",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "vortex",
+     "whirl"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:loophole",
+   "en": "loophole",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лазейка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loophole is a method of escape through the ambiguity in a rule or law that can be exploited",
+     "ru": "лазейка"
+    },
+    {
+     "pos": "noun",
+     "def": "A loophole is a slit in a castle wall",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you loophole a building, you prepare it for defense by preparing slits or holes to attack any invaders",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you loophole a rule, you exploit it by means of loopholes",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "slit"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:deflect",
+   "en": "deflect",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отклонять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make (something) deviate from its original path or position",
+     "ru": "отклонять"
+    },
+    {
+     "pos": "verb",
+     "def": "To deviate from an original path or position",
+     "ru": "отклоняться"
+    },
+    {
+     "pos": "verb",
+     "def": "To avoid addressing (questions, criticism, etc.)",
+     "ru": "уклониться; уклоняться",
+     "ex": "The Prime Minister deflected some increasingly pointed questions by claiming he had an appointment."
+    },
+    {
+     "pos": "verb",
+     "def": "To touch the ball, often unwittingly, after a shot or a sharp pass, thereby making it unpredictable for the other players",
+     "ru": null,
+     "ex": "The defender deflected the cross into his own net."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "avoid",
+     "avert"
+    ],
+    "ant": [],
+    "fam": [
+     "deflection"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:plight",
+   "en": "plight",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "состояние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dire or unfortunate situation",
+     "ru": "состояние"
+    },
+    {
+     "pos": "verb",
+     "def": "Specifically, to pledge (one's troth etc.) as part of a marriage ceremony",
+     "ru": "связывать обещанием"
+    },
+    {
+     "pos": "verb",
+     "def": "promise solemnly and formally",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "predicament"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:orchestrate",
+   "en": "orchestrate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "оркестровать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To compose or arrange orchestral music for a dramatic performance",
+     "ru": "оркестровать",
+     "ex": "Sergio Leone orchestrated \"The Good, the Bad and the Ugly\"."
+    },
+    {
+     "pos": "verb",
+     "def": "To arrange or direct diverse elements to achieve a desired effect",
+     "ru": "организовывать",
+     "ex": "Orchestrated histories are not fact-based."
+    },
+    {
+     "pos": "verb",
+     "def": "write an orchestra score for",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "orchestration",
+     "orchestra"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vertically",
+   "en": "vertically",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "вертикально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a vertical direction or position",
+     "ru": "вертикально",
+     "ex": "This story needs to be read vertically to be understood correctly."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "horizontally"
+    ],
+    "fam": [
+     "vertical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:groundbreaking",
+   "en": "groundbreaking",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "инаугурация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Groundbreaking is the point when the construction of something begins by digging into the ground",
+     "ru": "инаугурация"
+    },
+    {
+     "pos": "noun",
+     "def": "Groundbreaking is a ceremony to mark the beginning of construction",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If an idea is groundbreaking, it is innovative and was never done before",
+     "ru": null,
+     "ex": "The latest model includes several groundbreaking features and improvements."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ground"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:manpower",
+   "en": "manpower",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рабочая сила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Manpower is the total number of all available workers",
+     "ru": "рабочая сила",
+     "ex": "phased increases in manpower"
+    },
+    {
+     "pos": "noun",
+     "def": "The power exerted by a single person",
+     "ru": null,
+     "ex": "canals dug entirely by manpower"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "workforce",
+     "men",
+     "hands",
+     "personnel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heterosexual",
+   "en": "heterosexual",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "гетеросексуальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "sexually attracted to members of the opposite sex",
+     "ru": "гетеросексуальный"
+    },
+    {
+     "pos": "noun",
+     "def": "someone who is heterosexual",
+     "ru": "натурал; гетеросексуал"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hetero",
+     "straight"
+    ],
+    "ant": [
+     "homosexual",
+     "bisexual"
+    ],
+    "fam": [
+     "heterosexuality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:duly",
+   "en": "duly",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "правильно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a due, fit, or becoming manner; as it ought to be; suitably; properly",
+     "ru": "правильно",
+     "ex": "The citizen's concern was duly noted in the meeting minutes."
+    },
+    {
+     "pos": "adv",
+     "def": "Regularly; at the proper time",
+     "ru": "вовремя"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "appropriately",
+     "suitably",
+     "properly"
+    ],
+    "ant": [],
+    "fam": [
+     "unduly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:undocumented",
+   "en": "undocumented",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "недокументированный; без документов",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking instructions or reference material",
+     "ru": "недокументированный",
+     "ex": "Undocumented software can be very difficult to learn to use."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is undocumented, it does not have official documentation required to enter, live or work in a country",
+     "ru": null,
+     "ex": "undocumented immigrant"
+    },
+    {
+     "pos": "adj",
+     "def": "Not having official documents that provide identification, authorization, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "documented"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:squirt",
+   "en": "squirt",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "струя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small, quick stream; a jet",
+     "ru": "струя",
+     "ex": "a squirt of body lotion"
+    },
+    {
+     "pos": "noun",
+     "def": "An instrument from which a liquid is forcefully ejected in a small, quick stream",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The whole system of flow in the vicinity of a source",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A burst of noise",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to be ejected, in a rapid stream, from a narrow orifice",
+     "ru": "брызгать"
+    },
+    {
+     "pos": "verb",
+     "def": "To be thrown out, or ejected, in a rapid stream, from a narrow orifice",
+     "ru": null,
+     "ex": "The toothpaste squirted from the tube."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:elicit",
+   "en": "elicit",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "извлекать; вызывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To draw out, bring out, bring forth (something latent); to obtain information from someone or something",
+     "ru": "извлекать; вызывать",
+     "ex": "Fred wished to elicit the time of the meeting from Jane."
+    },
+    {
+     "pos": "verb",
+     "def": "call forth (emotions, feelings, and responses)",
+     "ru": "вызвать; вызывать"
+    },
+    {
+     "pos": "verb",
+     "def": "derive by reason",
+     "ru": "выявить; выявлять"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "evoke",
+     "fire",
+     "raise",
+     "kindle",
+     "provoke",
+     "arouse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chlorine",
+   "en": "chlorine",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хлор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chemical element (symbol Cl) with an atomic number of 17",
+     "ru": "хлор"
+    },
+    {
+     "pos": "noun",
+     "def": "A single atom of this element",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A chlorine-based bleach or disinfectant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "chloride"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:illicit",
+   "en": "illicit",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "незаконный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unlawful",
+     "ru": "незаконный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is illicit, it is not approved by law",
+     "ru": null,
+     "ex": "The bigamous marriage, while illicit, was not invalid."
+    },
+    {
+     "pos": "adj",
+     "def": "Breaking social norms",
+     "ru": "неположенный"
+    },
+    {
+     "pos": "noun",
+     "def": "A banned or unlawful item",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "unlawful",
+     "illegal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sterile",
+   "en": "sterile",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "стерильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Germless; free from all living or viable microorganisms",
+     "ru": "стерильный",
+     "ex": "a sterile kitchen table"
+    },
+    {
+     "pos": "adj",
+     "def": "incapable of reproducing",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Terse; lacking sentiment or emotional stimulation, as in a manner of speaking",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Fruitless, uninspiring, or unproductive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "infertile",
+     "barren"
+    ],
+    "ant": [
+     "fertile"
+    ],
+    "fam": [
+     "sterility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:illegitimate",
+   "en": "illegitimate",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "незаконный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Against the law; illegal",
+     "ru": "незаконный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not conforming to known principles, or established or accepted rules or standards",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Born to unmarried parents",
+     "ru": "незаконный; внебрачный",
+     "ex": "an illegitimate child"
+    },
+    {
+     "pos": "adj",
+     "def": "Not sanctioned by marriage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person born to unmarried parents",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make illegitimate",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unlawful",
+     "illicit",
+     "outlaw",
+     "invalid"
+    ],
+    "ant": [
+     "legitimate",
+     "valid",
+     "acceptable",
+     "legit"
+    ],
+    "fam": [
+     "legitimate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:correctional",
+   "en": "correctional",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "исправительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, pertaining to, or intended for correction",
+     "ru": "исправительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the imprisonment or rehabilitation of convicted criminals",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "correction"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

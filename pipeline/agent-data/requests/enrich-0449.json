@@ -1,0 +1,679 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:spare tire",
+   "en": "spare tire",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "запасное колесо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extra wheel carried as a replacement in case of a flat tyre",
+     "ru": "запасное колесо"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see spare, tire",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "excess fat around the waistline",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tone of voice",
+   "en": "tone of voice",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "тон голоса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality, manner, or way someone speaks",
+     "ru": "тон голоса"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tone",
+     "intonation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:private investigator",
+   "en": "private investigator",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "частный детектив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An agent detective hired by a private party for the purpose of investigation or evidence gathering",
+     "ru": "частный детектив"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "pi",
+     "private detective",
+     "operative",
+     "sherlock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:psychiatric hospital",
+   "en": "psychiatric hospital",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "психиатрическая больница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A medical facility specializing in inpatient mental health treatment",
+     "ru": "психиатрическая больница"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mental hospital",
+     "institution",
+     "asylum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:real estate agent",
+   "en": "real estate agent",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "агент по недвижимости; риелтор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An individual or company that acts in the sale, lease or maintenance of land, property, real estate, etc. for another",
+     "ru": "агент по недвижимости"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "estate agent",
+     "realtor"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unzip",
+   "en": "unzip",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "расстегнуть (молнию); распаковать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you unzip your pants, you open the zipper on your pants",
+     "ru": "расстегнуть (молнию)"
+    },
+    {
+     "pos": "verb",
+     "def": "open the zipper of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To restore (compressed data) to its original form, from a zip file",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:compression",
+   "en": "compression",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сжатие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an increase in the density of something",
+     "ru": "сжатие"
+    },
+    {
+     "pos": "noun",
+     "def": "The cycle of an internal combustion engine during which the fuel and air mixture is compressed",
+     "ru": "сжатие"
+    },
+    {
+     "pos": "noun",
+     "def": "Compression is act or process of reducing the amount of memory needed to store a piece of data",
+     "ru": "сжатие"
+    },
+    {
+     "pos": "noun",
+     "def": "The electronic process by which any sound's gain is automatically controlled",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "decompression"
+    ],
+    "fam": [
+     "compress"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unofficial",
+   "en": "unofficial",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неофициальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is unofficial is not approved by some authority",
+     "ru": "неофициальный"
+    },
+    {
+     "pos": "adj",
+     "def": "not officially established",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Implicitly true but withheld and/or contradicted by authority",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not listed in a national pharmacopeia etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "official"
+    ],
+    "fam": [
+     "unofficially"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:adequately",
+   "en": "adequately",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "адекватно; удовлетворительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done adequately, the result is good enough",
+     "ru": "адекватно; удовлетворительно"
+    },
+    {
+     "pos": "adv",
+     "def": "Sufficient to satisfy a requirement or meet a need; sufficiently; satisfactorily",
+     "ru": "удовлетворительно"
+    },
+    {
+     "pos": "adv",
+     "def": "Barely satisfactory or sufficient",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "inadequately"
+    ],
+    "fam": [
+     "adequate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:amplifier",
+   "en": "amplifier",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "усилитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An amplifier is an electronic device that increases the strength of a sound or signal",
+     "ru": "усилитель"
+    },
+    {
+     "pos": "noun",
+     "def": "electronic equipment that increases strength of signals passing through it",
+     "ru": "усилитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A lens that enlarges the field of vision",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An adverb that adds intensity, such as \"really\" or \"totally\"",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "amplify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ballad",
+   "en": "ballad",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "баллада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ballad is a slow, romantic song",
+     "ru": "баллада",
+     "ex": "The poet composed a ballad praising the heroic exploits of the fallen commander."
+    },
+    {
+     "pos": "noun",
+     "def": "A slow romantic song",
+     "ru": "романс; баллада",
+     "ex": "On Friday nights, the roller rink had a time-block called \"Lovers' Lap\" when they played nothing but ballads on the overhead speakers."
+    },
+    {
+     "pos": "verb",
+     "def": "To compose or sing ballads",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lay"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:catastrophic",
+   "en": "catastrophic",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "катастрофический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is catastrophic, it involves or causes a sudden great damage to something",
+     "ru": "катастрофический"
+    },
+    {
+     "pos": "adj",
+     "def": "Disastrous; ruinous",
+     "ru": "катастрофический; бедственный"
+    },
+    {
+     "pos": "adj",
+     "def": "From which recovery is impossible",
+     "ru": null,
+     "ex": "catastrophic failure"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "catastrophe",
+     "catastrophically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:playwright",
+   "en": "playwright",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "драматург",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who writes plays",
+     "ru": "драматург"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "play"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:oval",
+   "en": "oval",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "овальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having the shape of an oval",
+     "ru": "овальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to an ovum",
+     "ru": null,
+     "ex": "oval conceptions"
+    },
+    {
+     "pos": "noun",
+     "def": "A two-dimensional one",
+     "ru": "овал"
+    },
+    {
+     "pos": "noun",
+     "def": "A three-dimensional one",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "elliptical",
+     "elliptic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:recollection",
+   "en": "recollection",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "воспоминание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something recalled to the mind",
+     "ru": "воспоминание"
+    },
+    {
+     "pos": "noun",
+     "def": "A recollection is a memory that comes to mind",
+     "ru": null,
+     "ex": "Alas that distant event isn't within my recollection anymore."
+    },
+    {
+     "pos": "noun",
+     "def": "A spiritual retreat, especially one that is short",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "remembrance"
+    ],
+    "ant": [],
+    "fam": [
+     "recollect"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:valentine",
+   "en": "valentine",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "валентинка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An expression of affection, especially romantic affection, usually in the form of greeting card, gift, or message given the object of one's affection",
+     "ru": "валентинка",
+     "ex": "Such an extravagant valentine was unexpected."
+    },
+    {
+     "pos": "noun",
+     "def": "A person to whom a valentine is given or from whom it is received, especially on February 14th",
+     "ru": null,
+     "ex": "Won't you be my valentine?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:alcoholism",
+   "en": "alcoholism",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "алкоголизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If you suffer from alcoholism you drink too much alcohol and it causes you problems",
+     "ru": "алкоголизм",
+     "ex": "chronic alcoholism"
+    },
+    {
+     "pos": "noun",
+     "def": "Acute alcohol poisoning",
+     "ru": "алкогольное отравление"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "drunkenness"
+    ],
+    "ant": [],
+    "fam": [
+     "alcohol"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ambiguity",
+   "en": "ambiguity",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "двусмысленность; неясность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ambiguity means words or statements that are open to more than one interpretation or meaning",
+     "ru": "двусмысленность; неясность"
+    },
+    {
+     "pos": "noun",
+     "def": "Ambiguity is the state of being ambiguous",
+     "ru": null,
+     "ex": "His speech was made with such great ambiguity that neither supporter nor opponent could be certain of his true position."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ambiguous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pluck",
+   "en": "pluck",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "щипать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you pluck a guitar, violin etc., you pull a single string and then let it go to make a sound",
+     "ru": "щипать",
+     "ex": "Whereas a piano strikes the string, a harpsichord plucks it."
+    },
+    {
+     "pos": "verb",
+     "def": "pull or pull out sharply",
+     "ru": null,
+     "ex": "She plucked the phone from her bag and dialled."
+    },
+    {
+     "pos": "verb",
+     "def": "strip of feathers",
+     "ru": "ощипать; ощипывать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you pluck something from somewhere, you remove it with a quick movement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lungs, heart with trachea and often oesophagus removed from slaughtered animals",
+     "ru": "потроха"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of plucking or pulling sharply",
+     "ru": null,
+     "ex": "Those tiny birds are hardly worth the tedious pluck."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tweak"
+    ],
+    "ant": [],
+    "fam": [
+     "plucky"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:carnival",
+   "en": "carnival",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "карнавал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carnival is a festive occasion that has parades, special food and other entertainment",
+     "ru": "карнавал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of a number of festivals held just before the beginning of Lent",
+     "ru": null,
+     "ex": "Carnival of Brazil"
+    },
+    {
+     "pos": "noun",
+     "def": "A carnival is a traveling amusement park",
+     "ru": null,
+     "ex": "We all got to ride the merry-go-round when they brought their carnival to town."
+    },
+    {
+     "pos": "noun",
+     "def": "A gaudily chaotic situation",
+     "ru": null,
+     "ex": "a carnival of idiocy"
+    },
+    {
+     "pos": "verb",
+     "def": "To participate in a carnival",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move about playfully or wildly",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

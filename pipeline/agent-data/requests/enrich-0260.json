@@ -1,0 +1,768 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:sting",
+   "en": "sting",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "укус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sting is a bump on the skin, the result of being stung",
+     "ru": "укус",
+     "ex": "Look at this nasty hornet sting: it's turned blue!"
+    },
+    {
+     "pos": "noun",
+     "def": "A puncture made by an insect or arachnid in an attack, usually including the injection of venom",
+     "ru": "укус насекомого",
+     "ex": "She died from a bee sting."
+    },
+    {
+     "pos": "noun",
+     "def": "A sharp, localized pain primarily on the epidermis",
+     "ru": null,
+     "ex": "That plant will give a little sting if you touch it."
+    },
+    {
+     "pos": "noun",
+     "def": "A sting is a pointed item at the rear of an insect, for defence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To sting means to inject venom with a stinger",
+     "ru": "ужалить; жалить",
+     "ex": "A mosquito stung me on the arm."
+    },
+    {
+     "pos": "verb",
+     "def": "cause an emotional pain, as if by stinging",
+     "ru": "чувствовать боль; причинять боль",
+     "ex": "My eyes are stinging from the chopped onions."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stinger",
+     "stingy",
+     "stingray"
+    ],
+    "coll": [
+     "bee sting",
+     "take the sting out of something",
+     "painful sting"
+    ]
+   }
+  },
+  {
+   "key": "B2:vinyl",
+   "en": "vinyl",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "винил",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a univalent chemical radical derived from ethylene",
+     "ru": "винил"
+    },
+    {
+     "pos": "noun",
+     "def": "shiny and tough and flexible plastic; used especially for floor coverings",
+     "ru": "винил"
+    },
+    {
+     "pos": "noun",
+     "def": "A phonograph record",
+     "ru": "пластинка; виниловая пластинка"
+    },
+    {
+     "pos": "noun",
+     "def": "Phonograph records as a medium",
+     "ru": null,
+     "ex": "Many DJs prefer vinyl to CDs."
+    },
+    {
+     "pos": "adj",
+     "def": "Containing the vinyl radical",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made of polyvinyl chloride",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heavy vinyl"
+    ]
+   }
+  },
+  {
+   "key": "B2:decree",
+   "en": "decree",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "декрет; указ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An edict or law",
+     "ru": "декрет; указ"
+    },
+    {
+     "pos": "noun",
+     "def": "The judicial decision in a litigated cause rendered by a court of equity",
+     "ru": "постановление"
+    },
+    {
+     "pos": "noun",
+     "def": "The determination of a cause in a court of admiralty or court of probate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A predetermination made by God; an act of providence",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "issue a decree",
+     "ru": "издавать приказ",
+     "ex": "A court decrees a restoration of property."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "edict",
+     "order",
+     "fiat"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "final decree",
+     "decree absolute",
+     "consent decree"
+    ]
+   }
+  },
+  {
+   "key": "B2:ammunition",
+   "en": "ammunition",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "боеприпасы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Articles used in charging firearms and ordnance of all kinds; as powder, balls, shot, shells, percussion caps, rockets, etc",
+     "ru": "боеприпасы"
+    },
+    {
+     "pos": "noun",
+     "def": "Arguments and information that can be used against the other party in a conflict",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To supply with ammunition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ammo"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "live ammunition",
+     "ammunition belt"
+    ]
+   }
+  },
+  {
+   "key": "B2:confidential",
+   "en": "confidential",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "конфиденциальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is confidential, then it is private or meant to be kept a secret",
+     "ru": "конфиденциальный",
+     "ex": "The newspaper claims a leaked confidential report by the government admits to problems with corrupt MPs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "secret",
+     "private",
+     "classified",
+     "privileged"
+    ],
+    "ant": [
+     "public"
+    ],
+    "fam": [
+     "confidence",
+     "confidentiality",
+     "confidentially"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:humidity",
+   "en": "humidity",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "влажность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The humidity is how much water vapor is in the air",
+     "ru": "влажность",
+     "ex": "The high humidity made the air feel sticky and hot."
+    },
+    {
+     "pos": "noun",
+     "def": "The amount of water vapour in the air",
+     "ru": "влажность",
+     "ex": "Plants in the greenhouse thrive in constant humidity."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "humid"
+    ],
+    "coll": [
+     "relative humidity"
+    ]
+   }
+  },
+  {
+   "key": "B2:confined",
+   "en": "confined",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "ограниченный; тесный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something or someone is confined, it is not free to move about",
+     "ru": "ограниченный; тесный",
+     "ex": "Mia was confined to her bedroom after suffering a broken leg."
+    },
+    {
+     "pos": "adj",
+     "def": "In a childbed",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Limited; narrow; restricted",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "invasive"
+    ],
+    "fam": [],
+    "coll": [
+     "confined space"
+    ]
+   }
+  },
+  {
+   "key": "B2:snatch",
+   "en": "snatch",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "выхватить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you snatch something from a person, you take it from them in a quick and rude way",
+     "ru": "выхватить",
+     "ex": "He snatched up the phone."
+    },
+    {
+     "pos": "verb",
+     "def": "To steal",
+     "ru": "стащить",
+     "ex": "Someone has just snatched my purse!"
+    },
+    {
+     "pos": "verb",
+     "def": "To attempt to seize something suddenly",
+     "ru": null,
+     "ex": "to snatch at a rope"
+    },
+    {
+     "pos": "verb",
+     "def": "To take or seize hastily, abruptly, or without permission or ceremony",
+     "ru": null,
+     "ex": "to snatch a kiss"
+    },
+    {
+     "pos": "noun",
+     "def": "A snatch is a quick grab or catch",
+     "ru": "рывок",
+     "ex": "The leftfielder makes a nice snatch to end the inning."
+    },
+    {
+     "pos": "noun",
+     "def": "A short period",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "snap"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hashtag",
+   "en": "hashtag",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "метка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A metadata tag, signaled by a preceding hash sign (#), used to label content",
+     "ru": "метка"
+    },
+    {
+     "pos": "noun",
+     "def": "The hash sign itself, especially when used as part of a hashtag",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you hashtag a message, you label it with a hashtag",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rabbi",
+   "en": "rabbi",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "раввин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A Jewish scholar or teacher of halacha (Jewish law), capable of making halachic decisions",
+     "ru": "раввин"
+    },
+    {
+     "pos": "noun",
+     "def": "A Jew who is the leader or is qualified to be the leader of a Jewish congregation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "rabbinic",
+     "rabbinical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:mare",
+   "en": "mare",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кобыла",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mare is a female horse",
+     "ru": "кобыла"
+    },
+    {
+     "pos": "noun",
+     "def": "A large, dark plain, which may have the appearance of a sea, such as those on the Moon",
+     "ru": "море"
+    },
+    {
+     "pos": "noun",
+     "def": "A nightmare; a frustrating or terrible experience",
+     "ru": null,
+     "ex": "I'm having a complete mare today."
+    },
+    {
+     "pos": "noun",
+     "def": "On Saturn's moon Titan, any of several lakes which are large expanses of what is thought to be liquid hydrocarbons",
+     "ru": null,
+     "ex": "Kraken Mare (a lake of liquid hydrocarbons on Titan which is slightly larger than the Caspian Sea)"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sea"
+    ],
+    "ant": [
+     "stallion",
+     "stud",
+     "filly",
+     "gelding"
+    ],
+    "fam": [],
+    "coll": [
+     "flying mare",
+     "wooden mare",
+     "stud mare",
+     "brown mare",
+     "mare and foal"
+    ]
+   }
+  },
+  {
+   "key": "B2:armor",
+   "en": "armor",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "доспехи; броня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Armor may be used to describe the hard protective layer of an animal's body",
+     "ru": "доспехи; броня"
+    },
+    {
+     "pos": "noun",
+     "def": "Armor is something you wear to protect your body",
+     "ru": "панцирь"
+    },
+    {
+     "pos": "noun",
+     "def": "A tank, or other heavy mobile assault vehicle",
+     "ru": "ББМ; боевая бронированная машина"
+    },
+    {
+     "pos": "noun",
+     "def": "protective covering made of metal and used in combat",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "equip with armor",
+     "ru": "бронировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide something with an analogous form of protection",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "armour",
+     "horn"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dissertation",
+   "en": "dissertation",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "диссертация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dissertation is a part of research on small basic to reach the doctoral degree",
+     "ru": "диссертация",
+     "ex": "write a dissertation"
+    },
+    {
+     "pos": "noun",
+     "def": "A lengthy lecture on a subject; a treatise; a discourse; a sermon",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "thesis"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "doctoral dissertation",
+     "all but dissertation"
+    ]
+   }
+  },
+  {
+   "key": "B2:answer for",
+   "en": "answer for",
+   "pos": "phrasal",
+   "level": "B1+",
+   "ru": "отвечать за",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To be held responsible for; to take the blame for something",
+     "ru": "отвечать за",
+     "ex": "The mayor will be answering for his crimes for many years."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To guarantee",
+     "ru": null,
+     "ex": "I will answer for his debt, if he can't pay on the day."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To vouch for (someone); to attest to the character of (someone)",
+     "ru": null,
+     "ex": "She's known me for years, and she's always answered for me!"
+    },
+    {
+     "pos": "phrasal",
+     "def": "Used other than figuratively or idiomatically: see answer, for",
+     "ru": null,
+     "ex": "I don't know the answer to that, so I'm going to let my lawyer answer for me."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "account"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:greed",
+   "en": "greed",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "алчность; жадность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "excessive desire to acquire or possess more (especially more material wealth) than one needs or deserves",
+     "ru": "алчность; жадность",
+     "ex": "His greed was his undoing."
+    },
+    {
+     "pos": "verb",
+     "def": "To desire in a greedy manner, or to act on such a desire",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To play greedily or aggressively in a high-risk, high-reward scenario",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "charity"
+    ],
+    "fam": [
+     "greedy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:out of time",
+   "en": "out of time",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "не ко времени",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Too soon or too late",
+     "ru": "не ко времени"
+    },
+    {
+     "pos": "phrase",
+     "def": "Without any time left",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "Not keeping time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "in time"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unfinished",
+   "en": "unfinished",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "незаконченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is unfinished, it has not been completed or finished",
+     "ru": "незаконченный",
+     "ex": "unfinished furniture"
+    },
+    {
+     "pos": "adj",
+     "def": "Not completed; unresolved",
+     "ru": null,
+     "ex": "unfinished business"
+    },
+    {
+     "pos": "adj",
+     "def": "lacking a surface finish such as paint",
+     "ru": null,
+     "ex": "unfinished basement"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "incomplete"
+    ],
+    "ant": [
+     "finished",
+     "painted",
+     "polished",
+     "coated"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in shape",
+   "en": "in shape",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "в форме",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In a good state of physical fitness or bodily appearance",
+     "ru": "в форме",
+     "ex": "I hope to get in shape for summer swimsuit season."
+    },
+    {
+     "pos": "phrase",
+     "def": "In good condition, repair; in a good state",
+     "ru": null,
+     "ex": "I guess I'd better get my room in shape if I have guests."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ad-free",
+   "en": "ad-free",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "без рекламы",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "containing no advertisements",
+     "ru": "без рекламы"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:warm-up",
+   "en": "warm-up",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "разминка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short activity that prepares you for a lesson, performance or exercise",
+     "ru": "разминка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

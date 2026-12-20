@@ -1,0 +1,620 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:blooper",
+   "en": "blooper",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "ляп; оплошность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blunder, an error",
+     "ru": "ляп; оплошность"
+    },
+    {
+     "pos": "noun",
+     "def": "A filmed or videotaped outtake that has recorded an amusing accident or mistake",
+     "ru": "неудачный дубль; киноляп"
+    },
+    {
+     "pos": "noun",
+     "def": "A gaff-rigged fore-and-aft sail set from and aft of the aftmost mast of a square-rigged ship; a spanker",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "blunder",
+     "boner",
+     "bungle",
+     "botch"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fluorine",
+   "en": "fluorine",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "фтор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An atom of this element",
+     "ru": "фтор"
+    },
+    {
+     "pos": "noun",
+     "def": "Fluorine is a yellow gas that has an atomic number of 9 and the symbol F",
+     "ru": null,
+     "ex": "an octahedron of fluorines"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fluoride"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:putrid",
+   "en": "putrid",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "гнилой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is putrid, it is rotting or decaying",
+     "ru": "гнилой",
+     "ex": "putrid flesh; putrid matter; putrid meat"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or attended by putrefaction",
+     "ru": null,
+     "ex": "a putrid sore; putrid odor"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is putrid, it is disgusting",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Totally objectionable",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:animus",
+   "en": "animus",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "вражда; неприязнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A feeling of enmity, animosity or ill will",
+     "ru": "вражда; неприязнь"
+    },
+    {
+     "pos": "noun",
+     "def": "The masculine aspect of the feminine psyche or personality",
+     "ru": "анимус"
+    },
+    {
+     "pos": "noun",
+     "def": "The basic impulses and instincts which govern one's actions",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Intention, motivation (of a legal person)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "bad blood",
+     "animosity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:untoward",
+   "en": "untoward",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "вредный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unfavourable, adverse, or disadvantageous",
+     "ru": "вредный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unruly, troublesome; not easily guided",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Unseemly, improper",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "adverse",
+     "indecent",
+     "unseemly",
+     "unbecoming",
+     "unfortunate",
+     "inconvenient"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:delectable",
+   "en": "delectable",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "аппетитный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a food is delectable, it is delicious",
+     "ru": "аппетитный"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is delectable",
+     "ru": "лакомство"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "delicious",
+     "yummy",
+     "luscious",
+     "scrumptious"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:overzealous",
+   "en": "overzealous",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "чрезмерно усердный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is overzealous, they are too enthusiastic",
+     "ru": "чрезмерно усердный",
+     "ex": "With his overzealous attempts to impress, he only managed to annoy her."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "fanatic",
+     "rabid",
+     "fanatical"
+    ],
+    "ant": [],
+    "fam": [
+     "zealous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:serif",
+   "en": "serif",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "засечка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a short line at the end of the main strokes of a character",
+     "ru": "засечка"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a typeface, provided with serifs",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:outbid",
+   "en": "outbid",
+   "pos": "verb",
+   "level": "C2+",
+   "ru": "перебить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To bid more than (somebody else) in an auction",
+     "ru": "перебить"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:interventionist",
+   "en": "interventionist",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "интервент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A physician who performs minimally invasive procedures using imaging guidance",
+     "ru": "интервент"
+    },
+    {
+     "pos": "noun",
+     "def": "One who practices or defends interventionism",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to interventionism, or an advocate thereof",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "intervention"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:quasar",
+   "en": "quasar",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "квазар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extragalactic object, starlike in appearance, that is among the most luminous and (putatively) the most distant objects in the universe",
+     "ru": "квазар"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cranium",
+   "en": "cranium",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "черепная коробка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The cranium of the skull is made up of the bones enclosing the brain, but not including the bones of the face or jaw",
+     "ru": "черепная коробка"
+    },
+    {
+     "pos": "noun",
+     "def": "The upper portion of the skull, including the neurocranium and facial bones, but not including the jawbone (mandible)",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cranial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:humongous",
+   "en": "humongous",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "огромный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of an extremely large size",
+     "ru": "огромный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "banging",
+     "whopping",
+     "huge",
+     "enormous"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:apropos",
+   "en": "apropos",
+   "pos": "adv",
+   "level": "C2+",
+   "ru": "кстати",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "By the way",
+     "ru": "кстати"
+    },
+    {
+     "pos": "adv",
+     "def": "at an opportune time",
+     "ru": "кстати; вовремя"
+    },
+    {
+     "pos": "adv",
+     "def": "To the purpose; appropriately",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "of an appropriate or pertinent nature",
+     "ru": "подходящий; уместный"
+    },
+    {
+     "pos": "adj",
+     "def": "By the way, incidental",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Regarding, concerning, in regard to, on the subject of",
+     "ru": "кстати"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "timely"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:globular",
+   "en": "globular",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "шаровой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having the shape of a sphere or ball",
+     "ru": "шаровой"
+    },
+    {
+     "pos": "adj",
+     "def": "Comprising globules",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A globular cluster",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "global",
+     "spherical"
+    ],
+    "ant": [],
+    "fam": [
+     "globe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:squalor",
+   "en": "squalor",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "грязь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Squalor is a lot of dirt or deterioration because of poverty or lack of care",
+     "ru": "грязь"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vim",
+   "en": "vim",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "мощь; сила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Ready vitality and vigour",
+     "ru": "мощь; сила"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "energy",
+     "vitality"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dauntless",
+   "en": "dauntless",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "неустрашимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "invulnerable to fear or intimidation",
+     "ru": "неустрашимый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "fearless",
+     "intrepid",
+     "brave",
+     "hardy",
+     "audacious",
+     "daredevil"
+    ],
+    "ant": [
+     "timid"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:threefold",
+   "en": "threefold",
+   "pos": "adj",
+   "level": "C2+",
+   "ru": "тройной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Triple",
+     "ru": "тройной"
+    },
+    {
+     "pos": "adj",
+     "def": "A threefold is three times the amount of something",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "by a factor of three",
+     "ru": "трижды; троекратно"
+    },
+    {
+     "pos": "noun",
+     "def": "An algebraic variety of dimension 3",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "triple"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:interdependence",
+   "en": "interdependence",
+   "pos": "noun",
+   "level": "C2+",
+   "ru": "взаимозависимость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The condition of being interdependent",
+     "ru": "взаимозависимость"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "interdependent"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

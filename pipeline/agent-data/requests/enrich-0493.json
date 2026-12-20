@@ -1,0 +1,706 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:well-paid",
+   "en": "well-paid",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "высокооплачиваемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Adequately paid; receiving sufficient to liberal compensation for work",
+     "ru": "высокооплачиваемый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "well"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stand by",
+   "en": "stand by",
+   "pos": "phrasal",
+   "level": "B2+",
+   "ru": "стоять за",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "be loyal to",
+     "ru": "стоять за",
+     "ex": "Even though money is scarce sometimes, Ann stands by her decision to be a full-time mother."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To wait in expectation of some event; to be ready",
+     "ru": null,
+     "ex": "Please stand by for more instructions."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To support; to continue to support despite things being bad",
+     "ru": "поддерживать",
+     "ex": "They stood by us all along and it's awesome to see them out here to support us today."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To do nothing. To be inactive in a situation",
+     "ru": "бездействовать",
+     "ex": "I can't simply stand by and watch you ruin your life."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "standby"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:promotional",
+   "en": "promotional",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "реклама",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is promotional, it is of or about a promotion",
+     "ru": "реклама",
+     "ex": "Collect five promotional vouchers to claim your prize."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to promotion to a post of higher status",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An advertising promotion",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "promotion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:voucher",
+   "en": "voucher",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ваучер; купон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A voucher is a special piece of paper which can be used to get discounts on products",
+     "ru": "ваучер; купон",
+     "ex": "a voucher for a free kettle"
+    },
+    {
+     "pos": "noun",
+     "def": "A receipt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who or that which vouches",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A copy of a published advertisement sent by the agency to the client as proof of publication",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To establish the authenticity of; to vouch for",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide a vouch for (an expenditure)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "coupon"
+    ],
+    "ant": [],
+    "fam": [
+     "vouch"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:contamination",
+   "en": "contamination",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "загрязнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Contamination is the act or process of making something dangerous or toxic by introducing impurities",
+     "ru": "загрязнение"
+    },
+    {
+     "pos": "noun",
+     "def": "Something which contaminates",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A process whereby words with related meanings come to have similar sounds",
+     "ru": "контаминация"
+    },
+    {
+     "pos": "noun",
+     "def": "The influence of one form (often from a foreign language) on the historical development of another form to which it may be related in meaning",
+     "ru": "контаминация"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "taint",
+     "pollution"
+    ],
+    "ant": [
+     "decontamination"
+    ],
+    "fam": [
+     "contaminate",
+     "decontamination"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hater",
+   "en": "hater",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ненавистник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who hates",
+     "ru": "ненавистник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "fan",
+     "lover"
+    ],
+    "fam": [
+     "hate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unused",
+   "en": "unused",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "неиспользованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not used",
+     "ru": "неиспользованный",
+     "ex": "I have two unused vouchers for a free meal."
+    },
+    {
+     "pos": "adj",
+     "def": "Not accustomed (to), unfamiliar with",
+     "ru": "непривыкший",
+     "ex": "I am unused to the dark nights of the countryside."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fresh",
+     "new",
+     "virgin",
+     "mint",
+     "pristine"
+    ],
+    "ant": [
+     "used",
+     "old",
+     "secondhand"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fetish",
+   "en": "fetish",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "фетиш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sexual fixation to or arousal at something abnormally sexual or non-sexual, such as an object or a non-sexual part of the body",
+     "ru": "фетиш",
+     "ex": "I know a guy who has a foot fetish."
+    },
+    {
+     "pos": "noun",
+     "def": "a charm superstitiously believed to embody magical powers",
+     "ru": "амулет; фетиш"
+    },
+    {
+     "pos": "noun",
+     "def": "excessive or irrational devotion to some activity",
+     "ru": "кумир; фетиш",
+     "ex": "He has been talking about the same topic for hours on end, I suspect he may have a fetish"
+    },
+    {
+     "pos": "noun",
+     "def": "A recurrent theme of a specific thing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "kink"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sitcom",
+   "en": "sitcom",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ситком",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sitcom is a TV program with a group of characters in funny situations",
+     "ru": "ситком"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:associated",
+   "en": "associated",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "относящийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Connected with something or another person",
+     "ru": "относящийся",
+     "ex": "closely associated"
+    },
+    {
+     "pos": "adj",
+     "def": "Connected or amalgamated with another company",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "associate",
+     "allied"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:capitalize",
+   "en": "capitalize",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "писать прописными буквами; извлекать выгоду",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "In capitalize words when writing, you write the words in capital letters",
+     "ru": "писать прописными буквами; извлекать выгоду",
+     "ex": "In German, all nouns are capitalized."
+    },
+    {
+     "pos": "verb",
+     "def": "To seize, as an opportunity; to obtain a benefit from; to invest on something profitable",
+     "ru": "воспользоваться; извлекать выгоду"
+    },
+    {
+     "pos": "verb",
+     "def": "draw advantages from",
+     "ru": null,
+     "ex": "The home team took several shots on goal but was unable to capitalize until late in the game."
+    },
+    {
+     "pos": "verb",
+     "def": "If you capitalize for something, you contribute or acquire money or other resources for it",
+     "ru": null,
+     "ex": "Some states require proof that a new venture is properly capitalized before the state will issue a certificate of incorporation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "capital",
+     "capitalization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:seriousness",
+   "en": "seriousness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "серьёзность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality of being serious",
+     "ru": "серьёзность"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sincerity",
+     "sobriety"
+    ],
+    "ant": [
+     "levity"
+    ],
+    "fam": [
+     "serious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:illustrator",
+   "en": "illustrator",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "иллюстратор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An illustrator is a person who draws illustrations in books or magazines)",
+     "ru": "иллюстратор",
+     "ex": "Mary is one of the best illustrators of children's books in the country."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "illustrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:carbohydrate",
+   "en": "carbohydrate",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "углевод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carbohydrate is made up of carbon, hydrogen and oxygen. They are made by plants and are the main source of energy for animals",
+     "ru": "углевод",
+     "ex": "These microbes are primarily responsible for breaking down cellulose and other carbohydrates into volatile fatty acids (VFAs)."
+    },
+    {
+     "pos": "noun",
+     "def": "Any food rich in starch or other carbohydrates",
+     "ru": null,
+     "ex": "I'm cutting down on carbohydrates like bread and pasta."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sugar"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ballroom",
+   "en": "ballroom",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "танцевальный зал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ballroom is a large room used for dancing",
+     "ru": "танцевальный зал"
+    },
+    {
+     "pos": "noun",
+     "def": "A ballroom dance is a type of dance done in pairs",
+     "ru": "бальный танец"
+    },
+    {
+     "pos": "verb",
+     "def": "To take part in ballroom dancing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "ball"
+    ],
+    "coll": [
+     "ballroom dancing"
+    ]
+   }
+  },
+  {
+   "key": "C1:cider",
+   "en": "cider",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сидр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A beverage made from the juice of apples or other fruit. It often, but not always, is alcoholic",
+     "ru": "сидр"
+    },
+    {
+     "pos": "noun",
+     "def": "A non-alcoholic, lemon-lime flavored carbonated beverage",
+     "ru": "яблочный сок"
+    },
+    {
+     "pos": "noun",
+     "def": "This or any similar alcoholic drink made from similar fruit, such as pears",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a beverage made from juice pressed from apples",
+     "ru": null,
+     "ex": "I picked up a jug of cider for the kids."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:housing",
+   "en": "housing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "жильё",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Residences, collectively",
+     "ru": "жильё",
+     "ex": "She lives in low-income housing."
+    },
+    {
+     "pos": "noun",
+     "def": "A mechanical component's container or covering",
+     "ru": "футляр; кожух",
+     "ex": "The gears were grinding against their housing."
+    },
+    {
+     "pos": "noun",
+     "def": "The activity of enclosing something or providing a residence for someone",
+     "ru": null,
+     "ex": "Housing of homeless families is a priority."
+    },
+    {
+     "pos": "noun",
+     "def": "A cover or cloth for a horse's saddle, as an ornamental or military appendage; a saddlecloth; a horse cloth; in plural, trappings",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "house"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:relentless",
+   "en": "relentless",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "безжалостный; упорный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unrelenting or unyielding in severity",
+     "ru": "безжалостный; упорный"
+    },
+    {
+     "pos": "adj",
+     "def": "Steady and persistent; unremitting",
+     "ru": "упорный; неослабевающий"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unrelenting",
+     "grim",
+     "stern",
+     "unforgiving",
+     "ruthless"
+    ],
+    "ant": [],
+    "fam": [
+     "relentlessly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:botanical",
+   "en": "botanical",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "ботанический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is botanical, it is related to botany, the study of plants",
+     "ru": "ботанический",
+     "ex": "a botanical system"
+    },
+    {
+     "pos": "noun",
+     "def": "Something derived from a botanical, especially herbal, source",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "botanic"
+    ],
+    "ant": [],
+    "fam": [
+     "botany"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reload",
+   "en": "reload",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "перезарядить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reload something, you load it again",
+     "ru": "перезарядить"
+    },
+    {
+     "pos": "verb",
+     "def": "To refresh a copy of a program etc. in memory or of a web page etc. on screen",
+     "ru": "обновлять; перезагружать"
+    },
+    {
+     "pos": "verb",
+     "def": "To load a gun again; or recharge a used cartridge",
+     "ru": "перезаряжать"
+    },
+    {
+     "pos": "verb",
+     "def": "To replay music in a DJ set",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The process by which something is reloaded",
+     "ru": null,
+     "ex": "Each reload of the weapon took about 30 seconds."
+    },
+    {
+     "pos": "noun",
+     "def": "An ammunition cartridge prepared from previously fired ammunition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "recharge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

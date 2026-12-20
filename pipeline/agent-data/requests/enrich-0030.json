@@ -1,0 +1,1197 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:map",
+   "en": "map",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "карта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A visual representation of an area, whether real or imaginary, showing the relative positions of places and other features",
+     "ru": "карта",
+     "ex": "a map of Australia, a map of Lilliput"
+    },
+    {
+     "pos": "noun",
+     "def": "A graphical or logical representation of any structure or system, showing the positions of or relationships between its components",
+     "ru": null,
+     "ex": "a map of the Earth's magnetic field"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various nymphalid butterflies of the genera Araschnia (especially, Araschnia levana) and Cyrestis, having map-like markings on the wings",
+     "ru": "пестрокрыльница изменчивая"
+    },
+    {
+     "pos": "noun",
+     "def": "An imaginary or fictional area, often predefined and confined, where a game or a session thereof takes place",
+     "ru": null,
+     "ex": "I don't want to play this map again!"
+    },
+    {
+     "pos": "verb",
+     "def": "If you map something, you create a visual representation of it",
+     "ru": null,
+     "ex": "This large atlas maps the whole world in very great detail."
+    },
+    {
+     "pos": "verb",
+     "def": "To create a map of; to examine or survey in order to gather information for a map",
+     "ru": null,
+     "ex": "The team is mapping the route of the new railway line."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "plan",
+     "chart"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "road map",
+     "map maker",
+     "relief map",
+     "sketch map",
+     "draw a map",
+     "subway map",
+     "treasure map",
+     "accurate map"
+    ]
+   }
+  },
+  {
+   "key": "A1:fat",
+   "en": "fat",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "толстый; жирный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Carrying more fat than usual on one's body; plump; not lean or thin",
+     "ru": "толстый; жирный",
+     "ex": "The fat man had problems going through the door."
+    },
+    {
+     "pos": "adj",
+     "def": "Thick; large",
+     "ru": "толстый",
+     "ex": "The fat wallets of the men from the city brought joy to the peddlers."
+    },
+    {
+     "pos": "adj",
+     "def": "Bountiful",
+     "ru": "доходный; обильный"
+    },
+    {
+     "pos": "adj",
+     "def": "Bulbous; rotund",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Fat is animal tissue with a high oil content",
+     "ru": "жир; сало",
+     "ex": "Mammals that hibernate have plenty of fat to keep them warm during the winter."
+    },
+    {
+     "pos": "noun",
+     "def": "a soft greasy substance occurring in organic tissue and consisting of a mixture of lipids (mostly triglycerides)",
+     "ru": "жир"
+    },
+    {
+     "pos": "verb",
+     "def": "To hit (a golf ball) with a fat shot",
+     "ru": "толстеть"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "obese",
+     "chubby",
+     "plump"
+    ],
+    "ant": [
+     "thin",
+     "slim",
+     "skinny",
+     "slender"
+    ],
+    "fam": [
+     "fatness",
+     "fatty"
+    ],
+    "coll": [
+     "too fat",
+     "fat woman",
+     "saturated fats",
+     "fat cells",
+     "fat free",
+     "fat chance",
+     "fat content"
+    ]
+   }
+  },
+  {
+   "key": "A1:hide",
+   "en": "hide",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "прятать; спрятать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you hide something, you put it where others will not find it",
+     "ru": "прятать; спрятать",
+     "ex": "He hides his magazines under the bed."
+    },
+    {
+     "pos": "verb",
+     "def": "When you hide, you go where others will not find you",
+     "ru": "спрятаться; прятаться",
+     "ex": "You can run, but you can't hide!"
+    },
+    {
+     "pos": "verb",
+     "def": "To beat with a whip made from hide",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The skin of an animal is its hide",
+     "ru": "кожа; шкура"
+    },
+    {
+     "pos": "noun",
+     "def": "One's own life or personal safety, especially when in peril",
+     "ru": null,
+     "ex": "to save his own hide"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "veil",
+     "conceal",
+     "bury",
+     "disguise",
+     "occult",
+     "secrete"
+    ],
+    "ant": [
+     "show",
+     "reveal",
+     "expose",
+     "disclose"
+    ],
+    "fam": [
+     "hiding",
+     "hideout",
+     "hideaway"
+    ],
+    "coll": [
+     "hide out",
+     "hide behind",
+     "hide from",
+     "hide under",
+     "hide somewhere",
+     "hide your feelings",
+     "hide the gold",
+     "hide your anger"
+    ]
+   }
+  },
+  {
+   "key": "A1:boat",
+   "en": "boat",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "лодка; катер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boat is a vehicle used to travel on water",
+     "ru": "лодка; катер",
+     "ex": "We can't get everything in the boat. We'll leave this stuff behind."
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel used to store the incense to be burned during a service; an incense boat",
+     "ru": "лодка; шлюпка"
+    },
+    {
+     "pos": "noun",
+     "def": "A submarine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shallow jug used to serve sauces or other liquid foods",
+     "ru": null,
+     "ex": "a stone boat; a gravy boat"
+    },
+    {
+     "pos": "verb",
+     "def": "To travel by boat",
+     "ru": null,
+     "ex": "to boat goods"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ship",
+     "craft",
+     "vessel"
+    ],
+    "ant": [],
+    "fam": [
+     "boater",
+     "boathouse"
+    ],
+    "coll": [
+     "sea boat",
+     "boat club",
+     "boat deck",
+     "row boat",
+     "fishing boat",
+     "rock the boat",
+     "small boat",
+     "in the same boat",
+     "miss the boat",
+     "gravy boat"
+    ]
+   }
+  },
+  {
+   "key": "A1:wonderful",
+   "en": "wonderful",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "чудесный; замечательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something wonderful is exciting, excellent, and creates feelings of wonder",
+     "ru": "чудесный; замечательный",
+     "ex": "They served a wonderful six-course meal."
+    },
+    {
+     "pos": "adj",
+     "def": "Tending to excite wonder; surprising, extraordinary",
+     "ru": null,
+     "ex": "His delusion was not wonderful, but most natural."
+    },
+    {
+     "pos": "adv",
+     "def": "Exceedingly, to a great extent",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "grand",
+     "fantastic",
+     "terrific",
+     "marvelous",
+     "wondrous",
+     "tremendous"
+    ],
+    "ant": [
+     "terrible",
+     "awful",
+     "horrible",
+     "disgusting"
+    ],
+    "fam": [
+     "wonderfulness",
+     "wonder",
+     "wonderfully"
+    ],
+    "coll": [
+     "wonderful time",
+     "wonderful idea",
+     "wonderful job",
+     "wonderful thing",
+     "wonderful day",
+     "wonderful food",
+     "wonderful holiday",
+     "wonderful news"
+    ]
+   }
+  },
+  {
+   "key": "A1:healthy",
+   "en": "healthy",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "здоровый; полезный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Enjoying good health; free from disease or disorder",
+     "ru": "здоровый; полезный",
+     "ex": "He was father to three healthy kids."
+    },
+    {
+     "pos": "adj",
+     "def": "Healthy things leads to better health",
+     "ru": "здоровый; полезный",
+     "ex": "A healthy diet can help to maintain proper weight."
+    },
+    {
+     "pos": "adj",
+     "def": "Evincing health",
+     "ru": "здоровый",
+     "ex": "Her face had a healthy glow."
+    },
+    {
+     "pos": "adj",
+     "def": "Significant, hefty; beneficial",
+     "ru": "здоровый",
+     "ex": "a healthy respect for authority"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "well",
+     "fit",
+     "hale"
+    ],
+    "ant": [
+     "unhealthy"
+    ],
+    "fam": [
+     "health",
+     "healthiness",
+     "unhealthy"
+    ],
+    "coll": [
+     "healthy food",
+     "healthy baby",
+     "healthier food",
+     "quite healthy",
+     "perfectly healthy",
+     "healthy lifestyle",
+     "healthy meal",
+     "healthy diet",
+     "healthy skin",
+     "healthy body",
+     "healthy snack",
+     "promote healthy eating"
+    ]
+   }
+  },
+  {
+   "key": "A1:smile",
+   "en": "smile",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "улыбка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a facial expression characterized by turning up the corners of the mouth; usually shows pleasure or amusement",
+     "ru": "улыбка",
+     "ex": "She's got a perfect smile."
+    },
+    {
+     "pos": "noun",
+     "def": "Favour; propitious regard",
+     "ru": null,
+     "ex": "the smile of the gods"
+    },
+    {
+     "pos": "verb",
+     "def": "express with a smile",
+     "ru": "улыбаться; улыбнуться",
+     "ex": "When you smile, the whole world smiles with you."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "smiling",
+     "grin",
+     "grinning"
+    ],
+    "ant": [],
+    "fam": [
+     "smiley"
+    ],
+    "coll": [
+     "nice smile",
+     "beautiful smile",
+     "smile at",
+     "big smile",
+     "fake smile",
+     "wear a smile",
+     "greet someone with a smile",
+     "wide smile",
+     "fake a smile",
+     "adorable smile",
+     "fond smile"
+    ]
+   }
+  },
+  {
+   "key": "A1:exercise",
+   "en": "exercise",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "упражняться; тренироваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To exert for the sake of training or improvement; to practice in order to develop",
+     "ru": "упражняться; тренироваться",
+     "ex": "to exercise troops or horses; to exercise one's brain with a puzzle"
+    },
+    {
+     "pos": "verb",
+     "def": "put to use",
+     "ru": "использовать; реализовывать",
+     "ex": "exercise caution"
+    },
+    {
+     "pos": "verb",
+     "def": "If you exercise, you do physical activity to make your body stronger",
+     "ru": null,
+     "ex": "I exercise at the gym every day."
+    },
+    {
+     "pos": "verb",
+     "def": "To occupy the attention and effort of; to task; to tax, especially in a painful or vexatious manner; harass; to vex; to worry or make anxious",
+     "ru": null,
+     "ex": "exercised with pain"
+    },
+    {
+     "pos": "noun",
+     "def": "Exercise is an activity that helps develop a skill",
+     "ru": "тренировка; упражнение",
+     "ex": "The teacher told us that the next exercise is to write an essay."
+    },
+    {
+     "pos": "noun",
+     "def": "Activity intended to improve physical, or sometimes mental, strength and fitness",
+     "ru": "упражнение; зарядка",
+     "ex": "I like to do my exercises every morning before breakfast. I do calisthenics for physical exercise, and I do crosswords for mental exercise."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "exert"
+    ],
+    "ant": [],
+    "fam": [
+     "exercising",
+     "exerciser"
+    ],
+    "coll": [
+     "exercise book",
+     "exercise price",
+     "training exercise",
+     "exercise regularly",
+     "physical exercise",
+     "daily exercise",
+     "stretching exercises",
+     "regular exercise",
+     "exercise caution",
+     "grammar exercise",
+     "gentle exercise",
+     "exercise discretion"
+    ]
+   }
+  },
+  {
+   "key": "A1:television",
+   "en": "television",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "телевизор; телевидение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An electronic communication medium that allows the transmission of real-time visual images, and often sound",
+     "ru": "телевизор; телевидение",
+     "ex": "She watched television for over five hours last night."
+    },
+    {
+     "pos": "noun",
+     "def": "an electronic device that receives television signals and displays them on a screen",
+     "ru": "телевизор; телик",
+     "ex": "I have an old television in the study."
+    },
+    {
+     "pos": "noun",
+     "def": "Collectively, the programs broadcast via the medium of television",
+     "ru": null,
+     "ex": "fifty-seven channels and nothing on television"
+    },
+    {
+     "pos": "noun",
+     "def": "Vision at a distance",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To watch television",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "TV",
+     "video"
+    ],
+    "ant": [],
+    "fam": [
+     "televise"
+    ],
+    "coll": [
+     "television set",
+     "web television",
+     "television news",
+     "television room",
+     "watch television",
+     "color television",
+     "commercial television",
+     "television program",
+     "television series",
+     "television channel"
+    ]
+   }
+  },
+  {
+   "key": "A1:ticket",
+   "en": "ticket",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "билет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pass entitling the holder to admission to a show, concert, sporting event, etc",
+     "ru": "билет",
+     "ex": "I've got two tickets for the match on Saturday; want to come?"
+    },
+    {
+     "pos": "noun",
+     "def": "A pass entitling the holder to board a train, a bus, a plane, or other means of transportation",
+     "ru": "билет",
+     "ex": "train ticket bus ticket plane ticket"
+    },
+    {
+     "pos": "noun",
+     "def": "A permit to operate a machine on a construction site",
+     "ru": "разрешение; лицензия"
+    },
+    {
+     "pos": "noun",
+     "def": "A certificate or token of a share in a lottery or other scheme for distributing money, goods, etc",
+     "ru": null,
+     "ex": "lottery ticket raffle ticket"
+    },
+    {
+     "pos": "verb",
+     "def": "If you ticket someone, then you give someone a ticket for breaking a law",
+     "ru": "обилетить"
+    },
+    {
+     "pos": "verb",
+     "def": "To mark with a ticket",
+     "ru": null,
+     "ex": "to ticket goods in a retail store"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bus ticket",
+     "trip ticket",
+     "plane ticket",
+     "ticket cost",
+     "buy a ticket",
+     "train ticket",
+     "concert ticket",
+     "return ticket",
+     "cinema ticket",
+     "single ticket",
+     "electronic ticket"
+    ]
+   }
+  },
+  {
+   "key": "A1:island",
+   "en": "island",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "остров",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An island is a piece of ground that is completely surrounded by water",
+     "ru": "остров"
+    },
+    {
+     "pos": "noun",
+     "def": "An island of an object, person, or place, is one surrounded by things very different from itself",
+     "ru": "остров",
+     "ex": "The quiet library was an island of tranquility in the noisy, bustling city."
+    },
+    {
+     "pos": "noun",
+     "def": "a land mass (smaller than a continent) that is surrounded by water",
+     "ru": null,
+     "ex": "Despite its name, Barry Island is actually a peninsula"
+    },
+    {
+     "pos": "noun",
+     "def": "A traffic island",
+     "ru": null,
+     "ex": "the island in the middle of a roundabout"
+    },
+    {
+     "pos": "verb",
+     "def": "To set, dot (as if) with islands",
+     "ru": "покрыть; покрывать",
+     "ex": "the many-islanded Aegean"
+    },
+    {
+     "pos": "verb",
+     "def": "To isolate",
+     "ru": "изолировать; отделять"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "isle"
+    ],
+    "ant": [],
+    "fam": [
+     "islander"
+    ],
+    "coll": [
+     "safety island",
+     "barrier island",
+     "kitchen island",
+     "desert island",
+     "small island",
+     "large island",
+     "tropical island",
+     "island nation"
+    ]
+   }
+  },
+  {
+   "key": "A1:flat",
+   "en": "flat",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "квартира (в Британии); плоскость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Level ground in general",
+     "ru": "квартира (в Британии); плоскость",
+     "ex": "I can run on the flat but not up hills."
+    },
+    {
+     "pos": "noun",
+     "def": "An area of level ground ",
+     "ru": null,
+     "ex": "The hovercraft skimmed across the open flats."
+    },
+    {
+     "pos": "noun",
+     "def": "Level horse-racing ground, as contrasted with courses incorporating jumps, or the racing done on such ground",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of ladies' shoe with a very low heel",
+     "ru": "балетки; туфли-балетки",
+     "ex": "She liked to walk in her flats more than in her high heels."
+    },
+    {
+     "pos": "adj",
+     "def": "Having no variations in height",
+     "ru": "плоский; ровный",
+     "ex": "The land around here is flat."
+    },
+    {
+     "pos": "adj",
+     "def": "In a horizontal line or plane; not sloping",
+     "ru": null,
+     "ex": "a flat roof"
+    },
+    {
+     "pos": "adv",
+     "def": "with flat sails",
+     "ru": "ровно; плоско",
+     "ex": "Spread the tablecloth flat over the table."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "flatlet",
+     "flatter",
+     "flatbed",
+     "flatbread"
+    ],
+    "coll": [
+     "rent a flat",
+     "a block of flats",
+     "small flat",
+     "flat screen",
+     "flat roof",
+     "granny flat"
+    ]
+   }
+  },
+  {
+   "key": "A1:ball",
+   "en": "ball",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "мяч; шар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A solid or hollow sphere, or roughly spherical mass",
+     "ru": "мяч; шар",
+     "ex": "a ball of spittle; a fecal ball"
+    },
+    {
+     "pos": "noun",
+     "def": "an object with a spherical shape",
+     "ru": "клубок",
+     "ex": "a ball of wool; a ball of twine"
+    },
+    {
+     "pos": "noun",
+     "def": "The set of points in a metric space of any number of dimensions lying within a given distance (the radius) of a given point",
+     "ru": "шар"
+    },
+    {
+     "pos": "verb",
+     "def": "If you ball something up, you make it into a ball shape",
+     "ru": "сворачивать в шар",
+     "ex": "to ball cotton"
+    },
+    {
+     "pos": "verb",
+     "def": "To gather balls which cling to the feet or skis, as of damp snow or clay; to gather into balls",
+     "ru": null,
+     "ex": "the horse balls"
+    },
+    {
+     "pos": "interj",
+     "def": "An exclamation to inform players on an adjacent playing area that a loose ball from another game has entered their playing area",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sphere",
+     "wad"
+    ],
+    "ant": [
+     "unwind"
+    ],
+    "fam": [
+     "ballroom"
+    ],
+    "coll": [
+     "soccer ball",
+     "rubber ball",
+     "throw the ball",
+     "kick the ball",
+     "ball rolled",
+     "catch a ball",
+     "tennis ball",
+     "throw a ball",
+     "shoot the ball",
+     "toss a ball"
+    ]
+   }
+  },
+  {
+   "key": "A1:shirt",
+   "en": "shirt",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "рубашка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shirt is a piece of clothing you wear on the upper part of your body. Shirts are not very thick",
+     "ru": "рубашка",
+     "ex": "He went to the mall to find a decent shirt for his interview."
+    },
+    {
+     "pos": "noun",
+     "def": "An interior lining in a blast furnace",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A member of the shirt-wearing team in a shirts and skins game",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put a shirt on",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new shirt",
+     "white shirt",
+     "blue shirt",
+     "green shirt",
+     "wear a shirt"
+    ]
+   }
+  },
+  {
+   "key": "A1:building",
+   "en": "building",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "здание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the act of constructing something",
+     "ru": "здание",
+     "ex": "The building of the bridge will be completed in a couple of weeks."
+    },
+    {
+     "pos": "noun",
+     "def": "A building consists of walls, a foundation and a roof that together close in some space",
+     "ru": "здание; строение",
+     "ex": "My sister lives in that apartment building."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "construction",
+     "edifice"
+    ],
+    "ant": [
+     "ruin",
+     "destruction",
+     "explosion",
+     "demolition"
+    ],
+    "fam": [
+     "build",
+     "outbuilding"
+    ],
+    "coll": [
+     "old building",
+     "white building",
+     "tall building",
+     "big building",
+     "apartment building",
+     "office building",
+     "historic building",
+     "ugly building",
+     "destroy a building",
+     "building permit",
+     "historical building",
+     "restore a building"
+    ]
+   }
+  },
+  {
+   "key": "A1:newspaper",
+   "en": "newspaper",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "газета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A newspaper is something you read for the news. It is usually published on cheap paper",
+     "ru": "газета",
+     "ex": "Many major newspapers are paywalled because they need the revenue."
+    },
+    {
+     "pos": "noun",
+     "def": "cheap paper made from wood pulp and used for printing newspapers",
+     "ru": "газетная бумага"
+    },
+    {
+     "pos": "noun",
+     "def": "The news organization that produces such a publication",
+     "ru": null,
+     "ex": "Some newspapers are afraid to do hard-hitting investigative journalism. But this newspaper doesn't run from a fight."
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with newspaper",
+     "ru": null,
+     "ex": "She newspapered one end of the room before painting the bookcase."
+    },
+    {
+     "pos": "verb",
+     "def": "To engage in the business of journalism",
+     "ru": null,
+     "ex": "His newspapered his way through the South on the sports beat, avoiding dry towns."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "paper",
+     "rag"
+    ],
+    "ant": [],
+    "fam": [
+     "news"
+    ],
+    "coll": [
+     "local newspaper",
+     "school newspaper",
+     "read the newspaper",
+     "daily newspaper",
+     "newspaper article",
+     "newspaper reporter",
+     "read a newspaper"
+    ]
+   }
+  },
+  {
+   "key": "A1:hurt",
+   "en": "hurt",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "болеть; ранить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "be in pain",
+     "ru": "болеть; ранить",
+     "ex": "If anybody hurts my little brother, I will get upset."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause (somebody) emotional pain",
+     "ru": "причинить боль; причинять боль",
+     "ex": "He was deeply hurt he hadn’t been invited."
+    },
+    {
+     "pos": "verb",
+     "def": "To be painful",
+     "ru": "болеть",
+     "ex": "Does your leg still hurt? / It is starting to feel better."
+    },
+    {
+     "pos": "verb",
+     "def": "To damage, harm, impair, undermine, impede",
+     "ru": null,
+     "ex": "This latest gaffe hurts the legislator’s reelection prospects still further."
+    },
+    {
+     "pos": "noun",
+     "def": "An emotional or psychological humiliation or bad experience",
+     "ru": null,
+     "ex": "how to overcome old hurts of the past"
+    },
+    {
+     "pos": "noun",
+     "def": "A husk",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Wounded, physically injured",
+     "ru": "раненый; пострадавший"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "smart",
+     "wound",
+     "ache",
+     "damage",
+     "injure"
+    ],
+    "ant": [
+     "comfort",
+     "console",
+     "soothe"
+    ],
+    "fam": [
+     "hurting",
+     "hurtful",
+     "unhurt",
+     "hurtle"
+    ],
+    "coll": [
+     "butt hurt",
+     "retire hurt",
+     "get hurt",
+     "head hurts",
+     "stomach hurts",
+     "seriously hurt",
+     "tooth hurts",
+     "hurt your feelings",
+     "hurt your knee",
+     "where does it hurt"
+    ]
+   }
+  },
+  {
+   "key": "A1:bottle",
+   "en": "bottle",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "бутылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bottle is a container, usually made of glass that holds liquid and has a cap or stopper",
+     "ru": "бутылка"
+    },
+    {
+     "pos": "noun",
+     "def": "The contents of such a container",
+     "ru": "бутылка"
+    },
+    {
+     "pos": "noun",
+     "def": "Nerve, courage",
+     "ru": null,
+     "ex": "You don’t have the bottle to do that!"
+    },
+    {
+     "pos": "noun",
+     "def": "Intoxicating liquor; alcohol",
+     "ru": "бутылка; рюмка",
+     "ex": "to drown one’s troubles in the bottle"
+    },
+    {
+     "pos": "verb",
+     "def": "store (liquids or gases) in bottles",
+     "ru": "бутилировать",
+     "ex": "This plant bottles vast quantities of spring water every day."
+    },
+    {
+     "pos": "verb",
+     "def": "To feed (an infant) baby formula",
+     "ru": null,
+     "ex": "Because of complications she can't breast feed her baby and so she bottles him."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bottleneck"
+    ],
+    "coll": [
+     "ink bottle",
+     "pop bottle",
+     "beer bottle",
+     "bottle bank",
+     "water bottle",
+     "whole bottle",
+     "empty bottle",
+     "wine bottle",
+     "bottle opener",
+     "bottle cap",
+     "bottle of champagne"
+    ]
+   }
+  },
+  {
+   "key": "A1:yours",
+   "en": "yours",
+   "pos": "pron",
+   "level": "A1+",
+   "ru": "ваш; твой",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "If something is yours, it belongs to you",
+     "ru": "ваш; твой",
+     "ex": "If this edit is mine, the other must be yours."
+    },
+    {
+     "pos": "pron",
+     "def": "Written at the end of a letter, before the signature",
+     "ru": "Ваш",
+     "ex": "Yours sincerely, Yours faithfully, Yours, Sincerely yours,"
+    },
+    {
+     "pos": "pron",
+     "def": "Your house or home",
+     "ru": null,
+     "ex": "Let's go over to yours."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "yours ever",
+     "what's yours",
+     "truly yours"
+    ]
+   }
+  },
+  {
+   "key": "A1:these",
+   "en": "these",
+   "pos": "det",
+   "level": "A1+",
+   "ru": "эти",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "plural of this",
+     "ru": "эти"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,967 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:feast",
+   "en": "feast",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пир; банкет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A feast is a large meal",
+     "ru": "пир; банкет",
+     "ex": "We had a feast to celebrate the harvest."
+    },
+    {
+     "pos": "noun",
+     "def": "A holiday, festival, especially a religious one",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something delightful and satisfying",
+     "ru": null,
+     "ex": "It was a feast for the eyes."
+    },
+    {
+     "pos": "verb",
+     "def": "If you feast you have a big meal",
+     "ru": "пировать",
+     "ex": "I feasted on turkey and dumplings."
+    },
+    {
+     "pos": "verb",
+     "def": "To hold a feast in honor of (someone)",
+     "ru": null,
+     "ex": "We feasted them after the victory."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "banquet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "love feast"
+    ]
+   }
+  },
+  {
+   "key": "B1:paradise",
+   "en": "paradise",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "рай; небеса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A paradise is a very pleasant and beautiful place",
+     "ru": "рай; небеса",
+     "ex": "Living in paradise comes with a price."
+    },
+    {
+     "pos": "noun",
+     "def": "A very pleasant place, such as a place full of lush vegetation",
+     "ru": "рай",
+     "ex": "an island paradise in the Caribbean"
+    },
+    {
+     "pos": "noun",
+     "def": "A very pleasant experience",
+     "ru": "рай; кайф"
+    },
+    {
+     "pos": "noun",
+     "def": "An ideal place for a specified type of person, activity, etc",
+     "ru": null,
+     "ex": "a shoppers’ paradise"
+    },
+    {
+     "pos": "verb",
+     "def": "To place (as) in paradise",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "heaven",
+     "Eden",
+     "nirvana",
+     "Shangri-la"
+    ],
+    "ant": [
+     "hell"
+    ],
+    "fam": [
+     "paradisal",
+     "paradisiacal"
+    ],
+    "coll": [
+     "paradise tree",
+     "paradise flower",
+     "bird of paradise",
+     "grains of paradise"
+    ]
+   }
+  },
+  {
+   "key": "B1:flute",
+   "en": "flute",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "флейта",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flute is a musical instrument that you blow into to make sound",
+     "ru": "флейта"
+    },
+    {
+     "pos": "noun",
+     "def": "A glass with a long, narrow bowl and a long stem, used for drinking wine, especially champagne",
+     "ru": "фужер"
+    },
+    {
+     "pos": "noun",
+     "def": "A woodwind instrument consisting of a tube with a row of holes that produce sound through vibrations caused by air blown across the edge of the holes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A lengthwise groove, such as one of the lengthwise grooves on a classical column, or a groove on a cutting tool",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "form flutes in",
+     "ru": "свистеть"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "whistle",
+     "notch",
+     "ping",
+     "groove",
+     "fife",
+     "hoot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "flute stop",
+     "block flute",
+     "flute register"
+    ]
+   }
+  },
+  {
+   "key": "B1:bacon",
+   "en": "bacon",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "бекон; ветчина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A similar product made without meat, or from meat other than pork",
+     "ru": "бекон; ветчина",
+     "ex": "beef bacon; vegetarian bacon"
+    },
+    {
+     "pos": "noun",
+     "def": "Bacon is a type of meat that comes from the back, sides, or belly of a pig, or sometimes other animals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Such meat from the belly specifically",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Thin slices of the above in long strips",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bacon strip",
+     "side of bacon",
+     "bacon and eggs"
+    ]
+   }
+  },
+  {
+   "key": "B1:loaf",
+   "en": "loaf",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "буханка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(also loaf of bread) A block of bread after baking",
+     "ru": "буханка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any solid block of food, such as meat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A solid block of soap, from which standard bar soap is cut",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A particular still life configuration with seven living cells",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To do nothing, to be idle",
+     "ru": "бездельничать",
+     "ex": "loaf about, loaf around"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "loafer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:volcano",
+   "en": "volcano",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вулкан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A volcano is a mountain that has a magma chamber inside of it that erupts from time to time with lava and other gases",
+     "ru": "вулкан",
+     "ex": "Iceland's volcanoes are among the most active on Earth."
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of firework producing an upward plume of sparks",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To erupt; to burst forth",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vent"
+    ],
+    "ant": [],
+    "fam": [
+     "volcanic"
+    ],
+    "coll": [
+     "volcano plot",
+     "volcano cake",
+     "active volcano"
+    ]
+   }
+  },
+  {
+   "key": "B1:cheerful",
+   "en": "cheerful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "весёлый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A person that is cheerful is happy and optimistic",
+     "ru": "весёлый"
+    },
+    {
+     "pos": "adj",
+     "def": "Bright and pleasant",
+     "ru": null,
+     "ex": "They enjoyed a cheerful room."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sad",
+     "depressed",
+     "miserable",
+     "depressing"
+    ],
+    "fam": [
+     "cheerfulness",
+     "cheer",
+     "cheerfully"
+    ],
+    "coll": [
+     "cheap and cheerful"
+    ]
+   }
+  },
+  {
+   "key": "B1:flock",
+   "en": "flock",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "стадо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flock is a large number of animals, especially sheep or goats kept together",
+     "ru": "стадо"
+    },
+    {
+     "pos": "noun",
+     "def": "a group of sheep or goats",
+     "ru": "стадо; стая"
+    },
+    {
+     "pos": "noun",
+     "def": "A flock is a large number of birds, especially those gathered together for the purpose of migration",
+     "ru": "толпа"
+    },
+    {
+     "pos": "noun",
+     "def": "A religious congregation",
+     "ru": "группа; паства"
+    },
+    {
+     "pos": "verb",
+     "def": "If you flock to a place, you go towards a place in large numbers",
+     "ru": "стекаться; сбиваться",
+     "ex": "People flocked to the cinema to see the new film."
+    },
+    {
+     "pos": "verb",
+     "def": "To coat a surface with dense fibers or particles; especially, to create a dense arrangement of fibers with a desired nap",
+     "ru": null,
+     "ex": "the sampling and elution advantages of flocked swabs versus spun swabs"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "throng"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "flock together",
+     "flock paper",
+     "species flock"
+    ]
+   }
+  },
+  {
+   "key": "B1:irritate",
+   "en": "irritate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "раздражать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cause or induce displeasure or irritation",
+     "ru": "раздражать"
+    },
+    {
+     "pos": "verb",
+     "def": "To provoke impatience, anger, or displeasure in",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "The act of causing swelling, itching, redness or pain to the body",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "bother",
+     "annoy",
+     "nettle",
+     "devil",
+     "gravel",
+     "rag"
+    ],
+    "ant": [
+     "soothe"
+    ],
+    "fam": [
+     "irritation",
+     "irritant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:jumper",
+   "en": "jumper",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "свитер; джемпер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who jumps",
+     "ru": "свитер; джемпер"
+    },
+    {
+     "pos": "noun",
+     "def": "a small connector used to make temporary electrical connections",
+     "ru": "перемычка"
+    },
+    {
+     "pos": "noun",
+     "def": "A removable connecting pin on an electronic circuit board",
+     "ru": "джампер"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who attempts suicide by jumping from a great height",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To connect with an electrical jumper",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hopper"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "long jumper",
+     "show jumper",
+     "baby jumper"
+    ]
+   }
+  },
+  {
+   "key": "B1:sorrow",
+   "en": "sorrow",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "горе; грусть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sorrow is sadness or unhappiness",
+     "ru": "горе; грусть",
+     "ex": "Parting is such sweet sorrow."
+    },
+    {
+     "pos": "noun",
+     "def": "unhappiness, woe",
+     "ru": "горе; печаль"
+    },
+    {
+     "pos": "verb",
+     "def": "feel grief",
+     "ru": "горевать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "regret",
+     "grief",
+     "business",
+     "mourn",
+     "grieve"
+    ],
+    "ant": [
+     "joy"
+    ],
+    "fam": [
+     "sorrowful"
+    ],
+    "coll": [
+     "tree of sorrow"
+    ]
+   }
+  },
+  {
+   "key": "B1:gossip",
+   "en": "gossip",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сплетня; болтовня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Idle talk about someone’s private or personal matters, especially about someone not present",
+     "ru": "сплетня; болтовня",
+     "ex": "According to the latest gossip, their relationship is on the rocks."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who likes to talk about other people's private or personal business",
+     "ru": null,
+     "ex": "Be careful what you say to him: he’s a bit of a gossip."
+    },
+    {
+     "pos": "noun",
+     "def": "A genre in contemporary media, usually focused on the personal affairs of celebrities",
+     "ru": null,
+     "ex": "a gossip columnist"
+    },
+    {
+     "pos": "noun",
+     "def": "Idle conversation in general",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To talk about someone else's private or personal business, especially in a manner that spreads the information",
+     "ru": "сплетничать"
+    },
+    {
+     "pos": "verb",
+     "def": "To talk idly",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "gab",
+     "chitchat",
+     "chit-chat",
+     "talk",
+     "chatter"
+    ],
+    "ant": [],
+    "fam": [
+     "gossipy"
+    ],
+    "coll": [
+     "malicious gossip"
+    ]
+   }
+  },
+  {
+   "key": "B1:playoff",
+   "en": "playoff",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "плей-офф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A final game in a series needed to break a tie",
+     "ru": "плей-офф"
+    },
+    {
+     "pos": "noun",
+     "def": "A short series of games to select the last team to be promoted (to elevate to a higher league)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A short piece of underscore played during a scene transition in a stage musical, usually reprising a song from the preceding scene",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A short series of games to select a league champion",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "play"
+    ],
+    "coll": [
+     "playoff beard"
+    ]
+   }
+  },
+  {
+   "key": "B1:rookie",
+   "en": "rookie",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "новичок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A novice",
+     "ru": "новичок"
+    },
+    {
+     "pos": "noun",
+     "def": "An inexperienced recruit, especially in the police or armed forces",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An athlete either new to the sport or to a team or in his/her first year of professional competition, especially said of baseball, basketball",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of firecracker, used by farmers to scare rooks",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be a rookie; to go through one's inexperienced learning period in a job, team, or organization",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To haze one or more rookies as an initiation ritual",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Non-professional; amateur",
+     "ru": null,
+     "ex": "The game was going well until I made that rookie mistake."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cub"
+    ],
+    "ant": [
+     "veteran",
+     "vet"
+    ],
+    "fam": [],
+    "coll": [
+     "rookie card"
+    ]
+   }
+  },
+  {
+   "key": "B2:coupon",
+   "en": "coupon",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "купон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A coupon is a ticket that gives the holder some abilities or benefits",
+     "ru": "купон"
+    },
+    {
+     "pos": "noun",
+     "def": "A voucher issued by a manufacturer or retailer which offers a discount on a particular product",
+     "ru": "купон; талон"
+    },
+    {
+     "pos": "noun",
+     "def": "Any interest payment made or due on a bond, debenture or similar (no longer by a physical coupon)",
+     "ru": "купон"
+    },
+    {
+     "pos": "noun",
+     "def": "The letter sent to parliamentary candidates at the 1918 general election, endorsing them as official representatives of the coalition government",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use coupons to a such extent that makes the user actively looking for coupons in magazines, online and whatever they can be found",
+     "ru": null,
+     "ex": "Jenna coupons and she goes through three magazines a day to find the coupons."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "voucher"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "coupon site",
+     "coupon code",
+     "coupon queen"
+    ]
+   }
+  },
+  {
+   "key": "B2:aggregate",
+   "en": "aggregate",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "совокупность; масса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mass, assemblage, or sum of particulars; something consisting of elements but considered as a whole",
+     "ru": "совокупность; масса"
+    },
+    {
+     "pos": "noun",
+     "def": "A mass formed by the union of homogeneous particles; – in distinction from a compound, formed by the union of heterogeneous particles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "material such as sand or gravel used with cement and water to make concrete, mortar, or plaster",
+     "ru": "наполнитель; заполнитель"
+    },
+    {
+     "pos": "noun",
+     "def": "Crushed stone, crushed slag or water-worn gravel used for surfacing a built-up roof system",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "formed of separate units gathered into a mass or whole",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Formed into clusters or groups of lobules",
+     "ru": null,
+     "ex": "aggregate glands"
+    },
+    {
+     "pos": "verb",
+     "def": "If you aggregate something, you put or bring it together",
+     "ru": "собирать в одно целое",
+     "ex": "the aggregated soil"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "total",
+     "sum",
+     "totality",
+     "cluster"
+    ],
+    "ant": [
+     "segregate"
+    ],
+    "fam": [
+     "aggregator"
+    ],
+    "coll": [
+     "in aggregate",
+     "species aggregate",
+     "aggregate species",
+     "aggregate function"
+    ]
+   }
+  },
+  {
+   "key": "B2:missionary",
+   "en": "missionary",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "миссионер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A missionary is a person who travels to spread a religion",
+     "ru": "миссионер",
+     "ex": "A missionary was just trying to convert me to his religion."
+    },
+    {
+     "pos": "noun",
+     "def": "One who is sent on a mission",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is missionary, it is relating to a religious mission",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mission"
+    ],
+    "coll": [
+     "missionary bishop"
+    ]
+   }
+  },
+  {
+   "key": "B2:digit",
+   "en": "digit",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "цифра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A digit is any of the numerals from 0 to 9, especially when forming part of a number",
+     "ru": "цифра",
+     "ex": "The base-10 number 123.4 has four digits: the hundreds digit is 1, the tens digit is 2, the units digit is 3, and the tenths digit is 4."
+    },
+    {
+     "pos": "noun",
+     "def": "A distinct symbol representing a natural number in a positional number system",
+     "ru": "позиция; разряд"
+    },
+    {
+     "pos": "noun",
+     "def": "A narrow extremity of the human hand or foot: a finger, thumb, or toe",
+     "ru": "палец; перст"
+    },
+    {
+     "pos": "noun",
+     "def": "¹⁄₁₂ the apparent diameter of the sun or moon, (chiefly) as a measure of the totality of an eclipse",
+     "ru": null,
+     "ex": "A six-digit eclipse covers half the lunar surface."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "figure",
+     "place"
+    ],
+    "ant": [],
+    "fam": [
+     "digital",
+     "digitize",
+     "digitalize"
+    ],
+    "coll": [
+     "first digit",
+     "digit number",
+     "check digit",
+     "significant digit"
+    ]
+   }
+  },
+  {
+   "key": "B2:sanctuary",
+   "en": "sanctuary",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "убежище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sanctuary is a place of safety, refuge, or protection",
+     "ru": "убежище",
+     "ex": "My car is a sanctuary, where none can disturb me except for people who cut me off."
+    },
+    {
+     "pos": "noun",
+     "def": "A sanctuary is an area set aside for protection",
+     "ru": "заповедник; заказник",
+     "ex": "The bird sanctuary has strict restrictions on visitors so the birds aren't disturbed."
+    },
+    {
+     "pos": "noun",
+     "def": "Sanctuary is a state of being protected",
+     "ru": "убежище",
+     "ex": "The government granted sanctuary to the defector, protecting him from his former government."
+    },
+    {
+     "pos": "noun",
+     "def": "The consecrated (or sacred) area of a church or temple around its tabernacle or altar",
+     "ru": "алтарь; святилище"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "refuge",
+     "shelter",
+     "haven"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sanctuary city",
+     "animal sanctuary",
+     "wildlife sanctuary",
+     "chimpanzee sanctuary"
+    ]
+   }
+  },
+  {
+   "key": "B2:deceased",
+   "en": "deceased",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "покойный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "No longer alive",
+     "ru": "покойный"
+    },
+    {
+     "pos": "adj",
+     "def": "dead",
+     "ru": null,
+     "ex": "The executor's commission for winding up the deceased estate was 3.5%."
+    },
+    {
+     "pos": "adj",
+     "def": "One who has died",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who has died. In property law, the alternate term decedent is generally used in US English",
+     "ru": "покойник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "departed",
+     "gone",
+     "late",
+     "asleep",
+     "dead"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

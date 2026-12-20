@@ -1,0 +1,968 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:legal",
+   "en": "legal",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "законный; юридический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A legal problem, action, fee, etc. is related to the law or lawyers",
+     "ru": "законный; юридический",
+     "ex": "legal profession"
+    },
+    {
+     "pos": "adj",
+     "def": "Having its basis in the law",
+     "ru": "законный; правомерный",
+     "ex": "legal precedent"
+    },
+    {
+     "pos": "adj",
+     "def": "Being established, permitted, required or prescribed by law",
+     "ru": "законный; легальный",
+     "ex": "legal motion"
+    },
+    {
+     "pos": "adj",
+     "def": "Following the rules or syntax of a system, such as a game or a programming language",
+     "ru": null,
+     "ex": "If you have no legal move, but are not in check the game is a draw."
+    },
+    {
+     "pos": "noun",
+     "def": "The legal department of a company or organization",
+     "ru": null,
+     "ex": "Legal wants this in writing."
+    },
+    {
+     "pos": "noun",
+     "def": "A spy who is attached to, and ostensibly employed by, an embassy, military outpost, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lawful"
+    ],
+    "ant": [
+     "illegal"
+    ],
+    "fam": [
+     "legality",
+     "legally",
+     "legalize"
+    ],
+    "coll": [
+     "perfectly legal",
+     "legal age",
+     "legal advice",
+     "legal action",
+     "legal guardian",
+     "legal right",
+     "legal tender",
+     "legal protection",
+     "legal representative",
+     "legal requirement",
+     "legal profession"
+    ]
+   }
+  },
+  {
+   "key": "B1:railway",
+   "en": "railway",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "железная дорога; колея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A transport system using rails used to move passengers or goods",
+     "ru": "железная дорога; колея"
+    },
+    {
+     "pos": "noun",
+     "def": "A track, consisting of parallel rails, over which wheeled vehicles such as trains may travel",
+     "ru": "железная дорога; колея"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "railroad",
+     "railway line",
+     "railroad line",
+     "rail"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "railway car",
+     "railway man",
+     "railway line",
+     "railway station"
+    ]
+   }
+  },
+  {
+   "key": "B1:convince",
+   "en": "convince",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "убедить; убеждать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To make someone believe, or feel sure about something",
+     "ru": "убедить; убеждать",
+     "ex": "I wouldn't have or do something, unless I'm convinced that it's good."
+    },
+    {
+     "pos": "verb",
+     "def": "To persuade",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To behave believably in a role; to make someone perceive oneself as the character being portrayed",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "convert",
+     "win over",
+     "assure",
+     "convict",
+     "satisfy"
+    ],
+    "ant": [],
+    "fam": [
+     "convincible"
+    ],
+    "coll": [
+     "almost convinced",
+     "convince someone of something",
+     "convince someone to do",
+     "convince yourself"
+    ]
+   }
+  },
+  {
+   "key": "B1:owe",
+   "en": "owe",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "быть в долгу; быть должным",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be under an obligation to give something back to someone or to perform some action for someone",
+     "ru": "быть в долгу; быть должным",
+     "ex": "We owe it to our children to make our nation a better place to live in the future."
+    },
+    {
+     "pos": "verb",
+     "def": "If you owe a lot to someone or something, you have something to thank that person (or thing) for",
+     "ru": "должен; быть должным"
+    },
+    {
+     "pos": "verb",
+     "def": "If something owes to something else, what it owes to is what caused or the reason for doing it",
+     "ru": null,
+     "ex": "The record owes its success to the outstanding guitar solos."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "owe someone one",
+     "owe it to yourself",
+     "owe someone a favour",
+     "owe someone an apology"
+    ]
+   }
+  },
+  {
+   "key": "B1:surely",
+   "en": "surely",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "конечно; наверняка",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Without fail",
+     "ru": "конечно; наверняка",
+     "ex": "slowly but surely"
+    },
+    {
+     "pos": "adv",
+     "def": "Certainly, undoubtedly",
+     "ru": "конечно; наверняка",
+     "ex": "Surely, you must be joking."
+    },
+    {
+     "pos": "adv",
+     "def": "With confidence",
+     "ru": "уверенно",
+     "ex": "His feet were planted surely on the ground."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sure",
+     "certainly",
+     "for sure",
+     "for certain"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "almost surely"
+    ]
+   }
+  },
+  {
+   "key": "B1:nearby",
+   "en": "nearby",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "рядом; близко",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "close at hand",
+     "ru": "рядом; близко",
+     "ex": "He stopped at a nearby store for some groceries."
+    },
+    {
+     "pos": "adv",
+     "def": "Next to, close to",
+     "ru": "близко; поблизости",
+     "ex": "I'm glad my friends live nearby where I can visit them."
+    },
+    {
+     "pos": "noun",
+     "def": "A futures contract, of a particular group, whose settlement date is the earliest",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "close"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "nearby hotel",
+     "nearby park"
+    ]
+   }
+  },
+  {
+   "key": "B1:permit",
+   "en": "permit",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "позволить; позволять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you permit something, you let it happen",
+     "ru": "позволить; позволять"
+    },
+    {
+     "pos": "verb",
+     "def": "If you permit something, you make it legal",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To allow for, to make something possible",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To grant formal authorization for (something)",
+     "ru": null,
+     "ex": "The Building Department permitted that project last week."
+    },
+    {
+     "pos": "noun",
+     "def": "If you have a permit to do something, you have a document that says you are allowed to do it, it is legal for you to do it",
+     "ru": "разрешение; дозволение",
+     "ex": "A construction permit can be obtained from the town offices."
+    },
+    {
+     "pos": "noun",
+     "def": "A learner's permit",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "let",
+     "allow",
+     "countenance"
+    ],
+    "ant": [
+     "forbid"
+    ],
+    "fam": [
+     "permission",
+     "permissible",
+     "permissive"
+    ],
+    "coll": [
+     "never permit",
+     "weather permitting",
+     "building permit"
+    ]
+   }
+  },
+  {
+   "key": "B1:conclusion",
+   "en": "conclusion",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "вывод; заключение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The conclusion is the end",
+     "ru": "вывод; заключение"
+    },
+    {
+     "pos": "noun",
+     "def": "A decision reached after careful thought",
+     "ru": "вывод; заключение",
+     "ex": "The board has come to the conclusion that the proposed takeover would not be in the interest of our shareholders."
+    },
+    {
+     "pos": "noun",
+     "def": "The outcome or result of a process or act",
+     "ru": "результат; исход"
+    },
+    {
+     "pos": "noun",
+     "def": "In an argument or syllogism, the proposition that follows as a necessary consequence of the premises",
+     "ru": "умозаключение"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "determination",
+     "decision"
+    ],
+    "ant": [
+     "beginning",
+     "start",
+     "birth",
+     "font"
+    ],
+    "fam": [
+     "conclude"
+    ],
+    "coll": [
+     "own conclusions",
+     "same conclusion",
+     "draw a conclusion",
+     "logical conclusion",
+     "a foregone conclusion"
+    ]
+   }
+  },
+  {
+   "key": "B1:breath",
+   "en": "breath",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дыхание; вздох",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act or process of breathing",
+     "ru": "дыхание; вздох",
+     "ex": "I could hear the breath of the runner behind me."
+    },
+    {
+     "pos": "noun",
+     "def": "Your breath is the air that you move into and out of your lungs",
+     "ru": "вздох",
+     "ex": "I took a deep breath and started the test."
+    },
+    {
+     "pos": "noun",
+     "def": "A breath is the air that you move into and out of your lungs one time",
+     "ru": "дыхание; вздох",
+     "ex": "I could feel the runner's breath on my shoulder."
+    },
+    {
+     "pos": "noun",
+     "def": "A rest or pause",
+     "ru": "отдых; передышка",
+     "ex": "Let's stop for a breath when we get to the top of the hill."
+    },
+    {
+     "pos": "adj",
+     "def": "voiceless, surd; contrasting with voice (breath sounds, voice sounds)",
+     "ru": "дыхательный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ventilation"
+    ],
+    "ant": [],
+    "fam": [
+     "breathtaking",
+     "breathless",
+     "breather"
+    ],
+    "coll": [
+     "good breath",
+     "bad breath",
+     "breath control",
+     "hold your breath",
+     "catch your breath",
+     "a breath of fresh air"
+    ]
+   }
+  },
+  {
+   "key": "B1:arrangement",
+   "en": "arrangement",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "соглашение; договорённость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Arrangement is the manner of being arranged",
+     "ru": "соглашение; договорённость"
+    },
+    {
+     "pos": "noun",
+     "def": "An arrangement is an agreement",
+     "ru": "расположение; расстановка"
+    },
+    {
+     "pos": "noun",
+     "def": "Preparations for some undertaking",
+     "ru": "меры; приготовления"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement",
+     "ru": "соглашение; договорённость"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "agreement"
+    ],
+    "ant": [],
+    "fam": [
+     "arrange",
+     "rearrangement"
+    ],
+    "coll": [
+     "tying arrangement",
+     "floral arrangement",
+     "flower arrangement",
+     "living arrangement",
+     "special arrangement"
+    ]
+   }
+  },
+  {
+   "key": "A2:widely",
+   "en": "widely",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "широко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done widely, it is done to a great extent or a large amount; it is commonly done",
+     "ru": "широко"
+    },
+    {
+     "pos": "adv",
+     "def": "In a wide manner; across a wide area; to a wide audience",
+     "ru": null,
+     "ex": "I'm widely travelled."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wide"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "widely known",
+     "widely available"
+    ]
+   }
+  },
+  {
+   "key": "B1:trend",
+   "en": "trend",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "тенденция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trend is a general movement or change in one direction",
+     "ru": "тенденция",
+     "ex": "Her trend is to dump boyfriends when it gets serious."
+    },
+    {
+     "pos": "noun",
+     "def": "A fad or fashion style",
+     "ru": "мода; тренд",
+     "ex": "Miniskirts were one of the biggest trends of the 1960s."
+    },
+    {
+     "pos": "noun",
+     "def": "A tendency",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An innovation, or a development of innovations",
+     "ru": null,
+     "ex": "New trends in AI research are resulting in new opportunities."
+    },
+    {
+     "pos": "verb",
+     "def": "To have a particular direction; to run; to stretch; to tend",
+     "ru": "отклоняться",
+     "ex": "The shore of the sea trends to the southwest."
+    },
+    {
+     "pos": "verb",
+     "def": "To be the subject of a trend; to be currently popular, relevant or interesting",
+     "ru": null,
+     "ex": "What topics have been trending on social networks this week?"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "tendency"
+    ],
+    "ant": [],
+    "fam": [
+     "trendy"
+    ],
+    "coll": [
+     "trend line",
+     "trend setting",
+     "trend analysis",
+     "evolutionary trend"
+    ]
+   }
+  },
+  {
+   "key": "B1:symptom",
+   "en": "symptom",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "симптом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A symptom is a sign or indication of something, usually an illness",
+     "ru": "симптом",
+     "ex": "The doctor told that his coughing and sneezing was the symptom of standing for too long in the rain."
+    },
+    {
+     "pos": "noun",
+     "def": "A signal; anything that indicates, or is characteristic of, the presence of something else, especially of something undesirable",
+     "ru": "признак; симптом",
+     "ex": "Lying, hiding one's true feelings, and having affairs are typical symptoms of a doomed marriage."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "symptomatic"
+    ],
+    "coll": [
+     "symptom journal",
+     "withdrawal symptom",
+     "cardinal symptom",
+     "common symptom",
+     "mild symptoms"
+    ]
+   }
+  },
+  {
+   "key": "B1:comedy",
+   "en": "comedy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "комедия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a light, amusing play with a happy ending",
+     "ru": "комедия",
+     "ex": "A Midsummer Night's Dream is among Shakespeare's most famous comedies."
+    },
+    {
+     "pos": "noun",
+     "def": "a choric song of celebration or revel, especially in Ancient Greece",
+     "ru": "комедия"
+    },
+    {
+     "pos": "noun",
+     "def": "a narrative poem with an agreeable ending (e.g., The Divine Comedy)",
+     "ru": "комедия"
+    },
+    {
+     "pos": "noun",
+     "def": "A comedy is a humorous drama",
+     "ru": "комедия"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tragedy",
+     "drama"
+    ],
+    "fam": [
+     "comic",
+     "comical",
+     "comedian",
+     "comedic"
+    ],
+    "coll": [
+     "low comedy",
+     "dark comedy",
+     "high comedy",
+     "black comedy",
+     "romantic comedy"
+    ]
+   }
+  },
+  {
+   "key": "B1:bet",
+   "en": "bet",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "держать пари; спорить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "stake on the outcome of an issue",
+     "ru": "держать пари; спорить",
+     "ex": "I('ll) bet I can run faster than you."
+    },
+    {
+     "pos": "verb",
+     "def": "To be sure of something; to be able to count on something",
+     "ru": "быть уверенным",
+     "ex": "Fancy going for a drink after work? / You bet I do!"
+    },
+    {
+     "pos": "verb",
+     "def": "To place money into the pot in order to require others do the same, usually only used for the first person to place money in the pot on each round",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A wager, an agreement between two parties that a stake (usually money) will be paid by the loser to the winner ",
+     "ru": "ставка; заклад",
+     "ex": "Dylan owes Fletcher $30 from an unsuccessful bet."
+    },
+    {
+     "pos": "noun",
+     "def": "Indicating a degree of certainty, or that something can be relied upon",
+     "ru": null,
+     "ex": "It’s a safe bet that it will rain tomorrow."
+    },
+    {
+     "pos": "interj",
+     "def": "Expression of general agreement or acceptance",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wager"
+    ],
+    "ant": [],
+    "fam": [
+     "better",
+     "bettor"
+    ],
+    "coll": [
+     "bet on",
+     "I bet",
+     "bet money",
+     "bet on something"
+    ]
+   }
+  },
+  {
+   "key": "B1:surface",
+   "en": "surface",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "поверхность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The overside or upside of a flat object such as a table, or of a liquid",
+     "ru": "поверхность"
+    },
+    {
+     "pos": "noun",
+     "def": "The external boundary of an object or body",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The surface of an object is the outside of the thing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Outward or external appearance",
+     "ru": null,
+     "ex": "On the surface, the spy looked like a typical businessman."
+    },
+    {
+     "pos": "verb",
+     "def": "When a thing surfaces, it comes to the top of liquid",
+     "ru": "всплывать",
+     "ex": "There was great relief when the missing diver finally surfaced."
+    },
+    {
+     "pos": "verb",
+     "def": "come to the surface",
+     "ru": null,
+     "ex": "The crew surfaced the road with bitumen."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "surficial",
+     "subsurface",
+     "resurface"
+    ],
+    "coll": [
+     "road surface",
+     "surface area",
+     "surface fire",
+     "surface gage",
+     "smooth surface"
+    ]
+   }
+  },
+  {
+   "key": "B1:attract",
+   "en": "attract",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "привлечь; привлекать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If x attracts y, x pull y to x",
+     "ru": "привлечь; привлекать",
+     "ex": "A magnet attracts iron filings."
+    },
+    {
+     "pos": "verb",
+     "def": "To incur",
+     "ru": null,
+     "ex": "Using the minibar in a hotel room attracts additional charges."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pull",
+     "draw",
+     "appeal",
+     "draw in"
+    ],
+    "ant": [
+     "repel"
+    ],
+    "fam": [
+     "attractive",
+     "attraction",
+     "attractor",
+     "attractable"
+    ],
+    "coll": [
+     "attract attention",
+     "attract a crowd",
+     "attract interest",
+     "attract support",
+     "attract customers",
+     "attract tourists",
+     "attract females"
+    ]
+   }
+  },
+  {
+   "key": "B1:officially",
+   "en": "officially",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "официально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done officially, it is done in an official way",
+     "ru": "официально"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unofficially"
+    ],
+    "fam": [
+     "official"
+    ],
+    "coll": [
+     "officially retired",
+     "announce officially",
+     "officially unemployed"
+    ]
+   }
+  },
+  {
+   "key": "B1:constantly",
+   "en": "constantly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "постоянно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Constantly means continuously over a period of time; always",
+     "ru": "постоянно"
+    },
+    {
+     "pos": "adv",
+     "def": "Recurring regularly",
+     "ru": null,
+     "ex": "I find that I am constantly reminding you to feed your pets."
+    },
+    {
+     "pos": "adv",
+     "def": "invariably",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "always",
+     "invariably",
+     "incessantly"
+    ],
+    "ant": [],
+    "fam": [
+     "constant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spirit",
+   "en": "spirit",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дух; душа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A supernatural being, often but not exclusively without physical form; ghost, fairy, angel",
+     "ru": "дух; душа",
+     "ex": "A wandering spirit haunts the island."
+    },
+    {
+     "pos": "noun",
+     "def": "The soul of a person or other creature",
+     "ru": "душа; дух"
+    },
+    {
+     "pos": "noun",
+     "def": "Enthusiasm",
+     "ru": "дух; воодушевление",
+     "ex": "School spirit is at an all-time high."
+    },
+    {
+     "pos": "noun",
+     "def": "The manner or style of something",
+     "ru": "характер; дух",
+     "ex": "In the spirit of forgiveness, we didn't press charges."
+    },
+    {
+     "pos": "verb",
+     "def": "Sometimes followed by up: to animate with vigour; to excite; to encourage; to inspirit",
+     "ru": null,
+     "ex": "Civil dissensions often spirit the ambition of private men."
+    },
+    {
+     "pos": "verb",
+     "def": "If you spirit something, you carry it away, usually in secret or mystery",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spiritual",
+     "spiritize"
+    ],
+    "coll": [
+     "spirit gum",
+     "evil spirit",
+     "free spirit",
+     "good spirit",
+     "lift your spirits",
+     "competitive spirit"
+    ]
+   }
+  }
+ ]
+}

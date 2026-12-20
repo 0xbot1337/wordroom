@@ -1,0 +1,618 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:revocation",
+   "en": "revocation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "отмена; аннулирование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act or instance of revoking",
+     "ru": "отмена"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "annulment"
+    ],
+    "ant": [],
+    "fam": [
+     "revoke"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:naturalized",
+   "en": "naturalized",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "натурализованный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Adopted; granted citizenship; belonging after being introduced",
+     "ru": "натурализованный",
+     "ex": "naturalized citizen"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "established"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:runny",
+   "en": "runny",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "текучий; сопливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is runny, it is liable to run or drip",
+     "ru": "текучий; сопливый",
+     "ex": "a runny nose"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is runny, it is capable of flowing",
+     "ru": null,
+     "ex": "runny honey"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fluid"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "runny nose"
+    ]
+   }
+  },
+  {
+   "key": "C2:surfboard",
+   "en": "surfboard",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "доска для сёрфинга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A shaped waterproof plank, usually made of wood or foam and reinforced plastic, used to surf on waves",
+     "ru": "доска для сёрфинга",
+     "ex": "One shark attacked the surfboard."
+    },
+    {
+     "pos": "verb",
+     "def": "To use a surfboard; to surf",
+     "ru": "кататься на доске для сёрфинга"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "surf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:asexual",
+   "en": "asexual",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "бесполый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is asexual, the person does not have any interest in having sex",
+     "ru": "бесполый"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ace"
+    ],
+    "ant": [
+     "sexual"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:customizable",
+   "en": "customizable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "настраиваемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is customizable, it can be customized",
+     "ru": "настраиваемый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:admonish",
+   "en": "admonish",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "наставлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To instruct or direct",
+     "ru": "наставлять"
+    },
+    {
+     "pos": "verb",
+     "def": "To inform or notify of a fault; to rebuke in a serious tone; to tell off",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To advise against wrongdoing; to caution; to warn against danger or an offense",
+     "ru": "предостерегать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "warn",
+     "discourage"
+    ],
+    "ant": [],
+    "fam": [
+     "admonition"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wretch",
+   "en": "wretch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бедняга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An unhappy, unfortunate, or miserable person",
+     "ru": "бедняга"
+    },
+    {
+     "pos": "noun",
+     "def": "An unpleasant, annoying, worthless, or despicable person",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wretched"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:doer",
+   "en": "doer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "исполнитель; деятель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A doer is someone who does, performs, or executes something",
+     "ru": "исполнитель; деятель",
+     "ex": "a doer of good"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "actor",
+     "worker",
+     "agent",
+     "dynamo"
+    ],
+    "ant": [
+     "patient",
+     "bum",
+     "deadbeat"
+    ],
+    "fam": [
+     "do"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bookkeeper",
+   "en": "bookkeeper",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бухгалтер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bookkeeper is someone responsible for keeping records, documents, and other things",
+     "ru": "бухгалтер"
+    },
+    {
+     "pos": "noun",
+     "def": "A bookseller",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "accountant"
+    ],
+    "ant": [],
+    "fam": [
+     "book"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mannerism",
+   "en": "mannerism",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "маньеризм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a behavioral attribute that is distinctive and peculiar to an individual",
+     "ru": "маньеризм"
+    },
+    {
+     "pos": "noun",
+     "def": "Exaggerated or affected style in art, speech, or other behavior",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In literature, an ostentatious and unnatural style of the second half of the sixteenth century",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In fine art, a style that is inspired by previous models, aiming to reproduce subjects in an expressive language",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "idiosyncrasy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chatty",
+   "en": "chatty",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "болтливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is chatty, they like to talk a lot",
+     "ru": "болтливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a text or speech, expressed in a conversational style",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Supplying more information than necessary; verbose",
+     "ru": null,
+     "ex": "Chatty error messages may help attackers to compromise your server."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "talkative",
+     "gabby"
+    ],
+    "ant": [],
+    "fam": [
+     "chat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wedge",
+   "en": "wedge",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "клин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One of the simple machines; a piece of material, such as metal or wood, thick at one edge and tapered to a thin edge at the other for insertion in a narrow…",
+     "ru": "клин",
+     "ex": "Stick a wedge under the door, will you? It keeps blowing shut."
+    },
+    {
+     "pos": "noun",
+     "def": "A piece (of food, metal, wood etc.) having this shape",
+     "ru": "кусок",
+     "ex": "Can you cut me a wedge of cheese?"
+    },
+    {
+     "pos": "noun",
+     "def": "A voussoir, one of the wedge-shaped blocks forming an arch or vault",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that creates a division, gap or distance between things",
+     "ru": null,
+     "ex": "drive a wedge between [persons, peoples, camps, allies, etc.]"
+    },
+    {
+     "pos": "verb",
+     "def": "To support or secure using a wedge",
+     "ru": "расклинивать",
+     "ex": "I wedged open the window with a screwdriver."
+    },
+    {
+     "pos": "verb",
+     "def": "If you wedge something, you force it into a narrow gap",
+     "ru": "втискивать; вклинивать",
+     "ex": "He had wedged the package between the wall and the back of the sofa."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wedgie"
+    ],
+    "coll": [
+     "the thin end of the wedge"
+    ]
+   }
+  },
+  {
+   "key": "C1:dearth",
+   "en": "dearth",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "нехватка; недостаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A period or condition when food is rare and hence expensive; famine",
+     "ru": "нехватка"
+    },
+    {
+     "pos": "noun",
+     "def": "Scarcity; a lack or short supply",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "shortage",
+     "famine",
+     "paucity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:streaming",
+   "en": "streaming",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стриминг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The transmission of digital audio or video, or the reception or playback of such data without first storing it",
+     "ru": "стриминг"
+    },
+    {
+     "pos": "noun",
+     "def": "Movement as a stream",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Division of classes into academic streams",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The working of alluvial deposits to obtain ore",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Flowing or moving in continuous succession, like fluid in a stream",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stream"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:notepad",
+   "en": "notepad",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "блокнот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a pad of paper for keeping notes",
+     "ru": "блокнот"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "notebook"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:social norm",
+   "en": "social norm",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "социальная норма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an unwritten rule about how people are expected to behave in a group",
+     "ru": "социальная норма"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cere",
+   "en": "cere",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "восковина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fleshy, waxy area at the base of the upper beak in certain birds",
+     "ru": "восковина"
+    },
+    {
+     "pos": "verb",
+     "def": "To wax; to cover or close with wax",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incessantly",
+   "en": "incessantly",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "бесконечно; постоянно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "To do something incessantly is to do something without pause, especially when it annoys other people",
+     "ru": "бесконечно; постоянно",
+     "ex": "He jabbered incessantly and annoyed everyone."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "continuously",
+     "ceaselessly",
+     "endlessly"
+    ],
+    "ant": [],
+    "fam": [
+     "incessant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:liberally",
+   "en": "liberally",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "щедро; свободно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a generous manner",
+     "ru": "щедро"
+    },
+    {
+     "pos": "adv",
+     "def": "In accordance with political views associated with the liberals",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "liberal"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,964 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:peel",
+   "en": "peel",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кожура; шкурка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Peel is the peeled skin of a fruit",
+     "ru": "кожура; шкурка"
+    },
+    {
+     "pos": "noun",
+     "def": "A T-shaped implement used by printers and bookbinders for hanging wet sheets of paper on lines or poles to dry",
+     "ru": "лопата"
+    },
+    {
+     "pos": "noun",
+     "def": "A cosmetic preparation designed to remove dead skin or to exfoliate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shovel or similar instrument, now especially a pole with a flat disc at the end used for removing pizza or loaves of bread from a baker's oven",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you peel a fruit, you remove its skin",
+     "ru": "очистить; очищать",
+     "ex": "I sat by my sister's bed, peeling oranges for her."
+    },
+    {
+     "pos": "verb",
+     "def": "remove the skin from",
+     "ru": null,
+     "ex": "I peeled (the skin from) a banana and ate it hungrily."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "skin",
+     "zest",
+     "rind"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lemon peel",
+     "banana peel",
+     "orange peel",
+     "potato peel",
+     "peel an apple",
+     "peel an orange",
+     "peel the banana"
+    ]
+   }
+  },
+  {
+   "key": "B2:arrogant",
+   "en": "arrogant",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "высокомерный; надменный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having excessive pride in oneself, often with contempt or disrespect for others",
+     "ru": "высокомерный; надменный",
+     "ex": "sound arrogant"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "self-important",
+     "chesty",
+     "proud"
+    ],
+    "ant": [
+     "humble",
+     "modest",
+     "meek"
+    ],
+    "fam": [
+     "arrogance"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:times",
+   "en": "times",
+   "pos": "prep",
+   "level": "B2",
+   "ru": "умножить на; раз",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "multiplied by",
+     "ru": "умножить на; раз",
+     "ex": "Four times five is/are twenty"
+    },
+    {
+     "pos": "noun",
+     "def": "The circumstances of a certain time",
+     "ru": null,
+     "ex": "Modern times are so very different from the past."
+    },
+    {
+     "pos": "noun",
+     "def": "A person's experiences or biography",
+     "ru": null,
+     "ex": "The Life and Times of Rosie the Riveter."
+    },
+    {
+     "pos": "verb",
+     "def": "To multiply",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "other times",
+     "good times",
+     "fast times",
+     "difficult times",
+     "times a week",
+     "modern times",
+     "times a month"
+    ]
+   }
+  },
+  {
+   "key": "B2:chew",
+   "en": "chew",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "жевать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To crush with the teeth by repeated closing and opening of the jaws; done to food to soften it and break it down by the action of saliva before it is swallowed",
+     "ru": "жевать",
+     "ex": "Make sure to chew thoroughly, and don't talk with your mouth full!"
+    },
+    {
+     "pos": "verb",
+     "def": "chew (food); to bite and grind with the teeth",
+     "ru": null,
+     "ex": "He keeps his feed in steel drums to prevent the mice from chewing holes in the feed-sacks."
+    },
+    {
+     "pos": "verb",
+     "def": "To think about something; to ponder; to chew over",
+     "ru": null,
+     "ex": "The professor stood at the blackboard, chalk in hand, and chewed the question the student had asked."
+    },
+    {
+     "pos": "verb",
+     "def": "The condition of something being torn or ground up mechanically",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of chewing; mastication with the mouth",
+     "ru": null,
+     "ex": "I popped the gum into my mouth and gave it a chew."
+    },
+    {
+     "pos": "noun",
+     "def": "A small sweet, such as a taffy, that is eaten by chewing",
+     "ru": null,
+     "ex": "Phillip purchased a bag of licorice chews at the drugstore."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jaw",
+     "manducate",
+     "masticate",
+     "bite",
+     "crunch"
+    ],
+    "ant": [],
+    "fam": [
+     "chewing",
+     "chewer"
+    ],
+    "coll": [
+     "chew up",
+     "chew out",
+     "chew over",
+     "chew the fat"
+    ]
+   }
+  },
+  {
+   "key": "B2:stink",
+   "en": "stink",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "вонять; смердеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something stinks, it has a strong bad smell to it",
+     "ru": "вонять; смердеть"
+    },
+    {
+     "pos": "verb",
+     "def": "To give an impression of dishonesty, untruth, or sin",
+     "ru": "нести за версту; веять",
+     "ex": "Something stinks about the politician's excuses."
+    },
+    {
+     "pos": "verb",
+     "def": "To be greatly inferior; to perform badly",
+     "ru": null,
+     "ex": "That movie stinks. I didn't even stay for the end."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to stink; to affect by a stink",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A stink is a strong bad smell",
+     "ru": "вонь"
+    },
+    {
+     "pos": "noun",
+     "def": "A complaint or objection",
+     "ru": null,
+     "ex": "If you don't make a stink about the problem, nothing will be done."
+    },
+    {
+     "pos": "adj",
+     "def": "Bad-smelling, stinky",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reek",
+     "pong"
+    ],
+    "ant": [],
+    "fam": [
+     "stinker",
+     "stinky"
+    ],
+    "coll": [
+     "make a stink"
+    ]
+   }
+  },
+  {
+   "key": "B2:childish",
+   "en": "childish",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "ребяческий; детский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Immature in thought or behaviour",
+     "ru": "ребяческий; детский",
+     "ex": "Your childish temper tantrums are not going to change my decision on this matter."
+    },
+    {
+     "pos": "adj",
+     "def": "Suitable for or expected of a child",
+     "ru": "детский; ребяческий",
+     "ex": "This game is very childish."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "infantile",
+     "juvenile",
+     "silly",
+     "childlike",
+     "immature"
+    ],
+    "ant": [
+     "mature",
+     "experienced",
+     "sophisticated"
+    ],
+    "fam": [
+     "childishness",
+     "child"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:donkey",
+   "en": "donkey",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "осёл; ишак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An animal that is like a small horse with long ears. Donkeys are often used to carry things for people",
+     "ru": "осёл; ишак"
+    },
+    {
+     "pos": "noun",
+     "def": "A stubborn person",
+     "ru": "осёл"
+    },
+    {
+     "pos": "noun",
+     "def": "A fool",
+     "ru": "осёл"
+    },
+    {
+     "pos": "noun",
+     "def": "A small auxiliary engine",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ass"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "donkey cart",
+     "donkey pump",
+     "donkey boiler"
+    ]
+   }
+  },
+  {
+   "key": "B2:contradict",
+   "en": "contradict",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "противоречить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you contradict something, you deny the truth of a statement",
+     "ru": "противоречить",
+     "ex": "His testimony contradicts hers."
+    },
+    {
+     "pos": "verb",
+     "def": "To oppose (a person) by denying the truth or pertinence of a given statement",
+     "ru": "противоречить; перечить",
+     "ex": "Everything he says contradicts me."
+    },
+    {
+     "pos": "verb",
+     "def": "To say things that conflict with each other",
+     "ru": null,
+     "ex": "The prime minister contradicted herself during her speech."
+    },
+    {
+     "pos": "verb",
+     "def": "be in contradiction with",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "negate"
+    ],
+    "ant": [],
+    "fam": [
+     "contradictory",
+     "contradiction"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:rattle",
+   "en": "rattle",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "погремушка; трещотка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a baby's toy that makes percussive noises when shaken",
+     "ru": "погремушка; трещотка"
+    },
+    {
+     "pos": "noun",
+     "def": "A device which produces a loud rattling sound, especially one having a ratchet mechanism and spun round on a handle",
+     "ru": "трещотка; колотушка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various plants of the genera Rhinanthus and Pedicularis, whose seeds produce a rattling noise in the wind",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A musical instrument that makes a rattling sound",
+     "ru": "грохот; треск"
+    },
+    {
+     "pos": "verb",
+     "def": "When you rattle something, you make sounds by shaking the object",
+     "ru": "трещать; потрещать",
+     "ex": "to rattle a chain"
+    },
+    {
+     "pos": "verb",
+     "def": "shake and cause to make a rattling noise",
+     "ru": "трещать; потрещать",
+     "ex": "I wish the dashboard in my car would quit rattling."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "rattling",
+     "rale"
+    ],
+    "ant": [],
+    "fam": [
+     "rattlesnake"
+    ],
+    "coll": [
+     "yellow rattle"
+    ]
+   }
+  },
+  {
+   "key": "B2:destiny",
+   "en": "destiny",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "судьба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's destiny is path that their life will necessarily take",
+     "ru": "судьба",
+     "ex": "Death is the destiny of all mortal men."
+    },
+    {
+     "pos": "noun",
+     "def": "The fixed order of things; invincible necessity; an irresistible power or agency conceived of as determining the future, whether in general or of an individual",
+     "ru": null,
+     "ex": "Dara doesn't believe in using dating apps - she insists that destiny will find her other half."
+    },
+    {
+     "pos": "noun",
+     "def": "One's eventual fate ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "fate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "own destiny"
+    ]
+   }
+  },
+  {
+   "key": "B2:rainbow",
+   "en": "rainbow",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "радуга",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rainbow is an arch of colors in the sky that you can see in the rain when the sun is at your back",
+     "ru": "радуга"
+    },
+    {
+     "pos": "noun",
+     "def": "A wide assortment; a varied multitude",
+     "ru": null,
+     "ex": "a rainbow of possibilities"
+    },
+    {
+     "pos": "noun",
+     "def": "Any prismatic refraction of light showing a spectrum of colours",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an illusory hope",
+     "ru": null,
+     "ex": "Many electoral promises are rainbows, vanishing soon after poll day."
+    },
+    {
+     "pos": "adj",
+     "def": "Multicolored, especially if in rainbow order",
+     "ru": "радужный"
+    },
+    {
+     "pos": "adj",
+     "def": "Made up of several races or ethnicities, or (more broadly) of several cultural or ideological factions",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To brighten with, or as with, a rainbow; to pattern with the colours of the rainbow",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "iris"
+    ],
+    "ant": [],
+    "fam": [
+     "rain"
+    ],
+    "coll": [
+     "beautiful rainbow",
+     "rainbow trout"
+    ]
+   }
+  },
+  {
+   "key": "B2:despise",
+   "en": "despise",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "презирать; пренебрегать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To regard with contempt or scorn",
+     "ru": "презирать; пренебрегать",
+     "ex": "Katie despised video games because she saw them as a trashy, boring waste of time."
+    },
+    {
+     "pos": "verb",
+     "def": "To disregard or ignore",
+     "ru": "пренебрегать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "scorn",
+     "disdain",
+     "contemn",
+     "hate",
+     "loathe"
+    ],
+    "ant": [
+     "respect",
+     "honor",
+     "like",
+     "love"
+    ],
+    "fam": [
+     "despisal",
+     "despising",
+     "despicable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cellar",
+   "en": "cellar",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "погреб; подвал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "storage space where wines are stored",
+     "ru": "погреб; подвал",
+     "ex": "The farmhouse has several additions, added over many decades; it has three cellars, and one of them is older than the other two."
+    },
+    {
+     "pos": "noun",
+     "def": "A cellar is a room to store things",
+     "ru": "винный погреб",
+     "ex": "The insurance company valued his cellar at $27,000, largely on the strength of his bottles of 1972 Château Hypothetica."
+    },
+    {
+     "pos": "noun",
+     "def": "A basement",
+     "ru": null,
+     "ex": "Most of my tools and hardware are in the garage, but I keep some tools in the cellar, too, mainly for convenience."
+    },
+    {
+     "pos": "noun",
+     "def": "salt cellar",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To store (something, especially food or wine) in a cellar",
+     "ru": "хранить в подвале"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "basement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cyclone cellar",
+     "salt cellar"
+    ]
+   }
+  },
+  {
+   "key": "B2:unwilling",
+   "en": "unwilling",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "нерасположенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not willing; reluctant",
+     "ru": "нерасположенный",
+     "ex": "an unwilling servant"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reluctant",
+     "involuntary"
+    ],
+    "ant": [
+     "willing",
+     "ready",
+     "prepared",
+     "eager"
+    ],
+    "fam": [
+     "unwillingness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wink",
+   "en": "wink",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "подмигивание; миг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of shutting an eye and then quickly open it",
+     "ru": "подмигивание; миг"
+    },
+    {
+     "pos": "noun",
+     "def": "A brief time; an instant",
+     "ru": "миг"
+    },
+    {
+     "pos": "noun",
+     "def": "A brief period of sleep; especially forty winks",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A subtle allusion",
+     "ru": null,
+     "ex": "The film includes a wink to wartime rationing."
+    },
+    {
+     "pos": "verb",
+     "def": "To blink with only one eye as a message, signal, or suggestion, usually with an implication of conspiracy",
+     "ru": "мигать; подмигивать",
+     "ex": "He winked at me. She winked her eye. He winked his assent."
+    },
+    {
+     "pos": "verb",
+     "def": "gleam or glow intermittently",
+     "ru": "мерцать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "flash",
+     "instant",
+     "heartbeat"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:peach",
+   "en": "peach",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "персик; персиковое дерево",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "downy juicy fruit with sweet yellowish or whitish flesh",
+     "ru": "персик; персиковое дерево"
+    },
+    {
+     "pos": "noun",
+     "def": "A peach is a light yellowish pink color that is similar to a peach",
+     "ru": "персик; персиковый"
+    },
+    {
+     "pos": "noun",
+     "def": "cultivated in temperate regions",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A particularly admirable or pleasing person or thing",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the color peach",
+     "ru": "персиковый (о цвете)"
+    },
+    {
+     "pos": "adj",
+     "def": "Particularly pleasing or agreeable",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "peachy"
+    ],
+    "coll": [
+     "peach tree"
+    ]
+   }
+  },
+  {
+   "key": "B2:blossom",
+   "en": "blossom",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "цветение; цвет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A blossom is a flower of a plant that will become a fruit",
+     "ru": "цветение; цвет",
+     "ex": "The blossom has come early this year."
+    },
+    {
+     "pos": "noun",
+     "def": "The state or season of producing such flowers",
+     "ru": "цветение; период цветения",
+     "ex": "The orchard is in blossom."
+    },
+    {
+     "pos": "noun",
+     "def": "A blooming period or stage of development; something lovely that gives rich promise",
+     "ru": "расцвет"
+    },
+    {
+     "pos": "noun",
+     "def": "The colour of a horse that has white hairs intermixed with sorrel and bay hairs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To have, or open into, blossoms; to bloom",
+     "ru": "цвести; расцветать"
+    },
+    {
+     "pos": "verb",
+     "def": "To begin to thrive or flourish",
+     "ru": "расцветать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "flower",
+     "bloom"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "in blossom",
+     "blossom out",
+     "blue blossom"
+    ]
+   }
+  },
+  {
+   "key": "B2:sniff",
+   "en": "sniff",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "нюхать; чуять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "An act of breathing to find out what the smell is",
+     "ru": "нюхать; чуять",
+     "ex": "The dog sniffed around the park, searching for a nice scent."
+    },
+    {
+     "pos": "verb",
+     "def": "To say (something) while sniffing, such as in case of illness or unhappiness, or in contempt",
+     "ru": null,
+     "ex": "\"He's never coming back, is he?\" she sniffed while looking at a picture of him."
+    },
+    {
+     "pos": "verb",
+     "def": "To be dismissive or contemptuous of something; used with at",
+     "ru": "фыркать; фыркнуть",
+     "ex": "This opportunity is not to be sniffed at."
+    },
+    {
+     "pos": "verb",
+     "def": "To perceive vaguely",
+     "ru": "чуять; почуять"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of sniffing",
+     "ru": "сопение; шмыгание",
+     "ex": "She gave the flowers a quick sniff to check they were real."
+    },
+    {
+     "pos": "noun",
+     "def": "sensing an odor by inhaling through the nose",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "A short inhalation sound, sometimes associated with crying",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "whiff"
+    ],
+    "ant": [],
+    "fam": [
+     "sniffer",
+     "sniffle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dorm",
+   "en": "dorm",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "общежитие; общая спальня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "To reside in a dorm",
+     "ru": "общежитие; общая спальня",
+     "ex": "I haven't seen Emily since I dormed with her in our student days."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:spice",
+   "en": "spice",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пряность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Aromatic or pungent plant matter (usually dried) used to season or flavor food",
+     "ru": "пряность"
+    },
+    {
+     "pos": "noun",
+     "def": "The quality of being spicy",
+     "ru": null,
+     "ex": "What spice level do you want for your pad thai? I recommend mild."
+    },
+    {
+     "pos": "noun",
+     "def": "Appeal, interest; an attribute that makes something appealing, interesting, or engaging",
+     "ru": null,
+     "ex": "variety is the spice of life"
+    },
+    {
+     "pos": "noun",
+     "def": "Sweets, candy",
+     "ru": null,
+     "ex": "Let's go daan to t'spice shop an see what they've i stock"
+    },
+    {
+     "pos": "verb",
+     "def": "add herbs or spices to",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spice up",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spicy"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,980 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:dioxide",
+   "en": "dioxide",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "диоксид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dioxide is an oxide that has two oxygen atoms in each molecule",
+     "ru": "диоксид"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:precious",
+   "en": "precious",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "ценный; дорогой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is precious, it has a high worth or cost",
+     "ru": "ценный; дорогой",
+     "ex": "The crown had many precious gemstones."
+    },
+    {
+     "pos": "adj",
+     "def": "Regarded with love or tenderness",
+     "ru": null,
+     "ex": "The way my partner looks at me is just so precious."
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely protective or strict (about something)",
+     "ru": null,
+     "ex": "Writers are often very precious about their work."
+    },
+    {
+     "pos": "adj",
+     "def": "Excessively complicated",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Very; an intensifier",
+     "ru": "очень",
+     "ex": "There is precious little we can do."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone (or something) who is loved; a darling",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wanted",
+     "cherished"
+    ],
+    "ant": [],
+    "fam": [
+     "preciosity",
+     "preciousness"
+    ],
+    "coll": [
+     "precious stone",
+     "precious coral",
+     "precious metals"
+    ]
+   }
+  },
+  {
+   "key": "B1:divine",
+   "en": "divine",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "божественный; божий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something related to a god",
+     "ru": "божественный; божий",
+     "ex": "a divine being"
+    },
+    {
+     "pos": "adj",
+     "def": "Eternal, holy, or otherwise godlike",
+     "ru": "божественный; сверхъестественный",
+     "ex": "divine power"
+    },
+    {
+     "pos": "adj",
+     "def": "Of superhuman or surpassing excellence",
+     "ru": "божественный; богоподобный",
+     "ex": "divine skill"
+    },
+    {
+     "pos": "adj",
+     "def": "Beautiful, heavenly",
+     "ru": "божественный"
+    },
+    {
+     "pos": "verb",
+     "def": "search by divining, as if with a rod",
+     "ru": "гадать; погадать"
+    },
+    {
+     "pos": "verb",
+     "def": "To guess or discover (something) through intuition or insight",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One skilled in divinity; a theologian",
+     "ru": "богослов"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "godly",
+     "godlike"
+    ],
+    "ant": [
+     "ungodly"
+    ],
+    "fam": [
+     "divinity",
+     "divination"
+    ],
+    "coll": [
+     "divine right",
+     "divine service",
+     "divine law",
+     "divine office"
+    ]
+   }
+  },
+  {
+   "key": "B1:imaginary",
+   "en": "imaginary",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "воображаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is imaginary, it is not real. It is only exists in a person's mind",
+     "ru": "воображаемый",
+     "ex": "imaginary friend"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating or belonging to the imagination",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having no real part; that part of a complex number which is a multiple of √(-1) (called imaginary unit)",
+     "ru": "мнимый"
+    },
+    {
+     "pos": "noun",
+     "def": "Imagination; fancy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An imaginary number",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fanciful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "imaginary axis"
+    ]
+   }
+  },
+  {
+   "key": "B1:mechanic",
+   "en": "mechanic",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "механик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who builds or repairs machinery, a technician",
+     "ru": "механик"
+    },
+    {
+     "pos": "noun",
+     "def": "A function, rule or other implementation that dictates gameplay; a ludeme, a feature",
+     "ru": null,
+     "ex": "This game has a mechanic where if you run toward a ledge you automatically jump off rather than just falling."
+    },
+    {
+     "pos": "noun",
+     "def": "A manual worker; a labourer or artisan",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device, method or means; a function",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "machinist",
+     "grease monkey"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "shop mechanic",
+     "automobile mechanic"
+    ]
+   }
+  },
+  {
+   "key": "B1:definite",
+   "en": "definite",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "определённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something is definite if it has defined limits",
+     "ru": "определённый",
+     "ex": "definite dimensions; a definite measure; a definite period or interval"
+    },
+    {
+     "pos": "adj",
+     "def": "Free from any doubt",
+     "ru": "ясный; определённый",
+     "ex": "definite knowledge"
+    },
+    {
+     "pos": "adj",
+     "def": "An identified person or thing",
+     "ru": "определённый",
+     "ex": "the definite article"
+    },
+    {
+     "pos": "adj",
+     "def": "Determined; resolved; decided",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A word or phrase that designates a specified or identified person or entity",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "certain",
+     "fixed",
+     "exact",
+     "precise"
+    ],
+    "ant": [
+     "indefinite",
+     "vague",
+     "obscure",
+     "ambiguous"
+    ],
+    "fam": [
+     "definitely"
+    ],
+    "coll": [
+     "definite article",
+     "definite description",
+     "definite clause"
+    ]
+   }
+  },
+  {
+   "key": "B1:scatter",
+   "en": "scatter",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "разбрасывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To scatter means to go in different directions; separate",
+     "ru": "разбрасывать",
+     "ex": "The crowd scattered in terror."
+    },
+    {
+     "pos": "verb",
+     "def": "distribute loosely",
+     "ru": "разбрасывать; разбросать",
+     "ex": "Her ashes were scattered at the top of a waterfall."
+    },
+    {
+     "pos": "verb",
+     "def": "To deflect (radiation or particles)",
+     "ru": "рассеять; рассеивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To frustrate, disappoint, and overthrow",
+     "ru": null,
+     "ex": "to scatter hopes or plans"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of scattering",
+     "ru": "разброс"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of dispersed objects",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disperse",
+     "dissipate",
+     "dispel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:nasty",
+   "en": "nasty",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "гадкий; мерзкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Dirty, filthy",
+     "ru": "гадкий; мерзкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Contemptible, unpleasant (of a person)",
+     "ru": "неприятный; противный"
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by obscenity",
+     "ru": "неприличный; непристойный"
+    },
+    {
+     "pos": "adj",
+     "def": "Objectionable, unpleasant (of a thing); repellent, offensive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something nasty",
+     "ru": null,
+     "ex": "Processed foods are full of aspartame and other nasties."
+    },
+    {
+     "pos": "noun",
+     "def": "A video nasty",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To besmirch, to befoul",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "awful"
+    ],
+    "ant": [
+     "nice"
+    ],
+    "fam": [
+     "nastiness"
+    ],
+    "coll": [
+     "video nasty",
+     "talk nasty"
+    ]
+   }
+  },
+  {
+   "key": "B1:baggage",
+   "en": "baggage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "багаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "cases used to carry belongings when traveling",
+     "ru": "багаж",
+     "ex": "Please put your baggage in the trunk."
+    },
+    {
+     "pos": "noun",
+     "def": "Factors, especially psychological ones, which interfere with a person's ability to function effectively",
+     "ru": null,
+     "ex": "This person has got a lot of emotional baggage."
+    },
+    {
+     "pos": "noun",
+     "def": "An army's portable equipment; its baggage train",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "luggage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "baggage car",
+     "baggage check",
+     "baggage hold",
+     "hold baggage"
+    ]
+   }
+  },
+  {
+   "key": "B1:bitter",
+   "en": "bitter",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "горький; злой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "causing a sharp and acrid taste experience",
+     "ru": "горький; злой",
+     "ex": "The coffee tasted bitter."
+    },
+    {
+     "pos": "adj",
+     "def": "Hateful or hostile",
+     "ru": "злой; злобный",
+     "ex": "They're bitter enemies."
+    },
+    {
+     "pos": "adj",
+     "def": "Harsh, piercing, acerbic or stinging",
+     "ru": "горький; мучительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Cynical and resentful",
+     "ru": "злой; озлобленный",
+     "ex": "I've been bitter ever since that defeat."
+    },
+    {
+     "pos": "noun",
+     "def": "A liquid or powder, made from bitter herbs, used in mixed drinks or as a tonic",
+     "ru": "горькая настойка"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of beer made with hops",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "To an intense or severe degree; bitterly",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sweet"
+    ],
+    "fam": [
+     "bitterness",
+     "bitterly",
+     "bittersweet"
+    ],
+    "coll": [
+     "best bitter",
+     "bitter cold",
+     "bitter apple",
+     "session bitter",
+     "bitter melon"
+    ]
+   }
+  },
+  {
+   "key": "B1:antique",
+   "en": "antique",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "антиквариат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An antique is something that is old for its type",
+     "ru": "антиквариат"
+    },
+    {
+     "pos": "noun",
+     "def": "An object of ancient times",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The style or manner of ancient times, used especially of Greek and Roman art",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A style of type of thick and bold face in which all lines are of equal or nearly equal thickness",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "out of fashion",
+     "ru": "античный; антикварный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having existed in ancient times, descended from antiquity; used especially in reference to Greece and Rome",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "shop for antiques",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "antiquity"
+    ],
+    "coll": [
+     "antique white",
+     "antique car",
+     "late antique",
+     "modern antique",
+     "antique clock",
+     "antique dealer"
+    ]
+   }
+  },
+  {
+   "key": "B1:hopeless",
+   "en": "hopeless",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "безнадёжный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are hopeless, you do not have hope. You do not expect anything good to happen",
+     "ru": "безнадёжный"
+    },
+    {
+     "pos": "adj",
+     "def": "Without talent, not skilled",
+     "ru": null,
+     "ex": "He's a hopeless writer, but can draw very well."
+    },
+    {
+     "pos": "adj",
+     "def": "Giving no ground of hope; promising nothing desirable; desperate",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of an adverse condition, incurable",
+     "ru": null,
+     "ex": "She is a hopeless romantic."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hopeful"
+    ],
+    "fam": [
+     "hopelessness",
+     "hopelessly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:guitarist",
+   "en": "guitarist",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гитарист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A guitarist is a person that plays the guitar",
+     "ru": "гитарист"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "guitar"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:honeymoon",
+   "en": "honeymoon",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "медовый месяц; свадебное путешествие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A honeymoon is the time (or holiday) a couple spends together immediately after a marriage",
+     "ru": "медовый месяц; свадебное путешествие",
+     "ex": "We went to Greece for our honeymoon."
+    },
+    {
+     "pos": "noun",
+     "def": "The period of time immediately following a marriage",
+     "ru": "медовый месяц"
+    },
+    {
+     "pos": "noun",
+     "def": "the early (usually calm and harmonious) period of a relationship; business or political",
+     "ru": null,
+     "ex": "Now that the honeymoon is over, it’s time for us to get down to the business at hand."
+    },
+    {
+     "pos": "verb",
+     "def": "If a couple honeymoons, they spend time together on a honeymoon",
+     "ru": "проводить медовый месяц",
+     "ex": "My parents honeymooned at Niagara falls."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "honeymoon resort"
+    ]
+   }
+  },
+  {
+   "key": "B1:yoga",
+   "en": "yoga",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "йога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a system of physical, breathing and meditation exercises practiced to promote control of the body and mind",
+     "ru": "йога"
+    },
+    {
+     "pos": "noun",
+     "def": "The tree Elaeocarpus joga",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "yogic",
+     "yogistic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:straw",
+   "en": "straw",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "солома; соломина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dried stalk of a cereal plant",
+     "ru": "солома; соломина"
+    },
+    {
+     "pos": "noun",
+     "def": "Such dried stalks considered collectively; this bulk matter may be a chief salable product, a by-product, fodder, bedding, or green manure",
+     "ru": "солома"
+    },
+    {
+     "pos": "noun",
+     "def": "A straw is a thin hollow tube that you drink through",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pale, yellowish-beige colour, like that of a dried straw",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made of straw",
+     "ru": "соломенный",
+     "ex": "straw hat"
+    },
+    {
+     "pos": "adj",
+     "def": "of a pale yellow color like straw; straw-colored",
+     "ru": "соломенный"
+    },
+    {
+     "pos": "verb",
+     "def": "To scatter or to spread loosely",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "litter"
+    ],
+    "ant": [],
+    "fam": [
+     "strawberry"
+    ],
+    "coll": [
+     "straw hat",
+     "straw man",
+     "last straw",
+     "straw boss"
+    ]
+   }
+  },
+  {
+   "key": "B1:marble",
+   "en": "marble",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мрамор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A metamorphic rock of crystalline limestone",
+     "ru": "мрамор"
+    },
+    {
+     "pos": "noun",
+     "def": "A marble is a small ball made of coloured glass. Marbles are usually used as toys",
+     "ru": "шарик; марбл"
+    },
+    {
+     "pos": "noun",
+     "def": "The marbling in meat",
+     "ru": null,
+     "ex": "The marble is graded using the Australian system."
+    },
+    {
+     "pos": "noun",
+     "def": "Statues made from marble",
+     "ru": null,
+     "ex": "The Elgin Marbles were originally part of the temple of the Parthenon."
+    },
+    {
+     "pos": "verb",
+     "def": "If something is marbled it has the streaked or swirled appearance of certain types of marble",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "paint or stain like marble",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Made of, or resembling, marble",
+     "ru": "мраморный",
+     "ex": "a marble mantel"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "marble run",
+     "green marble",
+     "marble paper"
+    ]
+   }
+  },
+  {
+   "key": "B1:ache",
+   "en": "ache",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "боль; болеть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Continued dull pain, as distinguished from sudden twinges, or spasmodic pain",
+     "ru": "боль",
+     "ex": "You may suffer a minor ache in your side."
+    },
+    {
+     "pos": "noun",
+     "def": "Emotional suffering causing discomfort and physical pain",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "be the source of pain",
+     "ru": "болеть",
+     "ex": "My feet were aching for days after the marathon."
+    },
+    {
+     "pos": "verb",
+     "def": "be in pain",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pain",
+     "misery"
+    ],
+    "ant": [
+     "trouble",
+     "pang"
+    ],
+    "fam": [],
+    "coll": [
+     "stomach ache"
+    ]
+   }
+  },
+  {
+   "key": "B1:fur",
+   "en": "fur",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мех; шкура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the dressed hairy coat of a mammal",
+     "ru": "мех; шкура"
+    },
+    {
+     "pos": "noun",
+     "def": "Hairy skin of an animal, often used to make of clothes",
+     "ru": "мех",
+     "ex": "During the colonial period, Britain used Canada as a major source of furs."
+    },
+    {
+     "pos": "noun",
+     "def": "or (uncountable) Clothes made from animal fur",
+     "ru": "мех; пушнина"
+    },
+    {
+     "pos": "noun",
+     "def": "A garment made of fur",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with fur or a fur-like coating",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become covered with fur or a fur-like coating",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pelt"
+    ],
+    "ant": [],
+    "fam": [
+     "furry"
+    ],
+    "coll": [
+     "fur hat",
+     "fur coat",
+     "beaver fur"
+    ]
+   }
+  },
+  {
+   "key": "B1:handwriting",
+   "en": "handwriting",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "почерк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The characteristic writing of a particular person",
+     "ru": "почерк"
+    },
+    {
+     "pos": "noun",
+     "def": "Handwriting is writing created by hand instead of computer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "something written by hand",
+     "ru": "рукопись"
+    },
+    {
+     "pos": "noun",
+     "def": "A characteristic trait or hallmark by which somebody may be recognised",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hand",
+     "script"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "messy handwriting"
+    ]
+   }
+  }
+ ]
+}

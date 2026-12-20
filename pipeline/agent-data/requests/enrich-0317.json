@@ -1,0 +1,958 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:dominate",
+   "en": "dominate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "доминировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone dominates something, they have sole, or nearly complete, control over it",
+     "ru": "доминировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To exert an overwhelming guiding influence over something or someone",
+     "ru": "доминировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To enjoy a commanding position in some field",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To overlook from a height",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Dominant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The late period of the Roman Empire, following the principate, during which the emperor's rule became more explicitly autocratic and remaining vestiges…",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rule",
+     "reign",
+     "prevail"
+    ],
+    "ant": [
+     "submit",
+     "obey"
+    ],
+    "fam": [
+     "domination",
+     "dominant",
+     "dominance",
+     "dominion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sexy",
+   "en": "sexy",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сексуальный; сексапильный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone or something that is sexually attractive",
+     "ru": "сексуальный; сексапильный",
+     "ex": "The participants in the swimsuit competition are all very sexy."
+    },
+    {
+     "pos": "adj",
+     "def": "Intriguing, appealing, likely to excite interest",
+     "ru": null,
+     "ex": "The manufacturers have launched a sexy new car."
+    },
+    {
+     "pos": "adj",
+     "def": "Sexual; relating to or involving sex",
+     "ru": null,
+     "ex": "He didn't really like me; all he wanted was for me to be sexy with him."
+    },
+    {
+     "pos": "adj",
+     "def": "Used to describe prime numbers that differ from each other by six",
+     "ru": null,
+     "ex": "(73,79) is a sexy prime pair."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unsexy"
+    ],
+    "fam": [
+     "sex",
+     "sexiness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ally",
+   "en": "ally",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "союзник; союзница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person, group, state, etc., which is associated or united by treaty with another for a common (especially military or political) purpose; a confederate",
+     "ru": "союзник; союзница",
+     "ex": "The two countries were allies in World War I."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who, or organization which, supports a demographic group subject to discrimination and/or misrepresentation but is not a member of the group",
+     "ru": null,
+     "ex": "I’m glad you want to be a better ally to the disabled."
+    },
+    {
+     "pos": "noun",
+     "def": "a friendly nation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something regarded as connected with or related to another thing by similarity in features or nature",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To unite or form a connection between (people or things), as between families by marriage, or between states by confederacy, league, or treaty",
+     "ru": "соединять"
+    },
+    {
+     "pos": "verb",
+     "def": "If two things are allied, they are related, are connected, or have many similarities",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fern ally"
+    ]
+   }
+  },
+  {
+   "key": "B2:alongside",
+   "en": "alongside",
+   "pos": "prep",
+   "level": "B2",
+   "ru": "рядом с; вместе с",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "You use alongside to talk about something being at the same time as something else",
+     "ru": "рядом с; вместе с",
+     "ex": "The nurse worked alongside the doctor."
+    },
+    {
+     "pos": "prep",
+     "def": "Side by side with",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "side by side",
+     "ru": "вдоль; борт о борт",
+     "ex": "Ahoy! Bring your boat alongside."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "along"
+    ],
+    "coll": [
+     "alongside of",
+     "free alongside",
+     "free alongside ship",
+     "free alongside ships"
+    ]
+   }
+  },
+  {
+   "key": "B2:administrative",
+   "en": "administrative",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "административный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Administrative staff or positions are those related to organizing and managing a company or institution",
+     "ru": "административный",
+     "ex": "administrative costs"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "administration",
+     "administer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dynamic",
+   "en": "dynamic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "динамичный; динамический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or about motion",
+     "ru": "динамичный; динамический",
+     "ex": "The environment is dynamic, changing with the years and the seasons."
+    },
+    {
+     "pos": "adj",
+     "def": "Powerful; energetic",
+     "ru": "энергичный; динамичный",
+     "ex": "He was a dynamic and engaging speaker."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is dynamic, it is changing, usually quickly",
+     "ru": "изменчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Happening at runtime instead of being predetermined at compile time",
+     "ru": "динамический",
+     "ex": "dynamic allocation"
+    },
+    {
+     "pos": "noun",
+     "def": "A characteristic or manner of an interaction; a behavior",
+     "ru": "динамика",
+     "ex": "Watch the dynamic between the husband and wife when they disagree."
+    },
+    {
+     "pos": "noun",
+     "def": "The varying loudness or volume of a song or the markings that indicate the loudness",
+     "ru": "динамика",
+     "ex": "If you pay attention to the dynamics as you play, it's a very moving piece."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "dynamical"
+    ],
+    "ant": [
+     "undynamic",
+     "static"
+    ],
+    "fam": [
+     "dynamics",
+     "dynamically",
+     "dynamism"
+    ],
+    "coll": [
+     "dynamic system",
+     "power dynamic",
+     "dynamic site",
+     "dynamic range"
+    ]
+   }
+  },
+  {
+   "key": "B2:first person",
+   "en": "first person",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "первое лицо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "pronouns and verbs used to refer to the speaker or writer of the language in which they occur",
+     "ru": "первое лицо",
+     "ex": "\"Am\" is the first person singular of \"to be\"."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is written in the first person is written from the perspective of the person writing it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:concrete",
+   "en": "concrete",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "конкретный; определённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Real, actual, tangible",
+     "ru": "конкретный; определённый",
+     "ex": "Fuzzy videotapes and distorted sound recordings are not concrete evidence that Bigfoot exists."
+    },
+    {
+     "pos": "adj",
+     "def": "Made of concrete (building material)",
+     "ru": "бетонный",
+     "ex": "The office building had concrete flower boxes out front."
+    },
+    {
+     "pos": "adj",
+     "def": "Analogous to the categories of algebraic objects which category theory was created to generalize",
+     "ru": "конкретный; определённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Equipped with a faithful functor to X (called a base category), in which case C is called a concrete category over X",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a strong hard building material composed of sand and gravel and cement and water",
+     "ru": "бетон",
+     "ex": "Various types of concrete have been used in the construction of this highway."
+    },
+    {
+     "pos": "noun",
+     "def": "Such a material whose cement is Portland cement or a similar limestone derivative",
+     "ru": null,
+     "ex": "The sidewalk was made of concrete that had been poured in large slabs."
+    },
+    {
+     "pos": "verb",
+     "def": "If you concrete something, you cover it with or in concrete",
+     "ru": "бетонировать",
+     "ex": "I hate grass, so I concreted over my lawn."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "abstract"
+    ],
+    "fam": [
+     "concreteness"
+    ],
+    "coll": [
+     "concrete blocks",
+     "concrete jungle"
+    ]
+   }
+  },
+  {
+   "key": "B2:refugee",
+   "en": "refugee",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "беженец; беженка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A refugee is a person who is forced to leave their own country in order to escape war or natural disasters",
+     "ru": "беженец; беженка"
+    },
+    {
+     "pos": "verb",
+     "def": "To convey (slaves) away from the advance of the federal forces",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "refuge"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:impose",
+   "en": "impose",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "навязывать; налагать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To apply, enforce, or establish with authority",
+     "ru": "навязывать; налагать",
+     "ex": "Congress imposed new tariffs."
+    },
+    {
+     "pos": "verb",
+     "def": "To encroach or intrude, especially in a manner regarded as unfair or unwarranted; to presume, to take advantage of; also, to be a burden or inconvenience",
+     "ru": "навязываться; навязаться",
+     "ex": "I don’t wish to impose upon you."
+    },
+    {
+     "pos": "verb",
+     "def": "To place or put on another thing or on someone; to inflict, to repose; also, to place or put ",
+     "ru": null,
+     "ex": "Social relations impose courtesy."
+    },
+    {
+     "pos": "verb",
+     "def": "To force or put (a thing) on someone or something by deceit or stealth; to foist, to obtrude",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "enforce",
+     "inflict",
+     "lay",
+     "constrain",
+     "place",
+     "set"
+    ],
+    "ant": [],
+    "fam": [
+     "imposition",
+     "superimposed",
+     "superimpose"
+    ],
+    "coll": [
+     "impose a fine"
+    ]
+   }
+  },
+  {
+   "key": "B2:yield",
+   "en": "yield",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "приносить; давать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To yield is to produce something",
+     "ru": "приносить; давать",
+     "ex": "Historically, that security yields a high return."
+    },
+    {
+     "pos": "verb",
+     "def": "To give as a result or outcome; to produce or render",
+     "ru": null,
+     "ex": "This method generally yields better results."
+    },
+    {
+     "pos": "verb",
+     "def": "To yield is to give way to someone or something else",
+     "ru": "возвращать; уступать",
+     "ex": "They refuse to yield to the enemy."
+    },
+    {
+     "pos": "verb",
+     "def": "To produce as a result",
+     "ru": "приводить к; результироваться",
+     "ex": "Adding 3 and 4 yields a result of 7."
+    },
+    {
+     "pos": "noun",
+     "def": "A product",
+     "ru": "выход; выработка"
+    },
+    {
+     "pos": "noun",
+     "def": "an amount of a product",
+     "ru": null,
+     "ex": "Zucchini plants always seem to produce a high yield of fruit."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "give",
+     "afford",
+     "furnish",
+     "produce"
+    ],
+    "ant": [
+     "stand"
+    ],
+    "fam": [
+     "yielding",
+     "yielder",
+     "unyielding"
+    ],
+    "coll": [
+     "crop yield"
+    ]
+   }
+  },
+  {
+   "key": "B2:memorial",
+   "en": "memorial",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мемориал; памятник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A memorial is a service of remembrance",
+     "ru": "мемориал; памятник"
+    },
+    {
+     "pos": "noun",
+     "def": "A memorial is a monument by which someone or an event is remembered",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A chronicle or memoir",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a written statement of facts submitted in conjunction with a petition to an authority",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Serving as a remembrance of someone or something; commemorative",
+     "ru": null,
+     "ex": "a memorial building"
+    },
+    {
+     "pos": "adj",
+     "def": "Contained in the memory",
+     "ru": null,
+     "ex": "a memorial possession"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "remembrance",
+     "commemoration"
+    ],
+    "ant": [],
+    "fam": [
+     "memorialize",
+     "memory"
+    ],
+    "coll": [
+     "memorial park",
+     "memorial tablet"
+    ]
+   }
+  },
+  {
+   "key": "B2:liberal",
+   "en": "liberal",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "щедрый; либеральный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Generous; permitting liberty; willing to give unsparingly",
+     "ru": "щедрый; либеральный",
+     "ex": "He was liberal with his compliments."
+    },
+    {
+     "pos": "adj",
+     "def": "Ample, abundant; generous in quantity",
+     "ru": "щедрый; обильный",
+     "ex": "Add a liberal sprinkling of salt."
+    },
+    {
+     "pos": "adj",
+     "def": "Widely open to new ideas, willing to depart from established opinions or conventions; permissive",
+     "ru": "либеральный",
+     "ex": "Her parents had liberal ideas about child-rearing."
+    },
+    {
+     "pos": "adj",
+     "def": "having political or social views favoring reform and progress",
+     "ru": "либеральный"
+    },
+    {
+     "pos": "noun",
+     "def": "One with liberal views, supporting individual liberty",
+     "ru": "либерал"
+    },
+    {
+     "pos": "noun",
+     "def": "A supporter of any of several liberal parties",
+     "ru": "либерал"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "broad",
+     "tolerant"
+    ],
+    "ant": [
+     "conservative",
+     "authoritarian"
+    ],
+    "fam": [
+     "liberality",
+     "liberalness",
+     "liberally",
+     "liberalization",
+     "liberalize"
+    ],
+    "coll": [
+     "liberal party",
+     "liberal education"
+    ]
+   }
+  },
+  {
+   "key": "B2:reform",
+   "en": "reform",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "реформа; преобразование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reform is a change to an institution's rules or ways something works to improve it",
+     "ru": "реформа; преобразование",
+     "ex": "The elections need to undergo a serious reform."
+    },
+    {
+     "pos": "verb",
+     "def": "improve by alteration or correction of errors or defects and put into a better condition",
+     "ru": "реформировать",
+     "ex": "to reform a profligate man; to reform corrupt manners or morals; to reform a criminal"
+    },
+    {
+     "pos": "verb",
+     "def": "To return to a good state; to amend or correct one's own character or habits",
+     "ru": null,
+     "ex": "It is hoped that many criminals, upon being freed, will eventually reform."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "amendment",
+     "correction",
+     "reformation"
+    ],
+    "ant": [],
+    "fam": [
+     "reformist",
+     "reformer"
+    ],
+    "coll": [
+     "land reform"
+    ]
+   }
+  },
+  {
+   "key": "B2:input",
+   "en": "input",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ввод; вклад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The input is the information that is put into something",
+     "ru": "ввод; вклад",
+     "ex": "You can provide input via this form."
+    },
+    {
+     "pos": "noun",
+     "def": "Data fed into a process with the intention of it shaping or affecting the output of that process",
+     "ru": "ввод",
+     "ex": "sound input"
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of putting in; infusion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which is put in, as in an amount",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enter data",
+     "ru": "ввести; вводить",
+     "ex": "The user inputs his date of birth and the computer displays his age."
+    },
+    {
+     "pos": "verb",
+     "def": "If you input something (often into a computer) you put it in",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "output"
+    ],
+    "fam": [],
+    "coll": [
+     "input data",
+     "input file",
+     "input device",
+     "input signal"
+    ]
+   }
+  },
+  {
+   "key": "B2:welfare",
+   "en": "welfare",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "благополучие; социальное обеспечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone's welfare is their health, safety, and other things the make them happy",
+     "ru": "благополучие; социальное обеспечение"
+    },
+    {
+     "pos": "noun",
+     "def": "Shortened form of \"welfare spending\", \"welfare payments\", or \"welfare assistance\"",
+     "ru": "социальная помощь"
+    },
+    {
+     "pos": "verb",
+     "def": "To provide with welfare or aid",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:venture",
+   "en": "venture",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "предприятие; авантюра",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A venture is an undertaking",
+     "ru": "предприятие; авантюра"
+    },
+    {
+     "pos": "noun",
+     "def": "An event that is not, or cannot be, foreseen",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The thing risked; especially, something sent to sea in trade",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put at risk",
+     "ru": "рисковать",
+     "ex": "to venture funds"
+    },
+    {
+     "pos": "verb",
+     "def": "To dare to engage in; to attempt without any certainty of success",
+     "ru": "отваживаться"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "chance",
+     "contingency"
+    ],
+    "ant": [],
+    "fam": [
+     "venturous"
+    ],
+    "coll": [
+     "joint venture"
+    ]
+   }
+  },
+  {
+   "key": "B2:recipe",
+   "en": "recipe",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рецепт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plan or procedure to obtain a given end result; a prescription",
+     "ru": "рецепт",
+     "ex": "His new approach is definitely a recipe for success."
+    },
+    {
+     "pos": "noun",
+     "def": "A recipe is a set of instructions and a list of things (called ingredients) you need to make an item of food",
+     "ru": "рецепт"
+    },
+    {
+     "pos": "noun",
+     "def": "Any set of instructions for preparing a mixture of ingredients",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A set of conditions and parameters of an industrial process to obtain a given result",
+     "ru": null,
+     "ex": "Stepper recipes."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "formula"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "favorite recipe",
+     "follow a recipe"
+    ]
+   }
+  },
+  {
+   "key": "B2:veteran",
+   "en": "veteran",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ветеран",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A veteran is a person with long experience of a particular activity",
+     "ru": "ветеран",
+     "ex": "The company's new hires were nervous, but the veterans were self-assured because, as one summarized it, \"this isn't our first rodeo.\""
+    },
+    {
+     "pos": "noun",
+     "def": "A veteran is a person who has served in the army, especially an old soldier who has seen long service",
+     "ru": "ветеран",
+     "ex": "We honor veterans and senior citizens with a ten percent discount."
+    },
+    {
+     "pos": "noun",
+     "def": "A group, animal, etc. with long experience of a particular activity",
+     "ru": null,
+     "ex": "Their mules were clearly veterans. They seemed to know what to do even better than the teenage farmhand who was driving the team."
+    },
+    {
+     "pos": "adj",
+     "def": "Having had long experience, practice, or service",
+     "ru": "опытный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to former members of the military armed forces, especially those who served during wartime",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "old-timer",
+     "old hand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pose",
+   "en": "pose",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "поза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A position or arrangement",
+     "ru": "поза",
+     "ex": "Please adopt a more graceful pose for my camera."
+    },
+    {
+     "pos": "noun",
+     "def": "Affectation",
+     "ru": "поза"
+    },
+    {
+     "pos": "verb",
+     "def": "To place in an attitude or fixed position, for the sake of effect",
+     "ru": "класть; располагать",
+     "ex": "To pose a model for a picture."
+    },
+    {
+     "pos": "verb",
+     "def": "To ask, set (a test or quiz)",
+     "ru": "задавать; озадачивать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "airs"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cool pose",
+     "banana pose",
+     "child's pose",
+     "pose a threat"
+    ]
+   }
+  }
+ ]
+}

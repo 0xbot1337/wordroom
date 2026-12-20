@@ -1,0 +1,596 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:weak spot",
+   "en": "weak spot",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "слабое место",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A location where the defenses are weak or the vulnerability is great",
+     "ru": "слабое место"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "soft spot",
+     "weakness",
+     "vulnerability",
+     "kryptonite"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:driving force",
+   "en": "driving force",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "движущая сила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The force that causes something to move or a physical process to occur",
+     "ru": "движущая сила"
+    },
+    {
+     "pos": "noun",
+     "def": "Impetus; a person or thing that causes, stimulates, or motivates something to happen",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "drive",
+     "thrust"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:college town",
+   "en": "college town",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "университетский город",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A town or city that is dominated by its university population",
+     "ru": "университетский город"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:orange tree",
+   "en": "orange tree",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "апельсиновое дерево",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any citrus tree bearing oranges",
+     "ru": "апельсиновое дерево"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "orange"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:prostate cancer",
+   "en": "prostate cancer",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "рак простаты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "cancer of the prostate gland",
+     "ru": "рак простаты"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:millionth",
+   "en": "millionth",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "миллионный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The millionth thing is something that is number one million (1,000,000) in order",
+     "ru": "миллионный"
+    },
+    {
+     "pos": "noun",
+     "def": "A millionth of something is one of million equal parts of that thing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "one part in a million equal parts",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:aah",
+   "en": "aah",
+   "pos": "interj",
+   "level": "C2",
+   "ru": "ах",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Aah is used to express pleasure, surprise, or happiness",
+     "ru": "ах",
+     "ex": "Aah! That's amazing!"
+    },
+    {
+     "pos": "interj",
+     "def": "Indication of sympathy",
+     "ru": null,
+     "ex": "Aah, I feel so bad for you..."
+    },
+    {
+     "pos": "interj",
+     "def": "Indication of joyful pleasure",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Indication of mouth being opened wide",
+     "ru": null,
+     "ex": "Dentists would always instruct, say aah!"
+    },
+    {
+     "pos": "verb",
+     "def": "When a person aahs, they express amazement, joy, or surprise by saying aah",
+     "ru": "ахать",
+     "ex": "Everyone who came by oohed and aahed over her new appearance."
+    },
+    {
+     "pos": "verb",
+     "def": "express admiration and pleasure by uttering ‘ooh’ or ‘aah’",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Aah is expression of pleasure, surprise, or happiness",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:psychotherapist",
+   "en": "psychotherapist",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "психотерапевт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A psychotherapist is a doctor who specializes in psychotherapy",
+     "ru": "психотерапевт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychotherapy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:evangelism",
+   "en": "evangelism",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "евангелизация; проповедь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process of evangelizing",
+     "ru": "евангелизация"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "evangelist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:accomplished",
+   "en": "accomplished",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "законченный; совершенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Completed; effected; established",
+     "ru": "законченный; совершенный",
+     "ex": "an accomplished fact"
+    },
+    {
+     "pos": "adj",
+     "def": "Having many accomplishments, often as a result of study or training",
+     "ru": "законченный",
+     "ex": "an accomplished scholar"
+    },
+    {
+     "pos": "adj",
+     "def": "highly skilled",
+     "ru": "умелый",
+     "ex": "an accomplished first novel"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "complete"
+    ],
+    "ant": [],
+    "fam": [
+     "accomplish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:newsstand",
+   "en": "newsstand",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "газетный киоск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a stall where newspapers and other periodicals are sold",
+     "ru": "газетный киоск"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "news"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:amiable",
+   "en": "amiable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "милый; дружественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is amiable, they are friendly, pleasant and/or agreeable",
+     "ru": "милый; дружественный",
+     "ex": "an amiable temper"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a pleasant and likeable nature; kind-hearted; easy to like",
+     "ru": null,
+     "ex": "an amiable person"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:biodegradable",
+   "en": "biodegradable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "биоразлагаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is biodegradable can be decomposed by biological activity",
+     "ru": "биоразлагаемый"
+    },
+    {
+     "pos": "noun",
+     "def": "Any material that can be decomposed by biological activity",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:acquiesce",
+   "en": "acquiesce",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "соглашаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To rest satisfied, or apparently satisfied, or to rest without opposition and discontent ; to accept or consent by silence or by omitting to object",
+     "ru": "соглашаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To concur upon conviction; to accept tacitly; to assent to; usually, to concur, not heartily but so far as to forbear opposition",
+     "ru": null,
+     "ex": "to acquiesce in an opinion"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "assent",
+     "accede",
+     "submit",
+     "yield",
+     "resign",
+     "consent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:homophobe",
+   "en": "homophobe",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "гомофоб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A homophobe is a person who is prejudiced against homosexuals and homosexuality, or the LGBT community as a whole",
+     "ru": "гомофоб"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who fears sameness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who fears men",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wingspan",
+   "en": "wingspan",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "размах крыльев",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The distance from the left wingtip to the right wingtip (of a bird, airplane etc.)",
+     "ru": "размах крыльев",
+     "ex": "The wandering albatross has the largest wingspan of any living bird."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wing"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:chaff",
+   "en": "chaff",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "мякина; отбросы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The inedible parts of a grain-producing plant",
+     "ru": "мякина; отбросы",
+     "ex": "To separate out the chaff, early cultures tossed baskets of grain into the air and let the wind blow away the lighter chaff."
+    },
+    {
+     "pos": "noun",
+     "def": "Chaff is anything that is useless or worthless",
+     "ru": "отбросы"
+    },
+    {
+     "pos": "noun",
+     "def": "Straw or hay cut up fine for the food of cattle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Light jesting talk; banter; raillery",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use light, idle language by way of fun or ridicule; to banter",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make fun of; to turn into ridicule by addressing in ironical or bantering language",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "straw",
+     "stalk",
+     "stubble",
+     "husk",
+     "shuck"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:glen",
+   "en": "glen",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "лощина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A glen is a narrow valley that usually has a river running through it",
+     "ru": "лощина"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:absorbent",
+   "en": "absorbent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "гигроскопичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is absorbent, it can soak up liquid",
+     "ru": "гигроскопичный",
+     "ex": "Those paper towels were amazingly absorbent. That was quite a spill."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything which absorbs",
+     "ru": "абсорбент"
+    },
+    {
+     "pos": "noun",
+     "def": "a material having capacity or tendency to absorb another substance",
+     "ru": "абсорбент"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "absorb"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scalpel",
+   "en": "scalpel",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "скальпель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scalpel is a small knife used in surgery",
+     "ru": "скальпель"
+    },
+    {
+     "pos": "verb",
+     "def": "To hit, thrust, or pierce with a scalpel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,883 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:hostile",
+   "en": "hostile",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "враждебный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not friendly; appropriate to an enemy; showing the disposition of an enemy; showing ill will and malevolence or a desire to thwart and injure",
+     "ru": "враждебный",
+     "ex": "a hostile force"
+    },
+    {
+     "pos": "adj",
+     "def": "Aggressive; antagonistic",
+     "ru": "враждебный"
+    },
+    {
+     "pos": "adj",
+     "def": "If someone or something is hostile, it is against you",
+     "ru": null,
+     "ex": "Microsoft may go hostile in its bid for Yahoo! as soon as Friday, according to a published report."
+    },
+    {
+     "pos": "adj",
+     "def": "Unwilling",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An enemy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unfriendly"
+    ],
+    "ant": [
+     "friendly",
+     "amicable",
+     "warm",
+     "tolerant"
+    ],
+    "fam": [
+     "hostility"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:echo",
+   "en": "echo",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "эхо; отдаваться эхом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An echo is a reflected sound that is heard again by a person",
+     "ru": "эхо"
+    },
+    {
+     "pos": "noun",
+     "def": "a reply that repeats what has just been said",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device in verse in which a line ends with a word which recalls the sound of the last word of the preceding line",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Sympathetic recognition; response; answer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of a sound or sound waves: to reflect off a surface and return; to reverberate or resound",
+     "ru": "отдаваться эхом"
+    },
+    {
+     "pos": "verb",
+     "def": "To reflect back (a sound)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "replication"
+    ],
+    "ant": [
+     "silence"
+    ],
+    "fam": [
+     "echolocation",
+     "echolocate"
+    ],
+    "coll": [
+     "echo chamber"
+    ]
+   }
+  },
+  {
+   "key": "C1:testament",
+   "en": "testament",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "завет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A solemn, authentic instrument in writing, by which a person declares his or her will as to disposal of his or her inheritance (estate and effects) after…",
+     "ru": "завет"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the two parts to the scriptures of the Christian religion: the New Testament, considered by Christians to be a continuation of the Hebrew scriptures",
+     "ru": "завет"
+    },
+    {
+     "pos": "noun",
+     "def": "A tangible proof or tribute",
+     "ru": null,
+     "ex": "The ancient aqueducts are a testament to the great engineering skill of the Roman Empire."
+    },
+    {
+     "pos": "noun",
+     "def": "A credo, expression of conviction",
+     "ru": null,
+     "ex": "The prime minister's speech was a glowing testament to the cabinet's undying commitment to the royal cause."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a will",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To bequeath or leave by will",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "will"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ego",
+   "en": "ego",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "эго",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your ego is your sense of your own importance or self-worth",
+     "ru": "эго"
+    },
+    {
+     "pos": "noun",
+     "def": "A person's self-esteem and opinion of themselves",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The ego is the part of the mind that deals with reality, according to some psychological theories",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The individual from whose point of view a family tree or pedigree chart is drawn, or the reference point from whom kinship terminology is relative",
+     "ru": null,
+     "ex": "the cousin of ego on the father's side"
+    },
+    {
+     "pos": "verb",
+     "def": "To damage someone's ego",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "alter ego"
+    ]
+   }
+  },
+  {
+   "key": "C1:sequel",
+   "en": "sequel",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "продолжение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A narrative that is written after another narrative set in the same universe, especially a narrative that is chronologically set after its predecessors",
+     "ru": "продолжение"
+    },
+    {
+     "pos": "noun",
+     "def": "The events, collectively, which follow a previously mentioned event; the aftermath",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any text that continues on from another text",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The remainder of the text; what follows. Used exclusively in the set phrase \"in the sequel\"",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "prequel"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:verdict",
+   "en": "verdict",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "вердикт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A verdict is a decision on an issue in a civil or criminal case",
+     "ru": "вердикт",
+     "ex": "guilty verdict, not guilty verdict, final verdict"
+    },
+    {
+     "pos": "noun",
+     "def": "An opinion or judgement",
+     "ru": "вердикт; суждение",
+     "ex": "a “not out” verdict from the umpire"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "finding"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:strap",
+   "en": "strap",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "ремень; стягивать ремнём",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strap is a long and narrow strip of either leather or cloth usually used to tie things together",
+     "ru": "ремень"
+    },
+    {
+     "pos": "noun",
+     "def": "A strap worn on the shoulder",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A strip of thick leather used in flogging",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something made of such a strip, or of a part of one, or a combination of two or more for a particular use",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you strap something, you use a strap to tie around an object and fasten it",
+     "ru": "стягивать ремнём",
+     "ex": "I strapped my son into the back seat."
+    },
+    {
+     "pos": "verb",
+     "def": "beat severely with a whip or rod",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:inclusion",
+   "en": "inclusion",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "включение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inclusion is an addition to a group",
+     "ru": "включение",
+     "ex": "The poem was a new inclusion in the textbook."
+    },
+    {
+     "pos": "noun",
+     "def": "Inclusion is the act of including something to a group",
+     "ru": "включение",
+     "ex": "The inclusion of the poem added value to the course."
+    },
+    {
+     "pos": "noun",
+     "def": "the state of being included",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any material that is trapped inside a mineral during its formation, as a defect in a precious stone",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "exclusion"
+    ],
+    "fam": [
+     "include"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:specimen",
+   "en": "specimen",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "экземпляр; образец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an example regarded as typical of its class",
+     "ru": "экземпляр; образец",
+     "ex": "early specimens of the art of Picasso"
+    },
+    {
+     "pos": "noun",
+     "def": "A sample, especially one used for diagnostic analysis",
+     "ru": "препарат; проба"
+    },
+    {
+     "pos": "noun",
+     "def": "A banknote printed for distribution to central banks to aid in the recognition of banknotes from a country other than their own",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A postage stamp sent to postmasters and postal administrations so that they are able to identify valid stamps and to avoid forgeries",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sample",
+     "pattern"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:con",
+   "en": "con",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "разводить; обмануть; недостаток",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you con people, you trick them for personal gain",
+     "ru": "разводить; обмануть"
+    },
+    {
+     "pos": "verb",
+     "def": "commit to memory; learn by heart",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A con is a disadvantage of something",
+     "ru": "недостаток; довод против",
+     "ex": "pros and cons"
+    },
+    {
+     "pos": "noun",
+     "def": "A con is a something that is done with the intention of deceiving",
+     "ru": "мошенничество; жульничество"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "scam",
+     "defraud",
+     "cone"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:premise",
+   "en": "premise",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "предпосылка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A proposition antecedently supposed or proved; something previously stated or assumed as the basis of further argument; a condition; a supposition",
+     "ru": "предпосылка"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of real estate; a building and its adjuncts",
+     "ru": "помещение; территория",
+     "ex": "trespass on another’s premises"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the first propositions of a syllogism, from which the conclusion is deduced",
+     "ru": "посылка; предпосылка"
+    },
+    {
+     "pos": "noun",
+     "def": "The fundamental concept that drives the plot of a film or other story",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To state or assume something as a proposition to an argument",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you premise, you make an argument based on findings",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "assumption",
+     "site"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fixture",
+   "en": "fixture",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "светильник; приспособление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lighting unit; a luminaire",
+     "ru": "светильник; приспособление"
+    },
+    {
+     "pos": "noun",
+     "def": "an object firmly fixed in place (especially in a household)",
+     "ru": null,
+     "ex": "The residence was sold with fixtures and fittings."
+    },
+    {
+     "pos": "noun",
+     "def": "A work-holding or support device used in the manufacturing industry",
+     "ru": "приспособление"
+    },
+    {
+     "pos": "noun",
+     "def": "a regular patron",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a match is being fixtured, it is being scheduled",
+     "ru": null,
+     "ex": "The device is available in both handheld and fixtured models."
+    },
+    {
+     "pos": "verb",
+     "def": "To schedule (a match)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:demographic",
+   "en": "demographic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "демографический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is demographic, it is related to the demography of a place",
+     "ru": "демографический"
+    },
+    {
+     "pos": "noun",
+     "def": "Demographics is a characteristic used to classify people for statistical purposes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A demographic group: a collection of people sharing a value for a certain demographic criterion",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "demography"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:charter",
+   "en": "charter",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "арендовать; устав",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you charter, you grant or establish a charter",
+     "ru": "арендовать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you charter someone or something, you lease or hire them for a short period of time",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "(of a peace officer) To inform (an arrestee) of their constitutional rights under the Canadian Charter of Rights and Freedoms upon arrest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A charter is a document issued an authority, creating a public or private institution, and defining its purposes and privileges",
+     "ru": "устав; хартия"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar document conferring rights and privileges on a person, corporation etc",
+     "ru": "грамота; хартия"
+    },
+    {
+     "pos": "adj",
+     "def": "Leased or hired",
+     "ru": "чартерный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "rent",
+     "hire",
+     "lease"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fusion",
+   "en": "fusion",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "фьюжн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A style of cooking that combines ingredients and techniques from different countries or cultures",
+     "ru": "фьюжн"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of merging separate things, or the result thereof",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of melting or liquefying something by heating it",
+     "ru": "плавка; расплавление"
+    },
+    {
+     "pos": "noun",
+     "def": "A nuclear reaction in which nuclei combine to form more massive nuclei with the concomitant release of energy",
+     "ru": "ядерный синтез"
+    },
+    {
+     "pos": "verb",
+     "def": "To combine; to fuse",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "merger",
+     "unification"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "nuclear fusion"
+    ]
+   }
+  },
+  {
+   "key": "C1:oversee",
+   "en": "oversee",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "обозревать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To survey, look at something in a wide angle",
+     "ru": "обозревать"
+    },
+    {
+     "pos": "verb",
+     "def": "To inspect, examine",
+     "ru": null,
+     "ex": "Gamekeepers oversee a hunting ground to see to the wildlife's welfare and look for poachers."
+    },
+    {
+     "pos": "verb",
+     "def": "If you oversee a person, you supervise the actions of them",
+     "ru": null,
+     "ex": "It is congress's duty to oversee the spending of federal funds."
+    },
+    {
+     "pos": "verb",
+     "def": "To observe secretly or unintentionally",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "manage",
+     "supervise"
+    ],
+    "ant": [],
+    "fam": [
+     "overseer",
+     "oversight"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:thereby",
+   "en": "thereby",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "таким образом",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "by that means or because of that",
+     "ru": "таким образом",
+     "ex": "I enrolled in Old English classes and thereby learned much about Germanic languages."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "therefore"
+    ],
+    "ant": [],
+    "fam": [
+     "there"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:acoustic",
+   "en": "acoustic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "акустический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Related to hearing or sounds",
+     "ru": "акустический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a device or system, using sound energy in its operation",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "An acoustic instrument is played without electricity",
+     "ru": "акустический",
+     "ex": "acoustic guitar, acoustic piano"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an explosive mine or other weapon, able to be set off by sound waves",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The properties or qualities of a room or building that determine how sound is transmitted in it",
+     "ru": "акустика"
+    },
+    {
+     "pos": "noun",
+     "def": "A medicine or other agent to assist hearing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "auditory"
+    ],
+    "ant": [],
+    "fam": [
+     "acoustics",
+     "acoustical",
+     "acoustically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:clutch",
+   "en": "clutch",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "зажать; схватить; сцепление",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you clutch something, you hold it in your hand very tightly",
+     "ru": "зажать; схватить",
+     "ex": "She clutched her purse tightly and walked nervously into the building."
+    },
+    {
+     "pos": "verb",
+     "def": "To seize, as though with claws",
+     "ru": null,
+     "ex": "to clutch power"
+    },
+    {
+     "pos": "verb",
+     "def": "To win despite being the only remaining player on one's team, against several opponents",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To unexpectedly or luckily succeed in a difficult activity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device to interrupt power transmission, commonly used to separate the engine and gearbox in a car",
+     "ru": "сцепление; муфта"
+    },
+    {
+     "pos": "noun",
+     "def": "The pedal in a car that disengages power and torque transmission from the engine (through the drivetrain) to the drive wheels",
+     "ru": "педаль сцепления"
+    },
+    {
+     "pos": "adj",
+     "def": "Performing or tending to perform well in difficult, high-pressure situations",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "seize"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:practitioner",
+   "en": "practitioner",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "практикующий специалист; практик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A practitioner is a person who works in a profession or following a particular style or belief, especially related to health care",
+     "ru": "практикующий специалист"
+    },
+    {
+     "pos": "noun",
+     "def": "One who does anything customarily or habitually",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sly or artful person",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "general practitioner"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,582 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:saucepan",
+   "en": "saucepan",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кастрюля",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A saucepan is a deep cooking pan that has a long handle and a lid",
+     "ru": "кастрюля"
+    },
+    {
+     "pos": "verb",
+     "def": "To cook in a saucepan",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hit with a saucepan",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sauce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gifted",
+   "en": "gifted",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "одарённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is gifted, he or she has special abilities or talents",
+     "ru": "одарённый",
+     "ex": "a gifted artist"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who has special abilities or unusually great intellect",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "talented"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sundial",
+   "en": "sundial",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "солнечные часы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device measuring the time of day by the position of a shadow cast by a pole or plate (gnomon) upon an engraved series of marks",
+     "ru": "солнечные часы",
+     "ex": "The birdbath includes a small gnomon that acts as a sundial with markings on the basin if it's aligned correctly with the sun."
+    },
+    {
+     "pos": "noun",
+     "def": "A sea snail of the genus Heliacus",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sunbathe",
+   "en": "sunbathe",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "загорать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you sunbathe, you relax under the sun at the beach, by the swimming pool, in the garden, etc",
+     "ru": "загорать"
+    },
+    {
+     "pos": "noun",
+     "def": "A sunbathing session: a sunbath",
+     "ru": null,
+     "ex": "Do you think it's warm enough outside for a sunbathe?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sun"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:genetics",
+   "en": "genetics",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "генетика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the branch of biology that studies heredity and variation in organisms",
+     "ru": "генетика"
+    },
+    {
+     "pos": "noun",
+     "def": "The genetic makeup of a specific individual or species",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "genetic",
+     "geneticist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:feverishly",
+   "en": "feverishly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "лихорадочно; взволнованно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With excitement and determination",
+     "ru": "лихорадочно; взволнованно"
+    },
+    {
+     "pos": "adv",
+     "def": "in a feverish manner",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "With great energy",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "With speed; rapidly",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "excitedly",
+     "energetically"
+    ],
+    "ant": [],
+    "fam": [
+     "feverish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hairdryer",
+   "en": "hairdryer",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "фен",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small electrical appliance for drying hair, by generating a stream of hot air",
+     "ru": "фен"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hair"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:wrapping",
+   "en": "wrapping",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "упаковка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The material in which something is wrapped",
+     "ru": "упаковка"
+    },
+    {
+     "pos": "noun",
+     "def": "The breaking of a section of text into lines so that it will fit into the available width of a display area",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wrap",
+     "wrapper",
+     "packaging"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wrapping paper"
+    ]
+   }
+  },
+  {
+   "key": "B1:noisily",
+   "en": "noisily",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "шумно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done noisily, it is done in a noisy way",
+     "ru": "шумно",
+     "ex": "They talked noisily and long into the night."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "quietly"
+    ],
+    "fam": [
+     "noisy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:windsurfing",
+   "en": "windsurfing",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "виндсёрфинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A marine sport in which one stands on a floating board (typically 2 - 3 meters in length) to which a sail is attached",
+     "ru": "виндсёрфинг"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hearted",
+   "en": "hearted",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "сердечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a specified kind or number of heart",
+     "ru": "сердечный",
+     "ex": "a hard-hearted woman"
+    },
+    {
+     "pos": "adj",
+     "def": "Seated or fixed in the heart; laid up in the heart",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "heart"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:disc jockey",
+   "en": "disc jockey",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "диджей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who announces and plays popular recorded music",
+     "ru": "диджей",
+     "ex": "The disc jockey played brilliant music at the party."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who conducts a radio program of recorded music combined with talk, news, commercials, weather, etc",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "DJ",
+     "jock",
+     "selector",
+     "deejay"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:recycling",
+   "en": "recycling",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "переработка отходов; вторичная переработка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Recycling is when old materials are made into something new for reuse instead of being thrown away as garbage",
+     "ru": "переработка отходов; вторичная переработка"
+    },
+    {
+     "pos": "noun",
+     "def": "Those materials culled for recycling",
+     "ru": null,
+     "ex": "He plans to haul the recycling in on Saturday."
+    },
+    {
+     "pos": "noun",
+     "def": "Something made by recycling something else",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "recycle"
+    ],
+    "coll": [
+     "recycling bin"
+    ]
+   }
+  },
+  {
+   "key": "B1:chewing gum",
+   "en": "chewing gum",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "жевательная резинка; жвачка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a preparation (usually made of sweetened chicle) for chewing",
+     "ru": "жевательная резинка; жвачка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:owing",
+   "en": "owing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "обязанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "owed as a debt",
+     "ru": "обязанный",
+     "ex": "These seven subscriptions remain owing."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "outstanding",
+     "payable"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:courgette",
+   "en": "courgette",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кабачок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "marrow squash plant whose fruit are eaten when small",
+     "ru": "кабачок"
+    },
+    {
+     "pos": "noun",
+     "def": "The edible fruit of this marrow/squash",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "zucchini"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:addressee",
+   "en": "addressee",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "адресат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An addressee is a person to which something is addressed",
+     "ru": "адресат"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or entity to whom discourse is directed, or the words referring to such an entity",
+     "ru": "обращение"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "recipient"
+    ],
+    "ant": [],
+    "fam": [
+     "address"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:outdoors",
+   "en": "outdoors",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "на улице; снаружи",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Not inside a house or under covered structure; unprotected; in the open air",
+     "ru": "на улице; снаружи"
+    },
+    {
+     "pos": "noun",
+     "def": "The environment outside of enclosed structures",
+     "ru": null,
+     "ex": "He won't leave his house: he's afraid of the outdoors."
+    },
+    {
+     "pos": "noun",
+     "def": "The natural environment in the open air, countryside away from cities and buildings",
+     "ru": null,
+     "ex": "She loves the outdoors, for its freedom and fresh air."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "outside"
+    ],
+    "ant": [
+     "indoors"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:barman",
+   "en": "barman",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бармен (работник бара)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A barman is a man who works in a bar (a place that serves drinks) and sells customers drinks",
+     "ru": "бармен (работник бара)"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "bartender"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:indefinite article",
+   "en": "indefinite article",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "неопределённый артикль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A word preceding a noun to indicate that the noun refers to any member of the class of objects named by the noun",
+     "ru": "неопределённый артикль"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "definite article"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

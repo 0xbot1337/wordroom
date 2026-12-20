@@ -1,0 +1,706 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:freezing",
+   "en": "freezing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "ледяной; морозный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are freezing, you are very cold",
+     "ru": "ледяной; морозный"
+    },
+    {
+     "pos": "adj",
+     "def": "Suffering or causing frost",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "The freezing point of water, zero degrees celsius",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Aloof, unfriendly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the withdrawal of heat to change something from a liquid to a solid",
+     "ru": null,
+     "ex": "The temp in the mountains may/can fall below freezing at this time of year."
+    },
+    {
+     "pos": "noun",
+     "def": "The action of numbing with anesthetics",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cutting",
+     "icy"
+    ],
+    "ant": [],
+    "fam": [
+     "freeze"
+    ],
+    "coll": [
+     "freezing water"
+    ]
+   }
+  },
+  {
+   "key": "B1:divorced",
+   "en": "divorced",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "разведённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Legally dissolved",
+     "ru": "разведённый",
+     "ex": "It is a sad fact that 43% of marriages are now divorced."
+    },
+    {
+     "pos": "adj",
+     "def": "Having had one's marriage legally dissolved",
+     "ru": "разведённый",
+     "ex": "Mark's parents are divorced."
+    },
+    {
+     "pos": "adj",
+     "def": "Cut off, or separated",
+     "ru": null,
+     "ex": "divorced from reality"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "married",
+     "connected",
+     "engaged"
+    ],
+    "fam": [],
+    "coll": [
+     "divorced kid",
+     "divorced from reality"
+    ]
+   }
+  },
+  {
+   "key": "B1:confusing",
+   "en": "confusing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "запутанный; сбивающий с толку",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is confusing, it is difficult to understand",
+     "ru": "запутанный; сбивающий с толку",
+     "ex": "Several sections in that book are really confusing."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:disappointing",
+   "en": "disappointing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "разочаровывающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is disappointing, it causes disappointment",
+     "ru": "разочаровывающий",
+     "ex": "disappointing results / news; a disappointing experience"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "crushing",
+     "depressing",
+     "disheartening"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diving",
+   "en": "diving",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ныряние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action of the verb to dive in any sense",
+     "ru": "ныряние"
+    },
+    {
+     "pos": "noun",
+     "def": "The sport of jumping into water, often acrobatically",
+     "ru": "прыжки в воду; ныряние"
+    },
+    {
+     "pos": "noun",
+     "def": "Descending below the surface of the water to interact with the environment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of pretending to be tripped or brought to the ground by an opposition player in order to secure an undeserved penalty",
+     "ru": "дайвинг; ныряние"
+    },
+    {
+     "pos": "adj",
+     "def": "That or who dives or dive",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "diving board"
+    ]
+   }
+  },
+  {
+   "key": "B1:unafraid",
+   "en": "unafraid",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "бесстрашный; не боящийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are unafraid of something, then you do not fear or are not afraid of it",
+     "ru": "бесстрашный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fearless"
+    ],
+    "ant": [
+     "afraid"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:schoolmate",
+   "en": "schoolmate",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "одноклассник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A schoolmate is a person who studies in the same school as you",
+     "ru": "одноклассник",
+     "ex": "I've lost touch with all my old schoolmates: I only see them at class reunions."
+    },
+    {
+     "pos": "noun",
+     "def": "an acquaintance that you go to school with",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "classmate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hidden",
+   "en": "hidden",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "скрытый; спрятанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Located or positioned out of sight; not visually apparent",
+     "ru": "скрытый; спрятанный",
+     "ex": "hidden treasure; hidden talents"
+    },
+    {
+     "pos": "adj",
+     "def": "Obscure",
+     "ru": "неясный; смутный"
+    },
+    {
+     "pos": "noun",
+     "def": "A hidden answer clue; one in which the letters of the solution appear consecutively in the wordplay",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "concealed",
+     "out of sight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hidden city",
+     "hidden tax",
+     "hidden code",
+     "hidden track",
+     "hidden treasure",
+     "hidden agenda",
+     "hidden curriculum"
+    ]
+   }
+  },
+  {
+   "key": "B1:flunk",
+   "en": "flunk",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "завалить; валить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a student flunks their exam, they did not pass the exam",
+     "ru": "завалить; валить",
+     "ex": "Unsatisfied with Fred's progress, the teacher flunked him."
+    },
+    {
+     "pos": "verb",
+     "def": "To fail any challenge",
+     "ru": "провалиться; завалить"
+    },
+    {
+     "pos": "verb",
+     "def": "Of a student, to fail a class; to not pass",
+     "ru": null,
+     "ex": "He flunked math, again."
+    },
+    {
+     "pos": "verb",
+     "def": "To shirk (a task or duty)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fail",
+     "bomb"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:rolling",
+   "en": "rolling",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "колесить",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Staggered in time and space",
+     "ru": "колесить",
+     "ex": "on a rolling basis"
+    },
+    {
+     "pos": "adj",
+     "def": "Drunk; intoxicated from alcohol, staggering",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Moving by turning over and over about an axis",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Extending in gentle undulations (of the landscape)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act by which something is rolled",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A technique in which players rhythmically tap the underside of the controller with one hand while holding the thumb of the other on the d-pad so as to perform…",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rolled"
+    ],
+    "ant": [],
+    "fam": [
+     "roll"
+    ],
+    "coll": [
+     "rolling pin",
+     "rolling stock"
+    ]
+   }
+  },
+  {
+   "key": "B1:horrify",
+   "en": "horrify",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "пугать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you are horrified, it means that you experienced horror or shock",
+     "ru": "пугать",
+     "ex": "The haunted house horrified me, as I passed from one room to the next feeling more and more like I wasn’t going to survive."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alarm",
+     "dismay",
+     "appall",
+     "frighten"
+    ],
+    "ant": [],
+    "fam": [
+     "horror"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pullover",
+   "en": "pullover",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "свитер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sweater that is put on by pulling it over the head",
+     "ru": "свитер"
+    },
+    {
+     "pos": "noun",
+     "def": "An exercise performed lying on the back in which the arms are extended behind the head and exertion lifts the weight above the head",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An exercise in which the gymnast pulls up from a hang lifting the legs up and over the bar thus rolling into a support position",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of a vehicle being pulled over",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:infinitive",
+   "en": "infinitive",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "инфинитив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the uninflected form of the verb",
+     "ru": "инфинитив"
+    },
+    {
+     "pos": "noun",
+     "def": "The infinitive mood or mode (a grammatical mood)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A verbal noun formed from the infinitive of a verb",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Formed with the infinitive",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Unlimited; not bounded or restricted; undefined",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "infinite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:forbidden",
+   "en": "forbidden",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "запрещённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is forbidden, it is not allowed; it is not permitted",
+     "ru": "запрещённый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "out",
+     "prohibited",
+     "taboo",
+     "tabu"
+    ],
+    "ant": [
+     "allowed"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:stuffed",
+   "en": "stuffed",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "набитый; фаршированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Full or packed (with some material or substance)",
+     "ru": "набитый; фаршированный",
+     "ex": "Customs officers look closely through a stuffed suitcase."
+    },
+    {
+     "pos": "adj",
+     "def": "filled with something",
+     "ru": "фаршированный",
+     "ex": "We're having stuffed turkey for dinner."
+    },
+    {
+     "pos": "adj",
+     "def": "Very tired",
+     "ru": "усталый; уставший"
+    },
+    {
+     "pos": "adj",
+     "def": "Broken, not functional; in trouble, in a situation from which one is unlikely to recover",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "stuffed up",
+     "get stuffed",
+     "stuffed animal"
+    ]
+   }
+  },
+  {
+   "key": "B1:easygoing",
+   "en": "easygoing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "беззаботный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An easygoing person is someone who is calm, casual and informal",
+     "ru": "беззаботный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unhurried",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "leisurely",
+     "easy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:annoyed",
+   "en": "annoyed",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "раздражённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is annoyed, they are a little angry",
+     "ru": "раздражённый",
+     "ex": "Judy is annoyed at Jim because he forgot to put the bins out again."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "irritated",
+     "pissed",
+     "miffed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:dustbin",
+   "en": "dustbin",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "мусорное ведро; мусорный бак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A container where someone puts rubbish or trash until it is later collected; a garbage can",
+     "ru": "мусорное ведро"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "garbage can",
+     "trash can"
+    ],
+    "ant": [],
+    "fam": [
+     "dust"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:untidy",
+   "en": "untidy",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "неопрятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Sloppy",
+     "ru": "неопрятный",
+     "ex": "I have never seen such an untidy bedroom!"
+    },
+    {
+     "pos": "adj",
+     "def": "Disorganized",
+     "ru": "беспорядочный; неорганизованный",
+     "ex": "His finances were in an untidy state when he died."
+    },
+    {
+     "pos": "verb",
+     "def": "To make untidy, to make a mess",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tidy",
+     "neat"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:relaxing",
+   "en": "relaxing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "расслабляющий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is relaxing, it makes you relax",
+     "ru": "расслабляющий",
+     "ex": "a relaxing piece of music"
+    },
+    {
+     "pos": "noun",
+     "def": "The process by which something is relaxed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

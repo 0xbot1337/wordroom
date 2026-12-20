@@ -1,0 +1,919 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:unaware",
+   "en": "unaware",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "не знающий; не подозревающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not aware or informed; lacking knowledge; unmindful",
+     "ru": "не знающий; не подозревающий",
+     "ex": "I'm unaware of the answer to that question."
+    },
+    {
+     "pos": "adj",
+     "def": "Not noticing; paying no heed",
+     "ru": "не подозревающий"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "incognizant",
+     "clueless"
+    ],
+    "ant": [
+     "aware"
+    ],
+    "fam": [
+     "unawareness"
+    ],
+    "coll": [
+     "blissfully unaware"
+    ]
+   }
+  },
+  {
+   "key": "B2:uncommon",
+   "en": "uncommon",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "редкий; необычный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Rare; not readily found; unusual",
+     "ru": "редкий; необычный",
+     "ex": "Bald eagles are an uncommon sighting in this state."
+    },
+    {
+     "pos": "adj",
+     "def": "Remarkable; exceptional",
+     "ru": null,
+     "ex": "The diamond was of uncommon size"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rare"
+    ],
+    "ant": [
+     "common",
+     "often"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:correspondence",
+   "en": "correspondence",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "переписка; корреспонденция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "communication by the exchange of letters",
+     "ru": "переписка; корреспонденция"
+    },
+    {
+     "pos": "noun",
+     "def": "Newspaper or news stories",
+     "ru": "корреспонденция"
+    },
+    {
+     "pos": "noun",
+     "def": "A correspondence is a written communication (such as letters) between different people",
+     "ru": "переписка; корреспонденция"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement of situations or objects with an expected outcome",
+     "ru": "соответствие; соотношение"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "correspond",
+     "correspondent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:penetrate",
+   "en": "penetrate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "проникать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you penetrate something, you enter it",
+     "ru": "проникать",
+     "ex": "Light penetrates darkness."
+    },
+    {
+     "pos": "verb",
+     "def": "To affect profoundly through the senses or feelings; to move deeply",
+     "ru": null,
+     "ex": "to penetrate one's heart with pity"
+    },
+    {
+     "pos": "verb",
+     "def": "To achieve understanding of, despite some obstacle; to comprehend; to understand",
+     "ru": null,
+     "ex": "I could not penetrate Burke's opaque rhetoric."
+    },
+    {
+     "pos": "verb",
+     "def": "To infiltrate an enemy to gather intelligence",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "penetration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:revolve",
+   "en": "revolve",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "вращать; вращаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To orbit a central point (especially of a celestial body)",
+     "ru": "вращать; вращаться",
+     "ex": "The Earth revolves around the sun."
+    },
+    {
+     "pos": "verb",
+     "def": "To rotate around an axis",
+     "ru": "вращаться",
+     "ex": "The Earth revolves once every twenty-four hours."
+    },
+    {
+     "pos": "verb",
+     "def": "move in an orbit",
+     "ru": "повторяться",
+     "ex": "The program revolves through all the queues before returning to the start."
+    },
+    {
+     "pos": "verb",
+     "def": "If something revolves, it moves in a circular shape around a point in the center",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The rotation of part of the scenery within a theatrical production",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The rotating section itself",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rotate"
+    ],
+    "ant": [],
+    "fam": [
+     "revolution"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gaze",
+   "en": "gaze",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пристальный взгляд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a long fixed look",
+     "ru": "пристальный взгляд"
+    },
+    {
+     "pos": "noun",
+     "def": "The framework in which a subject is presented, determined by the biases of the creator and/or audience",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of raccoons",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "In Lacanian psychoanalysis, the relationship of the subject with the desire to look and awareness that one can be viewed",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stare intently or earnestly",
+     "ru": "разглядывать",
+     "ex": "They gazed at the stars for hours."
+    },
+    {
+     "pos": "verb",
+     "def": "When someone gazes at someone, they stare at that person for a long time",
+     "ru": "вглядываться в"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "regard"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "at gaze",
+     "female gaze",
+     "male gaze",
+     "meet one's gaze"
+    ]
+   }
+  },
+  {
+   "key": "B2:rehearsal",
+   "en": "rehearsal",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "репетиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rehearsal is a practice session before a performance",
+     "ru": "репетиция"
+    },
+    {
+     "pos": "noun",
+     "def": "A preparatory activity analogous to a rehearsal (sense 1)",
+     "ru": null,
+     "ex": "The forest fires are just a rehearsal for the devastation that will be caused if climate change continues to worsen."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of rehearsing or contriving something; the fact of something's being rehearsed",
+     "ru": null,
+     "ex": "The prosecution argued that the defendant's exact repetition of his account of the events several times demonstrated the rehearsal of his story."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "dry run"
+    ],
+    "ant": [],
+    "fam": [
+     "rehearse"
+    ],
+    "coll": [
+     "dress rehearsal"
+    ]
+   }
+  },
+  {
+   "key": "B2:morality",
+   "en": "morality",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мораль; нравственность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "concern with the distinction between good and evil or right and wrong; right or good conduct",
+     "ru": "мораль; нравственность"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of social rules, customs, traditions, beliefs, or practices which specify proper, acceptable forms of conduct",
+     "ru": "нравственность"
+    },
+    {
+     "pos": "noun",
+     "def": "A set of personal guiding principles for conduct or a general notion of how to behave, whether respectable or not",
+     "ru": "мораль; нравственность"
+    },
+    {
+     "pos": "noun",
+     "def": "Morality is the field of moral philosophy",
+     "ru": "мораль"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "morals",
+     "decency",
+     "righteousness"
+    ],
+    "ant": [
+     "immorality"
+    ],
+    "fam": [
+     "moral",
+     "moralistic"
+    ],
+    "coll": [
+     "morality play"
+    ]
+   }
+  },
+  {
+   "key": "B2:microwave",
+   "en": "microwave",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "микроволновка; микроволновая печь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A microwave is a kind of electromagnetic wave that has a wavelength between infrared light and radio waves",
+     "ru": "микроволновка; микроволновая печь",
+     "ex": "Many radar systems use a combination of radio waves and microwaves."
+    },
+    {
+     "pos": "verb",
+     "def": "If you microwave something, you cook it in a microwave oven",
+     "ru": "готовить в микроволновой печи"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "microwave bomb",
+     "microwave oven",
+     "microwave radar",
+     "microwave spectrum"
+    ]
+   }
+  },
+  {
+   "key": "B2:impulse",
+   "en": "impulse",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "порыв; импульс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thrust; a push; a sudden force",
+     "ru": "порыв; импульс"
+    },
+    {
+     "pos": "noun",
+     "def": "A wish or urge, particularly a sudden one prompting action",
+     "ru": null,
+     "ex": "The impulse to learn drove me to study night and day."
+    },
+    {
+     "pos": "noun",
+     "def": "The effect (integral) of force over time",
+     "ru": "импульс; толчок",
+     "ex": "The total impulse from the impact will depend on the kinetic energy of the projectile."
+    },
+    {
+     "pos": "verb",
+     "def": "To impel; to incite",
+     "ru": "давать толчок"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "urge",
+     "push",
+     "thrust"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "impulse relay",
+     "neural impulse",
+     "impulse turbine"
+    ]
+   }
+  },
+  {
+   "key": "B2:precede",
+   "en": "precede",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "предшествовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to come before",
+     "ru": "предшествовать",
+     "ex": "Cultural genocide precedes physical genocide."
+    },
+    {
+     "pos": "verb",
+     "def": "To have higher rank than (someone or something else)",
+     "ru": "превосходить"
+    },
+    {
+     "pos": "verb",
+     "def": "furnish with a preface or introduction",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Brief editorial preface (usually to an article or essay)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forgo"
+    ],
+    "ant": [
+     "succeed",
+     "follow"
+    ],
+    "fam": [
+     "precedent",
+     "precedence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vital",
+   "en": "vital",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "жизненно важный; насущный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "manifesting or characteristic of life",
+     "ru": "жизненно важный; насущный",
+     "ex": "vital energies; vital functions; vital actions"
+    },
+    {
+     "pos": "adj",
+     "def": "Necessary to the continuation of life; being the seat of life; being that on which life depends",
+     "ru": "жизненно важный; насущный",
+     "ex": "The brain is a vital organ."
+    },
+    {
+     "pos": "adj",
+     "def": "Necessary to continued existence",
+     "ru": "жизненно важный; насущный",
+     "ex": "The transition to farming was vital for the creation of civilisation."
+    },
+    {
+     "pos": "adj",
+     "def": "Invigorating or life-giving",
+     "ru": "животворный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "critical"
+    ],
+    "ant": [
+     "mortal"
+    ],
+    "fam": [
+     "vitality",
+     "vitalize",
+     "vitalness",
+     "vitally",
+     "revitalize",
+     "revitalise"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:starve",
+   "en": "starve",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "голодать; умирать от голода",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you starve, you die from not having enough food",
+     "ru": "голодать; умирать от голода"
+    },
+    {
+     "pos": "verb",
+     "def": "When you are starving, you are very hungry",
+     "ru": "проголодаться; изголодаться",
+     "ex": "Can we go to a restaurant now? I'm starving!"
+    },
+    {
+     "pos": "verb",
+     "def": "To suffer severely because of lack of food or of not eating",
+     "ru": null,
+     "ex": "I was starving, so I wrote S.O.S. on the desert island using rocks."
+    },
+    {
+     "pos": "verb",
+     "def": "deprive of food",
+     "ru": "морить голодом",
+     "ex": "The uncaring parents starved the child of love."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hunger"
+    ],
+    "ant": [
+     "feed"
+    ],
+    "fam": [
+     "starving",
+     "starvation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pine",
+   "en": "pine",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сосна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pine tree is a tree of the Pinus family",
+     "ru": "сосна",
+     "ex": "The northern slopes were covered mainly in pine."
+    },
+    {
+     "pos": "noun",
+     "def": "a coniferous tree",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Pine is the wood that comes from these trees",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A counter or bartop",
+     "ru": null,
+     "ex": "I'll be behind the pine slinging your favorite cold ones, so come and see me!"
+    },
+    {
+     "pos": "verb",
+     "def": "If you pine for a person or thing, you long for them so much that it causes suffering",
+     "ru": "тосковать; жаждать",
+     "ex": "Laura was pining for Bill all the time he was gone."
+    },
+    {
+     "pos": "verb",
+     "def": "To languish; to lose flesh or wear away through distress",
+     "ru": "чахнуть; изнывать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pine tree",
+     "true pine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pine tree",
+     "red pine"
+    ]
+   }
+  },
+  {
+   "key": "B2:limb",
+   "en": "limb",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "конечность; ветка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A limb is either a leg or an arm",
+     "ru": "конечность; ветка"
+    },
+    {
+     "pos": "noun",
+     "def": "A branch of a tree",
+     "ru": "сук; сучок"
+    },
+    {
+     "pos": "noun",
+     "def": "The part of the bow, from the handle to the tip",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An elementary piece of the mechanism of a lock",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove the limbs from (an animal or tree)",
+     "ru": "расчленять",
+     "ex": "They limbed the felled trees before cutting them into logs."
+    },
+    {
+     "pos": "verb",
+     "def": "To thoroughly defeat an opponent in fisticuffs",
+     "ru": null,
+     "ex": "Brian limbed Roger over at the Beahive last night."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "extremity"
+    ],
+    "ant": [
+     "unite"
+    ],
+    "fam": [],
+    "coll": [
+     "phantom limb"
+    ]
+   }
+  },
+  {
+   "key": "B2:utter",
+   "en": "utter",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "произносить; издавать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Sometimes preceded by forth, out, etc.: to produce (a cry, speech, or other sounds) with the voice",
+     "ru": "произносить; издавать",
+     "ex": "Don’t you utter another word!"
+    },
+    {
+     "pos": "verb",
+     "def": "To verbally express or report ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "express in speech",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Of a thing: to produce (a noise or sound); to emit",
+     "ru": null,
+     "ex": "Sally’s car uttered a hideous shriek when she applied the brakes."
+    },
+    {
+     "pos": "adj",
+     "def": "Utter is total or complete",
+     "ru": "полный; сущий",
+     "ex": "utter bliss utter darkness utter ruin"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a substance: pure, unmixed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The thing which is most utter (adjective sense) or extreme",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "express"
+    ],
+    "ant": [],
+    "fam": [
+     "utterer",
+     "utterable",
+     "utterance",
+     "utterly"
+    ],
+    "coll": [
+     "complete and utter"
+    ]
+   }
+  },
+  {
+   "key": "B2:altar",
+   "en": "altar",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "алтарь; жертвенник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A table used for religious ceremonies",
+     "ru": "алтарь; жертвенник"
+    },
+    {
+     "pos": "noun",
+     "def": "A raised area around an altar in a church; the sanctuary",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any (real or notional) place where something is worshipped or sacrificed to",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Lord's table",
+     "communion table"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "altar boy",
+     "altar girl",
+     "altar wine",
+     "high altar"
+    ]
+   }
+  },
+  {
+   "key": "B2:metaphor",
+   "en": "metaphor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "метафора",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A word or phrase used in such implied comparison",
+     "ru": "метафора"
+    },
+    {
+     "pos": "noun",
+     "def": "a figure of speech in which an expression is used to refer to something that it does not literally denote in order to suggest a similarity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The use of an everyday object or concept to represent an underlying facet of the computer and thus aid users in performing tasks",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use a metaphor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To describe by means of a metaphor",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "metaphorical",
+     "metaphoric",
+     "metaphorically"
+    ],
+    "coll": [
+     "dead metaphor",
+     "mixed metaphor",
+     "frozen metaphor"
+    ]
+   }
+  },
+  {
+   "key": "B2:heritage",
+   "en": "heritage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наследие; наследство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An inheritance; property that may be inherited",
+     "ru": "наследие; наследство"
+    },
+    {
+     "pos": "noun",
+     "def": "A tradition; a practice or set of values that is passed down from preceding generations through families or through institutional memory",
+     "ru": "наследие"
+    },
+    {
+     "pos": "noun",
+     "def": "A birthright; the status acquired by birth, especially of but not exclusive to the firstborn",
+     "ru": "первородство"
+    },
+    {
+     "pos": "noun",
+     "def": "Having a certain background, such as growing up with a second language",
+     "ru": null,
+     "ex": "a heritage speaker; a heritage language"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "inheritance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "heritage language",
+     "heritage river",
+     "heritage tree",
+     "mixed heritage",
+     "cultural heritage"
+    ]
+   }
+  },
+  {
+   "key": "B2:inherit",
+   "en": "inherit",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "наследовать; унаследовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To receive (property, a title, etc.), by legal succession or bequest, usually after the previous owner's death",
+     "ru": "наследовать; унаследовать",
+     "ex": "After Grandad died, I inherited the house."
+    },
+    {
+     "pos": "verb",
+     "def": "To come into an inheritance",
+     "ru": "унаследовать; наследовать",
+     "ex": "Lucky old Daniel – his grandfather died rich, and he's inherited."
+    },
+    {
+     "pos": "verb",
+     "def": "To take possession of as a right (especially in Biblical translations)",
+     "ru": "унаследовать; наследовать",
+     "ex": "Your descendants will inherit the earth."
+    },
+    {
+     "pos": "verb",
+     "def": "To derive from people or conditions previously in force",
+     "ru": "унаследовать; наследовать",
+     "ex": "This country has inherited an invidious class culture."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "leave",
+     "bequeath"
+    ],
+    "fam": [
+     "inheritance",
+     "inheritor",
+     "disinherit"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

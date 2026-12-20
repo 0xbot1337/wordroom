@@ -1,0 +1,951 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:bronze",
+   "en": "bronze",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бронза",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bronze is an alloy of copper and tin",
+     "ru": "бронза"
+    },
+    {
+     "pos": "noun",
+     "def": "a sculpture made of bronze",
+     "ru": "бронзовый"
+    },
+    {
+     "pos": "verb",
+     "def": "To plate with bronze",
+     "ru": null,
+     "ex": "My mother bronzed my first pair of baby shoes."
+    },
+    {
+     "pos": "verb",
+     "def": "If you bronze your skin, you make it become a tan or bronze color",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is bronze is made of bronze",
+     "ru": "бронзовый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bronze up",
+     "white bronze",
+     "bronze age",
+     "bronze final",
+     "bronze statue",
+     "bronze sculpture"
+    ]
+   }
+  },
+  {
+   "key": "B1:cushion",
+   "en": "cushion",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "подушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A soft mass of material stuffed into a cloth bag, used for comfort or support",
+     "ru": "подушка"
+    },
+    {
+     "pos": "noun",
+     "def": "A throw pillow",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A thin, flat pad used on hard chairs and sometimes toilet seats",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pad on which gilders cut gold leaf",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To furnish with cushions",
+     "ru": "смягчать удар",
+     "ex": "to cushion a sofa"
+    },
+    {
+     "pos": "verb",
+     "def": "protect from impact",
+     "ru": "смягчать удар",
+     "ex": "to cushion a blow"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shock",
+     "pad",
+     "pillow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "air cushion",
+     "financial cushion"
+    ]
+   }
+  },
+  {
+   "key": "B1:mourn",
+   "en": "mourn",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "оплакивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To express sadness or sorrow for; to grieve over (especially a death)",
+     "ru": "оплакивать",
+     "ex": "For two months, she mourned her father's passing."
+    },
+    {
+     "pos": "verb",
+     "def": "observe the customs of mourning after the death of a loved one",
+     "ru": null,
+     "ex": "In that society, a spouse is mourned for one year, a parent for six months."
+    },
+    {
+     "pos": "verb",
+     "def": "To utter in a sorrowful manner",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To wear mourning",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A ring fitted upon the head of a lance to prevent wounding an adversary in tilting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Sorrow, grief",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "mourner",
+     "mournful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:amusing",
+   "en": "amusing",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "забавный; смешной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is amusing, it makes you laugh or it entertains you",
+     "ru": "забавный; смешной",
+     "ex": "The film has some amusing moments, but it is unlikely to make you laugh out loud."
+    },
+    {
+     "pos": "adj",
+     "def": "Funny, hilarious",
+     "ru": "забавный; потешный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "funny"
+    ],
+    "ant": [
+     "boring",
+     "dull"
+    ],
+    "fam": [
+     "amuse"
+    ],
+    "coll": [
+     "amusing story"
+    ]
+   }
+  },
+  {
+   "key": "B1:unusually",
+   "en": "unusually",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "необычно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done unusually, it is done in a unusual way",
+     "ru": "необычно",
+     "ex": "She's unusually happy for someone who's just broken her leg."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "notably",
+     "remarkably",
+     "exceptionally",
+     "extraordinarily",
+     "abnormally",
+     "irregularly"
+    ],
+    "ant": [],
+    "fam": [
+     "unusual",
+     "usually"
+    ],
+    "coll": [
+     "unusually warm"
+    ]
+   }
+  },
+  {
+   "key": "B1:vivid",
+   "en": "vivid",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "живой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Clear, detailed, or powerful",
+     "ru": "живой"
+    },
+    {
+     "pos": "adj",
+     "def": "Bright, intense, or colourful",
+     "ru": "яркий"
+    },
+    {
+     "pos": "adj",
+     "def": "Full of life; strikingly alive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A felt-tipped permanent marker; a marker pen",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "graphic",
+     "pictorial",
+     "lifelike"
+    ],
+    "ant": [
+     "lethargic",
+     "dark",
+     "pale",
+     "dull"
+    ],
+    "fam": [
+     "vividly"
+    ],
+    "coll": [
+     "vivid imagination"
+    ]
+   }
+  },
+  {
+   "key": "B1:ferry",
+   "en": "ferry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "паром",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a boat that transports people or vehicles across a body of water and operates on a regular schedule",
+     "ru": "паром",
+     "ex": "Islanders normally have to queue for half an hour to get on the ferry."
+    },
+    {
+     "pos": "noun",
+     "def": "The service constituted by this watercraft's operation; the business (company) that operates such a service",
+     "ru": null,
+     "ex": "In those days there was a ferry at Sleepytown. Modern roads and bridges for motor vehicles have rendered such local river ferries obsolete."
+    },
+    {
+     "pos": "noun",
+     "def": "A place where passengers are transported across water in such a ship",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The legal right or franchise that entitles a corporate body or an individual to operate such a service: a right of ferry",
+     "ru": null,
+     "ex": "granted a ferry to"
+    },
+    {
+     "pos": "verb",
+     "def": "To carry; transport; convey",
+     "ru": null,
+     "ex": "Trucks plowed through the water to ferry flood victims to safety."
+    },
+    {
+     "pos": "verb",
+     "def": "transport from one place to another",
+     "ru": null,
+     "ex": "Being a good waiter takes more than the ability to ferry plates of food around a restaurant."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sponge",
+   "en": "sponge",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "губка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of various marine invertebrates of the phylum Porifera, that have a porous skeleton often of silica",
+     "ru": "губка"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of porous material used for washing ",
+     "ru": "губка; мочалка"
+    },
+    {
+     "pos": "noun",
+     "def": "The porous material that synthetic washing sponges are made of",
+     "ru": "губка"
+    },
+    {
+     "pos": "noun",
+     "def": "A heavy drinker",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "Sponge means to take advantage of someone's kindness",
+     "ru": "«сосать»; паразитировать",
+     "ex": "He has been sponging off his friends for a month now."
+    },
+    {
+     "pos": "verb",
+     "def": "soak up with a sponge",
+     "ru": "чистить губкой"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spongy"
+    ],
+    "coll": [
+     "sponge up",
+     "sponge out",
+     "sponge down",
+     "sponge city"
+    ]
+   }
+  },
+  {
+   "key": "B1:complicate",
+   "en": "complicate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "усложнять; осложнить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To involve in a convoluted matter",
+     "ru": "усложнять; осложнить",
+     "ex": "Don't complicate yourself in issues that are beyond the scope of your understanding."
+    },
+    {
+     "pos": "verb",
+     "def": "If you complicate a task, you make it difficult to do",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make more complicated",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "involve",
+     "intricate",
+     "mire"
+    ],
+    "ant": [
+     "simplify"
+    ],
+    "fam": [
+     "complication"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fuss",
+   "en": "fuss",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "шум; суета",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Too much activity, worry, bother, or talk about something",
+     "ru": "шум; суета",
+     "ex": "They made a big fuss about the wedding plans."
+    },
+    {
+     "pos": "noun",
+     "def": "A complaint or noise",
+     "ru": "представление; шум",
+     "ex": "If you make enough of a fuss about the problem, maybe they'll fix it for you."
+    },
+    {
+     "pos": "noun",
+     "def": "A show of affection or about liking something",
+     "ru": null,
+     "ex": "They made a great fuss over the new baby."
+    },
+    {
+     "pos": "verb",
+     "def": "To be very worried or excited about something, often too much",
+     "ru": "переживать; суетиться",
+     "ex": "His grandmother will never quit fussing over his vegetarianism."
+    },
+    {
+     "pos": "verb",
+     "def": "To fiddle; to move about, or adjust; to worry something",
+     "ru": "возиться",
+     "ex": "Quit fussing with your hair. It looks fine."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "flap",
+     "objection"
+    ],
+    "ant": [],
+    "fam": [
+     "fussy"
+    ],
+    "coll": [
+     "fuss over",
+     "fuss around",
+     "fuss and bother"
+    ]
+   }
+  },
+  {
+   "key": "B1:unpredictable",
+   "en": "unpredictable",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "непредсказуемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unable to be predicted",
+     "ru": "непредсказуемый"
+    },
+    {
+     "pos": "noun",
+     "def": "An unpredictable thing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vagabond"
+    ],
+    "ant": [
+     "predictable"
+    ],
+    "fam": [
+     "unpredictability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:peculiar",
+   "en": "peculiar",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "своеобразный; необычный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is peculiar, it is out of the ordinary or is unusual",
+     "ru": "своеобразный; необычный",
+     "ex": "The sky had a peculiar appearance before the storm."
+    },
+    {
+     "pos": "adj",
+     "def": "markedly different from the usual; special",
+     "ru": "свойственный",
+     "ex": "Kangaroos are peculiar to Australia."
+    },
+    {
+     "pos": "adj",
+     "def": "One's own; belonging solely or especially to an individual; not shared or possessed by others",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Particular; individual; special; appropriate",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which is peculiar; a sole or exclusive property; a prerogative; a characteristic",
+     "ru": "личная собственность"
+    },
+    {
+     "pos": "noun",
+     "def": "an ecclesiastical district, parish, chapel or church outside the jurisdiction of the bishop of the diocese in which it is situated",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "odd",
+     "strange",
+     "unusual",
+     "queer",
+     "funny",
+     "curious"
+    ],
+    "ant": [
+     "common",
+     "usual",
+     "ordinary",
+     "mediocre"
+    ],
+    "fam": [
+     "peculiarity",
+     "peculiarly"
+    ],
+    "coll": [
+     "funny peculiar",
+     "peculiar motion",
+     "peculiar institution",
+     "peculiar velocity"
+    ]
+   }
+  },
+  {
+   "key": "B1:thirst",
+   "en": "thirst",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "жаждать; жажда",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To desire vehemently",
+     "ru": "жаждать",
+     "ex": "I thirst for knowledge and education will sate me."
+    },
+    {
+     "pos": "verb",
+     "def": "To be thirsty",
+     "ru": "хотеть пить; испытывать жажду"
+    },
+    {
+     "pos": "noun",
+     "def": "A sensation of dryness in the throat associated with a craving for liquids, produced by deprivation of drink, or by some other cause",
+     "ru": "жажда; смага",
+     "ex": "We developed a great thirst during our hike."
+    },
+    {
+     "pos": "noun",
+     "def": "The condition producing the sensation of thirst",
+     "ru": null,
+     "ex": "If you go out in the desert for long without water, the thirst can drive you mad."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "thirsty"
+    ],
+    "coll": [
+     "gold thirst",
+     "thirst trap"
+    ]
+   }
+  },
+  {
+   "key": "B1:groom",
+   "en": "groom",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "конюх; жених",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A groom is a person who cares for horses",
+     "ru": "конюх; жених"
+    },
+    {
+     "pos": "noun",
+     "def": "A groom is a man who is about to marry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One of several officers of the English royal household, chiefly in the lord chamberlain's department",
+     "ru": null,
+     "ex": "the groom of the chamber; the groom of the stole"
+    },
+    {
+     "pos": "noun",
+     "def": "A brushing or cleaning, as of a dog or horse",
+     "ru": null,
+     "ex": "Give the mare a quick groom before you take her out."
+    },
+    {
+     "pos": "verb",
+     "def": "To attend to one's appearance and clothing",
+     "ru": "расчёсывать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you groom an animal, you brush and clean the coat of it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bridegroom",
+     "ostler",
+     "hostler"
+    ],
+    "ant": [],
+    "fam": [
+     "groomer"
+    ],
+    "coll": [
+     "head groom"
+    ]
+   }
+  },
+  {
+   "key": "B1:silk",
+   "en": "silk",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "шёлк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fine fiber excreted by the silkworm or other arthropod (such as a spider)",
+     "ru": "шёлк",
+     "ex": "We harvested a load of silk from the silkworm farm."
+    },
+    {
+     "pos": "noun",
+     "def": "A thread or yarn made from silk fibers",
+     "ru": "шёлк",
+     "ex": "This is sewn from silk."
+    },
+    {
+     "pos": "noun",
+     "def": "A strong soft material that cloth is made of. A certain type of silk worms make it",
+     "ru": null,
+     "ex": "I'll buy a couple yards of silk."
+    },
+    {
+     "pos": "noun",
+     "def": "A pair of long silk sheets suspended in the air on which a performer performs tricks",
+     "ru": null,
+     "ex": "She's a master with the silks."
+    },
+    {
+     "pos": "verb",
+     "def": "To develop silk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To remove the silk from (corn)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "silky",
+     "silken",
+     "silkworm"
+    ],
+    "coll": [
+     "silk hat",
+     "silk oak",
+     "corn silk",
+     "silk tree",
+     "silk scarf"
+    ]
+   }
+  },
+  {
+   "key": "B1:goddess",
+   "en": "goddess",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "богиня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A goddess is a female or feminine god",
+     "ru": "богиня"
+    },
+    {
+     "pos": "noun",
+     "def": "An incredibly beautiful, gorgeous, sexy, attractive woman honored and adored for her beauty or of superior charm and intelligence",
+     "ru": "богиня"
+    },
+    {
+     "pos": "noun",
+     "def": "A woman of substantial authority or influence",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "deity"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "earth goddess",
+     "green goddess"
+    ]
+   }
+  },
+  {
+   "key": "B1:pronoun",
+   "en": "pronoun",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "местоимение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Pronoun is a closed class of nouns that usually refers to another noun",
+     "ru": "местоимение"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the third-person pronouns by which a person prefers to be referred to, typically reflecting their gender identity",
+     "ru": null,
+     "ex": "My pronouns are she/her. What are your pronouns?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:limp",
+   "en": "limp",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "хромать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If someone limps, they walk with a lamely gait",
+     "ru": "хромать"
+    },
+    {
+     "pos": "verb",
+     "def": "To travel with a malfunctioning system of propulsion",
+     "ru": null,
+     "ex": "The bomber limped home on one engine."
+    },
+    {
+     "pos": "verb",
+     "def": "To move or proceed irregularly",
+     "ru": null,
+     "ex": "limping verses"
+    },
+    {
+     "pos": "verb",
+     "def": "To be inadequate or unsatisfactory",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Flaccid; flabby, resembling flesh",
+     "ru": "мягкий"
+    },
+    {
+     "pos": "adj",
+     "def": "Lacking stiffness; floppy, flimsy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A limp is an irregular gait",
+     "ru": "хромота",
+     "ex": "She walks with a limp."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hitch",
+     "gimp"
+    ],
+    "ant": [
+     "erect"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:imitate",
+   "en": "imitate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "подражать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To imitate is to copy what someone else says or does",
+     "ru": "подражать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "copy",
+     "simulate"
+    ],
+    "ant": [
+     "create"
+    ],
+    "fam": [
+     "imitation",
+     "imitator"
+    ],
+    "coll": [
+     "imitate human"
+    ]
+   }
+  },
+  {
+   "key": "B1:mend",
+   "en": "mend",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "починить; чинить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To physically repair ",
+     "ru": "починить; чинить",
+     "ex": "My trousers have a big rip in them and need mending."
+    },
+    {
+     "pos": "verb",
+     "def": "To add fuel to (a fire)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put (something) in a better state; to ameliorate, to improve, to reform, to set right",
+     "ru": null,
+     "ex": "Her stutter was mended by a speech therapist."
+    },
+    {
+     "pos": "verb",
+     "def": "To correct or put right (an error, a fault, etc.); to rectify, to remedy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An act of repairing",
+     "ru": "починка; латание",
+     "ex": "My trousers have a big rip in them and need a mend."
+    },
+    {
+     "pos": "noun",
+     "def": "A place in a thing (such as a tear in clothing) which has been repaired",
+     "ru": "заплатка; заплата"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fix",
+     "doctor",
+     "repair",
+     "restore",
+     "bushel"
+    ],
+    "ant": [
+     "destroy",
+     "tear"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

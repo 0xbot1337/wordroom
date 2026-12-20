@@ -1,0 +1,677 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:fearful",
+   "en": "fearful",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "ужасный; страшный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Frightening; causing fear",
+     "ru": "ужасный; страшный"
+    },
+    {
+     "pos": "adj",
+     "def": "Fearful means a person who has a fear of someone or something; to be scared of someone or something",
+     "ru": null,
+     "ex": "a fearful boy"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "terrible",
+     "awful",
+     "dreadful",
+     "horrible",
+     "frightened"
+    ],
+    "ant": [],
+    "fam": [
+     "fear"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:shun",
+   "en": "shun",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "избегать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To avoid, especially persistently; ostracize",
+     "ru": "избегать",
+     "ex": "Acrophobes shun mountaineering."
+    },
+    {
+     "pos": "verb",
+     "def": "To escape ",
+     "ru": "избежать; избегать",
+     "ex": "I'll shun meeting them for as long as possible."
+    },
+    {
+     "pos": "verb",
+     "def": "To screen, hide",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To shove, push",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "blacklist"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:wonderfully",
+   "en": "wonderfully",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "замечательно; удивительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "To an extent inspiring wonder",
+     "ru": "замечательно; удивительно",
+     "ex": "On a clear night, the Montana sky is wonderfully vast and full of stars."
+    },
+    {
+     "pos": "adv",
+     "def": "In an excellent manner",
+     "ru": null,
+     "ex": "He entertained us wonderfully."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "wondrous",
+     "superbly"
+    ],
+    "ant": [],
+    "fam": [
+     "wonderful"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:slur",
+   "en": "slur",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "легато",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An insult or slight, especially one that is muttered incoherently under one's breath",
+     "ru": "легато"
+    },
+    {
+     "pos": "noun",
+     "def": "A mark of dishonour; a blight or stain",
+     "ru": null,
+     "ex": "a slur on one's reputation"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of running one's words together; poor verbal articulation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any instance of separate things gradually blending together, such as heartbeats in some medical disorders",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To run together; to articulate poorly",
+     "ru": "глотать; заплетаться"
+    },
+    {
+     "pos": "verb",
+     "def": "To insult or slight",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:doorstep",
+   "en": "doorstep",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "порог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A doorstep is the area in front of a door",
+     "ru": "порог"
+    },
+    {
+     "pos": "noun",
+     "def": "One's immediate neighborhood or locality",
+     "ru": null,
+     "ex": "They want to build the prison right on our doorstep; it will only be half a mile away and being that close scares me."
+    },
+    {
+     "pos": "noun",
+     "def": "A thick slice, especially of bread",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To visit one household after another to solicit sales, charitable donations, political support, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To corner somebody for an unexpected interview",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "threshold"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:scrub",
+   "en": "scrub",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "скрести; отменять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you scrub something, you use a piece of cloth to rub very hard against an object just to clean it",
+     "ru": "скрести; отменять",
+     "ex": "to scrub a floor with a cleanser"
+    },
+    {
+     "pos": "verb",
+     "def": "To call off (a scheduled event); to cancel (something)",
+     "ru": "отменять",
+     "ex": "Engineers had to scrub the satellite launch due to bad weather."
+    },
+    {
+     "pos": "verb",
+     "def": "To rub anything vigorously, especially with a wet brush; to scour",
+     "ru": null,
+     "ex": "She has been scrubbing for an hour, but the stain won't come out."
+    },
+    {
+     "pos": "verb",
+     "def": "To eliminate or remove (something); to render (something) unretrievable",
+     "ru": null,
+     "ex": "I will scrub the inefficiencies out of the system."
+    },
+    {
+     "pos": "noun",
+     "def": "Vegetation judged to be of inferior quality or of little use to humans, though sometimes thick and impenetrable, growing in poor soil or in sand; also, brush",
+     "ru": "кустарник; скраб"
+    },
+    {
+     "pos": "noun",
+     "def": "A thicket or jungle, often specified by the name of the prevailing plant",
+     "ru": null,
+     "ex": "oak scrub"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "scour",
+     "clean",
+     "wash",
+     "rub"
+    ],
+    "ant": [],
+    "fam": [
+     "scrubber"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:arms",
+   "en": "arms",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оружие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Weaponry, weapons",
+     "ru": "оружие"
+    },
+    {
+     "pos": "noun",
+     "def": "A visual design composed according to heraldic rules, normally displayed upon an escutcheon and sometimes accompanied by other elements of an achievement",
+     "ru": null,
+     "ex": "The arms of England are: gules, three lions passant guardant or."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "weaponry"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fold your arms"
+    ]
+   }
+  },
+  {
+   "key": "C1:frustrate",
+   "en": "frustrate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "мешать; расстраивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To hinder or thwart",
+     "ru": "мешать; расстраивать",
+     "ex": "My clumsy fingers frustrate my typing efforts."
+    },
+    {
+     "pos": "verb",
+     "def": "To disappoint or defeat; to vex by depriving of something expected or desired",
+     "ru": null,
+     "ex": "It frustrates me to do all this work and then lose it all."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause stress or annoyance",
+     "ru": null,
+     "ex": "This test frustrates me because if I fail, it'll destroy my grade."
+    },
+    {
+     "pos": "adj",
+     "def": "Ineffectual; useless; fruitless",
+     "ru": "тщетный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "thwart",
+     "cross",
+     "spoil",
+     "queer",
+     "foil",
+     "scotch"
+    ],
+    "ant": [],
+    "fam": [
+     "frustration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:forest floor",
+   "en": "forest floor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "земля под пологом леса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the ground beneath the trees in a forest",
+     "ru": "земля под пологом леса"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:longing",
+   "en": "longing",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сильное желание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a strong desire for someone or something that feels far away",
+     "ru": "сильное желание"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:open source",
+   "en": "open source",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "открытый исходный код",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The practice of providing open-source code for a product",
+     "ru": "открытый исходный код"
+    },
+    {
+     "pos": "noun",
+     "def": "Open-source software in general",
+     "ru": null,
+     "ex": "His contributions to open source are numerous."
+    },
+    {
+     "pos": "noun",
+     "def": "Information that is in the public domain and available to everybody",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dance floor",
+   "en": "dance floor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "танцплощадка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A large floor, usually made of hardwood, used primarily for dancing",
+     "ru": "танцплощадка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:public opinion",
+   "en": "public opinion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "общественное мнение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The opinion of the public, the popular view",
+     "ru": "общественное мнение",
+     "ex": "Her stock is high in terms of public opinion because of her aid work."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "opinion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:emergency room",
+   "en": "emergency room",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "неотложка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a room in a hospital or clinic staffed and equipped to provide emergency care to persons requiring immediate medical treatment",
+     "ru": "неотложка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "casualty"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:millennium",
+   "en": "millennium",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тысячелетие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A millennium is a period of time lasting one thousand years",
+     "ru": "тысячелетие"
+    },
+    {
+     "pos": "noun",
+     "def": "The year in which one period of one thousand years ends and another begins, especially the year 2000",
+     "ru": null,
+     "ex": "A huge fireworks display was put on in Sydney to celebrate the millennium."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "millennial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:level-headed",
+   "en": "level-headed",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "рассудительный; уравновешенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "able to stay calm and make sensible decisions under pressure",
+     "ru": "рассудительный; уравновешенный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:toad",
+   "en": "toad",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "жаба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An amphibian, a kind of frog (broad sense, order Anura) with shorter hindlegs and a drier, wartier skin, many in family Bufonidae",
+     "ru": "жаба"
+    },
+    {
+     "pos": "verb",
+     "def": "To expel (a user) permanently from a MUD or similar system, so that their account is deleted",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "frog",
+     "pad",
+     "paddock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hose",
+   "en": "hose",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "шланг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hose is a flexible tube that can carry water or other liquids",
+     "ru": "шланг"
+    },
+    {
+     "pos": "noun",
+     "def": "A stocking-like garment worn on the legs; pantyhose, women's tights",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Close-fitting trousers or breeches, reaching to the knee",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you hose something, you spray it with a hose",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "water with a hose",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:horribly",
+   "en": "horribly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "ужасно; страшно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a horrible way; very badly",
+     "ru": "ужасно; страшно",
+     "ex": "The beginning art students displayed their horribly executed paintings with hopeful faces."
+    },
+    {
+     "pos": "adv",
+     "def": "With a very bad effect",
+     "ru": "страшно; ужасно",
+     "ex": "Horribly, as he was dying, his eyes reddened."
+    },
+    {
+     "pos": "adv",
+     "def": "To an extreme degree or extent",
+     "ru": null,
+     "ex": "Then everything went horribly wrong."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "awfully"
+    ],
+    "ant": [],
+    "fam": [
+     "horrible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:paranormal",
+   "en": "paranormal",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "паранормальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is paranormal, it is weird and cannot be explained by science",
+     "ru": "паранормальный"
+    },
+    {
+     "pos": "noun",
+     "def": "Paranormal phenomena collectively: all things paranormal; things with paranormality",
+     "ru": null,
+     "ex": "Our next guest has spent a 40-year career studying the paranormal, and he has some thoughts he wants to share with our audience tonight."
+    },
+    {
+     "pos": "noun",
+     "def": "A person to whom paranormal powers are attributed",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "normal"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

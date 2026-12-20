@@ -1,0 +1,677 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:plaza",
+   "en": "plaza",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "площадь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plaza is a public square",
+     "ru": "площадь",
+     "ex": "Tourists gathered in the central plaza."
+    },
+    {
+     "pos": "noun",
+     "def": "An open area used for gathering in a city, often having small trees and sitting benches",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A shopping mall",
+     "ru": null,
+     "ex": "The hotel overlooks a busy shopping plaza."
+    },
+    {
+     "pos": "noun",
+     "def": "A strip mall",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "place"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:untrustworthy",
+   "en": "untrustworthy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "не заслуживающий доверия",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is untrustworthy, they cannot be trusted",
+     "ru": "не заслуживающий доверия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "inaccurate",
+     "slippery",
+     "unreliable",
+     "faithless",
+     "insincere"
+    ],
+    "ant": [
+     "trustworthy",
+     "true",
+     "accurate",
+     "reliable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:aground",
+   "en": "aground",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "на мели",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Resting on the bottom",
+     "ru": "на мели"
+    },
+    {
+     "pos": "adj",
+     "def": "at a loss, ruined, with no way out",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "afloat"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:indecisive",
+   "en": "indecisive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "нерешительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of a person, not decisive, not marked by promptness or decision",
+     "ru": "нерешительный",
+     "ex": "They were all being very indecisive about what to wear to the party."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a contest, etc., inconclusive or uncertain",
+     "ru": "неопределённый; неясный",
+     "ex": "The outcome of the race was so indecisive."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ambivalent"
+    ],
+    "ant": [
+     "decisive"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:puffin",
+   "en": "puffin",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "тупик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of two genera of northern seabirds having short necks and brightly colored compressed bills",
+     "ru": "тупик"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various African and Asian pierid butterflies of the genus Appias. Some species of this genus are also known as albatrosses",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "pope"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:engaging",
+   "en": "engaging",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "увлекательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is engaging, it is interesting, charming, or attractive",
+     "ru": "увлекательный",
+     "ex": "I found her latest book to be a very engaging read."
+    },
+    {
+     "pos": "adj",
+     "def": "attracting or delighting",
+     "ru": null,
+     "ex": "The new intern has a bright, engaging personality."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of engaging with something; engagement",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "interesting",
+     "compelling",
+     "absorbing",
+     "engrossing"
+    ],
+    "ant": [
+     "boring",
+     "dull",
+     "uninteresting"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:robocop",
+   "en": "robocop",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "робот-полицейский",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cyborg police officer",
+     "ru": "робот-полицейский"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "robo"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:anal",
+   "en": "anal",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "анальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Anal sex, cancer, bleeding, etc. are things relating to or situated near the anus",
+     "ru": "анальный",
+     "ex": "anal thermometer"
+    },
+    {
+     "pos": "adj",
+     "def": "When someone is anal, the person is being very critical",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a vein, proximate to the thorax",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Anal sex",
+     "ru": null,
+     "ex": "In the right mood, I'll accept anal."
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the anal scales of a reptile",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "oral"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bludgeon",
+   "en": "bludgeon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дубинка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bludgeon is a short stick with a heavy end that is used as a weapon",
+     "ru": "дубинка",
+     "ex": "We smashed the radio with a steel bludgeon."
+    },
+    {
+     "pos": "noun",
+     "def": "Something used to coerce someone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If a person is bludgeoned, they hit with something hard and heavy",
+     "ru": "бить дубинкой",
+     "ex": "The apprehended rioter was bludgeoned to death."
+    },
+    {
+     "pos": "verb",
+     "def": "strike with a club or a bludgeon",
+     "ru": null,
+     "ex": "Their favorite method was bludgeoning us with the same old arguments in favor of their opinions."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:day and age",
+   "en": "day and age",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эпоха; век",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A time period of years or more",
+     "ru": "эпоха",
+     "ex": "Who's still using a typewriter in this day and age?"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:cooked",
+   "en": "cooked",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "варёный; приготовленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When food is cooked, it is prepared using heat",
+     "ru": "варёный; приготовленный"
+    },
+    {
+     "pos": "adj",
+     "def": "Partially or wholly fabricated, falsified",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Hungover",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "raw",
+     "uncooked",
+     "unprepared"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:evangelical",
+   "en": "evangelical",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "евангельский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To do with Christianity",
+     "ru": "евангельский"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the gospel(s) of the Christian New Testament",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Protestant; specifically Lutheran and Calvinist churches in continental Europe as well as their offshoots in North America",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or being a Christian church believing in personal conversion and the inerrancy of the Bible especially the 4 Gospels",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A member of an evangelical church",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An advocate of evangelicalism",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "evangelical churches"
+    ]
+   }
+  },
+  {
+   "key": "C1:reasoning",
+   "en": "reasoning",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рассуждение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The deduction of inferences or interpretations from premises, abstract thought, ratiocination",
+     "ru": "рассуждение",
+     "ex": "Her reasoning was clear and logical."
+    },
+    {
+     "pos": "noun",
+     "def": "A Rastafari meeting held for the purposes of chanting, prayer and discussion",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rationale",
+     "rationalization"
+    ],
+    "ant": [],
+    "fam": [
+     "reason"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ripple",
+   "en": "ripple",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рябь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A moving disturbance, or undulation, in the surface of a fluid",
+     "ru": "рябь",
+     "ex": "I dropped a small stone into the pond and watched the ripples spread."
+    },
+    {
+     "pos": "noun",
+     "def": "A sound similar to that of undulating water",
+     "ru": "журчание"
+    },
+    {
+     "pos": "noun",
+     "def": "One of a series of corrugations in flat surface",
+     "ru": null,
+     "ex": "The ebbing tide had left ripples in the sand."
+    },
+    {
+     "pos": "noun",
+     "def": "A small oscillation of an otherwise steady signal",
+     "ru": "колебания; пульсации"
+    },
+    {
+     "pos": "verb",
+     "def": "A ripple is a small movement of waves on a surface, for example the ripple of water",
+     "ru": "покрываться рябью"
+    },
+    {
+     "pos": "verb",
+     "def": "To propagate like a moving wave",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wavelet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:traceable",
+   "en": "traceable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "прослеживаемый; отслеживаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is traceable, it can be traced or tracked down",
+     "ru": "прослеживаемый",
+     "ex": "There was no traceable evidence left when the detectives arrived."
+    },
+    {
+     "pos": "adj",
+     "def": "Containing a Hamiltonian path",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lawnmower",
+   "en": "lawnmower",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "газонокосилка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device used for cutting grass to a chosen height, typically of landscaped lawns of residences or institutions",
+     "ru": "газонокосилка",
+     "ex": "We replaced our old electric lawnmower with a new cordless one."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who landscapes and in particular mows lawns",
+     "ru": "газонокосильщик",
+     "ex": "We hired a third lawnmower for the spring and summer."
+    },
+    {
+     "pos": "noun",
+     "def": "A dance move in which the dancer mimics using a petrol lawn mower by pulling the starter cord and then pushing the mower forwards to the beat of the music",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:salt marsh",
+   "en": "salt marsh",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "солончаковое болото",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a low coastal area with grasses and other plants that the tide regularly floods",
+     "ru": "солончаковое болото"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:insufferable",
+   "en": "insufferable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "невыносимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not sufferable; very difficult or impossible to endure; intolerable, unbearable",
+     "ru": "невыносимый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tolerable",
+     "bearable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:butch",
+   "en": "butch",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кобла",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lesbian who appears masculine or acts in a masculine manner",
+     "ru": "кобла"
+    },
+    {
+     "pos": "adj",
+     "def": "used of men; markedly masculine in appearance or manner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "femme"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:seashell",
+   "en": "seashell",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ракушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Seashells are the empty shell of a marine mollusk",
+     "ru": "ракушка"
+    },
+    {
+     "pos": "noun",
+     "def": "The animal living inside a seashell",
+     "ru": null,
+     "ex": "The seashells on the beach are toxic and best avoided."
+    },
+    {
+     "pos": "noun",
+     "def": "A very light pink colour, like that of some seashells",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a very light pink colour, like that of some seashells",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To collect seashells",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

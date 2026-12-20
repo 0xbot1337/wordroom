@@ -1,0 +1,833 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:neat",
+   "en": "neat",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "чистый; опрятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Clean, tidy; free from dirt or impurities",
+     "ru": "чистый; опрятный",
+     "ex": "My room is neat because I tidied it this morning. She has very neat hair."
+    },
+    {
+     "pos": "adj",
+     "def": "Free from contaminants or impurities, unadulterated",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Neither straight up nor on the rocks",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "At full strength, free from dilution (usually with water), undiluted",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to signify a job well done",
+     "ru": null
+    },
+    {
+     "pos": "interj",
+     "def": "Used to signify approval",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An artificial intelligence researcher who believes that solutions should be elegant, clear and provably correct. Compare scruffy",
+     "ru": "бык"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "orderly",
+     "bull",
+     "tidy"
+    ],
+    "ant": [
+     "untidy",
+     "dirty",
+     "messy",
+     "disorganized"
+    ],
+    "fam": [
+     "neatness",
+     "neatly"
+    ],
+    "coll": [
+     "in neat",
+     "neat line",
+     "neat weight",
+     "neat freak"
+    ]
+   }
+  },
+  {
+   "key": "B2:wheat",
+   "en": "wheat",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пшеница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A kind of grain that is used to make flour for bread",
+     "ru": "пшеница",
+     "ex": "They bought a sack of wheat and a sack of rye with the intent to try their hand at milling and baking."
+    },
+    {
+     "pos": "noun",
+     "def": "A light brown color, like that of wheat",
+     "ru": null,
+     "ex": "They debated the paint color options for the bathroom walls and settled on wheat."
+    },
+    {
+     "pos": "adj",
+     "def": "Wheaten, of a light brown color, like that of wheat",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hard wheat",
+     "wheat harvest"
+    ]
+   }
+  },
+  {
+   "key": "B2:repertoire",
+   "en": "repertoire",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "репертуар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A list of dramas, operas, pieces, parts, etc., which a company or a person has rehearsed and is prepared to perform or display",
+     "ru": "репертуар",
+     "ex": "The conjurer expanded his repertoire with some new tricks."
+    },
+    {
+     "pos": "noun",
+     "def": "The set of skills, abilities, experiences, etc., possessed by a person",
+     "ru": "репертуар"
+    },
+    {
+     "pos": "noun",
+     "def": "An amount, body, or collection of something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An abstract set of characters, independent of their encoding",
+     "ru": null,
+     "ex": "ISO Latin 1 repertoire"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repertory"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:windshield",
+   "en": "windshield",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "лобовое стекло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "transparent screen (as of glass) to protect occupants of a vehicle",
+     "ru": "лобовое стекло",
+     "ex": "The freezing rain covered our windshield with ice and we couldn't see a thing."
+    },
+    {
+     "pos": "noun",
+     "def": "A cover for a microphone to exclude airy noises such as wind and breathing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A lightweight aerodynamic fairing mounted on the nose of an armor-piercing shell to reduce drag and increase range",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To install a windshield on",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "windscreen"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:porch",
+   "en": "porch",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "крыльцо; веранда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A porch is a covered and enclosed entrance into a building. It is similar to an extended roof that covers an area in front of an entrance",
+     "ru": "крыльцо; веранда",
+     "ex": "He sat on his porch, waiting for his friend to come over."
+    },
+    {
+     "pos": "noun",
+     "def": "A porch is also known as a portico, which is a covered walkway into a building",
+     "ru": "портик; крытая галерея"
+    },
+    {
+     "pos": "noun",
+     "def": "The platform outside the external hatch of a spacecraft",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "back porch",
+     "front porch"
+    ]
+   }
+  },
+  {
+   "key": "B2:sincere",
+   "en": "sincere",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "искренний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "open and genuine; not deceitful",
+     "ru": "искренний",
+     "ex": "I believe he is sincere in his offer to help."
+    },
+    {
+     "pos": "adj",
+     "def": "Meant truly or earnestly",
+     "ru": null,
+     "ex": "She gave it a sincere if misguided effort."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "earnest",
+     "genuine",
+     "open",
+     "frank",
+     "honest",
+     "candid"
+    ],
+    "ant": [
+     "insincere"
+    ],
+    "fam": [
+     "sincerity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:mode",
+   "en": "mode",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "режим",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A state related to signals or vibrations",
+     "ru": "режим",
+     "ex": "common-mode"
+    },
+    {
+     "pos": "noun",
+     "def": "A particular means of accomplishing something",
+     "ru": null,
+     "ex": "What was the mode of entry?"
+    },
+    {
+     "pos": "noun",
+     "def": "One of various related sets of rules for processing data; more generally, any state of the system associated with certain behaviours",
+     "ru": "режим",
+     "ex": "In insert mode, characters typed are directly inserted into the buffer."
+    },
+    {
+     "pos": "noun",
+     "def": "A series of settings on a device used for a specific purpose",
+     "ru": null,
+     "ex": "airplane mode; night mode"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "way",
+     "style",
+     "fashion",
+     "manner"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "airplane mode"
+    ]
+   }
+  },
+  {
+   "key": "A2:intended",
+   "en": "intended",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "предполагаемый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is intended, it is planned",
+     "ru": "предполагаемый"
+    },
+    {
+     "pos": "noun",
+     "def": "Fiancé or fiancée",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unintended"
+    ],
+    "fam": [],
+    "coll": [
+     "as intended",
+     "be intended for"
+    ]
+   }
+  },
+  {
+   "key": "A2:lord",
+   "en": "lord",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "господин; лорд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person who has general authority over others",
+     "ru": "господин; лорд"
+    },
+    {
+     "pos": "noun",
+     "def": "One possessing similar mastery in figurative senses (esp. as lord of ~)",
+     "ru": "хозяин"
+    },
+    {
+     "pos": "noun",
+     "def": "a titled peer of the realm",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A feudal tenant holding his manor directly of the king",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lord means to act like a lord",
+     "ru": "властвовать; господствовать"
+    },
+    {
+     "pos": "verb",
+     "def": "make a lord of someone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "master",
+     "overlord"
+    ],
+    "ant": [],
+    "fam": [
+     "lordship"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:in-house",
+   "en": "in-house",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "силами своих сотрудников",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "using the staff and resources of your own organization",
+     "ru": "силами своих сотрудников"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:protein",
+   "en": "protein",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "протеин; белок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of numerous large, complex naturally-produced molecules composed of one or more long chains of amino acids",
+     "ru": "протеин; белок"
+    },
+    {
+     "pos": "noun",
+     "def": "One of three major classes of food or source of food energy (4 kcal/gram) abundant in animal-derived foods (meat) and some vegetables, such as legumes",
+     "ru": "белок; протеин"
+    },
+    {
+     "pos": "noun",
+     "def": "Protein is a natural substances in food such as meat, milk, and beans",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:info",
+   "en": "info",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "информация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "information",
+     "ru": "информация",
+     "ex": "I need all the info about the case by 6, sharpish."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "information"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:random",
+   "en": "random",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "случайный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Occurring for no particular reason; haphazard, unpredictable",
+     "ru": "случайный",
+     "ex": "Our city is plagued by random acts of violence."
+    },
+    {
+     "pos": "adj",
+     "def": "Involving an outcome which is impossible to predict, but which may be represented by a probability distribution",
+     "ru": "случайный; рандомный",
+     "ex": "The flip of a fair coin is purely random."
+    },
+    {
+     "pos": "adj",
+     "def": "Apropos of nothing; lacking context, relevance, or any connection to the previous situation; unexpected",
+     "ru": "неуместный",
+     "ex": "This random guy just came up to me to say that he was a fan of my work."
+    },
+    {
+     "pos": "adj",
+     "def": "Pseudorandom; mimicking the result of random selection",
+     "ru": "случайный; псевдослучайный",
+     "ex": "The rand function generates a random number from a seed."
+    },
+    {
+     "pos": "noun",
+     "def": "A roving motion; course without definite direction; lack of rule or method; chance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An undefined, unknown or unimportant person; a person of no consequence",
+     "ru": null,
+     "ex": "The party was boring. It was full of randoms."
+    },
+    {
+     "pos": "verb",
+     "def": "To wander; to stray; to meander",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "randomness",
+     "randy"
+    ],
+    "coll": [
+     "random selection"
+    ]
+   }
+  },
+  {
+   "key": "B2:founder",
+   "en": "founder",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "основатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who founds and establishes; a person who lays a foundation; an author; a person who starts something",
+     "ru": "основатель",
+     "ex": "The founder of Facebook is Mark Zuckerberg."
+    },
+    {
+     "pos": "noun",
+     "def": "One who casts metals in various forms; a caster",
+     "ru": "литейщик",
+     "ex": "a founder of cannon, bells, hardware, or printing types"
+    },
+    {
+     "pos": "noun",
+     "def": "An iron worker who runs a blast furnace and the smelting process",
+     "ru": "литейщик; плавильщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A common ancestor of some population ",
+     "ru": null,
+     "ex": "a founder population"
+    },
+    {
+     "pos": "verb",
+     "def": "To fill something with water and sink it",
+     "ru": "затонуть"
+    },
+    {
+     "pos": "verb",
+     "def": "To fall or stumble",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "found",
+     "cofounder"
+    ],
+    "coll": [
+     "founder effect"
+    ]
+   }
+  },
+  {
+   "key": "B1:equivalent",
+   "en": "equivalent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "эквивалентный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If two things are equivalent, they are of equal value or acceptability",
+     "ru": "эквивалентный",
+     "ex": "To burn calories, a thirty-minute jog is equivalent to a couple of hamburgers."
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the corresponding elements of an equivalence relation",
+     "ru": "эквивалентный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of two sets, having a one-to-one correspondence",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a map, equal-area",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An equivalent is something of equal value of acceptability",
+     "ru": "эквивалент",
+     "ex": "He's the Italian equivalent of a district attorney."
+    },
+    {
+     "pos": "noun",
+     "def": "An equivalent weight",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make equivalent to; to equal",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tantamount"
+    ],
+    "ant": [],
+    "fam": [
+     "equivalence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:opposed",
+   "en": "opposed",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "противостоящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Acting in opposition; opposing",
+     "ru": "противостоящий"
+    },
+    {
+     "pos": "adj",
+     "def": "being in opposition or having an opponent",
+     "ru": "встречающий сопротивление"
+    },
+    {
+     "pos": "adj",
+     "def": "Opposite",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hostile",
+     "averse"
+    ],
+    "ant": [
+     "unopposed"
+    ],
+    "fam": [],
+    "coll": [
+     "diametrically opposed"
+    ]
+   }
+  },
+  {
+   "key": "B1:forum",
+   "en": "forum",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "форум",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A forum is a place (often on the Internet) where people can talk about things",
+     "ru": "форум"
+    },
+    {
+     "pos": "noun",
+     "def": "A gathering for the purpose of discussion; a symposium",
+     "ru": "форум"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of discussion involving a panel of presenters and often participation by members of the audience",
+     "ru": "форум"
+    },
+    {
+     "pos": "noun",
+     "def": "An Internet message board where users can post messages regarding one or more topics of discussion",
+     "ru": "форум",
+     "ex": "Trish was an admin on three forums, and had no trouble at all when it came to moderating them."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:infrastructure",
+   "en": "infrastructure",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инфраструктура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The infrastructure is the basic ideas and systems that support an organisation or a project",
+     "ru": "инфраструктура",
+     "ex": "The parasitic tyranny's infrastructure depends on secrecy in order to be effective."
+    },
+    {
+     "pos": "noun",
+     "def": "The facilities, services and installations needed for the functioning of a community or society",
+     "ru": "инфраструктура",
+     "ex": "If we don't spend money to maintain our infrastructure, such as roads, bridges, water mains, sewers, and electrical grids, then it will begin to fail us."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "superstructure"
+    ],
+    "fam": [
+     "infrastructural"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:exposure",
+   "en": "exposure",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "выдержка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the state of being vulnerable or exposed",
+     "ru": "выдержка",
+     "ex": "Limit your exposure to harsh chemicals."
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of protection from weather or the elements",
+     "ru": "подверженность; незащищённость"
+    },
+    {
+     "pos": "noun",
+     "def": "That part which is facing or exposed to something, e.g. the sun, weather, sky, or a view",
+     "ru": "местоположение",
+     "ex": "They rented a cabin with a beautiful southern exposure."
+    },
+    {
+     "pos": "noun",
+     "def": "If x has exposure to y, x is not hidden or protected from y",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "expose"
+    ],
+    "coll": [
+     "radiation exposure"
+    ]
+   }
+  },
+  {
+   "key": "B1:asset",
+   "en": "asset",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "актив; собственность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thing that has value. It may be worth money, but may just be useful",
+     "ru": "актив; собственность",
+     "ex": "My assets consist of stocks in companies that pay a dividend, and a few apartments that pay me rental income."
+    },
+    {
+     "pos": "noun",
+     "def": "Any component, model, process or framework of value that can be leveraged or reused",
+     "ru": "имущество; авуары"
+    },
+    {
+     "pos": "noun",
+     "def": "Any item recorded on the left-hand side of a balance sheet",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An intelligence asset",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "plus"
+    ],
+    "ant": [
+     "liability"
+    ],
+    "fam": [],
+    "coll": [
+     "valuable asset"
+    ]
+   }
+  }
+ ]
+}

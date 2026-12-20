@@ -1,0 +1,747 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:metabolism",
+   "en": "metabolism",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "метаболизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The processes that maintain any dynamic system",
+     "ru": "метаболизм"
+    },
+    {
+     "pos": "noun",
+     "def": "Metabolism is the chemical processes that occurs in living things and keeps them alive",
+     "ru": null,
+     "ex": "The metabolisms of aerobic bacteria require oxygen"
+    },
+    {
+     "pos": "noun",
+     "def": "The rate at which these processes occur for a given organism",
+     "ru": null,
+     "ex": "Small animals have a much higher metabolism than large animals because they lose more body heat"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "metamorphosis"
+    ],
+    "ant": [],
+    "fam": [
+     "metabolic",
+     "metabolize",
+     "metabolite"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:heath",
+   "en": "heath",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вереск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any small evergreen shrub of the family Ericaceae",
+     "ru": "вереск"
+    },
+    {
+     "pos": "noun",
+     "def": "a tract of level wasteland; uncultivated land with sandy soil and scrubby vegetation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "in Erica spp",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "in Cassiope spp",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "heather"
+    ],
+    "ant": [],
+    "fam": [
+     "heathen"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grouchy",
+   "en": "grouchy",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "ворчливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A grouchy person who gets upset and irritated easily",
+     "ru": "ворчливый",
+     "ex": "His boss gets grouchy when deadlines draw near."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grumpy",
+     "cross",
+     "fussy",
+     "bad-tempered",
+     "cranky"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:consultancy",
+   "en": "consultancy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "консалтинговая фирма; консалтинг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A consultancy is a consultant or consulting firm",
+     "ru": "консалтинговая фирма",
+     "ex": "For a PR campaign like never before, one needs a consultancy of unprecedented scope and power."
+    },
+    {
+     "pos": "noun",
+     "def": "Consultancy is the services offered by a consultant",
+     "ru": null,
+     "ex": "I've been doing IT consultancy for three years."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "consultant",
+     "consult"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:buffer",
+   "en": "buffer",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "буфер",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To queue up (an input) so that it is performed immediately once it is possible",
+     "ru": "буфер",
+     "ex": "Some games let you buffer jumps—if you hold the jump button mid-air, your character will jump as soon as they touch the ground."
+    },
+    {
+     "pos": "verb",
+     "def": "To use a buffer or buffers; to attempt to isolate or minimize the effects of one thing or another",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To store (data) in memory temporarily while it is awaiting processing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To maintain the acidity of a solution near a chosen value by adding an acid or a base",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A machine with rotary brushes, passed over a hard floor to clean it",
+     "ru": "буфер"
+    },
+    {
+     "pos": "noun",
+     "def": "A machine for polishing shoes and boots",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "buff"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:imp",
+   "en": "imp",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бесёнок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An imp is a small mischievous creature",
+     "ru": "бесёнок"
+    },
+    {
+     "pos": "noun",
+     "def": "A mischievous child",
+     "ru": "бесёнок; баловник"
+    },
+    {
+     "pos": "noun",
+     "def": "A baby Tasmanian devil",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A supporter (or less commonly, a player) of the Lincoln City Football Club",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To engraft (a feather) on to a broken feather in a bird's wing or tail to repair it; to engraft (feathers) on to a bird, or a bird's wing or tail",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To add to or unite an object with (something) to lengthen the latter out or repair it; to eke out, enlarge, strengthen",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "elf",
+     "brownie"
+    ],
+    "ant": [],
+    "fam": [
+     "impish"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:toughness",
+   "en": "toughness",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выносливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Resistance to fracture when stressed, or the degree of such resistance",
+     "ru": "выносливость"
+    },
+    {
+     "pos": "noun",
+     "def": "Fortitude; hardiness; mettle",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "impressive difficulty",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "steel",
+     "stamina"
+    ],
+    "ant": [],
+    "fam": [
+     "tough"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cessation",
+   "en": "cessation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "прекращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ceasing or discontinuance, for example of an action, whether temporary or final",
+     "ru": "прекращение"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "close",
+     "recess",
+     "hiatus",
+     "terminus",
+     "moratorium",
+     "endpoint"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rudimentary",
+   "en": "rudimentary",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "рудиментарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If A is rudimentary it is the basic or minimal of B",
+     "ru": "рудиментарный",
+     "ex": "I have only a rudimentary grasp of chemistry."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to one or more rudiments; of the nature of an early stage",
+     "ru": "рудиментарный"
+    },
+    {
+     "pos": "noun",
+     "def": "One of the rudimentary (adjective sense 1) mammae of boars",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fundamental",
+     "underlying"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ghostly",
+   "en": "ghostly",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "призрачный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to ghosts or spirits",
+     "ru": "призрачный",
+     "ex": "a ghostly figure with a hood"
+    },
+    {
+     "pos": "adj",
+     "def": "Spooky; frightening",
+     "ru": null,
+     "ex": "A ghostly hush fell."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "spectral",
+     "spiritual"
+    ],
+    "ant": [],
+    "fam": [
+     "ghost"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:proliferate",
+   "en": "proliferate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "распространяться; размножаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something proliferates, it increases in number or spreads rapidly",
+     "ru": "распространяться; размножаться",
+     "ex": "The flowers proliferated rapidly all spring."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cover",
+     "spread",
+     "expand",
+     "circulate",
+     "propagate"
+    ],
+    "ant": [],
+    "fam": [
+     "proliferation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:remedial",
+   "en": "remedial",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "занятия с репетитором",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "tending or intended to rectify or improve",
+     "ru": "занятия с репетитором"
+    },
+    {
+     "pos": "adj",
+     "def": "curative; providing a remedy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pupil enrolled in special classes to improve deficient skills",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "remedy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:mythological",
+   "en": "mythological",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "мифологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or relating to myths or mythology",
+     "ru": "мифологический"
+    },
+    {
+     "pos": "adj",
+     "def": "Legendary",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Imaginary",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "fabulous",
+     "mythical",
+     "mythic"
+    ],
+    "ant": [],
+    "fam": [
+     "mythology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oddity",
+   "en": "oddity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "странность; чудак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something odd or unusual",
+     "ru": "странность"
+    },
+    {
+     "pos": "noun",
+     "def": "a strange attitude or habit",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Strangeness",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "eccentricity",
+     "strangeness"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:uniformity",
+   "en": "uniformity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "единообразие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality or state of having the same characteristics or form as other things, and lacking variety; (countable) an instance of this",
+     "ru": "единообразие"
+    },
+    {
+     "pos": "noun",
+     "def": "Often followed by of: the quality or state of a thing always having the same characteristics or form; consistency or regularity in appearance or operation",
+     "ru": null,
+     "ex": "The uniformity of the decor"
+    },
+    {
+     "pos": "noun",
+     "def": "Often followed by of: especially of one's life: lack of variety; tedious sameness; monotony",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a condition in which everything is regular and unvarying",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "uniform"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:magnetism",
+   "en": "magnetism",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "магнетизм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Magnetism is a phenomenon that rises from force between objects that can attract or repel",
+     "ru": "магнетизм"
+    },
+    {
+     "pos": "noun",
+     "def": "Power of attraction; power to excite the feelings and to gain the affections",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Animal magnetism",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the branch of science that studies magnetism",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:personalize",
+   "en": "personalize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "персонализировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you personalize something, you modify it to the needs or tastes of an individual",
+     "ru": "персонализировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To represent something abstract as a person; to embody",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make personal or more personal",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "personalization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cleanly",
+   "en": "cleanly",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "чисто",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Not causing a mess or unnecessary damage",
+     "ru": "чисто",
+     "ex": "We agreed to break off our relationship cleanly."
+    },
+    {
+     "pos": "adv",
+     "def": "If somebody or something is cleanly, a good hygiene has been practised",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Innocently; without stain",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Adroitly; dexterously",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "habitually clean",
+     "ru": "чистоплотный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "flawlessly"
+    ],
+    "ant": [
+     "dirty"
+    ],
+    "fam": [
+     "clean",
+     "cleanliness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:gusto",
+   "en": "gusto",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "азарт; пыл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Enthusiasm; enjoyment, vigor",
+     "ru": "азарт; пыл",
+     "ex": "He sang with more gusto than talent."
+    },
+    {
+     "pos": "noun",
+     "def": "An individual's fondness or liking of a particular flavor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The style in which a work is done, its artistic style, and occasionally, the prevailing style in matters of taste",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "relish",
+     "zest"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lackluster",
+   "en": "lackluster",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "не блестящий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "lacking brilliance or vitality",
+     "ru": "не блестящий"
+    },
+    {
+     "pos": "adj",
+     "def": "lacking luster or shine",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not exceptional; not worthy of special merit, attention, or interest; having no vitality",
+     "ru": null,
+     "ex": "The actor gave a lackluster performance in his latest film."
+    },
+    {
+     "pos": "noun",
+     "def": "Lack of brightness or points of interest",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person or thing of no particular brilliance or intelligence",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "bright",
+     "brilliant"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,911 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:precisely",
+   "en": "precisely",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "точно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When something happens precisely, it happens in an exact and precise manner",
+     "ru": "точно",
+     "ex": "I always try to express myself precisely."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to provide emphasis",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "just",
+     "exactly",
+     "properly"
+    ],
+    "ant": [
+     "imprecisely"
+    ],
+    "fam": [
+     "precise"
+    ],
+    "coll": [
+     "know precisely"
+    ]
+   }
+  },
+  {
+   "key": "B2:fiber",
+   "en": "fiber",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "волокно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A single elongated piece of a given material, roughly round in cross-section, often twisted with other fibers to form thread",
+     "ru": "волокно",
+     "ex": "The microscope showed a single blue fiber stuck to the sole of the shoe."
+    },
+    {
+     "pos": "noun",
+     "def": "A material in the form of fibers",
+     "ru": null,
+     "ex": "The cloth is made from strange, somewhat rough fiber."
+    },
+    {
+     "pos": "noun",
+     "def": "A material whose length is at least 1000 times its width",
+     "ru": null,
+     "ex": "Please use polyester fiber for this shirt."
+    },
+    {
+     "pos": "noun",
+     "def": "Fiber is vegetable fibers eaten as part of a diet",
+     "ru": null,
+     "ex": "Fresh vegetables are a good source of fiber."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fibre"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lobby",
+   "en": "lobby",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "фойе; холл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lobby is a group of people who try to change the policy of a government",
+     "ru": "фойе; холл",
+     "ex": "The influence of the tobacco lobby has decreased considerably in the US."
+    },
+    {
+     "pos": "noun",
+     "def": "a large entrance or reception room or area",
+     "ru": null,
+     "ex": "I had to wait in the lobby for hours before seeing the doctor."
+    },
+    {
+     "pos": "noun",
+     "def": "That part of a hall of legislation not appropriated to the official use of the assembly",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A virtual area where meeting attendees can await admittance from an authorized person",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To attempt to influence (a public official or decision-maker) in favor of a specific opinion or cause",
+     "ru": "лоббировать",
+     "ex": "For years, pro-life groups have continued to lobby hard for restrictions on abortion."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "hall",
+     "foyer",
+     "vestibule",
+     "anteroom"
+    ],
+    "ant": [],
+    "fam": [
+     "lobbyist"
+    ],
+    "coll": [
+     "lobby group"
+    ]
+   }
+  },
+  {
+   "key": "B2:fabric",
+   "en": "fabric",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ткань; материя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fabric is a material made of fibers",
+     "ru": "ткань; материя",
+     "ex": "cotton fabric"
+    },
+    {
+     "pos": "noun",
+     "def": "the underlying structure",
+     "ru": "структура",
+     "ex": "the fabric of our lives"
+    },
+    {
+     "pos": "noun",
+     "def": "The physical material of a building",
+     "ru": null,
+     "ex": "This church dates back to the 11th century, though the great majority of its fabric is fifteenth century or later."
+    },
+    {
+     "pos": "noun",
+     "def": "The texture of a cloth",
+     "ru": "материя"
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with fabric",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "material",
+     "cloth",
+     "textile"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:vaccine",
+   "en": "vaccine",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вакцина; прививка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "immunogen consisting of a suspension of weakened or dead pathogenic cells injected in order to stimulate the production of antibodies",
+     "ru": "вакцина; прививка"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of vaccination; immunization, inoculation",
+     "ru": null,
+     "ex": "My dog has had two vaccines this year."
+    },
+    {
+     "pos": "noun",
+     "def": "Something defensive or protective in nature, like a vaccine (sense 1.1)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The material taken from cowpox pustules used for vaccination against smallpox",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of, pertaining to, caused by, or characteristic of cowpox",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to cowpox as a source of material for vaccination against smallpox; also, of or pertaining to such material used for vaccination",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "vaccinum"
+    ],
+    "ant": [],
+    "fam": [
+     "vaccinate"
+    ],
+    "coll": [
+     "candidate vaccine"
+    ]
+   }
+  },
+  {
+   "key": "B2:health care",
+   "en": "health care",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "здравоохранение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Health care is the prevention, treatment, and management of illness through the services offered by the medical professionals",
+     "ru": "здравоохранение",
+     "ex": "I think free health care should also cover nearsightedness."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:motion",
+   "en": "motion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "движение; предложение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A parliamentary action to propose something. A similar procedure in any official or business meeting",
+     "ru": "движение; предложение",
+     "ex": "The motion to amend is now open for discussion."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of changing location from one place to another",
+     "ru": "движение"
+    },
+    {
+     "pos": "noun",
+     "def": "Movement of the mind, desires, or passions; mental act, or impulse to any action; internal activity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "from κίνησις (kinesis); any change. Traditionally of four types: generation and corruption, alteration, augmentation and diminution, and change of place",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To gesture indicating a desired movement",
+     "ru": null,
+     "ex": "He motioned for me to come closer."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a proposal; to offer plans",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "movement",
+     "gesture"
+    ],
+    "ant": [
+     "motionlessness"
+    ],
+    "fam": [
+     "move",
+     "motional",
+     "motionless"
+    ],
+    "coll": [
+     "motion study",
+     "law of motion",
+     "onward motion",
+     "motion sickness"
+    ]
+   }
+  },
+  {
+   "key": "B2:widow",
+   "en": "widow",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вдова; вдовица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A widow is a woman whose husband has died",
+     "ru": "вдова; вдовица"
+    },
+    {
+     "pos": "noun",
+     "def": "A woman whose husband is often away pursuing a hobby, career, etc",
+     "ru": "соломенная вдова",
+     "ex": "My aunt is a football widow in the fall and a basketball widow in the winter and early spring."
+    },
+    {
+     "pos": "noun",
+     "def": "a woman whose husband is dead especially one who has not remarried",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A single line of type that ends a paragraph but is separated from it by being carried over to the next page or column",
+     "ru": "висячая строка"
+    },
+    {
+     "pos": "verb",
+     "def": "cause to be without a spouse",
+     "ru": "делать вдовой"
+    },
+    {
+     "pos": "verb",
+     "def": "To strip of anything valued",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "widow woman"
+    ],
+    "ant": [
+     "wife"
+    ],
+    "fam": [
+     "widowhood"
+    ],
+    "coll": [
+     "golf widow",
+     "black widow"
+    ]
+   }
+  },
+  {
+   "key": "B2:identification",
+   "en": "identification",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "идентификация; опознание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Identification is the process of naming a thing by seeing it, hearing it, and/or touching it",
+     "ru": "идентификация; опознание",
+     "ex": "In many network protocols, identification is complemented by authentication."
+    },
+    {
+     "pos": "noun",
+     "def": "evidence of identity; something that identifies a person or thing",
+     "ru": "удостоверение; удостоверение личности",
+     "ex": "The authorities asked for his identification."
+    },
+    {
+     "pos": "noun",
+     "def": "A particular instance of identifying something",
+     "ru": "распознавание"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of designating or identifying something",
+     "ru": null,
+     "ex": "Much education and experience is required for proper identification of bird species."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "designation"
+    ],
+    "ant": [],
+    "fam": [
+     "identify"
+    ],
+    "coll": [
+     "identification particle",
+     "negative identification"
+    ]
+   }
+  },
+  {
+   "key": "B2:explosive",
+   "en": "explosive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "взрывоопасный; взрывной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is explosive, it is very exciting",
+     "ru": "взрывоопасный; взрывной",
+     "ex": "an explosive device"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is explosive, it can explode easily",
+     "ru": "взрывной",
+     "ex": "an explosive fire"
+    },
+    {
+     "pos": "adj",
+     "def": "Easily driven to anger, usually with reference to a person",
+     "ru": "вспыльчивый",
+     "ex": "He has an explosive personality."
+    },
+    {
+     "pos": "adj",
+     "def": "Rapidly accelerating",
+     "ru": null,
+     "ex": "explosive movements"
+    },
+    {
+     "pos": "noun",
+     "def": "An explosive is a material that explodes and is used to make explosions",
+     "ru": "взрывчатка; взрывчатое вещество"
+    },
+    {
+     "pos": "noun",
+     "def": "A plosive",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [
+     "nonexplosive",
+     "inert"
+    ],
+    "fam": [
+     "explosively"
+    ],
+    "coll": [
+     "high explosive",
+     "low explosive",
+     "contact explosive",
+     "primary explosive"
+    ]
+   }
+  },
+  {
+   "key": "B2:sneak",
+   "en": "sneak",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "красться; прокрадываться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To creep or go stealthily; to come or go while trying to avoid detection, as a person who does not wish to be seen",
+     "ru": "красться; прокрадываться",
+     "ex": "He decided to sneak into the kitchen for a second cookie while his mom was on the phone."
+    },
+    {
+     "pos": "verb",
+     "def": "If you sneak, you walk into a place quietly, usually to avoid being noticed by other people of that place",
+     "ru": "стащить",
+     "ex": "I went to sneak a chocolate but my dad caught me."
+    },
+    {
+     "pos": "verb",
+     "def": "to go stealthily or furtively",
+     "ru": null,
+     "ex": "She asked me to sneak her a phone next month."
+    },
+    {
+     "pos": "verb",
+     "def": "To inform an authority of another's misdemeanours",
+     "ru": null,
+     "ex": "If you sneak on me I'll bash you!"
+    },
+    {
+     "pos": "noun",
+     "def": "One who sneaks; one who moves stealthily to acquire an item or information",
+     "ru": "подлец",
+     "ex": "My little brother is such a sneak; yesterday I caught him trying to look through my diary."
+    },
+    {
+     "pos": "noun",
+     "def": "A cheat; a con artist",
+     "ru": null,
+     "ex": "I can't believe I gave that sneak $50 for a ticket when they were selling for $20 at the front gate."
+    },
+    {
+     "pos": "adj",
+     "def": "In advance; before release to the general public",
+     "ru": null,
+     "ex": "The company gave us a sneak look at their new electronic devices."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "mouse",
+     "creep",
+     "steal"
+    ],
+    "ant": [],
+    "fam": [
+     "sneaky",
+     "sneaker"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:practically",
+   "en": "practically",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "практически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "almost",
+     "ru": "практически",
+     "ex": "He was practically uneducated, barely able to read and write a simple sentence."
+    },
+    {
+     "pos": "adv",
+     "def": "in a practical manner",
+     "ru": null,
+     "ex": "Stalin was not technically or legally the head of state but was practically so."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "effectively"
+    ],
+    "ant": [],
+    "fam": [
+     "practical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sustainable",
+   "en": "sustainable",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "устойчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sustainable, it can be continued for a long time, especially without using up resources",
+     "ru": "устойчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Able to be produced or sustained for an indefinite period without damaging the environment, or without depleting a resource; renewable",
+     "ru": null,
+     "ex": "sustainable economy"
+    },
+    {
+     "pos": "noun",
+     "def": "A renewable energy source",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sustain",
+     "sustainability",
+     "unsustainable",
+     "sustainably"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reminder",
+   "en": "reminder",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "напоминание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reminder is someone or something that is used to remember something",
+     "ru": "напоминание",
+     "ex": "He left a note as a reminder to get groceries."
+    },
+    {
+     "pos": "noun",
+     "def": "Writing that reminds of open payments",
+     "ru": null,
+     "ex": "She ignored first the reminder of 80 cents. At the end, she was sentenced to pay 200 euros!"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "memo",
+     "memorandum"
+    ],
+    "ant": [],
+    "fam": [
+     "remind"
+    ],
+    "coll": [
+     "pill reminder",
+     "gentle reminder"
+    ]
+   }
+  },
+  {
+   "key": "B2:adoption",
+   "en": "adoption",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "усыновление; адопция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of adopting a child by different parents so that the child becomes one of their own",
+     "ru": "усыновление; адопция",
+     "ex": "A Chinese baby girl was given away for adoption."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of adopting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An admission to an institution, for example a hospital, clinic, mental asylum",
+     "ru": null,
+     "ex": "the adoption of people into hospitals or monasteries"
+    },
+    {
+     "pos": "noun",
+     "def": "The choosing and making that to be one's own which originally was not so; acceptance",
+     "ru": null,
+     "ex": "the adoption of opinions"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "acceptance",
+     "espousal",
+     "acceptation"
+    ],
+    "ant": [],
+    "fam": [
+     "adopt"
+    ],
+    "coll": [
+     "adoption name",
+     "open adoption",
+     "closed adoption"
+    ]
+   }
+  },
+  {
+   "key": "B2:pursuit",
+   "en": "pursuit",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "погоня; занятие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pursuit is an act of going after something, to pursue it",
+     "ru": "погоня; занятие",
+     "ex": "Unremitting pursuit of wealth doesn't bring happiness, particularly if successful."
+    },
+    {
+     "pos": "noun",
+     "def": "an auxiliary activity",
+     "ru": "занятие"
+    },
+    {
+     "pos": "noun",
+     "def": "A discipline in track cycling where two opposing teams start on opposite sides of the track and try to catch their opponents",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "following",
+     "chase"
+    ],
+    "ant": [],
+    "fam": [
+     "pursue"
+    ],
+    "coll": [
+     "in pursuit",
+     "give pursuit",
+     "hot pursuit"
+    ]
+   }
+  },
+  {
+   "key": "B2:assemble",
+   "en": "assemble",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "собрать; собирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you assemble something, you put it together",
+     "ru": "собрать; собирать",
+     "ex": "He assembled the model ship."
+    },
+    {
+     "pos": "verb",
+     "def": "To gather as a group",
+     "ru": "собраться; собираться",
+     "ex": "The parents assembled in the school hall."
+    },
+    {
+     "pos": "verb",
+     "def": "To translate from assembly language to machine code",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "piece",
+     "tack",
+     "build"
+    ],
+    "ant": [
+     "disassemble"
+    ],
+    "fam": [
+     "assemblage",
+     "disassemble",
+     "reassemble"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:holder",
+   "en": "holder",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "патрон; держатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A holder is a thing that holds",
+     "ru": "патрон; держатель",
+     "ex": "Put your umbrella in the umbrella holder."
+    },
+    {
+     "pos": "noun",
+     "def": "A holder is someone who temporarily or permanently possesses something",
+     "ru": "обладатель; держатель",
+     "ex": "He's been an account holder with us since 2004."
+    },
+    {
+     "pos": "noun",
+     "def": "An alter who contains or manages a certain type of experience so that the rest of the system does not contend with it",
+     "ru": null,
+     "ex": "trauma holder"
+    },
+    {
+     "pos": "noun",
+     "def": "One who is employed in the hold of a vessel",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hold"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:exclude",
+   "en": "exclude",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "исключать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you exclude someone or something, you keep them out",
+     "ru": "исключать"
+    },
+    {
+     "pos": "verb",
+     "def": "To expel; to put out",
+     "ru": "исключать"
+    },
+    {
+     "pos": "verb",
+     "def": "To omit from consideration",
+     "ru": null,
+     "ex": "Count from 1 to 30, but exclude the prime numbers."
+    },
+    {
+     "pos": "verb",
+     "def": "To refuse to accept (evidence) as valid",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "except",
+     "omit"
+    ],
+    "ant": [
+     "include",
+     "admit",
+     "allow"
+    ],
+    "fam": [
+     "exclusion",
+     "exclusive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:illustrate",
+   "en": "illustrate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "иллюстрировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "clarify by giving an example of",
+     "ru": "иллюстрировать",
+     "ex": "We illustrate our definitions by including quotations or simple examples."
+    },
+    {
+     "pos": "verb",
+     "def": "If you illustrate something, you draw a picture of it, or you explain it",
+     "ru": null,
+     "ex": "The economics textbook was illustrated with many graphs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "instance",
+     "exemplify"
+    ],
+    "ant": [],
+    "fam": [
+     "illustration",
+     "illustrative",
+     "illustrator"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

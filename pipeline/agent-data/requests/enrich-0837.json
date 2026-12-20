@@ -1,0 +1,813 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:illegible",
+   "en": "illegible",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "неразборчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not clear enough to be read; unreadable; not legible or decipherable",
+     "ru": "неразборчивый",
+     "ex": "illegible handwriting"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "legible"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:leech",
+   "en": "leech",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пиявка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "carnivorous or bloodsucking aquatic or terrestrial worms typically having a sucker at each end",
+     "ru": "пиявка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who derives advantage from others in a parasitic fashion",
+     "ru": "пиявка; кровосос"
+    },
+    {
+     "pos": "noun",
+     "def": "The vertical edge of a square sail",
+     "ru": "лик"
+    },
+    {
+     "pos": "noun",
+     "def": "A healer",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To apply a leech medicinally, so that it sucks blood from the patient",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To drain (resources) without giving back",
+     "ru": null,
+     "ex": "Bert leeched hundreds of files from the BBS, but never uploaded anything in return."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "parasite"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sunburn",
+   "en": "sunburn",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "солнечный ожог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sunburn is a burn on the skin caused by excess and long exposure to the sun's rays",
+     "ru": "солнечный ожог"
+    },
+    {
+     "pos": "noun",
+     "def": "redness of the skin caused by exposure to the rays of the sun",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To receive a sunburn",
+     "ru": "получить солнечный ожог; обгореть на солнце"
+    },
+    {
+     "pos": "verb",
+     "def": "To burn or tan (someone's skin) by the sun; to allow (a part of one's body) to become sunburnt",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:proliferation",
+   "en": "proliferation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "распространение; увеличение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The process by which an organism produces others of its kind; breeding, propagation, procreation, reproduction",
+     "ru": "распространение; увеличение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of increasing, rising, or proliferating; augmentation, amplification, enlargement, escalation, aggrandizement",
+     "ru": "рост; увеличение"
+    },
+    {
+     "pos": "noun",
+     "def": "In particular, the spread (proliferating) of biochemical, nuclear and other weapons of mass destruction to countries not originally involved in developing them",
+     "ru": "распространение"
+    },
+    {
+     "pos": "noun",
+     "def": "The result of building up; buildup, accretion",
+     "ru": "рост; увеличение"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "proliferate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:conglomerate",
+   "en": "conglomerate",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "конгломерат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cluster of heterogeneous things",
+     "ru": "конгломерат"
+    },
+    {
+     "pos": "noun",
+     "def": "A corporation formed by the combination of several smaller corporations whose activities are unrelated to the corporation's primary activity",
+     "ru": "конгломерат"
+    },
+    {
+     "pos": "noun",
+     "def": "A conglomerate is a rock that consists of gravel or pebbles embedded in a matrix",
+     "ru": "конгломерат"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is conglomerate it is clustered together into a mass",
+     "ru": null,
+     "ex": "conglomerate flowers"
+    },
+    {
+     "pos": "adj",
+     "def": "Made up of heterogeneous elements; composite",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something is conglomerated, it is combined together into a larger mass",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:utilization",
+   "en": "utilization",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "использование; утилизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The utilization of something is the act of using it",
+     "ru": "использование"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "use",
+     "usage",
+     "exercise",
+     "employment"
+    ],
+    "ant": [],
+    "fam": [
+     "utilize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:curate",
+   "en": "curate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "курировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you curate something, you act as a curator for someone or something",
+     "ru": "курировать",
+     "ex": "She curated the traveling exhibition."
+    },
+    {
+     "pos": "verb",
+     "def": "If you curate, you work or act as a curator",
+     "ru": null,
+     "ex": "Not only does he curate for the museum, he manages the office and fund-raises."
+    },
+    {
+     "pos": "verb",
+     "def": "To apply selectivity and taste to, as a collection of fashion items or web pages",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A curate is an assistant rector or vicar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A curate is a parish priest",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:intermediary",
+   "en": "intermediary",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "посредник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An intermediary is a person who acts as a mediator to facilitate the agreement or cooperation of sides",
+     "ru": "посредник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person or organisation in an intermediate position",
+     "ru": null,
+     "ex": "The intermediary between the manufacturer and retailer is the wholesaler"
+    },
+    {
+     "pos": "noun",
+     "def": "One or several stages of an event which occurs after the start and before the end",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That intermediates",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "mediator",
+     "middleman"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:skew",
+   "en": "skew",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "отклоняться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To bias or distort in a particular direction",
+     "ru": "отклоняться",
+     "ex": "A disproportionate number of female subjects in the study group skewed the results."
+    },
+    {
+     "pos": "verb",
+     "def": "To form or shape in an oblique way; to cause to take an oblique position",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hurl or throw",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move obliquely; to move sideways, to sidle; to lie obliquely",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something that has an oblique or slanted position",
+     "ru": "уклон"
+    },
+    {
+     "pos": "noun",
+     "def": "An oblique or sideways movement",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Neither parallel nor perpendicular to a certain line; askew",
+     "ru": "асимметричный",
+     "ex": "a skew arch"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "color"
+    ],
+    "ant": [
+     "align"
+    ],
+    "fam": [
+     "skewer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:maverick",
+   "en": "maverick",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "индивидуалист; диссидент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who is unconventional or does not abide by rules",
+     "ru": "индивидуалист; диссидент",
+     "ex": "Among historians he was a maverick because of his belief that history is meaningless."
+    },
+    {
+     "pos": "noun",
+     "def": "An unbranded range animal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who creates or uses controversial or unconventional ideas or practices",
+     "ru": "диссидент; вольнодумец"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything dishonestly obtained",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "independent in behavior or thought",
+     "ru": "свободомыслящий; инакомыслящий",
+     "ex": "He made a maverick decision. She is such a maverick person."
+    },
+    {
+     "pos": "adj",
+     "def": "Unbranded",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To take an unbranded range animal",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "rebel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:philanthropy",
+   "en": "philanthropy",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "филантропия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Benevolent altruism with the intention of increasing the well-being of humankind",
+     "ru": "филантропия"
+    },
+    {
+     "pos": "noun",
+     "def": "Philanthropy is the giving away of money for charity",
+     "ru": null,
+     "ex": "As public funding is reduced, we depend increasingly on private philanthropy."
+    },
+    {
+     "pos": "noun",
+     "def": "A philanthropic act",
+     "ru": null,
+     "ex": "His tombstone lists his various philanthropies."
+    },
+    {
+     "pos": "noun",
+     "def": "A charitable foundation",
+     "ru": null,
+     "ex": "the Rockefeller philanthropies"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "philanthropic",
+     "philanthropist",
+     "philanthropically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fabricate",
+   "en": "fabricate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "строить; производить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you fabricate something, you construct it from many individual parts",
+     "ru": "строить; производить",
+     "ex": "to fabricate a bridge or ship"
+    },
+    {
+     "pos": "verb",
+     "def": "To form by art and labor; to manufacture; to produce",
+     "ru": "производить",
+     "ex": "to fabricate computer chips"
+    },
+    {
+     "pos": "verb",
+     "def": "To invent and form; to forge; to devise falsely",
+     "ru": "сфабриковать; фабриковать",
+     "ex": "to fabricate a lie or story"
+    },
+    {
+     "pos": "verb",
+     "def": "To cut up an animal as preparation for cooking, particularly used in reference to fowl",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "manufacture",
+     "construct",
+     "invent",
+     "make",
+     "create"
+    ],
+    "ant": [],
+    "fam": [
+     "fabrication"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stipulate",
+   "en": "stipulate",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "оговаривать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you stipulate something, you require it as a condition of a contract or agreement",
+     "ru": "оговаривать"
+    },
+    {
+     "pos": "verb",
+     "def": "give a guarantee or promise of",
+     "ru": "оговаривать"
+    },
+    {
+     "pos": "verb",
+     "def": "To ask for a contractual term",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To acknowledge the truth of; not to challenge",
+     "ru": null,
+     "ex": "The defense stipulates that the witness has identified my client."
+    },
+    {
+     "pos": "adj",
+     "def": "Having stipules; that is, having outgrowths borne on either side of the base of the leafstalk",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "condition",
+     "qualify",
+     "specify",
+     "provide"
+    ],
+    "ant": [],
+    "fam": [
+     "stipulation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:recourse",
+   "en": "recourse",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "обращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "act of turning to for assistance",
+     "ru": "обращение"
+    },
+    {
+     "pos": "noun",
+     "def": "Use (of someone or something) as a source of help in a difficult situation",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "resort",
+     "refuge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:angst",
+   "en": "angst",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "тоска; тревога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Emotional turmoil; painful sadness; anguish",
+     "ru": "тоска; тревога"
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of acute but vague anxiety or apprehension often accompanied by depression, especially philosophical anxiety",
+     "ru": "беспокойство; тревога"
+    },
+    {
+     "pos": "noun",
+     "def": "Fiction focusing on characters experiencing strong emotions and conflicts with other characters",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To suffer angst; to fret",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "angsty"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:protrude",
+   "en": "protrude",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "торчать; выдаваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is protruding, it is sticking out from a surface",
+     "ru": "торчать; выдаваться"
+    },
+    {
+     "pos": "verb",
+     "def": "extend out or project in space",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "project"
+    ],
+    "ant": [],
+    "fam": [
+     "protrusion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:extant",
+   "en": "extant",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "сохранившийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Still in existence; not having disappeared",
+     "ru": "сохранившийся",
+     "ex": "extant manuscripts of the Old Testament"
+    },
+    {
+     "pos": "adj",
+     "def": "Still alive; not extinct",
+     "ru": "выживший; сохранившийся",
+     "ex": "birds are the only extant dinosaurs"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "existent",
+     "existing",
+     "essential",
+     "present",
+     "surviving"
+    ],
+    "ant": [
+     "extinct"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:scavenger",
+   "en": "scavenger",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "падальщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An animal that feeds on decaying matter such as carrion",
+     "ru": "падальщик",
+     "ex": "Vultures are natural scavengers."
+    },
+    {
+     "pos": "noun",
+     "def": "A scavenger is an animal that feeds on dead animals",
+     "ru": null,
+     "ex": "garbage scavenger"
+    },
+    {
+     "pos": "noun",
+     "def": "A substance used to remove impurities from the air or from a solution",
+     "ru": "поглотитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A child employed to pick up loose cotton from the floor in a cotton mill",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "scavenge"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:promenade",
+   "en": "promenade",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "променад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A promenade is a place where one takes a leisure walk or exercise, especially a terrace by the seaside",
+     "ru": "променад"
+    },
+    {
+     "pos": "noun",
+     "def": "A prom (dance)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A promenade is a walk that is taken for pleasure or exercise",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dance motion consisting of a walk, done while square dancing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you promenade, you take a leisure walk or exercise",
+     "ru": "гулять"
+    },
+    {
+     "pos": "verb",
+     "def": "To perform the stylized walk of a square dance",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "prom",
+     "parade",
+     "esplanade",
+     "walk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:notoriety",
+   "en": "notoriety",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "дурная слава",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Notoriety is the state of being well-known, usually for something bad",
+     "ru": "дурная слава"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "infamy"
+    ],
+    "ant": [],
+    "fam": [
+     "notorious"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

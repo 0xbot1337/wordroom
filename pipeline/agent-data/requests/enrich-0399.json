@@ -1,0 +1,825 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:narrator",
+   "en": "narrator",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рассказчик; рассказчица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A narrator is someone who narrates or tells stories",
+     "ru": "рассказчик; рассказчица"
+    },
+    {
+     "pos": "noun",
+     "def": "The person providing the voice-over in a documentary",
+     "ru": null,
+     "ex": "Morgan Freeman was the narrator of March of the Penguins."
+    },
+    {
+     "pos": "noun",
+     "def": "The person or the \"voice\" whose viewpoint is used in telling a story",
+     "ru": "рассказчик; повествователь"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "teller",
+     "storyteller"
+    ],
+    "ant": [],
+    "fam": [
+     "narrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:decisive",
+   "en": "decisive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "решающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having the power or quality of deciding a question or controversy; putting an end to contest or controversy; final; conclusive",
+     "ru": "решающий",
+     "ex": "decisive vote"
+    },
+    {
+     "pos": "adj",
+     "def": "Marked by promptness and decision, resolute; without hesitation",
+     "ru": "решительный",
+     "ex": "decisive action"
+    },
+    {
+     "pos": "adj",
+     "def": "Decided; definite; incontrovertible",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "indecisive"
+    ],
+    "fam": [
+     "decide",
+     "decisively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mold",
+   "en": "mold",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "плесень; форма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mold is a hollow form in which a liquid or plastic object is made",
+     "ru": "плесень; форма"
+    },
+    {
+     "pos": "noun",
+     "def": "A mold is a frame or model around which an object is made",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mold is the shape or pattern of a mold",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mold is a general shape or form of something",
+     "ru": null,
+     "ex": "the oval mold of her face"
+    },
+    {
+     "pos": "verb",
+     "def": "If you mold something, you shape it into a particular form or shape",
+     "ru": "лепить; формовать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you mold something, you guide the growth or development of someone",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "cast",
+     "stamp",
+     "mole"
+    ],
+    "ant": [],
+    "fam": [
+     "moldy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:articulate",
+   "en": "articulate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "артикулировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you articulate, that means you speak clearly or effectively",
+     "ru": "артикулировать",
+     "ex": "I wish he’d articulate his words more clearly."
+    },
+    {
+     "pos": "verb",
+     "def": "To articlulate is to make clear",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "put into words or an expression",
+     "ru": null,
+     "ex": "I like this painting, but I can’t articulate why."
+    },
+    {
+     "pos": "verb",
+     "def": "To bend or hinge something at intervals, or to allow or build something so that it can bend",
+     "ru": null,
+     "ex": "an articulated bus"
+    },
+    {
+     "pos": "adj",
+     "def": "Talking in a clear way; effective speaking",
+     "ru": "выразительный; членораздельный",
+     "ex": "She’s a bright, articulate young woman."
+    },
+    {
+     "pos": "adj",
+     "def": "Clear; effective",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An animal of the subkingdom Articulata",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "joint"
+    ],
+    "ant": [],
+    "fam": [
+     "articulation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:defy",
+   "en": "defy",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "бросать вызов",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "challenge",
+     "ru": "бросать вызов",
+     "ex": "to defy an enemy; to defy the power of a magistrate; to defy the arguments of an opponent; to defy public opinion"
+    },
+    {
+     "pos": "verb",
+     "def": "To refuse to obey",
+     "ru": null,
+     "ex": "If you defy your teacher you may end up in detention."
+    },
+    {
+     "pos": "verb",
+     "def": "To not conform to or follow a pattern, set of rules or expectations",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "withstand"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "defy convention"
+    ]
+   }
+  },
+  {
+   "key": "B2:remarkably",
+   "en": "remarkably",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "удивительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a remarkable manner",
+     "ru": "удивительно",
+     "ex": "He performed the piece remarkably, offering novel interpretations to its nearly cliched passages."
+    },
+    {
+     "pos": "adv",
+     "def": "To a noteworthy extent",
+     "ru": null,
+     "ex": "That dog is remarkably fierce."
+    },
+    {
+     "pos": "adv",
+     "def": "Used to draw special attention to a proposition",
+     "ru": null,
+     "ex": "Remarkably, three State assembly elections were decided by a total of fewer than one hundred votes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "notably",
+     "unusually",
+     "strikingly",
+     "conspicuously"
+    ],
+    "ant": [],
+    "fam": [
+     "remarkable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:indulge",
+   "en": "indulge",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "баловать; потакать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To yield to a temptation or desire",
+     "ru": "баловать; потакать",
+     "ex": "He looked at the chocolate but didn't indulge."
+    },
+    {
+     "pos": "verb",
+     "def": "satisfy what someone wants",
+     "ru": "потакать; потворствовать",
+     "ex": "Grandma indulges the kids with sweets."
+    },
+    {
+     "pos": "verb",
+     "def": "To grant an extension to the deadline of a payment",
+     "ru": "отсрочить"
+    },
+    {
+     "pos": "verb",
+     "def": "To give way to (a habit or temptation); to not oppose or restrain",
+     "ru": null,
+     "ex": "to indulge sloth, pride, selfishness, or inclinations"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "pamper",
+     "humour"
+    ],
+    "ant": [],
+    "fam": [
+     "indulgence",
+     "indulging"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:contempt",
+   "en": "contempt",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "презрение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If you treat someone with contempt, you treat them as inferior or worthless",
+     "ru": "презрение"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being despised or dishonored; disgrace",
+     "ru": "позор; бесчестие"
+    },
+    {
+     "pos": "noun",
+     "def": "a willful disobedience to or disrespect for the authority of a court or legislative body",
+     "ru": "неуважение"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "despite",
+     "scorn",
+     "disdain"
+    ],
+    "ant": [],
+    "fam": [
+     "contemptuous",
+     "contemptible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:endurance",
+   "en": "endurance",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "выносливость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The measure of a person's stamina or persistence",
+     "ru": "выносливость",
+     "ex": "He has great endurance: he ran a marathon and then cycled home."
+    },
+    {
+     "pos": "noun",
+     "def": "Endurance is the ability to continue, to keep going, even if it is painful or difficult",
+     "ru": "стойкость; выносливость"
+    },
+    {
+     "pos": "noun",
+     "def": "The length of time that a ship's rations will supply",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "endure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inflammation",
+   "en": "inflammation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "воспаление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Inflammation a condition where a part of the body becomes reddened, swollen and painful, especially as a reaction to injury or infection",
+     "ru": "воспаление"
+    },
+    {
+     "pos": "noun",
+     "def": "a response of body tissues to injury or irritation; characterized by pain and swelling and redness and heat",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "redness"
+    ],
+    "ant": [],
+    "fam": [
+     "inflame"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ample",
+   "en": "ample",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "просторный; огромный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "fairly large in size",
+     "ru": "просторный; огромный",
+     "ex": "We have an ample supply of water"
+    },
+    {
+     "pos": "adj",
+     "def": "Not contracted or brief; not concise; extended; diffusive",
+     "ru": null,
+     "ex": "an ample story"
+    },
+    {
+     "pos": "adj",
+     "def": "Very adequate",
+     "ru": null
+    },
+    {
+     "pos": "det",
+     "def": "A fully sufficient or abundant quantity of; enough or more than enough",
+     "ru": null,
+     "ex": "We have ample time to finish the task."
+    },
+    {
+     "pos": "det",
+     "def": "A quantity (of something) that is fully sufficient; plenty",
+     "ru": null,
+     "ex": "We don't need any more. We already have ample."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rich",
+     "plentiful",
+     "copious"
+    ],
+    "ant": [
+     "meager"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ornament",
+   "en": "ornament",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "украшение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An element of decoration; that which embellishes or adorns",
+     "ru": "украшение"
+    },
+    {
+     "pos": "noun",
+     "def": "Christmas ornament: a Christmas tree decoration",
+     "ru": "украшение; ёлочная игрушка"
+    },
+    {
+     "pos": "noun",
+     "def": "A musical flourish that is unnecessary to the overall melodic or harmonic line, but serves to decorate that line",
+     "ru": "музыкальное украшение; музыкальный орнамент"
+    },
+    {
+     "pos": "noun",
+     "def": "The articles used in church services",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you ornament something, you decorate or add to it",
+     "ru": "украшать",
+     "ex": "We will ornament the windows with trim to make the room seem brighter."
+    },
+    {
+     "pos": "verb",
+     "def": "To add to",
+     "ru": "приукрасить",
+     "ex": "The editor ornamented his plain writing, making it fancier but less clear."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "decoration",
+     "garnish"
+    ],
+    "ant": [],
+    "fam": [
+     "ornamental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:tug",
+   "en": "tug",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рывок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a sudden abrupt pull",
+     "ru": "рывок"
+    },
+    {
+     "pos": "noun",
+     "def": "A type of tractor used for moving trailers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trace, or drawing strap, of a harness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dog toy consisting of a rope, often with a knot in it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you tug something, you pull or drag with great effort",
+     "ru": "тянуть; потянуть",
+     "ex": "The police officers tugged the drunkard out of the pub."
+    },
+    {
+     "pos": "verb",
+     "def": "pull hard",
+     "ru": "дёргать; дёрнуть",
+     "ex": "He lost his patience trying to undo his shoe-lace, but tugging it made the knot even tighter."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "jerk",
+     "pull"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:inhabit",
+   "en": "inhabit",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "населять; обитать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To live or reside in",
+     "ru": "населять; обитать",
+     "ex": "The Inuit inhabit the Arctic."
+    },
+    {
+     "pos": "verb",
+     "def": "be present in",
+     "ru": "занимать; наполнять",
+     "ex": "Strange thoughts inhabit my mind."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "live",
+     "dwell",
+     "populate"
+    ],
+    "ant": [],
+    "fam": [
+     "inhabitant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:eruption",
+   "en": "eruption",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "извержение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(of volcanoes) pouring out fumes or lava (or a deposit so formed)",
+     "ru": "извержение",
+     "ex": "a volcanic eruption"
+    },
+    {
+     "pos": "noun",
+     "def": "A sudden release of pressure or tension",
+     "ru": "взрыв",
+     "ex": "There was an eruption of joy at the final whistle."
+    },
+    {
+     "pos": "noun",
+     "def": "An infection of the skin resulting in a rash or blemishing",
+     "ru": "сыпь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "erupt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reed",
+   "en": "reed",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тростник; камыш",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reed is a tall plant that grows in water",
+     "ru": "тростник; камыш"
+    },
+    {
+     "pos": "noun",
+     "def": "The hollow stem of these plants",
+     "ru": "тростник"
+    },
+    {
+     "pos": "noun",
+     "def": "A reed is a thin piece of wood that is used in musical instruments",
+     "ru": "язычок"
+    },
+    {
+     "pos": "noun",
+     "def": "A comb-like part of a beater for beating the weft when weaving",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To thatch",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To mill or mint with reeding",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reedy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:growing",
+   "en": "growing",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "рост",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "The raising of plants",
+     "ru": "рост",
+     "ex": "The growing season here begins in March."
+    },
+    {
+     "pos": "adj",
+     "def": "Growth; increase",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "grow",
+     "growth"
+    ],
+    "coll": [
+     "growing economy"
+    ]
+   }
+  },
+  {
+   "key": "B2:unavailable",
+   "en": "unavailable",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "недоступный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not available",
+     "ru": "недоступный",
+     "ex": "This product is unavailable at the moment, but we hope to order more by next week."
+    },
+    {
+     "pos": "noun",
+     "def": "A communist who operated underground and was therefore not available for a political leadership position",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "available"
+    ],
+    "fam": [
+     "unavailability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:theorist",
+   "en": "theorist",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "теоретик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A theorist is a person who constructs theories, especially in the arts or sciences",
+     "ru": "теоретик"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "theory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:germ",
+   "en": "germ",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "микроб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A germ is a very small organism that makes other organisms sick, a virus, bacteria, or fungus",
+     "ru": "микроб"
+    },
+    {
+     "pos": "noun",
+     "def": "The embryo of a seed, especially of a seed used as a cereal or grain. See Wikipedia article on cereal germ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A germ is a part of an organism that can develop into a new one",
+     "ru": "зародыш; зачаток",
+     "ex": "surgical removal of germs of wisdom teeth"
+    },
+    {
+     "pos": "noun",
+     "def": "The origin or earliest version of an idea or project",
+     "ru": "зачаток",
+     "ex": "the germ of civil liberty"
+    },
+    {
+     "pos": "verb",
+     "def": "To germinate",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "source",
+     "seed"
+    ],
+    "ant": [],
+    "fam": [
+     "germinate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

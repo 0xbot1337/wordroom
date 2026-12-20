@@ -1,0 +1,706 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:impair",
+   "en": "impair",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "ослаблять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something impairs you, it weakens or affects you negatively",
+     "ru": "ослаблять"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "impairment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:experienced",
+   "en": "experienced",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "опытный; бывалый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone who is experienced at something knows how to do it or is skilled at it",
+     "ru": "опытный; бывалый"
+    },
+    {
+     "pos": "adj",
+     "def": "Experient",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "experient"
+    ],
+    "ant": [
+     "inexperienced",
+     "green"
+    ],
+    "fam": [],
+    "coll": [
+     "experienced teacher",
+     "experienced interviewer"
+    ]
+   }
+  },
+  {
+   "key": "B1:fright",
+   "en": "fright",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "испуг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strong and sudden fear",
+     "ru": "испуг"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone strange, ugly or shocking, producing a feeling of alarm or aversion",
+     "ru": "пугало; страшилище"
+    },
+    {
+     "pos": "adj",
+     "def": "frightened; afraid; affright",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fear"
+    ],
+    "ant": [],
+    "fam": [
+     "frightful"
+    ],
+    "coll": [
+     "stage fright"
+    ]
+   }
+  },
+  {
+   "key": "B1:ice hockey",
+   "en": "ice hockey",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "хоккей; хоккей с шайбой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A form of hockey played on an ice rink with a puck, rather than a ball",
+     "ru": "хоккей; хоккей с шайбой"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hockey"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hanging",
+   "en": "hanging",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "висящий; висячий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Suspended",
+     "ru": "висящий; висячий",
+     "ex": "The hanging vines made the house look older than it was."
+    },
+    {
+     "pos": "adj",
+     "def": "Extending beyond the margins of a page",
+     "ru": null,
+     "ex": "hanging punctuation"
+    },
+    {
+     "pos": "adj",
+     "def": "Unprotected and exposed to capture",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of hanging a person (or oneself) by the neck in order to kill that person (or to commit suicide)",
+     "ru": "повешение",
+     "ex": "Hanging is the punishment for one convicted of war crimes, there."
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that is hung as a decorative element ",
+     "ru": "свиток; повешение",
+     "ex": "The various hangings on that Christmas tree look nice."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hang"
+    ],
+    "coll": [
+     "hanging side",
+     "hanging wall",
+     "wall hanging",
+     "hanging judge",
+     "hanging above"
+    ]
+   }
+  },
+  {
+   "key": "B1:environmentalist",
+   "en": "environmentalist",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "эколог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An environmentalist is a person who works to protect the environment from being damaged",
+     "ru": "эколог"
+    },
+    {
+     "pos": "noun",
+     "def": "One who holds the view that environment, rather than heredity or culture, is the primary factor in the development of an individual or group",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of, or relating to environmentalism",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "conservationist"
+    ],
+    "ant": [],
+    "fam": [
+     "environmentalism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hairdresser",
+   "en": "hairdresser",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "парикмахер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hairdresser is a person who cuts and styles the hair of other people",
+     "ru": "парикмахер"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "barber",
+     "stylist"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fifth",
+   "en": "fifth",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пятая часть; пятый",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fifth of something is one of five equal parts of that thing",
+     "ru": "пятая часть; пятый"
+    },
+    {
+     "pos": "noun",
+     "def": "A fifth of an alcoholic drink is a bottle of it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The fifth gear of a transmission",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a quantity of liquor equal to one fifth of a United States gallon",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "The fifth thing is something that is number five (5) in order",
+     "ru": "пятый; 5-ый"
+    },
+    {
+     "pos": "verb",
+     "def": "To sing in the fifth voice in a polyphonic melody",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fifth floor",
+     "perfect fifth",
+     "fifth grade"
+    ]
+   }
+  },
+  {
+   "key": "B1:unpack",
+   "en": "unpack",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "распаковать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To unpack something means to remove items from a package or container, usually referring to a bag or a luggage",
+     "ru": "распаковать",
+     "ex": "They didn't have time to unpack their bags before going out to dinner."
+    },
+    {
+     "pos": "verb",
+     "def": "To empty containers that had been packed",
+     "ru": null,
+     "ex": "They didn't have time to unpack before going to dinner."
+    },
+    {
+     "pos": "verb",
+     "def": "To analyze a concept or a text; to explain",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To undergo separation of its features into distinct segments",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "pack"
+    ],
+    "fam": [
+     "pack"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:thump",
+   "en": "thump",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "глухой удар",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something thumps, it hits something else, making a loud, low sound",
+     "ru": "глухой удар",
+     "ex": "The cat thumped its tail in irritation."
+    },
+    {
+     "pos": "verb",
+     "def": "If you thump something, you hit it, often with your closed hand",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "move rhythmically",
+     "ru": null,
+     "ex": "Dance music thumped from the nightclub entrance."
+    },
+    {
+     "pos": "verb",
+     "def": "To thud or pound",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A blow that produces a muffled sound",
+     "ru": "глухой удар"
+    },
+    {
+     "pos": "noun",
+     "def": "The sound of such a blow; a thud",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "beat",
+     "pound"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:goods",
+   "en": "goods",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "товары; товар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "That which is produced, then traded, bought or sold, then finally consumed",
+     "ru": "товары; товар"
+    },
+    {
+     "pos": "noun",
+     "def": "Freight, as opposed to passengers",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Something authentic, important, or revealing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person or animal, etc., with reference to its characteristics",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wares"
+    ],
+    "ant": [
+     "services",
+     "capital"
+    ],
+    "fam": [],
+    "coll": [
+     "hard goods",
+     "small goods",
+     "white goods",
+     "import goods",
+     "luxury goods"
+    ]
+   }
+  },
+  {
+   "key": "B1:categorize",
+   "en": "categorize",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "классифицировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you categorize something, you put it into categories",
+     "ru": "классифицировать",
+     "ex": "First, categorize incoming messages according to the needed actions."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "categorization",
+     "category"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:boldly",
+   "en": "boldly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "смело; доблестно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something boldly, you do it with confidence and courage",
+     "ru": "смело; доблестно",
+     "ex": "to boldly go where no man has gone before"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bold"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:raspberry",
+   "en": "raspberry",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "малина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The plant Rubus idaeus",
+     "ru": "малина"
+    },
+    {
+     "pos": "noun",
+     "def": "The juicy aggregate fruit of these plants",
+     "ru": "малина"
+    },
+    {
+     "pos": "noun",
+     "def": "A red colour, the colour of a ripe raspberry",
+     "ru": "малиновый"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of many other (but not all) species in the genus Rubus",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Containing or having the flavor/flavour of raspberries",
+     "ru": "малиновый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a dark pinkish red",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To gather or forage for raspberries",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bravely",
+   "en": "bravely",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "храбро; смело",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done bravely, it is done in a brave manner",
+     "ru": "храбро; смело",
+     "ex": "The soldiers faced the enemy bravely."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "brave"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:wasteful",
+   "en": "wasteful",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "расточительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is wasteful is something that is a waste of good resources, time, or opportunities",
+     "ru": "расточительный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "thrifty"
+    ],
+    "fam": [
+     "waste"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gee",
+   "en": "gee",
+   "pos": "interj",
+   "level": "B1+",
+   "ru": "боже",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "A general exclamation of surprise or frustration",
+     "ru": "боже",
+     "ex": "Gee, I didn't know that!"
+    },
+    {
+     "pos": "interj",
+     "def": "A command to a horse, pack animal, etc., which may variously mean “move forward”, “go faster”, or “turn to the right”",
+     "ru": null,
+     "ex": "Mush, huskies. Now, gee! Gee!"
+    },
+    {
+     "pos": "noun",
+     "def": "The name of the Latin script letter G/g",
+     "ru": "джи; жэ",
+     "ex": "One branch of English society drops its initial aitches, and another branch ignores its terminal gees."
+    },
+    {
+     "pos": "noun",
+     "def": "A gee-gee, a horse",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "give a command to a horse to turn to the right side",
+     "ru": null,
+     "ex": "This horse won’t gee when I tell him to."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:northwestern",
+   "en": "northwestern",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "северо-западный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If somebody or something is northwestern, they are between north and west",
+     "ru": "северо-западный",
+     "ex": "Brittany is located in northwestern France."
+    },
+    {
+     "pos": "adj",
+     "def": "Blowing from that direction",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A film or other dramatic work set primarily in the late 19th or early 20th century in the northwest of North America",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "northwest"
+    ],
+    "ant": [],
+    "fam": [
+     "north"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:seaweed",
+   "en": "seaweed",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "водоросль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Seaweed is a term used for several kinds of algae",
+     "ru": "водоросль"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various fresh water plants and algae",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:vividly",
+   "en": "vividly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "живо; ярко",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a vivid manner",
+     "ru": "живо; ярко"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brightly"
+    ],
+    "ant": [],
+    "fam": [
+     "vivid"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

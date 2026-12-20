@@ -1,0 +1,594 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:armadillo",
+   "en": "armadillo",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "броненосец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "burrowing chiefly nocturnal mammal with body covered with strong horny plates",
+     "ru": "броненосец"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:transgenic",
+   "en": "transgenic",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "трансгенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of, or pertaining to an organism whose genome has been changed by the addition of a gene from another species",
+     "ru": "трансгенный"
+    },
+    {
+     "pos": "noun",
+     "def": "An organism whose genome has been genetically modified",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:jeer",
+   "en": "jeer",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "насмехаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To utter sarcastic or mocking comments; to speak with mockery or derision; to use taunting language",
+     "ru": "насмехаться"
+    },
+    {
+     "pos": "noun",
+     "def": "A mocking remark or reflection",
+     "ru": "насмешка; глумление"
+    },
+    {
+     "pos": "noun",
+     "def": "A gear; a tackle",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "scoff",
+     "barrack",
+     "flout"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:legible",
+   "en": "legible",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "разборчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When something is legible, it is clear enough and easy to read and written in beautiful letters",
+     "ru": "разборчивый",
+     "ex": "Despite hardly having any energy to lift a pen, she left a legible note on the paper."
+    },
+    {
+     "pos": "adj",
+     "def": "Written or phrased so as to be easy to understand",
+     "ru": null,
+     "ex": "You can make this program code more legible by using meaningful variable names."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "readable",
+     "clear",
+     "fair",
+     "clean"
+    ],
+    "ant": [
+     "illegible",
+     "unreadable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:iridescent",
+   "en": "iridescent",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "переливающийся; радужный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having a play of lustrous rainbow colors",
+     "ru": "переливающийся; радужный",
+     "ex": "iridescent appearance"
+    },
+    {
+     "pos": "adj",
+     "def": "Brilliant, lustrous, or colorful",
+     "ru": null,
+     "ex": "iridescent sheen"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "shot",
+     "changeable"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:oregano",
+   "en": "oregano",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "душица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The leaves of these plants used in flavouring food",
+     "ru": "душица"
+    },
+    {
+     "pos": "noun",
+     "def": "A herb of the mint family, Origanum vulgare, having aromatic leaves",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Other herbs with a similar flavor, including other species in the genus Origanum, and Mexican oregano, Lippia graveolens",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:malnourished",
+   "en": "malnourished",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "истощённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Suffering from malnutrition",
+     "ru": "истощённый"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vocally",
+   "en": "vocally",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "громко; вслух",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a vocal manner",
+     "ru": "громко",
+     "ex": "Passengers complained long and vocally about the timetable changes."
+    },
+    {
+     "pos": "adv",
+     "def": "Using words",
+     "ru": null,
+     "ex": "The infant responded vocally to the first stimulus in the study."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "vocal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yang",
+   "en": "yang",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "ян",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the bright positive masculine principle in Chinese dualistic cosmology",
+     "ru": "ян"
+    },
+    {
+     "pos": "noun",
+     "def": "The monetary unit of Korea from 1892 to 1902, divided into 100 pun",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The cry of the wild goose; a honk",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "yin"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hairdo",
+   "en": "hairdo",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "причёска (женская)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hairstyle",
+     "ru": "причёска (женская)"
+    },
+    {
+     "pos": "noun",
+     "def": "A haircut",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "hairstyle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:broil",
+   "en": "broil",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "жариться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To be exposed to great heat",
+     "ru": "жариться"
+    },
+    {
+     "pos": "verb",
+     "def": "To cause a rowdy disturbance; embroil",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To expose to great heat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Food prepared by broiling",
+     "ru": "жар"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fervently",
+   "en": "fervently",
+   "pos": "adv",
+   "level": "C2",
+   "ru": "горячо",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a fervent manner",
+     "ru": "горячо"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fervent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:purifier",
+   "en": "purifier",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "человек",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an apparatus for removing impurities",
+     "ru": "человек"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "purify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:wasabi",
+   "en": "wasabi",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "васаби",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a Japanese plant of the family Cruciferae with a thick green root",
+     "ru": "васаби"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant of the species Eutrema japonicum, cultivated for its edible root",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An imitation of this condiment made from horseradish with green dye",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:astrological",
+   "en": "astrological",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "астрологический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is astrological, it is related to astrology",
+     "ru": "астрологический",
+     "ex": "astrological prediction"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "astrology"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:indecision",
+   "en": "indecision",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "нерешительность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "doubt concerning two or more possible alternatives or courses of action",
+     "ru": "нерешительность",
+     "ex": "Billy Toad has shown extreme indecision in all aspects when it comes to his jeep. Whether it's how to modify it, or if he will sell it."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "decision"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:inhospitable",
+   "en": "inhospitable",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "негостеприимный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not offering shelter; barren or forbidding",
+     "ru": "негостеприимный"
+    },
+    {
+     "pos": "adj",
+     "def": "not hospitable",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hospitable"
+    ],
+    "fam": [
+     "hospitable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pigtail",
+   "en": "pigtail",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "косичка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a plait of braided hair",
+     "ru": "косичка"
+    },
+    {
+     "pos": "noun",
+     "def": "Either of a pair of braids or tails worn on the sides of the head",
+     "ru": "косичка"
+    },
+    {
+     "pos": "noun",
+     "def": "The tail of a pig",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Tobacco twisted into a string or roll",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To connect wires of a circuit by means of a short additional wire",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:insinuation",
+   "en": "insinuation",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "инсинуация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of gaining favor, affection, or influence, by gentle or artful means; — formerly used in a good sense, as of friendly influence or interposition",
+     "ru": "инсинуация"
+    },
+    {
+     "pos": "noun",
+     "def": "Insinuation is the act of insinuating",
+     "ru": "намёк; инсинуация",
+     "ex": "Slander may be conveyed by insinuations."
+    },
+    {
+     "pos": "noun",
+     "def": "The act or process of insinuating; a creeping, winding, or flowing in",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The art or power of gaining good will by a prepossessing manner",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "innuendo"
+    ],
+    "ant": [],
+    "fam": [
+     "insinuate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sulfuric",
+   "en": "sulfuric",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "серный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is related to sulfur",
+     "ru": "серный"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sulfur"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

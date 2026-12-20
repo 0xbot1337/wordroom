@@ -1,0 +1,975 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:assessment",
+   "en": "assessment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оценка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An assessment of a person, idea, skill, process, etc. is a judgement or measurement of them",
+     "ru": "оценка"
+    },
+    {
+     "pos": "noun",
+     "def": "An appraisal or evaluation",
+     "ru": "оценка; оценивание"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "appraisal"
+    ],
+    "ant": [],
+    "fam": [
+     "assess"
+    ],
+    "coll": [
+     "personality assessment"
+    ]
+   }
+  },
+  {
+   "key": "B2:outcome",
+   "en": "outcome",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "результат; исход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An outcome is the result of a situation or action",
+     "ru": "результат; исход",
+     "ex": "learning outcomes"
+    },
+    {
+     "pos": "noun",
+     "def": "something that results",
+     "ru": null,
+     "ex": "A quality automobile is the outcome of the work of skilled engineers and thousands of workers."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "result",
+     "termination",
+     "resultant",
+     "consequence",
+     "sequel"
+    ],
+    "ant": [],
+    "fam": [
+     "come"
+    ],
+    "coll": [
+     "outcome delivery",
+     "outcome variable",
+     "successful outcome",
+     "uncertain outcome"
+    ]
+   }
+  },
+  {
+   "key": "B2:significantly",
+   "en": "significantly",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "значительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a significant manner",
+     "ru": "значительно",
+     "ex": "Irene's English significantly improved after taking a year out in Ireland."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "way"
+    ],
+    "ant": [],
+    "fam": [
+     "significant"
+    ],
+    "coll": [
+     "improve significantly"
+    ]
+   }
+  },
+  {
+   "key": "B2:route",
+   "en": "route",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "маршрут",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A course or way which is traveled or passed",
+     "ru": "маршрут",
+     "ex": "The route was used so much that it formed a rut."
+    },
+    {
+     "pos": "noun",
+     "def": "A road or path; often specifically a highway",
+     "ru": "путь",
+     "ex": "Follow Route 49 out of town."
+    },
+    {
+     "pos": "noun",
+     "def": "A regular itinerary of stops, or the path followed between these stops, such as for delivery or passenger transportation",
+     "ru": null,
+     "ex": "We live near the bus route."
+    },
+    {
+     "pos": "noun",
+     "def": "One of multiple methods or approaches to doing something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "divert in a specified direction",
+     "ru": "направлять",
+     "ex": "All incoming mail was routed through a single office."
+    },
+    {
+     "pos": "verb",
+     "def": "to connect two local area networks, thereby forming an internet",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "path",
+     "itinerary"
+    ],
+    "ant": [],
+    "fam": [
+     "routine",
+     "router",
+     "reroute"
+    ],
+    "coll": [
+     "paper route",
+     "escape route",
+     "direct route"
+    ]
+   }
+  },
+  {
+   "key": "B2:retirement",
+   "en": "retirement",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "выход на пенсию; пенсия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Retirement is the act of leaving one's job and stopping work permanently",
+     "ru": "выход на пенсию; пенсия"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of having permanently left one's employment, now especially at reaching pensionable age; the portion of one's life after retiring from one's career",
+     "ru": "пенсия"
+    },
+    {
+     "pos": "noun",
+     "def": "An act of retiring; withdrawal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of leaving one's career or employment permanently",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "privacy",
+     "solitude",
+     "seclusion"
+    ],
+    "ant": [],
+    "fam": [
+     "retire"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:label",
+   "en": "label",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "этикетка; ярлык",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A label is a small sign, usually on something, to tell you about it",
+     "ru": "этикетка; ярлык",
+     "ex": "We laughed at her because the label was still on her new sweater."
+    },
+    {
+     "pos": "noun",
+     "def": "A name given to something or someone to categorise them as part of a particular social group",
+     "ru": "клеймо; ярлык",
+     "ex": "Ever since he started going to the rock club, he's been given the label \"waster\"."
+    },
+    {
+     "pos": "noun",
+     "def": "A company that sells records",
+     "ru": null,
+     "ex": "The label signed the band after hearing a demo tape."
+    },
+    {
+     "pos": "noun",
+     "def": "A user-defined alias for a numerical designation, the reverse of an enumeration",
+     "ru": null,
+     "ex": "Storage devices can be given by label or ID."
+    },
+    {
+     "pos": "verb",
+     "def": "To put a label (a ticket or sign) on (something)",
+     "ru": "наклеивать ярлыки",
+     "ex": "The shop assistant labeled all the products in the shop."
+    },
+    {
+     "pos": "verb",
+     "def": "If you label somebody or something as being some way, you categorize them that way",
+     "ru": "вешать ярлыки; клеймить",
+     "ex": "He's been unfairly labeled as a cheat, although he's only ever cheated once."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sign",
+     "ticket",
+     "tag"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "recording label",
+     "record label"
+    ]
+   }
+  },
+  {
+   "key": "B2:employer",
+   "en": "employer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наниматель; работодатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An employer is a person or company that pays people to do jobs",
+     "ru": "наниматель; работодатель"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "company",
+     "business",
+     "organization",
+     "owner",
+     "firm",
+     "establishment"
+    ],
+    "ant": [
+     "employee"
+    ],
+    "fam": [
+     "employ"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:secondary",
+   "en": "secondary",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "второстепенный; вторичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "second, next in order to the first or primary",
+     "ru": "второстепенный; вторичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Originating from a deputy or delegated person or body",
+     "ru": null,
+     "ex": "the work of secondary hands"
+    },
+    {
+     "pos": "adj",
+     "def": "Derived from a parent compound by replacement of two atoms of hydrogen by organic radicals",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "of less than primary importance",
+     "ru": null,
+     "ex": "a secondary issue"
+    },
+    {
+     "pos": "noun",
+     "def": "Any flight feather attached to the ulna (forearm) of a bird",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A radar return generated by the response of an aircraft's transponder to an interrogation signal broadcast by a radar installation",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [
+     "primary"
+    ],
+    "fam": [
+     "second"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cast",
+   "en": "cast",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "гипс; актёрский состав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cast is a throw, especially in fishing when you throw your line out",
+     "ru": "гипс; актёрский состав"
+    },
+    {
+     "pos": "noun",
+     "def": "the actors in a play",
+     "ru": "состав исполнителей; в ролях",
+     "ex": "He’s in the cast of Oliver."
+    },
+    {
+     "pos": "noun",
+     "def": "The number rolled on a die when it is thrown",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The casting procedure",
+     "ru": "кастинг; распределение ролей",
+     "ex": "The men got into position for the cast, two at the ladle, two with long rods, all with heavy clothing."
+    },
+    {
+     "pos": "verb",
+     "def": "To throw forward (a fishing line, net etc.) into the sea",
+     "ru": "забросить; забрасывать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you cast something somewhere, you throw it there",
+     "ru": "бросить; бросать"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an animal, such as a horse or sheep: Lying in a position from which it cannot rise on its own",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "throw",
+     "toss"
+    ],
+    "ant": [],
+    "fam": [
+     "caster",
+     "forecast",
+     "recast",
+     "castor"
+    ],
+    "coll": [
+     "cast iron",
+     "needle cast",
+     "plaster cast",
+     "cast a spell",
+     "cast a shadow",
+     "cast a vote"
+    ]
+   }
+  },
+  {
+   "key": "B2:ultimate",
+   "en": "ultimate",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "окончательный; крайний",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Final; last in a series",
+     "ru": "окончательный; крайний"
+    },
+    {
+     "pos": "adj",
+     "def": "Being the greatest possible; maximum; most extreme",
+     "ru": "наибольший; наивысший",
+     "ex": "the ultimate pleasure"
+    },
+    {
+     "pos": "adj",
+     "def": "That will happen at some time; eventual",
+     "ru": "окончательный; конечный"
+    },
+    {
+     "pos": "adj",
+     "def": "Last in a word or other utterance",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The most basic or fundamental of a set of things",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The final or most distant point; the conclusion",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [
+     "proximate",
+     "original",
+     "initial"
+    ],
+    "fam": [
+     "ultimateness",
+     "ultimately"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:boost",
+   "en": "boost",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "подъём; стимул",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boost is a push from behind",
+     "ru": "подъём; стимул"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that helps, or adds power or effectiveness; assistance",
+     "ru": null,
+     "ex": "The controversy gave a boost to the author's sales."
+    },
+    {
+     "pos": "noun",
+     "def": "A coordinate transformation that changes velocity",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A positive intake manifold pressure in cars with turbochargers or superchargers",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To boost is to lift or push from behind",
+     "ru": "давать толчок; подталкивать"
+    },
+    {
+     "pos": "verb",
+     "def": "increase",
+     "ru": null,
+     "ex": "This campaign will boost your chances of winning the election."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "encouragement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "boost sales"
+    ]
+   }
+  },
+  {
+   "key": "B2:cabinet",
+   "en": "cabinet",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кабинет; шкаф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A storage closet either separate from, or built into, a wall",
+     "ru": "кабинет; шкаф"
+    },
+    {
+     "pos": "noun",
+     "def": "A cupboard",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A museum display case",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A group of advisors to a government or business entity",
+     "ru": "кабинет"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cabin"
+    ],
+    "coll": [
+     "cabinet wood",
+     "file cabinet",
+     "china cabinet",
+     "medicine cabinet"
+    ]
+   }
+  },
+  {
+   "key": "B2:priority",
+   "en": "priority",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "приоритет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An item's relative importance",
+     "ru": "приоритет",
+     "ex": "He set his e-mail message's priority to high."
+    },
+    {
+     "pos": "noun",
+     "def": "A goal of a person or an organisation",
+     "ru": null,
+     "ex": "She needs to get her priorities straight and stop playing games."
+    },
+    {
+     "pos": "noun",
+     "def": "A priority is something that is important; you want to do it first or spend more time or money on it than other things",
+     "ru": null,
+     "ex": "In bankruptcy law, a business' debt to its employees has priority over its debt to a landlord, so the employees must be paid first."
+    },
+    {
+     "pos": "noun",
+     "def": "preceding in time",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "precedence",
+     "precedency"
+    ],
+    "ant": [
+     "posteriority"
+    ],
+    "fam": [
+     "prior",
+     "prioritize",
+     "prioritise",
+     "prioritization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:contemporary",
+   "en": "contemporary",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "современный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If x is contemporary with y, they happened at about the same time",
+     "ru": "современный"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is contemporary it is related to this time (now). Technically, this is an incorrect usage; better is to use \"modern\", \"now\" or \"present-day\"",
+     "ru": "современный"
+    },
+    {
+     "pos": "noun",
+     "def": "Somebody's contemporary is a person who lived at or near the same time",
+     "ru": "современник"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something belonging to the same time period (as someone or something else)",
+     "ru": null,
+     "ex": "Cervantes was a contemporary of Shakespeare."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "modern",
+     "contemporaneous",
+     "current"
+    ],
+    "ant": [
+     "anachronistic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:initiative",
+   "en": "initiative",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инициатива",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A beginning; a first move",
+     "ru": "инициатива"
+    },
+    {
+     "pos": "noun",
+     "def": "A new development; a fresh approach to something; a new way of dealing with a problem",
+     "ru": "инициатива; начинание"
+    },
+    {
+     "pos": "noun",
+     "def": "The ability to act first or on one's own",
+     "ru": "инициатива; предприимчивость"
+    },
+    {
+     "pos": "noun",
+     "def": "An issue to be voted on, brought to the ballot by a sufficient number of signatures from among the voting public",
+     "ru": "инициатива"
+    },
+    {
+     "pos": "adj",
+     "def": "In which voter initiatives can be brought to the ballot",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "enterprise",
+     "go-ahead"
+    ],
+    "ant": [],
+    "fam": [
+     "initiate"
+    ],
+    "coll": [
+     "peace initiative"
+    ]
+   }
+  },
+  {
+   "key": "B2:external",
+   "en": "external",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "внешний; наружный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is external is not on the inside",
+     "ru": "внешний; наружный",
+     "ex": "This building has some external pipework."
+    },
+    {
+     "pos": "adj",
+     "def": "Having merely the outward appearance of something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Provided by something or someone outside of the entity (object, group, company etc.) considered",
+     "ru": null,
+     "ex": "external authority, external force"
+    },
+    {
+     "pos": "adj",
+     "def": "Not intrinsic or essential",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "outward features",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "outside",
+     "outer",
+     "outdoor",
+     "foreign",
+     "exterior"
+    ],
+    "ant": [
+     "internal",
+     "inner"
+    ],
+    "fam": [
+     "externality",
+     "externally"
+    ],
+    "coll": [
+     "external world",
+     "external cause",
+     "external risk",
+     "external student"
+    ]
+   }
+  },
+  {
+   "key": "B2:attached",
+   "en": "attached",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "прикреплённый; приложенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Connected; joined",
+     "ru": "прикреплённый; приложенный",
+     "ex": "The car has something of a history attached to it."
+    },
+    {
+     "pos": "adj",
+     "def": "fond and affectionate",
+     "ru": null,
+     "ex": "I'm very attached to my pets."
+    },
+    {
+     "pos": "adj",
+     "def": "Included as an attachment with a communication ",
+     "ru": null,
+     "ex": "Please see the attached file in my previous email."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a residential building, sharing walls with similar buildings on two, usually opposite, sides",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "connected",
+     "affiliated"
+    ],
+    "ant": [
+     "detached",
+     "unattached"
+    ],
+    "fam": [],
+    "coll": [
+     "no strings attached"
+    ]
+   }
+  },
+  {
+   "key": "B2:mask",
+   "en": "mask",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "маска",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mask is something you wear over your face for protection, or to disguise yourself",
+     "ru": "маска",
+     "ex": "a dancer's mask; a fencer's mask; a ball player's mask"
+    },
+    {
+     "pos": "noun",
+     "def": "That which disguises; a pretext or subterfuge",
+     "ru": "маска; личина"
+    },
+    {
+     "pos": "noun",
+     "def": "A festive entertainment of dancing or other diversions, where all wear masks; a masquerade",
+     "ru": "маска"
+    },
+    {
+     "pos": "noun",
+     "def": "Appearance, likeness",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you mask A, you cover or disguise A with B",
+     "ru": "маскировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To disguise as something else",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "unmask"
+    ],
+    "coll": [
+     "tiger mask"
+    ]
+   }
+  },
+  {
+   "key": "B2:dispute",
+   "en": "dispute",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "спор; разногласие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An argument or disagreement; a failure to agree",
+     "ru": "спор; разногласие"
+    },
+    {
+     "pos": "noun",
+     "def": "Verbal controversy or disagreement; altercation; debate",
+     "ru": "спор; ссора"
+    },
+    {
+     "pos": "noun",
+     "def": "A disagreement between parties in a contract, lawsuit, treaty, or other legal matter",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To argue against something; to discuss or debate",
+     "ru": "спорить",
+     "ex": "Some residents disputed the proposal, saying it was based more on emotion than fact."
+    },
+    {
+     "pos": "verb",
+     "def": "To contend in argument; to argue against something maintained, upheld, or claimed, by another",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "difference",
+     "conflict",
+     "difference of opinion",
+     "debate",
+     "quarrel"
+    ],
+    "ant": [],
+    "fam": [
+     "disputatious"
+    ],
+    "coll": [
+     "beyond dispute",
+     "industrial dispute",
+     "domestic dispute",
+     "resolve a dispute",
+     "settle a dispute"
+    ]
+   }
+  },
+  {
+   "key": "B2:opponent",
+   "en": "opponent",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "противник; оппонент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An opponent is someone who is not in your team in a game, an opposite team",
+     "ru": "противник; оппонент"
+    },
+    {
+     "pos": "noun",
+     "def": "One who opposes another in words (in a dispute, argument or controversy)",
+     "ru": "противник; оппонент"
+    },
+    {
+     "pos": "noun",
+     "def": "One who opposes another; one who works or takes a position against someone or something; one who attempts to stop the progress of someone or something",
+     "ru": null,
+     "ex": "The person who ran against her in the last election proved to be a formidable opponent."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone that objects to something",
+     "ru": null,
+     "ex": "She was a dedicated opponent of the death penalty."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "opposite",
+     "opposition",
+     "adversary",
+     "antagonist"
+    ],
+    "ant": [
+     "advocate",
+     "supporter",
+     "proponent"
+    ],
+    "fam": [
+     "oppose"
+    ],
+    "coll": [
+     "party opponent"
+    ]
+   }
+  }
+ ]
+}

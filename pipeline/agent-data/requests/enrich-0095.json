@@ -1,0 +1,935 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:mad",
+   "en": "mad",
+   "pos": "adj",
+   "level": "A2",
+   "ru": "сумасшедший; злой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Insane; crazy; mentally deranged",
+     "ru": "сумасшедший; злой",
+     "ex": "You want to spend a thousand pounds on a pair of shoes? Are you mad?"
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is mad, they are angry",
+     "ru": null,
+     "ex": "Are you mad at me?"
+    },
+    {
+     "pos": "adj",
+     "def": "Used litotically to indicate satisfaction or approval",
+     "ru": null,
+     "ex": "Wow, you really made this pie from scratch? I'm not mad at it."
+    },
+    {
+     "pos": "adj",
+     "def": "Wildly confused or excited",
+     "ru": null,
+     "ex": "to be mad with terror, lust, or hatred"
+    },
+    {
+     "pos": "verb",
+     "def": "To madden, to anger, to frustrate",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "crazy",
+     "insane",
+     "sore"
+    ],
+    "ant": [],
+    "fam": [
+     "madness"
+    ],
+    "coll": [
+     "raving mad",
+     "mad at",
+     "go mad",
+     "mad about"
+    ]
+   }
+  },
+  {
+   "key": "A2:manner",
+   "en": "manner",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "манера; способ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a way of acting or behaving",
+     "ru": "манера; способ",
+     "ex": "His natural manner makes him seem like the boss."
+    },
+    {
+     "pos": "noun",
+     "def": "A manner is the way that someone or something acts or performs",
+     "ru": "способ; метод"
+    },
+    {
+     "pos": "noun",
+     "def": "Good, polite behaviour",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To instill manners into",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "way",
+     "style",
+     "fashion",
+     "mode"
+    ],
+    "ant": [],
+    "fam": [
+     "mannerly",
+     "mannerism"
+    ],
+    "coll": [
+     "good manners",
+     "bad manners",
+     "table manners",
+     "rude manners"
+    ]
+   }
+  },
+  {
+   "key": "A2:diary",
+   "en": "diary",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "дневник; ежедневник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A daily log of experiences, especially those of the writer",
+     "ru": "дневник; ежедневник",
+     "ex": "They kept separate diaries. His was on paper and her diary was on her computer's hard drive."
+    },
+    {
+     "pos": "noun",
+     "def": "A personal organizer or appointment diary",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To keep a diary or journal",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "journal"
+    ],
+    "ant": [],
+    "fam": [
+     "diarist"
+    ],
+    "coll": [
+     "old diary",
+     "keep a diary"
+    ]
+   }
+  },
+  {
+   "key": "A2:snack",
+   "en": "snack",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "закуска; снэк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A snack is a small amount of food or a small meal",
+     "ru": "закуска; снэк"
+    },
+    {
+     "pos": "noun",
+     "def": "An item of food eaten between meals",
+     "ru": "закуска; полдник"
+    },
+    {
+     "pos": "verb",
+     "def": "When you snack, you are eating a light meal",
+     "ru": "закусить; закусывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To eat between meals",
+     "ru": "перекусывать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bite",
+     "collation",
+     "meal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "snack food",
+     "snack counter",
+     "midnight snack",
+     "healthy snack",
+     "quick snack",
+     "tasty snack"
+    ]
+   }
+  },
+  {
+   "key": "A2:boil",
+   "en": "boil",
+   "pos": "verb",
+   "level": "A2",
+   "ru": "кипеть; кипятить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To cook in boiling water",
+     "ru": "кипеть; кипятить",
+     "ex": "Boil the eggs for three minutes."
+    },
+    {
+     "pos": "verb",
+     "def": "To begin to turn into a gas, seethe",
+     "ru": "кипятить; вскипятить",
+     "ex": "Pure water boils at 100 degrees Celsius."
+    },
+    {
+     "pos": "verb",
+     "def": "To heat to the point where it begins to turn into a gas",
+     "ru": null,
+     "ex": "Boil some water in a pan."
+    },
+    {
+     "pos": "verb",
+     "def": "To be uncomfortably hot",
+     "ru": "свариться; запариться",
+     "ex": "It’s boiling outside!"
+    },
+    {
+     "pos": "noun",
+     "def": "The point at which fluid begins to change to a vapour; the boiling point",
+     "ru": "кипение",
+     "ex": "Add the noodles when the water comes to the boil."
+    },
+    {
+     "pos": "noun",
+     "def": "A swelling on the skin that is filled with pus",
+     "ru": "нарыв; фурункул"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "freeze"
+    ],
+    "fam": [
+     "boiler"
+    ],
+    "coll": [
+     "boil up",
+     "boil off",
+     "boil down",
+     "blood boil",
+     "soft boiled",
+     "boil water",
+     "boil eggs",
+     "bring to a boil"
+    ]
+   }
+  },
+  {
+   "key": "A2:elevator",
+   "en": "elevator",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "лифт; зерновой элеватор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grain elevator is a building that is used to store wheat, corn, or other grains",
+     "ru": "лифт; зерновой элеватор"
+    },
+    {
+     "pos": "noun",
+     "def": "Anything that raises or uplifts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An elevator is a machine that moves people and goods up and down between floors of a building",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A dental instrument used to pry up (\"elevate\") teeth in difficult extractions, or depressed portions of bone",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To move in an elevator",
+     "ru": null,
+     "ex": "He elevatored up to the third floor."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "lift"
+    ],
+    "ant": [],
+    "fam": [
+     "elevate"
+    ],
+    "coll": [
+     "take the elevator",
+     "an elevator door",
+     "the elevator is out of order",
+     "elevator button",
+     "elevator door"
+    ]
+   }
+  },
+  {
+   "key": "A2:someday",
+   "en": "someday",
+   "pos": "adv",
+   "level": "A2",
+   "ru": "когда-нибудь",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "some unspecified time in the future",
+     "ru": "когда-нибудь"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "die someday",
+     "happen someday"
+    ]
+   }
+  },
+  {
+   "key": "A2:fridge",
+   "en": "fridge",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "холодильник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Another name for refrigerator",
+     "ru": "холодильник"
+    },
+    {
+     "pos": "verb",
+     "def": "To place (something) inside a refrigerator to chill; to refrigerate",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "electric refrigerator",
+     "refrigerator"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "car fridge",
+     "beer fridge",
+     "fridge horror",
+     "fridge logic"
+    ]
+   }
+  },
+  {
+   "key": "A2:jam",
+   "en": "jam",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "джем; варенье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Jam is a sweet spread for bread made by boiling fruit",
+     "ru": "джем; варенье",
+     "ex": "He is allergic to jam."
+    },
+    {
+     "pos": "noun",
+     "def": "A jam is a hard situation",
+     "ru": "переплёт"
+    },
+    {
+     "pos": "noun",
+     "def": "A jam can be a blockage; congestion",
+     "ru": "затор; загромождение",
+     "ex": "a jam on the 101 South, blocking the two right lanes [radio report]"
+    },
+    {
+     "pos": "noun",
+     "def": "A song; a track",
+     "ru": null,
+     "ex": "pump up the jam"
+    },
+    {
+     "pos": "verb",
+     "def": "get stuck and immobilized",
+     "ru": "зажать; зажимать",
+     "ex": "My foot got jammed in a gap between the rocks."
+    },
+    {
+     "pos": "verb",
+     "def": "To brusquely force something into a space; to cram, to squeeze",
+     "ru": "впихнуть; впихивать",
+     "ex": "They temporarily stopped the gas tank leak by jamming a piece of taffy into the hole."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "preserve",
+     "jelly",
+     "conserve"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "jam box",
+     "traffic jam",
+     "strawberry jam",
+     "homemade jam",
+     "jam packed"
+    ]
+   }
+  },
+  {
+   "key": "A2:pepper",
+   "en": "pepper",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "перец; чёрный перец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plant of the family Piperaceae",
+     "ru": "перец; чёрный перец"
+    },
+    {
+     "pos": "noun",
+     "def": "A spice prepared from the fermented, dried, unripe berries of this plant",
+     "ru": "перец; чёрный перец"
+    },
+    {
+     "pos": "noun",
+     "def": "sweet and hot varieties of fruits of plants of the genus Capsicum",
+     "ru": "перец"
+    },
+    {
+     "pos": "noun",
+     "def": "A game used by baseball players to warm up where fielders standing close to a batter rapidly return the batted ball to be hit again",
+     "ru": null,
+     "ex": "Some ballparks have signs saying \"No pepper games\"."
+    },
+    {
+     "pos": "verb",
+     "def": "add pepper to",
+     "ru": "поперчить; перчить"
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with lots of (something made up of small things)",
+     "ru": null,
+     "ex": "After the hailstorm, the beach was peppered with holes."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Piper nigrum",
+     "black pepper"
+    ],
+    "ant": [],
+    "fam": [
+     "peppery",
+     "peppermint"
+    ],
+    "coll": [
+     "hot pepper",
+     "pepper box",
+     "pepper pot",
+     "green peppers",
+     "bell peppers",
+     "black pepper",
+     "pepper spray",
+     "bell pepper"
+    ]
+   }
+  },
+  {
+   "key": "A2:downstairs",
+   "en": "downstairs",
+   "pos": "adv",
+   "level": "A2",
+   "ru": "внизу; вниз",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Down the stairs",
+     "ru": "внизу; вниз",
+     "ex": "I have to walk downstairs to leave the building."
+    },
+    {
+     "pos": "adv",
+     "def": "In or to hell",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "In or to a lower, embedded clause, as opposed to the matrix clause",
+     "ru": "внизу; на нижнем этаже"
+    },
+    {
+     "pos": "adj",
+     "def": "Located on a lower floor",
+     "ru": null,
+     "ex": "The kids sleep in the downstairs bedroom; we sleep in the upstairs one."
+    },
+    {
+     "pos": "adj",
+     "def": "Originating in or associated with a lower, embedded clause, as opposed to the matrix clause",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The lower floor of a house, at ground level, or sometimes below",
+     "ru": null,
+     "ex": "We looked over the house; downstairs was spacious, but upstairs really cramped."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "below",
+     "down the stairs",
+     "on a lower floor"
+    ],
+    "ant": [
+     "upstairs"
+    ],
+    "fam": [],
+    "coll": [
+     "come downstairs"
+    ]
+   }
+  },
+  {
+   "key": "B1:congratulations",
+   "en": "congratulations",
+   "pos": "interj",
+   "level": "A2",
+   "ru": "поздравляю",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Expressing praise and approval, expressing approbation",
+     "ru": "поздравляю",
+     "ex": "Warm congratulations on your newborn boy!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:order number",
+   "en": "order number",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "номер заказа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a number that identifies a particular order",
+     "ru": "номер заказа"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:invented",
+   "en": "invented",
+   "pos": "adj",
+   "level": "A2",
+   "ru": "вымышленный; выдуманный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is invented, it is fictional or imaginary",
+     "ru": "вымышленный; выдуманный",
+     "ex": "The invented alibi didn't stand up long."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "invented character",
+     "invented language",
+     "completely invented"
+    ]
+   }
+  },
+  {
+   "key": "A2:committee",
+   "en": "committee",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "комитет; комиссия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A body of one or more persons convened for the accomplishment of some specific purpose, typically with formal protocols",
+     "ru": "комитет; комиссия",
+     "ex": "My uncle is on the committee."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "commission"
+    ],
+    "ant": [],
+    "fam": [
+     "commit",
+     "subcommittee",
+     "committal"
+    ],
+    "coll": [
+     "committee member",
+     "ethics committee",
+     "select committee",
+     "committee meeting",
+     "central committee",
+     "selection committee"
+    ]
+   }
+  },
+  {
+   "key": "A2:function",
+   "en": "function",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "работать; функционировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something functions as X, it does the job of X",
+     "ru": "работать; функционировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To carry out a function; to be in action",
+     "ru": "работать; функционировать"
+    },
+    {
+     "pos": "noun",
+     "def": "What something does or is used for",
+     "ru": "функция"
+    },
+    {
+     "pos": "noun",
+     "def": "An official or social occasion",
+     "ru": "функция",
+     "ex": "Our hotel is hosting a function for all the warehouse workers on the night of April 18."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "go",
+     "work",
+     "run",
+     "serve",
+     "operate"
+    ],
+    "ant": [
+     "malfunction"
+    ],
+    "fam": [
+     "functioning",
+     "functionary",
+     "functional",
+     "functionality"
+    ],
+    "coll": [
+     "function call",
+     "function word",
+     "function space",
+     "function value",
+     "function properly",
+     "executive function",
+     "elementary function"
+    ]
+   }
+  },
+  {
+   "key": "A2:significant",
+   "en": "significant",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "значительный; существенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A significant look, movement, etc. is one that has a particular meaning",
+     "ru": "значительный; существенный",
+     "ex": "a significant word or sound"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a noticeable or major effect",
+     "ru": "значительный; существенный",
+     "ex": "That was a significant step in the right direction."
+    },
+    {
+     "pos": "adj",
+     "def": "Reasonably large in number or amount",
+     "ru": "значительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having a covert or hidden meaning",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which has significance; a sign; a token; a symbol",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "important",
+     "meaningful"
+    ],
+    "ant": [
+     "insignificant",
+     "nonsignificant",
+     "slight",
+     "negligible"
+    ],
+    "fam": [
+     "significance",
+     "signify",
+     "significantly"
+    ],
+    "coll": [
+     "significant difference",
+     "significant change",
+     "significant role",
+     "significant increase",
+     "significant improvement",
+     "significant contribution"
+    ]
+   }
+  },
+  {
+   "key": "A2:plus",
+   "en": "plus",
+   "pos": "prep",
+   "level": "A2+",
+   "ru": "плюс",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "And; sum of the previous one and the following one",
+     "ru": "плюс",
+     "ex": "Two plus two equals four."
+    },
+    {
+     "pos": "prep",
+     "def": "With; having in addition",
+     "ru": "плюс",
+     "ex": "I've won a holiday to France plus five hundred euros in spending money!"
+    },
+    {
+     "pos": "adj",
+     "def": "involving advantage or good",
+     "ru": "положительный",
+     "ex": "He is a plus factor."
+    },
+    {
+     "pos": "adj",
+     "def": "Being positive rather than negative or zero",
+     "ru": "плюс"
+    },
+    {
+     "pos": "noun",
+     "def": "An asset or useful addition",
+     "ru": "плюс",
+     "ex": "He is a real plus to the team."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "minus"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:fully",
+   "en": "fully",
+   "pos": "adv",
+   "level": "A2+",
+   "ru": "полностью",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a full manner; without lack or defect; completely, entirely",
+     "ru": "полностью",
+     "ex": "He is fully capable of meeting his responsibilities."
+    },
+    {
+     "pos": "adv",
+     "def": "referring to a quantity",
+     "ru": null,
+     "ex": "it was fully four hours before we arrived home."
+    },
+    {
+     "pos": "adv",
+     "def": "So as to be full (not hungry); to satiation",
+     "ru": null,
+     "ex": "to eat fully"
+    },
+    {
+     "pos": "adv",
+     "def": "Exactly, equally",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "full",
+     "to the full",
+     "completely",
+     "entirely",
+     "perfectly",
+     "sufficiently"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fully agree",
+     "fully aware",
+     "fully booked",
+     "fully awake",
+     "fully developed",
+     "fully alive",
+     "fully understand",
+     "participate fully",
+     "fully bilingual"
+    ]
+   }
+  },
+  {
+   "key": "A2:citizen",
+   "en": "citizen",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "гражданин; гражданка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A legally recognized member of a state, with associated rights and obligations; a person considered in terms of this role",
+     "ru": "гражданин; гражданка",
+     "ex": "I am a Roman citizen."
+    },
+    {
+     "pos": "noun",
+     "def": "A resident of a city or town, especially one with legally recognized rights or duties",
+     "ru": "житель; горожанин"
+    },
+    {
+     "pos": "noun",
+     "def": "An inhabitant or occupant: a member of any place",
+     "ru": "житель; жительница",
+     "ex": "Diogenes reckoned himself a citizen of the world."
+    },
+    {
+     "pos": "noun",
+     "def": "A civilian, as opposed to a police officer, soldier, or member of some other specialized (usually state) group",
+     "ru": "гражданский человек; гражданское лицо"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "national",
+     "countryman",
+     "burgess"
+    ],
+    "ant": [
+     "noncitizen",
+     "illegal",
+     "alien",
+     "foreigner"
+    ],
+    "fam": [
+     "citizenship",
+     "citizenry"
+    ],
+    "coll": [
+     "active citizen",
+     "senior citizen",
+     "private citizen",
+     "senior citizens"
+    ]
+   }
+  }
+ ]
+}

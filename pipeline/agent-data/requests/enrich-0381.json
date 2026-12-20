@@ -1,0 +1,763 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:bun",
+   "en": "bun",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "булочка; пучок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bun is a small bread roll",
+     "ru": "булочка; пучок"
+    },
+    {
+     "pos": "noun",
+     "def": "A bun is a style of hair done when you tie it with a knot at the back of your head",
+     "ru": "узел; пучок",
+     "ex": "loose bun; messy bun; tight bun"
+    },
+    {
+     "pos": "noun",
+     "def": "A bread roll that is served with a savoury filling such as a hamburger or hot dog",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any bread roll",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you bun your hair, you form it into a bun",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "roll"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pessimistic",
+   "en": "pessimistic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "пессимистичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A pessimistic person is always expecting the worst to happen",
+     "ru": "пессимистичный",
+     "ex": "a pessimistic view of the future"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the worst-case scenario",
+     "ru": "пессимистичный",
+     "ex": "a pessimistic estimate"
+    },
+    {
+     "pos": "adj",
+     "def": "Taking out exclusive locks on data to prevent conflicts with other processes that might modify it",
+     "ru": null,
+     "ex": "pessimistic concurrency; pessimistic locking"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "optimistic"
+    ],
+    "fam": [
+     "pessimism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:certified",
+   "en": "certified",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сертифицированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having met an official standard",
+     "ru": "сертифицированный"
+    },
+    {
+     "pos": "adj",
+     "def": "Authenticated or verified in writing",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "certified organic"
+    ]
+   }
+  },
+  {
+   "key": "B1:timeline",
+   "en": "timeline",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "расписание; временная шкала",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A schedule of activities; a timetable",
+     "ru": "расписание; временная шкала"
+    },
+    {
+     "pos": "noun",
+     "def": "A graphical representation of a chronological sequence of events (past or future)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The feed of a social media service, especially when ordered chronologically",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An individual universe or reality, especially a parallel/alternate one in which events differ from actual history",
+     "ru": null,
+     "ex": "on an alternate timeline"
+    },
+    {
+     "pos": "verb",
+     "def": "To analyse a sequence of events or activities",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To display such a sequence graphically",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "chronology"
+    ],
+    "ant": [],
+    "fam": [
+     "time"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:deemed",
+   "en": "deemed",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "признанный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An accreditation awarded to higher educational institutions in India",
+     "ru": "признанный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:placement",
+   "en": "placement",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "размещение; расположение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A placement is a job or position given to someone, or a period of work in a specific setting",
+     "ru": "размещение; расположение"
+    },
+    {
+     "pos": "noun",
+     "def": "Placement is the act or process of putting something in a specific position",
+     "ru": null,
+     "ex": "It seems to me that the placement of that poster could be better."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of matching a person with a job",
+     "ru": "трудоустройство",
+     "ex": "The agency does not guarantee placement, but they work on commission."
+    },
+    {
+     "pos": "noun",
+     "def": "A temporary posting of a person to a particular workplace to enable them to gain work experience",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "arrangement"
+    ],
+    "ant": [],
+    "fam": [
+     "place"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:remix",
+   "en": "remix",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ремикс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rearrangement of an older piece of music, possibly including various cosmetic changes",
+     "ru": "ремикс"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of music formed by combining existing pieces of music together, possibly including various other cosmetic changes",
+     "ru": "ремикс"
+    },
+    {
+     "pos": "verb",
+     "def": "To mix again",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To modify (a work in any medium)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:regiment",
+   "en": "regiment",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "полк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A regiment is a unit of armed troops under the command of an officer that consists of several smaller units",
+     "ru": "полк"
+    },
+    {
+     "pos": "verb",
+     "def": "To form soldiers into a regiment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To systematize, or put in rigid order",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "regimental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:platinum",
+   "en": "platinum",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "платина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Platinum is the silver-grey color of the metal",
+     "ru": "платина"
+    },
+    {
+     "pos": "noun",
+     "def": "Platinum is an element of the periodic table with the atomic number 78. Its symbol is Pt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A platinum is a musical recording that has sold over one million copies (for singles), or two million (for albums)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Something platinum has the silver-grey color of the metal",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Very expensive, or of very high quality",
+     "ru": null,
+     "ex": "We can offer the platinum service for fifty dollars extra."
+    },
+    {
+     "pos": "verb",
+     "def": "To attain all of the achievements in a game ",
+     "ru": null,
+     "ex": "I platinumed in Clash of Clans yesterday."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hardcore",
+   "en": "hardcore",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "неприличный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "extremely explicit",
+     "ru": "неприличный",
+     "ex": "He's a hardcore gamer."
+    },
+    {
+     "pos": "adj",
+     "def": "Particularly intense; thrillingly dangerous or erratic; desirably violent in appearance; pleasing or \"cool\" due to intensity or danger",
+     "ru": null,
+     "ex": "That show was hardcore, dude."
+    },
+    {
+     "pos": "adj",
+     "def": "So hard as to require extreme dedication to complete",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Hardcore punk",
+     "ru": "хардкор"
+    },
+    {
+     "pos": "noun",
+     "def": "Broken bricks, stone and/or other aggregate used as foundations, especially in road and path laying",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "In a hardcore manner; intensely or extremely",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "diehard"
+    ],
+    "ant": [],
+    "fam": [
+     "hard"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:uranium",
+   "en": "uranium",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "уран",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An atom of this element",
+     "ru": "уран"
+    },
+    {
+     "pos": "noun",
+     "def": "Uranium is an element of the periodic table with atomic number 92. Its symbol is U",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:old one",
+   "en": "old one",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "пожилой человек; старейшина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An elderly person, (sometimes specifically) one's father or mother; a senior member of a group or tribe, who preserves traditions",
+     "ru": "пожилой человек"
+    },
+    {
+     "pos": "noun",
+     "def": "An old woman",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The devil",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:short time",
+   "en": "short time",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "неполная рабочая неделя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A period of reduced workhours",
+     "ru": "неполная рабочая неделя"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see short, time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:directive",
+   "en": "directive",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "директива",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A directive is an official instruction that indicates what you should do to perform an action or reach a goal",
+     "ru": "директива"
+    },
+    {
+     "pos": "noun",
+     "def": "An authoritative decision from an official body, which may or may not have binding force",
+     "ru": "указ; директива"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of legislative act addressed to the member states. The directive binds the member state to reach certain objectives in their national legislation",
+     "ru": "директива"
+    },
+    {
+     "pos": "noun",
+     "def": "A construct in source code that indicates how it should be processed but is not necessarily part of the program to be run",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is directive, it is something that directs or guides you on what to do",
+     "ru": "руководящий; направляющий"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to the directive case",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "direct"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ethnicity",
+   "en": "ethnicity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "национальность; народность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person's ethnicity describes the common characteristics of the cultural group they belong to",
+     "ru": "национальность; народность"
+    },
+    {
+     "pos": "noun",
+     "def": "The common characteristics of a group of people, especially regarding ancestry, culture, language or national experiences",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "National origin",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Race; common ancestry",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "race"
+    ],
+    "ant": [],
+    "fam": [
+     "ethnic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:enlarge",
+   "en": "enlarge",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "расширять; увеличить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you enlarge something, you make it larger",
+     "ru": "расширять; увеличить",
+     "ex": "We'll need to enlarge our budget if we want to include the helicopter ride in our holiday."
+    },
+    {
+     "pos": "verb",
+     "def": "When you enlarge something, you increase and expand the size of it, giving it a greater scope",
+     "ru": null,
+     "ex": "Knowledge enlarges the mind."
+    },
+    {
+     "pos": "verb",
+     "def": "make larger",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To talk a lot about a certain subject and to elaborate about it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "enlargement",
+     "large"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dummy",
+   "en": "dummy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "болван; дурак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dummy is a person who is stupid; if someone is a dummy they are not intelligent",
+     "ru": "болван; дурак",
+     "ex": "Don't be such a dummy!"
+    },
+    {
+     "pos": "noun",
+     "def": "a figure representing the human form",
+     "ru": "кукла; манекен",
+     "ex": "To understand the effects of the accident, we dropped a dummy from the rooftop."
+    },
+    {
+     "pos": "noun",
+     "def": "A deliberately nonfunctional device or tool used in place of a functional one",
+     "ru": "макет; бутафория",
+     "ex": "The hammer and drill in the display are dummies."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is the mere tool of another; a man of straw",
+     "ru": "болван"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a mock-up or prototype version of something, without all of the intended functionality",
+     "ru": "изготавливать подделку",
+     "ex": "The carpenters dummied some props for the rehearsals."
+    },
+    {
+     "pos": "verb",
+     "def": "To feint",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:perk",
+   "en": "perk",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "привилегия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Perquisite",
+     "ru": "привилегия",
+     "ex": "Free coffee is one of the perks of the job."
+    },
+    {
+     "pos": "noun",
+     "def": "A bonus ability that a player character can acquire; a permanent power-up",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A percolator, particularly of coffee",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make (coffee) in a percolator or a drip coffeemaker",
+     "ru": null,
+     "ex": "I’ll perk some coffee."
+    },
+    {
+     "pos": "verb",
+     "def": "Of coffee: to be produced by heated water seeping (“percolating”) through coffee grounds",
+     "ru": null,
+     "ex": "The coffee is perking."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:internship",
+   "en": "internship",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "стажировка; практика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An internship is a job a student takes in order to gain experience in that job or industry",
+     "ru": "стажировка; практика"
+    },
+    {
+     "pos": "noun",
+     "def": "The first year of a medical residency",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "intern"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:professionally",
+   "en": "professionally",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "профессионально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something professionally, you do it in a professional way",
+     "ru": "профессионально",
+     "ex": "Steve Davis plays snooker professionally."
+    },
+    {
+     "pos": "adv",
+     "def": "in a professional manner",
+     "ru": null,
+     "ex": "You handled that customer's complaint very professionally."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "professional"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

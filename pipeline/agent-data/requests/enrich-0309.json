@@ -1,0 +1,1001 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:division",
+   "en": "division",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "деление; отдел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Division is the process or calculation of dividing a number by another number",
+     "ru": "деление; отдел"
+    },
+    {
+     "pos": "noun",
+     "def": "Divisions are the parts of something after division",
+     "ru": "часть; раздел"
+    },
+    {
+     "pos": "noun",
+     "def": "the act or process of dividing",
+     "ru": "деление",
+     "ex": "I've got ten divisions to do for my homework."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "partition",
+     "separate",
+     "split"
+    ],
+    "ant": [
+     "combination",
+     "fusion",
+     "merger",
+     "unification"
+    ],
+    "fam": [
+     "divide",
+     "divisional",
+     "subdivision"
+    ],
+    "coll": [
+     "air division",
+     "cell division",
+     "long division"
+    ]
+   }
+  },
+  {
+   "key": "B2:loan",
+   "en": "loan",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "заём; ссуда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the temporary provision of money (usually at interest)",
+     "ru": "заём; ссуда",
+     "ex": "All loans from the library, whether books or audio material, must be returned within two weeks."
+    },
+    {
+     "pos": "noun",
+     "def": "The contract and array of legal or ethical obligations surrounding a loan",
+     "ru": null,
+     "ex": "He made a payment on his loan."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of lending, an act or instance of granting something for temporary use",
+     "ru": null,
+     "ex": "Because of the loan that John made to me, I was able to pay my tuition for the upcoming semester."
+    },
+    {
+     "pos": "noun",
+     "def": "The permission to borrow any item",
+     "ru": null,
+     "ex": "Thank you for the loan of your lawn mower."
+    },
+    {
+     "pos": "verb",
+     "def": "If you loan someone something, you lend it to them",
+     "ru": "давать взаймы; ссужать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "car loan",
+     "auto loan",
+     "bank loan",
+     "call loan",
+     "loan shark"
+    ]
+   }
+  },
+  {
+   "key": "B2:candidate",
+   "en": "candidate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "кандидат; кандидатка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A candidate is one person or thing that may be chosen, especially in an election",
+     "ru": "кандидат; кандидатка",
+     "ex": "Smith announced he was the party's candidate for the next election."
+    },
+    {
+     "pos": "noun",
+     "def": "A participant in an examination",
+     "ru": null,
+     "ex": "Candidates must remain silent for the entirety of the exam."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something likely or suited to undergo or be chosen for a purpose",
+     "ru": null,
+     "ex": "After being presented with various suitors, she decided none of the candidates were the kind of man she was looking for."
+    },
+    {
+     "pos": "noun",
+     "def": "A student taking a degree who has finished the coursework but has other remaining requirements such as a dissertation",
+     "ru": null,
+     "ex": "a Ph.D. candidate"
+    },
+    {
+     "pos": "verb",
+     "def": "To stand as a candidate for an office, typically for a religious one",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make or name (something) as a candidate ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "nominee",
+     "campaigner"
+    ],
+    "ant": [],
+    "fam": [
+     "candid",
+     "candidacy"
+    ],
+    "coll": [
+     "best candidate",
+     "suitable candidate"
+    ]
+   }
+  },
+  {
+   "key": "B2:literally",
+   "en": "literally",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "буквально; дословно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Without overstatement or understatement, or false or misleading words",
+     "ru": "буквально; дословно",
+     "ex": "He's prone to exaggeration, so don't take what he says literally."
+    },
+    {
+     "pos": "adv",
+     "def": "With phrasings that might normally be used or understood as figurative: truly; not figuratively; not as an idiom or metaphor",
+     "ru": null,
+     "ex": "When I saw on the news that there would be no school tomorrow because of the snowstorm, I literally jumped for joy, and hit my head on the ceiling fan."
+    },
+    {
+     "pos": "adv",
+     "def": "Draws attention to a pun or other wordplay involving an idiom",
+     "ru": null,
+     "ex": "My daughter's pet rabbit had babies, and now we've literally got rabbits coming out of our ears."
+    },
+    {
+     "pos": "adv",
+     "def": "Used as a general intensifier or dramatiser, sometimes tending towards a meaningless filler",
+     "ru": null,
+     "ex": "I had no idea, so I was literally guessing."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "figuratively"
+    ],
+    "fam": [
+     "literal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:overall",
+   "en": "overall",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "общий; полный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "All-encompassing, all around",
+     "ru": "общий; полный"
+    },
+    {
+     "pos": "noun",
+     "def": "(usually plural) work clothing consisting of denim trousers",
+     "ru": "комбинезон"
+    },
+    {
+     "pos": "noun",
+     "def": "A garment, worn for manual labor, with an integral covering extending to the chest, supported by straps",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Generally; in general",
+     "ru": "в целом; в общем и целом",
+     "ex": "Overall, there is not enough evidence to form a clear conclusion."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "total",
+     "big",
+     "whole",
+     "entire",
+     "thorough",
+     "exhaustive"
+    ],
+    "ant": [
+     "individual",
+     "partial"
+    ],
+    "fam": [],
+    "coll": [
+     "length overall"
+    ]
+   }
+  },
+  {
+   "key": "B2:primary",
+   "en": "primary",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "основной; первичный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "first",
+     "ru": "основной; первичный",
+     "ex": "Children attend primary school, and teenagers attend secondary school."
+    },
+    {
+     "pos": "adj",
+     "def": "Main; principal; chief; placed ahead of others",
+     "ru": "первичный"
+    },
+    {
+     "pos": "adj",
+     "def": "Earliest formed; fundamental",
+     "ru": null,
+     "ex": "Preferred stock has primary claim on dividends, ahead of common stock."
+    },
+    {
+     "pos": "adj",
+     "def": "Illustrating, possessing, or characterized by, some quality or property in the first degree; having undergone the first stage of substitution or replacement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A primary is a kind of election held by a political party to choose the people it prefers for public office",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Primary means the first grade in an elementary school",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To challenge (an incumbent sitting politician) for their political party's nomination to run for re-election",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "secondary"
+    ],
+    "fam": [
+     "primarily"
+    ],
+    "coll": [
+     "primary school",
+     "primary source"
+    ]
+   }
+  },
+  {
+   "key": "B2:profile",
+   "en": "profile",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "профиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The outermost shape, view, or edge of an object",
+     "ru": "профиль",
+     "ex": "His fingers traced the profile of the handle."
+    },
+    {
+     "pos": "noun",
+     "def": "A profile is a person's head, being viewed from the side",
+     "ru": "профиль",
+     "ex": "The brooch showed the profile of a Victorian woman."
+    },
+    {
+     "pos": "noun",
+     "def": "A summary or collection of information, especially about a person",
+     "ru": "профиль",
+     "ex": "Law enforcement assembled a profile of the suspect."
+    },
+    {
+     "pos": "noun",
+     "def": "The amount by which something protrudes",
+     "ru": "профиль",
+     "ex": "Choose a handle with a low profile so it does not catch on things."
+    },
+    {
+     "pos": "verb",
+     "def": "To act based on such a summary, especially one that is a stereotype; to engage in profiling",
+     "ru": "профилировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To create a summary or collection of information about (a person, etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "contour"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:estate",
+   "en": "estate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "имущество; поместье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The collective property and liabilities of someone, especially a deceased person",
+     "ru": "имущество; поместье"
+    },
+    {
+     "pos": "noun",
+     "def": "An estate is a large area of land with a large house on it",
+     "ru": "усадьба"
+    },
+    {
+     "pos": "noun",
+     "def": "A major social class or order of persons regarded collectively as part of the body politic of the country and formerly possessing distinct political rights…",
+     "ru": "сословие"
+    },
+    {
+     "pos": "noun",
+     "def": "The landed property owned or controlled by a government or a department of government",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Previously owned; secondhand",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "estate car",
+     "estate tax",
+     "net estate",
+     "life estate",
+     "estate agent"
+    ]
+   }
+  },
+  {
+   "key": "B2:decade",
+   "en": "decade",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "десятилетие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A decade is a period of 10 years",
+     "ru": "десятилетие",
+     "ex": "The 1960s was a turbulent decade."
+    },
+    {
+     "pos": "noun",
+     "def": "A group, set, or series of ten, particularly",
+     "ru": null,
+     "ex": "a decade of soldiers"
+    },
+    {
+     "pos": "noun",
+     "def": "A period of ten days, particularly those in the ancient Egyptian, Coptic, and French Revolutionary calendars",
+     "ru": "декада"
+    },
+    {
+     "pos": "noun",
+     "def": "A series of prayers counted on a rosary, typically consisting of an Our Father, followed by ten Hail Marys",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "decade long",
+     "lost decade",
+     "decade box"
+    ]
+   }
+  },
+  {
+   "key": "B2:reaction",
+   "en": "reaction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "реакция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A reaction is an action that happens because of another action",
+     "ru": "реакция",
+     "ex": "The announcement of the verdict brought a violent reaction."
+    },
+    {
+     "pos": "noun",
+     "def": "A transformation in which one or more substances is converted into another by combination or decomposition",
+     "ru": "реакция",
+     "ex": "In this reaction, the acid and base will neutralize each other, producing a salt."
+    },
+    {
+     "pos": "noun",
+     "def": "Reactionary politics; a period in which reactionary thought or politics is resurgent or dominant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An icon or emoji appended to a posted message by a user to express their feeling about it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "chemical reaction"
+    ],
+    "ant": [],
+    "fam": [
+     "react",
+     "reactionary"
+    ],
+    "coll": [
+     "allergic reaction",
+     "chemical reaction",
+     "automatic reaction"
+    ]
+   }
+  },
+  {
+   "key": "B2:species",
+   "en": "species",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "вид",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a specific kind of something",
+     "ru": "вид",
+     "ex": "the male species"
+    },
+    {
+     "pos": "noun",
+     "def": "A category in the classification of organisms, ranking below genus; a taxon at that rank",
+     "ru": "вид"
+    },
+    {
+     "pos": "noun",
+     "def": "Either of the two elements of the Eucharist after they have been consecrated",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "speciation"
+    ],
+    "coll": [
+     "fish species",
+     "bacteria species",
+     "endangered species"
+    ]
+   }
+  },
+  {
+   "key": "B2:quote",
+   "en": "quote",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "цитата",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A statement attributed to a person; a quotation",
+     "ru": "цитата",
+     "ex": "She loved reading quotes of famous people."
+    },
+    {
+     "pos": "noun",
+     "def": "A summary of work to be done with a set price; a quotation",
+     "ru": "предложение цены; назначенная цена",
+     "ex": "After going over the hefty quotes, the board decided it was cheaper to have the project executed by its own staff."
+    },
+    {
+     "pos": "noun",
+     "def": "A quotation mark",
+     "ru": "кавычка"
+    },
+    {
+     "pos": "noun",
+     "def": "A price set and offered (by the potential seller) for a financial security or commodity; a quotation",
+     "ru": "котировка"
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare a summary of work to be done and set a price; to estimate",
+     "ru": "давать расценку",
+     "ex": "Can you believe they quoted me $5,000?"
+    },
+    {
+     "pos": "verb",
+     "def": "name the price of",
+     "ru": "назначать цену; давать расценку"
+    },
+    {
+     "pos": "particle",
+     "def": "Used in speech to indicate the start of a quotation",
+     "ru": null,
+     "ex": "She told me she was, quote, \"too hot for you.\""
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "inverted comma",
+     "quotation mark"
+    ],
+    "ant": [],
+    "fam": [
+     "quotation",
+     "quota",
+     "quotable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:actual",
+   "en": "actual",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "настоящий; фактический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An actual thing is one that exists; it is real",
+     "ru": "настоящий; фактический",
+     "ex": "the actual cost of goods; the actual case under discussion"
+    },
+    {
+     "pos": "adj",
+     "def": "in action at the time being; now existing; current",
+     "ru": "текущий; действительный"
+    },
+    {
+     "pos": "adj",
+     "def": "relating to a person's acts or deeds; active, practical",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Used as intensifier to emphasise a following noun; exact, specific, very",
+     "ru": "настоящий"
+    },
+    {
+     "pos": "noun",
+     "def": "something actually received; real receipts, as distinct from estimated ones",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Reality, usually with the definite article",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "real",
+     "existent",
+     "effective"
+    ],
+    "ant": [
+     "imaginary",
+     "hypothetical",
+     "potential",
+     "possible"
+    ],
+    "fam": [
+     "actually",
+     "actuality"
+    ],
+    "coll": [
+     "actual results",
+     "in actual fact"
+    ]
+   }
+  },
+  {
+   "key": "B2:previously",
+   "en": "previously",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "ранее; прежде",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "At an earlier time; already",
+     "ru": "ранее; прежде",
+     "ex": "The discovery of a previously unknown species had taken place nearly two years previously."
+    },
+    {
+     "pos": "adv",
+     "def": "Recapitulating the preceding episodes of a series",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "antecedently"
+    ],
+    "ant": [
+     "after",
+     "later"
+    ],
+    "fam": [
+     "previous"
+    ],
+    "coll": [
+     "as previously mentioned"
+    ]
+   }
+  },
+  {
+   "key": "B2:purchase",
+   "en": "purchase",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "покупка; приобретение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The acquisition of title to, or property in, anything for a price; buying for money or its equivalent",
+     "ru": "покупка; приобретение",
+     "ex": "They offer a free hamburger with the purchase of a drink."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is obtained for a price in money or its equivalent",
+     "ru": "приобретение; купленная вещь",
+     "ex": "He was pleased with his latest purchase."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is obtained, got or acquired, in any manner, honestly or dishonestly; property; possession; acquisition",
+     "ru": "приобретение; добытая вещь"
+    },
+    {
+     "pos": "noun",
+     "def": "the mechanical advantage gained by being in a position to use a lever",
+     "ru": "подъёмник",
+     "ex": "It is hard to get purchase on a nail without a pry bar or hammer."
+    },
+    {
+     "pos": "verb",
+     "def": "obtain by purchase; acquire by means of a financial transaction",
+     "ru": "покупать; приобретать"
+    },
+    {
+     "pos": "verb",
+     "def": "To buy, obtain by payment of a price in money or its equivalent",
+     "ru": null,
+     "ex": "to purchase land, to purchase a house"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sell"
+    ],
+    "fam": [
+     "purchaser",
+     "purchasing",
+     "repurchase"
+    ],
+    "coll": [
+     "make a purchase",
+     "an online purchase",
+     "a purchase price"
+    ]
+   }
+  },
+  {
+   "key": "B2:sexual",
+   "en": "sexual",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сексуальный; половой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is sexual it has to do with sex",
+     "ru": "сексуальный; половой",
+     "ex": "Women face sexual discrimination in the workplace."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to or characterized by sexuality",
+     "ru": "половой; сексуальный",
+     "ex": "a sexual innuendo"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to sexual intercourse or other intimate physical contact",
+     "ru": null,
+     "ex": "Giving oral sex is my favorite sexual act."
+    },
+    {
+     "pos": "adj",
+     "def": "Capable of sexual reproduction; sexed, sexuate",
+     "ru": "половой; сексуальный"
+    },
+    {
+     "pos": "noun",
+     "def": "A species which reproduces by sexual rather than asexual reproduction, or a member of such a species",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who experiences sexual attraction, a person who has interest in or desire for sex ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "asexual"
+    ],
+    "fam": [
+     "sex",
+     "sexuality"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:data",
+   "en": "data",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "данные; информация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A representation of information in a computer which is stored, processed or transmitted in the form of electrical signals",
+     "ru": "данные; информация",
+     "ex": "Data can be sent through email."
+    },
+    {
+     "pos": "noun",
+     "def": "Material recorded and known or assumed as facts and used as a basis for reasoning, discussion, or calculation, represented especially in the form of numbers",
+     "ru": null,
+     "ex": "This data shows that X is correlated with Y."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "information"
+    ],
+    "ant": [],
+    "fam": [
+     "database"
+    ],
+    "coll": [
+     "raw data",
+     "data file",
+     "data link",
+     "data rate",
+     "statistical data",
+     "analyze data"
+    ]
+   }
+  },
+  {
+   "key": "B2:billion",
+   "en": "billion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "миллиард",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a thousand million (logic: 1,000 × 1,000²): 1 followed by nine zeros, 10⁹",
+     "ru": "миллиард"
+    },
+    {
+     "pos": "noun",
+     "def": "A million million (logic: 1,000,000²): a 1 followed by twelve zeros (10¹²); a thousand milliard",
+     "ru": "триллион"
+    },
+    {
+     "pos": "noun",
+     "def": "An unspecified very large number",
+     "ru": null,
+     "ex": "There were billions of people at the concert."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "billionaire"
+    ],
+    "coll": [
+     "billion people"
+    ]
+   }
+  },
+  {
+   "key": "B2:theme",
+   "en": "theme",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тема",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A subject, now especially of a talk or an artistic piece; a topic",
+     "ru": "тема"
+    },
+    {
+     "pos": "noun",
+     "def": "A concept with multiple instantiations",
+     "ru": null,
+     "ex": "variations on the theme of entrepreneurial resourcefulness"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various colors, or color palettes, in which a design is offered",
+     "ru": null,
+     "ex": "switch to a dark theme to conserve battery power"
+    },
+    {
+     "pos": "noun",
+     "def": "An essay written for school",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you theme something, you give it a theme",
+     "ru": null,
+     "ex": "We themed the birthday party around superheroes."
+    },
+    {
+     "pos": "verb",
+     "def": "To apply a theme to; to change the visual appearance and/or layout of (software)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "subject",
+     "topic"
+    ],
+    "ant": [],
+    "fam": [
+     "thematic"
+    ],
+    "coll": [
+     "musical theme"
+    ]
+   }
+  },
+  {
+   "key": "B2:institution",
+   "en": "institution",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "учреждение; институт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A custom or practice of a society or community",
+     "ru": "учреждение; институт",
+     "ex": "The institution of marriage is present in many cultures but its details vary widely across them."
+    },
+    {
+     "pos": "noun",
+     "def": "A long-established organization or type of organization, particularly one involved with education, public service, or charity work",
+     "ru": null,
+     "ex": "The University of the South Pacific is the only internationally accredited institution of higher education in Oceania."
+    },
+    {
+     "pos": "noun",
+     "def": "Any long established and respected place or business",
+     "ru": "учреждение; заведение",
+     "ex": "Over time, the local pub has become something of an institution."
+    },
+    {
+     "pos": "noun",
+     "def": "The building or buildings which house such an organization",
+     "ru": null,
+     "ex": "He's been in an institution since the crash."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "establishment"
+    ],
+    "ant": [],
+    "fam": [
+     "institute",
+     "institutional",
+     "institutionalise",
+     "institutionalize"
+    ],
+    "coll": [
+     "penal institution",
+     "mental institution",
+     "lending institution",
+     "educational institution"
+    ]
+   }
+  }
+ ]
+}

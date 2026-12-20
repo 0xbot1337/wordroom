@@ -1,0 +1,885 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:brick",
+   "en": "brick",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "кирпич",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A brick is a small, rectangular block used for building things",
+     "ru": "кирпич",
+     "ex": "This wall is made of bricks."
+    },
+    {
+     "pos": "noun",
+     "def": "Such hardened mud, clay, etc. considered collectively, as a building material",
+     "ru": "кирпич",
+     "ex": "This house is made of brick."
+    },
+    {
+     "pos": "noun",
+     "def": "Something shaped like a brick",
+     "ru": null,
+     "ex": "a plastic explosive brick"
+    },
+    {
+     "pos": "noun",
+     "def": "A helpful and reliable person",
+     "ru": "молоток",
+     "ex": "Thanks for helping me wash the car. You’re a brick."
+    },
+    {
+     "pos": "verb",
+     "def": "To build, line, or form with bricks",
+     "ru": "окирпичить",
+     "ex": "to be bricked alive (as a form of capital punishment)"
+    },
+    {
+     "pos": "verb",
+     "def": "To make into bricks",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Extremely cold",
+     "ru": "кирпичный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "brickwork",
+     "bricklayer"
+    ],
+    "coll": [
+     "brick red",
+     "mud brick",
+     "brick cheese",
+     "brick machine",
+     "brick wall",
+     "thick as a brick"
+    ]
+   }
+  },
+  {
+   "key": "B1:sympathy",
+   "en": "sympathy",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сочувствие; симпатия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Being able to understand and share the feelings of another person",
+     "ru": "сочувствие; симпатия"
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of pity or sorrow for another person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The formal expression of pity or sorrow for someone else's misfortune",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An understanding between people who are both affected by the same things",
+     "ru": "симпатия"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "understanding",
+     "compassion"
+    ],
+    "ant": [
+     "contempt",
+     "apathy",
+     "antipathy"
+    ],
+    "fam": [
+     "sympathetic",
+     "sympathize",
+     "sympathise"
+    ],
+    "coll": [
+     "sympathy card",
+     "sympathy strike"
+    ]
+   }
+  },
+  {
+   "key": "B1:mineral",
+   "en": "mineral",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "минерал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "solid homogeneous inorganic substances occurring in nature having a definite chemical composition",
+     "ru": "минерал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any inorganic material ",
+     "ru": "минерал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any inorganic element that is essential to nutrition",
+     "ru": "минерал"
+    },
+    {
+     "pos": "noun",
+     "def": "Mineral water",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "relating to minerals",
+     "ru": "минеральный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:magnificent",
+   "en": "magnificent",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "великолепный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is magnificent, it is very wonderful, beautiful or impressive in appearance",
+     "ru": "великолепный"
+    },
+    {
+     "pos": "adj",
+     "def": "Grand or noble in action",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Exceptional for its kind",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "brilliant",
+     "splendid",
+     "glorious"
+    ],
+    "ant": [],
+    "fam": [
+     "magnificence",
+     "magnificently"
+    ],
+    "coll": [
+     "magnificent seven"
+    ]
+   }
+  },
+  {
+   "key": "B1:formally",
+   "en": "formally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "формально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something formally, you do it in a formal way",
+     "ru": "формально",
+     "ex": "He was dressed too formally for the occasion."
+    },
+    {
+     "pos": "adv",
+     "def": "with official authorization",
+     "ru": null,
+     "ex": "He formally filed a complaint, which involved much paperwork."
+    },
+    {
+     "pos": "adv",
+     "def": "In accordance with rigorous rules",
+     "ru": null,
+     "ex": "He proved it formally but gave his students no intuitive feel for the matter."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "officially"
+    ],
+    "ant": [
+     "informally"
+    ],
+    "fam": [
+     "formal"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:hammer",
+   "en": "hammer",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "молоток; молот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A hammer is a heavy tool for pushing a nail into wood",
+     "ru": "молоток; молот",
+     "ex": "Bobby used a hammer and nails to fix the two planks together."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of using a hammer to hit something",
+     "ru": null,
+     "ex": "The nail is too loose—give it a hammer."
+    },
+    {
+     "pos": "noun",
+     "def": "The malleus, a small bone of the middle ear",
+     "ru": "молоточек"
+    },
+    {
+     "pos": "noun",
+     "def": "Part of a clock that strikes upon a bell to indicate the hour",
+     "ru": "молоточек"
+    },
+    {
+     "pos": "verb",
+     "def": "To strike repeatedly with a hammer, some other implement, the fist, etc",
+     "ru": "колотить; молотить",
+     "ex": "Tony hammered on the door to try to get him to open."
+    },
+    {
+     "pos": "verb",
+     "def": "To form or forge with a hammer; to shape by beating",
+     "ru": "ковать; выковывать"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "air hammer",
+     "hammer axe",
+     "claw hammer",
+     "drop hammer",
+     "hammer a nail"
+    ]
+   }
+  },
+  {
+   "key": "B1:diagram",
+   "en": "diagram",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "диаграмма",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A diagram is a drawing, or sketch, to show how something, such as a machine, works",
+     "ru": "диаграмма",
+     "ex": "Electrical diagrams show device interconnections."
+    },
+    {
+     "pos": "noun",
+     "def": "A graph or chart",
+     "ru": "график; диаграмма"
+    },
+    {
+     "pos": "noun",
+     "def": "A functor from an index category to another category",
+     "ru": "диаграмма"
+    },
+    {
+     "pos": "noun",
+     "def": "A crossword grid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you diagram something or someone, you show it using a diagram",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To schedule the operations of a locomotive or train according to a diagram",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "scheme",
+     "schema",
+     "schematic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:evident",
+   "en": "evident",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "очевидный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Obviously true by simple observation",
+     "ru": "очевидный",
+     "ex": "It was evident she was angry, after she slammed the door."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "apparent",
+     "obvious",
+     "plain",
+     "patent",
+     "manifest",
+     "palpable"
+    ],
+    "ant": [],
+    "fam": [
+     "evidence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:voyage",
+   "en": "voyage",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "путешествие; плавание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A voyage is a trip involving significant travel; a long trip",
+     "ru": "путешествие; плавание",
+     "ex": "He went on a voyage to France."
+    },
+    {
+     "pos": "verb",
+     "def": "To go on a long journey",
+     "ru": "плавать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "journey"
+    ],
+    "ant": [],
+    "fam": [
+     "voyager"
+    ],
+    "coll": [
+     "voyage planning",
+     "maiden voyage",
+     "voyage data recorder"
+    ]
+   }
+  },
+  {
+   "key": "B1:temper",
+   "en": "temper",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "характер; нрав",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A general tendency or orientation towards a certain type of mood, a volatile state; a habitual way of thinking, behaving or reacting",
+     "ru": "характер; нрав",
+     "ex": "to have a good, bad, or calm temper"
+    },
+    {
+     "pos": "noun",
+     "def": "State of mind; mood",
+     "ru": "настроение; настрой"
+    },
+    {
+     "pos": "noun",
+     "def": "A tendency to become angry",
+     "ru": null,
+     "ex": "Mind your hasty temper!"
+    },
+    {
+     "pos": "noun",
+     "def": "Anger; a fit of anger",
+     "ru": null,
+     "ex": "an outburst of temper"
+    },
+    {
+     "pos": "verb",
+     "def": "To moderate or control",
+     "ru": "умерить; умерять",
+     "ex": "Temper your language around children."
+    },
+    {
+     "pos": "verb",
+     "def": "If you temper a material, you toughen it by heat treatment",
+     "ru": "закалить; закалять"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "irritation",
+     "temperament"
+    ],
+    "ant": [],
+    "fam": [
+     "temperance"
+    ],
+    "coll": [
+     "bad temper",
+     "lose your temper"
+    ]
+   }
+  },
+  {
+   "key": "B1:spiral",
+   "en": "spiral",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "спиральный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Helical, like a spiral",
+     "ru": "спиральный"
+    },
+    {
+     "pos": "noun",
+     "def": "a plane curve traced by a point circling about the center but at increasing distances from the center",
+     "ru": "спираль"
+    },
+    {
+     "pos": "noun",
+     "def": "A helix",
+     "ru": "спираль"
+    },
+    {
+     "pos": "verb",
+     "def": "If something is spirals, it moves along the path of a spiral or helix",
+     "ru": null,
+     "ex": "The falling leaves spiralled down from the tree."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "helical"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "downward spiral",
+     "spiral galaxy",
+     "spiral notebook",
+     "spiral staircase"
+    ]
+   }
+  },
+  {
+   "key": "B1:socially",
+   "en": "socially",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "социально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something socially, you do it in a social manner",
+     "ru": "социально",
+     "ex": "socially awkward"
+    },
+    {
+     "pos": "adv",
+     "def": "in a social manner",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "social"
+    ],
+    "coll": [
+     "socially mobile",
+     "socially distant",
+     "socially fluent",
+     "socially acceptable"
+    ]
+   }
+  },
+  {
+   "key": "A2:summary",
+   "en": "summary",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "резюме",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An abstract or a condensed presentation of the substance of a body of material",
+     "ru": "резюме",
+     "ex": "I'd forgotten what happened in the first Harry Potter book so I read a summary of the narrative before starting the second one."
+    },
+    {
+     "pos": "adj",
+     "def": "Concise, brief, or presented in a condensed form; presenting information in such a form",
+     "ru": null,
+     "ex": "A summary review is in the appendix."
+    },
+    {
+     "pos": "adj",
+     "def": "performed speedily and without formality",
+     "ru": null,
+     "ex": "They used summary executions to break the resistance of the people."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "summarize",
+     "summarily"
+    ],
+    "coll": [
+     "summary dismissal"
+    ]
+   }
+  },
+  {
+   "key": "A2:progressive",
+   "en": "progressive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "прогрессивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is progressive has to do with progress",
+     "ru": "прогрессивный"
+    },
+    {
+     "pos": "adj",
+     "def": "In politics, someone who is progressive wants to make things better through new laws and methods",
+     "ru": null,
+     "ex": "a progressive politician"
+    },
+    {
+     "pos": "adj",
+     "def": "gradually advancing in extent",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to progressive education",
+     "ru": null,
+     "ex": "a progressive school"
+    },
+    {
+     "pos": "noun",
+     "def": "One with liberal or progressive political beliefs",
+     "ru": "передовой; прогрессивный",
+     "ex": "The progressives want to legalise gay marriage."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who actively favors or strives for progress towards improved conditions, as in society or government",
+     "ru": "прогрессивный человек; прогрессивный деятель"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "regressive",
+     "conservative",
+     "reactionary"
+    ],
+    "fam": [
+     "progress",
+     "progressively",
+     "progressivism"
+    ],
+    "coll": [
+     "progressive house",
+     "past progressive"
+    ]
+   }
+  },
+  {
+   "key": "B1:nutrient",
+   "en": "nutrient",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "питательное вещество",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nutrient is a something that is eaten for nourishment or energy",
+     "ru": "питательное вещество"
+    },
+    {
+     "pos": "adj",
+     "def": "Providing nourishment",
+     "ru": "питательный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "food"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:cliff",
+   "en": "cliff",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "утёс; обрыв",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cliff is a vertical (straight up and down) rock face",
+     "ru": "утёс; обрыв"
+    },
+    {
+     "pos": "noun",
+     "def": "A point beyond which something abruptly fails or decreases in value, performance, etc",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "drop",
+     "drop-off",
+     "precipice"
+    ],
+    "ant": [],
+    "fam": [
+     "cliffhanger"
+    ],
+    "coll": [
+     "cliff rose",
+     "cliff diving",
+     "cliff swallow"
+    ]
+   }
+  },
+  {
+   "key": "B1:gratitude",
+   "en": "gratitude",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "благодарность; признательность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being grateful",
+     "ru": "благодарность; признательность",
+     "ex": "She showed deep gratitude for the support she received."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "appreciation"
+    ],
+    "ant": [
+     "ingratitude"
+    ],
+    "fam": [],
+    "coll": [
+     "debt of gratitude"
+    ]
+   }
+  },
+  {
+   "key": "B1:stressful",
+   "en": "stressful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "напряжённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is stressful, it is causing mental or emotional stress",
+     "ru": "напряжённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Mentally taxing",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trying"
+    ],
+    "ant": [],
+    "fam": [
+     "stress",
+     "stressfully"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:informal",
+   "en": "informal",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "неофициальный; неформальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "not formal",
+     "ru": "неофициальный; неформальный",
+     "ex": "an informal get-together"
+    },
+    {
+     "pos": "adj",
+     "def": "Reflecting everyday, non-ceremonious usage",
+     "ru": "разговорный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not in accord with the usual regulations",
+     "ru": null,
+     "ex": "an informal agreement"
+    },
+    {
+     "pos": "adj",
+     "def": "Suited for everyday use",
+     "ru": null,
+     "ex": "informal clothes"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "formal"
+    ],
+    "fam": [
+     "informally"
+    ],
+    "coll": [
+     "informal group",
+     "informal learning",
+     "informal marriage",
+     "informal logic"
+    ]
+   }
+  },
+  {
+   "key": "B1:trim",
+   "en": "trim",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "подстричь; обрезать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Trims are additional decorations that are usually placed along edges of something",
+     "ru": "подстричь; обрезать",
+     "ex": "Paint the house white with blue trim."
+    },
+    {
+     "pos": "noun",
+     "def": "A haircut, especially a moderate one to touch up an existing style",
+     "ru": null,
+     "ex": "I went to the hairdresser for a trim but came back nearly bald."
+    },
+    {
+     "pos": "noun",
+     "def": "The manner in which something is equipped or adorned; order; disposition",
+     "ru": null,
+     "ex": "to be in good trim"
+    },
+    {
+     "pos": "noun",
+     "def": "Dress; gear; ornaments",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "cut down on; make a reduction in",
+     "ru": "сократить; обрезать",
+     "ex": "He trimmed his beard before the interview."
+    },
+    {
+     "pos": "verb",
+     "def": "If you trim something, you decorate or adorn it with decorations",
+     "ru": "наряжать",
+     "ex": "They traditionally trim the tree on Christmas Eve."
+    },
+    {
+     "pos": "adj",
+     "def": "If a person is trim, he or she is neat and smart in appearance",
+     "ru": "опрятный",
+     "ex": "a trim lawn"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "trim up",
+     "trim down",
+     "trim line",
+     "trim your beard"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,730 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:read-only",
+   "en": "read-only",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "доступный только для чтения",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "allowing you to view information without changing it",
+     "ru": "доступный только для чтения"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:let-down",
+   "en": "let-down",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "разочарование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "something that turns out worse than you hoped",
+     "ru": "разочарование"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ownership",
+   "en": "ownership",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "владение; собственность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of having complete legal control of something; possession; proprietorship",
+     "ru": "владение; собственность"
+    },
+    {
+     "pos": "noun",
+     "def": "the act of having and controlling property",
+     "ru": null,
+     "ex": "The successful candidate will take ownership of all internal design projects."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "owner"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:subsequent",
+   "en": "subsequent",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "следующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "happening after sth else",
+     "ru": "следующий",
+     "ex": "Growth was dampened by a softening of the global economy in 2001, but picked up in the subsequent years due to strong growth in China."
+    },
+    {
+     "pos": "adj",
+     "def": "following in time or order",
+     "ru": "следующий"
+    },
+    {
+     "pos": "adj",
+     "def": "Following a line in the earth that is more easily eroded",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A subsequent stream or faultline",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "antecedent"
+    ],
+    "fam": [
+     "subsequently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:parallel",
+   "en": "parallel",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "параллельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When a line is parallel to another line, the two lines do not meet and they are the same distance from each other at every point",
+     "ru": "параллельный",
+     "ex": "The horizontal lines on my notebook paper are parallel."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the same overall direction; the comparison is indicated with \"to\"",
+     "ru": "параллельный",
+     "ex": "The two railway lines are parallel."
+    },
+    {
+     "pos": "adj",
+     "def": "Involving the processing of multiple tasks at the same time",
+     "ru": "параллельный",
+     "ex": "a parallel algorithm"
+    },
+    {
+     "pos": "adj",
+     "def": "Coexisting but normally not interacting with the regular reality",
+     "ru": null,
+     "ex": "parallel universe"
+    },
+    {
+     "pos": "noun",
+     "def": "One of a set of parallel lines",
+     "ru": "параллель"
+    },
+    {
+     "pos": "noun",
+     "def": "A line of latitude",
+     "ru": "параллель",
+     "ex": "The 31st parallel passes through the center of my town."
+    },
+    {
+     "pos": "verb",
+     "def": "make or place parallel to something",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "perpendicular",
+     "oblique",
+     "skew"
+    ],
+    "fam": [],
+    "coll": [
+     "parallel universe"
+    ]
+   }
+  },
+  {
+   "key": "B1:auction",
+   "en": "auction",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "аукцион",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An auction is a sale where the goods are sold to the person who offers the most money",
+     "ru": "аукцион"
+    },
+    {
+     "pos": "noun",
+     "def": "The first stage of a deal, in which players bid to determine the final contract",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To auction is to sell goods to the person who offers the most money",
+     "ru": "продавать с аукциона; продавать с молотка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "auctioneer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "auction house"
+    ]
+   }
+  },
+  {
+   "key": "B1:framework",
+   "en": "framework",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "каркас; рама",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The arrangement of support beams that represent a building's general shape and size",
+     "ru": "каркас; рама"
+    },
+    {
+     "pos": "noun",
+     "def": "A support structure comprising joined parts or conglomerated particles and intervening open spaces of similar or larger size",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the underlying structure",
+     "ru": "инфраструктура; система взглядов",
+     "ex": "These ‘three principles of connexion’ compose the framework of principles in Hume's account of the association of ideas."
+    },
+    {
+     "pos": "noun",
+     "def": "The larger branches of a tree that determine its shape",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "model"
+    ],
+    "ant": [],
+    "fam": [
+     "frame"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:ongoing",
+   "en": "ongoing",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "постоянный; непрерывный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something is ongoing if it's continuing to happen without stopping in one long period of time",
+     "ru": "постоянный; непрерывный"
+    },
+    {
+     "pos": "adj",
+     "def": "currently happening",
+     "ru": "происходящий в настоящее время"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is going on; a happening",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "sporadic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:installation",
+   "en": "installation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "установка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Installation is the act of installing",
+     "ru": "установка",
+     "ex": "The installation of the new software took only a few minutes."
+    },
+    {
+     "pos": "noun",
+     "def": "Something installed, especially the whole of a system of machines, apparatus, and accessories, when set up and arranged for practical working",
+     "ru": "оборудование; установка"
+    },
+    {
+     "pos": "noun",
+     "def": "An installation is something that is installed",
+     "ru": null,
+     "ex": "The museum is displaying a modern art installation."
+    },
+    {
+     "pos": "noun",
+     "def": "A grouping of facilities that constitute a permanent military base",
+     "ru": null,
+     "ex": "A military installation was built near the border."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "installing",
+     "installment",
+     "instalment"
+    ],
+    "ant": [],
+    "fam": [
+     "install"
+    ],
+    "coll": [
+     "electrical installation"
+    ]
+   }
+  },
+  {
+   "key": "B1:incorporate",
+   "en": "incorporate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "принимать; включать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To admit as a member of a company",
+     "ru": "принимать; включать"
+    },
+    {
+     "pos": "verb",
+     "def": "If x incorporates y, y is part of x",
+     "ru": null,
+     "ex": "The design of his house incorporates a spiral staircase."
+    },
+    {
+     "pos": "verb",
+     "def": "To mix (something in) as an ingredient; to blend",
+     "ru": "смешать; смешивать",
+     "ex": "Incorporate air into the mixture by whisking."
+    },
+    {
+     "pos": "verb",
+     "def": "form a corporation",
+     "ru": null,
+     "ex": "The company was incorporated in 1980."
+    },
+    {
+     "pos": "adj",
+     "def": "Not incorporated; not existing as a corporation",
+     "ru": null,
+     "ex": "an incorporate banking association"
+    },
+    {
+     "pos": "adj",
+     "def": "Not consisting of matter; not having a material body; incorporeal; spiritual",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "integrate"
+    ],
+    "ant": [],
+    "fam": [
+     "incorporation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:distributed",
+   "en": "distributed",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "распределённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Spread across a relatively wide area",
+     "ru": "распределённый"
+    },
+    {
+     "pos": "adj",
+     "def": "Involving numerous separate computers or entities, rather than the traditional one",
+     "ru": null,
+     "ex": "distributed computing"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "concentrated"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:distinct",
+   "en": "distinct",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "отчётливый; отдельный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of being perceived very clearly",
+     "ru": "отчётливый",
+     "ex": "Her voice was distinct despite the heavy traffic."
+    },
+    {
+     "pos": "adj",
+     "def": "Different from one another ",
+     "ru": "отдельный; различный",
+     "ex": "Horses are distinct from zebras."
+    },
+    {
+     "pos": "adj",
+     "def": "If two things are distinct, they are clearly different or separate",
+     "ru": "особый; особенный",
+     "ex": "Olga's voice is quite distinct because of her accent."
+    },
+    {
+     "pos": "adj",
+     "def": "Separate in place; not conjunct or united; with from",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clear",
+     "distinguishable",
+     "several",
+     "separate",
+     "individual"
+    ],
+    "ant": [
+     "indistinct"
+    ],
+    "fam": [
+     "distinctly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:accounting",
+   "en": "accounting",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "бухгалтерский учёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the work of recording and reporting financial transactions",
+     "ru": "бухгалтерский учёт"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:conspiracy",
+   "en": "conspiracy",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "заговор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A secret plan between two or more people to do something",
+     "ru": "заговор"
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement or arrangement between multiple parties to do something harmful, immoral or subversive; an instance of collusion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A secret agreement to do something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An agreement to work together to bring something about; an act or instance of conspiring",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "confederacy"
+    ],
+    "ant": [],
+    "fam": [
+     "conspire"
+    ],
+    "coll": [
+     "conspiracy theory"
+    ]
+   }
+  },
+  {
+   "key": "B1:activate",
+   "en": "activate",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "активизировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To put a device, mechanism (alarm etc.) or system into action or motion; to trigger, to actuate, to set off, to enable",
+     "ru": "активизировать",
+     "ex": "The pranksters activated the fire alarm by spraying deodorant next to it."
+    },
+    {
+     "pos": "verb",
+     "def": "make active or more active",
+     "ru": null,
+     "ex": "activate the economy"
+    },
+    {
+     "pos": "verb",
+     "def": "To render more reactive; excite",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trigger",
+     "trip",
+     "spark"
+    ],
+    "ant": [
+     "inactivate",
+     "deactivate"
+    ],
+    "fam": [
+     "activation",
+     "activator",
+     "reactivate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:criterion",
+   "en": "criterion",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "репер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A standard, test, or requirement by which individual things or people may be compared and judged; a gauge",
+     "ru": "репер",
+     "ex": "criterion of choice, of decision, of selection"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "standard",
+     "measure",
+     "touchstone",
+     "benchmark"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:making",
+   "en": "making",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "изготовление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of forming, causing, or constituting; workmanship; construction",
+     "ru": "изготовление",
+     "ex": "during the making of the movie"
+    },
+    {
+     "pos": "noun",
+     "def": "Process of growth or development",
+     "ru": null,
+     "ex": "As a child, he didn’t seem like a genius in the making."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that causes somebody's success or progress",
+     "ru": null,
+     "ex": "a book that was the making of his career"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "making fun"
+    ]
+   }
+  },
+  {
+   "key": "B2:consistently",
+   "en": "consistently",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "последовательно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done consistently, it is done in the same way, without changes",
+     "ru": "последовательно"
+    },
+    {
+     "pos": "adv",
+     "def": "constantly; always",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "systematically"
+    ],
+    "ant": [],
+    "fam": [
+     "consistent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:light-year",
+   "en": "light-year",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "световой год",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the distance light travels through empty space in one year",
+     "ru": "световой год"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:insert",
+   "en": "insert",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "вставить; вставлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "to put something into something else",
+     "ru": "вставить; вставлять",
+     "ex": "In order to withdraw money from a cash machine, you have to insert your debit card."
+    },
+    {
+     "pos": "noun",
+     "def": "A promotional or instructive leaflet inserted into a magazine, newspaper, tape or disk package, etc",
+     "ru": "вставка; вклейка",
+     "ex": "This software can print compact disc inserts if you have the right size of paper."
+    },
+    {
+     "pos": "noun",
+     "def": "An insert is something that is put into something else",
+     "ru": "вставка; вклейка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "introduce",
+     "enter",
+     "inset"
+    ],
+    "ant": [
+     "delete"
+    ],
+    "fam": [
+     "insertion"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

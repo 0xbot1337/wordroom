@@ -1,0 +1,791 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:civil war",
+   "en": "civil war",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гражданская война",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a war between factions in the same country",
+     "ru": "гражданская война"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:real life",
+   "en": "real life",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "реальная жизнь; реал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Life outside of a contrived or fantastical environment; often used in comparison to events depicted in drama",
+     "ru": "реальная жизнь; реал"
+    },
+    {
+     "pos": "noun",
+     "def": "Pressing day-to-day commitments",
+     "ru": null,
+     "ex": "I kept meaning to look for a better-paying job, but real life intervened."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "reality"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:get wet",
+   "en": "get wet",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "мокнуть",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "To come into contact with, or to put (something) into contact with, water, rain, mist, or another liquid",
+     "ru": "мокнуть",
+     "ex": "I stood too close to the waterfall, and I got wet."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:out loud",
+   "en": "out loud",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "вслух",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "using the voice; not silently",
+     "ru": "вслух",
+     "ex": "After calling their names out (loud), the teacher asked her students to take turns reading the story out loud to the rest of the class."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "aloud"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:behind bars",
+   "en": "behind bars",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "за решёткой",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "In jail, in prison",
+     "ru": "за решёткой"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:spy on",
+   "en": "spy on",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "шпионить",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To watch secretly or covertly; to surveil",
+     "ru": "шпионить"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:quite a few",
+   "en": "quite a few",
+   "pos": "det",
+   "level": "B1",
+   "ru": "довольно много",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "An indefinite and somewhat large number; more than a few; a fair number of; quite a lot",
+     "ru": "довольно много",
+     "ex": "I've watched quite a few basketball games in my time."
+    },
+    {
+     "pos": "noun",
+     "def": "An indefinite and somewhat large number",
+     "ru": "довольно много"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:artificial intelligence",
+   "en": "artificial intelligence",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "искусственный интеллект",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The essential quality of a machine which thinks in a manner similar to or on the same general level as a real human being",
+     "ru": "искусственный интеллект",
+     "ex": "This computer possesses artificial intelligence."
+    },
+    {
+     "pos": "noun",
+     "def": "the branch of computer science that deal with writing computer programs that can solve problems creatively",
+     "ru": "ИИ; искусственный интеллект"
+    },
+    {
+     "pos": "noun",
+     "def": "A character or entity controlled by the game instead of a player; AI",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A computer system or software package which is artificially intelligent",
+     "ru": "ИИ; искусственный интеллект"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:secure",
+   "en": "secure",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "надёжный; безопасный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "free from danger or risk",
+     "ru": "надёжный; безопасный"
+    },
+    {
+     "pos": "adj",
+     "def": "not likely to fail or give way",
+     "ru": "надёжный"
+    },
+    {
+     "pos": "verb",
+     "def": "To make safe; to relieve from apprehensions of, or exposure to, danger; to guard; to protect",
+     "ru": "защищать"
+    },
+    {
+     "pos": "verb",
+     "def": "To put beyond hazard of losing or of not receiving; to make certain; to assure; frequently with against or from, or formerly with of",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "unafraid"
+    ],
+    "ant": [
+     "insecure"
+    ],
+    "fam": [
+     "security",
+     "secureness",
+     "securely"
+    ],
+    "coll": [
+     "secure arms",
+     "secure funding"
+    ]
+   }
+  },
+  {
+   "key": "B1:maximum",
+   "en": "maximum",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "максимальный; максимум",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "To the highest degree",
+     "ru": "максимальный; максимум",
+     "ex": "Use the proper dose for the maximum effect."
+    },
+    {
+     "pos": "noun",
+     "def": "A maximum is the largest or highest value or amount",
+     "ru": "максимум"
+    },
+    {
+     "pos": "noun",
+     "def": "The greatest value of a set or other mathematical structure, especially the global maximum or a local maximum of a function",
+     "ru": "максимум"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "maximal",
+     "max"
+    ],
+    "ant": [
+     "minimum"
+    ],
+    "fam": [
+     "maximize"
+    ],
+    "coll": [
+     "maximum score"
+    ]
+   }
+  },
+  {
+   "key": "B1:largely",
+   "en": "largely",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "в основном; обильно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is largely ignored, unknown, thanks to something, etc., it is close to 100% so",
+     "ru": "в основном; обильно"
+    },
+    {
+     "pos": "adv",
+     "def": "in large part; mainly or chiefly",
+     "ru": null,
+     "ex": "They were largely successful in their efforts."
+    },
+    {
+     "pos": "adv",
+     "def": "on a large scale",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mostly",
+     "fully",
+     "abundantly"
+    ],
+    "ant": [
+     "completely"
+    ],
+    "fam": [],
+    "coll": [
+     "largely due"
+    ]
+   }
+  },
+  {
+   "key": "B1:opposition",
+   "en": "opposition",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "оппозиция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A political party or movement opposed to the party or government in power",
+     "ru": "оппозиция",
+     "ex": "leader of the opposition"
+    },
+    {
+     "pos": "noun",
+     "def": "Opposition to something, is an action or hope to stop it",
+     "ru": null,
+     "ex": "The two politicians are in opposition to the bill."
+    },
+    {
+     "pos": "noun",
+     "def": "a direction opposite to another",
+     "ru": "противоположность",
+     "ex": "These ideas are in opposition to each other."
+    },
+    {
+     "pos": "noun",
+     "def": "The apparent relative position of two celestial bodies when one is at an angle of 180 degrees from the other as seen from the Earth",
+     "ru": "противостояние"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "resistance"
+    ],
+    "ant": [],
+    "fam": [
+     "oppose"
+    ],
+    "coll": [
+     "opposition research",
+     "political opposition",
+     "controlled opposition",
+     "square of opposition",
+     "strong opposition",
+     "fierce opposition"
+    ]
+   }
+  },
+  {
+   "key": "B1:broadcast",
+   "en": "broadcast",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "передача; вещание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A broadcast is a program that is transmitted electronically over the television or radio",
+     "ru": "передача; вещание",
+     "ex": "The DJ was feeling nervous before his first national broadcast."
+    },
+    {
+     "pos": "noun",
+     "def": "message that is transmitted by radio or television",
+     "ru": "передача; трансляция"
+    },
+    {
+     "pos": "verb",
+     "def": "If you broadcast something, you transmit or send a signal or message using radio waves or electricity",
+     "ru": "передавать; вещать"
+    },
+    {
+     "pos": "verb",
+     "def": "To transmit a message over a wide area",
+     "ru": "распространять"
+    },
+    {
+     "pos": "adj",
+     "def": "Communicated, signalled, or transmitted to many people, through radio waves or electronic means",
+     "ru": "широковещательный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "broadcaster"
+    ],
+    "coll": [
+     "broadcast area",
+     "radio broadcast",
+     "broadcast medium",
+     "broadcast station",
+     "live broadcast"
+    ]
+   }
+  },
+  {
+   "key": "B1:absolute",
+   "en": "absolute",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "абсолютный; полный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "perfect or complete or pure",
+     "ru": "абсолютный; полный",
+     "ex": "absolute purity, absolute liberty"
+    },
+    {
+     "pos": "adj",
+     "def": "Free of restrictions, limitations, qualifications or conditions; unconditional",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Pure, free from mixture or adulteration; unmixed",
+     "ru": "абсолютный",
+     "ex": "absolute alcohol"
+    },
+    {
+     "pos": "adj",
+     "def": "Unrestricted by laws, a constitution, or parliamentary or judicial or other checks; (legally) unlimited in power, especially if despotic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "That which exists independent of references to other standards or external conditions; that which is universally valid",
+     "ru": "абсолют",
+     "ex": "moral absolutes"
+    },
+    {
+     "pos": "noun",
+     "def": "A realm which exists without reference to anything else; that which can be imagined purely by itself; absolute ego",
+     "ru": "абсолют"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "complete"
+    ],
+    "ant": [
+     "relative",
+     "limited",
+     "partial",
+     "incomplete"
+    ],
+    "fam": [
+     "absoluteness"
+    ],
+    "coll": [
+     "absolute truth",
+     "absolutely right",
+     "absolute necessity",
+     "absolute majority",
+     "absolute monarchy",
+     "absolute beginner",
+     "absolute geometry"
+    ]
+   }
+  },
+  {
+   "key": "B2:immigrant",
+   "en": "immigrant",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "иммигрант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An immigrant is a person who comes to live permanently in a foreign country",
+     "ru": "иммигрант",
+     "ex": "Approximately 1.5 million Mexicans are descendants of Irish immigrants."
+    },
+    {
+     "pos": "noun",
+     "def": "A plant or animal that establishes itself in an area where it previously did not exist",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to immigrants or the act of immigrating",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "emigrant"
+    ],
+    "fam": [
+     "immigrate"
+    ],
+    "coll": [
+     "new immigrant",
+     "economic immigrant",
+     "immigrant species",
+     "digital immigrant",
+     "illegal immigrant"
+    ]
+   }
+  },
+  {
+   "key": "B1:decrease",
+   "en": "decrease",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "уменьшение; снижение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A decrease happens when the number or value of something goes down",
+     "ru": "уменьшение; снижение",
+     "ex": "After six years of constant growth, the company reported a slight decrease in sales last year."
+    },
+    {
+     "pos": "noun",
+     "def": "the act of decreasing or reducing something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "make become smaller",
+     "ru": "снижаться; уменьшаться",
+     "ex": "The quality of our products has decreased since the main designer left."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "increase",
+     "rise",
+     "raise",
+     "increment"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:landscape",
+   "en": "landscape",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пейзаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A portion of land or territory as defined by its landform, its geographical (and architectural) features",
+     "ru": "пейзаж"
+    },
+    {
+     "pos": "noun",
+     "def": "A landscape is a picture or painting that shows something by land or sea",
+     "ru": "пейзаж"
+    },
+    {
+     "pos": "noun",
+     "def": "A landscape is a piece of land or territory which can all be seen at once in a single view",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sociological aspect of a physical area",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you landscape, you work on or maintain the grounds of a building or other place",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "land"
+    ],
+    "coll": [
+     "office landscape",
+     "landscape architecture",
+     "fitness landscape",
+     "landscape architect",
+     "beautiful landscape",
+     "political landscape",
+     "snowy landscape"
+    ]
+   }
+  },
+  {
+   "key": "B1:extent",
+   "en": "extent",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "степень",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the distance or area or volume over which something extends",
+     "ru": "степень",
+     "ex": "I'm a thoroughgoing pragmatist to the fullest extent of the word."
+    },
+    {
+     "pos": "noun",
+     "def": "A range of values or locations",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The valuation of property",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A contiguous area of storage in a file system",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "extend"
+    ],
+    "coll": [
+     "page extent",
+     "optical extent",
+     "to an extent",
+     "to some extent"
+    ]
+   }
+  },
+  {
+   "key": "B1:install",
+   "en": "install",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "установить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you install a piece of hardward or software, you connect, set up or prepare it to be used",
+     "ru": "установить"
+    },
+    {
+     "pos": "verb",
+     "def": "If you install yourself somewhere, you establish yourself there or settle in",
+     "ru": "поместить; помещать",
+     "ex": "I installed myself in my usual chair by the fire."
+    },
+    {
+     "pos": "verb",
+     "def": "If you install someone in an office, rank or position, you officially place them there",
+     "ru": null,
+     "ex": "He was installed as Chancellor of the University."
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer software onto a device's permanent storage and put it in a state where it is ready to be run when needed",
+     "ru": null,
+     "ex": "I haven't installed the new operating system yet because of all the bugs."
+    },
+    {
+     "pos": "noun",
+     "def": "An installation: the process of installing a software application",
+     "ru": null,
+     "ex": "The install takes a long time, but you can run it in the background while working on other things."
+    },
+    {
+     "pos": "noun",
+     "def": "An installation: a software application that has been installed",
+     "ru": null,
+     "ex": "I've customized my local install; the out-of-the-box version looks a bit different."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "uninstall"
+    ],
+    "fam": [
+     "installation",
+     "installment",
+     "reinstall"
+    ],
+    "coll": [
+     "install a lock",
+     "install air conditioning",
+     "install an app"
+    ]
+   }
+  },
+  {
+   "key": "B1:narrative",
+   "en": "narrative",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "повествовательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Telling a story",
+     "ru": "повествовательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Overly talkative; garrulous",
+     "ru": "болтливый; разговорчивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to narration",
+     "ru": null,
+     "ex": "the narrative thrust of a film"
+    },
+    {
+     "pos": "noun",
+     "def": "The systematic recitation of an event or series of events",
+     "ru": "рассказ; повествование"
+    },
+    {
+     "pos": "noun",
+     "def": "A representation of an event or story in a way to promote a certain point of view",
+     "ru": "изложение фактов; нарратив",
+     "ex": "changing, controlling the narrative"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "narrate"
+    ],
+    "coll": [
+     "narrative art",
+     "narrative present",
+     "grand narrative",
+     "narrative structure",
+     "narrative poem",
+     "narrative style",
+     "narrative voice"
+    ]
+   }
+  }
+ ]
+}

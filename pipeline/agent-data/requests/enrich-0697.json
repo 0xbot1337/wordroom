@@ -1,0 +1,639 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:infusion",
+   "en": "infusion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вливание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A product made of a liquid which has had other ingredients in it to extract useful qualities",
+     "ru": "вливание",
+     "ex": "An extract of rooibos and chamomile makes a refreshing infusion."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of soaking a substance in liquid so as to extract medicinal or herbal qualities",
+     "ru": "заваривание"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of installing a quality into a person",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A giving of money or other resources, typically a large amount, to an organization",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "extract"
+    ],
+    "ant": [],
+    "fam": [
+     "infuse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:intermittent",
+   "en": "intermittent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "прерывистый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is intermittent, it stops and starts at irregular intervals",
+     "ru": "прерывистый",
+     "ex": "The day was cloudy with intermittent rain."
+    },
+    {
+     "pos": "adj",
+     "def": "Existing only for certain seasons; that is, being dry for part of the year",
+     "ru": "пересыхающий",
+     "ex": "The area has many intermittent lakes and streams."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "patchy"
+    ],
+    "ant": [
+     "constant",
+     "steady",
+     "continual"
+    ],
+    "fam": [
+     "intermittently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:interdisciplinary",
+   "en": "interdisciplinary",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "междисциплинарный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to multiple distinct academic disciplines or fields of study",
+     "ru": "междисциплинарный",
+     "ex": "This journal is interdisciplinary: it has articles on everything from biology to electrical engineering."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to a linkage between multiple distinct academic disciplines or fields of study",
+     "ru": null,
+     "ex": "The interdisciplinary co-operation at this university is very impressive."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "multidisciplinary"
+    ],
+    "ant": [],
+    "fam": [
+     "discipline"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antigen",
+   "en": "antigen",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "антиген",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substance that induces an immune response, usually foreign (nonself) but not always so",
+     "ru": "антиген"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "antibody",
+     "immunoglobulin"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:airfield",
+   "en": "airfield",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "аэродром",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An open field designated for the taking off and landing of aircraft, but which, unlike an airport, does not necessarily have terminals or paved runways",
+     "ru": "аэродром"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "field"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:officiate",
+   "en": "officiate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "исполнять обязанности",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you officiate, you act as an official who is in-charge of something",
+     "ru": "исполнять обязанности",
+     "ex": "She officiated as registrar at the wedding."
+    },
+    {
+     "pos": "verb",
+     "def": "If you officiate a match, you serve as a referee",
+     "ru": null,
+     "ex": "This is the second time he has officiated at a cup-final."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "office"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:strategist",
+   "en": "strategist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стратег",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who devises strategies",
+     "ru": "стратег"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "strategy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rehabilitate",
+   "en": "rehabilitate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "реабилитировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To restore (someone) to their former state, reputation, possessions, status etc",
+     "ru": "реабилитировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To vindicate; to restore the reputation or image of (a person, concept etc.)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To return (something) to its original condition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To restore or repair (a vehicle, building); to make habitable or usable again",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "purge"
+    ],
+    "fam": [
+     "rehabilitation",
+     "rehab"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:logistic",
+   "en": "logistic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "логистический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to symbolic logic",
+     "ru": "логистический"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to logistics",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to logistics",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A logistic function or graph of a logistic curve",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "logistics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:motherhood",
+   "en": "motherhood",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "материнство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Motherhood is the state of being a mother",
+     "ru": "материнство"
+    },
+    {
+     "pos": "noun",
+     "def": "Mothers, considered as a group",
+     "ru": null,
+     "ex": "the nation's motherhood"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "maternity"
+    ],
+    "ant": [],
+    "fam": [
+     "mother"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bipartisan",
+   "en": "bipartisan",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "двухпартийный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is bipartisan, two sides agree to it",
+     "ru": "двухпартийный",
+     "ex": "a bipartisan bill"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:weaponry",
+   "en": "weaponry",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "вооружение; оружие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Weapons collectively",
+     "ru": "вооружение; оружие",
+     "ex": "The army has a wide array of weaponry."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "arms",
+     "ordnance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:inversion",
+   "en": "inversion",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "инверсия; обратный порядок слов",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The action of inverting",
+     "ru": "инверсия; обратный порядок слов"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of being in an inverted state; being upside down, inside out, or in a reverse sequence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The reversal of an interval; the move of one pitch in an interval up or down an octave",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A situation where air temperature increases with altitude ",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "invert"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:narration",
+   "en": "narration",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рассказ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of recounting or relating in order the particulars of some action, occurrence, or affair; a narrating",
+     "ru": "рассказ",
+     "ex": "The film used voice-over narration to explain the story."
+    },
+    {
+     "pos": "noun",
+     "def": "Narration is the act of telling a story or describing events",
+     "ru": "рассказ"
+    },
+    {
+     "pos": "noun",
+     "def": "That part of an oration in which the speaker makes his or her statement of facts",
+     "ru": "дикторский текст"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "story",
+     "narrative",
+     "tale"
+    ],
+    "ant": [],
+    "fam": [
+     "narrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:skirmish",
+   "en": "skirmish",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стычка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skirmish is a small fight",
+     "ru": "стычка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any minor dispute",
+     "ru": "стычка; перепалка",
+     "ex": "Three people were arrested after a skirmish in a bar."
+    },
+    {
+     "pos": "noun",
+     "def": "A type of outdoor military style game using paintball or similar weapons",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "engage in a skirmish",
+     "ru": "сражаться"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "encounter",
+     "brush",
+     "clash"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lordship",
+   "en": "lordship",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "светлость; милорд",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Title applied to a lord, bishop, judge, or another man with a title",
+     "ru": "светлость; милорд",
+     "ex": "May I ask that the order be granted, if your lordship so pleases?"
+    },
+    {
+     "pos": "noun",
+     "def": "A lordship is the heritable position of being a lord",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Seigniory; domain; the territory over which a lord holds jurisdiction; a manor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A man (sometimes a boy) who is behaving in a seigneurial manner or acting like a lord, behaving in a bossy manner or lording it up",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "lord"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boa",
+   "en": "boa",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "боа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of a group of large American snakes, of the genus Boa, subfamily Boinae, or family Boidae, including the boa constrictor and the emperor boa of Mexico",
+     "ru": "боа"
+    },
+    {
+     "pos": "noun",
+     "def": "a long thin fluffy scarf of feathers or fur",
+     "ru": "боа; горжетка"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fundamentalist",
+   "en": "fundamentalist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фундаменталист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who reduces religion to strict interpretation of core or original texts",
+     "ru": "фундаменталист"
+    },
+    {
+     "pos": "noun",
+     "def": "Originally referred to an adherent of an American Christian movement that began as a response to the rejection of the accuracy of the Bible",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A trader who trades on the financial fundamentals of the companies involved, as opposed to a chartist or technician",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fundamentalism",
+     "fundamental"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:centrally",
+   "en": "centrally",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "центрально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Centrally is an adverb that describes things as being in a central area",
+     "ru": "центрально"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "central"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:rebrand",
+   "en": "rebrand",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "ребрендировать; сменить имидж",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you rebrand a company or product, you change its name or image",
+     "ru": "ребрендировать",
+     "ex": "Acme Co. is trying to rebrand their line of toasters under the Bewidget name."
+    },
+    {
+     "pos": "noun",
+     "def": "A rebrand is the change in name or image of a company or product",
+     "ru": null,
+     "ex": "Management decided it was time for a complete rebrand."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

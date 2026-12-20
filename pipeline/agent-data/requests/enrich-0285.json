@@ -1,0 +1,691 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:nightlife",
+   "en": "nightlife",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "ночная жизнь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nocturnal activities, especially visiting nightclubs",
+     "ru": "ночная жизнь",
+     "ex": "Rio de Janeiro boasts the best nightlife in South America."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "night"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:face to face",
+   "en": "face to face",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "лицом к лицу",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In person; directly; in the physical presence of somebody",
+     "ru": "лицом к лицу",
+     "ex": "He sounds intimidating over the phone, but if you meet him face to face you will find he is a friendly enough fellow."
+    },
+    {
+     "pos": "adv",
+     "def": "Closely encountering (a thing or situation)",
+     "ru": null,
+     "ex": "Finally, there I was, face to face with death."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fondness",
+   "en": "fondness",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "нежность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The quality of being fond: liking something, foolishness; doting affection; propensity",
+     "ru": "нежность"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "fancy",
+     "love affair"
+    ],
+    "ant": [],
+    "fam": [
+     "fond"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:lovingly",
+   "en": "lovingly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "нежно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a loving manner, affectionately",
+     "ru": "нежно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fondly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:someplace",
+   "en": "someplace",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "где-то; где-нибудь",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Somewhere",
+     "ru": "где-то"
+    },
+    {
+     "pos": "noun",
+     "def": "An unspecified location",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "somewhere"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unwell",
+   "en": "unwell",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "нездоровый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "somewhat ill or prone to illness",
+     "ru": "нездоровый",
+     "ex": "feel unwell"
+    },
+    {
+     "pos": "adj",
+     "def": "Specifically, ill from menstruation; affected with, or having, catamenial; menstruant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ailing",
+     "poorly",
+     "peaked",
+     "sickly",
+     "seedy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:central heating",
+   "en": "central heating",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "центральное отопление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a heating system in which air or water is heated at a central furnace and sent through the building via vents or pipes and radiators",
+     "ru": "центральное отопление"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fascinate",
+   "en": "fascinate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "очаровать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "Fascinate means a person or thing that interests someone very much",
+     "ru": "очаровать",
+     "ex": "The flickering TV fascinated the cat."
+    },
+    {
+     "pos": "verb",
+     "def": "To be irresistibly charming or attractive to",
+     "ru": "очаровывать; пленять",
+     "ex": "Her gait fascinates all men."
+    },
+    {
+     "pos": "verb",
+     "def": "To make someone hold motionless; to spellbind",
+     "ru": null,
+     "ex": "We were fascinated by the potter's skill."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "intrigue"
+    ],
+    "ant": [],
+    "fam": [
+     "fascination",
+     "fascinating",
+     "fascinated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:handball",
+   "en": "handball",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "гандбол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a game played with a ball",
+     "ru": "гандбол"
+    },
+    {
+     "pos": "noun",
+     "def": "A ball held in, or thrown with, the hand, especially one used for one of the various games in later senses, below",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any of various traditional ball games played outside between two goals often at a considerable distance from each other",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a game played in a walled court or against a single wall by two or four players who strike a rubber ball with their hands",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To manually load or unload a container, trailer, or to otherwise manually move bulk goods (often on pallets) from one type of transport receptacle to another",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To (legally) pass a football by holding it with one hand and hitting it with the other",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": [
+     "handball player"
+    ]
+   }
+  },
+  {
+   "key": "B1:lighter",
+   "en": "lighter",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "зажигалка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A lighter is a device that is used to start fires",
+     "ru": "зажигалка"
+    },
+    {
+     "pos": "noun",
+     "def": "a substance used to ignite or kindle a fire",
+     "ru": null,
+     "ex": "a lighter of lamps"
+    },
+    {
+     "pos": "noun",
+     "def": "a flatbottom boat for carrying heavy loads (especially on canals)",
+     "ru": "лихтер; шаланда"
+    },
+    {
+     "pos": "verb",
+     "def": "To load or unload, or transfer, (cargo; or occasionally passengers) using a lighter (etymology 2, noun sense 1) or other marine vessel",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer cargo or fuel from (a ship) to lighten it, in order to make it easier to refloat or to reduce its draft",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "igniter"
+    ],
+    "ant": [],
+    "fam": [
+     "light"
+    ],
+    "coll": [
+     "cigar lighter",
+     "pocket lighter",
+     "cigarette lighter"
+    ]
+   }
+  },
+  {
+   "key": "B1:seawater",
+   "en": "seawater",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "морская вода",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The saltwater of a sea or ocean",
+     "ru": "морская вода"
+    },
+    {
+     "pos": "adj",
+     "def": "Consisting of seawater",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Associated in some way with seawater, or intended for dealing with seawater",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "brine"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:northeastern",
+   "en": "northeastern",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "северо-восточный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A northeastern state, corner, city, etc. is in the northeast",
+     "ru": "северо-восточный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "northeast"
+    ],
+    "ant": [],
+    "fam": [
+     "north"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:daze",
+   "en": "daze",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "слюда",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A glittering stone",
+     "ru": "слюда"
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being dazed",
+     "ru": null,
+     "ex": "He was in a daze."
+    },
+    {
+     "pos": "verb",
+     "def": "To stun or stupefy, for example with bright light, with a blow, with cold, or with fear",
+     "ru": "изумлять; ошеломлять"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shock",
+     "stupor",
+     "spin",
+     "stun",
+     "amazement",
+     "mica"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:piety",
+   "en": "piety",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "набожность; благочестие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Reverence and devotion to God",
+     "ru": "набожность; благочестие",
+     "ex": "Colleen's piety led her to make sacrifices that most people would not have made."
+    },
+    {
+     "pos": "noun",
+     "def": "Similar reverence to one's parents and family or to one's country",
+     "ru": null,
+     "ex": "patriotism as piety, when done right"
+    },
+    {
+     "pos": "noun",
+     "def": "A devout or otherwise laudable act, thought, or statement",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A platitude that may be empty or at least facile and undercommitted",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:curly",
+   "en": "curly",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "кудрявый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having curls",
+     "ru": "кудрявый"
+    },
+    {
+     "pos": "adj",
+     "def": "Curling in a direction, as opposed to straight (quotation marks or apostrophes)",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Complicated and difficult; knotty",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a person or animal with curly hair",
+     "ru": "кудрявый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "straight"
+    ],
+    "fam": [
+     "curl"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:unfriendly",
+   "en": "unfriendly",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "недружелюбный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "When someone is unfriendly, the person is not friendly and is mean",
+     "ru": "недружелюбный"
+    },
+    {
+     "pos": "adj",
+     "def": "Unfavourable",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unfriendly is an enemy, someone that is against you",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "In an unkind or unfriendly manner; not as a friend",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dour"
+    ],
+    "ant": [
+     "friendly"
+    ],
+    "fam": [
+     "friendly",
+     "unfriend"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:carton",
+   "en": "carton",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "пакет; блок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A carton is a small, light box or container in which drinks are packaged",
+     "ru": "пакет; блок",
+     "ex": "a carton of milk or eggs"
+    },
+    {
+     "pos": "noun",
+     "def": "A pack of cigarettes, usually ten, wrapped in cellophane or packed in a light cardboard box",
+     "ru": "блок"
+    },
+    {
+     "pos": "noun",
+     "def": "A carton is a cardboard box that holds (usually 24) beer bottles or cans",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put in a carton",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "package",
+     "container",
+     "cardboard box"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:anxiously",
+   "en": "anxiously",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "озабоченно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done anxiously, it is done in an anxious manner",
+     "ru": "озабоченно",
+     "ex": "He anxiously awaited the arrival of his child."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "uneasily"
+    ],
+    "ant": [],
+    "fam": [
+     "anxious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:reunification",
+   "en": "reunification",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "воссоединение; объединение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Reunification is the process of restoring something that was previously divided; it is usually used when two countries restore their political relationships",
+     "ru": "воссоединение; объединение"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "reunion"
+    ],
+    "ant": [],
+    "fam": [
+     "reunify"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:fallen",
+   "en": "fallen",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "упавший; поваленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having dropped by the force of gravity",
+     "ru": "упавший; поваленный"
+    },
+    {
+     "pos": "adj",
+     "def": "killed in battle",
+     "ru": "павший"
+    },
+    {
+     "pos": "adj",
+     "def": "having lost your chastity",
+     "ru": "падший"
+    },
+    {
+     "pos": "adj",
+     "def": "Having collapsed",
+     "ru": "упавший"
+    },
+    {
+     "pos": "noun",
+     "def": "The dead",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Casualties of battle or war",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "fall"
+    ],
+    "coll": [
+     "fallen woman",
+     "fallen star",
+     "fallen flag"
+    ]
+   }
+  }
+ ]
+}

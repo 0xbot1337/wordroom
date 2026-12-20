@@ -1,0 +1,693 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:India",
+   "en": "India",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "Индия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a country in South Asia whose capital is New Delhi",
+     "ru": "Индия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:how much",
+   "en": "how much",
+   "pos": "det",
+   "level": "A1",
+   "ru": "сколько",
+   "senses": [
+    {
+     "pos": "det",
+     "def": "What amount or quantity of (something stated or implied)",
+     "ru": "сколько",
+     "ex": "How much (cheese) is left in the fridge? - This is how much we've got left."
+    },
+    {
+     "pos": "det",
+     "def": "What amount of money",
+     "ru": "сколько это стоит; почём",
+     "ex": "How much do you want for it?"
+    },
+    {
+     "pos": "adv",
+     "def": "To what degree; to what extent",
+     "ru": "сколько",
+     "ex": "How much do you like me?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:how many",
+   "en": "how many",
+   "pos": "pron",
+   "level": "A1",
+   "ru": "сколько",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "what number",
+     "ru": "сколько",
+     "ex": "How many of you have full-time jobs?"
+    },
+    {
+     "pos": "pron",
+     "def": "unspecified number",
+     "ru": null,
+     "ex": "We've lost quite a few; I don't know exactly how many."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:go home",
+   "en": "go home",
+   "pos": "phrase",
+   "level": "A1",
+   "ru": "вернуться домой",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "return home",
+     "ru": "вернуться домой",
+     "ex": "Your mother called. She wants you to go home at 10:00."
+    },
+    {
+     "pos": "phrase",
+     "def": "To die",
+     "ru": null,
+     "ex": "Louis went home at around 2:30 yesterday."
+    },
+    {
+     "pos": "phrase",
+     "def": "To be eliminated in a competition",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:thank you",
+   "en": "thank you",
+   "pos": "interj",
+   "level": "A1",
+   "ru": "спасибо",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An expression of gratitude or politeness in response to something done or given",
+     "ru": "спасибо",
+     "ex": "“Thank you!” said the girl after her mom gave her a gift."
+    },
+    {
+     "pos": "interj",
+     "def": "Used as a polite affirmative to accept an offer",
+     "ru": null,
+     "ex": "—May I help you? —Yes, thank you."
+    },
+    {
+     "pos": "interj",
+     "def": "A polite dismissal; usually used in professional contexts",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:this morning",
+   "en": "this morning",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "сегодня утром",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The morning of today",
+     "ru": "сегодня утром",
+     "ex": "This morning is the first of the work week."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:me too",
+   "en": "me too",
+   "pos": "phrase",
+   "level": "A1",
+   "ru": "я тоже",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "That applies to me as well",
+     "ru": "я тоже"
+    },
+    {
+     "pos": "verb",
+     "def": "To agree with someone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:how are you",
+   "en": "how are you",
+   "pos": "phrase",
+   "level": "A1",
+   "ru": "как дела",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "An informal greeting, not requiring a literal response. In form a question, and thus followed by a question mark. Typical responses include",
+     "ru": "как дела",
+     "ex": "I'm very well, thank you. How are you? (formal) I'm fine, thank you. / Fine, thanks. (informal) / Fine, and you? (informal)"
+    },
+    {
+     "pos": "phrase",
+     "def": "An expression of derision, that the preceding referent is unworthy of the name. In form of an exclamation, and thus often followed by an exclamation mark",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sit down",
+   "en": "sit down",
+   "pos": "phrasal",
+   "level": "A1",
+   "ru": "садиться",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To assume a sitting position from a standing position",
+     "ru": "садиться",
+     "ex": "Sit down! We have work to do."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To cause to be seated or in a sitting posture; to furnish a seat to",
+     "ru": null,
+     "ex": "Sit your ass down and shut up."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To assume a low or sunken position",
+     "ru": null,
+     "ex": "The ball scooted off the fairway and sat down in the thick rough."
+    },
+    {
+     "pos": "phrasal",
+     "def": "To meet with someone for discussions, negotiations or interrogation",
+     "ru": null,
+     "ex": "I sat down with him about the allegations."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sit"
+    ],
+    "ant": [
+     "arise"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:this evening",
+   "en": "this evening",
+   "pos": "phrase",
+   "level": "A1",
+   "ru": "сегодня вечером",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "During the evening of today",
+     "ru": "сегодня вечером",
+     "ex": "Normally I stay at home in the evening, but this evening I'm going to the movies."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tonight"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:happy birthday",
+   "en": "happy birthday",
+   "pos": "interj",
+   "level": "A1",
+   "ru": "с днём рождения",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Said or written to a person who is celebrating their birthday in order to convey the good wishes of the speaker or writer",
+     "ru": "с днём рождения",
+     "ex": "Happy birthday, Joe! Have a fantastic day!"
+    },
+    {
+     "pos": "verb",
+     "def": "To wish (someone) a happy birthday",
+     "ru": "поздравить с днём рождения",
+     "ex": "Everybody was happy birthdaying him the full day."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:excuse me",
+   "en": "excuse me",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "извините",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An old-fashioned type of dance where partners are constantly changed",
+     "ru": "извините"
+    },
+    {
+     "pos": "phrase",
+     "def": "Said as a request to pass somebody",
+     "ru": null,
+     "ex": "Excuse me: can I get through please?"
+    },
+    {
+     "pos": "phrase",
+     "def": "Said as a request for an individual's attention",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:full name",
+   "en": "full name",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "полное имя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The complete name of a person, including first name, any middle names, and surname",
+     "ru": "полное имя"
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see full, name",
+     "ru": null,
+     "ex": "The full name of the United Kingdom is \"the United Kingdom of Great Britain and Northern Ireland\"."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:email address",
+   "en": "email address",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "адрес электронной почты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A unique identifier of the form user name@domain name specifying a virtual location to which e-mail can be sent",
+     "ru": "адрес электронной почты"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "email"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:telephone number",
+   "en": "telephone number",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "номер телефона; телефонный номер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the number is used in calling a particular telephone",
+     "ru": "номер телефона; телефонный номер"
+    },
+    {
+     "pos": "noun",
+     "def": "A large number",
+     "ru": null,
+     "ex": "How much is that Rolls Royce? We are talking telephone numbers."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "number"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:family name",
+   "en": "family name",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "фамилия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A given name common within a family or given because of another family member",
+     "ru": "фамилия",
+     "ex": "Yeah, we named her Mildred. It's an old family name. Don't worry, though. She also has four middle names to choose from."
+    },
+    {
+     "pos": "noun",
+     "def": "A family’s honor or reputation",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "surname"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:go to bed",
+   "en": "go to bed",
+   "pos": "phrasal",
+   "level": "A1",
+   "ru": "ложиться спать",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "To lie down to sleep, put oneself in one's bed",
+     "ru": "ложиться спать",
+     "ex": "I go to sleep at the same hour every night, no matter when I go to bed."
+    },
+    {
+     "pos": "phrasal",
+     "def": "prepare for sleep",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "retire",
+     "bed"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:video",
+   "en": "video",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "видео; клип",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recording or medium of visual content, especially audiovisual content for playback; a motion picture, movie, film",
+     "ru": "видео; клип"
+    },
+    {
+     "pos": "noun",
+     "def": "Transient visual content or media, processed with technology, especially electronic",
+     "ru": null,
+     "ex": "Early TV used film to record video."
+    },
+    {
+     "pos": "noun",
+     "def": "Video is moving pictures",
+     "ru": "видеокассета"
+    },
+    {
+     "pos": "noun",
+     "def": "Television content or media",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you video something, you record it with a camera or camcorder",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To record a television program",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "picture",
+     "clip"
+    ],
+    "ant": [
+     "audio"
+    ],
+    "fam": [],
+    "coll": [
+     "video art",
+     "video file",
+     "video game",
+     "video display",
+     "play video",
+     "watch the video",
+     "new video",
+     "film a video",
+     "post the video",
+     "upload the video",
+     "video games",
+     "video camera"
+    ]
+   }
+  },
+  {
+   "key": "A1:add",
+   "en": "add",
+   "pos": "verb",
+   "level": "A1",
+   "ru": "добавлять; прибавлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you add x to y, you put x and y together",
+     "ru": "добавлять; прибавлять",
+     "ex": "to add numbers"
+    },
+    {
+     "pos": "verb",
+     "def": "make an addition (to); join or combine or unite with others; increase the quality, quantity, size or scope of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To intensify; to augment; to increase",
+     "ru": "добавить; добавлять",
+     "ex": "It adds to our anxiety."
+    },
+    {
+     "pos": "verb",
+     "def": "state or say further",
+     "ru": "добавить; добавлять"
+    },
+    {
+     "pos": "noun",
+     "def": "The addition of a song to a station's playlist",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An additional enemy that joins a fight after the primary target",
+     "ru": null,
+     "ex": "When the player has fought the boss for one minute, two adds will arrive from the back and must be dealt with."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "annex",
+     "attach"
+    ],
+    "ant": [
+     "subtract",
+     "take away",
+     "remove",
+     "abstract"
+    ],
+    "fam": [
+     "addition",
+     "adder",
+     "additive",
+     "addable"
+    ],
+    "coll": [
+     "add on",
+     "add to",
+     "add up",
+     "add together",
+     "add sentences",
+     "add insult to injury",
+     "add a little",
+     "add salt",
+     "add sugar",
+     "add a touch",
+     "add more",
+     "add water"
+    ]
+   }
+  },
+  {
+   "key": "A1:health",
+   "en": "health",
+   "pos": "noun",
+   "level": "A1",
+   "ru": "здоровье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a healthy state of wellbeing free from disease",
+     "ru": "здоровье",
+     "ex": "Her mental health is really affected by stressful environments."
+    },
+    {
+     "pos": "noun",
+     "def": "A state of well-being or balance, often physical but sometimes also mental and social",
+     "ru": "здоровье",
+     "ex": "The directors are concerned about the financial health of the project."
+    },
+    {
+     "pos": "noun",
+     "def": "Physical condition",
+     "ru": "здоровье"
+    },
+    {
+     "pos": "noun",
+     "def": "The amount of damage an in-game entity can withstand before it is killed, destroyed or defeated",
+     "ru": null,
+     "ex": "The enemies on this level have a lot of health."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wellness"
+    ],
+    "ant": [],
+    "fam": [
+     "healthy",
+     "heal",
+     "healthful"
+    ],
+    "coll": [
+     "good health",
+     "poor health",
+     "serious health",
+     "mental health",
+     "world health",
+     "public health",
+     "ill health",
+     "health insurance",
+     "dangerous to health",
+     "destroy your health",
+     "harmful to health"
+    ]
+   }
+  }
+ ]
+}

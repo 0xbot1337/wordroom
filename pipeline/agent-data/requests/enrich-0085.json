@@ -1,0 +1,489 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:blue jeans",
+   "en": "blue jeans",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "джинсы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pair of trousers made from denim cotton and dyed dark blue",
+     "ru": "джинсы"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jeans",
+     "denim"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chicken soup",
+   "en": "chicken soup",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "куриный суп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "soup made from chicken broth",
+     "ru": "куриный суп",
+     "ex": "He should have guessed that her great-great-grandmother's secret chicken soup recipe was a can from the store."
+    },
+    {
+     "pos": "noun",
+     "def": "A cure for a wide variety of illnesses or other problems",
+     "ru": null,
+     "ex": "Duct tape is the chicken soup of plumbing."
+    },
+    {
+     "pos": "noun",
+     "def": "A mixed-up mush",
+     "ru": null,
+     "ex": "His hand got caught in a meat grinder and turned into chicken soup."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:white bread",
+   "en": "white bread",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "белый хлеб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bread made from white flour",
+     "ru": "белый хлеб"
+    },
+    {
+     "pos": "noun",
+     "def": "A storebought, mass-produced, inexpensive type of such bread that is very soft and is usually in the Pullman loaf shape",
+     "ru": null,
+     "ex": "There's a pretty big difference between American cheese on white bread and sharp cheddar on French bread."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:library card",
+   "en": "library card",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "читательский билет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A card or document issued by a library to an individual or an organization entitling them or their representatives to borrow materials",
+     "ru": "читательский билет"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:fruit salad",
+   "en": "fruit salad",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "фруктовый салат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Awards worn on a military uniform",
+     "ru": "фруктовый салат"
+    },
+    {
+     "pos": "noun",
+     "def": "A mixture of freshly cut fruit, sometimes with the addition of certain vegetables, alcohol, or yogurt, often served as a dessert",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A canned mixture of chopped fruit in a syrup",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A bowler's strategy of using a different delivery each time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:teddy bear",
+   "en": "teddy bear",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "Плюшевый мишка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A teddy bear is a stuffed toy that looks like an anthropomorphic bear",
+     "ru": "Плюшевый мишка"
+    },
+    {
+     "pos": "noun",
+     "def": "A lovable, endearing, large, strong, hairy, or sweet man, particularly one who is gentle in spite of a burly or gruff appearance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "teddy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fish and chips",
+   "en": "fish and chips",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "рыба и чипсы",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "fried fish and french-fried potatoes",
+     "ru": "рыба и чипсы",
+     "ex": "Let's go to Sophie's by the sea; they have the most delicious fish and chips."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boiled egg",
+   "en": "boiled egg",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "варёное яйцо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "egg cooked briefly in the shell in gently boiling water",
+     "ru": "варёное яйцо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lemon juice",
+   "en": "lemon juice",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "лимонный сок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The liquid extract of lemon fruit, notably sour and often condensed, as used especially in food preparation",
+     "ru": "лимонный сок"
+    },
+    {
+     "pos": "noun",
+     "def": "usually freshly squeezed juice of lemons",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lemon"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pencil case",
+   "en": "pencil case",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "пенал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An object purposed to contain different stationery like pencil, rubber, correction fluid, etc",
+     "ru": "пенал"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fried chicken",
+   "en": "fried chicken",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "жареная курица",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The meat of chicken, cut into pieces and usually with the bone in, coated in batter and deep-fried",
+     "ru": "жареная курица"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fried rice",
+   "en": "fried rice",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "жареный рис",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of very many forms of rice that are first cooked by boiling and then stir-fried with other ingredients",
+     "ru": "жареный рис"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:vegetable soup",
+   "en": "vegetable soup",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "овощной суп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "soup made with a variety of vegetables",
+     "ru": "овощной суп",
+     "ex": "I made a creamy vegetable soup with carrots, celery, tomatoes, and potatoes."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:pair of glasses",
+   "en": "pair of glasses",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "очки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pair of lenses set in a frame worn on the nose and ears in order to correct deficiencies in eyesight or to ornament the face",
+     "ru": "очки"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "glasses",
+     "specs"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:ham sandwich",
+   "en": "ham sandwich",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "бутерброд с ветчиной",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something utterly commonplace, of modest value",
+     "ru": "бутерброд с ветчиной"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pair of trousers",
+   "en": "pair of trousers",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "брюки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "trousers",
+     "ru": "брюки"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "trousers",
+     "pant"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:loaf of bread",
+   "en": "loaf of bread",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "буханка хлеба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see loaf, bread",
+     "ru": "буханка хлеба"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "loaf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:return ticket",
+   "en": "return ticket",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "билет туда и обратно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a ticket to a place and back (usually over the same route)",
+     "ru": "билет туда и обратно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ticket office",
+   "en": "ticket office",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "билетная касса; касса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the office where tickets of admission are sold",
+     "ru": "билетная касса; касса"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "box office"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:date of birth",
+   "en": "date of birth",
+   "pos": "noun",
+   "level": "A2",
+   "ru": "дата рождения",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The date and year on which something or someone was born",
+     "ru": "дата рождения"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

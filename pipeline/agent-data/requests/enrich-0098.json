@@ -1,0 +1,871 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:hunter",
+   "en": "hunter",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "охотник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who hunts game",
+     "ru": "охотник"
+    },
+    {
+     "pos": "noun",
+     "def": "A dog used in hunting; a hunting dog",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A horse used in hunting, especially a thoroughbred, bred and trained for hunting",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hunt"
+    ],
+    "coll": [
+     "hunter shot",
+     "bounty hunter",
+     "treasure hunter"
+    ]
+   }
+  },
+  {
+   "key": "A2:writing",
+   "en": "writing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "письмо; письменность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Graphism of symbols such as letters that express some meaning",
+     "ru": "письмо; письменность"
+    },
+    {
+     "pos": "noun",
+     "def": "Something written, such as a document, article or book",
+     "ru": "запись; писание"
+    },
+    {
+     "pos": "noun",
+     "def": "A work of an author",
+     "ru": "произведение",
+     "ex": "Congrats, you did an interesting piece of writing."
+    },
+    {
+     "pos": "noun",
+     "def": "The process of representing a language with symbols or letters",
+     "ru": "письмо; писание"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "composition",
+     "penning",
+     "authorship",
+     "text"
+    ],
+    "ant": [],
+    "fam": [
+     "write"
+    ],
+    "coll": [
+     "writing arm",
+     "writing ink",
+     "writing pad",
+     "finish writing",
+     "creative writing",
+     "the writing is on the wall"
+    ]
+   }
+  },
+  {
+   "key": "A2:belly",
+   "en": "belly",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "живот; пузо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a protruding abdomen",
+     "ru": "живот; пузо",
+     "ex": "You've grown a belly over Christmas! Time to join the gym again."
+    },
+    {
+     "pos": "noun",
+     "def": "stomach",
+     "ru": null,
+     "ex": "My belly was full of wine."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of anything which resembles (either closely or abstractly) the human belly in protuberance or in concavity; often, the fundus (innermost part)",
+     "ru": null,
+     "ex": "the belly of a flask, muscle, violin, sail, or ship"
+    },
+    {
+     "pos": "noun",
+     "def": "The lower fuselage of an airplane",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To position one’s belly; to move on one’s belly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "swell out or bulge out",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stomach",
+     "abdomen",
+     "venter"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "belly flop",
+     "belly laugh",
+     "belly button",
+     "belly dancer"
+    ]
+   }
+  },
+  {
+   "key": "A2:oven",
+   "en": "oven",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "духовка; печь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A chamber used for baking or heating",
+     "ru": "духовка; печь"
+    },
+    {
+     "pos": "noun",
+     "def": "A very hot place",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cook in an oven",
+     "ru": null,
+     "ex": "I'm gonna oven the pie for about 30 minutes, mate."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gas oven",
+     "toaster oven",
+     "electric oven",
+     "microwave oven",
+     "coke oven gas"
+    ]
+   }
+  },
+  {
+   "key": "A2:lost",
+   "en": "lost",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "потерянный; заблудившийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having wandered from, or unable to find, the way",
+     "ru": "потерянный; заблудившийся",
+     "ex": "The children were soon lost in the forest."
+    },
+    {
+     "pos": "adj",
+     "def": "In an unknown location; unable to be found",
+     "ru": "потерянный; растерянный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not perceptible to the senses; no longer visible",
+     "ru": "пропавший из виду; исчезнувший из поля зрения"
+    },
+    {
+     "pos": "adj",
+     "def": "Parted with; no longer held or possessed",
+     "ru": "утраченный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "won",
+     "found",
+     "saved"
+    ],
+    "fam": [],
+    "coll": [
+     "lost on",
+     "get lost",
+     "lost world",
+     "long lost",
+     "lost sight",
+     "lost weight",
+     "lost interest",
+     "lost track",
+     "lost touch",
+     "feel lost",
+     "lost luggage",
+     "lost cause"
+    ]
+   }
+  },
+  {
+   "key": "A2:steak",
+   "en": "steak",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "стейк; бифштекс",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A steak is thick slice of meat cut for roasting, usually beef",
+     "ru": "стейк; бифштекс"
+    },
+    {
+     "pos": "noun",
+     "def": "a slice of meat cut from the fleshy part of an animal or large fish",
+     "ru": "стейк"
+    },
+    {
+     "pos": "verb",
+     "def": "To cook (something, especially fish) like or as a steak",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "steakhouse"
+    ],
+    "coll": [
+     "chop steak",
+     "club steak",
+     "fish steak",
+     "rump steak",
+     "order a steak",
+     "rare steak",
+     "grilled steak"
+    ]
+   }
+  },
+  {
+   "key": "A2:dentist",
+   "en": "dentist",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зубной врач; стоматолог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dentist is a doctor who specializes in dentistry",
+     "ru": "зубной врач; стоматолог"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "tooth doctor",
+     "dental practitioner"
+    ],
+    "ant": [],
+    "fam": [
+     "dentistry"
+    ],
+    "coll": [
+     "dentist gold",
+     "good dentist",
+     "dentist appointment"
+    ]
+   }
+  },
+  {
+   "key": "A2:policeman",
+   "en": "policeman",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "полицейский",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A policeman is someone who works for the police",
+     "ru": "полицейский"
+    },
+    {
+     "pos": "noun",
+     "def": "A glass rod capped at one end with rubber, used in a chemistry laboratory for gravimetric analysis",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any skipper of the genus Coeliades",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "criminal"
+    ],
+    "fam": [],
+    "coll": [
+     "world policeman",
+     "community policeman",
+     "military policeman",
+     "sleeping policeman"
+    ]
+   }
+  },
+  {
+   "key": "A2:vocabulary",
+   "en": "vocabulary",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "словарь; словарный запас",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person's vocabulary is the words that person knows",
+     "ru": "словарь; словарный запас",
+     "ex": "My Russian vocabulary is very limited."
+    },
+    {
+     "pos": "noun",
+     "def": "A vocabulary is the set of particular words used by a group of people or for a specialized area",
+     "ru": "номенклатура; терминология",
+     "ex": "The vocabulary of social sciences is often incomprehensible to ordinary people."
+    },
+    {
+     "pos": "noun",
+     "def": "a language user's knowledge of words",
+     "ru": "словарный запас; словарный состав",
+     "ex": "The vocabulary of any language is influenced by contacts with other cultures."
+    },
+    {
+     "pos": "noun",
+     "def": "A usually alphabetized and explained collection of words e.g. of a particular field, or prepared for a specific purpose, often for learning",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lexicon"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "working vocabulary",
+     "vocabulary word",
+     "extended vocabulary",
+     "expand your vocabulary"
+    ]
+   }
+  },
+  {
+   "key": "A2:sleepy",
+   "en": "sleepy",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "сонный; сонливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone is sleepy, that person feels like they need to sleep; they are tired",
+     "ru": "сонный; сонливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Tending to induce sleep",
+     "ru": null,
+     "ex": "a sleepy drink or potion"
+    },
+    {
+     "pos": "adj",
+     "def": "Suggesting tiredness",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Quiet; without bustle or activity",
+     "ru": null,
+     "ex": "a sleepy English village"
+    },
+    {
+     "pos": "noun",
+     "def": "The gum that builds up in the eye; sleep, gound",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Shingleback",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To sleep",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "sleepy-eyed",
+     "sleepyheaded",
+     "tired"
+    ],
+    "ant": [],
+    "fam": [
+     "sleep",
+     "sleepiness"
+    ],
+    "coll": [
+     "sleepy head",
+     "sleepy sand",
+     "sleepy dust",
+     "feel sleepy",
+     "get sleepy",
+     "sleepy eyes"
+    ]
+   }
+  },
+  {
+   "key": "A2:suitcase",
+   "en": "suitcase",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "чемодан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A suitcase is a large piece of luggage, usually to carry clothes when travelling",
+     "ru": "чемодан",
+     "ex": "My suitcase is stowed in the luggage rack."
+    },
+    {
+     "pos": "noun",
+     "def": "In the Classic Mac OS operating system, a file containing fonts, icons, sounds, and other resources",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To trade using samples in a suitcase",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "bag",
+     "grip",
+     "traveling bag",
+     "travelling bag"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pack your suitcase",
+     "carry your suitcase",
+     "small suitcase",
+     "heavy suitcase",
+     "drag a suitcase"
+    ]
+   }
+  },
+  {
+   "key": "A2:Brazilian",
+   "en": "Brazilian",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "бразильский; бразилец; бразильянка",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "from or connected with Brazil or its people",
+     "ru": "бразильский"
+    },
+    {
+     "pos": "noun",
+     "def": "a person from Brazil",
+     "ru": "бразилец; бразильянка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:live music",
+   "en": "live music",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "живая музыка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "music played or sung in front of an audience",
+     "ru": "живая музыка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:great deal",
+   "en": "great deal",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "много",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Large number, amount, or extent; profusion",
+     "ru": "много",
+     "ex": "We have a great deal of territory to cover."
+    },
+    {
+     "pos": "noun",
+     "def": "Used other than figuratively or idiomatically: see great, deal",
+     "ru": null,
+     "ex": "I got a great deal on a motorcycle."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lot",
+     "deal",
+     "mass",
+     "mountain",
+     "plenty",
+     "mess"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:zero",
+   "en": "zero",
+   "pos": "num",
+   "level": "A2+",
+   "ru": "нуль; ноль",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "The cardinal number occurring before one and that denotes no quantity or amount at all, represented in Arabic numerals as 0",
+     "ru": "нуль; ноль",
+     "ex": "The conductor waited until the passenger count was zero."
+    },
+    {
+     "pos": "noun",
+     "def": "The symbol for the number zero, that is \"0.\"",
+     "ru": "ноль; нуль",
+     "ex": "In unary and k-adic notation in general, zero is the empty string."
+    },
+    {
+     "pos": "noun",
+     "def": "The digit 0 in the decimal, binary, and all other base numbering systems",
+     "ru": "ноль",
+     "ex": "One million has six zeroes."
+    },
+    {
+     "pos": "adj",
+     "def": "Of a cloud ceiling, limiting vision to 50 feet (15 meters) or less",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "zero in",
+     "zero out",
+     "zero air",
+     "zero hour"
+    ]
+   }
+  },
+  {
+   "key": "A2:small town",
+   "en": "small town",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "маленький город",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small (generally rural) town",
+     "ru": "маленький город"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "village",
+     "settlement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:waste of time",
+   "en": "waste of time",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "трата времени; пустая трата времени",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pointless or unproductive task",
+     "ru": "трата времени; пустая трата времени",
+     "ex": "Asking him for money is a waste of time: he won't give you any."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:scale",
+   "en": "scale",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "шкала; чешуя",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ordered, usually numerical sequence used for measurement; means of assigning a magnitude",
+     "ru": "шкала; чешуя",
+     "ex": "Please rate your experience on a scale from 1 to 10."
+    },
+    {
+     "pos": "noun",
+     "def": "The scale of something is its size or level",
+     "ru": "масштаб",
+     "ex": "There are some who question the scale of our ambitions."
+    },
+    {
+     "pos": "noun",
+     "def": "The ratio of depicted distance to actual distance",
+     "ru": "масштаб",
+     "ex": "This map uses a scale of 1:10."
+    },
+    {
+     "pos": "noun",
+     "def": "A line or bar associated with a drawing, used to indicate measurement when the image has been magnified or reduced",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To change the size of something whilst maintaining proportion; especially to change a process in order to produce much larger amounts of the final product",
+     "ru": "масштабировать",
+     "ex": "We should scale that up by a factor of 10."
+    },
+    {
+     "pos": "verb",
+     "def": "If you scale something, then you climb up it",
+     "ru": null,
+     "ex": "Hilary and Norgay were the first known to have scaled Everest."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "scaly",
+     "scalar",
+     "scaley",
+     "scalic",
+     "scalable",
+     "scalability",
+     "upscale"
+    ],
+    "coll": [
+     "beam scale",
+     "fish scale",
+     "scale fern"
+    ]
+   }
+  },
+  {
+   "key": "A2:reveal",
+   "en": "reveal",
+   "pos": "verb",
+   "level": "A2+",
+   "ru": "раскрывать; показывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you reveal something, it was hidden and you show it or make it known",
+     "ru": "раскрывать; показывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To communicate that which could not be known or discovered without divine or supernatural instruction",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A revelation; an uncovering of what was hidden in the scene or story",
+     "ru": null,
+     "ex": "The comedian had been telling us about his sleep being disturbed by noise. Then came the reveal: he was sleeping on a bed in a department store."
+    },
+    {
+     "pos": "noun",
+     "def": "The outer side of a window or door frame",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "uncover",
+     "unveil",
+     "unfold"
+    ],
+    "ant": [
+     "conceal"
+    ],
+    "fam": [
+     "revealing",
+     "revelation",
+     "revelatory"
+    ],
+    "coll": [
+     "face reveal",
+     "sex reveal",
+     "gender reveal",
+     "reveal the secret",
+     "reveal the truth",
+     "reveal a lack",
+     "reveal your identity"
+    ]
+   }
+  },
+  {
+   "key": "A2:load",
+   "en": "load",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "груз; нагрузка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A load is something carried, often something heavy",
+     "ru": "груз; нагрузка",
+     "ex": "I struggled up the hill with the heavy load in my rucksack."
+    },
+    {
+     "pos": "noun",
+     "def": "a quantity that can be processed or transported at one time",
+     "ru": "нагрузка",
+     "ex": "The truck overturned while carrying a full load of oil."
+    },
+    {
+     "pos": "noun",
+     "def": "The volume of work required to be performed",
+     "ru": "нагрузка",
+     "ex": "Will our web servers be able to cope with that load?"
+    },
+    {
+     "pos": "noun",
+     "def": "A quantity of washing put into a washing machine for a wash cycle",
+     "ru": null,
+     "ex": "I put a load on before we left."
+    },
+    {
+     "pos": "verb",
+     "def": "If you load a machine, you put in supplies that the machine uses",
+     "ru": "загружать; грузить",
+     "ex": "The dock workers refused to load the ship."
+    },
+    {
+     "pos": "verb",
+     "def": "To place in or on a conveyance or a place of storage",
+     "ru": null,
+     "ex": "The longshoremen loaded the cargo quickly."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "burden",
+     "loading",
+     "charge",
+     "freight"
+    ],
+    "ant": [
+     "upload",
+     "discharge"
+    ],
+    "fam": [
+     "reload",
+     "unload"
+    ],
+    "coll": [
+     "case load",
+     "dead load",
+     "live load",
+     "load line",
+     "heavy load",
+     "load the truck",
+     "load the van",
+     "load the dishwasher"
+    ]
+   }
+  }
+ ]
+}

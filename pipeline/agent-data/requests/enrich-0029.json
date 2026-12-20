@@ -1,0 +1,965 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:seven",
+   "en": "seven",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "семь; семеро",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "A numerical value equal to 7; the number following six and preceding eight",
+     "ru": "семь; семеро"
+    },
+    {
+     "pos": "num",
+     "def": "Describing a group or set with seven elements",
+     "ru": "семёрка"
+    },
+    {
+     "pos": "noun",
+     "def": "The digit/figure 7 or an occurrence thereof",
+     "ru": "семёрка",
+     "ex": "He wrote three sevens on the paper."
+    },
+    {
+     "pos": "noun",
+     "def": "A card bearing seven pips",
+     "ru": "семёрка"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:rain",
+   "en": "rain",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "дождь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Drops of water that fall out of clouds in the sky",
+     "ru": "дождь",
+     "ex": "We've been having a lot of rain lately."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of particles or larger pieces of matter moving or falling through air",
+     "ru": "дождь; град",
+     "ex": "A rain of mortar fire fell on our trenches."
+    },
+    {
+     "pos": "noun",
+     "def": "Any matter moving or falling, usually through air, and especially if liquid or otherwise figuratively identifiable with raindrops",
+     "ru": "дождь"
+    },
+    {
+     "pos": "verb",
+     "def": "precipitate as rain",
+     "ru": "идти; лить",
+     "ex": "Judging by the black cloud, it will rain later today."
+    },
+    {
+     "pos": "verb",
+     "def": "To issue (something) in large quantities",
+     "ru": "сыпаться дождём; сыпаться градом",
+     "ex": "The boxer rained punches on his opponent's head."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rainfall"
+    ],
+    "ant": [],
+    "fam": [
+     "rainy",
+     "rainbow",
+     "rainforest",
+     "raincoat",
+     "raindrop"
+    ],
+    "coll": [
+     "heavy rain",
+     "little rain",
+     "acid rain",
+     "light rain",
+     "stop raining",
+     "start raining",
+     "rain heavily"
+    ]
+   }
+  },
+  {
+   "key": "A1:Paris",
+   "en": "Paris",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Париж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the capital of France",
+     "ru": "Париж"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:site",
+   "en": "site",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "сайт; место",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The place where anything is fixed; situation; local position",
+     "ru": "сайт; место",
+     "ex": "the site of a city or of a house"
+    },
+    {
+     "pos": "noun",
+     "def": "A place fitted or chosen for any certain permanent use or occupation",
+     "ru": "участок; площадка",
+     "ex": "a site for a church"
+    },
+    {
+     "pos": "noun",
+     "def": "The posture or position of a thing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Region of a protein, a piece of DNA or RNA where chemical reactions take place",
+     "ru": "сайт"
+    },
+    {
+     "pos": "verb",
+     "def": "To situate or place a building or construction project",
+     "ru": null,
+     "ex": "The U.K. government is dusting off an alternative plan to site the center at a military outfit such as Porton Down."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "land site",
+     "place",
+     "location"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "web site",
+     "construction site",
+     "camp site"
+    ]
+   }
+  },
+  {
+   "key": "A1:character",
+   "en": "character",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "характер; персонаж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A distinguishing feature; characteristic; trait; nature; phene",
+     "ru": "характер; персонаж",
+     "ex": "A single locus governing the petal colour character was detected on the linkage group A2."
+    },
+    {
+     "pos": "noun",
+     "def": "A being involved in the action of a story; a persona",
+     "ru": "герой; персонаж"
+    },
+    {
+     "pos": "noun",
+     "def": "A complex of traits marking a person, group, breed, or type",
+     "ru": "характер; нрав",
+     "ex": "A study of the suspect's character and his cast iron alibi ruled him out."
+    },
+    {
+     "pos": "noun",
+     "def": "Strength of mind; resolution; independence; individuality; moral strength",
+     "ru": "характер",
+     "ex": "He has a great deal of character."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "complexion"
+    ],
+    "ant": [],
+    "fam": [
+     "characteristic",
+     "characterize",
+     "characterise",
+     "characterization"
+    ],
+    "coll": [
+     "character set",
+     "character actor",
+     "main character",
+     "favorite character",
+     "cartoon character",
+     "invented character",
+     "principal character",
+     "anime character"
+    ]
+   }
+  },
+  {
+   "key": "A1:March",
+   "en": "March",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "март",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the month following February and preceding April",
+     "ru": "март"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dead march",
+     "peace march",
+     "quick march",
+     "hunger march",
+     "protest march",
+     "early march",
+     "late march",
+     "long march",
+     "steal a march on someone",
+     "military march"
+    ]
+   }
+  },
+  {
+   "key": "A1:role",
+   "en": "role",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "роль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A character or part played by a performer or actor",
+     "ru": "роль",
+     "ex": "My neighbor was the lead role in last year's village play."
+    },
+    {
+     "pos": "noun",
+     "def": "The expected behaviour of an individual in a society",
+     "ru": "роль",
+     "ex": "The role of women has changed significantly in the last century."
+    },
+    {
+     "pos": "noun",
+     "def": "The function or position of something",
+     "ru": "должность",
+     "ex": "Local volunteers played an important role in cleaning the beach after the oil spill."
+    },
+    {
+     "pos": "noun",
+     "def": "Designation that denotes an associated set of responsibilities, knowledge, skills, or privileges",
+     "ru": null,
+     "ex": "The project manager role is responsible for ensuring that everyone on the team knows and executes his or her assigned tasks."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "part",
+     "office",
+     "function"
+    ],
+    "ant": [],
+    "fam": [
+     "roleplay"
+    ],
+    "coll": [
+     "important role",
+     "key role",
+     "major role",
+     "significant role",
+     "role model",
+     "assume a role",
+     "play a central role"
+    ]
+   }
+  },
+  {
+   "key": "A1:size",
+   "en": "size",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "размер; номер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "How big or small a thing is",
+     "ru": "размер; номер",
+     "ex": "The size of the building seemed to have increased since I was last there."
+    },
+    {
+     "pos": "noun",
+     "def": "A specific set of dimensions for a manufactured article, especially clothing",
+     "ru": "номер; размер",
+     "ex": "I don't think we have the red one in your size."
+    },
+    {
+     "pos": "noun",
+     "def": "An instrument consisting of a number of perforated gauges fastened together at one end by a rivet, used for measuring the size of pearls",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Degree of rank, ability, character, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To measure the size of",
+     "ru": "сортировать по размеру"
+    },
+    {
+     "pos": "verb",
+     "def": "To sift (pieces of ore or metal) in order to separate the finer from the coarser parts",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "oversize"
+    ],
+    "coll": [
+     "same size",
+     "shoe size",
+     "size shoe",
+     "size helmet",
+     "large size",
+     "small size",
+     "swell in size"
+    ]
+   }
+  },
+  {
+   "key": "A1:goal",
+   "en": "goal",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "цель; гол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A result that one is attempting to achieve",
+     "ru": "цель; гол",
+     "ex": "My lifelong goal is to get into a Hollywood movie."
+    },
+    {
+     "pos": "noun",
+     "def": "A goal is scored when the ball enters the goal",
+     "ru": "гол",
+     "ex": "score a goal"
+    },
+    {
+     "pos": "noun",
+     "def": "In many sports, an area into which the players attempt to put an object",
+     "ru": "ворота",
+     "ex": "The racers are approaching the goal."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of placing the object into the goal",
+     "ru": "гол",
+     "ex": "miss a goal"
+    },
+    {
+     "pos": "verb",
+     "def": "To score a goal",
+     "ru": "забить гол; забивать гол"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "end",
+     "purpose",
+     "ambition",
+     "aim",
+     "intention"
+    ],
+    "ant": [],
+    "fam": [
+     "goalkeeper",
+     "goalie",
+     "goaltender",
+     "goalscorer"
+    ],
+    "coll": [
+     "own goal",
+     "goal line",
+     "field goal",
+     "achieve your goals",
+     "reach your goal",
+     "score a goal",
+     "set a goal",
+     "achieve a goal",
+     "pursue a goal",
+     "ambitious goal",
+     "accomplish a goal"
+    ]
+   }
+  },
+  {
+   "key": "A1:focus",
+   "en": "focus",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "сосредоточиться; фокусироваться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To adjust (a lens, an optical instrument) in order to position an image with respect to the focal plane",
+     "ru": "сосредоточиться; фокусироваться",
+     "ex": "You'll need to focus the microscope carefully in order to capture the full detail of this surface."
+    },
+    {
+     "pos": "verb",
+     "def": "cause to converge on or toward a central point",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To adjust itself or be adjusted such that light from a scene converges appropriately to create a clear image",
+     "ru": "сфокусироваться; фокусироваться",
+     "ex": "I can't get the lens to focus."
+    },
+    {
+     "pos": "noun",
+     "def": "A point at which reflected or refracted rays of light converge",
+     "ru": "фокус; фокальная точка",
+     "ex": "The heat of sunlight at the focus of a magnifying glass can easily set dry leaves on fire."
+    },
+    {
+     "pos": "noun",
+     "def": "The quality of the convergence of light on the photographic medium",
+     "ru": "наводка на резкость",
+     "ex": "During this scene, the boy’s face shifts subtly from soft focus into sharp focus."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "center",
+     "centre",
+     "concentrate",
+     "pore"
+    ],
+    "ant": [
+     "blur"
+    ],
+    "fam": [
+     "focusing",
+     "focussing",
+     "refocus"
+    ],
+    "coll": [
+     "focus on",
+     "stay focused",
+     "main focus",
+     "focus group",
+     "focus your attention"
+    ]
+   }
+  },
+  {
+   "key": "A1:ship",
+   "en": "ship",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "корабль; судно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A ship is a large boat",
+     "ru": "корабль; судно"
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel which travels through any medium other than across land, such as an airship or spaceship",
+     "ru": "корабль"
+    },
+    {
+     "pos": "noun",
+     "def": "A dish or utensil used to hold incense",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The third card of the Lenormand deck",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To send (a parcel or container) to a recipient (by any means of transport)",
+     "ru": "отправить",
+     "ex": "to ship freight by railroad"
+    },
+    {
+     "pos": "verb",
+     "def": "To move or transport",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "shipment",
+     "shipper",
+     "shipping"
+    ],
+    "coll": [
+     "white ship",
+     "pirate ship",
+     "board the ship",
+     "cruise ship",
+     "sailing ship"
+    ]
+   }
+  },
+  {
+   "key": "A2:no one",
+   "en": "no one",
+   "pos": "pron",
+   "level": "A1+",
+   "ru": "никто",
+   "senses": [
+    {
+     "pos": "pron",
+     "def": "Used in contrast to anyone, someone or everyone: not one person; nobody",
+     "ru": "никто",
+     "ex": "We went to the store but no one was there."
+    },
+    {
+     "pos": "pron",
+     "def": "Used other than figuratively or idiomatically: see no, one",
+     "ru": null,
+     "ex": "No one athlete could pull off such a stunt!"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nobody",
+     "none",
+     "anyone",
+     "neither",
+     "anybody"
+    ],
+    "ant": [
+     "all",
+     "someone",
+     "everyone",
+     "anyone"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:August",
+   "en": "August",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "август",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the month following July and preceding September",
+     "ru": "август"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Aug"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "early August",
+     "in August",
+     "late August",
+     "since August"
+    ]
+   }
+  },
+  {
+   "key": "A1:November",
+   "en": "November",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "ноябрь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the month following October and preceding December",
+     "ru": "ноябрь"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Nov"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "early November",
+     "in November",
+     "last November",
+     "late November"
+    ]
+   }
+  },
+  {
+   "key": "A1:worry",
+   "en": "worry",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "беспокойство; тревога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a strong feeling of anxiety",
+     "ru": "беспокойство; тревога",
+     "ex": "I'm afflicted by worry throughout the night."
+    },
+    {
+     "pos": "noun",
+     "def": "An instance or cause of such a feeling",
+     "ru": null,
+     "ex": "My main worry is that I'll miss the train."
+    },
+    {
+     "pos": "noun",
+     "def": "A person who causes worry",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be troubled; to give way to mental anxiety or doubt",
+     "ru": "беспокоиться; волноваться"
+    },
+    {
+     "pos": "verb",
+     "def": "disturb the peace of mind of; afflict with mental agitation or distress",
+     "ru": null,
+     "ex": "Your tone of voice worries me."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "concern",
+     "headache",
+     "vexation",
+     "care"
+    ],
+    "ant": [],
+    "fam": [
+     "worrying",
+     "worried",
+     "worrisome"
+    ],
+    "coll": [
+     "don't worry",
+     "worry line",
+     "worry about",
+     "little worried",
+     "bit worried",
+     "worry sick",
+     "big worry"
+    ]
+   }
+  },
+  {
+   "key": "A1:foreign",
+   "en": "foreign",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "иностранный; зарубежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Foreign means something that comes from a different place or country. Foreign people are known as foreigners",
+     "ru": "иностранный; зарубежный",
+     "ex": "foreign markets; foreign soil"
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or originating in or characteristic of another place or part of the world",
+     "ru": "иностранный; зарубежный",
+     "ex": "foreign car; foreign word; foreign citizen; foreign trade"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to a different nation",
+     "ru": "внешний; иностранный",
+     "ex": "foreign policy; foreign navies"
+    },
+    {
+     "pos": "adj",
+     "def": "Not characteristic of or naturally taken in by an organism or system",
+     "ru": "инородный",
+     "ex": "foreign body; foreign substance; foreign gene; foreign species"
+    },
+    {
+     "pos": "noun",
+     "def": "A foreigner: a person from another country",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An area of a community that lies outside the legal town or parish limits",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "abroad"
+    ],
+    "ant": [
+     "native",
+     "domestic"
+    ],
+    "fam": [
+     "foreignness",
+     "forex",
+     "foreigner"
+    ],
+    "coll": [
+     "foreign money",
+     "foreign national",
+     "foreign service",
+     "foreign country",
+     "foreign language",
+     "foreign students",
+     "foreign tourists",
+     "foreign policy",
+     "foreign trade",
+     "foreign affairs",
+     "foreign accent",
+     "foreign travel"
+    ]
+   }
+  },
+  {
+   "key": "A1:December",
+   "en": "December",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "декабрь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the last (12th) month of the year",
+     "ru": "декабрь"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Dec"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "early December",
+     "in December",
+     "last December",
+     "late December"
+    ]
+   }
+  },
+  {
+   "key": "A1:interview",
+   "en": "interview",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "интервью; собеседование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the questioning of a person ; often conducted by journalists",
+     "ru": "интервью; собеседование",
+     "ex": "The reporter gave the witness an interview."
+    },
+    {
+     "pos": "noun",
+     "def": "A formal meeting, in person, for the assessment of a candidate or applicant",
+     "ru": "интервью; собеседование",
+     "ex": "It was a dreadful interview; I have no hope of getting the job."
+    },
+    {
+     "pos": "noun",
+     "def": "Any face-to-face meeting, especially of an official or adversarial nature",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An audition",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When you interview someone, you give them an interview. That is you formally ask the person questions",
+     "ru": "опрашивать; интервьюировать",
+     "ex": "He interviewed the witness."
+    },
+    {
+     "pos": "verb",
+     "def": "To be interviewed; to attend an interview",
+     "ru": null,
+     "ex": "She always interviews well."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "interviewee",
+     "view",
+     "interviewer"
+    ],
+    "coll": [
+     "job interview",
+     "TV interview"
+    ]
+   }
+  },
+  {
+   "key": "A1:February",
+   "en": "February",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "февраль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the month following January and preceding March",
+     "ru": "февраль"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Feb"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "early February",
+     "in February",
+     "last February",
+     "late February"
+    ]
+   }
+  },
+  {
+   "key": "A1:field",
+   "en": "field",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "поле; луг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A field is an open area of land that can be used for many different things, from sports to crop-growing",
+     "ru": "поле; луг",
+     "ex": "There are several species of wild flowers growing in this field."
+    },
+    {
+     "pos": "noun",
+     "def": "A wide, open space that is used to grow crops or to hold farm animals, usually enclosed by a fence, hedge or other barrier",
+     "ru": "поле; пастбище",
+     "ex": "There were some cows grazing in a field."
+    },
+    {
+     "pos": "noun",
+     "def": "The open country near or belonging to a town or city",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An area reserved for playing a game or race with one’s physical force",
+     "ru": "поле",
+     "ex": "soccer field"
+    },
+    {
+     "pos": "verb",
+     "def": "play as a fielder",
+     "ru": "отправить"
+    },
+    {
+     "pos": "verb",
+     "def": "If you field the team, you place them in the game",
+     "ru": "отправить",
+     "ex": "The away team fielded two new players and the second-choice goalkeeper."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bit field",
+     "field day",
+     "field gun",
+     "field hut",
+     "soccer field",
+     "football field",
+     "field trip",
+     "a level playing field",
+     "vector field",
+     "hop field"
+    ]
+   }
+  }
+ ]
+}

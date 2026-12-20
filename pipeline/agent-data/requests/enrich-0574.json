@@ -1,0 +1,691 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:semiconductor",
+   "en": "semiconductor",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "полупроводник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substance with electrical properties intermediate between a good conductor and a good insulator",
+     "ru": "полупроводник",
+     "ex": "Integrated circuits are made from semiconductors, especially silicon."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:adulthood",
+   "en": "adulthood",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "зрелость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The time period of a person's majority, following puberty and lasting until death",
+     "ru": "зрелость",
+     "ex": "The boy entered adulthood by undergoing a rite of passage."
+    },
+    {
+     "pos": "noun",
+     "def": "Adulthood is the state or condition of being an adult",
+     "ru": null,
+     "ex": "Adulthood enables us to survive in the wilderness."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "maturity"
+    ],
+    "ant": [
+     "childhood",
+     "adolescence",
+     "boyhood"
+    ],
+    "fam": [
+     "adult"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:symmetry",
+   "en": "symmetry",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "симметрия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Exact correspondence on either side of a dividing line, plane, center or axis",
+     "ru": "симметрия"
+    },
+    {
+     "pos": "noun",
+     "def": "The satisfying arrangement of a balanced distribution of the elements of a whole",
+     "ru": "симметрия"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "balance",
+     "correspondence"
+    ],
+    "ant": [
+     "asymmetry"
+    ],
+    "fam": [
+     "symmetric",
+     "symmetrical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:upbeat",
+   "en": "upbeat",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "быстрый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having a fast pace, tempo, or beat",
+     "ru": "быстрый",
+     "ex": "The notes are easy, but it's an upbeat tune and should be played fairly quickly."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a positive, lively, or perky tone, attitude, etc",
+     "ru": "бодрый; жизнерадостный",
+     "ex": "Though he had bad news, he ended with an upbeat forecast for the future."
+    },
+    {
+     "pos": "noun",
+     "def": "An unaccented beat at the start of a musical phrase",
+     "ru": "затакт",
+     "ex": "The conductor said: I give you three beats for nothing and then you come in on the upbeat."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cheerful"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:jeopardy",
+   "en": "jeopardy",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "опасность; риск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jeopardy is a situation where there is a danger of loss, harm, or failure",
+     "ru": "опасность; риск",
+     "ex": "The poor condition of the vehicle put its occupants in constant jeopardy."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "peril",
+     "risk",
+     "hazard"
+    ],
+    "ant": [],
+    "fam": [
+     "jeopardize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:kink",
+   "en": "kink",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "проблема; препятствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a difficulty or flaw in a plan or operation",
+     "ru": "проблема; препятствие",
+     "ex": "They had planned to open another shop downtown, but their plan had a few kinks."
+    },
+    {
+     "pos": "noun",
+     "def": "A tight curl, twist, or bend in a length of rope, line, or other long cylindrical material, such as hair etc",
+     "ru": null,
+     "ex": "We couldn't get enough water to put out the fire because of a kink in the hose."
+    },
+    {
+     "pos": "noun",
+     "def": "A cramp or stiffness in a part of the nody, especially the neck or back",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An unusual or irrational notion; a whim; a caprice",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form a kink or twist",
+     "ru": "перегнуться; перекрутиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To laugh loudly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rick"
+    ],
+    "ant": [],
+    "fam": [
+     "kinky"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:terrestrial",
+   "en": "terrestrial",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "земной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or relating to the Earth or its (native) inhabitants",
+     "ru": "земной"
+    },
+    {
+     "pos": "adj",
+     "def": "operating or living or growing on land",
+     "ru": "наземный; сухопутный",
+     "ex": "a terrestrial plant"
+    },
+    {
+     "pos": "adj",
+     "def": "of this earth",
+     "ru": "земной"
+    },
+    {
+     "pos": "adj",
+     "def": "concerned with the world or worldly matters",
+     "ru": "светский"
+    },
+    {
+     "pos": "noun",
+     "def": "A ground-dwelling plant",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "earthly"
+    ],
+    "ant": [
+     "aquatic",
+     "amphibious"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:leukemia",
+   "en": "leukemia",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "лейкемия; лейкоз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A leukemia is any certain kind or type of cancer that affects the tissue that makes blood",
+     "ru": "лейкемия; лейкоз",
+     "ex": "The subjects suffered from lymphoblastic and myeloid leukemias."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:forcibly",
+   "en": "forcibly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "насильственно; принудительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something forcibly, you do it with force",
+     "ru": "насильственно; принудительно"
+    },
+    {
+     "pos": "adv",
+     "def": "in a forcible manner",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "forcible"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:audible",
+   "en": "audible",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "слышимый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is audible, it can be heard",
+     "ru": "слышимый"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of or an instance of changing the play at the line of scrimmage by yelling out a new one",
+     "ru": null,
+     "ex": "The audible changed the play to a run."
+    },
+    {
+     "pos": "verb",
+     "def": "To change the play at the line of scrimmage by yelling out a new one",
+     "ru": null,
+     "ex": "The quarterback audibled after seeing the defensive formation."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clear",
+     "vocal"
+    ],
+    "ant": [
+     "inaudible",
+     "quiet",
+     "silent"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:depleted",
+   "en": "depleted",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "истощенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Used up, expended; of which nothing is left",
+     "ru": "истощенный",
+     "ex": "The depleted aerosol can spray no more since there was no propellant left."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "low"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:psychotic",
+   "en": "psychotic",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "психотический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having psychosis. If you are psychotic you do not know what is real and what is imaginary because of mental illness",
+     "ru": "психотический"
+    },
+    {
+     "pos": "adj",
+     "def": "Out of control, bizarre, or crazy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person affected by psychosis",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "psychosis",
+     "antipsychotic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fleece",
+   "en": "fleece",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "шерсть; руно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Fleece is the wool of a sheep or any similar animal",
+     "ru": "шерсть; руно"
+    },
+    {
+     "pos": "noun",
+     "def": "Insulating skin with the wool attached",
+     "ru": "овчина"
+    },
+    {
+     "pos": "noun",
+     "def": "A textile similar to velvet, but with a longer pile that gives it a softness and a higher sheen",
+     "ru": "флис"
+    },
+    {
+     "pos": "noun",
+     "def": "An insulating wooly jacket",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cut off the fleece from (a sheep or other animal)",
+     "ru": "стричь овец",
+     "ex": "During spring shearing we have to fleece all the sheep in just a few days."
+    },
+    {
+     "pos": "verb",
+     "def": "If you fleece someone, you con or trick them out of money",
+     "ru": "обдирать; ободрать как липку"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tonic",
+   "en": "tonic",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "тоник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a medicine that strengthens and invigorates",
+     "ru": "тоник",
+     "ex": "We used to brew a tonic from a particular kind of root."
+    },
+    {
+     "pos": "noun",
+     "def": "Tonic water, a drink made with quinine that is used in cocktails",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The keynote of a song",
+     "ru": "тоника"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone or something that revitalises or reinvigorates",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Restorative; curative; or invigorating",
+     "ru": null,
+     "ex": "The arrival of the new members had a tonic effect on the team."
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the keynote of a song",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:childbirth",
+   "en": "childbirth",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "роды",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Childbirth is the process of giving birth to a child",
+     "ru": "роды"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "labour",
+     "delivery"
+    ],
+    "ant": [
+     "death"
+    ],
+    "fam": [
+     "child"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:solemn",
+   "en": "solemn",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "торжественный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Characterized by or performed with appropriate or great ceremony or formality",
+     "ru": "торжественный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to religious ceremonies and rites; (generally) religious in nature; sacred",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Deeply serious and sombre; grave",
+     "ru": "серьёзный"
+    },
+    {
+     "pos": "adj",
+     "def": "Inspiring serious feelings or thoughts; sombrely impressive",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "grave",
+     "sober",
+     "sedate"
+    ],
+    "ant": [],
+    "fam": [
+     "solemnity",
+     "solemnly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:foliage",
+   "en": "foliage",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "листва",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Foliage is the leaves of plants",
+     "ru": "листва"
+    },
+    {
+     "pos": "noun",
+     "def": "An architectural ornament representing foliage",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "leaf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:lifespan",
+   "en": "lifespan",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "продолжительность жизни",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person's lifespan – or that of any organism – is how long they live",
+     "ru": "продолжительность жизни",
+     "ex": "Some clams have lifespans far longer than those of human beings."
+    },
+    {
+     "pos": "noun",
+     "def": "The length of time for which something exists or is current, valid, or usable",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lifetime",
+     "life"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:etiquette",
+   "en": "etiquette",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "этикет; обычай",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Etiquette is the forms of polite behavior in society",
+     "ru": "этикет; обычай"
+    },
+    {
+     "pos": "noun",
+     "def": "The customary behavior of members of a profession, business, law, or sports team towards each other",
+     "ru": "обычай"
+    },
+    {
+     "pos": "noun",
+     "def": "A label used to indicate that a letter is to be sent by airmail",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:localized",
+   "en": "localized",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "локальный; ограниченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Limited to a particular area; in a local vicinity only",
+     "ru": "локальный",
+     "ex": "It's a localized phenomenon: it only happens around non-sceptics."
+    },
+    {
+     "pos": "adj",
+     "def": "Having undergone localization",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

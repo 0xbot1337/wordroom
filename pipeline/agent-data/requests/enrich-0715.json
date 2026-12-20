@@ -1,0 +1,684 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:financier",
+   "en": "financier",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "финансист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person skilled in large scale financial transactions",
+     "ru": "финансист"
+    },
+    {
+     "pos": "noun",
+     "def": "A company that does the same",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One charged with the administration of finance; an officer who administers the public revenue; a treasurer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light, spongy teacake, usually based on almond flour or flavoring",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To carry out financial transactions; to finance something",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "merchant",
+     "businessman",
+     "capitalist",
+     "businesswoman"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:emigration",
+   "en": "emigration",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эмиграция",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Emigration of people is to leave one's country or area to go live in another and to stay in the new place permanently",
+     "ru": "эмиграция"
+    },
+    {
+     "pos": "noun",
+     "def": "A body of emigrants; emigrants collectively",
+     "ru": null,
+     "ex": "the Irish emigration"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "immigration"
+    ],
+    "fam": [
+     "emigrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:beater",
+   "en": "beater",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "взбивалка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an implement for beating",
+     "ru": "взбивалка"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who drives game towards shooters in a hunting party, typically working in a group with other beaters",
+     "ru": "загонщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A beater is a person or thing that beats",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An old or dilapidated automobile",
+     "ru": "развалюха"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "beat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:toot",
+   "en": "toot",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гудок; свист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A toot is the noise of a horn or whistle",
+     "ru": "гудок; свист",
+     "ex": "He gave a little toot of the horn, to get their attention."
+    },
+    {
+     "pos": "noun",
+     "def": "Rubbish; tat",
+     "ru": null,
+     "ex": "I'm not paying fifty pounds for this load of old toot!"
+    },
+    {
+     "pos": "noun",
+     "def": "A spree of drunkenness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A message on the social networking software Mastodon",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stand out, or be prominent",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To peep; to look narrowly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:plethora",
+   "en": "plethora",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "изобилие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plethora of something is a large amount or number of that thing, especially when that amount is excessive",
+     "ru": "изобилие",
+     "ex": "The menu offers a plethora of cuisines from around the world."
+    },
+    {
+     "pos": "noun",
+     "def": "Excess of blood in the skin, especially in the face and especially chronically",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "embarrassment",
+     "myriad",
+     "glut"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:insulate",
+   "en": "insulate",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "изолировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you insulate something, you separate it from others to prevent the transfer of electricity or heat",
+     "ru": "изолировать",
+     "ex": "Ceramic can be used to insulate power lines."
+    },
+    {
+     "pos": "verb",
+     "def": "To separate, detach, or isolate",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of pollen or spores, with superficial ornamentation grouped in circular or polygonal areas separated by grooves",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "isolate"
+    ],
+    "ant": [],
+    "fam": [
+     "insulation",
+     "insulator"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rudder",
+   "en": "rudder",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "руль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rudder is a blade underwater that is used to steer a ship or boat",
+     "ru": "руль"
+    },
+    {
+     "pos": "noun",
+     "def": "A rudder is a part of the vertical stabilizer of an aircraft",
+     "ru": "руль направления; руль поворота"
+    },
+    {
+     "pos": "noun",
+     "def": "A riddle or sieve",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The tail of an otter",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:inorganic",
+   "en": "inorganic",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "неорганический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to a compound that does not contain carbon",
+     "ru": "неорганический"
+    },
+    {
+     "pos": "adj",
+     "def": "That does not originate in a living organism",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not generated by the ranking algorithms of a search engine, but deliberately by promotional techniques",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An inorganic compound",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "organic"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:josh",
+   "en": "josh",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "подшучивать; разыгрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "be silly or tease one another",
+     "ru": "подшучивать; разыгрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make or exchange good-natured jokes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of good-natured banter",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "kid",
+     "jolly",
+     "banter",
+     "chaff"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:embankment",
+   "en": "embankment",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "насыпь; дамба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a long artificial mound of stone or earth; built to hold back water or to support a road or as protection",
+     "ru": "насыпь"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hemorrhage",
+   "en": "hemorrhage",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кровоизлияние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Hemorrhage is the heavy loss of blood from a person's body",
+     "ru": "кровоизлияние",
+     "ex": "We got news that he died of a hemorrhage."
+    },
+    {
+     "pos": "noun",
+     "def": "A hemorrhage is the sudden loss of something",
+     "ru": null,
+     "ex": "the fiscal hemorrhage that has resulted from financial globalization"
+    },
+    {
+     "pos": "verb",
+     "def": "When a person hemorrhages, they bleed a lot",
+     "ru": null,
+     "ex": "The patient is hemorrhaging!"
+    },
+    {
+     "pos": "verb",
+     "def": "To lose (something) in copious and detrimental quantities",
+     "ru": null,
+     "ex": "The company hemorrhaged money until eventually it went bankrupt."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "bleeding",
+     "haemorrhage",
+     "bleed"
+    ],
+    "ant": [],
+    "fam": [
+     "hemorrhagic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:firmware",
+   "en": "firmware",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "прошивка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Firmware is the software that is permanently programmed into an electronic device",
+     "ru": "прошивка"
+    },
+    {
+     "pos": "noun",
+     "def": "Software that is intended for such embedded computer applications",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grouse",
+   "en": "grouse",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "рябчик; тетерев",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "flesh of any of various grouse of the family Tetraonidae; usually roasted; flesh too dry to broil",
+     "ru": "рябчик; тетерев"
+    },
+    {
+     "pos": "noun",
+     "def": "The flesh or meat of this bird eaten as food",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cause for complaint; a grumble",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "hunt grouse",
+     "ru": "ворчать"
+    },
+    {
+     "pos": "verb",
+     "def": "complain",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:grocer",
+   "en": "grocer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бакалейщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A grocer is a person who sells groceries (foodstuffs and household items) retail from a grocery",
+     "ru": "бакалейщик"
+    },
+    {
+     "pos": "noun",
+     "def": "A retail store that sells groceries, a grocery store",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To sell groceries; to act as a grocer",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:clientele",
+   "en": "clientele",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "клиентура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The body or class of people who frequent an establishment or purchase a service",
+     "ru": "клиентура",
+     "ex": "Helen's clientele encompasses a broad range of different ages, races and social statuses."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "business",
+     "patronage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:quark",
+   "en": "quark",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "творог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "fresh unripened cheese of a smooth texture made from pasteurized milk, a starter, and rennet",
+     "ru": "творог"
+    },
+    {
+     "pos": "noun",
+     "def": "In the Standard Model, a quark is a tiny particle which makes up protons and neutrons",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The black-crowned night heron (Nycticorax nycticorax)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An integer that uniquely identifies a text string",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ace"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:adoptive",
+   "en": "adoptive",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "приёмный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Related through adoption",
+     "ru": "приёмный",
+     "ex": "My adoptive parents recently got to know my biological parents."
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to adoption",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "biological"
+    ],
+    "fam": [
+     "adopt"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:freelancer",
+   "en": "freelancer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "фрилансер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A freelancer is someone who freelances",
+     "ru": "фрилансер"
+    },
+    {
+     "pos": "noun",
+     "def": "One who performs duties outside of the chain of command and SOPs",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "independent",
+     "freelance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:airbag",
+   "en": "airbag",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "подушка безопасности",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A protective system in automobiles in which when a crash occurs, a bag containing nitrogen, formed by the explosive decomposition of sodium azide",
+     "ru": "подушка безопасности"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar inflated bag used in performing stunts, or for lifting objects in firefighting, etc",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yellowish",
+   "en": "yellowish",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "желтоватый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is yellowish it is a color that is like yellow but is not yellow",
+     "ru": "желтоватый"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "yellow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,643 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:deformed",
+   "en": "deformed",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "деформированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Unusual of shape; misshapen",
+     "ru": "деформированный"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "distorted"
+    ],
+    "ant": [],
+    "fam": [
+     "deformity"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:wearer",
+   "en": "wearer",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "носитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who wears",
+     "ru": "носитель",
+     "ex": "On Saint Patrick's day I put on my green shirt and join the wearers of the green."
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wear"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:spiderman",
+   "en": "spiderman",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "верхолаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A steeplejack",
+     "ru": "верхолаз"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "jack"
+    ],
+    "ant": [],
+    "fam": [
+     "spider"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:elixir",
+   "en": "elixir",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "эликсир",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A liquid which converts lead to gold",
+     "ru": "эликсир"
+    },
+    {
+     "pos": "noun",
+     "def": "a substance believed to cure all ills",
+     "ru": "эликсир; панацея"
+    },
+    {
+     "pos": "noun",
+     "def": "a sweet flavored liquid used in compounding medicines to be taken by mouth in order to mask an unpleasant taste",
+     "ru": "эликсир"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:rosary",
+   "en": "rosary",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "чётки",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a string of beads used in counting prayers (especially by Catholics)",
+     "ru": "чётки"
+    },
+    {
+     "pos": "noun",
+     "def": "A Roman Catholic devotion involving the repetition of a series of Marian prayers, usually 5, 15, or 20 decades of \"Hail Marys\"",
+     "ru": "розарий"
+    },
+    {
+     "pos": "noun",
+     "def": "A series or collection of thoughts, literary pieces, etc. intended for similar contemplation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rose garden",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bombshell",
+   "en": "bombshell",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бомба",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bombshell is a bomb or artillery shell that is designed to explode on impact",
+     "ru": "бомба"
+    },
+    {
+     "pos": "noun",
+     "def": "A bombshell is a person who is very attractive",
+     "ru": null,
+     "ex": "Diana Dors, the 1950s blonde bombshell"
+    },
+    {
+     "pos": "noun",
+     "def": "a shocking surprise",
+     "ru": "бомба; сенсация"
+    },
+    {
+     "pos": "noun",
+     "def": "An attractive contestant introduced midway through a dating reality show as a disruptive challenger or game changer",
+     "ru": null,
+     "ex": "This week, a hot new bombshell enters the villa."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bomb"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bein",
+   "en": "bein",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "удобный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is bein, he is wealthy",
+     "ru": "удобный"
+    },
+    {
+     "pos": "adj",
+     "def": "Well provided; comfortable; cosy",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To render or make comfortable",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To dry",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "Comfortably",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:iodine",
+   "en": "iodine",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "йод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An element with the atomic number 53 and the symbol I",
+     "ru": "йод"
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of antiseptic",
+     "ru": "раствор йода; иод"
+    },
+    {
+     "pos": "verb",
+     "def": "to treat with iodine",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:unquestionably",
+   "en": "unquestionably",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "бесспорно; несомненно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "without question and beyond doubt",
+     "ru": "бесспорно; несомненно"
+    },
+    {
+     "pos": "adv",
+     "def": "OK, right-on",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "unquestionable",
+     "question"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:uniformly",
+   "en": "uniformly",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "равномерно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done uniformly, it is done in a uniform manner",
+     "ru": "равномерно"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "uniform"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:functionally",
+   "en": "functionally",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "функционально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a functional manner",
+     "ru": "функционально"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "functional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:expend",
+   "en": "expend",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "расходовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you expend energy, effort, resources, etc. on something, you use them for that purpose",
+     "ru": "расходовать"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "drop",
+     "spend"
+    ],
+    "ant": [],
+    "fam": [
+     "expenditure",
+     "expensive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bleep",
+   "en": "bleep",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "запикивать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To edit out inappropriate spoken language in a broadcast by replacing offending words with bleeps",
+     "ru": "запикивать"
+    },
+    {
+     "pos": "verb",
+     "def": "To emit one or more bleeps",
+     "ru": null,
+     "ex": "The robot bleeped to acknowledge its new instructions."
+    },
+    {
+     "pos": "verb",
+     "def": "To contact someone by pager",
+     "ru": null,
+     "ex": "If his condition gets any worse, please bleep the registrar on call."
+    },
+    {
+     "pos": "noun",
+     "def": "A brief high-pitched sound, as from some electronic device",
+     "ru": "писк"
+    },
+    {
+     "pos": "noun",
+     "def": "A general euphemism for any expletive",
+     "ru": null,
+     "ex": "What the bleep are you doing?"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "blip"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sampler",
+   "en": "sampler",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "семплер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device that takes samples",
+     "ru": "семплер"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of needlework embroidered with a variety of designs",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone whose job is to take samples",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A representative selection of a larger group",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "sample"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:burnout",
+   "en": "burnout",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "выгорание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person who has the experience of long-term exhaustion and diminished interest",
+     "ru": "выгорание",
+     "ex": "Ten years of this soul-sucking job would turn any ambitious young person into a burnout."
+    },
+    {
+     "pos": "noun",
+     "def": "The experience of long-term exhaustion and diminished interest, especially in one's career",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A feeling of being overwhelmed and exhausted from stress and overwork, rendering one cynical, uncaring or depression",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The failure of an electrical device, usually through overheating due to the application of excessive power",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "exhaustion"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:overuse",
+   "en": "overuse",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "злоупотреблять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "make use of too often or too extensively",
+     "ru": "злоупотреблять"
+    },
+    {
+     "pos": "noun",
+     "def": "Excessive use of something is referred to as overuse",
+     "ru": "злоупотребление"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "overdrive",
+     "overwork"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:henchman",
+   "en": "henchman",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сторонник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A henchman is a loyal follower or subordinate who is usually prepared to do violent things",
+     "ru": "сторонник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who supports a political figure chiefly out of selfish interests",
+     "ru": "сторонник; приспешник"
+    },
+    {
+     "pos": "noun",
+     "def": "An assistant member of a criminal gang",
+     "ru": "шестёрка; мальчик на побегушках"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:yak",
+   "en": "yak",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "як",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ox-like mammal native to the Himalayas, Mongolia, Myanmar, and Tibet with dark, long, and silky hair, a horse-like tail, and a full, bushy mane",
+     "ru": "як"
+    },
+    {
+     "pos": "noun",
+     "def": "a traditional Korean flute used in court music",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "chatter",
+     "cackle"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:improv",
+   "en": "improv",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "импровизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A form of live entertainment characterized by improvisation and interaction with the audience",
+     "ru": "импровизация",
+     "ex": "She got her start doing improv at The Second City."
+    },
+    {
+     "pos": "noun",
+     "def": "Improvisation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform improv",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:abstinence",
+   "en": "abstinence",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "воздержание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "act or practice of refraining from indulging an appetite",
+     "ru": "воздержание"
+    },
+    {
+     "pos": "noun",
+     "def": "the trait of abstaining (especially from alcohol)",
+     "ru": "воздержание; трезвенность"
+    },
+    {
+     "pos": "noun",
+     "def": "The practice of self-denial; self-restraint; forbearance from anything",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Delay of spending to accrue capital",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "abstention"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

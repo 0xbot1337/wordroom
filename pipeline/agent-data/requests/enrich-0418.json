@@ -1,0 +1,699 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:thermometer",
+   "en": "thermometer",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "термометр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A thermometer is an instrument that is used to find the temperature of something",
+     "ru": "термометр"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diligent",
+   "en": "diligent",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "прилежный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A diligent person is someone who is extremely focused and hard-working",
+     "ru": "прилежный",
+     "ex": "Scientists are very diligent in their work."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "negligent"
+    ],
+    "fam": [
+     "diligence"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:recruitment",
+   "en": "recruitment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "вербовка; набор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Recruitment is the act or process of recruiting people into the company or organization",
+     "ru": "вербовка; набор"
+    },
+    {
+     "pos": "noun",
+     "def": "A style or process of recruiting",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The addition of new adult or breeding-age individuals (recruits) to a population",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The full aeration of a lung",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "recruit"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:insulin",
+   "en": "insulin",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "инсулин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A polypeptide hormone that regulates carbohydrate metabolism (in various animals including humans)",
+     "ru": "инсулин",
+     "ex": "Mommy said that Grandma's diabetes happened because her body stopped making its own insulin."
+    },
+    {
+     "pos": "noun",
+     "def": "Any exogenous preparation of this hormone for use as a medication",
+     "ru": null,
+     "ex": "The advent of insulin in the mid-20th century changed the lives of millions of people with diabetes."
+    },
+    {
+     "pos": "noun",
+     "def": "Any exogenous preparation of this hormone or its analogues for use as a medication",
+     "ru": null,
+     "ex": "A: What kind of insulin do you take? B: I use basal-bolus therapy, which in my case involves glargine and lispro."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cavalry",
+   "en": "cavalry",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кавалерия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Cavalry is the military arm of service that fights while riding horses",
+     "ru": "кавалерия"
+    },
+    {
+     "pos": "noun",
+     "def": "A cavalry is a single unit of the military arm",
+     "ru": "кавалерист"
+    },
+    {
+     "pos": "noun",
+     "def": "A source of rescue, especially in an emergency",
+     "ru": null,
+     "ex": "call in the cavalry"
+    },
+    {
+     "pos": "noun",
+     "def": "The branch of the military transported by fast light vehicles, also known as mechanized cavalry",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "horse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reproductive",
+   "en": "reproductive",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "воспроизводительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is reproductive is related to reproduction",
+     "ru": "воспроизводительный"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is reproductive is something that is capable of reproducing",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A reproductive organism (especially such as in an insect)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reproduce"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:definitive",
+   "en": "definitive",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "окончательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Determining finally, conclusive, decisive",
+     "ru": "окончательный",
+     "ex": "definitive vote"
+    },
+    {
+     "pos": "adj",
+     "def": "A definitive example of some type is the best of that type",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Limiting; determining",
+     "ru": null,
+     "ex": "a definitive word"
+    },
+    {
+     "pos": "adj",
+     "def": "Definite, authoritative and complete",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a word, such as a definite article or demonstrative pronoun, that defines or limits something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an ordinary postage stamp that is part of a series of all denominations or is reprinted as needed to meet demand",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "unequivocal"
+    ],
+    "ant": [],
+    "fam": [
+     "definitively"
+    ],
+    "coll": [
+     "definitive host"
+    ]
+   }
+  },
+  {
+   "key": "B2:purge",
+   "en": "purge",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "очищать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To purge an organization or an object means to clean it up of something bad",
+     "ru": "очищать",
+     "ex": "After the process, the machine purges the chamber before venting it to remove toxic gases."
+    },
+    {
+     "pos": "verb",
+     "def": "To free from sin, guilt, or burden",
+     "ru": "очистить; очищать"
+    },
+    {
+     "pos": "verb",
+     "def": "To remove by cleansing; to wash away",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To forcibly remove people by an organization",
+     "ru": "чистка",
+     "ex": "Cromwell had Colonel Pride purge Parliament of royalists who opposed Charles I's execution."
+    },
+    {
+     "pos": "noun",
+     "def": "An act or instance of purging",
+     "ru": "очистка; чистка"
+    },
+    {
+     "pos": "noun",
+     "def": "A forcible removal of people, for example, from political activity",
+     "ru": "чистка",
+     "ex": "Stalin liked to ensure that his purges were irreversible."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "rehabilitate"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:diva",
+   "en": "diva",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дива",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any female celebrity, usually a well known singer or actress",
+     "ru": "дива"
+    },
+    {
+     "pos": "noun",
+     "def": "One who amazes or stuns, especially in a confident and feminine manner; (by extension) a term of endearment",
+     "ru": null,
+     "ex": "Who is this DIVA 💜?"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:upwards",
+   "en": "upwards",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "вверх",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "To a higher figure or amount",
+     "ru": "вверх",
+     "ex": "Prices are moving steadily upwards."
+    },
+    {
+     "pos": "adv",
+     "def": "spatially or metaphorically from a lower to a higher position",
+     "ru": null,
+     "ex": "look upwards"
+    },
+    {
+     "pos": "adv",
+     "def": "Towards something which is higher in order, larger, superior etc",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "to a later time",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "upward"
+    ],
+    "ant": [
+     "downwards",
+     "down",
+     "downward"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:whereby",
+   "en": "whereby",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "при помощи",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "By which",
+     "ru": "при помощи"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "where"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scanner",
+   "en": "scanner",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сканер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scanner is a person or device that scans things",
+     "ru": "сканер",
+     "ex": "He put the picture in the scanner, then e-mailed a copy of it to his family."
+    },
+    {
+     "pos": "noun",
+     "def": "One who scans",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device which uses radiation (ultrasound, X-ray, etc.) to generate images of tissue or surfaces for diagnostic purposes",
+     "ru": "сканер"
+    },
+    {
+     "pos": "noun",
+     "def": "A device which scans barcodes or QR codes for the purpose of charging a customer, performing a price check or enquiry, printing a price label or sticker",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "scan"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:redesign",
+   "en": "redesign",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "редизайн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plan for making changes to the structure and functions of an artifact, building or system so as to better serve the purpose of the original design",
+     "ru": "редизайн"
+    },
+    {
+     "pos": "verb",
+     "def": "To lay out or plan a new version of something previously laid out or planned",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:remnant",
+   "en": "remnant",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "остаток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A remnant is the small part of something that is left after the rest is removed. Something left over",
+     "ru": "остаток",
+     "ex": "The remnants of the Neanderthal race mixed with members of Homo sapiens."
+    },
+    {
+     "pos": "noun",
+     "def": "The remaining fabric at the end of the bolt",
+     "ru": "остаток; обрезок",
+     "ex": "Usually not enough to make an entire project by itself, remnants of several fabrics can be used to make quilts."
+    },
+    {
+     "pos": "noun",
+     "def": "An unsold end of piece goods, as cloth, ribbons, carpets, etc",
+     "ru": "остаток",
+     "ex": "All the remnants were sold in the flea market."
+    },
+    {
+     "pos": "noun",
+     "def": "The passionate, influential minority of radicals in a faction or party",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "leftover",
+     "remainder",
+     "residue",
+     "relic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:severity",
+   "en": "severity",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "строгость; суровость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The severity of something is the condition of how severe the situation is",
+     "ru": "строгость; суровость"
+    },
+    {
+     "pos": "noun",
+     "def": "The degree of something undesirable; badness or seriousness",
+     "ru": null,
+     "ex": "The severity of the offence merits a long prison sentence."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "severe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:misuse",
+   "en": "misuse",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "злоупотреблять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you misuse something, you use it incorrectly",
+     "ru": "злоупотреблять"
+    },
+    {
+     "pos": "verb",
+     "def": "To abuse or mistreat (something or someone)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A misuse is an incorrect use of something",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:adapter",
+   "en": "adapter",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "адаптер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An adapter is a device that allows two different standards to work together",
+     "ru": "адаптер",
+     "ex": "We bought adapters to use our three-prong plugs in the two-prong, unpolarized outlets of the old house."
+    },
+    {
+     "pos": "noun",
+     "def": "Specifically, a device that permits two or more plugs to be used at a single electrical power point",
+     "ru": null,
+     "ex": "The wall outlet sprouted an electrical monstrosity of adapters plugged into adapters that sparked ominously."
+    },
+    {
+     "pos": "noun",
+     "def": "An adapter is a person who changes or changes something to suit a new situation",
+     "ru": null,
+     "ex": "He was an able adapter, and could easily adjust to the differences when the company changed ownership."
+    },
+    {
+     "pos": "noun",
+     "def": "One who adapts a thing, e.g. a play",
+     "ru": null,
+     "ex": "The critic gave rave reviews to the adapter of the ancient play, who worked to give the text more relevance to the modern day."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "adapt",
+     "adaptation",
+     "adaptive",
+     "adaptable",
+     "adaptability"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:clad",
+   "en": "clad",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "одетый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Wearing clothing or some other covering (for example, an armour) on the body; clothed, dressed",
+     "ru": "одетый"
+    },
+    {
+     "pos": "adj",
+     "def": "Covered, enveloped in, or surrounded by a cladding, or a specified material or substance",
+     "ru": "одетый; покрытый"
+    },
+    {
+     "pos": "adj",
+     "def": "Adorned, ornamented",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cover with a cladding or another material (for example, insulation)",
+     "ru": "одевать"
+    },
+    {
+     "pos": "verb",
+     "def": "To imbue (with a specified quality); to envelop or surround",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "bare"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:atop",
+   "en": "atop",
+   "pos": "prep",
+   "level": "B2+",
+   "ru": "наверху",
+   "senses": [
+    {
+     "pos": "prep",
+     "def": "On the top of",
+     "ru": "наверху",
+     "ex": "He sat atop the mountain, waiting for the end of the world."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:dune",
+   "en": "dune",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дюна",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A dune is a hill of sand that was piled up by the wind",
+     "ru": "дюна"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "dyke"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

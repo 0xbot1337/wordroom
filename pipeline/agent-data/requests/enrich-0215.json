@@ -1,0 +1,891 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:thunder",
+   "en": "thunder",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гром; грохот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Thunder is the sound made by lightning",
+     "ru": "гром; грохот",
+     "ex": "Thunder is preceded by lightning."
+    },
+    {
+     "pos": "noun",
+     "def": "a deep prolonged loud noise",
+     "ru": "гром; грохот",
+     "ex": "Off in the distance, he heard the thunder of hoofbeats, signalling a stampede."
+    },
+    {
+     "pos": "noun",
+     "def": "An alarming or startling threat or denunciation",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make a loud noise like thunder",
+     "ru": "греметь; грохотать",
+     "ex": "The train thundered along the tracks."
+    },
+    {
+     "pos": "verb",
+     "def": "To produce thunder; to sound, rattle, or roar, as a discharge of atmospheric electricity",
+     "ru": null,
+     "ex": "It thundered continuously."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "boom",
+     "roaring",
+     "roar"
+    ],
+    "ant": [
+     "silence"
+    ],
+    "fam": [
+     "thunderous",
+     "thundery",
+     "thunderstorm",
+     "thunderbolt",
+     "thunderbird",
+     "thunderclap"
+    ],
+    "coll": [
+     "thunder mug",
+     "thunder snake",
+     "thunder lizard"
+    ]
+   }
+  },
+  {
+   "key": "B1:blush",
+   "en": "blush",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "покраснение; краснеть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "sudden reddening of the face",
+     "ru": "покраснение"
+    },
+    {
+     "pos": "noun",
+     "def": "A blush is a type of makeup that is used to redden the cheeks",
+     "ru": "румяна"
+    },
+    {
+     "pos": "noun",
+     "def": "A glow; a flush of colour, especially pink or red",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The collective noun for a group of boys",
+     "ru": null,
+     "ex": "a blush of boys"
+    },
+    {
+     "pos": "verb",
+     "def": "If you blush, your face becomes red, especially when you are shy, excited, or embarrassed",
+     "ru": "краснеть; покраснеть",
+     "ex": "The love scene made him blush to the roots of his hair / to the tips of his ears."
+    },
+    {
+     "pos": "verb",
+     "def": "If something blushes, it is becoming pink or light red",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "flush",
+     "bloom",
+     "rouge"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "at first blush"
+    ]
+   }
+  },
+  {
+   "key": "B1:collar",
+   "en": "collar",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "воротник; ворот",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A circular piece of fabric that is put around the neck of an animal",
+     "ru": "воротник; ворот"
+    },
+    {
+     "pos": "noun",
+     "def": "A similar detachable item",
+     "ru": "воротник"
+    },
+    {
+     "pos": "noun",
+     "def": "A decorative band or other fabric around the neckline",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A chain worn around the neck",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To put a collar on someone or something",
+     "ru": null,
+     "ex": "Collar and leash aggressive dogs."
+    },
+    {
+     "pos": "verb",
+     "def": "seize by the neck or collar",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "collarbone"
+    ],
+    "coll": [
+     "dog collar",
+     "collar cell",
+     "iron collar",
+     "shoe collar",
+     "flea collar"
+    ]
+   }
+  },
+  {
+   "key": "B1:nucleus",
+   "en": "nucleus",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ядро",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nucleus is the central part of something, such as a cell or an atom",
+     "ru": "ядро",
+     "ex": "This collection will form the nucleus of a new library."
+    },
+    {
+     "pos": "noun",
+     "def": "The core, central part of something, around which other elements are assembled",
+     "ru": "центр; ядро"
+    },
+    {
+     "pos": "noun",
+     "def": "the positively charged dense center of an atom",
+     "ru": "ядро"
+    },
+    {
+     "pos": "noun",
+     "def": "A large membrane-enclosed organelle found in eukaryotic cells which contains genetic material",
+     "ru": "ядро"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "nuclear",
+     "nucleotide"
+    ],
+    "coll": [
+     "red nucleus",
+     "ice nucleus",
+     "cell nucleus",
+     "sentence nucleus"
+    ]
+   }
+  },
+  {
+   "key": "B1:pale",
+   "en": "pale",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "бледный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or something is pale, then their color is very light",
+     "ru": "бледный",
+     "ex": "I have pale yellow wallpaper."
+    },
+    {
+     "pos": "adj",
+     "def": "Having a pallor ",
+     "ru": null,
+     "ex": "His face turned pale after hearing about his mother's death."
+    },
+    {
+     "pos": "adj",
+     "def": "Feeble, faint",
+     "ru": null,
+     "ex": "He is but a pale shadow of his former self."
+    },
+    {
+     "pos": "noun",
+     "def": "A pale is a wooden stake",
+     "ru": "кол; штакет"
+    },
+    {
+     "pos": "noun",
+     "def": "Limits, bounds (especially before of)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become insignificant",
+     "ru": "бледнеть; побледнеть"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wan"
+    ],
+    "ant": [],
+    "fam": [
+     "paleness"
+    ],
+    "coll": [
+     "pale blue",
+     "turn pale",
+     "pale green",
+     "pale face",
+     "pale skin",
+     "pale yellow",
+     "beyond the pale"
+    ]
+   }
+  },
+  {
+   "key": "B1:patience",
+   "en": "patience",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "терпение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If someone has patience, they can wait without feeling upset",
+     "ru": "терпение",
+     "ex": "Musical perfection requires practice and a lot of patience."
+    },
+    {
+     "pos": "noun",
+     "def": "a card game played by one person",
+     "ru": "пасьянс"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "solitaire",
+     "forbearance",
+     "longanimity",
+     "restraint",
+     "resignation",
+     "endurance"
+    ],
+    "ant": [
+     "impatience",
+     "anger",
+     "militancy"
+    ],
+    "fam": [
+     "patient"
+    ],
+    "coll": [
+     "lose patience",
+     "great patience",
+     "infinite patience"
+    ]
+   }
+  },
+  {
+   "key": "B1:peanut",
+   "en": "peanut",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "арахис; земляной орех",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A peanut is a type of legume that looks like a nut",
+     "ru": "арахис; земляной орех",
+     "ex": "He always liked eating peanuts along with tea before biscuits came into his life."
+    },
+    {
+     "pos": "noun",
+     "def": "See peanuts (“very small amount”)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pull on somebody's tie as a prank, causing the knot to tighten",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "goober",
+     "goober pea"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "peanut butter",
+     "peanut shell",
+     "peanut allergy"
+    ]
+   }
+  },
+  {
+   "key": "A2:frightening",
+   "en": "frightening",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "пугающий; страшный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is frightening, it causes fear, it is scary",
+     "ru": "пугающий; страшный",
+     "ex": "Riding the rollercoaster was a frightening experience."
+    },
+    {
+     "pos": "adj",
+     "def": "Awful, terrible, very bad",
+     "ru": "страшный; ужасный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "awful",
+     "horrific",
+     "dreadful",
+     "fearful",
+     "terrible",
+     "dire"
+    ],
+    "ant": [],
+    "fam": [
+     "frighten",
+     "frighteningly"
+    ],
+    "coll": [
+     "frightening news",
+     "frightening sound",
+     "frightening experience",
+     "frightening prospect"
+    ]
+   }
+  },
+  {
+   "key": "B1:swimmer",
+   "en": "swimmer",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пловец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A swimmer is someone who swims or has the ability to swim",
+     "ru": "пловец"
+    },
+    {
+     "pos": "noun",
+     "def": "A protuberance on the leg of a horse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A webfooted aquatic bird",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A Norfolk dumpling",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "swim"
+    ],
+    "coll": [
+     "good swimmer",
+     "strong swimmer",
+     "olympic swimmer"
+    ]
+   }
+  },
+  {
+   "key": "B1:mosquito",
+   "en": "mosquito",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "комар",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mosquito is a flying insect that is known for stinging animals and humans to suck their blood",
+     "ru": "комар"
+    },
+    {
+     "pos": "verb",
+     "def": "To fly close to the ground, seemingly without a course",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "mosquito bite",
+     "mosquito net"
+    ]
+   }
+  },
+  {
+   "key": "B1:unlucky",
+   "en": "unlucky",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "несчастливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having or bringing misfortune",
+     "ru": "несчастливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Inauspicious",
+     "ru": "зловещий; неблагоприятный"
+    },
+    {
+     "pos": "adj",
+     "def": "An unlucky person is someone who has bad luck",
+     "ru": "невезучий; неудачливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Bringing ill luck",
+     "ru": "недобрый; несчастливый"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "lucky"
+    ],
+    "fam": [],
+    "coll": [
+     "unlucky for some",
+     "unlucky break"
+    ]
+   }
+  },
+  {
+   "key": "B1:fluent",
+   "en": "fluent",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "беглый; свободный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Someone who is fluent in a language can speak it confidently and accurately",
+     "ru": "беглый; свободный",
+     "ex": "She's fluent in French."
+    },
+    {
+     "pos": "adj",
+     "def": "That flows; flowing, liquid",
+     "ru": null,
+     "ex": "fluent handwriting"
+    },
+    {
+     "pos": "adj",
+     "def": "Being or relating to a fluent interface",
+     "ru": null,
+     "ex": "The payment processor offers a fluent API."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "fluid",
+     "smooth",
+     "liquid"
+    ],
+    "ant": [
+     "laborious"
+    ],
+    "fam": [
+     "fluency"
+    ],
+    "coll": [
+     "fluent interface",
+     "socially fluent",
+     "fluent speaker"
+    ]
+   }
+  },
+  {
+   "key": "B1:saint",
+   "en": "saint",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "святой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person with similarly overwhelming positive qualities; one who does good",
+     "ru": "святой",
+     "ex": "Dorothy Day was a living saint."
+    },
+    {
+     "pos": "noun",
+     "def": "A saint is a religious person who has done such good things, that after their death they have a special place in heaven",
+     "ru": null,
+     "ex": "The Roman Catholic Church proclaimed Kateri Tekakwitha a saint in 2012."
+    },
+    {
+     "pos": "noun",
+     "def": "One of the blessed in heaven",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A Christian; a faithful believer in the present world",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "saintly"
+    ],
+    "coll": [
+     "patron saint"
+    ]
+   }
+  },
+  {
+   "key": "B2:authorized",
+   "en": "authorized",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "уполномоченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Explicitly allowed",
+     "ru": "уполномоченный",
+     "ex": "authorized access"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "authorised",
+     "authoritative",
+     "allowed"
+    ],
+    "ant": [
+     "unauthorized"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:overview",
+   "en": "overview",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "обозрение; обзор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An overview is a brief summary of an event",
+     "ru": "обозрение; обзор"
+    },
+    {
+     "pos": "verb",
+     "def": "If you overview something, you engage in an overview to provide a brief summary",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "overview effect"
+    ]
+   }
+  },
+  {
+   "key": "B2:generator",
+   "en": "generator",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "генератор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A generator is a machine that makes electrical energy from mechanical energy",
+     "ru": "генератор"
+    },
+    {
+     "pos": "noun",
+     "def": "An apparatus in which vapour or gas is formed from a liquid or solid by means of heat or chemical process, as a steam boiler, gas retort etc",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The principal sound or sounds by which others are produced; the fundamental note or root of the common chord; -- see also generating tone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A subordinate piece of code which, given some initial parameters, will generate multiple output values on request",
+     "ru": "генератор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "generate"
+    ],
+    "coll": [
+     "character generator",
+     "gas generator",
+     "traffic generator",
+     "engine generator"
+    ]
+   }
+  },
+  {
+   "key": "B2:hmm",
+   "en": "hmm",
+   "pos": "interj",
+   "level": "B1",
+   "ru": "хм; гм",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "You use hmm when you are thinking about what to say or what to do",
+     "ru": "хм; гм",
+     "ex": "Hmm... that's an interesting idea."
+    },
+    {
+     "pos": "interj",
+     "def": "Indicates surprise or cluelessness; especially a response by a person who is questioned or addressed when not expecting it",
+     "ru": null,
+     "ex": "\"You there! Where are you going?\" \"Hmm? Oh, I just need to get a drink.\""
+    },
+    {
+     "pos": "interj",
+     "def": "A demand for an answer to a question",
+     "ru": null,
+     "ex": "Just where were you until 2 a.m.? Hmm?"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a thoughtful humming noise",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cylinder",
+   "en": "cylinder",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "цилиндр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A surface created by projecting a closed two-dimensional curve along an axis intersecting the plane of the curve",
+     "ru": "цилиндр"
+    },
+    {
+     "pos": "noun",
+     "def": "Any object in the form of a circular cylinder",
+     "ru": "цилиндр; валик"
+    },
+    {
+     "pos": "noun",
+     "def": "A cylindrical cavity or chamber in a mechanism, such as the counterpart to a piston found in a piston-driven engine",
+     "ru": "цилиндр"
+    },
+    {
+     "pos": "noun",
+     "def": "a solid bounded by a cylindrical surface and two parallel planes (the bases)",
+     "ru": "цилиндр"
+    },
+    {
+     "pos": "verb",
+     "def": "To calender; to press (paper, etc.) between rollers to make it glossy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cylindrical"
+    ],
+    "coll": [
+     "double cylinder",
+     "cylinder glass",
+     "cylinder block",
+     "engine cylinder"
+    ]
+   }
+  },
+  {
+   "key": "B2:historically",
+   "en": "historically",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "исторически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Historically means with reference to past events",
+     "ru": "исторически",
+     "ex": "Historically speaking, this company has always collected payment before starting work."
+    },
+    {
+     "pos": "adv",
+     "def": "Historically means in the past",
+     "ru": null,
+     "ex": "Historically, this company collected payment before starting work."
+    },
+    {
+     "pos": "adv",
+     "def": "To an unprecedented or extremely rare degree",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "historical",
+     "historic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:void",
+   "en": "void",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пустота; пустой",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A void is an empty space",
+     "ru": "пустота",
+     "ex": "Nobody has crossed the void since one man died trying three hundred years ago; it's high time we had another go."
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of adjacent vacancies inside a crystal lattice",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A pocket of vapour inside a fluid flow, created by cavitation",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An empty space between floors or walls, including false separations and planned gaps between a building and its facade",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is void, it is empty",
+     "ru": "пустой; порожний",
+     "ex": "Today's youth's brains are sucked void of common sense."
+    },
+    {
+     "pos": "adj",
+     "def": "Having no incumbent; unoccupied; said of offices etc",
+     "ru": "вакантный"
+    },
+    {
+     "pos": "verb",
+     "def": "If you void something, you make it invalid or worthless",
+     "ru": "аннулировать",
+     "ex": "He voided the check and returned it."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "nothingness",
+     "vacuum"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "legal void",
+     "urban void",
+     "void deck"
+    ]
+   }
+  }
+ ]
+}

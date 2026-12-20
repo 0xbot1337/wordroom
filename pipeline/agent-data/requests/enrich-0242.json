@@ -1,0 +1,937 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:distribute",
+   "en": "distribute",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "распространять; распределять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To supply to retail outlets",
+     "ru": "распространять; распределять",
+     "ex": "The agency distributes newspapers to local shops."
+    },
+    {
+     "pos": "verb",
+     "def": "When you distribute something, you divide it and give it out",
+     "ru": null,
+     "ex": "He distributed the bread amongst his followers."
+    },
+    {
+     "pos": "verb",
+     "def": "To deliver or pass out",
+     "ru": "раздавать; раздать",
+     "ex": "A network of children distributes flyers to every house."
+    },
+    {
+     "pos": "verb",
+     "def": "To scatter or spread",
+     "ru": "разбрасывать; разбросать",
+     "ex": "I raked the soil then distributed grass seed."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "allot",
+     "deal",
+     "administer",
+     "dispense",
+     "lot",
+     "divide"
+    ],
+    "ant": [
+     "gather",
+     "accumulate"
+    ],
+    "fam": [
+     "distribution",
+     "distributor",
+     "distributive",
+     "redistribute"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:abstract",
+   "en": "abstract",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "абстрактный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is abstract, it is not practical or realistic; it is not concrete; it is theoretical; it is vague",
+     "ru": "абстрактный"
+    },
+    {
+     "pos": "adj",
+     "def": "Not concrete: conceptual, ideal",
+     "ru": null,
+     "ex": "Her new film is an abstract piece, combining elements of magic realism, flashbacks, and animation but with very little in terms of plot construction."
+    },
+    {
+     "pos": "adj",
+     "def": "If something is abstract, it does not have all of the facts; it is not factual",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is abstract, you cannot touch it, and it is difficult to imagine or think about",
+     "ru": null,
+     "ex": "The politician gave a somewhat abstract answer when asked about their plans to cut spending."
+    },
+    {
+     "pos": "verb",
+     "def": "If you abstract something, you separate it; you remove it",
+     "ru": "абстрагировать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you abstract something, you take it away from someone without permission; you steal it",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An abstract is a short text that tells you the main ideas of a longer text, especially of scientific papers; it is a summary of something longer",
+     "ru": "реферат; конспект"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "theoretical",
+     "conceptual",
+     "ideal",
+     "imaginary",
+     "intangible"
+    ],
+    "ant": [
+     "concrete",
+     "actual",
+     "empirical",
+     "corporeal"
+    ],
+    "fam": [
+     "abstraction"
+    ],
+    "coll": [
+     "abstract number",
+     "abstract music",
+     "abstract class",
+     "abstract idea",
+     "abstract art",
+     "abstract algebra",
+     "abstract noun"
+    ]
+   }
+  },
+  {
+   "key": "B1:strain",
+   "en": "strain",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "напряжение; нагрузка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "In biology, a particular species or type of animal or microbe",
+     "ru": "напряжение; нагрузка",
+     "ex": "They say this year's flu virus is a particularly virulent strain."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of straining, or the state of being strained",
+     "ru": "напряжение"
+    },
+    {
+     "pos": "noun",
+     "def": "Hereditary character, quality, tendency, or disposition",
+     "ru": null,
+     "ex": "There is a strain of madness in her family."
+    },
+    {
+     "pos": "noun",
+     "def": "Any sustained note or movement; a song; a distinct portion of an ode or other poem; also, the pervading note, or burden, of a song, poem, etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To force something or apply a force",
+     "ru": "напрягать; напрячь",
+     "ex": "to strain a rope; to strain the shrouds of a ship"
+    },
+    {
+     "pos": "verb",
+     "def": "To exert or struggle (to do something), especially to stretch (one's senses, faculties etc.) beyond what is normal or comfortable",
+     "ru": "растянуть; растягивать",
+     "ex": "Sitting in back, I strained to hear the speaker."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "strenuous",
+     "strainer",
+     "restrain"
+    ],
+    "coll": [
+     "strain gage",
+     "strain gauge",
+     "cotton strain",
+     "mental strain",
+     "strain yogurt"
+    ]
+   }
+  },
+  {
+   "key": "B1:academy",
+   "en": "academy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "академия; училище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a secondary school (usually private)",
+     "ru": "академия; училище"
+    },
+    {
+     "pos": "noun",
+     "def": "An academy is a place for special training, such as a military academy",
+     "ru": null,
+     "ex": "the military academy at West Point; a riding academy; the Academy of Music; a music academy; a language academy"
+    },
+    {
+     "pos": "noun",
+     "def": "an institution for the advancement of art or science or literature",
+     "ru": null,
+     "ex": "the French Academy; the American Academy of Arts and Sciences; academies of literature and philology"
+    },
+    {
+     "pos": "noun",
+     "def": "A school directly funded by central government, independent of local control; a charter school",
+     "ru": "академия; высшее учебное заведение"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "academic",
+     "academician"
+    ],
+    "coll": [
+     "naval academy",
+     "police academy",
+     "military academy",
+     "air force academy",
+     "academy award"
+    ]
+   }
+  },
+  {
+   "key": "B1:prescription",
+   "en": "prescription",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "рецепт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A written order, as by a physician, to tell which medicine to take and how many doses of it is needed",
+     "ru": "рецепт"
+    },
+    {
+     "pos": "noun",
+     "def": "Any plan of treatment or handling; the treatment or handling thus provided",
+     "ru": "лекарство по рецепту",
+     "ex": "Early to bed and early to rise is a prescription for a long, healthy, and terrible life."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of establishing or formalizing ideal norms for language use, as opposed to describing the actual norms of such use; an instance of this",
+     "ru": "прескрипция"
+    },
+    {
+     "pos": "noun",
+     "def": "The medicine or treatment provided by such an order",
+     "ru": null,
+     "ex": "I need you to pick up gramma's prescriptions on your way home."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "prescribe"
+    ],
+    "coll": [
+     "prescription drug",
+     "prescription medicine"
+    ]
+   }
+  },
+  {
+   "key": "B1:comedian",
+   "en": "comedian",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "комик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A comedian is someone who makes people laugh by telling funny stories",
+     "ru": "комик"
+    },
+    {
+     "pos": "noun",
+     "def": "Any person who is humorous or amusing, either characteristically or on a particular occasion",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who performs in theatrical plays",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "comic"
+    ],
+    "ant": [],
+    "fam": [
+     "comedy"
+    ],
+    "coll": [
+     "prop comedian"
+    ]
+   }
+  },
+  {
+   "key": "B1:rational",
+   "en": "rational",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "рациональный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is rational, it makes sense and is based on reason",
+     "ru": "рациональный",
+     "ex": "Man is a rational creature."
+    },
+    {
+     "pos": "adj",
+     "def": "Logically sound; not self-contradictory or otherwise absurd",
+     "ru": "разумный; рациональный",
+     "ex": "His statements were quite rational."
+    },
+    {
+     "pos": "adj",
+     "def": "Healthy or balanced intellectually; exhibiting reasonableness",
+     "ru": null,
+     "ex": "rational conduct"
+    },
+    {
+     "pos": "adj",
+     "def": "capable of being expressed as a quotient of integers",
+     "ru": "рациональный"
+    },
+    {
+     "pos": "noun",
+     "def": "A rational number: a number that can be expressed as the quotient of two integers",
+     "ru": null,
+     "ex": "The quotient of two rationals is again a rational."
+    },
+    {
+     "pos": "noun",
+     "def": "The breastplate worn by Israelite high priests",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "irrational",
+     "absurd",
+     "arbitrary",
+     "nonsensical"
+    ],
+    "fam": [
+     "rationality",
+     "ratio",
+     "rationally",
+     "rationalization",
+     "rationalism",
+     "rationalist"
+    ],
+    "coll": [
+     "rational numbers",
+     "rational dress"
+    ]
+   }
+  },
+  {
+   "key": "B1:landlord",
+   "en": "landlord",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "домовладелец; арендодатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person that leases real property; a lessor",
+     "ru": "домовладелец; арендодатель"
+    },
+    {
+     "pos": "noun",
+     "def": "The owner or manager of a public house",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lease real property; to act as a lessor",
+     "ru": "хозяин; домовладелец"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tenant"
+    ],
+    "fam": [
+     "land"
+    ],
+    "coll": [
+     "head landlord",
+     "social landlord",
+     "landlord special",
+     "superior landlord"
+    ]
+   }
+  },
+  {
+   "key": "B1:nod",
+   "en": "nod",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "кивок; кивать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nod is when someone moves their head up and down to agree with something or say \"yes\"",
+     "ru": "кивок"
+    },
+    {
+     "pos": "noun",
+     "def": "A nomination",
+     "ru": null,
+     "ex": "For the fifth time in her career she received a Grammy nod, she has yet to win the award."
+    },
+    {
+     "pos": "noun",
+     "def": "A reference or allusion to something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Approval",
+     "ru": null,
+     "ex": "The plan is expected to get the nod from councillors at the next meeting."
+    },
+    {
+     "pos": "verb",
+     "def": "If you nod, then you move your head up and down to say that you agree with something",
+     "ru": "кивать; кивнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "be almost asleep",
+     "ru": "клевать носом; задремать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "nod in",
+     "nod out",
+     "nod off",
+     "nod through"
+    ]
+   }
+  },
+  {
+   "key": "B1:motivate",
+   "en": "motivate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "мотивировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To provide someone with an incentive to do something; to encourage; to actuate",
+     "ru": "мотивировать",
+     "ex": "The weekly staff meeting was meant to motivate employees."
+    },
+    {
+     "pos": "verb",
+     "def": "To animate; to propel; to cause to take action",
+     "ru": null,
+     "ex": "He was motivated purely by self-interest."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "move",
+     "prompt",
+     "propel",
+     "incite"
+    ],
+    "ant": [
+     "discourage",
+     "dissuade"
+    ],
+    "fam": [
+     "motivation",
+     "motivator",
+     "motive",
+     "motivated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:burden",
+   "en": "burden",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "бремя; груз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something heavy that you carry",
+     "ru": "бремя; груз"
+    },
+    {
+     "pos": "noun",
+     "def": "A responsibility",
+     "ru": "бремя; тяжесть"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that creates worry",
+     "ru": "бремя; обуза"
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity of a vessel, or the weight of cargo that she will carry",
+     "ru": null,
+     "ex": "a ship of a hundred tons burden"
+    },
+    {
+     "pos": "verb",
+     "def": "To encumber with a burden",
+     "ru": "обременять; отягощать",
+     "ex": "to burden a nation with taxes"
+    },
+    {
+     "pos": "verb",
+     "def": "To load",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "load",
+     "onus",
+     "weight",
+     "charge",
+     "saddle"
+    ],
+    "ant": [],
+    "fam": [
+     "burdensome"
+    ],
+    "coll": [
+     "beast of burden",
+     "burden of proof"
+    ]
+   }
+  },
+  {
+   "key": "B1:deed",
+   "en": "deed",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "поступок; деяние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A deed is an action that is done; sometimes it is brave and important",
+     "ru": "поступок; деяние"
+    },
+    {
+     "pos": "noun",
+     "def": "An action or act; something that is done",
+     "ru": null,
+     "ex": "One small deed can have one strong effect or more."
+    },
+    {
+     "pos": "noun",
+     "def": "Action or fact, as opposed to rhetoric or deliberation",
+     "ru": null,
+     "ex": "I have fulfilled my promise in word and in deed."
+    },
+    {
+     "pos": "noun",
+     "def": "a legal document signed and sealed and delivered to effect a transfer of property and to show the legal right to possess it",
+     "ru": "акт; документ"
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer real property by deed",
+     "ru": null,
+     "ex": "He deeded over the mineral rights to some fellas from Denver."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "act",
+     "title",
+     "action"
+    ],
+    "ant": [
+     "inaction"
+    ],
+    "fam": [
+     "indeed",
+     "misdeed"
+    ],
+    "coll": [
+     "deed poll",
+     "title deed",
+     "trust deed",
+     "deed of trust"
+    ]
+   }
+  },
+  {
+   "key": "B1:agenda",
+   "en": "agenda",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "повестка дня; план",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a temporally organized plan for matters to be attended to",
+     "ru": "повестка дня; план"
+    },
+    {
+     "pos": "noun",
+     "def": "a list of matters to be taken up (as at a meeting)",
+     "ru": "повестка; повестка дня"
+    },
+    {
+     "pos": "noun",
+     "def": "A notebook used to organize and maintain such plans or lists, an agenda book, an agenda planner",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An ulterior motive; a program of various such motives",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To add (an item) to an official schedule",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "schedule",
+     "docket"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "agenda item",
+     "hidden agenda",
+     "agenda items"
+    ]
+   }
+  },
+  {
+   "key": "B1:heart attack",
+   "en": "heart attack",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сердечный приступ; инфаркт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An acute myocardial infarction, sometimes fatal, caused by the sudden occurrence of coronary thrombosis",
+     "ru": "сердечный приступ; инфаркт"
+    },
+    {
+     "pos": "noun",
+     "def": "A major fright",
+     "ru": null,
+     "ex": "She'll have a heart attack when she sees that!"
+    },
+    {
+     "pos": "noun",
+     "def": "Death or failure",
+     "ru": null,
+     "ex": "My computer had a heart attack when I tried to get it to run that program."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bank account",
+   "en": "bank account",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "банковский счёт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a fund that a customer has entrusted to a bank and from which the customer can make withdrawals",
+     "ru": "банковский счёт"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:question mark",
+   "en": "question mark",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "вопросительный знак; знак вопроса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A question mark is the character? used at the end of a sentence to mean this sentence is waiting for an answer",
+     "ru": "вопросительный знак; знак вопроса"
+    },
+    {
+     "pos": "noun",
+     "def": "A question mark can also stand for a question or a doubt, something uncertain or unknown",
+     "ru": null,
+     "ex": "There’s a question mark over whether or not he’ll be fit for the next game."
+    },
+    {
+     "pos": "noun",
+     "def": "Polygonia interrogationis, a North American nymphalid butterfly with a silver mark on the underside of its hindwing resembling a question mark (sense 1)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An enigmatic, inscrutable, or mysterious person or thing; an enigma, a riddle",
+     "ru": null
+    },
+    {
+     "pos": "particle",
+     "def": "Final interrogative particle, expressing second-guessing, usually in an exaggerated, rising tone",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "query"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:enthusiastic",
+   "en": "enthusiastic",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "восторженный; полный энтузиазма",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "With zealous fervor; excited, motivated",
+     "ru": "восторженный; полный энтузиазма",
+     "ex": "an enthusiastic lover of art"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to enthusiasm, or divine possession",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mad",
+     "keen",
+     "lively",
+     "ardent"
+    ],
+    "ant": [
+     "unenthusiastic"
+    ],
+    "fam": [
+     "enthusiasm",
+     "enthusiastically",
+     "unenthusiastic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:congratulate",
+   "en": "congratulate",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "поздравить; поздравлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To express one’s sympathetic pleasure or joy to the person(s) it is felt for",
+     "ru": "поздравить; поздравлять",
+     "ex": "Remind me to congratulate Dave and Lisa on their wedding."
+    },
+    {
+     "pos": "verb",
+     "def": "To consider oneself fortunate in some matter",
+     "ru": null,
+     "ex": "I congratulated myself on the success of my plan."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "compliment"
+    ],
+    "ant": [],
+    "fam": [
+     "congratulation",
+     "congratulatory"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:diver",
+   "en": "diver",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "водолаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who works underwater",
+     "ru": "водолаз"
+    },
+    {
+     "pos": "noun",
+     "def": "A diver is a person who dives",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A New Zealand sand diver (Tewara cranwellae)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A long-finned sand diver (Limnichthys polyactis)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "dive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:disturbance",
+   "en": "disturbance",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "расстройство; нарушитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An interruption of that which is normal or regular",
+     "ru": "расстройство; нарушитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A disturbance is an uneasy feeling",
+     "ru": null,
+     "ex": "That guy causes a lot of trouble, you know, he’s such a disturbance."
+    },
+    {
+     "pos": "noun",
+     "def": "To disturb means to stop someone or something by interrupting them",
+     "ru": "волнения; беспорядки"
+    },
+    {
+     "pos": "noun",
+     "def": "A noisy commotion that causes a hubbub or interruption",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "calmness"
+    ],
+    "fam": [
+     "disturb"
+    ],
+    "coll": [
+     "mental disturbance",
+     "disturbance regime"
+    ]
+   }
+  }
+ ]
+}

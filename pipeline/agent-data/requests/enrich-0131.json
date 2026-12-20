@@ -1,0 +1,673 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A2:bookcase",
+   "en": "bookcase",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "книжный шкаф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a piece of furniture with shelves for storing books",
+     "ru": "книжный шкаф"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "book"
+    ],
+    "coll": [
+     "dust the bookcase",
+     "fill a bookcase",
+     "tall bookcase"
+    ]
+   }
+  },
+  {
+   "key": "A2:bored",
+   "en": "bored",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "скучающий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are bored, you have nothing to do or there is nothing interesting",
+     "ru": "скучающий",
+     "ex": "He was feeling bored so he decided to play Minecraft."
+    },
+    {
+     "pos": "adj",
+     "def": "Perforated by a hole or holes",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "world-weary"
+    ],
+    "ant": [
+     "interested"
+    ],
+    "fam": [],
+    "coll": [
+     "be bored",
+     "bored stiff",
+     "bored to tears",
+     "be bored with",
+     "bored silly"
+    ]
+   }
+  },
+  {
+   "key": "A2:sailing",
+   "en": "sailing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "парусный спорт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Motion across a body of water in a craft powered by the wind, as a sport or otherwise",
+     "ru": "парусный спорт"
+    },
+    {
+     "pos": "noun",
+     "def": "Navigation; the skill needed to operate and navigate a vessel",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The time of departure from a port",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A scheduled voyage by a ferry or ship",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Travelling by ship",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "navigation",
+     "seafaring"
+    ],
+    "ant": [],
+    "fam": [
+     "sail"
+    ],
+    "coll": [
+     "sailing boat",
+     "sailing ship",
+     "clear sailing",
+     "plain sailing",
+     "go sailing",
+     "sailing club"
+    ]
+   }
+  },
+  {
+   "key": "A2:raincoat",
+   "en": "raincoat",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "плащ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A raincoat is a waterproof coat that is worn to prevent rain water from entering and wetting the user",
+     "ru": "плащ"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "waterproof"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "yellow raincoat"
+    ]
+   }
+  },
+  {
+   "key": "A2:climbing",
+   "en": "climbing",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "скалолазание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The sport of climbing, ascending a wall or a rock or another object using available holds, generally with the safety of a rope and belayer",
+     "ru": "скалолазание",
+     "ex": "The next day, the team had to wear special ice climbing footwear while repairing other research devices on the glacier."
+    },
+    {
+     "pos": "noun",
+     "def": "Climb; ascent",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "That climbs; that grows upwards by gripping onto a surface",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "climb",
+     "mounting"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "free climbing",
+     "climbing wall",
+     "speed climbing",
+     "rock climbing",
+     "climbing rope"
+    ]
+   }
+  },
+  {
+   "key": "A2:cycling",
+   "en": "cycling",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "езда на велосипеде",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Bicycling",
+     "ru": "езда на велосипеде"
+    },
+    {
+     "pos": "noun",
+     "def": "the sport of traveling on a bicycle or motorcycle",
+     "ru": null,
+     "ex": "In all my years as a cycling fan, I've never seen a breakaway like this."
+    },
+    {
+     "pos": "noun",
+     "def": "The activity of riding cycles, especially bicycles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any cyclic action or process",
+     "ru": null,
+     "ex": "The cycling of the water softener in the basement was faintly audible from the kitchen."
+    },
+    {
+     "pos": "adj",
+     "def": "That undergoes a cyclic motion or process",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cycle"
+    ],
+    "coll": [
+     "road cycling",
+     "track cycling",
+     "cycling shorts",
+     "gravel cycling",
+     "cycling club",
+     "cycling helmet"
+    ]
+   }
+  },
+  {
+   "key": "A2:toothache",
+   "en": "toothache",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "зубная боль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pain or ache in a tooth",
+     "ru": "зубная боль",
+     "ex": "I often have toothache."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tooth"
+    ],
+    "coll": [
+     "terrible toothache"
+    ]
+   }
+  },
+  {
+   "key": "A2:headteacher",
+   "en": "headteacher",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "директор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The most senior teacher in a school who is responsible for its management and administration",
+     "ru": "директор",
+     "ex": "I had to go and see the headteacher about my attitude."
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "head",
+     "principal",
+     "headmaster",
+     "headmistress"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "new headteacher",
+     "headteacher's office",
+     "school headteacher"
+    ]
+   }
+  },
+  {
+   "key": "A2:badminton",
+   "en": "badminton",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "бадминтон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Badminton is a sport where players hit a shuttlecock over a high net using racquets",
+     "ru": "бадминтон"
+    },
+    {
+     "pos": "noun",
+     "def": "A cooling summer drink made with claret, sugar, and soda water",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "play badminton",
+     "badminton club",
+     "badminton court"
+    ]
+   }
+  },
+  {
+   "key": "A2:schoolwork",
+   "en": "schoolwork",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "школьные занятия; школьная работа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "work, such as schoolwork or piecework, that is done at home",
+     "ru": "школьные занятия; школьная работа",
+     "ex": "I'm 40, but now that I'm back going for my degree I'm swamped with schoolwork."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "homework"
+    ],
+    "ant": [],
+    "fam": [
+     "school"
+    ],
+    "coll": [
+     "do your schoolwork",
+     "finish your schoolwork",
+     "heavy schoolwork"
+    ]
+   }
+  },
+  {
+   "key": "A2:granddad",
+   "en": "granddad",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "дедушка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A familiar or disparaging term of address to an old man",
+     "ru": "дедушка",
+     "ex": "Hey! Get out of my way, granddad!"
+    },
+    {
+     "pos": "noun",
+     "def": "A grandfather",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "grandfather",
+     "grandpa",
+     "gramps"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "granddad's house",
+     "granddad's watch",
+     "old granddad"
+    ]
+   }
+  },
+  {
+   "key": "A2:relaxed",
+   "en": "relaxed",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "расслабленный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Made more lenient; less strict; lax",
+     "ru": "расслабленный",
+     "ex": "The relaxed rules were greatly tightened after the lawsuit."
+    },
+    {
+     "pos": "adj",
+     "def": "Free from tension or anxiety; at ease; leisurely",
+     "ru": null,
+     "ex": "He's a relaxed kind of guy, he never lets himself get upset."
+    },
+    {
+     "pos": "adj",
+     "def": "Without physical tension; in a state of equilibrium",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a muscle: soft, not tensed",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "tense"
+    ],
+    "fam": [
+     "relax"
+    ],
+    "coll": [
+     "relaxed education",
+     "feel relaxed",
+     "relaxed about something",
+     "relaxed style",
+     "relaxed attitude"
+    ]
+   }
+  },
+  {
+   "key": "A2:driver's license",
+   "en": "driver's license",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "права; водительские права",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a license authorizing the bearer to drive a motor vehicle",
+     "ru": "права; водительские права"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "driving license"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:camping",
+   "en": "camping",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кемпинг; палаточный отдых",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Camping is the recreational activity of temporarily living in a tent",
+     "ru": "кемпинг; палаточный отдых",
+     "ex": "Camping is a favorite summer activity."
+    },
+    {
+     "pos": "noun",
+     "def": "The act of setting up a camp",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "encampment",
+     "tenting",
+     "bivouacking"
+    ],
+    "ant": [],
+    "fam": [
+     "camp"
+    ],
+    "coll": [
+     "camping bus",
+     "camping area",
+     "camping site",
+     "camping ground",
+     "go camping",
+     "camping trip"
+    ]
+   }
+  },
+  {
+   "key": "A2:petrol station",
+   "en": "petrol station",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "заправка; АЗС",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A facility selling fuel for motor vehicles",
+     "ru": "заправка; АЗС"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "gas station"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:crowded",
+   "en": "crowded",
+   "pos": "adj",
+   "level": "A2+",
+   "ru": "людный; набитый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Containing a dense pack or mass of something; teeming",
+     "ru": "людный; набитый"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "packed",
+     "dense"
+    ],
+    "ant": [
+     "uncrowded"
+    ],
+    "fam": [],
+    "coll": [
+     "crowded place",
+     "crowded train",
+     "crowded with",
+     "crowded bus"
+    ]
+   }
+  },
+  {
+   "key": "A2:policewoman",
+   "en": "policewoman",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "сотрудница полиции",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A policewoman is a female police officer",
+     "ru": "сотрудница полиции"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "police officer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "call a policewoman",
+     "helpful policewoman",
+     "young policewoman"
+    ]
+   }
+  },
+  {
+   "key": "A2:MP3 player",
+   "en": "MP3 player",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "цифровой плеер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An electronic device for playing digital audio files in the MP3 format and, in many cases, files in some other formats, as well as including a radio function",
+     "ru": "цифровой плеер"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A2:cola",
+   "en": "cola",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "кола",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cola is a carbonated drink that is caramel-colored",
+     "ru": "кола"
+    },
+    {
+     "pos": "noun",
+     "def": "A cola is a kola plant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "dope"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cola chicken",
+     "diet cola",
+     "champagne cola",
+     "can of cola",
+     "cold cola"
+    ]
+   }
+  },
+  {
+   "key": "A2:hiking",
+   "en": "hiking",
+   "pos": "noun",
+   "level": "A2+",
+   "ru": "поход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Walking in the countryside for pleasure or sport",
+     "ru": "поход",
+     "ex": "To protect the glacier, officials have limited the number of visitors to 10,000 a day and have banned hiking on the ice."
+    },
+    {
+     "pos": "noun",
+     "def": "The act by which something is hiked, or raised sharply",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hike",
+     "tramp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "hiking pole",
+     "hiking trail"
+    ]
+   }
+  }
+ ]
+}

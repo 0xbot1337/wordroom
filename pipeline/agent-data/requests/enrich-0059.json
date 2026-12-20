@@ -1,0 +1,455 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:fourth",
+   "en": "fourth",
+   "pos": "num",
+   "level": "A1+",
+   "ru": "четвёртый",
+   "senses": [
+    {
+     "pos": "num",
+     "def": "A fourth of something is one of four equal parts of that thing; a quarter",
+     "ru": "четвёртый"
+    },
+    {
+     "pos": "num",
+     "def": "The fourth gear of an engine",
+     "ru": "четвёртая передача"
+    },
+    {
+     "pos": "num",
+     "def": "one of four equal parts",
+     "ru": null
+    },
+    {
+     "pos": "num",
+     "def": "the musical interval between one note and another four notes away from it",
+     "ru": "кварта"
+    },
+    {
+     "pos": "adj",
+     "def": "The fourth thing is something that is number four (4) in order",
+     "ru": "четвёртый"
+    },
+    {
+     "pos": "verb",
+     "def": "To agree with a proposition or statement after it has already been thirded",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "perfect fourth",
+     "diminished fourth",
+     "augmented fourth"
+    ]
+   }
+  },
+  {
+   "key": "A1:hair clip",
+   "en": "hair clip",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "заколка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small object that holds hair in place",
+     "ru": "заколка"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:hand soap",
+   "en": "hand soap",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "мыло для рук",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "soap you use to wash your hands",
+     "ru": "мыло для рук"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:shoe shop",
+   "en": "shoe shop",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "обувной магазин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a shop that sells shoes",
+     "ru": "обувной магазин"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:laptop bag",
+   "en": "laptop bag",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "сумка для ноутбука",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bag for carrying a laptop",
+     "ru": "сумка для ноутбука"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Minsk",
+   "en": "Minsk",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "Минск",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the capital of Belarus",
+     "ru": "Минск"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:fish soup",
+   "en": "fish soup",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "рыбный суп",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "soup made with fish",
+     "ru": "рыбный суп"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:shopping basket",
+   "en": "shopping basket",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "корзина для покупок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a basket you carry around a shop to hold things you want to buy",
+     "ru": "корзина для покупок"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:fried egg",
+   "en": "fried egg",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "жареное яйцо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an egg cooked in a frying pan with oil or butter",
+     "ru": "жареное яйцо"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:Wi-Fi",
+   "en": "Wi-Fi",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "вайфай; беспроводная сеть",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a way of connecting devices to a network without wires",
+     "ru": "вайфай; беспроводная сеть"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:omelette",
+   "en": "omelette",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "омлет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a dish made by mixing eggs and cooking them in a pan",
+     "ru": "омлет"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:schoolyard",
+   "en": "schoolyard",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "школьный двор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an area outside a school where children can play",
+     "ru": "школьный двор"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:mashed potatoes",
+   "en": "mashed potatoes",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "картофельное пюре",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "potatoes cooked until soft and pressed into a smooth mixture",
+     "ru": "картофельное пюре"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:sandcastle",
+   "en": "sandcastle",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "замок из песка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a castle you make with sand",
+     "ru": "замок из песка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:trolleybus",
+   "en": "trolleybus",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "троллейбус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bus that gets power from wires above the road",
+     "ru": "троллейбус"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:mousepad",
+   "en": "mousepad",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "коврик для мыши",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small mat for a computer mouse",
+     "ru": "коврик для мыши"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:sandpit",
+   "en": "sandpit",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "песочница",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a place with sand for children to play in",
+     "ru": "песочница"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:postbox",
+   "en": "postbox",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "почтовый ящик для отправки писем",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a box in the street where you put letters to send them",
+     "ru": "почтовый ящик для отправки писем"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:schoolbag",
+   "en": "schoolbag",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "школьный рюкзак",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a bag for carrying books and other things to school",
+     "ru": "школьный рюкзак"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "A1:schoolbook",
+   "en": "schoolbook",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "учебник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a book you use at school to learn a subject",
+     "ru": "учебник"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

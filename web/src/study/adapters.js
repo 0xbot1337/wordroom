@@ -105,6 +105,11 @@ function normalizeSenses(senses) {
     }));
 }
 
+/** [{ en, ru, note? }] lists of the word page. */
+function noteList(v) {
+  return Array.isArray(v) ? v.filter((x) => x && typeof x.en === 'string' && x.en.trim()).map((x) => ({ en: x.en, ru: x.ru ?? '', note: x.note ?? '' })) : [];
+}
+
 /** Rich word entry (§2.5) or an old lexicon entry → Details. */
 export function normalizeDetails(raw, { ipa: rowIpa = '' } = {}) {
   if (!raw) return null;
@@ -120,6 +125,11 @@ export function normalizeDetails(raw, { ipa: rowIpa = '' } = {}) {
     // v3: [{ en, ru, id? }] (spec §1.3); the UI falls back to `collocations` while it exists
     coll: Array.isArray(raw.coll) ? raw.coll.filter((x) => x && typeof x.en === 'string' && x.en.trim()) : [],
     confusing: typeof raw.confusing === 'string' ? raw.confusing : '',
+    // enrich (pipeline/src/lib/enrich.js): Russian of listed words, sound-alikes, easily confused words, usage tip
+    relRu: raw.relRu && typeof raw.relRu === 'object' ? raw.relRu : {},
+    soundalike: noteList(raw.soundalike),
+    similar: noteList(raw.similar),
+    tip: typeof raw.tip === 'string' ? raw.tip : '',
     register: list(raw.register),
     forms: normalizeForms(raw.forms),
     srcs: list(raw.srcs),

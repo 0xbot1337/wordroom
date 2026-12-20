@@ -1,0 +1,819 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:bracelet",
+   "en": "bracelet",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "браслет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bracelet is a band or chain worn around the wrist as jewelry or an ornament",
+     "ru": "браслет"
+    },
+    {
+     "pos": "noun",
+     "def": "A bracelet is the strap of a wrist watch, used to secure it around the wrist",
+     "ru": "браслет"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of defensive armour for the arm",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To surround with, or as if with, a bracelet; to ring or encompass",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "wristband",
+     "watchband",
+     "watchstrap"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gold bracelet"
+    ]
+   }
+  },
+  {
+   "key": "B1:intentionally",
+   "en": "intentionally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "намеренно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Intentionally means deliberately; on purpose",
+     "ru": "намеренно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deliberately",
+     "purposely",
+     "knowingly"
+    ],
+    "ant": [
+     "unintentionally"
+    ],
+    "fam": [
+     "intentional"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:paid",
+   "en": "paid",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "оплачиваемый; оплаченный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not free of charge; costing money",
+     "ru": "оплачиваемый; оплаченный",
+     "ex": "paid service"
+    },
+    {
+     "pos": "adj",
+     "def": "Receiving pay",
+     "ru": null,
+     "ex": "paid worker"
+    },
+    {
+     "pos": "adj",
+     "def": "For which pay is given",
+     "ru": null,
+     "ex": "paid holiday"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unpaid",
+     "free",
+     "gratis"
+    ],
+    "fam": [],
+    "coll": [
+     "paid cash",
+     "paid extra"
+    ]
+   }
+  },
+  {
+   "key": "B1:baker",
+   "en": "baker",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пекарь; булочник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A baker is a person who bakes food",
+     "ru": "пекарь; булочник"
+    },
+    {
+     "pos": "noun",
+     "def": "A portable oven for baking",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An apple suitable for baking",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bake",
+     "bakery"
+    ],
+    "coll": [
+     "sugar baker"
+    ]
+   }
+  },
+  {
+   "key": "A2:colorful",
+   "en": "colorful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "яркий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "having much or varied color",
+     "ru": "яркий",
+     "ex": "a colourful display of flowers"
+    },
+    {
+     "pos": "adj",
+     "def": "Interesting, multifaceted, energetic, distinctive",
+     "ru": "яркий; колоритный",
+     "ex": "He had a colourful career in the music industry."
+    },
+    {
+     "pos": "adj",
+     "def": "Profane, obscene, offensive ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "colourful",
+     "motley"
+    ],
+    "ant": [
+     "colorless",
+     "colourless"
+    ],
+    "fam": [
+     "color"
+    ],
+    "coll": [
+     "colorful poster"
+    ]
+   }
+  },
+  {
+   "key": "B1:warmth",
+   "en": "warmth",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "тепло",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If something has warmth, then it is warm or has heat",
+     "ru": "тепло"
+    },
+    {
+     "pos": "noun",
+     "def": "If someone has warmth, then it shows friendliness and kindness",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the trait of being intensely emotional",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The effect of using mostly red and yellow hues",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "heat"
+    ],
+    "ant": [],
+    "fam": [
+     "warm"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:acquaintance",
+   "en": "acquaintance",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "знакомый; знакомство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a person with whom you are acquainted",
+     "ru": "знакомый"
+    },
+    {
+     "pos": "noun",
+     "def": "An acquaintance is someone you know slightly but not well",
+     "ru": null,
+     "ex": "I know of the man; but have no acquaintance with him."
+    },
+    {
+     "pos": "noun",
+     "def": "Such people collectively; one's circle of acquaintances (with plural concord)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Personal knowledge (with a specific subject etc.)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "familiarity",
+     "knowledge"
+    ],
+    "ant": [
+     "stranger"
+    ],
+    "fam": [
+     "acquaint"
+    ],
+    "coll": [
+     "chance acquaintance",
+     "acquaintance rape",
+     "make someone's acquaintance"
+    ]
+   }
+  },
+  {
+   "key": "B1:tightly",
+   "en": "tightly",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "крепко; тесно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is wrapped tightly, it is wrapped in a tight manner",
+     "ru": "крепко; тесно"
+    },
+    {
+     "pos": "adv",
+     "def": "Curtly in a way that suggests anger or other intense emotion is being contained",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "loosely"
+    ],
+    "fam": [
+     "tight"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:bakery",
+   "en": "bakery",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "пекарня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bakery is a place where bread and similar kinds of food are baked and sold",
+     "ru": "пекарня"
+    },
+    {
+     "pos": "noun",
+     "def": "Baked goods",
+     "ru": null,
+     "ex": "Fresh bakery!"
+    },
+    {
+     "pos": "noun",
+     "def": "The trade of a baker",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bake"
+    ],
+    "coll": [
+     "bakery paper",
+     "bakery release paper"
+    ]
+   }
+  },
+  {
+   "key": "B1:popcorn",
+   "en": "popcorn",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "попкорн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "popcorn is a snack food made by heating certain kinds of corn",
+     "ru": "попкорн",
+     "ex": "My friends and I ordered popcorn during the interval of the movie."
+    },
+    {
+     "pos": "noun",
+     "def": "A variety of corn or maize with a hard outer hull that, along with the type of starch it contains, makes it suitable for popping",
+     "ru": null,
+     "ex": "That farm grows popcorn."
+    },
+    {
+     "pos": "noun",
+     "def": "A serving of popcorn",
+     "ru": null,
+     "ex": "I'll have a small popcorn."
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of popcorn",
+     "ru": null,
+     "ex": "She keeps dropping her popcorns."
+    },
+    {
+     "pos": "verb",
+     "def": "To stand or jump up quickly",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To pop repeatedly, like popcorn cooking",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "Zea mays everta"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "popcorn ball",
+     "popcorn pop"
+    ]
+   }
+  },
+  {
+   "key": "B1:salesman",
+   "en": "salesman",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "продавец; торговец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A salesman is a man that sells things in a shop or on the go",
+     "ru": "продавец; торговец"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "salesmanship"
+    ],
+    "coll": [
+     "traveling salesman",
+     "travelling salesman"
+    ]
+   }
+  },
+  {
+   "key": "B1:embarrass",
+   "en": "embarrass",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "смущать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To disrupt someone's composure or comfort with acting publicly or freely",
+     "ru": "смущать",
+     "ex": "The crowd's laughter and jeers embarrassed him."
+    },
+    {
+     "pos": "verb",
+     "def": "To hinder from liberty of movement; to impede; to obstruct",
+     "ru": null,
+     "ex": "The motion was advanced in order to embarrass the progress of the bill."
+    },
+    {
+     "pos": "verb",
+     "def": "To involve in difficulties concerning money matters; to encumber with debt; to beset with urgent claims or demands",
+     "ru": null,
+     "ex": "A man or his business is embarrassed when he cannot meet his pecuniary engagements."
+    },
+    {
+     "pos": "verb",
+     "def": "To perplex mentally; confuse, disconcert; catch off guard",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "embarrassment",
+     "embarrassing"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:trumpet",
+   "en": "trumpet",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "труба; трубить",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a brass musical instrument with a brilliant tone; has a narrow tube and a flared bell and is played by means of valves",
+     "ru": "труба",
+     "ex": "The royal herald sounded a trumpet to announce their arrival."
+    },
+    {
+     "pos": "noun",
+     "def": "The cry of an elephant, or any similar loud cry",
+     "ru": "рев",
+     "ex": "The large bull gave a basso trumpet as he charged the hunters."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who plays the trumpet; a trumpeter",
+     "ru": null,
+     "ex": "The trumpets were assigned to stand at the rear of the orchestra pit."
+    },
+    {
+     "pos": "noun",
+     "def": "A funnel, or short flaring pipe, used as a guide or conductor, as for yarn in a knitting machine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "When an elephant trumpets, it makes a loud sound",
+     "ru": "играть на трубе",
+     "ex": "Cedric made a living trumpeting for the change of passersby in the subway."
+    },
+    {
+     "pos": "verb",
+     "def": "Of an elephant, to make its cry",
+     "ru": "реветь; трубить",
+     "ex": "The circus trainer cracked the whip, signaling the elephant to trumpet."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cornet",
+     "trump",
+     "horn"
+    ],
+    "ant": [],
+    "fam": [
+     "trumpeter"
+    ],
+    "coll": [
+     "last trumpet",
+     "trumpet call",
+     "black trumpet",
+     "trumpet major"
+    ]
+   }
+  },
+  {
+   "key": "B1:lamb",
+   "en": "lamb",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ягнёнок; баранина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "young sheep",
+     "ru": "ягнёнок; баранина",
+     "ex": "Mary had a little lamb, its fleece as white as snow."
+    },
+    {
+     "pos": "noun",
+     "def": "A lamb is a baby sheep",
+     "ru": "баранина; ягнятина"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is meek, docile, and easily led",
+     "ru": "овца; овечка"
+    },
+    {
+     "pos": "noun",
+     "def": "Lambskin",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "give birth to a lamb",
+     "ru": "телиться",
+     "ex": "The shepherd was up all night, lambing her young ewes."
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "lamb chop",
+     "lamb curry",
+     "lamb roast",
+     "roast lamb"
+    ]
+   }
+  },
+  {
+   "key": "B1:nephew",
+   "en": "nephew",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "племянник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A nephew is the male child of someone's sister or brother, and is a part of their extended family",
+     "ru": "племянник"
+    },
+    {
+     "pos": "noun",
+     "def": "A son of one's cousin or cousin-in-law",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Descendant",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "niece",
+     "uncle",
+     "aunt"
+    ],
+    "fam": [],
+    "coll": [
+     "half nephew",
+     "cardinal nephew"
+    ]
+   }
+  },
+  {
+   "key": "B1:postcard",
+   "en": "postcard",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "открытка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A postcard is a piece of paper with a message on it mailed without an envelope",
+     "ru": "открытка"
+    },
+    {
+     "pos": "verb",
+     "def": "To send a postcard to someone",
+     "ru": null,
+     "ex": "to postcard one's friends"
+    },
+    {
+     "pos": "verb",
+     "def": "To send by means of a postcard",
+     "ru": null,
+     "ex": "to postcard one's news"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "send a postcard"
+    ]
+   }
+  },
+  {
+   "key": "B1:fountain",
+   "en": "fountain",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "фонтан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A fountain is a structure that consists of one or more streams of water",
+     "ru": "фонтан",
+     "ex": "His house is right beside that fountain on Street 15."
+    },
+    {
+     "pos": "noun",
+     "def": "The structure from which an artificial fountain can issue",
+     "ru": "фонтан"
+    },
+    {
+     "pos": "noun",
+     "def": "A fountain is a natural spring of water",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A source or origin of a flow (e.g., of favors or knowledge)",
+     "ru": "источник; кладезь"
+    },
+    {
+     "pos": "verb",
+     "def": "If something fountains, it flows like a fountain",
+     "ru": null,
+     "ex": "Lava fountained from the volcano."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fountain pen",
+     "soda fountain",
+     "fountain grass",
+     "water fountain"
+    ]
+   }
+  },
+  {
+   "key": "A2:impatient",
+   "en": "impatient",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "нетерпеливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Does not like to be delayed",
+     "ru": "нетерпеливый",
+     "ex": "She dances when she becomes impatient."
+    },
+    {
+     "pos": "adj",
+     "def": "Anxious and eager, especially to begin or have something",
+     "ru": "нетерпеливый"
+    },
+    {
+     "pos": "adj",
+     "def": "Prompted by, or exhibiting, impatience",
+     "ru": null,
+     "ex": "impatient speeches or replies"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "patient"
+    ],
+    "fam": [
+     "impatience",
+     "patient",
+     "impatiently"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:memorize",
+   "en": "memorize",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "запомнить; запоминать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you memorize something, you learn it by remembering it",
+     "ru": "запомнить; запоминать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "learn",
+     "con"
+    ],
+    "ant": [],
+    "fam": [
+     "memory"
+    ],
+    "coll": [
+     "memorize the poem"
+    ]
+   }
+  },
+  {
+   "key": "B1:deaf",
+   "en": "deaf",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "глухой",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Somebody who is deaf, cannot hear or cannot hear well",
+     "ru": "глухой",
+     "ex": "My brother has been deaf since sustaining injuries in the war."
+    },
+    {
+     "pos": "adj",
+     "def": "Unwilling to listen or be persuaded; determinedly inattentive",
+     "ru": null,
+     "ex": "Those people are deaf to reason."
+    },
+    {
+     "pos": "adj",
+     "def": "Of or relating to the community of deaf people",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A deaf person",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "hearing"
+    ],
+    "fam": [
+     "deafness"
+    ],
+    "coll": [
+     "deaf people",
+     "almost deaf",
+     "deaf ear"
+    ]
+   }
+  }
+ ]
+}

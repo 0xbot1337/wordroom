@@ -1,0 +1,894 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:next door",
+   "en": "next door",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "по соседству",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "at or in or to the adjacent residence",
+     "ru": "по соседству"
+    },
+    {
+     "pos": "adj",
+     "def": "That is in an adjacent place; that is located next door",
+     "ru": "соседний",
+     "ex": "Try the place next door."
+    },
+    {
+     "pos": "prep",
+     "def": "Next door to",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:absent",
+   "en": "absent",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "отсутствующий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is absent, it means to be not in a place or missing",
+     "ru": "отсутствующий",
+     "ex": "Owing to his own illness and then his family's, Ramzi has often been absent from class this month. We will help him catch up with his studies."
+    },
+    {
+     "pos": "adj",
+     "def": "Not existing",
+     "ru": "несуществующий",
+     "ex": "The body part was rudimentary or absent in 1% of specimens."
+    },
+    {
+     "pos": "adj",
+     "def": "Inattentive to what is passing; absent-minded; preoccupied",
+     "ru": "отсутствующий; невнимательный",
+     "ex": "Tom was there, but he seemed absent and withdrawn. Normally he is quite present [= engaged] during a meeting."
+    },
+    {
+     "pos": "verb",
+     "def": "To keep (oneself) away",
+     "ru": "отсутствовать",
+     "ex": "Most of the men are retired, jobless, or have otherwise temporarily absented themselves from the workplace."
+    },
+    {
+     "pos": "verb",
+     "def": "Leave",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Absent means without or barring",
+     "ru": null,
+     "ex": "Absent taxes modern governments cannot function."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "present"
+    ],
+    "fam": [
+     "absence",
+     "absentee"
+    ],
+    "coll": [
+     "absent treatment",
+     "absent voter",
+     "absent without leave",
+     "conspicuously absent"
+    ]
+   }
+  },
+  {
+   "key": "B1:fortunate",
+   "en": "fortunate",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "удачливый; счастливый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If you are fortunate good things have happened to you, or you have good things",
+     "ru": "удачливый; счастливый",
+     "ex": "We were fortunate not to be fined for speeding."
+    },
+    {
+     "pos": "adj",
+     "def": "Auspicious",
+     "ru": null,
+     "ex": "It is a fortunate sign if the sun shines on a newly wedded couple."
+    },
+    {
+     "pos": "adj",
+     "def": "If something fortunate happens, it is a good thing",
+     "ru": "счастливый; удачный",
+     "ex": "Patrick was the unlikely match-winner as Berkeley earned a fortunate victory over Chisolm."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "rosy",
+     "lucky"
+    ],
+    "ant": [
+     "unfortunate",
+     "unlucky"
+    ],
+    "fam": [
+     "fortune",
+     "unfortunately",
+     "fortunately"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:continuously",
+   "en": "continuously",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "постоянно; непрерывно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done continuously, it is done without interruption or pauses",
+     "ru": "постоянно; непрерывно",
+     "ex": "The river continuously flows to the sea, it will never pause to let us cross on dry land."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "continuous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tornado",
+   "en": "tornado",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "торнадо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A strong wind that moves in a circle with a cloud shaped like a funnel",
+     "ru": "торнадо"
+    },
+    {
+     "pos": "verb",
+     "def": "To sweep through something violently",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "twister"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:tease",
+   "en": "tease",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "дразнить",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One who teases",
+     "ru": "дразнить"
+    },
+    {
+     "pos": "noun",
+     "def": "A single act of teasing",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "separate the fibers of",
+     "ru": "чесать"
+    },
+    {
+     "pos": "verb",
+     "def": "To comb (originally with teasels) so that the fibres all lie in one direction",
+     "ru": "начёсывать"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "teaser"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "tease out",
+     "tease apart"
+    ]
+   }
+  },
+  {
+   "key": "B1:thumb",
+   "en": "thumb",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "большой палец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the thick short innermost digit of the forelimb",
+     "ru": "большой палец"
+    },
+    {
+     "pos": "noun",
+     "def": "A top hatch plate for covering an excavator bucket, used to keep material in the digger bucket after scooping it up, and not letting it spill out",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The part of a slider that may be moved linearly along the slider",
+     "ru": null,
+     "ex": "a scroll-bar thumb"
+    },
+    {
+     "pos": "noun",
+     "def": "A thumb or thumbnail is a small picture on a computer that you can click on to see a larger picture",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If someone thumbs something, they touch it with the thumb",
+     "ru": "мусолить",
+     "ex": "to thumb the touch-hole of a cannon"
+    },
+    {
+     "pos": "verb",
+     "def": "To turn the pages of (a book) in order to read it cursorily",
+     "ru": "листать; пролистывать",
+     "ex": "thumb through"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pollex"
+    ],
+    "ant": [],
+    "fam": [
+     "thumbnail"
+    ],
+    "coll": [
+     "green thumb",
+     "thumb index",
+     "rule of thumb"
+    ]
+   }
+  },
+  {
+   "key": "B1:hesitate",
+   "en": "hesitate",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "колебаться; медлить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When someone hesitates, they have doubts about something and therefore do not act, or stop the action",
+     "ru": "колебаться; медлить",
+     "ex": "He hesitated whether to accept the offer or not; men often hesitate in forming a judgment."
+    },
+    {
+     "pos": "verb",
+     "def": "To stammer; to falter in speaking",
+     "ru": "запинаться; запнуться"
+    },
+    {
+     "pos": "verb",
+     "def": "To utter with hesitation or to intimate by a reluctant manner",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "waffle",
+     "waver",
+     "falter"
+    ],
+    "ant": [
+     "choose",
+     "decide",
+     "ascertain",
+     "act"
+    ],
+    "fam": [
+     "hesitation",
+     "hesitant",
+     "hesitancy",
+     "hesitater"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:skeleton",
+   "en": "skeleton",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "скелет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A skeleton is the bones that support the body of an animal or person",
+     "ru": "скелет"
+    },
+    {
+     "pos": "noun",
+     "def": "A skeleton is a very thin person",
+     "ru": "скелет; кожа да кости",
+     "ex": "She lost so much weight while she was ill that she became a skeleton."
+    },
+    {
+     "pos": "noun",
+     "def": "An anthropomorphic representation of a skeleton",
+     "ru": null,
+     "ex": "Her whimsical Halloween decorations include dancing skeletons who sing an eerie song."
+    },
+    {
+     "pos": "noun",
+     "def": "A skeleton is a frame that provides support to a building or other construction",
+     "ru": "скелет; остов"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "skeletal"
+    ],
+    "coll": [
+     "skeleton watch",
+     "skeleton bill",
+     "skeleton key",
+     "skeleton staff"
+    ]
+   }
+  },
+  {
+   "key": "B1:monk",
+   "en": "monk",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "монах",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A monk is a person who lives in an abbey or monastery and who has devoted his life to religion",
+     "ru": "монах"
+    },
+    {
+     "pos": "noun",
+     "def": "In earlier usage, an eremite or hermit devoted to solitude, as opposed to a cenobite, who lived communally",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A South American monkey (Pithecia monachus); also applied to other species, as Cebus xanthosternos",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The bullfinch, common bullfinch, European bullfinch, or Eurasian bullfinch (Pyrrhula pyrrhula)",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be a monk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act like a monk; especially to be contemplative",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "monastic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "sea monk",
+     "monk chair",
+     "monk fruit",
+     "monk bat",
+     "monk seal"
+    ]
+   }
+  },
+  {
+   "key": "B1:positively",
+   "en": "positively",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "очень; положительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "In a positive manner rather than a negative one",
+     "ru": "очень; положительно",
+     "ex": "He approached the interview positively."
+    },
+    {
+     "pos": "adv",
+     "def": "With certainty",
+     "ru": null,
+     "ex": "I will positively be there at 8 a.m."
+    },
+    {
+     "pos": "adv",
+     "def": "Very",
+     "ru": null,
+     "ex": "I had a positively wonderful time."
+    },
+    {
+     "pos": "adv",
+     "def": "Absolutely; utterly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "positive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:gown",
+   "en": "gown",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "платье",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A gown is a long formal dress for women",
+     "ru": "платье"
+    },
+    {
+     "pos": "noun",
+     "def": "A loose, flowing upper garment",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The official robe of certain professionals, clerics, and scholars, such as university students and officers, barristers, judges, etc",
+     "ru": "платье; мантия"
+    },
+    {
+     "pos": "noun",
+     "def": "The university community, especially as contrasted with the local populace",
+     "ru": null,
+     "ex": "In the perennial town versus gown battles, townies win some violent battles, but the collegians are winning the war."
+    },
+    {
+     "pos": "verb",
+     "def": "dress in a gown",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "old gown",
+     "morning gown",
+     "stuff gown",
+     "green gown"
+    ]
+   }
+  },
+  {
+   "key": "B1:illegally",
+   "en": "illegally",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "незаконно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done illegally, it is in a way that is forbidden by law",
+     "ru": "незаконно",
+     "ex": "He received a ticket for illegally parking next to a fire hydrant."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "criminally",
+     "unlawfully"
+    ],
+    "ant": [
+     "legally",
+     "legitimately",
+     "lawfully"
+    ],
+    "fam": [
+     "illegal",
+     "legally"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:sickness",
+   "en": "sickness",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "болезнь; тошнота",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Sickness is being sick",
+     "ru": "болезнь; тошнота"
+    },
+    {
+     "pos": "noun",
+     "def": "Nausea; qualmishness; as, sickness of stomach",
+     "ru": "рвота; тошнота"
+    },
+    {
+     "pos": "noun",
+     "def": "The analogical misuse of a rarer or marked grammatical case in the place of a more common or unmarked case",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "illness",
+     "malady",
+     "unwellness",
+     "disease",
+     "ailment",
+     "complaint"
+    ],
+    "ant": [
+     "health"
+    ],
+    "fam": [
+     "sick"
+    ],
+    "coll": [
+     "air sickness",
+     "car sickness",
+     "milk sickness",
+     "ozone sickness",
+     "motion sickness"
+    ]
+   }
+  },
+  {
+   "key": "A2:globe",
+   "en": "globe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "мир; глобус",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The globe is the Earth",
+     "ru": "мир; глобус"
+    },
+    {
+     "pos": "noun",
+     "def": "The eyeball",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A part of a device, often a lamp",
+     "ru": null,
+     "ex": "the globe of a lamp"
+    },
+    {
+     "pos": "noun",
+     "def": "A circular military formation used in Ancient Rome, corresponding to the modern infantry square",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To become spherical",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make spherical",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "ball",
+     "orb"
+    ],
+    "ant": [],
+    "fam": [
+     "globular",
+     "global"
+    ],
+    "coll": [
+     "time globe",
+     "show globe",
+     "light globe",
+     "garden globe"
+    ]
+   }
+  },
+  {
+   "key": "B1:applause",
+   "en": "applause",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "аплодисменты",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An applause is to show praise or enjoyment of a music or play by hitting hands together many times with sounds (clapping)",
+     "ru": "аплодисменты"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clapping",
+     "hand clapping",
+     "acclaim",
+     "cheer"
+    ],
+    "ant": [
+     "abuse",
+     "boo",
+     "disapproval",
+     "censure"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:shrimp",
+   "en": "shrimp",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "креветка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "small slender-bodied chiefly marine decapod crustaceans with a long tail and single pair of pincers; many species are edible",
+     "ru": "креветка"
+    },
+    {
+     "pos": "noun",
+     "def": "The flesh of such crustaceans",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "fish for shrimp",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To contract; to shrink",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "runt",
+     "prawn",
+     "peewee",
+     "half-pint"
+    ],
+    "ant": [],
+    "fam": [
+     "shrimpy"
+    ],
+    "coll": [
+     "seed shrimp",
+     "fairy shrimp",
+     "shrimp sauce",
+     "mantis shrimp",
+     "pink shrimp"
+    ]
+   }
+  },
+  {
+   "key": "B1:wardrobe",
+   "en": "wardrobe",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гардероб; шкаф",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wardrobe is a cabinet that is used to keep clothes",
+     "ru": "гардероб; шкаф"
+    },
+    {
+     "pos": "noun",
+     "def": "A collection of costumes in a theatrical company",
+     "ru": "гардероб"
+    },
+    {
+     "pos": "noun",
+     "def": "A governmental office or department in a monarchy which purchases, keeps, and cares for royal clothes",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A room for keeping costumes and other property safe at a theater; a prop room",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To act as a wardrobe department; to provide clothing or sets of clothes",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To order clothing online and return it for a refund after having worn it",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "press",
+     "closet",
+     "cupboard",
+     "dresser"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "wardrobe man",
+     "wardrobe book",
+     "wardrobe room",
+     "wardrobe woman"
+    ]
+   }
+  },
+  {
+   "key": "B1:primitive",
+   "en": "primitive",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "примитивный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the beginning or origin, or to early times; original; primordial; primeval; first",
+     "ru": "примитивный",
+     "ex": "primitive innocence; the primitive church"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to or harking back to a former time; old-fashioned; characterized by simplicity",
+     "ru": null,
+     "ex": "a primitive style of dress"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to an art style characterized by asymmetrical shapes and faded colors",
+     "ru": null,
+     "ex": "I used primitive hearts to decorate the quilt."
+    },
+    {
+     "pos": "adj",
+     "def": "Crude, obsolete",
+     "ru": null,
+     "ex": "primitive ideas"
+    },
+    {
+     "pos": "noun",
+     "def": "a word serving as the basis for inflected or derived forms",
+     "ru": "примитив"
+    },
+    {
+     "pos": "noun",
+     "def": "A member of a primitive society",
+     "ru": "первобытный человек"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rude",
+     "crude"
+    ],
+    "ant": [
+     "complex",
+     "advanced"
+    ],
+    "fam": [
+     "primitively"
+    ],
+    "coll": [
+     "primitive art",
+     "primitive type",
+     "modern primitive",
+     "primitive concept"
+    ]
+   }
+  },
+  {
+   "key": "B1:simplify",
+   "en": "simplify",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "упрощать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you simplify something, you make it easier; you make it less complex",
+     "ru": "упрощать"
+    },
+    {
+     "pos": "verb",
+     "def": "To become simpler",
+     "ru": "упрощаться; упроститься"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "complicate"
+    ],
+    "fam": [
+     "simplification",
+     "simple"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,601 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:handling",
+   "en": "handling",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "обращение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the management of someone or something",
+     "ru": "обращение",
+     "ex": "baggage handling"
+    },
+    {
+     "pos": "noun",
+     "def": "The mode of using the pencil or brush; style of touch",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A criminal offence, the trade in stolen goods",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "handle"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:incoherent",
+   "en": "incoherent",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "бессвязный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not cohering socially, not united",
+     "ru": "бессвязный"
+    },
+    {
+     "pos": "adj",
+     "def": "without logical or meaningful connection",
+     "ru": null,
+     "ex": "When we confronted her, she gave us a hasty, incoherent explanation."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "coherent"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:miniseries",
+   "en": "miniseries",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мини-сериал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A radio or television series with a small number of episodes not intended to last a complete season",
+     "ru": "мини-сериал",
+     "ex": "My favorite miniseries of all time is the old BBC adaptation of \"I, Claudius\"."
+    },
+    {
+     "pos": "noun",
+     "def": "A relatively short comic book series with a predetermined number of instalments",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:mackerel",
+   "en": "mackerel",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "макрель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mackerel is a type of pelagic fish",
+     "ru": "макрель"
+    },
+    {
+     "pos": "noun",
+     "def": "Typically Scomber scombrus in the British isles",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A true mackerel, any fish of tribe Scombrini (Scomber spp., Rastrelliger spp.)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Certain other similar small fish in families Carangidae, Gempylidae, and Hexagrammidae",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:dreary",
+   "en": "dreary",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "мрачный; грустный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Drab; dark, colorless, or cheerless",
+     "ru": "мрачный; грустный",
+     "ex": "It had rained for three days straight, and the dreary weather dragged the townspeople's spirits down."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "drab"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pusher",
+   "en": "pusher",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "наркоторговец; толкач",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who pushes",
+     "ru": "наркоторговец"
+    },
+    {
+     "pos": "noun",
+     "def": "A person employed to push passengers onto trains at busy times, so they can depart on schedule",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device that one pushes in order to transport a baby while on foot, such as a stroller or pram ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An aircraft with the propeller behind the fuselage",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "thruster"
+    ],
+    "ant": [],
+    "fam": [
+     "push"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:anvil",
+   "en": "anvil",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "наковальня",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An anvil is a heavy iron block used in the blacksmith trade as a surface upon which metal can be struck and shaped",
+     "ru": "наковальня"
+    },
+    {
+     "pos": "noun",
+     "def": "The incus bone in the middle ear",
+     "ru": "наковальня"
+    },
+    {
+     "pos": "noun",
+     "def": "A stone or other hard surface used by a bird for breaking the shells of snails",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The non-moving surface of a micrometer against which the item to be measured is placed",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fashion on, or as if on, an anvil",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disallowed",
+   "en": "disallowed",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "запрещённый; недействительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "forbidden",
+     "ru": "запрещённый"
+    },
+    {
+     "pos": "adj",
+     "def": "invalid",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:facilitator",
+   "en": "facilitator",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "посредник; ведущий (дискуссии)",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something that facilitates",
+     "ru": "посредник"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who helps a group to have an effective dialog without taking any side of the argument, especially in order to reach a consensus",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "facilitate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:nimble",
+   "en": "nimble",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "цепкий; проворный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Adept at taking or grasping",
+     "ru": "цепкий; проворный",
+     "ex": "nimble fingers"
+    },
+    {
+     "pos": "adj",
+     "def": "moving quickly and lightly",
+     "ru": "ловкий; проворный",
+     "ex": "He was too nimble for the assailant and easily escaped his grasp."
+    },
+    {
+     "pos": "adj",
+     "def": "If something or someone is nimble, it is able to react or move quickly",
+     "ru": "находчивый; сообразительный",
+     "ex": "He has a nimble mind and can improvise in any situation."
+    },
+    {
+     "pos": "verb",
+     "def": "To move nimbly",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "agile",
+     "quick"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:throng",
+   "en": "throng",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "Толпа; куча",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A throng is a lot of people, crowded or closely together",
+     "ru": "Толпа; куча"
+    },
+    {
+     "pos": "noun",
+     "def": "A throng is a group of lots of things",
+     "ru": "множество; масса"
+    },
+    {
+     "pos": "verb",
+     "def": "If a crowd throngs a place, it means that a lot of people are going to or are at the place",
+     "ru": "толпиться; столпиться"
+    },
+    {
+     "pos": "verb",
+     "def": "To congregate",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Filled with persons or objects; crowded",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "multitude",
+     "concourse",
+     "crowd"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reassign",
+   "en": "reassign",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "переназначить; перевести",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To assign again or anew",
+     "ru": "переназначить",
+     "ex": "The offending employees were reassigned after the incident."
+    },
+    {
+     "pos": "verb",
+     "def": "To transfer back what was previously assigned",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "transfer"
+    ],
+    "ant": [],
+    "fam": [
+     "reassignment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:little finger",
+   "en": "little finger",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мизинец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the finger farthest from the thumb",
+     "ru": "мизинец"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pinky"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:machine translation",
+   "en": "machine translation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "машинный перевод",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the use of computers to translate from one language to another",
+     "ru": "машинный перевод"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:evil eye",
+   "en": "evil eye",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дурной глаз; сглаз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A wicked look conveying dislike or envy that in many cultures is believed to be able to cause bad luck or injury",
+     "ru": "дурной глаз; сглаз",
+     "ex": "an amulet to protect children from the evil eye."
+    },
+    {
+     "pos": "noun",
+     "def": "The charm used to ward off the evil eye; a nazar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A look conveying disapproval, envy, hostility, etc",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "eye"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:folk music",
+   "en": "folk music",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "народная музыка; фолк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the traditional and typically anonymous music that is an expression of the life of people in a community",
+     "ru": "народная музыка; фолк"
+    },
+    {
+     "pos": "noun",
+     "def": "Any contemporary music in the style of traditional folk music, especially a specific genre of originally American popular music that draws on Anglo-American…",
+     "ru": "фолк; фолк-музыка"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "folk"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:business plan",
+   "en": "business plan",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бизнес-план",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A summary of how a business owner, manager, or entrepreneur intends to organize an entrepreneurial endeavor and implement activities necessary and sufficient…",
+     "ru": "бизнес-план"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:strip club",
+   "en": "strip club",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "стриптиз-клуб",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An establishment offering striptease or other erotic dancing",
+     "ru": "стриптиз-клуб"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:con artist",
+   "en": "con artist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мошенник; аферист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a swindler who exploits the confidence of their victim",
+     "ru": "мошенник; аферист",
+     "ex": "That greedy con artist would swindle you at any cost."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:sustainable development",
+   "en": "sustainable development",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "устойчивое развитие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Development which seeks to produce sustainable economic growth while ensuring future generations' ability to do the same by not exceeding the regenerative…",
+     "ru": "устойчивое развитие",
+     "ex": "sustainable development goals"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

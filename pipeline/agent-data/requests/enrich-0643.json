@@ -1,0 +1,551 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:flora",
+   "en": "flora",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "флора",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The flora is the plants that grow a particular place",
+     "ru": "флора"
+    },
+    {
+     "pos": "noun",
+     "def": "The microorganisms that inhabit some part of the body",
+     "ru": "флора",
+     "ex": "gut flora, intestinal flora"
+    },
+    {
+     "pos": "noun",
+     "def": "A book describing the plants of a country, region, time, etc",
+     "ru": "флора"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "vegetation",
+     "botany"
+    ],
+    "ant": [
+     "fauna"
+    ],
+    "fam": [
+     "floral"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:revitalize",
+   "en": "revitalize",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "оживлять; возрождать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If A revitalizes B, A gives new life or energy to B",
+     "ru": "оживлять"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "regenerate"
+    ],
+    "ant": [],
+    "fam": [
+     "revitalization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:power plant",
+   "en": "power plant",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "двигатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The portion of a vehicle devoted to providing energy for motion: the engine or motor",
+     "ru": "двигатель",
+     "ex": "A train without the power plant is just a bunch of metal boxes on wheels."
+    },
+    {
+     "pos": "noun",
+     "def": "an electrical generating station",
+     "ru": null,
+     "ex": "All of this area's power comes from the nuclear power plant across the river."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "powerhouse"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:home run",
+   "en": "home run",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хомяк",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A four-base hit, allowing the batter to circle the bases and reach home safely in one play without any errors being committed by the defensive team",
+     "ru": "хомяк",
+     "ex": "The first baseman hit a home run to lead off the ninth."
+    },
+    {
+     "pos": "noun",
+     "def": "The portion of a journey that ends at home",
+     "ru": null,
+     "ex": "I'm on the home run."
+    },
+    {
+     "pos": "noun",
+     "def": "A success, especially a popular success",
+     "ru": null,
+     "ex": "The product was a home run."
+    },
+    {
+     "pos": "noun",
+     "def": "a base hit on which the batter scores a run",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "homer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:green light",
+   "en": "green light",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "зелёный свет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A traffic light in its green state (indicating that vehicles may proceed)",
+     "ru": "зелёный свет",
+     "ex": "The drive home was much faster than usual; somehow we managed to hit every green light."
+    },
+    {
+     "pos": "noun",
+     "def": "Approval, or permission to proceed",
+     "ru": "добро; зелёный свет",
+     "ex": "We have a green light on the project. Work starts today."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:old school",
+   "en": "old school",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "старая школа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Preceded by the: a group of people characterized by being conservative or traditional",
+     "ru": "старая школа",
+     "ex": "Family experts are advocating a change away from the old school, advising parents not to medicate behavioural problems."
+    },
+    {
+     "pos": "noun",
+     "def": "A style of popular music regarded as more old-fashioned or traditional, or not following newer trends",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Now often old-school: characteristic of a method for accomplishing a task, a style, or a way of thinking that was employed in a former era",
+     "ru": null,
+     "ex": "That teacher’s old-school methods aren’t effective. They’re just annoying."
+    },
+    {
+     "pos": "adj",
+     "def": "Chiefly in the form Old School: having conservative or traditional views on Christianity or politics",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "new school"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:race car",
+   "en": "race car",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "гоночный автомобиль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A car designed for use on racetracks in motor racing events",
+     "ru": "гоночный автомобиль"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "racer"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:foreign minister",
+   "en": "foreign minister",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "министр иностранных дел",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a government minister for foreign relations",
+     "ru": "министр иностранных дел"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:room service",
+   "en": "room service",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "обслуживание номеров",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The provision of food, drink, and other refreshments to a guest room",
+     "ru": "обслуживание номеров"
+    },
+    {
+     "pos": "noun",
+     "def": "The department of a hotel that provides such a service",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:chocolate bar",
+   "en": "chocolate bar",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "плитка шоколада",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flat, typically rectangular bar of solid chocolate designed to be easily partitioned into smaller squares or segments",
+     "ru": "плитка шоколада"
+    },
+    {
+     "pos": "noun",
+     "def": "a bar of chocolate candy",
+     "ru": "батончик"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tablet"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:broken heart",
+   "en": "broken heart",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "разбитое сердце",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A feeling of grief or loss, especially after a failed romantic relationship",
+     "ru": "разбитое сердце"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "heartbreak"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coffee pot",
+   "en": "coffee pot",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "кофейник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A pot in which coffee is brewed or from which it is served",
+     "ru": "кофейник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:car wash",
+   "en": "car wash",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "автомойка; мойка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place at which a car is washed, usually for a fee and often mechanically by driving the car through a tunnel",
+     "ru": "автомойка; мойка",
+     "ex": "I'm going to take the car to the car wash."
+    },
+    {
+     "pos": "noun",
+     "def": "An event at which people (often students) wash cars, often for a small fee or donation",
+     "ru": "мойка автомобилей"
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of washing a car, especially such a place",
+     "ru": null,
+     "ex": "I'm going to take the car in for a car wash."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:action movie",
+   "en": "action movie",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "боевик; экшн",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motion picture whose storyline involves fast-paced activity and conflict, usually including such elements as a heroic protagonist, violent fights",
+     "ru": "боевик; экшн",
+     "ex": "Arnold Schwarzenegger is an iconic star of action movies."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:first half",
+   "en": "first half",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "первый тайм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The period of play before half time, as opposed to the second half",
+     "ru": "первый тайм"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "second half"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:peace treaty",
+   "en": "peace treaty",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мир; мирный договор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An agreement to end fighting or conflict",
+     "ru": "мир; мирный договор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "peace",
+     "pacification",
+     "concord"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:graduate school",
+   "en": "graduate school",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "аспирантура",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A school that awards advanced degrees, such as doctoral degrees; a postgraduate school",
+     "ru": "аспирантура"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nursing home",
+   "en": "nursing home",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "дом престарелых",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A place of residence for people who require constant nursing care and have significant deficiencies with activities of daily living",
+     "ru": "дом престарелых"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "home"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:holiday season",
+   "en": "holiday season",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "курортный сезон; праздник сезон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The period of the late fall and early winter when several holidays occur, such as Halloween, American Thanksgiving, Christmas, New Year's Day, Hanukkah",
+     "ru": "курортный сезон; праздник сезон",
+     "ex": "What are your plans for the holiday season?"
+    },
+    {
+     "pos": "noun",
+     "def": "a time when many people take holidays",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:personal space",
+   "en": "personal space",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "личное пространство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The physical space closely surrounding a person, which can lead to discomfort, anger or anxiety if it is encroached",
+     "ru": "личное пространство"
+    },
+    {
+     "pos": "noun",
+     "def": "An area which can be regarded as belonging to a person privately, in which to place belongings, etc",
+     "ru": "дом; личное пространство"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

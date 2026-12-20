@@ -1,0 +1,977 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:flip",
+   "en": "flip",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "переворачивать; подбрасывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To throw so as to turn over",
+     "ru": "переворачивать; подбрасывать",
+     "ex": "You need to flip the pancake onto the other side."
+    },
+    {
+     "pos": "verb",
+     "def": "To put into a quick revolving motion through a snap of the thumb and index finger",
+     "ru": "подбросить; подбрасывать",
+     "ex": "If you can't decide which option to go for, flip a coin."
+    },
+    {
+     "pos": "verb",
+     "def": "To win a state (or county) won by another party in the preceding elections",
+     "ru": null,
+     "ex": "Wisconsin had been Democratic for decades, but the Republicans flipped it in 2016."
+    },
+    {
+     "pos": "verb",
+     "def": "To turn state's evidence; to agree to testify against one's co-conspirators in exchange for concessions from prosecutors",
+     "ru": null,
+     "ex": "The mafioso flipped on his superiors to get a lighter sentence."
+    },
+    {
+     "pos": "noun",
+     "def": "A maneuver which rotates an object end over end",
+     "ru": "переворот; сальто",
+     "ex": "We'll decide this on a flip of a coin."
+    },
+    {
+     "pos": "noun",
+     "def": "A whit or jot; the tiniest amount",
+     "ru": null,
+     "ex": "I don't care a flip for what he says."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the quality of playfulness, or lacking seriousness of purpose",
+     "ru": null,
+     "ex": "I hate to be flip, but perhaps we could steal a Christmas tree."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "toss",
+     "turn"
+    ],
+    "ant": [],
+    "fam": [
+     "flipper"
+    ],
+    "coll": [
+     "flip out",
+     "flip over",
+     "flip a coin",
+     "flip burgers"
+    ]
+   }
+  },
+  {
+   "key": "B2:offend",
+   "en": "offend",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обижать; обидеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "hurt the feelings of",
+     "ru": "обижать; обидеть",
+     "ex": "Your accusations offend me deeply."
+    },
+    {
+     "pos": "verb",
+     "def": "An act when someone makes another person unhappy. To offend someone is to make them feel disgust",
+     "ru": "обижаться; обидеться",
+     "ex": "Don't worry. I don't offend easily."
+    },
+    {
+     "pos": "verb",
+     "def": "To physically harm, pain",
+     "ru": "раздражать",
+     "ex": "Strong light offends the eye."
+    },
+    {
+     "pos": "verb",
+     "def": "To transgress or violate a law or moral requirement",
+     "ru": "нарушать; нарушить",
+     "ex": "Wearing faded baggy offends against the club's rules of proper dress."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "offense",
+     "offensive",
+     "offence",
+     "offender"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:foul",
+   "en": "foul",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "отвратительный; грязный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Covered with, or containing unclean matter; dirty",
+     "ru": "отвратительный; грязный",
+     "ex": "This cloth is too foul to use as a duster."
+    },
+    {
+     "pos": "adj",
+     "def": "characterized by obscenity",
+     "ru": "неприличный; непристойный",
+     "ex": "The rascal spewed forth a series of foul words."
+    },
+    {
+     "pos": "adj",
+     "def": "Detestable, unpleasant, loathsome",
+     "ru": "отвратительный; гадкий",
+     "ex": "He has a foul set of friends."
+    },
+    {
+     "pos": "adj",
+     "def": "Disgusting, repulsive; causing disgust",
+     "ru": "отвратительный",
+     "ex": "This foul food is making me retch."
+    },
+    {
+     "pos": "verb",
+     "def": "To make dirty",
+     "ru": "пачкать",
+     "ex": "to foul the face or hands with mire"
+    },
+    {
+     "pos": "verb",
+     "def": "To besmirch",
+     "ru": "пятнать",
+     "ex": "He's fouled his reputation."
+    },
+    {
+     "pos": "noun",
+     "def": "A breach of the rules of a game, especially one involving inappropriate contact with an opposing player in order to gain an advantage",
+     "ru": "фол"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dirty",
+     "disgusting",
+     "wicked",
+     "loathsome",
+     "distasteful",
+     "repellent"
+    ],
+    "ant": [
+     "fair"
+    ],
+    "fam": [
+     "foulness"
+    ],
+    "coll": [
+     "foul up",
+     "foul out",
+     "foul play",
+     "foul line"
+    ]
+   }
+  },
+  {
+   "key": "B2:tribe",
+   "en": "tribe",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "племя; род",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tribe is a social group of families and individuals who live together and have a long shared history",
+     "ru": "племя; род",
+     "ex": "She found her tribe among fellow cross-stitchers."
+    },
+    {
+     "pos": "noun",
+     "def": "An ethnic group larger than a band or clan (and which may contain clans) but smaller than a nation . The tribe is often the basis of ethnic identity",
+     "ru": null,
+     "ex": "the Twelve Tribes of Israel; Germanic tribes; Celtic tribes"
+    },
+    {
+     "pos": "noun",
+     "def": "A tribal nation or people",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A class or group of things",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To distribute into tribes or classes; to categorize",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "clan",
+     "folk",
+     "nation"
+    ],
+    "ant": [],
+    "fam": [
+     "tribal",
+     "tribalism",
+     "tribesman"
+    ],
+    "coll": [
+     "criminal tribe"
+    ]
+   }
+  },
+  {
+   "key": "B2:squeeze",
+   "en": "squeeze",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "сжимать; сжать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you squeeze something, you press it very tightly in your hand",
+     "ru": "сжимать; сжать",
+     "ex": "I squeezed the ball between my hands."
+    },
+    {
+     "pos": "verb",
+     "def": "To fit into a tight place",
+     "ru": "втиснуть; втискивать",
+     "ex": "I managed to squeeze the car into that parking space."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove something with difficulty, or apparent difficulty",
+     "ru": "выжать; выжимать",
+     "ex": "He squeezed some money out of his wallet."
+    },
+    {
+     "pos": "verb",
+     "def": "To embrace closely; to give a tight hug to",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hug or other affectionate grasp",
+     "ru": "пожатие",
+     "ex": "a gentle squeeze on the arm"
+    },
+    {
+     "pos": "noun",
+     "def": "a twisting squeeze",
+     "ru": null,
+     "ex": "to give something a squeeze"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "crush",
+     "squash",
+     "mash",
+     "compress"
+    ],
+    "ant": [],
+    "fam": [
+     "squeezing",
+     "squeezer"
+    ],
+    "coll": [
+     "squeeze an orange"
+    ]
+   }
+  },
+  {
+   "key": "B2:barrier",
+   "en": "barrier",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "барьер; препятствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A structure that bars passage",
+     "ru": "барьер; препятствие",
+     "ex": "The bus went through a railway barrier and was hit by a train."
+    },
+    {
+     "pos": "noun",
+     "def": "A barrier is an obstacle; it is something to prevents progress",
+     "ru": "барьер; препятствие",
+     "ex": "Even a small fee can be a barrier for some students."
+    },
+    {
+     "pos": "noun",
+     "def": "A barrier is a boundary or limit",
+     "ru": "граница; предел",
+     "ex": "Few marathon runners break the three-hour time barrier."
+    },
+    {
+     "pos": "noun",
+     "def": "A node (in government and binding theory) said to intervene between other nodes A and B if it is a potential governor for B, c-commands B",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To block or obstruct with a barrier",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "barrier reef",
+     "heat barrier",
+     "barrier strip"
+    ]
+   }
+  },
+  {
+   "key": "C1:vertical",
+   "en": "vertical",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "вертикальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is standing straight is vertical. In a vertical direction means straight up or down",
+     "ru": "вертикальный",
+     "ex": "vertical lines"
+    },
+    {
+     "pos": "adj",
+     "def": "In a two-dimensional Cartesian co-ordinate system, describing the axis y oriented normal (perpendicular, at right angles) to the horizontal axis x",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "In a three-dimensional co-ordinate system, describing the axis z oriented normal (perpendicular, orthogonal) to the basic plane xy",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to vertical markets",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A vertex or zenith",
+     "ru": "вертикаль"
+    },
+    {
+     "pos": "noun",
+     "def": "something that is oriented vertically",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "perpendicular",
+     "sheer"
+    ],
+    "ant": [
+     "horizontal",
+     "inclined"
+    ],
+    "fam": [
+     "vertically"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:investigator",
+   "en": "investigator",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "следователь; детектив",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An investigator is a person who investigates",
+     "ru": "следователь; детектив"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "detective",
+     "researcher",
+     "research worker",
+     "dick"
+    ],
+    "ant": [],
+    "fam": [
+     "investigate"
+    ],
+    "coll": [
+     "principal investigator"
+    ]
+   }
+  },
+  {
+   "key": "C1:duration",
+   "en": "duration",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "продолжительность; длительность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The time something takes, or how much time it takes",
+     "ru": "продолжительность; длительность",
+     "ex": "The duration of the flight will be about 2 hours 45 minutes."
+    },
+    {
+     "pos": "noun",
+     "def": "The time taken for the current situation to end, especially the current war",
+     "ru": null,
+     "ex": "Rationing will last at least for the duration."
+    },
+    {
+     "pos": "noun",
+     "def": "A measure of the sensitivity of the price of a financial asset to changes in interest rates",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "continuance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:patch",
+   "en": "patch",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "заплатка; патч",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small piece of anything used to repair damage or a breach; as, a patch on a kettle, a roof, etc",
+     "ru": "заплатка; патч",
+     "ex": "I can't afford to replace the roof, which is what it really needs. I'll have the roofer apply a patch."
+    },
+    {
+     "pos": "noun",
+     "def": "A patch is a piece of material that is sewn on clothes to cover a hole or for decoration",
+     "ru": null,
+     "ex": "His sleeves had patches on the elbows where different fabric had been sewn on to replace material that had worn away."
+    },
+    {
+     "pos": "noun",
+     "def": "A patch is a small area that is a different colour or material from the area around it",
+     "ru": "клочок",
+     "ex": "scattered patches of trees or growing corn"
+    },
+    {
+     "pos": "noun",
+     "def": "A piece of any size, used to repair something for a temporary period only",
+     "ru": null,
+     "ex": "Before you can fix a dam, you have to apply a patch to the hole so that everything can dry off."
+    },
+    {
+     "pos": "verb",
+     "def": "To mend by sewing on a piece or pieces of cloth, leather, or the like",
+     "ru": "латать",
+     "ex": "My coat needs patching."
+    },
+    {
+     "pos": "verb",
+     "def": "If you patch clothing, a tire, etc., you put a piece of material on it to cover a hole",
+     "ru": null,
+     "ex": "I patched together this quilt."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "spot"
+    ],
+    "ant": [],
+    "fam": [
+     "patchy",
+     "patchwork"
+    ],
+    "coll": [
+     "patch test",
+     "patch pocket"
+    ]
+   }
+  },
+  {
+   "key": "B2:breakdown",
+   "en": "breakdown",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "поломка; авария",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A failure, particularly one which is mechanical in nature",
+     "ru": "поломка; авария",
+     "ex": "Whenever he was behind the wheel, he would panic at the first sign of a breakdown."
+    },
+    {
+     "pos": "noun",
+     "def": "A breakdown of something is a list or a breaking up of something into categories in great detail",
+     "ru": "анализ; расчленение",
+     "ex": "Looking at the breakdown of the budget, I see a few items we could cut."
+    },
+    {
+     "pos": "noun",
+     "def": "Something, such as a vehicle, that has experienced a mechanical failure",
+     "ru": null,
+     "ex": "We saw a breakdown by the side of the road."
+    },
+    {
+     "pos": "noun",
+     "def": "Breaking of chemical bonds within a compound to produce simpler compounds or elements; (countable) an instance of this",
+     "ru": "разложение; расщепление"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dislocation"
+    ],
+    "ant": [],
+    "fam": [
+     "break down"
+    ],
+    "coll": [
+     "nervous breakdown"
+    ]
+   }
+  },
+  {
+   "key": "B2:explode",
+   "en": "explode",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "взрываться; взрывать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To fly apart with sudden violent force; to blow up, to burst, to detonate, to go off",
+     "ru": "взрываться; взрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "destroy by exploding",
+     "ru": "взорвать; взрывать"
+    },
+    {
+     "pos": "verb",
+     "def": "To make a violent or emotional outburst; to suddenly give expression to powerful and often negative or unpleasant emotion, especially anger",
+     "ru": null,
+     "ex": "She exploded when I criticised her hat."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "burst",
+     "detonate",
+     "blow up"
+    ],
+    "ant": [
+     "implode"
+    ],
+    "fam": [
+     "explosion"
+    ],
+    "coll": [
+     "explode a bombshell"
+    ]
+   }
+  },
+  {
+   "key": "B2:vitamin",
+   "en": "vitamin",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "витамин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "any of a group of organic substances essential in small quantities to normal metabolism",
+     "ru": "витамин",
+     "ex": "a food rich in vitamins"
+    },
+    {
+     "pos": "noun",
+     "def": "preceding a word or its initial letter, to imply that the referent benefits health or wellness",
+     "ru": null,
+     "ex": "Vitamin N: The Essential Guide to a Nature-Rich Life"
+    },
+    {
+     "pos": "verb",
+     "def": "To fortify with vitamins",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unlock",
+   "en": "unlock",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "отпереть; отпирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "open the lock of",
+     "ru": "отпереть; отпирать",
+     "ex": "I unlocked the door and walked in."
+    },
+    {
+     "pos": "verb",
+     "def": "To obtain access to something; to meet the requirements of a security or protection system",
+     "ru": null,
+     "ex": "I unlocked the dictionary article so I could edit it."
+    },
+    {
+     "pos": "verb",
+     "def": "To disclose or reveal previously unknown knowledge or potential",
+     "ru": null,
+     "ex": "The discovery of a clue unlocked the mystery."
+    },
+    {
+     "pos": "verb",
+     "def": "become unlocked",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The act of unlocking something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An initially hidden feature that is made available to reward the player for some achievement",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "lock"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scar",
+   "en": "scar",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "шрам; рубец",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A scar is the mark left behind when a wound has healed",
+     "ru": "шрам; рубец"
+    },
+    {
+     "pos": "noun",
+     "def": "A permanent negative effect on someone's mind, caused by a traumatic experience",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an indication of damage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A cliff or rock outcrop",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "mark with a scar",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form a scar",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cicatrix",
+     "wound"
+    ],
+    "ant": [],
+    "fam": [
+     "scarify",
+     "scarface"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:trait",
+   "en": "trait",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "черта; особенность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A trait is a typical characteristic or feature, usually of a person or other living thing",
+     "ru": "черта; особенность",
+     "ex": "inherited traits and acquired traits"
+    },
+    {
+     "pos": "noun",
+     "def": "An uninstantiable collection of methods that provides functionality to a class by using the class’s own interface",
+     "ru": "типаж; трейт",
+     "ex": "Traits are somewhat between an interface and a mixin."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "characteristic"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:observer",
+   "en": "observer",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "наблюдатель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An observer is somebody who watches something",
+     "ru": "наблюдатель",
+     "ex": "Most impartial observers agreed that Sampras had not served well."
+    },
+    {
+     "pos": "noun",
+     "def": "One who adheres or follows laws, guidelines, etc",
+     "ru": null,
+     "ex": "I shall be an observer of the local customs."
+    },
+    {
+     "pos": "noun",
+     "def": "A person sent as a representative, to a meeting or other function to monitor but not to participate",
+     "ru": null,
+     "ex": "The UN sent many observers to the country's first elections."
+    },
+    {
+     "pos": "noun",
+     "def": "A country or other entity which has limited participation rights within an organization",
+     "ru": null,
+     "ex": "The Vatican and Palestine have observer status at the UN."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "beholder"
+    ],
+    "ant": [],
+    "fam": [
+     "observe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:badge",
+   "en": "badge",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "значок; бейдж",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A badge can be any token, sign, or emblem, that is worn on a person's clothing",
+     "ru": "значок; бейдж",
+     "ex": "the badge of a society; the badge of a policeman"
+    },
+    {
+     "pos": "noun",
+     "def": "A badge can be a small card that tells information or identifies the person who is wearing it",
+     "ru": "бейдж; бедж"
+    },
+    {
+     "pos": "noun",
+     "def": "Something characteristic; a mark; a token",
+     "ru": "признак"
+    },
+    {
+     "pos": "noun",
+     "def": "A card, sometimes with a barcode or magnetic strip, granting access to a certain area",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To badge is to mark with a badge; reward",
+     "ru": "помечать значком",
+     "ex": "The television was badged as ‘GE’, but wasn’t made by them."
+    },
+    {
+     "pos": "verb",
+     "def": "put a badge on",
+     "ru": null,
+     "ex": "He calmed down a lot when the policeman badged him."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "badger"
+    ],
+    "coll": [
+     "merit badge",
+     "yellow badge"
+    ]
+   }
+  },
+  {
+   "key": "B2:interpret",
+   "en": "interpret",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "переводить; толковать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To explain or tell the meaning of; to translate orally into intelligible or familiar language or terms",
+     "ru": "переводить; толковать",
+     "ex": "to interpret an Indian speech"
+    },
+    {
+     "pos": "verb",
+     "def": "To apprehend and represent by means of art; to show by illustrative representation",
+     "ru": "интерпретировать",
+     "ex": "The actor interpreted the character of Hamlet with great skill."
+    },
+    {
+     "pos": "verb",
+     "def": "To convey what a user of one language is saying or signing, in real time or shortly after that person has finished communicating",
+     "ru": "перевести; переводить",
+     "ex": "He interpreted at the meeting between the Chinese and French associates."
+    },
+    {
+     "pos": "verb",
+     "def": "To decode the meaning of a topic and then act, whether to continue researching the topic, follow through, act in opposition",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "see"
+    ],
+    "ant": [],
+    "fam": [
+     "interpretation",
+     "interpreter",
+     "interpreting",
+     "interpretive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:accommodation",
+   "en": "accommodation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "жильё; размещение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of fitting or adapting, or the state of being fitted or adapted; adaptation; adjustment",
+     "ru": "жильё; размещение"
+    },
+    {
+     "pos": "noun",
+     "def": "Lodging in a dwelling or similar living quarters afforded to travellers in hotels or on cruise ships, or students, etc",
+     "ru": "жильё; расквартирование",
+     "ex": "I have booked the accommodation for my trip to Paris."
+    },
+    {
+     "pos": "noun",
+     "def": "A convenience, a fitting, something satisfying a need",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The adjustment of the eye to a change of the distance from an observed object",
+     "ru": "аккомодация"
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "fitting",
+     "adjustment"
+    ],
+    "ant": [],
+    "fam": [
+     "accommodate",
+     "accommodational"
+    ],
+    "coll": [
+     "accommodation ladder",
+     "accommodation reflex"
+    ]
+   }
+  }
+ ]
+}

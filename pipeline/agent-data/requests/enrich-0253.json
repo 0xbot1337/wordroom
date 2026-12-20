@@ -1,0 +1,711 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B1:driving test",
+   "en": "driving test",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "экзамен по вождению",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A test required in order to acquire a driver's licence",
+     "ru": "экзамен по вождению"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:empathy",
+   "en": "empathy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "сочувствие",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Understanding the thoughts, feelings, or emotions of someone else",
+     "ru": "сочувствие",
+     "ex": "She had a lot of empathy for her neighbor; she knew what it was like to lose a parent too."
+    },
+    {
+     "pos": "noun",
+     "def": "The capacity to understand another person's point of view or the result of such understanding",
+     "ru": "сочувствие; сопереживание"
+    },
+    {
+     "pos": "noun",
+     "def": "A paranormal ability to psychically read another person's emotions",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "empathetic",
+     "empathize",
+     "empathic"
+    ],
+    "coll": [
+     "empathy game",
+     "hot empathy",
+     "cold empathy",
+     "empathy map"
+    ]
+   }
+  },
+  {
+   "key": "B1:back seat",
+   "en": "back seat",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "заднее сидение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any of the seats in the rear of a vehicle",
+     "ru": "заднее сидение"
+    },
+    {
+     "pos": "noun",
+     "def": "A lesser or inferior position; a position of deliberate noninvolvement, in which decision-making or leadership is left to others",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "back"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:old days",
+   "en": "old days",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "былые времена",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A period that was a relatively long time ago; the distant past",
+     "ru": "былые времена"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:coworker",
+   "en": "coworker",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "коллега",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A coworker is someone a person works with",
+     "ru": "коллега",
+     "ex": "He heard from a coworker that the company planned to merge those departments."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "colleague"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:incompetent",
+   "en": "incompetent",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "некомпетентный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Lacking the degree of ability and responsibility necessary to do a task successfully",
+     "ru": "некомпетентный",
+     "ex": "Having an incompetent lawyer may be grounds for a retrial, but the lawyer in question probably doesn't know that."
+    },
+    {
+     "pos": "adj",
+     "def": "Unable to make rational decisions; insane or otherwise cognitively impaired",
+     "ru": "невменяемый",
+     "ex": "The charged was judged incompetent to stand trial, at least until his medication started working."
+    },
+    {
+     "pos": "adj",
+     "def": "Opening too early during pregnancy, resulting in miscarriage or premature birth",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not resistant to deformation or flow",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person who is incompetent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "unqualified"
+    ],
+    "ant": [
+     "competent",
+     "able",
+     "capable",
+     "accomplished"
+    ],
+    "fam": [
+     "incompetence",
+     "competent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:find fault",
+   "en": "find fault",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "придираться",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "harass with constant criticism",
+     "ru": "придираться",
+     "ex": "No matter what I do, he always finds fault."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pick",
+     "blame",
+     "quarrel"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:apartment building",
+   "en": "apartment building",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "многоквартирный дом",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a building that is divided into apartments",
+     "ru": "многоквартирный дом"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tenement"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:devour",
+   "en": "devour",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "пожирать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you devour your food, you eat it quickly and greedily",
+     "ru": "пожирать"
+    },
+    {
+     "pos": "verb",
+     "def": "To rapidly destroy, engulf, or lay waste",
+     "ru": null,
+     "ex": "The fire was devouring the building."
+    },
+    {
+     "pos": "verb",
+     "def": "enjoy avidly",
+     "ru": null,
+     "ex": "She intended to devour the book."
+    },
+    {
+     "pos": "verb",
+     "def": "To absorb or engross the mind fully, especially in a destructive manner",
+     "ru": null,
+     "ex": "After the death of his wife, he was devoured by grief."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wolf",
+     "gorge",
+     "gobble"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:heartbroken",
+   "en": "heartbroken",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "разбитый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Suffering from grief, especially after a failed romance",
+     "ru": "разбитый",
+     "ex": "When he told me he didn't want to see me anymore, I was heartbroken."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:again and again",
+   "en": "again and again",
+   "pos": "phrase",
+   "level": "B1+",
+   "ru": "снова и снова",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "repeatedly",
+     "ru": "снова и снова"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repeatedly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:middle of nowhere",
+   "en": "middle of nowhere",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "у чёрта на куличках; глушь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A very remote or secluded area; a nondescript place lacking population, interesting things, or defining characteristics",
+     "ru": "у чёрта на куличках; глушь"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "backwater",
+     "backwoods"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:substitute",
+   "en": "substitute",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "замена; заменять",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substitute is a person on standby for a sport team or school teacher",
+     "ru": "замена"
+    },
+    {
+     "pos": "noun",
+     "def": "A substitute teacher",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A player who is available to replace another if the need arises, and who may or may not actually do so",
+     "ru": "замена"
+    },
+    {
+     "pos": "noun",
+     "def": "One who enlists for military service in the place of a conscript",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To use in place of something else, with the same function",
+     "ru": "заменить; заменять",
+     "ex": "I had no shallots so I substituted onion."
+    },
+    {
+     "pos": "verb",
+     "def": "To use X in place of Y",
+     "ru": null,
+     "ex": "I had to substitute new parts for the old ones."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "replacement"
+    ],
+    "ant": [],
+    "fam": [
+     "substitution"
+    ],
+    "coll": [
+     "substitute teacher",
+     "milk substitute",
+     "salt substitute"
+    ]
+   }
+  },
+  {
+   "key": "B1:similarly",
+   "en": "similarly",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "подобным образом; так же",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in like or similar manner",
+     "ru": "подобным образом; так же",
+     "ex": "The sisters dressed similarly."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "likewise"
+    ],
+    "ant": [],
+    "fam": [
+     "similar"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:filter",
+   "en": "filter",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "фильтр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A device which separates a suspended, dissolved, or particulate matter from a fluid, solution, or other substance",
+     "ru": "фильтр"
+    },
+    {
+     "pos": "noun",
+     "def": "Any item, mechanism, device, or procedure that acts to separate or isolate",
+     "ru": "фильтр",
+     "ex": "He runs an email filter to catch the junk mail."
+    },
+    {
+     "pos": "noun",
+     "def": "Electronics or software that separates unwanted signals (for example noise) from wanted signals or that attenuates selected frequencies",
+     "ru": "фильтр"
+    },
+    {
+     "pos": "noun",
+     "def": "Self-restraint in speech",
+     "ru": null,
+     "ex": "He's got no filter, and he's always offending people as a result."
+    },
+    {
+     "pos": "verb",
+     "def": "To sort, sift, or isolate",
+     "ru": "фильтровать; отфильтровать",
+     "ex": "This strainer should filter out the large particles."
+    },
+    {
+     "pos": "verb",
+     "def": "remove by passing through a filter",
+     "ru": "просачиваться; фильтроваться",
+     "ex": "The water filtered through the rock and soil."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "filtration"
+    ],
+    "coll": [
+     "filter up",
+     "filter down",
+     "water filter",
+     "filter bank",
+     "air filter"
+    ]
+   }
+  },
+  {
+   "key": "B1:vice",
+   "en": "vice",
+   "pos": "adj",
+   "level": "B1+",
+   "ru": "порок",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "in place of; subordinate to; designating a person below another in rank",
+     "ru": "порок",
+     "ex": "vice president"
+    },
+    {
+     "pos": "noun",
+     "def": "A vice is an immoral or bad habit",
+     "ru": "порок",
+     "ex": "Pride is a vice, not a virtue."
+    },
+    {
+     "pos": "noun",
+     "def": "A defect in the temper or behaviour of a horse, such as to make the animal dangerous, to injure its health, or to diminish its usefulness",
+     "ru": null
+    },
+    {
+     "pos": "prep",
+     "def": "Instead of; in place of; versus",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "secret vice",
+     "stable vice",
+     "vice president"
+    ]
+   }
+  },
+  {
+   "key": "B1:fade",
+   "en": "fade",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "исчезать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "disappear gradually",
+     "ru": "исчезать",
+     "ex": "The milkman's whistling faded into the distance."
+    },
+    {
+     "pos": "verb",
+     "def": "To grow weak; to lose strength; to decay; to perish gradually; to wither, as a plant",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To lose freshness, color, or brightness; to become faint in hue or tint; hence, to be wanting in color",
+     "ru": "выцветать; обесцвечиваться"
+    },
+    {
+     "pos": "verb",
+     "def": "To hit the ball with the shot called a fade",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a golf shot that curves to the right for a right-handed golfer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A haircut where the hair is short or shaved on the sides of the head and longer on top. See also high-top fade and low fade",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wither",
+     "melt",
+     "weaken",
+     "disappear"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "fade in",
+     "fade out",
+     "fade time"
+    ]
+   }
+  },
+  {
+   "key": "B1:blend",
+   "en": "blend",
+   "pos": "verb",
+   "level": "B1+",
+   "ru": "смешивать (смешиваться); смесь",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To mingle; to mix; to unite intimately; to pass or shade insensibly into each other",
+     "ru": "смешивать (смешиваться)",
+     "ex": "To make hummus you need to blend chickpeas, olive oil, lemon juice and garlic."
+    },
+    {
+     "pos": "verb",
+     "def": "To be mingled or mixed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A blend is a mixture of two or more things",
+     "ru": "смесь; смешение",
+     "ex": "Their music has been described as a blend of jazz and heavy metal."
+    },
+    {
+     "pos": "noun",
+     "def": "A word formed by combining two other words; a portmanteau word",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mix"
+    ],
+    "ant": [],
+    "fam": [
+     "blender"
+    ],
+    "coll": [
+     "blend in",
+     "blend up"
+    ]
+   }
+  },
+  {
+   "key": "B1:simultaneously",
+   "en": "simultaneously",
+   "pos": "adv",
+   "level": "B1+",
+   "ru": "одновременно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "When something happens simultaneously, it happens at the same time",
+     "ru": "одновременно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "simultaneous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:remedy",
+   "en": "remedy",
+   "pos": "noun",
+   "level": "B1+",
+   "ru": "средство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A remedy is something that corrects or counteracts something",
+     "ru": "средство"
+    },
+    {
+     "pos": "noun",
+     "def": "A remedy is a treatment, medicine, or application that cures a sickness or disease",
+     "ru": "средство; лекарство"
+    },
+    {
+     "pos": "noun",
+     "def": "The legal means to recover a right or to prevent or obtain redress for a wrong",
+     "ru": "средство; мера"
+    },
+    {
+     "pos": "noun",
+     "def": "The accepted tolerance or deviation in fineness or weight in the production of gold coins etc",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something remedies something, it provides a remedy for it",
+     "ru": "исправлять (положение, вещь)"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "redress",
+     "remediation"
+    ],
+    "ant": [],
+    "fam": [
+     "remedial"
+    ],
+    "coll": [
+     "home remedy",
+     "legal remedy",
+     "judicial remedy"
+    ]
+   }
+  }
+ ]
+}

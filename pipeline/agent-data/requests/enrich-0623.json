@@ -1,0 +1,674 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:usable",
+   "en": "usable",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "годный к употреблению; годный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Capable of being used",
+     "ru": "годный к употреблению; годный"
+    },
+    {
+     "pos": "adj",
+     "def": "Easy to use; exhibiting good usability",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [
+     "unusable"
+    ],
+    "fam": [
+     "usability",
+     "unusable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:impending",
+   "en": "impending",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "предстоящий; приближающийся",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is impending, it is approaching or about to happen or expected to happen",
+     "ru": "предстоящий; приближающийся",
+     "ex": "I have no time right now because of an impending paper submission deadline."
+    },
+    {
+     "pos": "noun",
+     "def": "Something that impends or threatens; an expected event",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "imminent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pediatric",
+   "en": "pediatric",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "педиатрический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to the medical care of children",
+     "ru": "педиатрический",
+     "ex": "The hospital has established a pediatric intensive care unit."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "paediatric"
+    ],
+    "ant": [],
+    "fam": [
+     "pediatrics"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:repository",
+   "en": "repository",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "хранилище; репозиторий",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A location for storage, often for safety or preservation",
+     "ru": "хранилище"
+    },
+    {
+     "pos": "noun",
+     "def": "A burial vault",
+     "ru": "склеп"
+    },
+    {
+     "pos": "noun",
+     "def": "A storage location for files, such as downloadable software packages, or files in a source control system",
+     "ru": "репозиторий"
+    },
+    {
+     "pos": "noun",
+     "def": "a person to whom a secret is entrusted",
+     "ru": "доверенное лицо"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "deposit",
+     "depository"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "clone a repository"
+    ]
+   }
+  },
+  {
+   "key": "C1:lobe",
+   "en": "lobe",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "доля; лепесток",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A clear division of an organ that can be determined at the gross anatomy level, especially one of the parts of the brain, liver or lung",
+     "ru": "доля; лепесток"
+    },
+    {
+     "pos": "noun",
+     "def": "a rounded projection that is part of a larger structure",
+     "ru": null,
+     "ex": "A lobe of lava was crawling down the side of the volcano."
+    },
+    {
+     "pos": "noun",
+     "def": "A semicircular pattern left on the ice as the skater travels across it",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antagonist",
+   "en": "antagonist",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "антагонист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An antagonist is an opponent or enemy",
+     "ru": "антагонист"
+    },
+    {
+     "pos": "noun",
+     "def": "One who antagonizes or stirs",
+     "ru": "антагонист"
+    },
+    {
+     "pos": "noun",
+     "def": "The main character or force opposing the protagonist in a literary work or drama",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A chemical that binds to a receptor but does not produce a physiological response, blocking the action of other agonist chemicals",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "opponent",
+     "adversary",
+     "protagonist"
+    ],
+    "ant": [
+     "agonist",
+     "protagonist"
+    ],
+    "fam": [
+     "antagonism",
+     "antagonistic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:craze",
+   "en": "craze",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мания",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A craze is a temporary passion or infatuation for a new amusement, pursuit, or fashion",
+     "ru": "мания"
+    },
+    {
+     "pos": "noun",
+     "def": "A strong habitual desire or fancy",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A crack in the glaze or enamel caused by exposure of the pottery to great or irregular heat",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To derange the intellect of; to render insane",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be crazed, or to act or appear as one that is crazed; to rave; to become insane",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "rage",
+     "cult",
+     "fad",
+     "bug"
+    ],
+    "ant": [],
+    "fam": [
+     "crazy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:comparatively",
+   "en": "comparatively",
+   "pos": "adv",
+   "level": "C1+",
+   "ru": "сравнительно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is comparatively small, easy, minor, etc., it is moderately so when measured against other things",
+     "ru": "сравнительно"
+    },
+    {
+     "pos": "adv",
+     "def": "When compared to other entities",
+     "ru": "сравнительно"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "relatively"
+    ],
+    "ant": [],
+    "fam": [
+     "comparative"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:fabricated",
+   "en": "fabricated",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "сфабрикованный; фальшивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "False in the sense of made-up, constructed",
+     "ru": "сфабрикованный; фальшивый"
+    },
+    {
+     "pos": "adj",
+     "def": "Constructed or assembled",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "fictional",
+     "fictitious"
+    ],
+    "ant": [],
+    "fam": [
+     "prefabricated"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:pivotal",
+   "en": "pivotal",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "центральный; основной",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is pivotal, it is of crucial importance and might change the outcome of something",
+     "ru": "центральный; основной"
+    },
+    {
+     "pos": "adj",
+     "def": "If something is pivotal, it is related to a pivot",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "polar"
+    ],
+    "ant": [],
+    "fam": [
+     "pivot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ceremonial",
+   "en": "ceremonial",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "церемониальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is ceremonial, it is related to or used in a ceremony",
+     "ru": "церемониальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Used only for the purpose of ceremony; symbolic",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A ceremony, or series of ceremonies, prescribed by ritual",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "ritual",
+     "formal",
+     "ritualistic"
+    ],
+    "ant": [],
+    "fam": [
+     "ceremony"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:horsepower",
+   "en": "horsepower",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лошадиная сила",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Horsepower is an imperial unit of power equal to about 750 watts",
+     "ru": "лошадиная сила"
+    },
+    {
+     "pos": "noun",
+     "def": "Power derived from the motion of a horse",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Strength, performance capability, specs, or similar",
+     "ru": "лошадиная сила",
+     "ex": "political horsepower"
+    },
+    {
+     "pos": "noun",
+     "def": "a unit of power equal to 746 watts",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "horse"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unconditional",
+   "en": "unconditional",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "безоговорочный; безусловный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is unconditional is absolute; without conditions or caveats",
+     "ru": "безоговорочный; безусловный",
+     "ex": "We demand your unconditional surrender."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is not conditional",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A conditional-like structure expressing that the consequent holds true regardless of the particular value of the antecedent",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "categorical",
+     "absolute"
+    ],
+    "ant": [
+     "conditional"
+    ],
+    "fam": [],
+    "coll": [
+     "unconditional love"
+    ]
+   }
+  },
+  {
+   "key": "C1:techno",
+   "en": "techno",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "техно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A repetitive style of music originally produced for use in a continuous DJ set",
+     "ru": "техно"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cosplay",
+   "en": "cosplay",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "косплеить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To costume oneself as a (usually fictional) character",
+     "ru": "косплеить",
+     "ex": "She cosplayed at the manga convention."
+    },
+    {
+     "pos": "verb",
+     "def": "To costume oneself as (a [usually fictional] character)",
+     "ru": null,
+     "ex": "She cosplayed Sailor Moon at the manga convention."
+    },
+    {
+     "pos": "noun",
+     "def": "The art or practice of costuming oneself as a (usually fictional) character",
+     "ru": "косплей"
+    },
+    {
+     "pos": "noun",
+     "def": "A skit or instance of this art or practice",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "cosplayer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ammo",
+   "en": "ammo",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "боеприпас",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Ammunition",
+     "ru": "боеприпас"
+    },
+    {
+     "pos": "verb",
+     "def": "To load up on ammunition",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "ammunition"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:motivational",
+   "en": "motivational",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "мотивационный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A motivational person is someone who motivates other",
+     "ru": "мотивационный"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "motivation"
+    ],
+    "coll": [
+     "motivational speaker"
+    ]
+   }
+  },
+  {
+   "key": "C1:periodical",
+   "en": "periodical",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "журнал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A periodical is a publication issued regularly",
+     "ru": "журнал"
+    },
+    {
+     "pos": "noun",
+     "def": "A regularly issued thematic publication that contains the most current information in its field",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is periodical, it occurs or appears intervals",
+     "ru": "периодический"
+    },
+    {
+     "pos": "adj",
+     "def": "happening or recurring at regular intervals",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "serial"
+    ],
+    "ant": [],
+    "fam": [
+     "period"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:nylon",
+   "en": "nylon",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "нейлон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Nylon is a type of synthetic polymer",
+     "ru": "нейлон",
+     "ex": "I tore a hole in my nylons while walking home through the woods."
+    },
+    {
+     "pos": "noun",
+     "def": "Originally, the DuPont company trade name for polyamide, a copolymer whose molecules consist of alternating diamine and dicarboxylic acid monomers bonded…",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:masturbation",
+   "en": "masturbation",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "мастурбация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The stimulation of another person's genitals using the hands",
+     "ru": "мастурбация"
+    },
+    {
+     "pos": "noun",
+     "def": "manual stimulation of the genital organs (of yourself or another) for sexual pleasure",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "masturbate"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

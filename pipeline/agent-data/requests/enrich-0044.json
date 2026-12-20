@@ -1,0 +1,1255 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "A1:file",
+   "en": "file",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "файл; папка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A collection of papers collated and archived together",
+     "ru": "файл; папка"
+    },
+    {
+     "pos": "noun",
+     "def": "A file is a line of people",
+     "ru": "колонна; вереница",
+     "ex": "The troops marched in Indian file."
+    },
+    {
+     "pos": "noun",
+     "def": "A roll or list",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An aggregation of data on a storage device, identified by a name",
+     "ru": "файл",
+     "ex": "He had created a file for coding to design a new product."
+    },
+    {
+     "pos": "verb",
+     "def": "To commit (official papers) to some office",
+     "ru": "подавать документы; подавать заявление",
+     "ex": "She filed their accounts yesterday."
+    },
+    {
+     "pos": "verb",
+     "def": "To place in an archive in a logical place and order",
+     "ru": "сдавать в архив; подшивать к делу",
+     "ex": "Troves of documents filed away in the depository."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "data file",
+     "paper",
+     "document"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "data file",
+     "disk file",
+     "file name",
+     "audio files",
+     "single file",
+     "upload a file",
+     "file extension",
+     "file download",
+     "save a file",
+     "download a file",
+     "audio file",
+     "clone a file"
+    ]
+   }
+  },
+  {
+   "key": "A1:grade",
+   "en": "grade",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "класс; оценка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A rating",
+     "ru": "класс; оценка",
+     "ex": "This fine-grade coin from 1837 is worth a good amount."
+    },
+    {
+     "pos": "noun",
+     "def": "a position on a scale of intensity or amount or quality",
+     "ru": "сорт; ранг"
+    },
+    {
+     "pos": "noun",
+     "def": "A grade is a letter or number that you use to show how good something is. Usually, teachers use it to show how good a student's test or assignment is",
+     "ru": "оценка; отметка",
+     "ex": "He got a good grade on the test."
+    },
+    {
+     "pos": "noun",
+     "def": "A slope (up or down) of a roadway or other passage",
+     "ru": "уклон",
+     "ex": "The grade of this hill is more than 5 percent."
+    },
+    {
+     "pos": "verb",
+     "def": "To flatten, level, or smooth a large surface, especially with a grader",
+     "ru": "выравнивать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you grade something, you judge how good it is",
+     "ru": null,
+     "ex": "a graded reader"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "course",
+     "class",
+     "mark",
+     "form"
+    ],
+    "ant": [],
+    "fam": [
+     "gradual",
+     "gradation",
+     "grader"
+    ],
+    "coll": [
+     "good grades",
+     "good grade",
+     "bad grade",
+     "third grade",
+     "first grade",
+     "fifth grade",
+     "final grade"
+    ]
+   }
+  },
+  {
+   "key": "A1:engineer",
+   "en": "engineer",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "инженер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Originally, a person engaged in designing, constructing, or maintaining engines or machinery",
+     "ru": "инженер"
+    },
+    {
+     "pos": "noun",
+     "def": "A person professionally engaged in the technical design and construction of large-scale private and public works such as bridges, buildings, harbours",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An engineer is someone who drives a train",
+     "ru": "машинист"
+    },
+    {
+     "pos": "noun",
+     "def": "A soldier engaged in designing or constructing military works for attack or defence, or other engineering works",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you engineer something, you design or construct something",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you engineer something, you make or alter something by genetic engineering",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "technologist",
+     "applied scientist"
+    ],
+    "ant": [],
+    "fam": [
+     "engine",
+     "engineering"
+    ],
+    "coll": [
+     "army engineer",
+     "civil engineer",
+     "naval engineer",
+     "flight engineer",
+     "electrical engineer",
+     "software engineer",
+     "mechanical engineer"
+    ]
+   }
+  },
+  {
+   "key": "A1:block",
+   "en": "block",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "квартал; блок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substantial, often approximately cuboid, piece of any substance",
+     "ru": "квартал; блок",
+     "ex": "a block of ice; a block of stone"
+    },
+    {
+     "pos": "noun",
+     "def": "A chopping block: a cuboid base for cutting or beheading",
+     "ru": "колода; чурбан",
+     "ex": "Anne Boleyn placed her head on the block and awaited her execution."
+    },
+    {
+     "pos": "noun",
+     "def": "A mould on which hats, bonnets, etc., are shaped",
+     "ru": "болванка"
+    },
+    {
+     "pos": "noun",
+     "def": "A wig block: a simplified head model upon which wigs are worn",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fill or obstruct (something) so that it is not possible to pass",
+     "ru": "блокировать; преграждать",
+     "ex": "The pipe was blocked by leaves."
+    },
+    {
+     "pos": "verb",
+     "def": "To prevent (something or someone) from passing",
+     "ru": "блокировать; препятствовать",
+     "ex": "A broken-down car is blocking the traffic."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "blocky",
+     "blockage",
+     "blockbuster",
+     "unblock"
+    ],
+    "coll": [
+     "bad block",
+     "block heel",
+     "block vote",
+     "city block",
+     "mental block",
+     "concrete blocks",
+     "wooden blocks",
+     "block traffic",
+     "block the driveway",
+     "cylinder block"
+    ]
+   }
+  },
+  {
+   "key": "A1:judge",
+   "en": "judge",
+   "pos": "verb",
+   "level": "A1+",
+   "ru": "судить; осудить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To sit in judgment on; to pass sentence on (a person or matter)",
+     "ru": "судить; осудить",
+     "ex": "A higher power will judge you after you are dead."
+    },
+    {
+     "pos": "verb",
+     "def": "To sit in judgment, to act as judge",
+     "ru": "судить; осудить",
+     "ex": "Justices in this country judge without appeal."
+    },
+    {
+     "pos": "verb",
+     "def": "form a critical opinion of",
+     "ru": "судить; оценивать",
+     "ex": "I judge a man’s character by the cut of his suit."
+    },
+    {
+     "pos": "verb",
+     "def": "To arbitrate; to pass opinion on something, especially to settle a dispute etc",
+     "ru": "рассудить",
+     "ex": "We cannot both be right: you must judge between us."
+    },
+    {
+     "pos": "noun",
+     "def": "A public official whose duty it is to administer the law, especially by presiding over trials and rendering judgments; a justice",
+     "ru": "судья; рефери"
+    },
+    {
+     "pos": "noun",
+     "def": "A person who decides the fate of someone or something that has been called into question",
+     "ru": "судья"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "judgment",
+     "judging",
+     "judiciary",
+     "misjudge"
+    ],
+    "coll": [
+     "judge people",
+     "judge by appearances",
+     "judge for yourself",
+     "judge a competition"
+    ]
+   }
+  },
+  {
+   "key": "A1:plane",
+   "en": "plane",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "самолёт; плоскость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A plane is a level of existence",
+     "ru": "самолёт; плоскость",
+     "ex": "astral plane"
+    },
+    {
+     "pos": "noun",
+     "def": "A level or flat surface",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A plane is a surface that goes out in all directions indefinitely",
+     "ru": "плоскость"
+    },
+    {
+     "pos": "noun",
+     "def": "An airplane; an aeroplane",
+     "ru": "самолёт; аэроплан",
+     "ex": "on a plane"
+    },
+    {
+     "pos": "verb",
+     "def": "If you plane a piece of wood, you smooth it with a plane",
+     "ru": "строгать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you plane, you glide or soar",
+     "ru": "планировать; парить"
+    },
+    {
+     "pos": "adj",
+     "def": "Of a surface: flat or level",
+     "ru": "плоский; ровный"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "airplane",
+     "aeroplane",
+     "level",
+     "flat"
+    ],
+    "ant": [],
+    "fam": [
+     "planar"
+    ],
+    "coll": [
+     "plane ticket",
+     "private plane",
+     "wrong plane",
+     "by plane",
+     "board the plane",
+     "model plane",
+     "jet plane",
+     "plane crash"
+    ]
+   }
+  },
+  {
+   "key": "A1:survey",
+   "en": "survey",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "опрос; обзор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A particular view; an examination, especially an official examination, of a particular group of items, in order to ascertain the condition, quantity",
+     "ru": "опрос; обзор",
+     "ex": "A survey of the stores of a ship; a survey of roads and bridges; a survey of buildings."
+    },
+    {
+     "pos": "noun",
+     "def": "A survey paper/book is a general description of a topic, often introductory",
+     "ru": "обзор; обозрение"
+    },
+    {
+     "pos": "noun",
+     "def": "The operation of finding the contour, dimensions, position, or other particulars of any part of the Earth's surface",
+     "ru": "съёмка; топографическая съёмка"
+    },
+    {
+     "pos": "noun",
+     "def": "An examination of the opinions and/or information of a group of people",
+     "ru": "опрос",
+     "ex": "The local council conducted a survey of its residents to help it decide whether to go ahead with the roadside waste collection service."
+    },
+    {
+     "pos": "verb",
+     "def": "To inspect, or take a view of; to view with attention, as from a high place; to overlook",
+     "ru": "обозревать",
+     "ex": "He stood on a hill, and surveyed the surrounding country."
+    },
+    {
+     "pos": "verb",
+     "def": "To view with a scrutinizing eye; to examine",
+     "ru": "осматривать; обследовать"
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "study",
+     "review"
+    ],
+    "ant": [],
+    "fam": [
+     "surveyor"
+    ],
+    "coll": [
+     "recent survey",
+     "fill out a survey",
+     "national survey",
+     "conduct a survey"
+    ]
+   }
+  },
+  {
+   "key": "A1:code",
+   "en": "code",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "код; шифр",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A short textual designation, often with little relation to the item it represents",
+     "ru": "код; шифр",
+     "ex": "This flavour of soup has been assigned the code WRT-9."
+    },
+    {
+     "pos": "noun",
+     "def": "a set of rules or principles or laws (especially written ones)",
+     "ru": "кодекс",
+     "ex": "The medical code is a system of rules for the regulation of the professional conduct of physicians."
+    },
+    {
+     "pos": "noun",
+     "def": "A code is a set of rules or laws",
+     "ru": "кодекс; устав"
+    },
+    {
+     "pos": "verb",
+     "def": "To write software programs",
+     "ru": "программировать; кодировать",
+     "ex": "I learned to code on an early home computer in the 1980s."
+    },
+    {
+     "pos": "verb",
+     "def": "To add codes to (a data set)",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "codification"
+    ],
+    "ant": [
+     "decode"
+    ],
+    "fam": [
+     "codify",
+     "coder",
+     "decode",
+     "encode"
+    ],
+    "coll": [
+     "dress code",
+     "source code",
+     "postal code"
+    ]
+   }
+  },
+  {
+   "key": "A1:spot",
+   "en": "spot",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "место; пятно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A round or irregular patch on the surface of a thing having a different color, texture etc. and generally round in shape",
+     "ru": "место; пятно",
+     "ex": "The leopard is noted for the spots of color in its fur."
+    },
+    {
+     "pos": "noun",
+     "def": "A stain or disfiguring mark",
+     "ru": "пятно",
+     "ex": "I have tried everything, and I can’t get this spot out."
+    },
+    {
+     "pos": "noun",
+     "def": "A pimple, papule or pustule",
+     "ru": "прыщик",
+     "ex": "That morning, I saw that a spot had come up on my chin."
+    },
+    {
+     "pos": "noun",
+     "def": "A spot is a small area that's different from that area around it",
+     "ru": "место",
+     "ex": "I like to eat lunch in a pleasant spot outside."
+    },
+    {
+     "pos": "verb",
+     "def": "To see, find; to pick out, notice, locate, distinguish or identify",
+     "ru": "увидеть; заметить",
+     "ex": "Try to spot the differences between these two pictures."
+    },
+    {
+     "pos": "verb",
+     "def": "make a spot or mark onto",
+     "ru": "оставить пятно; пачкать",
+     "ex": "Hard water will spot if it is left on a surface."
+    },
+    {
+     "pos": "adj",
+     "def": "Available on the spot; for immediate payment or delivery",
+     "ru": null,
+     "ex": "spot wheat"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "place"
+    ],
+    "ant": [],
+    "fam": [
+     "spotter"
+    ],
+    "coll": [
+     "red spots",
+     "soft spot",
+     "weak spot",
+     "blind spot",
+     "on the spot",
+     "sunny spot",
+     "spot on"
+    ]
+   }
+  },
+  {
+   "key": "A1:bowl",
+   "en": "bowl",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "миска; чаша",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The non-mesh outer-container part of a salad spinner",
+     "ru": "миска; чаша"
+    },
+    {
+     "pos": "noun",
+     "def": "A bowl is a deep dish",
+     "ru": null,
+     "ex": "You can’t have any more soup – you’ve had three bowls already."
+    },
+    {
+     "pos": "noun",
+     "def": "A dish comprising a mix of different foods served in a bowl, usually named after the base ingredient at the bottom or after a different dish that it simulates",
+     "ru": null,
+     "ex": "This restaurant offers a number of different bowls."
+    },
+    {
+     "pos": "noun",
+     "def": "The round container surface of a mortar ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you bowl in cricket, you throw the ball at the batsman",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To throw the ball ",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "bowler"
+    ],
+    "coll": [
+     "dust bowl",
+     "fish bowl",
+     "pipe bowl",
+     "slop bowl",
+     "sugar bowl",
+     "toilet bowl",
+     "wooden bowls",
+     "washing-up bowl"
+    ]
+   }
+  },
+  {
+   "key": "A1:self",
+   "en": "self",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "я; личность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "your consciousness of your own identity",
+     "ru": "я; личность"
+    },
+    {
+     "pos": "noun",
+     "def": "Someone's self is their personality or character that makes them individual",
+     "ru": null,
+     "ex": "She remained her usual cheerful self despite recent setbacks"
+    },
+    {
+     "pos": "noun",
+     "def": "The subject of one's own experience of phenomena: perception, emotions, thoughts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Self is used to refer to a person",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having its own or a single nature or character throughout, as in colour, composition, etc., without addition or change; of the same kind; unmixed",
+     "ru": null,
+     "ex": "a self bow: one made from a single piece of wood"
+    },
+    {
+     "pos": "adj",
+     "def": "(used as a combining form) relating to — of or by or to or from or for — the self",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fertilize by the same individual; to self-fertilize or self-pollinate",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "ego"
+    ],
+    "ant": [],
+    "fam": [
+     "selfish",
+     "selfie",
+     "selfless"
+    ],
+    "coll": [
+     "self confidence",
+     "true self",
+     "usual self",
+     "former self",
+     "self centered",
+     "self taught",
+     "self doubt",
+     "self serving",
+     "self image",
+     "self expression"
+    ]
+   }
+  },
+  {
+   "key": "A1:flag",
+   "en": "flag",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "флаг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A flag is a piece of cloth, usually marked with a colourful symbol or sign",
+     "ru": "флаг"
+    },
+    {
+     "pos": "noun",
+     "def": "The design that could be placed on a flag, typically a rectangular graphic that is used to represent an entity or an idea",
+     "ru": null,
+     "ex": "The flag of France has three vertical stripes."
+    },
+    {
+     "pos": "noun",
+     "def": "The use of a flag, especially to show the start of a race or other event",
+     "ru": "флаг"
+    },
+    {
+     "pos": "noun",
+     "def": "A variable or memory location that stores a Boolean true-or-false, yes-or-no value",
+     "ru": "флаг; флажок"
+    },
+    {
+     "pos": "verb",
+     "def": "If you mark with a flag, it shows the importance of something",
+     "ru": "пометить; флагнуть"
+    },
+    {
+     "pos": "verb",
+     "def": "decorate with flags",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "flagship",
+     "flagpole"
+    ],
+    "coll": [
+     "national flag",
+     "red flag",
+     "white flag",
+     "wave flags"
+    ]
+   }
+  },
+  {
+   "key": "A1:cute",
+   "en": "cute",
+   "pos": "adj",
+   "level": "A1+",
+   "ru": "симпатичный; милый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Possessing physical features, behaviors, personality traits or other properties that are mainly attributed to infants and small or cuddly animals; e.g",
+     "ru": "симпатичный; милый",
+     "ex": "Our reaction to cute attributes is understood as the way nature ensures mammals care for their young."
+    },
+    {
+     "pos": "adj",
+     "def": "Lovable, charming, attractive or pleasing, especially in a youthful, dainty, quaint or fun-spirited way",
+     "ru": "симпатичный; привлекательный",
+     "ex": "Let's go to the mall and look for cute girls."
+    },
+    {
+     "pos": "adj",
+     "def": "obviously contrived to charm",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Mentally keen or discerning",
+     "ru": null,
+     "ex": "Cute trick, but can you do it consistently?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cunning",
+     "pretty",
+     "attractive",
+     "charming"
+    ],
+    "ant": [],
+    "fam": [
+     "cuteness"
+    ],
+    "coll": [
+     "cute girl",
+     "super cute",
+     "cute couple",
+     "cute kid",
+     "really cute",
+     "cute baby",
+     "cute puppy",
+     "cute outfit",
+     "cute nickname"
+    ]
+   }
+  },
+  {
+   "key": "A1:excuse",
+   "en": "excuse",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "извинение; оправдание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An explanation designed to avoid or alleviate guilt or negative judgment; a plea offered in extenuation of a fault",
+     "ru": "извинение; оправдание",
+     "ex": "Tell me why you were late – and I don't want to hear any excuses!"
+    },
+    {
+     "pos": "noun",
+     "def": "a poor example",
+     "ru": null,
+     "ex": "That thing is a poor excuse for a gingerbread man. Hasn't anyone taught you how to bake?"
+    },
+    {
+     "pos": "noun",
+     "def": "A defense to a criminal or civil charge wherein the accused party admits to doing acts for which legal consequences would normally be appropriate",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To forgive; to pardon; to overlook",
+     "ru": "простить; извинять",
+     "ex": "I excused him his transgressions."
+    },
+    {
+     "pos": "verb",
+     "def": "To allow to leave, or release from any obligation",
+     "ru": "извиняться",
+     "ex": "May I be excused from the table?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "alibi",
+     "exculpation",
+     "self-justification"
+    ],
+    "ant": [],
+    "fam": [
+     "unexcused"
+    ],
+    "coll": [
+     "excuse you",
+     "excuse me",
+     "blind excuse",
+     "good excuse",
+     "make an excuse"
+    ]
+   }
+  },
+  {
+   "key": "A1:wheel",
+   "en": "wheel",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "колесо; штурвал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A steering wheel and its implied control of a vehicle",
+     "ru": "колесо; штурвал",
+     "ex": "He fell asleep at the wheel."
+    },
+    {
+     "pos": "noun",
+     "def": "A circular device capable of rotating on its axis, facilitating movement or transportation or performing labour in machines",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a circular helm to control the rudder of a vessel",
+     "ru": "колесо; штурвал"
+    },
+    {
+     "pos": "noun",
+     "def": "A spinning wheel",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If something is wheeling, it is travelling in circles",
+     "ru": null,
+     "ex": "Wheel that trolley over here, would you?"
+    },
+    {
+     "pos": "verb",
+     "def": "If you wheel something somewhere, you transport it in or on a vehicle that has wheels",
+     "ru": null,
+     "ex": "The patient was wheeled out of the ER."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "wheeler"
+    ],
+    "coll": [
+     "big wheel",
+     "car wheel",
+     "wheel bug",
+     "fire wheel",
+     "front wheel",
+     "spare wheel"
+    ]
+   }
+  },
+  {
+   "key": "A1:sight",
+   "en": "sight",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "вид; зрелище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something seen",
+     "ru": "вид; зрелище",
+     "ex": "The sight in front of me seemed somehow familiar."
+    },
+    {
+     "pos": "noun",
+     "def": "Something worth seeing; a spectacle, either good or bad",
+     "ru": "зрелище; достопримечательность",
+     "ex": "We went to London and saw all the sights – Buckingham Palace, Tower Bridge, and so on."
+    },
+    {
+     "pos": "noun",
+     "def": "the ability to see; the visual faculty",
+     "ru": null,
+     "ex": "Sight is a precious gift."
+    },
+    {
+     "pos": "noun",
+     "def": "A sight is something you see",
+     "ru": null,
+     "ex": "The sight of him in his new uniform made us all proud."
+    },
+    {
+     "pos": "verb",
+     "def": "When you sight something, you see it",
+     "ru": "увидеть; заметить",
+     "ex": "to sight land from a ship"
+    },
+    {
+     "pos": "verb",
+     "def": "To observe or aim (at something) using a (gun) sight",
+     "ru": "целиться"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "view",
+     "vision"
+    ],
+    "ant": [],
+    "fam": [
+     "insight",
+     "oversight",
+     "foresight"
+    ],
+    "coll": [
+     "sight gag",
+     "open sight",
+     "peep sight",
+     "sight bill",
+     "lose sight",
+     "catch sight",
+     "first sight",
+     "lost sight",
+     "lose sight of",
+     "love at first sight",
+     "in plain sight"
+    ]
+   }
+  },
+  {
+   "key": "A1:neck",
+   "en": "neck",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "шея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The part of the body between the head and the torso",
+     "ru": "шея",
+     "ex": "Giraffes have long necks."
+    },
+    {
+     "pos": "noun",
+     "def": "The part of a shirt, dress etc., which fits a person's neck",
+     "ru": "ворот"
+    },
+    {
+     "pos": "noun",
+     "def": "The tapered part of a bottle toward the opening",
+     "ru": "горлышко"
+    },
+    {
+     "pos": "noun",
+     "def": "The corresponding part in some other anatomical contexts",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To intently kiss or cuddle; to canoodle",
+     "ru": "обниматься",
+     "ex": "Alan and Betty were necking in the back of a car when Betty's dad caught them."
+    },
+    {
+     "pos": "verb",
+     "def": "To decrease in diameter",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "cervix"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "beef neck",
+     "bull neck",
+     "crew neck",
+     "neck bone",
+     "break your neck",
+     "round your neck",
+     "stiff neck",
+     "wring your neck",
+     "a pain in the neck"
+    ]
+   }
+  },
+  {
+   "key": "A1:contest",
+   "en": "contest",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "конкурс; соревнование",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Controversy; debate",
+     "ru": "конкурс; соревнование",
+     "ex": "no contest"
+    },
+    {
+     "pos": "noun",
+     "def": "A competition",
+     "ru": "конкурс; состязание",
+     "ex": "The child entered the spelling contest."
+    },
+    {
+     "pos": "noun",
+     "def": "Struggle for superiority; combat",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you contest a decision, you oppose it",
+     "ru": null,
+     "ex": "I will contest for the open seat on the board."
+    },
+    {
+     "pos": "verb",
+     "def": "To call into question; to oppose",
+     "ru": null,
+     "ex": "The rival contested the dictator's re-election because of claims of voting irregularities."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "competition",
+     "discussion",
+     "debate",
+     "controversy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bidding contest",
+     "athletic contest",
+     "spelling contest",
+     "endurance contest",
+     "win the contest",
+     "speech contest",
+     "beauty contest",
+     "enter the contest",
+     "singing contest"
+    ]
+   }
+  },
+  {
+   "key": "A1:factory",
+   "en": "factory",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "завод; фабрика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A factory is a building where lots of things are made",
+     "ru": "завод; фабрика",
+     "ex": "History has shown that, even without cheap labor, factories run perfectly well."
+    },
+    {
+     "pos": "noun",
+     "def": "A factory is anything that makes other things, especially if it makes a really large amount of things",
+     "ru": "фактория",
+     "ex": "chicken factory; pig factory"
+    },
+    {
+     "pos": "noun",
+     "def": "A device or process that produces or manufactures something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The original state of an electronic device, as it was when it came from the manufacturer",
+     "ru": null,
+     "ex": "factory settings; factory defaults; a factory reset"
+    },
+    {
+     "pos": "adj",
+     "def": "Having come from the factory in the state it is currently in; original, stock",
+     "ru": null,
+     "ex": "See how there's another layer of metal there? That's not factory."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "mill",
+     "manufactory",
+     "manufacturing plant"
+    ],
+    "ant": [],
+    "fam": [
+     "factor"
+    ],
+    "coll": [
+     "car factory",
+     "auto factory",
+     "factory farm",
+     "factory ship",
+     "build a factory",
+     "shut down the factory"
+    ]
+   }
+  },
+  {
+   "key": "A1:pop",
+   "en": "pop",
+   "pos": "noun",
+   "level": "A1+",
+   "ru": "поп-музыка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A loud sound, like a cork coming out of a bottle",
+     "ru": "поп-музыка",
+     "ex": "Listen to the pop of a champagne cork."
+    },
+    {
+     "pos": "noun",
+     "def": "A fizzy drink, such as cola",
+     "ru": "лимонад; газировка",
+     "ex": "Lunch was sandwiches and a bottle of pop."
+    },
+    {
+     "pos": "noun",
+     "def": "A pop shot: a quick, possibly unaimed, shot with a firearm",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A quantity dispensed; a portion",
+     "ru": null,
+     "ex": "They cost 50 pence a pop."
+    },
+    {
+     "pos": "verb",
+     "def": "To burst something, most commonly a balloon",
+     "ru": "лопнуть; лопаться",
+     "ex": "The boy with the pin popped the balloon."
+    },
+    {
+     "pos": "verb",
+     "def": "To make a pop, or sharp, quick sound",
+     "ru": null,
+     "ex": "The muskets popped away on all sides."
+    },
+    {
+     "pos": "interj",
+     "def": "A loud, sharp sound, as of a cork coming out of a bottle",
+     "ru": "хлоп"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dad",
+     "daddy",
+     "papa",
+     "pa",
+     "dada"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "pop music",
+     "pop round",
+     "balloon popped",
+     "popcorn pop",
+     "pop star",
+     "pop a balloon",
+     "pop quiz",
+     "pop superstar"
+    ]
+   }
+  }
+ ]
+}

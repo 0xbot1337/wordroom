@@ -1,0 +1,743 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:distortion",
+   "en": "distortion",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "искажение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A distortion is a change to the original (or normal) shape (or characteristic) of something. It can apply to objects, images, sounds, or information",
+     "ru": "искажение"
+    },
+    {
+     "pos": "noun",
+     "def": "A misrepresentation of the truth",
+     "ru": "искажение",
+     "ex": "The story he told was a bit of a distortion."
+    },
+    {
+     "pos": "noun",
+     "def": "A result of distorting",
+     "ru": "искажение; искривление"
+    },
+    {
+     "pos": "noun",
+     "def": "Noise or other artifacts caused in the electronic reproduction of sound or music",
+     "ru": "искажение; искривление",
+     "ex": "This recording sounds awful due to the distortion."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "deformation"
+    ],
+    "ant": [],
+    "fam": [
+     "distort"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:infringement",
+   "en": "infringement",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "нарушение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A violation or breach, as of a law",
+     "ru": "нарушение"
+    },
+    {
+     "pos": "noun",
+     "def": "An encroachment on a right, a person, a territory, or a property",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "violation"
+    ],
+    "ant": [],
+    "fam": [
+     "infringe"
+    ],
+    "coll": [
+     "copyright infringement"
+    ]
+   }
+  },
+  {
+   "key": "B2:refinery",
+   "en": "refinery",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "нефтеперерабатывающий завод; НПЗ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A refinery is a factory or other kind of building used to manufacture refined products like sugar and oil",
+     "ru": "нефтеперерабатывающий завод; НПЗ"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "refine"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:statewide",
+   "en": "statewide",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "общегосударственный",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Throughout a state ",
+     "ru": "общегосударственный"
+    },
+    {
+     "pos": "adv",
+     "def": "Throughout a sovereign state; nationwide",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Happening in or affecting an entire sovereign state; nationwide",
+     "ru": "общегосударственный"
+    },
+    {
+     "pos": "adj",
+     "def": "Happening in or affecting an entire state ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An agency or association operating through a state (political subdivision)",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:loosely",
+   "en": "loosely",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "свободно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Not tightly",
+     "ru": "свободно",
+     "ex": "Insert all the bolts loosely, then tighten them."
+    },
+    {
+     "pos": "adv",
+     "def": "If something placed loosely, it is placed in a loose manner",
+     "ru": null
+    },
+    {
+     "pos": "adv",
+     "def": "If A is loosely equal to B, A is approximately equal to B",
+     "ru": null,
+     "ex": "It's red, to use the term loosely, sort of brown and sort of orange, let's call it reddish."
+    },
+    {
+     "pos": "adv",
+     "def": "in a loose manner",
+     "ru": null,
+     "ex": "A whale is, loosely, maybe very loosely, a fish."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "freely"
+    ],
+    "ant": [
+     "tightly"
+    ],
+    "fam": [
+     "loose"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:booklet",
+   "en": "booklet",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "брошюра; буклет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A booklet is a small book, including audio CDs",
+     "ru": "брошюра; буклет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "folder",
+     "brochure",
+     "pamphlet",
+     "leaflet",
+     "circular"
+    ],
+    "ant": [],
+    "fam": [
+     "book"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:diversion",
+   "en": "diversion",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "развлечение; отвлечение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "(military) A diversion is a tactic used to draw attention away from the real threat or action",
+     "ru": "развлечение; отвлечение"
+    },
+    {
+     "pos": "noun",
+     "def": "A hobby; an activity that distracts the mind",
+     "ru": "развлечение"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of diverting",
+     "ru": "отклонение; отвлечение"
+    },
+    {
+     "pos": "noun",
+     "def": "Removal of water via a canal",
+     "ru": "отвод"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "recreation"
+    ],
+    "ant": [],
+    "fam": [
+     "divert",
+     "diversionary",
+     "diversionist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bombing",
+   "en": "bombing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "бомбёжка; бомбометание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bombing is the act of throwing bombs from air",
+     "ru": "бомбёжка; бомбометание"
+    },
+    {
+     "pos": "noun",
+     "def": "The action of placing and detonating bombs",
+     "ru": "теракт"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of bombing a drug ",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "bombardment"
+    ],
+    "ant": [],
+    "fam": [
+     "bomb"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:wartime",
+   "en": "wartime",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "военное время",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A period during which a war is in progress in a particular place",
+     "ru": "военное время"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "peacetime"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:conveniently",
+   "en": "conveniently",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "удобно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done conveniently, it is done in a convenient manner",
+     "ru": "удобно"
+    },
+    {
+     "pos": "adv",
+     "def": "In a manner provoking suspicion due to how well it suits someone's purposes",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "handily"
+    ],
+    "ant": [],
+    "fam": [
+     "convenient"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reflective",
+   "en": "reflective",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "отражательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is reflective, it provides a reflection or redirects something back to its the source",
+     "ru": "отражательный",
+     "ex": "Mirrors are reflective."
+    },
+    {
+     "pos": "adj",
+     "def": "If someone is reflective, they ponder and think back on the past",
+     "ru": null,
+     "ex": "He always becomes reflective in preparation for the new year."
+    },
+    {
+     "pos": "adj",
+     "def": "That reveals or shows; revealing; indicative of",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Involving reflection",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A supposed organ of the brain, dealing with abstract reasoning",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "contemplative",
+     "meditative"
+    ],
+    "ant": [],
+    "fam": [
+     "reflect"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unauthorized",
+   "en": "unauthorized",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "несанкционированный; неразрешённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Not having any authority",
+     "ru": "несанкционированный"
+    },
+    {
+     "pos": "adj",
+     "def": "without official authorization",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "authorized"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:guerrilla",
+   "en": "guerrilla",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "партизан; партизанская война",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A guerrilla is a member of a small independent group in military who fights against larger forces such as the government",
+     "ru": "партизан; партизанская война",
+     "ex": "The right-wing paramilitary's offensive against the Marxist guerrillas failed because they did not know the terrain well enough."
+    },
+    {
+     "pos": "noun",
+     "def": "A marketer who uses guerrilla marketing techniques",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A maker of guerrilla television",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to, using, or typical of guerrilla warfare, or its principles of small independent or non-official perpetrators",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Using unconventional, non-traditional, non-mainstream and often subversive practices to achieve something",
+     "ru": null,
+     "ex": "guerrilla marketing"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "irregular",
+     "insurgent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prominence",
+   "en": "prominence",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "выпуклость; признание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prominence is a bulge that projects out of something",
+     "ru": "выпуклость; признание"
+    },
+    {
+     "pos": "noun",
+     "def": "Prominence is the state of being important or widely known",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Autonomous height; relative height or prime factor; a concept used in the categorization of hills and mountains",
+     "ru": "относительная высота"
+    },
+    {
+     "pos": "noun",
+     "def": "Relative importance",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "obscurity"
+    ],
+    "fam": [
+     "prominent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leaflet",
+   "en": "leaflet",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "листовка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a small book usually having a paper cover",
+     "ru": "листовка",
+     "ex": "A leaflet had been left under the car's windshield wiper."
+    },
+    {
+     "pos": "noun",
+     "def": "A leaflet is a small leaf or a leaf-like part of a leaf",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A small plant leaf",
+     "ru": null,
+     "ex": "The new leaflets at the end of the branch were a lighter shade of green than the mature leaves."
+    },
+    {
+     "pos": "noun",
+     "def": "a thin triangular flap of a heart valve",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To distribute leaflets to",
+     "ru": "раздавать листовки",
+     "ex": "A sidewalk preacher gave an impassioned sermon while an assistant leafleted those who stayed to listen."
+    },
+    {
+     "pos": "verb",
+     "def": "To distribute leaflets",
+     "ru": null,
+     "ex": "During the summer, Peter earned some extra cash by leafleting for a local pizza delivery restaurant."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "cusp",
+     "folder",
+     "flyer",
+     "pamphlet"
+    ],
+    "ant": [],
+    "fam": [
+     "leaf"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:pastoral",
+   "en": "pastoral",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "пастуший",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to shepherds or herders of other livestock",
+     "ru": "пастуший"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to rural life and scenes, in particular of poetry",
+     "ru": null,
+     "ex": "We were living a pastoral life."
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to a pastor",
+     "ru": null,
+     "ex": "pastoral duties"
+    },
+    {
+     "pos": "noun",
+     "def": "A poem describing the life and manners of shepherds; a poem in which the speakers assume the character of shepherds; an idyll; a bucolic",
+     "ru": "пастораль"
+    },
+    {
+     "pos": "noun",
+     "def": "a musical composition that evokes rural life",
+     "ru": "пастораль"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "pastor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:descriptive",
+   "en": "descriptive",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "описательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is descriptive, it provides a detailed description of another thing",
+     "ru": "описательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an adjective, stating an attribute of the associated noun (as heavy in the heavy dictionary)",
+     "ru": "описательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Describing the structure, grammar, vocabulary and actual use of a language",
+     "ru": "описательный"
+    },
+    {
+     "pos": "adj",
+     "def": "Describing and seeking to classify, as opposed to normative or prescriptive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An adjective (or other descriptive word)",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [
+     "prescriptive"
+    ],
+    "fam": [
+     "describe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:radically",
+   "en": "radically",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "радикально",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "in a radical manner",
+     "ru": "радикально",
+     "ex": "two radically different political groups"
+    },
+    {
+     "pos": "adv",
+     "def": "At the root",
+     "ru": null,
+     "ex": "\"Clot\" and \"clod\" are radically the same word."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "radical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:warship",
+   "en": "warship",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "военный корабль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A warship is any type of ship that is built for armed combat",
+     "ru": "военный корабль"
+    },
+    {
+     "pos": "noun",
+     "def": "A spacecraft built or armed for space warfare",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:conversely",
+   "en": "conversely",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "наоборот; обратно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "With a reversed relationship",
+     "ru": "наоборот; обратно"
+    },
+    {
+     "pos": "adv",
+     "def": "From another point of view; on the other hand",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "similarly"
+    ],
+    "fam": [
+     "converse"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

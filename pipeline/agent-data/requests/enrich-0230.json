@@ -1,0 +1,716 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:take turns",
+   "en": "take turns",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "по очереди",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Of two or more people, to do the same thing one after another, taking one another's place alternately",
+     "ru": "по очереди",
+     "ex": "We take turns to answer the phone."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "alternate"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:guinea",
+   "en": "guinea",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "гинея",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A guinea was a British gold coin worth twenty shillings",
+     "ru": "гинея"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "guinea pig",
+     "guinea worm"
+    ]
+   }
+  },
+  {
+   "key": "B2:meadow",
+   "en": "meadow",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "луг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An open field or grassy area; meadows are often found near rivers",
+     "ru": "луг",
+     "ex": "alpine meadows"
+    },
+    {
+     "pos": "noun",
+     "def": "Low land covered with coarse grass or rank herbage near rivers and in marshy places by the sea",
+     "ru": "лука",
+     "ex": "the salt meadows near Newark Bay"
+    },
+    {
+     "pos": "verb",
+     "def": "To cultivate with grass in order to produce hay",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "lea",
+     "mead"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:eye contact",
+   "en": "eye contact",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "зрительный контакт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The condition or action of looking at another human or animal in the eye",
+     "ru": "зрительный контакт",
+     "ex": "to make eye contact with someone"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:start over",
+   "en": "start over",
+   "pos": "phrasal",
+   "level": "B1",
+   "ru": "начать с начала; начать заново",
+   "senses": [
+    {
+     "pos": "phrasal",
+     "def": "to begin again; to return to the beginning",
+     "ru": "начать с начала; начать заново",
+     "ex": "I forgot to save my work, and I had to start over."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:eater",
+   "en": "eater",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "едок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An eater eats something. An eater of x, eats mostly x",
+     "ru": "едок",
+     "ex": "a very fussy eater"
+    },
+    {
+     "pos": "noun",
+     "def": "A fruit or other food that is suitable for eating, especially one that is intended to be eaten uncooked",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A configuration of cells that appears to consume another configuration by gradually causing it to disappear",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "eat"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disrespectful",
+   "en": "disrespectful",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "неуважительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A disrespectful person has a lack of respect",
+     "ru": "неуважительный"
+    },
+    {
+     "pos": "adj",
+     "def": "irrespective, heedless, regardless",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cheeky",
+     "irreverent"
+    ],
+    "ant": [
+     "respectful",
+     "polite"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:tyre",
+   "en": "tyre",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "шина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tyre is the outer part of a car wheel. It is usually made of rubber",
+     "ru": "шина",
+     "ex": "pneumatic tyres"
+    },
+    {
+     "pos": "noun",
+     "def": "hoop that covers a wheel",
+     "ru": null,
+     "ex": "iron tyres for the coach and iron shoes for the horse"
+    },
+    {
+     "pos": "noun",
+     "def": "Curdled milk",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To fit tyres to (a vehicle)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tire"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "summer tyre",
+     "winter tyre",
+     "tyre iron",
+     "flat tyre",
+     "spare tyre"
+    ]
+   }
+  },
+  {
+   "key": "C1:wedding ring",
+   "en": "wedding ring",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "обручальное кольцо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Either of a pair or rings exchanged by spouses in a wedding ceremony, and afterwards worn by them, symbolizing continuous fidelity",
+     "ru": "обручальное кольцо"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:ion",
+   "en": "ion",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "ион",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An ion is a charged atom",
+     "ru": "ион"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:by any chance",
+   "en": "by any chance",
+   "pos": "phrase",
+   "level": "B1",
+   "ru": "случайно",
+   "senses": [
+    {
+     "pos": "phrase",
+     "def": "Used to ask a question more politely",
+     "ru": "случайно",
+     "ex": "Are you by any chance looking for a new staff member?"
+    },
+    {
+     "pos": "phrase",
+     "def": "Used other than figuratively or idiomatically: see by, any, chance",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "by chance"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:convenience store",
+   "en": "convenience store",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "круглосуточный магазин",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a store selling a limited variety of food and pharmaceutical items; open long hours for the convenience of customers",
+     "ru": "круглосуточный магазин"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:format",
+   "en": "format",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "формат; форматировать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The layout of a publication or document",
+     "ru": "формат"
+    },
+    {
+     "pos": "noun",
+     "def": "The form of presentation of something",
+     "ru": "структура; формат"
+    },
+    {
+     "pos": "noun",
+     "def": "The type of programming that a radio station broadcasts; such as a certain genre of music, news, sports, talk, etc",
+     "ru": null,
+     "ex": "The radio station changed the format of its evening program."
+    },
+    {
+     "pos": "noun",
+     "def": "Something's format is its style, type, organisation, etc",
+     "ru": "формат"
+    },
+    {
+     "pos": "verb",
+     "def": "To create or edit the layout of a document",
+     "ru": "форматировать"
+    },
+    {
+     "pos": "verb",
+     "def": "To prepare a mass storage medium for initial use, erasing any existing data in the process",
+     "ru": "форматировать",
+     "ex": "I lost weeks of work when I inadvertently formatted my hard drive."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "large format",
+     "radio format",
+     "file format",
+     "medium format"
+    ]
+   }
+  },
+  {
+   "key": "B1:maintenance",
+   "en": "maintenance",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "обслуживание; ремонт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Actions performed to keep some machine or system functioning or in service",
+     "ru": "обслуживание; ремонт"
+    },
+    {
+     "pos": "noun",
+     "def": "Money required or spent to provide for the needs of a person or a family",
+     "ru": "содержание; поддержка"
+    },
+    {
+     "pos": "noun",
+     "def": "A tort and (in some jurisdictions) an offence committed when a third party who does not have a bona fide interest in a lawsuit provides help or acquires…",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "court-ordered support paid by one spouse to another after they are separated",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To perform maintenance on a machine or system",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "care",
+     "upkeep"
+    ],
+    "ant": [],
+    "fam": [
+     "maintain"
+    ],
+    "coll": [
+     "maintenance man",
+     "maintenance staff",
+     "maintenance woman",
+     "criminal maintenance"
+    ]
+   }
+  },
+  {
+   "key": "B1:retain",
+   "en": "retain",
+   "pos": "verb",
+   "level": "B1",
+   "ru": "сохранять; удерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "hold back within",
+     "ru": "сохранять"
+    },
+    {
+     "pos": "verb",
+     "def": "keep in one's mind",
+     "ru": null,
+     "ex": "water retained by a dam"
+    },
+    {
+     "pos": "verb",
+     "def": "To hold back (a pupil) instead of allowing them to advance to the next class or year; to keep back",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To hold (something) secure; to prevent (something) from becoming detached or separated",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "hold",
+     "contain"
+    ],
+    "ant": [],
+    "fam": [
+     "retainer"
+    ],
+    "coll": [
+     "retain and explain"
+    ]
+   }
+  },
+  {
+   "key": "B1:vessel",
+   "en": "vessel",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "сосуд; судно",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a craft designed for water transportation",
+     "ru": "сосуд; судно"
+    },
+    {
+     "pos": "noun",
+     "def": "an object used as a container (especially for liquids)",
+     "ru": "сосуд"
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel is a ship or a large boat",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a tube in which a body fluid circulates",
+     "ru": "сосуд",
+     "ex": "Blood and lymph vessels are found in humans; xylem and phloem vessels are found in plants."
+    },
+    {
+     "pos": "verb",
+     "def": "To put into a vessel",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "vas",
+     "watercraft",
+     "craft"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "war vessel",
+     "seed vessel",
+     "cargo vessel"
+    ]
+   }
+  },
+  {
+   "key": "B1:monthly",
+   "en": "monthly",
+   "pos": "adj",
+   "level": "B1",
+   "ru": "ежемесячный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Occurring every month",
+     "ru": "ежемесячный",
+     "ex": "It's time give the dog its monthly bath."
+    },
+    {
+     "pos": "adv",
+     "def": "If something is monthly, then it happens or comes once in a month",
+     "ru": "ежемесячно; месячно",
+     "ex": "Rent must be paid monthly."
+    },
+    {
+     "pos": "noun",
+     "def": "A monthly is a magazine that is published every month",
+     "ru": "ежемесячник"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "month"
+    ],
+    "coll": [
+     "monthly income",
+     "monthly rent"
+    ]
+   }
+  },
+  {
+   "key": "B1:membership",
+   "en": "membership",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "членство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the state of being a member",
+     "ru": "членство"
+    },
+    {
+     "pos": "noun",
+     "def": "Being part of a group",
+     "ru": null,
+     "ex": "The terms of membership agreement were vague."
+    },
+    {
+     "pos": "noun",
+     "def": "The body of members of an organization",
+     "ru": null,
+     "ex": "The memberships of the state chapters elect delegates to the national convention."
+    },
+    {
+     "pos": "verb",
+     "def": "To classify (someone) as belonging to a certain group or community",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rank"
+    ],
+    "ant": [],
+    "fam": [
+     "member"
+    ],
+    "coll": [
+     "membership card",
+     "membership function",
+     "membership marketing",
+     "party membership card",
+     "gym membership"
+    ]
+   }
+  },
+  {
+   "key": "B1:initially",
+   "en": "initially",
+   "pos": "adv",
+   "level": "B1",
+   "ru": "изначально; сначала",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "at the beginning",
+     "ru": "изначально; сначала",
+     "ex": "Initially, I found city life incredibly difficult, but now I'm used to it."
+    },
+    {
+     "pos": "adv",
+     "def": "If something happens initially, it happens at the start of it",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "finally"
+    ],
+    "fam": [
+     "initial"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:logic",
+   "en": "logic",
+   "pos": "noun",
+   "level": "B1",
+   "ru": "логика",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Logic is a system of careful step by step thought or argument that tries to explain truth",
+     "ru": "логика",
+     "ex": "apply logic"
+    },
+    {
+     "pos": "noun",
+     "def": "Any system of thought, whether rigorous and productive or not, especially one associated with a particular person",
+     "ru": "логика",
+     "ex": "It's hard to work out his system of logic."
+    },
+    {
+     "pos": "noun",
+     "def": "the system of operations performed by a computer that underlies the machine's representation of logical operations",
+     "ru": "логика",
+     "ex": "Fred is designing the logic for the new controller."
+    },
+    {
+     "pos": "noun",
+     "def": "The mathematical study of relationships between rigorously defined concepts and of mathematical proof of statements",
+     "ru": "логика"
+    },
+    {
+     "pos": "verb",
+     "def": "To apply logical reasoning to",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To overcome by logical argument",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Logical",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "logician",
+     "logistician"
+    ],
+    "coll": [
+     "logic bomb",
+     "logic gate",
+     "fuzzy logic",
+     "formal logic",
+     "mathematical logic"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,764 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:infirmary",
+   "en": "infirmary",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лазарет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An infirmary is a place that takes care of the sick or injured",
+     "ru": "лазарет"
+    },
+    {
+     "pos": "noun",
+     "def": "A clinic or dispensary within another institution",
+     "ru": "клиника; лазарет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "hospital"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:prognosis",
+   "en": "prognosis",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "прогноз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prognosis is a forecast of the future based on what is currently known",
+     "ru": "прогноз"
+    },
+    {
+     "pos": "noun",
+     "def": "a prediction of the course of a disease",
+     "ru": "прогноз"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "forecast"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sinful",
+   "en": "sinful",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "грешный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A sinful person, act, belief, etc., goes against the religious or moral rules",
+     "ru": "грешный"
+    },
+    {
+     "pos": "adj",
+     "def": "Having sinned; guilty of sin",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "decadent (luxuriously self-indulgent)",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "ungodly"
+    ],
+    "ant": [
+     "righteous"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:cavern",
+   "en": "cavern",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "пещера",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A cavern is a large cave",
+     "ru": "пещера"
+    },
+    {
+     "pos": "noun",
+     "def": "A cavern is an underground chamber",
+     "ru": "каверна"
+    },
+    {
+     "pos": "noun",
+     "def": "A large, dark place or space",
+     "ru": null,
+     "ex": "a dark cavern of a shop"
+    },
+    {
+     "pos": "verb",
+     "def": "To form a cavern or deep depression in",
+     "ru": null,
+     "ex": "catacombs caverning the hillsides"
+    },
+    {
+     "pos": "verb",
+     "def": "To put into a cavern",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "cave"
+    ],
+    "ant": [],
+    "fam": [
+     "cavernous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:passing",
+   "en": "passing",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "смерть; переход",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the end of something",
+     "ru": "смерть; переход"
+    },
+    {
+     "pos": "noun",
+     "def": "a bodily reaction of changing from one place or stage to another",
+     "ru": "переход"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of juggling where several people pass props between each other, usually clubs or rings",
+     "ru": "жонглирование с партнёром"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of approving a bill etc",
+     "ru": "принятие"
+    },
+    {
+     "pos": "adj",
+     "def": "Vague, cursory",
+     "ru": "вскользь; расплывчатый",
+     "ex": "to make a passing comment"
+    },
+    {
+     "pos": "adj",
+     "def": "That passes away; ephemeral",
+     "ru": "проходящий"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pass"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:disgraceful",
+   "en": "disgraceful",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "позорный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "A disgraceful is someone who brings disgrace or is shameful",
+     "ru": "позорный"
+    },
+    {
+     "pos": "adj",
+     "def": "giving offense to moral sensibilities and injurious to reputation",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "shameful",
+     "shocking",
+     "scandalous",
+     "disgusting"
+    ],
+    "ant": [
+     "graceful"
+    ],
+    "fam": [
+     "disgrace"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:handwritten",
+   "en": "handwritten",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "рукописный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "written by hand",
+     "ru": "рукописный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": [
+     "handwritten manuscript",
+     "handwritten signature"
+    ]
+   }
+  },
+  {
+   "key": "C1:positivity",
+   "en": "positivity",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "позитивность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The state of being positive",
+     "ru": "позитивность"
+    },
+    {
+     "pos": "noun",
+     "def": "The result of being positive",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "the character of the positive electric pole",
+     "ru": "положительность"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [
+     "negativity"
+    ],
+    "fam": [
+     "positive"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:daycare",
+   "en": "daycare",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "ясли",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Daytime supervision, usually of children or pets",
+     "ru": "ясли"
+    },
+    {
+     "pos": "noun",
+     "def": "A daycare centre",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "kindergarten"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:celery",
+   "en": "celery",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "сельдерей",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A European herb (Apium graveolens) of the carrot family",
+     "ru": "сельдерей"
+    },
+    {
+     "pos": "noun",
+     "def": "Celery is a type of vegetable eaten mostly for their fiberous stalks",
+     "ru": "сельдерей"
+    },
+    {
+     "pos": "noun",
+     "def": "A yellow-green colour, like that of a celery",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blasphemy",
+   "en": "blasphemy",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "богохульство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An act of cursing God or sacred things",
+     "ru": "богохульство",
+     "ex": "That imam said that drawing the prophet Muhammad was a form of blasphemy."
+    },
+    {
+     "pos": "noun",
+     "def": "An act of irreverence towards anything considered inviolable; the act of disregarding a convention",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "desecration",
+     "violation",
+     "profanity"
+    ],
+    "ant": [
+     "worship",
+     "reverence",
+     "adoration",
+     "veneration"
+    ],
+    "fam": [
+     "blasphemous"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:perjury",
+   "en": "perjury",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "лжесвидетельство",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "If a person commits perjury, they deliberately give of false or misleading testimony under oath",
+     "ru": "лжесвидетельство",
+     "ex": "We declare under penalty of perjury that the foregoing is true and correct."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "perjure"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:helix",
+   "en": "helix",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "спираль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a curve that lies on the surface of a cylinder or cone and cuts the element at a constant angle",
+     "ru": "спираль"
+    },
+    {
+     "pos": "noun",
+     "def": "The incurved rim of the external ear",
+     "ru": "завиток",
+     "ex": "helix piercing"
+    },
+    {
+     "pos": "noun",
+     "def": "A small volute under the abacus of a Corinthian capital",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An upside down midair 360° spin in playboating",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form or cause to form a helix",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "spiral"
+    ],
+    "ant": [],
+    "fam": [
+     "helical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:hitman",
+   "en": "hitman",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "киллер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a male professional killer who uses a gun",
+     "ru": "киллер"
+    },
+    {
+     "pos": "noun",
+     "def": "A goalscorer; someone who scores goals",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "gunman"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:feral",
+   "en": "feral",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "дикий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Wild; untamed",
+     "ru": "дикий"
+    },
+    {
+     "pos": "adj",
+     "def": "Of an animal, wild but descended from domestic or captive ancestors; thus, in the wild, although not necessarily of the wild type",
+     "ru": null,
+     "ex": "In this region, the wild boars can be dangerous, but (perhaps counterintuitively) the feral hogs can be even worse."
+    },
+    {
+     "pos": "adj",
+     "def": "Having the characteristics of an animal; animal-like",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a person, contemptible; unruly; misbehaved",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A domesticated (non-human) animal that has returned to the wild; an animal, particularly a domesticated animal, living independently of humans",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A contemptible young person, a lout, a person who behaves wildly",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "savage"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:grotesque",
+   "en": "grotesque",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "гротескный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is grotesque, it's comically or repulsively ugly or distorted",
+     "ru": "гротескный"
+    },
+    {
+     "pos": "adj",
+     "def": "Disgusting or otherwise viscerally revolting",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Sans serif",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A style of ornamentation characterized by fanciful combinations of intertwined forms",
+     "ru": "гротеск"
+    },
+    {
+     "pos": "noun",
+     "def": "A grotesque is something that is comically or repulsively ugly or distorted",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To make grotesque",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "monstrous"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:recoil",
+   "en": "recoil",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "отпрянуть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person recoils, they pull back in disgust or horror",
+     "ru": "отпрянуть",
+     "ex": "He recoiled in disgust when he saw the mess."
+    },
+    {
+     "pos": "verb",
+     "def": "If a gun recoils, it pushes back quickly when fired",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A starting or falling back; a rebound; a shrinking",
+     "ru": "отдача",
+     "ex": "the recoil of nature, or of the blood"
+    },
+    {
+     "pos": "noun",
+     "def": "The state or condition of having recoiled",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shrink",
+     "funk",
+     "cringe",
+     "quail",
+     "flinch"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:frail",
+   "en": "frail",
+   "pos": "adj",
+   "level": "C1+",
+   "ru": "слабый; хрупкий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Weak; infirm",
+     "ru": "слабый; хрупкий"
+    },
+    {
+     "pos": "adj",
+     "def": "When an object is frail, it is not firm and easily broken",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Mentally fragile",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Liable to fall from virtue or be led into sin; not strong against temptation; weak in resolution; unchaste",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A frail is a basket made of rushes which is used to put figs or raisins",
+     "ru": "женщина"
+    },
+    {
+     "pos": "noun",
+     "def": "The quantity of fruit or other items contained in a frail",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To play a stringed instrument, usually a banjo, by picking with the back of a fingernail",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "robust"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:bedrock",
+   "en": "bedrock",
+   "pos": "noun",
+   "level": "C1+",
+   "ru": "бедрок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The solid rock that sits below the ground surface ",
+     "ru": "бедрок"
+    },
+    {
+     "pos": "noun",
+     "def": "A basis or foundation",
+     "ru": null,
+     "ex": "If culture is the bedrock of a society, then language is the cornerstone of culture."
+    },
+    {
+     "pos": "noun",
+     "def": "The bones",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To establish on a solid foundation",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:scour",
+   "en": "scour",
+   "pos": "verb",
+   "level": "C1+",
+   "ru": "прочесать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you scour something, you clean or polish something by scrubbing it hard with an abrasive or cleaning agent",
+     "ru": "прочесать",
+     "ex": "He scoured the burnt food from the pan."
+    },
+    {
+     "pos": "verb",
+     "def": "To search an area thoroughly",
+     "ru": "рыскать; прочёсывать",
+     "ex": "They scoured the scene of the crime for clues."
+    },
+    {
+     "pos": "verb",
+     "def": "To remove debris and dirt (from something) by purging; to sweep along or off by a current of water",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To run with speed; to scurry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The removal of sediment caused by swiftly moving water",
+     "ru": null,
+     "ex": "Bridge scour may scoop out scour holes and compromise the integrity of the structure."
+    },
+    {
+     "pos": "noun",
+     "def": "a place that is scoured (especially by running water)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

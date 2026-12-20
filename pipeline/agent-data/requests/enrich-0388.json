@@ -1,0 +1,760 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:metallic",
+   "en": "metallic",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "металлический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is metallic is like metal",
+     "ru": "металлический"
+    },
+    {
+     "pos": "adj",
+     "def": "Something that is metallic is made of or has metal in it",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Harsh, as if coming from two metals striking one another",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having the appearance of being of polished metal",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A metallic color",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "metal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prolonged",
+   "en": "prolonged",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "продолжительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is prolonged, it is lengthy in duration",
+     "ru": "продолжительный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "extended",
+     "lengthy",
+     "protracted",
+     "enduring"
+    ],
+    "ant": [
+     "brief",
+     "temporary"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:righteous",
+   "en": "righteous",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "праведный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Moral and virtuous, perhaps to the point of sanctimony",
+     "ru": "праведный",
+     "ex": "Human beings should take a righteous path, and so should art. We should promote kindness and beauty through art."
+    },
+    {
+     "pos": "adj",
+     "def": "A righteous person is someone who is free from sin or guilt",
+     "ru": "праведный; добродетельный"
+    },
+    {
+     "pos": "adj",
+     "def": "morally justified",
+     "ru": "справедливый; оправданный"
+    },
+    {
+     "pos": "verb",
+     "def": "To make righteous; specifically, to justify religiously, to absolve from sin",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "right",
+     "righteousness"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:invalid",
+   "en": "invalid",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "недействительный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is invalid is not valid, meaning it is not correct, appropriate, or acceptable",
+     "ru": "недействительный",
+     "ex": "Your argument is invalid because it uses circular reasoning."
+    },
+    {
+     "pos": "adj",
+     "def": "Suffering from disability or illness",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Intended for use by an invalid",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To exempt from (often military) duty because of injury or ill health",
+     "ru": null,
+     "ex": "He was invalided home after the car crash."
+    },
+    {
+     "pos": "verb",
+     "def": "To make invalid or affect with disease",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "disallowed",
+     "incorrect"
+    ],
+    "ant": [
+     "valid",
+     "correct",
+     "acceptable"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B1:jack",
+   "en": "jack",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "домкрат; гнездо",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A coarse medieval coat of defence, especially one made of leather",
+     "ru": "домкрат; гнездо",
+     "ex": "jack of plate"
+    },
+    {
+     "pos": "noun",
+     "def": "A name applied to a hypothetical or typical man",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A man, a fellow; a typical man; men in general",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sailor",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To steal",
+     "ru": "украсть; угнать",
+     "ex": "Someone jacked my car last night!"
+    },
+    {
+     "pos": "verb",
+     "def": "To use a jack",
+     "ru": null,
+     "ex": "He jacked the car so that he could replace the brake pads."
+    },
+    {
+     "pos": "adj",
+     "def": "Tired, disillusioned; fed up (with)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shit",
+     "squat"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "jack all",
+     "jack around",
+     "black jack",
+     "car jack",
+     "jack in the box",
+     "jack of all trades",
+     "hydraulic jack",
+     "headphone jack"
+    ]
+   }
+  },
+  {
+   "key": "B2:martyr",
+   "en": "martyr",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мученик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A martyr is a person who is killed because of his religious opinions",
+     "ru": "мученик",
+     "ex": "The apostle Stephen was the first Christian martyr."
+    },
+    {
+     "pos": "noun",
+     "def": "One who suffers greatly or constantly, even involuntarily",
+     "ru": "мученик; мученица",
+     "ex": "Stan is a martyr to arthritis, Chris is a martyr to Stan's endless moaning about it."
+    },
+    {
+     "pos": "noun",
+     "def": "One who sacrifices their life, station, or something of great personal value, for the sake of principle or to sustain a cause",
+     "ru": "мученик; мученица"
+    },
+    {
+     "pos": "verb",
+     "def": "To persecute",
+     "ru": "мучить",
+     "ex": "Some religious and other minorities were martyred until extinction."
+    },
+    {
+     "pos": "verb",
+     "def": "If you martyr someone, you make them into a martyr by putting them to death for adhering to their religious opinions",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sufferer"
+    ],
+    "ant": [
+     "confessor",
+     "apostate"
+    ],
+    "fam": [
+     "martyrdom"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:good work",
+   "en": "good work",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "доброе дело",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person's beneficent action or deed, especially one of a charitable nature that advances one's progress toward salvation",
+     "ru": "доброе дело"
+    },
+    {
+     "pos": "interj",
+     "def": "An exclamation of praise or encouragement; good job",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:new school",
+   "en": "new school",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "новое направление",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A style, way of thinking, or method for accomplishing a task that is typical of the current era, as opposed to former eras",
+     "ru": "новое направление"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to a new school style, way of thinking, or method",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "old school"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:substrate",
+   "en": "substrate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "субстрат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A substrate is a language that influences another language after being replaced or absorbed",
+     "ru": "субстрат"
+    },
+    {
+     "pos": "noun",
+     "def": "The substance lining the bottom edge of an enclosure",
+     "ru": null,
+     "ex": "The substrate of an aquarium can affect the water's acidity."
+    },
+    {
+     "pos": "noun",
+     "def": "An underlying layer; a substratum",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A metal which is plated with another metal which has different physical properties",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having very slight furrows",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:revoke",
+   "en": "revoke",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "отменять; аннулировать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is revoked, it is cancelled or removed officially",
+     "ru": "отменять; аннулировать",
+     "ex": "Your driver's license will be revoked."
+    },
+    {
+     "pos": "verb",
+     "def": "fail to follow suit when able and required to do so",
+     "ru": "объявлять ренонс; объявить ренонс"
+    },
+    {
+     "pos": "noun",
+     "def": "The act of revoking in a game of cards",
+     "ru": "ренонс"
+    },
+    {
+     "pos": "noun",
+     "def": "A renege; a violation of important rules regarding the play of tricks in trick-taking card games serious enough to render the round invalid",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "revocation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:falcon",
+   "en": "falcon",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сокол",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A falcon is any bird of the genus Falco, all of which are birds of prey",
+     "ru": "сокол"
+    },
+    {
+     "pos": "noun",
+     "def": "Any bird of prey of the subfamilies Falconinae and Herpetotherinae",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A female such bird, a male being a tiercel",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A light cannon used from the 15th to the 17th century",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "hunt with falcons",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "brown falcon"
+    ]
+   }
+  },
+  {
+   "key": "B2:rhino",
+   "en": "rhino",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "носорог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Rhino is another way of spelling rhinoceros",
+     "ru": "носорог"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rhinoceros"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:infrared",
+   "en": "infrared",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инфракрасное излучение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "electromagnetic radiation with wavelengths longer than visible light but shorter than radio waves",
+     "ru": "инфракрасное излучение"
+    },
+    {
+     "pos": "noun",
+     "def": "A specific wavelength in this range",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A device that emits infrared radiation",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a wavelength in the infrared spectrum",
+     "ru": "инфракрасный"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to very low energies or very large distances or time spans",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:unleash",
+   "en": "unleash",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "спускать с привязи; выпускать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you unleash an animal, you free it from a leash",
+     "ru": "спускать с привязи; выпускать",
+     "ex": "He unleashed his dog in the park."
+    },
+    {
+     "pos": "verb",
+     "def": "If you unleash something, you cause it to be released or done",
+     "ru": "выпустить; выпускать",
+     "ex": "He unleashed his fury."
+    },
+    {
+     "pos": "verb",
+     "def": "To precipitate; to bring about",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "leash"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reunite",
+   "en": "reunite",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "воссоединить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To unite again",
+     "ru": "воссоединить",
+     "ex": "After ten years apart, the band will reunite."
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reunion"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:contaminated",
+   "en": "contaminated",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "загрязнённый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "adulterated; impure",
+     "ru": "загрязнённый"
+    },
+    {
+     "pos": "adj",
+     "def": "made unfit for use by the introduction of unwholesome or undesirable elements",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:statistically",
+   "en": "statistically",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "статистически",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done or considered statistically, it is analyzed or described in terms of numbers and data",
+     "ru": "статистически",
+     "ex": "He made his point statistically."
+    },
+    {
+     "pos": "adv",
+     "def": "with respect to statistics",
+     "ru": null,
+     "ex": "Statistically, the study was almost worthless."
+    },
+    {
+     "pos": "adv",
+     "def": "From statistical evidence",
+     "ru": null,
+     "ex": "Statistically, what he said is true."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "statistical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:autobiography",
+   "en": "autobiography",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "автобиография",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An autobiography is the story of the author's life",
+     "ru": "автобиография"
+    },
+    {
+     "pos": "noun",
+     "def": "Biographies of this kind regarded as a literary genre",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "autobiographical"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:atrocity",
+   "en": "atrocity",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "злодеяние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An atrocity is a very cruel, brutal, and sometimes criminal actions",
+     "ru": "злодеяние",
+     "ex": "to carry out / commit / perpetrate an atrocity"
+    },
+    {
+     "pos": "noun",
+     "def": "an act of atrocious cruelty",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An object considered to be extremely unattractive or undesirable",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "outrage",
+     "depravity"
+    ],
+    "ant": [
+     "kindness"
+    ],
+    "fam": [
+     "atrocious"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:awaken",
+   "en": "awaken",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "разбудить; будить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you awaken somebody, they stop sleeping because of something you do",
+     "ru": "разбудить; будить",
+     "ex": "Each morning he awakens with a smile on his face."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to become awake",
+     "ru": "пробудить; пробуждать"
+    },
+    {
+     "pos": "verb",
+     "def": "To bring into action (something previously dormant); to stimulate",
+     "ru": null,
+     "ex": "Awaken your entrepreneurial spirit!"
+    },
+    {
+     "pos": "verb",
+     "def": "Of something previously dormant, to become active",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "wake",
+     "arouse",
+     "rouse",
+     "awake"
+    ],
+    "ant": [
+     "fall asleep"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

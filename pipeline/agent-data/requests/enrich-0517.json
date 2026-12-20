@@ -1,0 +1,803 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C1:avid",
+   "en": "avid",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "заядлый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "An avid person is enthusiastic and shows great interest in something",
+     "ru": "заядлый",
+     "ex": "an avid fan of 1960s sci-fi movies"
+    },
+    {
+     "pos": "adj",
+     "def": "greedy",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "greedy"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "avid reader"
+    ]
+   }
+  },
+  {
+   "key": "C1:tedious",
+   "en": "tedious",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "нудный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is tedious takes a long time to do and is boring",
+     "ru": "нудный"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "tiresome",
+     "boring",
+     "slow",
+     "dull",
+     "monotonous"
+    ],
+    "ant": [
+     "interesting",
+     "exciting",
+     "engaging",
+     "stimulating"
+    ],
+    "fam": [
+     "tedium"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:crumble",
+   "en": "crumble",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "крошить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When something crumbles, it breaks into small pieces and the whole thing falls apart",
+     "ru": "крошить",
+     "ex": "We crumbled some bread into the water."
+    },
+    {
+     "pos": "verb",
+     "def": "fall apart",
+     "ru": "крошиться; раскрошиться",
+     "ex": "The bread roll crumbled when I tried to slice it; it was too stale."
+    },
+    {
+     "pos": "verb",
+     "def": "To mix (ingredients such as flour and butter) in such a way as to form crumbs",
+     "ru": null,
+     "ex": "Using your fingers, crumble the ingredients with the fingertips, lifting in an upward motion, until the mixture is sandy and resembles large breadcrumbs."
+    },
+    {
+     "pos": "noun",
+     "def": "A crumble is a dessert that came from Britain and is made up of fruits and flour",
+     "ru": null,
+     "ex": "blackberry and apple crumble"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "collapse",
+     "tumble"
+    ],
+    "ant": [],
+    "fam": [
+     "crumb"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:motorist",
+   "en": "motorist",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "автомобилист; автолюбитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motorist is a person who drives a motor vehicle",
+     "ru": "автомобилист; автолюбитель"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "driver"
+    ],
+    "ant": [],
+    "fam": [
+     "motor"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:remorse",
+   "en": "remorse",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "раскаяние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a feeling of deep regret (usually for some misdeed)",
+     "ru": "раскаяние",
+     "ex": "The accused committed perjury without remorse."
+    },
+    {
+     "pos": "verb",
+     "def": "To experience remorse or sorrow; to regret",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "repentance"
+    ],
+    "ant": [],
+    "fam": [
+     "remorseless"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:carpenter",
+   "en": "carpenter",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "плотник",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A person skilled at carpentry, the trade of cutting and joining timber in order to construct buildings or other structures",
+     "ru": "плотник"
+    },
+    {
+     "pos": "noun",
+     "def": "A two-wheeled carriage",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A senior rating in ships responsible for all the woodwork onboard",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A woodlouse",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "work as a carpenter",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "joiner"
+    ],
+    "ant": [],
+    "fam": [
+     "carpentry"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:twitch",
+   "en": "twitch",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "дёргать; подёргивание",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To jerk sharply and briefly",
+     "ru": "дёргать",
+     "ex": "to twitch somebody's sleeve for attention"
+    },
+    {
+     "pos": "verb",
+     "def": "If something twitches, it is having a twitch--a small movement",
+     "ru": null,
+     "ex": "His fingers were nervously twitching."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to twitch; spasm",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spot or seek out a bird, especially a rare one",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A brief, small (sometimes involuntary) movement out of place and then back again; a spasm",
+     "ru": "судорога; подёргивание",
+     "ex": "I saw a little twitch in the man's face, and knew he was lying."
+    },
+    {
+     "pos": "noun",
+     "def": "Action of spotting or seeking out a bird, especially a rare one",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "jerk"
+    ],
+    "ant": [],
+    "fam": [
+     "twitchy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:silhouette",
+   "en": "silhouette",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "силуэт",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an outline of a solid object (as cast by its shadow)",
+     "ru": "силуэт"
+    },
+    {
+     "pos": "noun",
+     "def": "A silhouette is the dark shape and outline of someone or something that is visible against a brighter background",
+     "ru": null,
+     "ex": "I could see a silhouette of a figure looking out from the window, but I couldn’t tell if it was a man or a woman."
+    },
+    {
+     "pos": "noun",
+     "def": "An outline of a garment as it appears on a wearer",
+     "ru": null,
+     "ex": "A-line is a classic silhouette for dresses and skirts."
+    },
+    {
+     "pos": "noun",
+     "def": "A brief written description of someone or something; an outline, a sketch",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "project on a background, such as a screen, like a silhouette",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "represent by a silhouette",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:violet",
+   "en": "violet",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "фиолетовый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is violet in color",
+     "ru": "фиолетовый"
+    },
+    {
+     "pos": "noun",
+     "def": "A plant or flower of the genus Viola, especially the fragrant Viola odorata; (inexact) similar-looking plants and flowers",
+     "ru": "фиалка"
+    },
+    {
+     "pos": "noun",
+     "def": "The color of most violets; the colour evoked by the shortest visible wavelengths between 380 and 435 nm, an additive tertiary colour",
+     "ru": "фиолетовый; фиолетовый цвет"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "purple"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:sprout",
+   "en": "sprout",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "прорастать; росток",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If something is sprouting, it is growing from a seed",
+     "ru": "прорастать",
+     "ex": "The crocuses should be sprouting after 2 months, provided they're well tended."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause to grow from a seed",
+     "ru": null,
+     "ex": "I sprouted beans and radishes and put them in my salad."
+    },
+    {
+     "pos": "verb",
+     "def": "If something sprouts, it is emerging randomly from a surface",
+     "ru": null,
+     "ex": "to sprout potatoes"
+    },
+    {
+     "pos": "verb",
+     "def": "To emerge from the ground as sprouts",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A sprout is a new growth on a plant",
+     "ru": "побег; росток"
+    },
+    {
+     "pos": "noun",
+     "def": "A germinated seed, an incipient young plant",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "stock",
+     "shoot"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:oblige",
+   "en": "oblige",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "обязать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "force somebody to do something",
+     "ru": "обязать",
+     "ex": "Your carelessness obliges firmness on my part."
+    },
+    {
+     "pos": "verb",
+     "def": "To do (someone) a service or favour ",
+     "ru": "делать одолжение; сделать одолжение",
+     "ex": "He obliged me by not parking his car in the drive."
+    },
+    {
+     "pos": "verb",
+     "def": "To cause somebody to feel indebted",
+     "ru": "быть обязанным",
+     "ex": "I am much obliged to you for your recent help."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "compel",
+     "necessitate"
+    ],
+    "ant": [],
+    "fam": [
+     "obligation"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:abound",
+   "en": "abound",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "изобиловать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If things abound, or if a place abounds with things, there are very large numbers of them",
+     "ru": "изобиловать",
+     "ex": "Wild animals abound wherever man does not stake his claim."
+    },
+    {
+     "pos": "verb",
+     "def": "To be full to overflowing; to bristle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be highly productive",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To be copiously supplied",
+     "ru": null,
+     "ex": "The wilderness abounds in traps."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:blister",
+   "en": "blister",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "волдырь",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A small bubble between the layers of the skin that contains watery or bloody fluid and is caused by friction and pressure, burning, freezing",
+     "ru": "волдырь"
+    },
+    {
+     "pos": "noun",
+     "def": "A bubble, as on a painted surface",
+     "ru": "пузырь"
+    },
+    {
+     "pos": "noun",
+     "def": "A swelling on a plant",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A type of pre-formed packaging made from plastic that contains cavities",
+     "ru": null,
+     "ex": "blister card"
+    },
+    {
+     "pos": "verb",
+     "def": "If someone blisters, they develop a blister",
+     "ru": null,
+     "ex": "a chemical agent that blisters the skin"
+    },
+    {
+     "pos": "verb",
+     "def": "To sear after blaching",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:reluctantly",
+   "en": "reluctantly",
+   "pos": "adv",
+   "level": "C1",
+   "ru": "неохотно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If you do something reluctantly, you do it because you have to even though you don't want to",
+     "ru": "неохотно"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "reluctant"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:skim",
+   "en": "skim",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "снимать; пускать блинчики",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To throw an object so it bounces on water",
+     "ru": "снимать; пускать блинчики",
+     "ex": "skimming stones"
+    },
+    {
+     "pos": "verb",
+     "def": "If you skim something, you move quickly and lightly near the surface",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "move or pass swiftly and lightly over the surface of",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To read quickly or describe summarily, skipping some detail",
+     "ru": "пролистывать; бегло прочитывать",
+     "ex": "I skimmed the newspaper over breakfast."
+    },
+    {
+     "pos": "noun",
+     "def": "A cursory reading, skipping the details",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Skim milk",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having lowered fat content",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "plane"
+    ],
+    "ant": [],
+    "fam": [
+     "skimmer"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:secular",
+   "en": "secular",
+   "pos": "adj",
+   "level": "C1",
+   "ru": "светский",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is secular, it is not religious or important in a religion",
+     "ru": "светский"
+    },
+    {
+     "pos": "adj",
+     "def": "Not bound by the vows of a religious order",
+     "ru": null,
+     "ex": "secular clergy in Catholicism"
+    },
+    {
+     "pos": "adj",
+     "def": "Temporal; worldly, or otherwise not based on something timeless",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Happening once in an age or century",
+     "ru": null,
+     "ex": "The secular games of ancient Rome were held to mark the end of a saeculum and the beginning of the next."
+    },
+    {
+     "pos": "noun",
+     "def": "A secular ecclesiastic, or one not bound by monastic rules",
+     "ru": "мирянин"
+    },
+    {
+     "pos": "noun",
+     "def": "A church official whose functions are confined to the vocal department of the choir",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "temporal",
+     "worldly"
+    ],
+    "ant": [
+     "religious",
+     "sacred",
+     "cleric",
+     "frequent"
+    ],
+    "fam": [
+     "secularism",
+     "secularly"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:brainwash",
+   "en": "brainwash",
+   "pos": "verb",
+   "level": "C1",
+   "ru": "промыть мозги",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To affect one's mind by using extreme mental pressure or any other mind-affecting process. (e.g. hypnosis)",
+     "ru": "промыть мозги"
+    },
+    {
+     "pos": "verb",
+     "def": "To persuade completely and forcibly",
+     "ru": null,
+     "ex": "The news media brainwashed many people."
+    },
+    {
+     "pos": "verb",
+     "def": "To take from an electronically controlled machine its stored-up information; to erase a computer's programming. (1960)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A distorting effect upon one's memory, belief, or ideas, as by propaganda",
+     "ru": "промывание мозгов"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:antiquity",
+   "en": "antiquity",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "древность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An antiquity is an object, building, or work of art from ancient times",
+     "ru": "древность",
+     "ex": "Cicero was an eloquent orator of antiquity."
+    },
+    {
+     "pos": "noun",
+     "def": "The people of ancient times",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A relic or monument of ancient times, such as a coin, a statue, etc.; an ancient institution",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The state of being ancient or of ancient lineage",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "antique"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:canoe",
+   "en": "canoe",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "каноэ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A canoe is a type of boat that is moved by paddles",
+     "ru": "каноэ"
+    },
+    {
+     "pos": "noun",
+     "def": "Any of the deflectors positioned around a roulette wheel, shaped like upside-down boats",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you canoe, you travel in a canoe",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:orchard",
+   "en": "orchard",
+   "pos": "noun",
+   "level": "C1",
+   "ru": "сад",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An orchard is a plantation of fruit such as apples, plums, and peaches",
+     "ru": "сад"
+    },
+    {
+     "pos": "noun",
+     "def": "The trees themselves cultivated in such an area",
+     "ru": "сад; фруктовый сад"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "grove",
+     "plantation"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}

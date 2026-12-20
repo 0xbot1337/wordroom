@@ -1,0 +1,909 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:percentage",
+   "en": "percentage",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "процент; процентное отношение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A percentage of something is the amount as a fraction of 100",
+     "ru": "процент; процентное отношение",
+     "ex": "A high percentage of secondary school leavers take a gap year."
+    },
+    {
+     "pos": "noun",
+     "def": "A share of the sales, profits, gross margin or similar",
+     "ru": null,
+     "ex": "She gets a percentage for every vacuum cleaner sold."
+    },
+    {
+     "pos": "noun",
+     "def": "Benefit or advantage",
+     "ru": null,
+     "ex": "There was no percentage in staying at home."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "percent"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "percentage sign"
+    ]
+   }
+  },
+  {
+   "key": "B2:reverse",
+   "en": "reverse",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "переворачивать; отменять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "turn inside out or upside down",
+     "ru": "переворачивать; отменять"
+    },
+    {
+     "pos": "verb",
+     "def": "If you reverse something, you make it act or move opposite to before (in the other direction)",
+     "ru": null,
+     "ex": "to reverse the order of books on a shelf"
+    },
+    {
+     "pos": "verb",
+     "def": "change to the contrary",
+     "ru": null,
+     "ex": "All trends reverse eventually."
+    },
+    {
+     "pos": "verb",
+     "def": "To transpose the positions of two things",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The reverse of something is its opposite",
+     "ru": "обратное",
+     "ex": "Division is the reverse of multiplication."
+    },
+    {
+     "pos": "noun",
+     "def": "The reverse of something is it's other side",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Opposite, contrary; going in the opposite direction",
+     "ru": "обратный; противоположный",
+     "ex": "We ate the meal in reverse order, starting with dessert and ending with the starter."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "turn",
+     "undo"
+    ],
+    "ant": [],
+    "fam": [
+     "reversal",
+     "reversible"
+    ],
+    "coll": [
+     "in reverse"
+    ]
+   }
+  },
+  {
+   "key": "B2:pa",
+   "en": "pa",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "папа",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Some people refer to their father informally as 'pa'",
+     "ru": "папа"
+    },
+    {
+     "pos": "noun",
+     "def": "Grandpa, grandfather",
+     "ru": "дедушка"
+    },
+    {
+     "pos": "noun",
+     "def": "Any Maori village or settlement; a kainga",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A fortified Maori settlement, especially of pre-European times",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "dad",
+     "daddy",
+     "pop",
+     "papa",
+     "poppy",
+     "dada"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:upgrade",
+   "en": "upgrade",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "модернизация; обновление; обновить",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An improved component or replacement item, usually applied to technology",
+     "ru": "модернизация; обновление",
+     "ex": "With my phone company, I get a free upgrade every twelve months if I keep topping up 10 pounds a month."
+    },
+    {
+     "pos": "noun",
+     "def": "An upward grade or slope",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An improvement",
+     "ru": null,
+     "ex": "The remarried couples among my friends often joke that their divorce and remarriage amounted to an upgrade."
+    },
+    {
+     "pos": "verb",
+     "def": "To improve, usually applied to technology, generally by complete replacement of one or more components",
+     "ru": "улучшать; модернизировать",
+     "ex": "When you upgrade your standard of living, you become addicted to that standard of living."
+    },
+    {
+     "pos": "verb",
+     "def": "If you upgrade something, you replace it with something newer or better",
+     "ru": null,
+     "ex": "I had to upgrade my anti-virus software to protect my computer from the newer threats."
+    },
+    {
+     "pos": "adv",
+     "def": "Up a slope or grade",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "rise",
+     "raise",
+     "climb",
+     "ascent",
+     "option"
+    ],
+    "ant": [
+     "downgrade"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:jury",
+   "en": "jury",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "присяжные; суд присяжных",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A jury is a group of people who decide a court case's result",
+     "ru": "присяжные; суд присяжных"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of judges in a competition",
+     "ru": "жюри"
+    },
+    {
+     "pos": "verb",
+     "def": "To judge by means of a jury",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "For temporary use; applied to a temporary contrivance",
+     "ru": null,
+     "ex": "jury mast"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "jury box",
+     "hung jury",
+     "jury duty",
+     "jury mast",
+     "grand jury"
+    ]
+   }
+  },
+  {
+   "key": "B2:injured",
+   "en": "injured",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "раненый; травмированный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If someone or an animal is injured, they are hurt; when something has caused harm to a person or an animal",
+     "ru": "раненый; травмированный",
+     "ex": "injured dog"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "uninjured"
+    ],
+    "fam": [],
+    "coll": [
+     "injured man",
+     "badly injured",
+     "injured bird",
+     "get injured"
+    ]
+   }
+  },
+  {
+   "key": "B2:execute",
+   "en": "execute",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "выполнить; казнить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "When you execute someone, you kill someone due to the crimes that the person has committed",
+     "ru": "выполнить; казнить",
+     "ex": "There are certain states where it is lawful to execute prisoners convicted of certain crimes."
+    },
+    {
+     "pos": "verb",
+     "def": "put in effect",
+     "ru": null,
+     "ex": "Your orders have been executed, sir!"
+    },
+    {
+     "pos": "verb",
+     "def": "To perform",
+     "ru": null,
+     "ex": "to execute a difficult piece of music brilliantly"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "perform",
+     "fulfil"
+    ],
+    "ant": [],
+    "fam": [
+     "executive",
+     "execution",
+     "executing",
+     "executor",
+     "executioner",
+     "executable"
+    ],
+    "coll": [
+     "execute order"
+    ]
+   }
+  },
+  {
+   "key": "B2:recommendation",
+   "en": "recommendation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "рекомендация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A recommendation is something you tell people that they should do, buy, see because it is good",
+     "ru": "рекомендация"
+    },
+    {
+     "pos": "noun",
+     "def": "A commendation or endorsement",
+     "ru": "рекомендация",
+     "ex": "Your next employer may require a recommendation."
+    },
+    {
+     "pos": "noun",
+     "def": "That which is recommended",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "something (as a course of action) that is recommended as advisable",
+     "ru": null,
+     "ex": "He made a recommendation about what food to order."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "testimonial"
+    ],
+    "ant": [],
+    "fam": [
+     "recommend"
+    ],
+    "coll": [
+     "letter of recommendation"
+    ]
+   }
+  },
+  {
+   "key": "B2:exception",
+   "en": "exception",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "исключение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of excepting or excluding",
+     "ru": "исключение",
+     "ex": "the exception of a rule"
+    },
+    {
+     "pos": "noun",
+     "def": "An objection; cavil; dissent; disapprobation; offense; cause of offense",
+     "ru": "отвод; возражение"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is taken out from others; something said to be distinct or not included",
+     "ru": null,
+     "ex": "That rule is usually true, but there are a few exceptions."
+    },
+    {
+     "pos": "noun",
+     "def": "An interruption in normal processing, typically caused by an error condition",
+     "ru": "ошибка",
+     "ex": "null pointer exception"
+    },
+    {
+     "pos": "verb",
+     "def": "To throw an exception",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "exclusion",
+     "elision"
+    ],
+    "ant": [],
+    "fam": [
+     "except",
+     "exceptional"
+    ],
+    "coll": [
+     "personal exception",
+     "exception handler",
+     "make an exception",
+     "the exception that proves the rule"
+    ]
+   }
+  },
+  {
+   "key": "B2:western",
+   "en": "western",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "западный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "lying toward or situated in the west",
+     "ru": "западный",
+     "ex": "the western approaches"
+    },
+    {
+     "pos": "adj",
+     "def": "A western place is in or from the west of the place",
+     "ru": "западный"
+    },
+    {
+     "pos": "adj",
+     "def": "Occidental",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A western is a movie set in the historic American West",
+     "ru": "вестерн"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [
+     "eastern"
+    ],
+    "fam": [
+     "westernize",
+     "west",
+     "westerner"
+    ],
+    "coll": [
+     "spaghetti western",
+     "western culture",
+     "western civilization"
+    ]
+   }
+  },
+  {
+   "key": "B2:salary",
+   "en": "salary",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "оклад; зарплата",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Your salary is the money you are paid every month for doing your job",
+     "ru": "оклад; зарплата"
+    },
+    {
+     "pos": "verb",
+     "def": "To pay on the basis of a period of a week or longer, especially to convert from another form of compensation",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "pay",
+     "wage",
+     "earnings",
+     "remuneration"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "good salary",
+     "low salary",
+     "present salary",
+     "high salary",
+     "average salary"
+    ]
+   }
+  },
+  {
+   "key": "B2:deck",
+   "en": "deck",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "палуба; терраса",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any raised flat surface that can be walked on: a balcony; a porch; a raised patio; a flat rooftop",
+     "ru": "палуба; терраса"
+    },
+    {
+     "pos": "noun",
+     "def": "A deck is the floor of a ship",
+     "ru": "дек; палуба",
+     "ex": "to swab the deck"
+    },
+    {
+     "pos": "noun",
+     "def": "A main aeroplane surface, especially of a biplane or multiplane",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A deck is a pack of playing cards",
+     "ru": "колода"
+    },
+    {
+     "pos": "verb",
+     "def": "When you deck something, you dress it up",
+     "ru": null,
+     "ex": "to deck a vessel"
+    },
+    {
+     "pos": "verb",
+     "def": "If you deck someone, you knock them down to the floor",
+     "ru": null,
+     "ex": "Wow, did you see her deck that guy who pinched her?"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "gun deck",
+     "boat deck"
+    ]
+   }
+  },
+  {
+   "key": "B2:ton",
+   "en": "ton",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "тонна; куча",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The short ton of 2000 pounds (about 907 kg), 20 hundredweights of 100 pounds avoirdupois each",
+     "ru": "тонна; куча"
+    },
+    {
+     "pos": "noun",
+     "def": "The long ton of 2240 pounds (about 1016 kg), 20 hundredweights of 112 pounds avoirdupois each",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The metric ton of 1000 kilograms (about 2205 lb), 10 quintals of 100 kilograms each",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Any large, excessive, or overwhelming amount of anything",
+     "ru": "куча",
+     "ex": "I’ve got a ton of work to do."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "net ton",
+     "short ton"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "bon ton",
+     "net ton",
+     "long ton"
+    ]
+   }
+  },
+  {
+   "key": "B2:universal",
+   "en": "universal",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "всеобщий; универсальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is universal, then it is true for everyone or everything everywhere",
+     "ru": "всеобщий; универсальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Common to all society; worldwide, global",
+     "ru": "глобальный; всеобщий",
+     "ex": "She achieved universal fame."
+    },
+    {
+     "pos": "adj",
+     "def": "Common to all members of a group or class",
+     "ru": "всеобщий"
+    },
+    {
+     "pos": "adj",
+     "def": "Useful for many purposes; all-purpose",
+     "ru": "универсальный; всесторонний",
+     "ex": "universal wrench"
+    },
+    {
+     "pos": "noun",
+     "def": "A characteristic or property that particular things have in common",
+     "ru": "всеобщее"
+    },
+    {
+     "pos": "noun",
+     "def": "A pattern that occurs systematically across natural languages",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "general",
+     "worldwide",
+     "cosmopolitan",
+     "world-wide",
+     "ecumenical"
+    ],
+    "ant": [],
+    "fam": [
+     "universe",
+     "universality",
+     "universalize",
+     "universally",
+     "universalist"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:investor",
+   "en": "investor",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "инвестор",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An investor is someone who gives money to a business or person in order to receive financial returns",
+     "ru": "инвестор"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "invest"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:DNA",
+   "en": "DNA",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "ДНК",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The part of a living thing that carries genetic information",
+     "ru": "ДНК"
+    },
+    {
+     "pos": "noun",
+     "def": "The fundamental nature or values of a person, or an organization or other thing, especially when considered as innate or immutable",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "Did not answer",
+     "ru": null
+    },
+    {
+     "pos": "phrase",
+     "def": "Did not arrive ",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To examine a sample of (someone's) deoxyribonucleic acid",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "deoxyribonucleic acid",
+     "desoxyribonucleic acid"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "dna test"
+    ]
+   }
+  },
+  {
+   "key": "B2:replacement",
+   "en": "replacement",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "замена; замещение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "someone who takes the place of another person",
+     "ru": "замена; замещение"
+    },
+    {
+     "pos": "noun",
+     "def": "A replacement is something that stands in for something else",
+     "ru": null,
+     "ex": "The replacement of that broken light-bulb will have to wait until I can buy a new one."
+    },
+    {
+     "pos": "noun",
+     "def": "The removal of an edge of crystal, by one plane or more",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [
+     "replacing"
+    ],
+    "ant": [],
+    "fam": [
+     "replace"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:extensive",
+   "en": "extensive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "широкий; обширный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Extensive research, experience, damage, etc. is large in size, amount, or degree",
+     "ru": "широкий; обширный"
+    },
+    {
+     "pos": "adj",
+     "def": "Considerable in amount",
+     "ru": null,
+     "ex": "I have done extensive research on the subject."
+    },
+    {
+     "pos": "adj",
+     "def": "Serving to extend or lengthen; characterized by extension",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Having a combined system entropy that equals the sum of the entropies of the independent systems",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "extended"
+    ],
+    "ant": [
+     "intensive"
+    ],
+    "fam": [
+     "extend",
+     "extensiveness",
+     "extensively"
+    ],
+    "coll": [
+     "extensive property",
+     "extensive form game"
+    ]
+   }
+  },
+  {
+   "key": "B2:effectively",
+   "en": "effectively",
+   "pos": "adv",
+   "level": "B2",
+   "ru": "эффективно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done effectively, it is done in a way that is effective",
+     "ru": "эффективно"
+    },
+    {
+     "pos": "adv",
+     "def": "in an effective manner",
+     "ru": null,
+     "ex": "On paper, the answer seems to be yes, but, effectively, the answer is no."
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "efficaciously"
+    ],
+    "ant": [
+     "ineffectively"
+    ],
+    "fam": [
+     "effective"
+    ],
+    "coll": [
+     "communicate effectively"
+    ]
+   }
+  },
+  {
+   "key": "B2:exhibit",
+   "en": "exhibit",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "выставлять",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "You exhibit something when you show it to others",
+     "ru": "выставлять",
+     "ex": "He wanted to exhibit his baseball cards."
+    },
+    {
+     "pos": "verb",
+     "def": "To demonstrate",
+     "ru": null,
+     "ex": "The players exhibited great skill."
+    },
+    {
+     "pos": "verb",
+     "def": "To put on a public display",
+     "ru": null,
+     "ex": "Will you be exhibiting this year?"
+    },
+    {
+     "pos": "verb",
+     "def": "To submit (a physical object) to a court as evidence",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An exhibit is something that is shown to others",
+     "ru": "показ"
+    },
+    {
+     "pos": "noun",
+     "def": "something shown to the public",
+     "ru": "выставка; экспозиция",
+     "ex": "The museum's new exhibit is drawing quite a crowd."
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "show",
+     "display"
+    ],
+    "ant": [],
+    "fam": [
+     "exhibition",
+     "exhibitor"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

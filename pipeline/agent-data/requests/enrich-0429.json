@@ -1,0 +1,647 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:foreign investment",
+   "en": "foreign investment",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "иностранные инвестиции",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Investment by foreign nationals (including foreign corporations)",
+     "ru": "иностранные инвестиции"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:demonstrator",
+   "en": "demonstrator",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "демонстрант",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A demonstrator is a person who demonstrates something",
+     "ru": "демонстрант"
+    },
+    {
+     "pos": "noun",
+     "def": "One who demonstrates anything, or proves beyond doubt",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The forefinger",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who demonstrates products in a retail environment; a merchandiser",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "demonstrate"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:unbelievably",
+   "en": "unbelievably",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "невероятно",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "Something done unbelievably means it is done in a way that is not believable",
+     "ru": "невероятно",
+     "ex": "He gestured unbelievably. Everyone knew he was faking his illness."
+    },
+    {
+     "pos": "adv",
+     "def": "Unbelievably is so extreme that it is hard to believe",
+     "ru": "невероятно",
+     "ex": "His face turned unbelievably blue. We realized he was actually choking."
+    },
+    {
+     "pos": "adv",
+     "def": "Contrary to expectations, amazingly",
+     "ru": "невероятно",
+     "ex": "Unbelievably, Rudy saved the man's life but got sued for breaking two of his ribs."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "incredibly"
+    ],
+    "ant": [
+     "believably"
+    ],
+    "fam": [
+     "unbelievable"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:boar",
+   "en": "boar",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "кабан",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A boar is a male pig",
+     "ru": "кабан"
+    },
+    {
+     "pos": "noun",
+     "def": "A boar is the wild ancestor of the domesticated pig, a wild boar",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A male boar (sense 1)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A male bear",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:twig",
+   "en": "twig",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "догадаться",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To realise something; to catch on; to recognize someone or something",
+     "ru": "догадаться",
+     "ex": "He hasn't twigged that we're planning a surprise party for him."
+    },
+    {
+     "pos": "verb",
+     "def": "To beat with twigs",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To understand the meaning of (a person); to comprehend",
+     "ru": null,
+     "ex": "Do you twig me?"
+    },
+    {
+     "pos": "verb",
+     "def": "To be realized and understood; to click",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A twig is a small, thin branch of a tree",
+     "ru": "ветка; веточка",
+     "ex": "They used twigs and leaves as a base to start the fire."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "clock"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:toaster",
+   "en": "toaster",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "тостер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A toaster is a machine that cooks toast",
+     "ru": "тостер"
+    },
+    {
+     "pos": "noun",
+     "def": "A toasting fork",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who toasts (cooks lightly by browning)",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who toasts ",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "toast"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:astrology",
+   "en": "astrology",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "астрология",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Divination about human affairs or natural phenomena from the relative positions of celestial bodies",
+     "ru": "астрология"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "starcraft"
+    ],
+    "ant": [],
+    "fam": [
+     "astrologer",
+     "astrological"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:colonization",
+   "en": "colonization",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "колонизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Colonization is when a new colony is created by a country elsewhere",
+     "ru": "колонизация"
+    },
+    {
+     "pos": "noun",
+     "def": "The process of colonizing or taking over",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "settlement"
+    ],
+    "ant": [],
+    "fam": [
+     "colonize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C1:insanely",
+   "en": "insanely",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "безумно; очень",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "If something is done insanely, it is done in an insane way",
+     "ru": "безумно"
+    },
+    {
+     "pos": "adv",
+     "def": "To a great degree; very much",
+     "ru": null,
+     "ex": "That ramp is insanely difficult to jump."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "madly"
+    ],
+    "ant": [],
+    "fam": [
+     "insane"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gold medal",
+   "en": "gold medal",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "золотая медаль",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A medal made of, or having the color of, gold, given as a prize for winning",
+     "ru": "золотая медаль"
+    },
+    {
+     "pos": "noun",
+     "def": "Finishing in first position, winning",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:next generation",
+   "en": "next generation",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "следующее поколение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The succeeding generation",
+     "ru": "следующее поколение"
+    },
+    {
+     "pos": "noun",
+     "def": "The next in line; upgrade",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Expected or intended to supersede present-day techniques",
+     "ru": null,
+     "ex": "Mr. Smith dominated the competition by using next generation wool-spinning machines that were 20% faster."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:small business",
+   "en": "small business",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "малый бизнес",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A privately-owned and operated business with relatively small turnover and staff numbers",
+     "ru": "малый бизнес"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:firewood",
+   "en": "firewood",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "дрова",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Firewood are wood that are intended to be burned as fuel, usually for heat",
+     "ru": "дрова",
+     "ex": "After many days of hard work, we finally had enough firewood for the winter."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gullible",
+   "en": "gullible",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "доверчивый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person is gullible, they are deceived easily",
+     "ru": "доверчивый",
+     "ex": "Andrew is so gullible, the way he still believes in Santa Claus, the Easter Bunny, the Tooth Fairy, and the Sandman at the age of fourteen."
+    },
+    {
+     "pos": "noun",
+     "def": "A gullible person; someone easily fooled or tricked",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "green",
+     "naive",
+     "trusting",
+     "unsuspecting"
+    ],
+    "ant": [
+     "doubtful",
+     "dubious",
+     "sceptical"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hola",
+   "en": "hola",
+   "pos": "interj",
+   "level": "B2+",
+   "ru": "привет; здравствуй",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Hello, hi, hey",
+     "ru": "привет"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:guinea pig",
+   "en": "guinea pig",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "морская свинка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A guinea pig is a tailless rodent",
+     "ru": "морская свинка"
+    },
+    {
+     "pos": "noun",
+     "def": "A living experimental subject",
+     "ru": "подопытный кролик",
+     "ex": "He became a human guinea pig and was paid by the company."
+    },
+    {
+     "pos": "noun",
+     "def": "Any tailless rodent of the genus Cavia, which have short ears and superficially resemble large hamsters",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "case",
+     "subject"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:bad manners",
+   "en": "bad manners",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "моветон",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The treatment of other people in an impolite or discourteous way, or incorrect behaviour in public",
+     "ru": "моветон",
+     "ex": "In some cultures, it is considered to be bad manners to talk with your mouth full."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "good manners"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:lexical",
+   "en": "lexical",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "лексический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Concerning the vocabulary, words, sentences or morphemes of a language",
+     "ru": "лексический"
+    },
+    {
+     "pos": "adj",
+     "def": "of or relating to dictionaries",
+     "ru": "словарный"
+    },
+    {
+     "pos": "adj",
+     "def": "Denoting a content word as opposed to a function word",
+     "ru": null,
+     "ex": "a lexical verb"
+    },
+    {
+     "pos": "adj",
+     "def": "Relating to alphabetical order or a generalization thereof",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "lexicon"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:endorse",
+   "en": "endorse",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "поддерживать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you endorse a person, project, action, or idea, you express your support or approval for them officially",
+     "ru": "поддерживать",
+     "ex": "The president endorsed John Smith as senator."
+    },
+    {
+     "pos": "verb",
+     "def": "To write one's signature on the back of a cheque, or other negotiable instrument, when transferring it to a third party, or cashing it",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To provide an endorsement",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To give notice of something in a document",
+     "ru": null,
+     "ex": "The court endorsed his driving record with three penalty points for the drink-driving."
+    },
+    {
+     "pos": "noun",
+     "def": "A diminutive of the pale, usually appearing in pairs on either side of a pale",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "back",
+     "support"
+    ],
+    "ant": [],
+    "fam": [
+     "endorsement",
+     "endorser"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:thereafter",
+   "en": "thereafter",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "впоследствии",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "After that (the thing aforementioned)",
+     "ru": "впоследствии",
+     "ex": "The little dog was off like a shot, and the children went running thereafter."
+    },
+    {
+     "pos": "adv",
+     "def": "from that time on",
+     "ru": null,
+     "ex": "He left; thereafter we never met again."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "there"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,792 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:tenderness",
+   "en": "tenderness",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "нежность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A tendency to express warm, compassionate feelings",
+     "ru": "нежность",
+     "ex": "When the lovers were together, their cold indifference gave way to love and tenderness."
+    },
+    {
+     "pos": "noun",
+     "def": "Tenderness is a tendency to show concern or kindness towards others",
+     "ru": "чуткость; заботливость",
+     "ex": "When they saw the poor orphans, they were overwhelmed with tenderness for them."
+    },
+    {
+     "pos": "noun",
+     "def": "Quality, state or condition of being tender",
+     "ru": null,
+     "ex": "He picked her up in his arms with great tenderness."
+    },
+    {
+     "pos": "noun",
+     "def": "Tenderness is the pain or discomfort when an affected area is touched",
+     "ru": "чувствительность",
+     "ex": "He noted her extreme tenderness when he touched the bruise on her thigh."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "tender"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:nourish",
+   "en": "nourish",
+   "pos": "verb",
+   "level": "B2+",
+   "ru": "питать; кормить",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If you nourish a baby, you feed and cause the baby grow",
+     "ru": "питать; кормить"
+    },
+    {
+     "pos": "verb",
+     "def": "To encourage; to foster; to stimulate",
+     "ru": null,
+     "ex": "to nourish civility"
+    },
+    {
+     "pos": "verb",
+     "def": "To support; to maintain; to be responsible for",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To cherish; to comfort",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "sustain",
+     "nurture"
+    ],
+    "ant": [],
+    "fam": [
+     "nourishment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:timing",
+   "en": "timing",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "расчёт времени; тайминг",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the regulation of occurrence, pace, or coordination to achieve a desired effect",
+     "ru": "расчёт времени; тайминг",
+     "ex": "The key to telling a good joke is timing."
+    },
+    {
+     "pos": "noun",
+     "def": "the time when something happens",
+     "ru": "время; тайминг",
+     "ex": "perfect timing"
+    },
+    {
+     "pos": "noun",
+     "def": "The synchronization of the firing of the spark plugs in an internal combustion engine",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An instance of recording the time of something",
+     "ru": null
+    }
+   ],
+   "examples": 5,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "time"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scarlet",
+   "en": "scarlet",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "алый; алый цвет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A bright red color with an orange hue",
+     "ru": "алый; алый цвет"
+    },
+    {
+     "pos": "noun",
+     "def": "Cloth of a scarlet color",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Of a bright red colour",
+     "ru": "алый; багровый"
+    },
+    {
+     "pos": "adj",
+     "def": "A person who is scarlet is sinful or whorish",
+     "ru": null,
+     "ex": "a scarlet woman"
+    },
+    {
+     "pos": "verb",
+     "def": "To dye or tinge (something) with scarlet",
+     "ru": null
+    }
+   ],
+   "examples": 6,
+   "have": {
+    "syn": [
+     "vermilion",
+     "orange red"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:lifeless",
+   "en": "lifeless",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "безжизненный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is lifeless, it does not have a life",
+     "ru": "безжизненный"
+    },
+    {
+     "pos": "adj",
+     "def": "inanimate; having no life",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "not having the capacity to support life",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "dull or lacking vitality",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "life"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:gorge",
+   "en": "gorge",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "ущелье; лощина",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Food that has been taken into the gullet or the stomach, particularly if it is regurgitated or vomited out",
+     "ru": "ущелье; лощина",
+     "ex": "My gorge rises at the sight of it."
+    },
+    {
+     "pos": "noun",
+     "def": "The throat of a flower",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A choking or filling of a channel or passage by an obstruction; the obstruction itself",
+     "ru": null,
+     "ex": "an ice gorge in a river"
+    },
+    {
+     "pos": "noun",
+     "def": "A gorge is a narrow valley and normally has steep rocky walls and a stream",
+     "ru": "ущелье; лощина"
+    },
+    {
+     "pos": "verb",
+     "def": "If a person gorge themselves, they eat greedily and in large quantities",
+     "ru": "жрать",
+     "ex": "They gorged themselves on chocolate and cake."
+    },
+    {
+     "pos": "verb",
+     "def": "To swallow, especially with greediness, or in large mouthfuls or quantities",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "swallow"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:reverence",
+   "en": "reverence",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "благоговение; почитание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a feeling of profound respect for someone or something",
+     "ru": "благоговение; почитание"
+    },
+    {
+     "pos": "noun",
+     "def": "Reverence is an act of showing respect, such as a bow",
+     "ru": "реверанс"
+    },
+    {
+     "pos": "noun",
+     "def": "Reverence is the deep respect for someone or something",
+     "ru": "благоговение"
+    },
+    {
+     "pos": "noun",
+     "def": "A form of address for some members of the clergy",
+     "ru": "преподобие"
+    },
+    {
+     "pos": "verb",
+     "def": "To show or feel reverence to",
+     "ru": "глубоко уважать"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "fear",
+     "awe",
+     "veneration"
+    ],
+    "ant": [
+     "contempt",
+     "blasphemy",
+     "profanity"
+    ],
+    "fam": [
+     "revere"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hone",
+   "en": "hone",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "хон; брусок",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A machine tool used in the manufacture of precision bores",
+     "ru": "хон; брусок"
+    },
+    {
+     "pos": "noun",
+     "def": "A hone is a stone that is used to sharpen the blade of a razor",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A kind of swelling in the cheek",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you hone a razor, you sharpen it with ahone",
+     "ru": "точить; оттачивать"
+    },
+    {
+     "pos": "verb",
+     "def": "sharpen with a hone",
+     "ru": "хонинговать"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:absentee",
+   "en": "absentee",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "отсутствующий; прогульщик",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Designating something whose owner, person responsible, etc. is absent",
+     "ru": "отсутствующий",
+     "ex": "absentee ballot, absentee property"
+    },
+    {
+     "pos": "noun",
+     "def": "An absentee is someone that is not present in one function. Usually used in absence from school",
+     "ru": null,
+     "ex": "At roll-call there were three absentees."
+    },
+    {
+     "pos": "noun",
+     "def": "Designating a person absent in a particular capacity, sometimes implying that they are difficult to contact, unresponsive, avoiding their responsibilities, etc",
+     "ru": null,
+     "ex": "absentee father; absentee landlord; absentee freeholder"
+    },
+    {
+     "pos": "noun",
+     "def": "Something that is not present where it might be expected",
+     "ru": null,
+     "ex": "The manufacturer's promised new model was a notable absentee at the car show."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "absent"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:scribble",
+   "en": "scribble",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "царапать",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Careless, hasty writing, doodle or drawing",
+     "ru": "царапать"
+    },
+    {
+     "pos": "verb",
+     "def": "If you scribble something, you write it or draw it quickly",
+     "ru": "царапать; шкрябать",
+     "ex": "I suddenly remembered I needed to buy bleach, so scribbled it down on my shopping list."
+    },
+    {
+     "pos": "verb",
+     "def": "To doodle",
+     "ru": "марать бумагу"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "doodle",
+     "scratch"
+    ],
+    "ant": [],
+    "fam": [
+     "scribe"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:sonnet",
+   "en": "sonnet",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "сонет",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A sonnet is a poem of fourteen lines using any of a number of formal rhyme schemes, in English typically having ten syllables per line",
+     "ru": "сонет"
+    },
+    {
+     "pos": "verb",
+     "def": "If you are sonneting, you are composing a sonnet",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "praise in a sonnet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:shipping",
+   "en": "shipping",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "доставка; отправка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The transportation of goods",
+     "ru": "доставка; отправка"
+    },
+    {
+     "pos": "noun",
+     "def": "conveyance provided by the ships belonging to one country or industry",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The cost of sending an item or package using postal or carrier services",
+     "ru": null,
+     "ex": "The shipping is included in the quoted price."
+    },
+    {
+     "pos": "noun",
+     "def": "Passage or transport on a ship",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "transport",
+     "transportation"
+    ],
+    "ant": [],
+    "fam": [
+     "ship"
+    ],
+    "coll": [
+     "shipping container"
+    ]
+   }
+  },
+  {
+   "key": "B2:alphabetical",
+   "en": "alphabetical",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "алфавитный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "In the order of the letters of the alphabet or related to the alphabet",
+     "ru": "алфавитный",
+     "ex": "All names were placed into an alphabetical list."
+    },
+    {
+     "pos": "adj",
+     "def": "relating to or expressed by a writing system that uses an alphabet",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "alphabet",
+     "alphabetically"
+    ],
+    "coll": [
+     "alphabetical order"
+    ]
+   }
+  },
+  {
+   "key": "B2:momentarily",
+   "en": "momentarily",
+   "pos": "adv",
+   "level": "B2+",
+   "ru": "вскоре",
+   "senses": [
+    {
+     "pos": "adv",
+     "def": "for an instant or moment",
+     "ru": "вскоре"
+    },
+    {
+     "pos": "adv",
+     "def": "at any moment",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "briefly"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:narcissistic",
+   "en": "narcissistic",
+   "pos": "adj",
+   "level": "B2+",
+   "ru": "нарциссический",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Having an inflated idea of one's own importance",
+     "ru": "нарциссический"
+    },
+    {
+     "pos": "adj",
+     "def": "Obsessed with one's own self image and ego",
+     "ru": "самовлюблённый; нарциссический"
+    },
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the nature of narcissism",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A narcissist",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "narcissism"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:dropout",
+   "en": "dropout",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "студент",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Someone who has left an educational institution without completing the course",
+     "ru": "студент",
+     "ex": "The politicians of the world are mere political university dropouts."
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who has opted out of conventional society",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who suddenly leaves anything, or the act of doing so",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A damaged portion of a tape or disk, causing a brief omission of audio, video, or data",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:prawn",
+   "en": "prawn",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "креветка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A prawn is a shrimplike crustacean, many species of it are used as food",
+     "ru": "креветка"
+    },
+    {
+     "pos": "noun",
+     "def": "A crustacean of the suborder Dendrobranchiata",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you are prawning, you are fishing for prawns",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "shrimp"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:aristocracy",
+   "en": "aristocracy",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "аристократия",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An aristocracy is the highest class of people in certain societies, typically comprising people of noble birth holding hereditary titles and offices",
+     "ru": "аристократия"
+    },
+    {
+     "pos": "noun",
+     "def": "Government by such a class, or a state with such a government",
+     "ru": "аристократия"
+    },
+    {
+     "pos": "noun",
+     "def": "A class of people considered (not normally universally) superior to others",
+     "ru": "знать; аристократия"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "nobility"
+    ],
+    "ant": [],
+    "fam": [
+     "aristocratic"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:virtual reality",
+   "en": "virtual reality",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "виртуальная реальность",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A text adventure or multi-user dungeon",
+     "ru": "виртуальная реальность"
+    },
+    {
+     "pos": "noun",
+     "def": "A computer technology that simulates a real or imagined environment so that the user can interact with it as if physically present",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "virtual"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:funk",
+   "en": "funk",
+   "pos": "noun",
+   "level": "B2+",
+   "ru": "фанк; зловоние",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Something with an unpleasant smell",
+     "ru": "фанк; зловоние"
+    },
+    {
+     "pos": "noun",
+     "def": "Mental depression",
+     "ru": "депрессия",
+     "ex": "I've been in a funk lately, I fell into a funk, I slipped into a funk, I was stuck in a funk"
+    },
+    {
+     "pos": "noun",
+     "def": "A state of fear or panic, especially cowardly",
+     "ru": "страх; испуг"
+    },
+    {
+     "pos": "noun",
+     "def": "A style of music derived from 1960s soul music, with elements of rock and other styles, characterized by a prominent bass guitar, dance-friendly sound",
+     "ru": "фанк"
+    },
+    {
+     "pos": "verb",
+     "def": "To emit an offensive smell; to stink",
+     "ru": "избегать"
+    },
+    {
+     "pos": "verb",
+     "def": "To shrink from, or avoid something because of fear",
+     "ru": "избегать; трусить"
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "blue funk"
+    ],
+    "ant": [],
+    "fam": [
+     "funky"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

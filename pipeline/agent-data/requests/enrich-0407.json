@@ -1,0 +1,743 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "B2:motorbike",
+   "en": "motorbike",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "мотоцикл",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A motorbike is a small motorcycle",
+     "ru": "мотоцикл"
+    },
+    {
+     "pos": "noun",
+     "def": "A small and light motorcycle",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you motorbike, you travel by motorbike",
+     "ru": null,
+     "ex": "We motorbiked all over the US that summer."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:generalize",
+   "en": "generalize",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "обобщать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To infer or induce from specific cases to more general cases or principles",
+     "ru": "обобщать"
+    },
+    {
+     "pos": "verb",
+     "def": "When you generalize you speak in general, or in vague terms",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To spread throughout the body and become part of the body's system",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To derive or deduce (a general concept or principle) from particular facts",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "infer"
+    ],
+    "ant": [
+     "specify",
+     "specialize"
+    ],
+    "fam": [
+     "generalization"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:attentive",
+   "en": "attentive",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "внимательный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If a person or animal is attentive, it is trying hard to notice things",
+     "ru": "внимательный",
+     "ex": "She is an attentive listener, but does not like to talk much."
+    },
+    {
+     "pos": "adj",
+     "def": "Courteous; mindful",
+     "ru": null,
+     "ex": "a husband attentive to his wife’s needs"
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "reckless"
+    ],
+    "fam": [
+     "attend",
+     "attentively"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:mango",
+   "en": "mango",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "манго",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A mango is a sweet tropical fruit with smooth yellow or red skin, soft yellow or orange flesh and a very large seed inside",
+     "ru": "манго"
+    },
+    {
+     "pos": "noun",
+     "def": "Fruit of the mango tree",
+     "ru": "манго"
+    },
+    {
+     "pos": "noun",
+     "def": "A pickled vegetable or fruit with a spicy stuffing; a vegetable or fruit which has been mangoed",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A green bell pepper suitable for pickling",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To stuff and pickle (a fruit)",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:groove",
+   "en": "groove",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "желобок; паз",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a long narrow furrow cut either by a natural process (such as erosion) or by a tool",
+     "ru": "желобок; паз"
+    },
+    {
+     "pos": "noun",
+     "def": "A fixed routine",
+     "ru": "привычка; рутина"
+    },
+    {
+     "pos": "noun",
+     "def": "The middle of the strike zone in baseball where a pitch is most easily hit",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Groove is a pleasant rhythm",
+     "ru": "грув"
+    },
+    {
+     "pos": "verb",
+     "def": "To groove is to dance",
+     "ru": null,
+     "ex": "I was just starting to groove to the band when we had to leave."
+    },
+    {
+     "pos": "verb",
+     "def": "hollow out in the form of a furrow or groove",
+     "ru": null
+    }
+   ],
+   "examples": 4,
+   "have": {
+    "syn": [
+     "channel",
+     "slot"
+    ],
+    "ant": [
+     "ridge"
+    ],
+    "fam": [
+     "groovy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:embedded",
+   "en": "embedded",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "встроенный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "enclosed firmly in a surrounding mass",
+     "ru": "встроенный"
+    },
+    {
+     "pos": "adj",
+     "def": "Partially buried in concrete or planted in earth",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Not minimal with respect to inclusion (among associated primes), i.e. having a proper sub-ideal which is an associated prime",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:filmmaker",
+   "en": "filmmaker",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "создатель кинофильма; кинематографист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A filmmaker is someone who produces or directs movies",
+     "ru": "создатель кинофильма; кинематографист"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:cardiac",
+   "en": "cardiac",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "сердечный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Something that is cardiac is related to the heart",
+     "ru": "сердечный",
+     "ex": "the cardiac arteries"
+    },
+    {
+     "pos": "adj",
+     "def": "Pertaining to the cardia of the stomach; cardial ",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A person with heart disease",
+     "ru": "сердечник"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "cardiac arrest"
+    ]
+   }
+  },
+  {
+   "key": "B2:taxation",
+   "en": "taxation",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "налогообложение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The act of imposing taxes and the fact of being taxed",
+     "ru": "налогообложение"
+    },
+    {
+     "pos": "noun",
+     "def": "Taxation is the system or process of collecting taxes from people or businesses",
+     "ru": "система налогообложения; налогообложение"
+    },
+    {
+     "pos": "noun",
+     "def": "The revenue gained from taxes",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "tax"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:spoiler",
+   "en": "spoiler",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "спойлер",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A document, review or comment that discloses the ending or some key surprise or twist in a story",
+     "ru": "спойлер",
+     "ex": "Good netiquette dictates that one warn of spoilers before discussing them, so that readers who wish to do so may experience the surprises for themselves."
+    },
+    {
+     "pos": "noun",
+     "def": "A spoiler is a person or thing that spoils something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Spoiler is a device to reduce lift and increase downforce",
+     "ru": "спойлер; антикрыло"
+    },
+    {
+     "pos": "noun",
+     "def": "One who corrupts, mars, or renders useless",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "spoil"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:uprising",
+   "en": "uprising",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "восстание",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An uprising is a revolt by a group of people that attempts to get rid of a government or policies that the people do not like",
+     "ru": "восстание"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "rising",
+     "rebellion",
+     "revolt",
+     "insurrection"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:hymn",
+   "en": "hymn",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "петь хвалу",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "sing a hymn",
+     "ru": "петь хвалу"
+    },
+    {
+     "pos": "verb",
+     "def": "If a person hymns a person, they praise them",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hymn is a religious song of praise or worship",
+     "ru": "гимн"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "psalm"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:apparatus",
+   "en": "apparatus",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "аппарат",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A complex machine or instrument",
+     "ru": "аппарат"
+    },
+    {
+     "pos": "noun",
+     "def": "A group of tools or instruments",
+     "ru": "аппарат; аппаратура"
+    },
+    {
+     "pos": "noun",
+     "def": "A bureaucratic organization, especially one influenced by political patronage",
+     "ru": "аппарат"
+    },
+    {
+     "pos": "noun",
+     "def": "The entirety of means whereby a specific production is made existent or task accomplished",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "setup",
+     "device",
+     "instrument",
+     "machinery"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:protector",
+   "en": "protector",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "защитник; предохранитель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A protector is someone that protects or guards something. This can be either because of a job, or as their own decision",
+     "ru": "защитник; предохранитель"
+    },
+    {
+     "pos": "noun",
+     "def": "A protector is a device that is made to protect something",
+     "ru": "предохранитель; протектор"
+    },
+    {
+     "pos": "noun",
+     "def": "A protector is someone who stops interference",
+     "ru": "протектор"
+    },
+    {
+     "pos": "noun",
+     "def": "A headmate who primarily fronts, or otherwise protects the system, in situations where the system is at risk of psychological harm",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "guardian",
+     "defender"
+    ],
+    "ant": [],
+    "fam": [
+     "protect"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:leftist",
+   "en": "leftist",
+   "pos": "adj",
+   "level": "B2",
+   "ru": "левый",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Of or pertaining to the political left",
+     "ru": "левый"
+    },
+    {
+     "pos": "noun",
+     "def": "a person who belongs to the political left",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Someone who holds socialist or communist-leaning economic views, usually alongside progressive social views; an anticapitalist",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:emirate",
+   "en": "emirate",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "эмират",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the office of an emir",
+     "ru": "эмират"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:stigma",
+   "en": "stigma",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "клеймо; шрам",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "a symbol of disgrace or infamy",
+     "ru": "клеймо; шрам"
+    },
+    {
+     "pos": "noun",
+     "def": "A scar or birthmark",
+     "ru": "шрам; родимое пятно"
+    },
+    {
+     "pos": "noun",
+     "def": "A permanent identity mark branded, cut or tattooed onto the skin, typically given to slaves, criminals and traitors",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A mark on the body corresponding to one of the wounds of the Crucifixion of Jesus Christ, and sometimes reported to bleed periodically",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stigmatize"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:duct",
+   "en": "duct",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "воздуховод; канал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A duct is a pipe that carries gas or liquid from one place to another",
+     "ru": "воздуховод; канал",
+     "ex": "heating and air-conditioning ducts"
+    },
+    {
+     "pos": "noun",
+     "def": "an enclosed conduit for a fluid",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A vessel for conveying lymph or glandular secretions such as tears or bile",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A tube or elongated cavity (such as a xylem vessel) for conveying water, sap, or air",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To enclose in a duct",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you duct something, you pass it through a duct or series of ducts",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "channel",
+     "canal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": [
+     "duct tape"
+    ]
+   }
+  },
+  {
+   "key": "B2:enlist",
+   "en": "enlist",
+   "pos": "verb",
+   "level": "B2",
+   "ru": "вербовать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To recruit the aid or membership of others",
+     "ru": "вербовать",
+     "ex": "We enlisted fifty new members."
+    },
+    {
+     "pos": "verb",
+     "def": "If you enlist, you enrol for military service",
+     "ru": null,
+     "ex": "The army wants potential soldiers to enlist."
+    },
+    {
+     "pos": "verb",
+     "def": "To secure; to obtain",
+     "ru": "заручиться; заручаться",
+     "ex": "They enlisted the government's support."
+    },
+    {
+     "pos": "verb",
+     "def": "To enter on a list; to enroll; to register",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "One who is enlisted, usually in a military service",
+     "ru": null
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [],
+    "ant": [
+     "discharge"
+    ],
+    "fam": [
+     "enlistment"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "B2:heartbeat",
+   "en": "heartbeat",
+   "pos": "noun",
+   "level": "B2",
+   "ru": "сердцебиение",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "One pulsation of the heart; especially an irregular one, hence the emotion which causes it",
+     "ru": "сердцебиение",
+     "ex": "The policeman waited for a heartbeat in vain."
+    },
+    {
+     "pos": "noun",
+     "def": "The rhythm at which a heart pulsates, a cardiac indicator",
+     "ru": "пульс; сердцебиение",
+     "ex": "If your heartbeat doesn't normalize soon, consult a doctor!"
+    },
+    {
+     "pos": "noun",
+     "def": "A very short space of time; an instant",
+     "ru": "мгновение",
+     "ex": "The ambulance arrived in a heartbeat."
+    },
+    {
+     "pos": "noun",
+     "def": "an animating or vital unifying force",
+     "ru": null,
+     "ex": "Music is the heartbeat of the people."
+    }
+   ],
+   "examples": 3,
+   "have": {
+    "syn": [
+     "pulse",
+     "beat"
+    ],
+    "ant": [],
+    "fam": [
+     "heart"
+    ],
+    "coll": []
+   }
+  }
+ ]
+}

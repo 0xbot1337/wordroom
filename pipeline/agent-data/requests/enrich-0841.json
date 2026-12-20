@@ -1,0 +1,755 @@
+{
+ "kind": "enrich",
+ "instructions": "You complete word pages of an English learner's dictionary for Russian-speaking students (levels A1–C2). Each request item: {\"key\", \"en\" (headword), \"pos\", \"level\", \"ru\" (main Russian translation), \"senses\": [{\"pos\", \"def\" (English definition, may be null), \"ru\" (Russian, may be null), \"ex\"? (English example of that sense)}], \"examples\" (how many translated examples the page already has), \"have\": {\"syn\", \"ant\", \"fam\", \"coll\"} (what the page already lists)}.\n\nReturn one result item per request item, same order, same \"key\":\n{\"key\",\n \"senses\": [ one object per request sense, SAME ORDER and SAME COUNT: {\"ru\": \"Russian translation of THIS sense (1–3 variants separated by \\\"; \\\", keep the given ru if it is right, fix it if wrong)\", \"ex\": \"English example sentence for THIS sense\", \"exRu\": \"its Russian translation\"} ] — if the request sense has \"ex\", keep that English sentence as \"ex\" and translate it; otherwise write a new natural example (6–14 words) for that sense,\n \"examples\": [{\"en\", \"ru\"}] — NEW natural everyday example sentences with the headword (any inflection) and their Russian translations: 3–4 when the page has fewer than 3 translated examples, else 1–2; cover different main senses; 6–16 words; level-appropriate vocabulary; no names Tom/Mary,\n \"synonyms\": [{\"en\", \"ru\"}] — 3–8 real synonyms or near-synonyms for the main sense(s), most useful first (include good ones from \"have.syn\", drop wrong ones),\n \"antonyms\": [{\"en\", \"ru\"}] — 0–5 real opposites (empty array when the word has none, e.g. most nouns),\n \"family\": [{\"en\", \"pos\", \"ru\"}] — 2–8 real words of the same root/word family (derivatives, compounds: happy → happiness, unhappy, happily), each with part of speech; empty only when none exist,\n \"soundalike\": [{\"en\", \"ru\", \"note\"}] — 0–4 words that SOUND or are SPELT similarly and are easy to mix up (homophones, near-homophones, paronyms: quiet/quite, accept/except, desert/dessert); \"note\" = a short Russian hint how to tell them apart,\n \"similar\": [{\"en\", \"ru\", \"note\"}] — 0–4 words close in MEANING that learners confuse (make/do, say/tell, borrow/lend), \"note\" = a short Russian explanation of the difference,\n \"coll\": [{\"en\", \"ru\"}] — 4–8 frequent useful collocations/phrases with the headword not already in \"have.coll\", with natural Russian equivalents (not calques),\n \"tip\": \"one short Russian usage tip (grammar pattern, preposition, typical mistake, register) or null\",\n \"hard\": true only if you were unsure about this word (rare/technical sense, unclear headword) — it will be re-checked by a stronger model; otherwise false}\n\nRules: every \"en\" is real current English; every \"ru\" is natural, short Russian (dictionary form: verbs in the infinitive, adjectives masculine, nouns nominative singular), no transliteration, no stress marks, no Latin letters inside short \"ru\" fields. Do not repeat the headword itself in the lists. Prefer fewer, correct items over many doubtful ones. For function words (articles, auxiliaries, pronouns, prepositions) lists may be short or empty, but senses/examples/tip are still required. For junk headwords (not real English, a proper name, offensive) return {\"key\", \"skip\": true} only.",
+ "items": [
+  {
+   "key": "C2:prologue",
+   "en": "prologue",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "пролог",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an introduction to a play",
+     "ru": "пролог"
+    },
+    {
+     "pos": "noun",
+     "def": "One who delivers a prologue",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A liturgical book containing daily readings, including hagiography",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A component of a computer program that prepares the computer to execute a routine",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To introduce with a formal preface, or prologue",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "foreword"
+    ],
+    "ant": [
+     "epilogue",
+     "conclusion",
+     "afterword"
+    ],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:crucible",
+   "en": "crucible",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "тигель",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A crucible is a piece of laboratory equipment that is used to contain chemical compounds when heating them to very high temperatures",
+     "ru": "тигель"
+    },
+    {
+     "pos": "noun",
+     "def": "A heat-resistant container in which metals are melted, usually at temperatures above 500°C, commonly made of graphite with clay as a binder",
+     "ru": "тигель"
+    },
+    {
+     "pos": "noun",
+     "def": "A very difficult and trying experience, that acts as a refining or hardening process",
+     "ru": "суровое испытание"
+    },
+    {
+     "pos": "noun",
+     "def": "The bottom and hottest part of a blast furnace; the hearth",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:whew",
+   "en": "whew",
+   "pos": "interj",
+   "level": "C2",
+   "ru": "фуф; фух",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "An expressive sound made indicating the release of one's inner tension; the release of breath; an expression of relief",
+     "ru": "фуф; фух",
+     "ex": "(from strenuous labour) Whew! That box weighs a ton!"
+    },
+    {
+     "pos": "interj",
+     "def": "An expression of amazement or surprise",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "phew"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:patriarchal",
+   "en": "patriarchal",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "патриархальный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "Relating to a system run by males, rather than females; relating to a patriarchy",
+     "ru": "патриархальный"
+    },
+    {
+     "pos": "adj",
+     "def": "Characteristic of a patriarch; venerable",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "patriarch",
+     "patriarchy"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:commemorative",
+   "en": "commemorative",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "памятный",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "If something is commemorative, it serves to commemorate something",
+     "ru": "памятный",
+     "ex": "a commemorative plaque"
+    },
+    {
+     "pos": "noun",
+     "def": "A commemorative is an object made to commemorate something",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "an object (such as a coin or postage stamp) made to mark an event or honor a person",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "commemorate",
+     "commemoration"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:workflow",
+   "en": "workflow",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "технологический процесс; поток работ",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "A process or procedure by which tasks are completed. It may be defined by a flowchart with actors, actions, results, decisions, and action paths",
+     "ru": "технологический процесс; поток работ"
+    },
+    {
+     "pos": "noun",
+     "def": "A workflow is a process followed in order to complete work tasks",
+     "ru": null,
+     "ex": "streamline the workflow"
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "work"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ovum",
+   "en": "ovum",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "яйцеклетка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The female gamete in animals; the egg cell",
+     "ru": "яйцеклетка"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "egg"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:handset",
+   "en": "handset",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "телефонная трубка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "The part of a landline telephone containing both receiver and transmitter (and sometimes dial), held in the hand",
+     "ru": "телефонная трубка"
+    },
+    {
+     "pos": "noun",
+     "def": "A mobile phone",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A hand-held device for remote control of a piece of equipment",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To typeset by hand",
+     "ru": null,
+     "ex": "handsetting type"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "hand"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:bootleg",
+   "en": "bootleg",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "голенище",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "the part of a boot above the instep",
+     "ru": "голенище"
+    },
+    {
+     "pos": "noun",
+     "def": "A bootleg is an illegally produced, transported or sold product",
+     "ru": null,
+     "ex": "He thinks he can cross this border with bootleg and get away with it. I doubt he's right. Maybe years ago, but not nowadays."
+    },
+    {
+     "pos": "noun",
+     "def": "A bootleg is an unauthorized recording",
+     "ru": null,
+     "ex": "Years ago I heard a fantastic bootleg of that song. It was my favorite rendition."
+    },
+    {
+     "pos": "noun",
+     "def": "A remix or mashup that is a combination of two songs but that is not authorized and audited for copyright use; primarily in the electronic music scene",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "If you bootleg liquor or a copyrighted product, you make, transport and/or sell it illegally",
+     "ru": null,
+     "ex": "In the 1930s, Grandpa used to bootleg to make ends meet."
+    },
+    {
+     "pos": "verb",
+     "def": "To engage in bootlegging",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Being an inferior imitation of something, possibly a counterfeit",
+     "ru": null,
+     "ex": "bootleg coffee"
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [
+     "moonshine",
+     "contraband"
+    ],
+    "ant": [],
+    "fam": [
+     "boot"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:turnpike",
+   "en": "turnpike",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "платная дорога",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "an expressway on which tolls are collected",
+     "ru": "платная дорога"
+    },
+    {
+     "pos": "noun",
+     "def": "A frame consisting of two bars crossing each other at right angles and turning on a post or pin, to hinder the passage of animals",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A turnpike is also the gate placed in a road to stop travellers until they pay tolls",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A winding stairway",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To form (a road, etc.) in the manner of a turnpike road, or into a rounded form, as the path of a road",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "turn"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:feline",
+   "en": "feline",
+   "pos": "adj",
+   "level": "C2",
+   "ru": "кошачий",
+   "senses": [
+    {
+     "pos": "adj",
+     "def": "of or relating to cats",
+     "ru": "кошачий",
+     "ex": "feline behaviour"
+    },
+    {
+     "pos": "adj",
+     "def": "catlike (resembling a cat); sleek, graceful, inscrutable, sensual, and/or cunning",
+     "ru": "кошачий",
+     "ex": "feline character"
+    },
+    {
+     "pos": "noun",
+     "def": "A cat: member of the cat family Felidae",
+     "ru": "представитель семейства кошачьих"
+    },
+    {
+     "pos": "noun",
+     "def": "Any member of Felinae, one of the two extant subdivisions of Felidae",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:foreshadow",
+   "en": "foreshadow",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "предвидеть",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "To suggest (someone or something) in advance; to prefigure, to presage",
+     "ru": "предвидеть"
+    },
+    {
+     "pos": "noun",
+     "def": "A suggestion of something in advance; a harbinger, a portent",
+     "ru": "предзнаменование"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "forecast",
+     "predict",
+     "omen",
+     "bode"
+    ],
+    "ant": [],
+    "fam": [
+     "shadow"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:stiffness",
+   "en": "stiffness",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "жёсткость",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Rigidity or a measure of rigidity",
+     "ru": "жёсткость"
+    },
+    {
+     "pos": "noun",
+     "def": "Inelegance; a lack of relaxedness",
+     "ru": "чопорность",
+     "ex": "His stiffness hampered the conversation."
+    },
+    {
+     "pos": "noun",
+     "def": "Inflexibility or a measure of inflexibility",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "Muscular tension due to unaccustomed or excessive exercise or work; soreness",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "stiff"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:hooray",
+   "en": "hooray",
+   "pos": "interj",
+   "level": "C2",
+   "ru": "ура",
+   "senses": [
+    {
+     "pos": "interj",
+     "def": "Used to express approval, joy or victory",
+     "ru": "ура",
+     "ex": "Lizzie has broken a world record, and she is now an Olympic medallist! – Hooray!"
+    },
+    {
+     "pos": "interj",
+     "def": "goodbye",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "a victory cheer",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An expression of excitement",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To shout an expression of excitement",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:pander",
+   "en": "pander",
+   "pos": "verb",
+   "level": "C2",
+   "ru": "потворствовать; потакать",
+   "senses": [
+    {
+     "pos": "verb",
+     "def": "If a person panders they cater] to the temptation others have",
+     "ru": "потворствовать; потакать",
+     "ex": "His latest speech panders to the worst instincts of the electorate."
+    },
+    {
+     "pos": "verb",
+     "def": "To offer (something or someone) in order to tempt or appeal, especially to base or improper motivations",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "An illicit or illegal offer, usually to tempt",
+     "ru": "сводник"
+    },
+    {
+     "pos": "noun",
+     "def": "One who ministers to the evil designs and passions of another",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "indulge",
+     "gratify"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:gauntlet",
+   "en": "gauntlet",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "рукавица; перчатка",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Protective armor for the hands, formerly thrown down as a challenge to combat",
+     "ru": "рукавица; перчатка"
+    },
+    {
+     "pos": "noun",
+     "def": "a glove with long sleeve",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A simultaneous attack from two or more sides",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A rope on which hammocks or clothes are hung for drying",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [
+     "ordeal"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:milligram",
+   "en": "milligram",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "миллиграмм",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An SI unit of mass equal to 10⁻³ grams. Symbol: mg",
+     "ru": "миллиграмм"
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:impromptu",
+   "en": "impromptu",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "экспромт; импровизация",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An impromptu in music is something played without forethought of what beats are going to come next it is playing in the moment",
+     "ru": "экспромт; импровизация"
+    },
+    {
+     "pos": "noun",
+     "def": "Any composition, musical or otherwise, that is created on the spot without preparation",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "If something is impromptu, it is not planned or rehearsed",
+     "ru": "спонтанный; импровизированный",
+     "ex": "The party began with an impromptu rendition of “Happy Birthday”."
+    },
+    {
+     "pos": "adv",
+     "def": "without advance preparation",
+     "ru": null
+    }
+   ],
+   "examples": 1,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:ironman",
+   "en": "ironman",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "железный человек; триатлонист",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "An extremely tough and strong athlete, especially one who competes in extreme athletic competitions or in a large number of games consecutively",
+     "ru": "железный человек"
+    },
+    {
+     "pos": "noun",
+     "def": "An extreme form of triathlon, expecially one organised by the World Triathlon Corporation that comprises a 2.4-mile swim",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "The winner of such a lifesaving event or triathlon",
+     "ru": null
+    },
+    {
+     "pos": "noun",
+     "def": "A form of surf lifesaving competition which combines swimming, board paddling, ski paddling and running",
+     "ru": null
+    }
+   ],
+   "examples": 0,
+   "have": {
+    "syn": [],
+    "ant": [],
+    "fam": [
+     "iron"
+    ],
+    "coll": []
+   }
+  },
+  {
+   "key": "C2:vassal",
+   "en": "vassal",
+   "pos": "noun",
+   "level": "C2",
+   "ru": "вассал",
+   "senses": [
+    {
+     "pos": "noun",
+     "def": "Any direct subordinate bound by such vows to a superior",
+     "ru": "вассал",
+     "ex": "The king ordered his vassals to join him on the crusade unless they had a written note signed by the archbishop or pope."
+    },
+    {
+     "pos": "noun",
+     "def": "a person holding a fief; a person who owes allegiance and service to a feudal lord",
+     "ru": "вассал"
+    },
+    {
+     "pos": "noun",
+     "def": "Any subordinate bound by similar close ties",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To treat someone as a vassal or to reduce him to the position of a vassal; to control; to enslave",
+     "ru": null
+    },
+    {
+     "pos": "verb",
+     "def": "To subordinate yourself to someone or something",
+     "ru": null
+    },
+    {
+     "pos": "adj",
+     "def": "Resembling a vassal; slavish; servile",
+     "ru": null
+    }
+   ],
+   "examples": 2,
+   "have": {
+    "syn": [
+     "subject",
+     "slave",
+     "servant",
+     "dependant",
+     "serf"
+    ],
+    "ant": [],
+    "fam": [],
+    "coll": []
+   }
+  }
+ ]
+}
