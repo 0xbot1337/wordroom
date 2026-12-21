@@ -3,6 +3,7 @@
 // one in-flight promise. Physical (hashed) names come from data/manifest.json.
 import { signal } from '@preact/signals';
 import { normalize } from './normalize.js';
+import { needsEnglishReview } from './english-review.js';
 
 /** { state: 'idle'|'loading'|'ready'|'missing'|'error', error, version } */
 export const dataStatus = signal({ state: 'idle', error: null, version: null });
@@ -28,6 +29,8 @@ let config = { base: null, fetch: null };
 const cache = new Map();
 const inflight = new Map();
 const levelIndexes = new Map(); // level → Map(id → ix)
+const studyViews = new WeakMap(); // filtered views share the lifetime of the downloaded files
+const sourceOffsets = new Map(); // A1 search id → original details offset
 let searchIndex = null;
 
 /** Overrides the data base URL / fetch (tests, custom hosting). Clears caches. */
@@ -40,6 +43,7 @@ export function clearDataCache() {
   cache.clear();
   inflight.clear();
   levelIndexes.clear();
+  sourceOffsets.clear();
   searchIndex = null;
   dataStatus.value = { state: 'idle', error: null, version: null };
 }
@@ -55,7 +59,10 @@ export function dataBase() {
 export const dataUrl = (path) => new URL(path, dataBase()).href;
 
 /** Fetches JSON from data/ with caching and in-flight dedupe. */
-import { applyContent, contentReady } from './content.js';
+import { applyContent, contentReady, material as editedMaterial } from './content.js';
+import {addedDetails} from './additions.js';
+const wordroomData = (manifest) => manifest?.sources?.some((source) => source.id === 'wordroom');
+
 export function fetchData(path) {
   const url = dataUrl(path);
   if (cache.has(url)) return Promise.resolve(cache.get(url));
@@ -79,6 +86,11 @@ export function fetchData(path) {
       throw new DataError('parse', MESSAGES.parse, err);
     }
     if (path !== 'manifest.json') {
+      if (wordroomData(cache.get(dataUrl('manifest.json'))) &&
+          /^(levels\/A1\.|details\/|search\.|colloc\.|phrasal\.|placement\.|gloss\.|rel\.)/.test(path)) {
+        const { applyEnglish } = await import('./english-editorial.js');
+        applyEnglish(path, json);
+      }
       await contentReady;
       applyContent(path,json);
     }
@@ -115,8 +127,8 @@ async function fileOf(name) {
 }
 
 // ---------------------------------------------------------------- levels
-/** { level, words:[...] } for A1..C2. */
-export async function getLevel(level) {
+/** Study list by default. Dictionary lookup keeps the original chunk offsets and pending cards. */
+export async function getLevel(level, { dictionary = false } = {}) {
   const m = await getManifest();
   const path = m.files?.levels?.[level];
   if (!path) throw new DataError('missing', MESSAGES.missing);
@@ -126,12 +138,17 @@ export async function getLevel(level) {
     (data.words || []).forEach((w, i) => idx.set(w.id, i));
     levelIndexes.set(level, idx);
   }
-  return data;
+  if (dictionary || level !== 'A1' || !wordroomData(m)) return data;
+  if (!studyViews.has(data)) {
+    const { studyOrder } = await import('./english-editorial.js');
+    studyViews.set(data, { ...data, words: studyOrder(data.words, (w) => w.id) });
+  }
+  return studyViews.get(data);
 }
 
 /** Map id → ix for a level (loads the level). */
 export async function getLevelIndex(level) {
-  await getLevel(level);
+  await getLevel(level, { dictionary: true });
   return levelIndexes.get(level);
 }
 
@@ -146,6 +163,18 @@ export async function getSearch() {
   if (searchIndex) return searchIndex;
   const fields = raw.fields || ['id', 'en', 'ru', 'level', 'pos', 'ix', 'lsrc'];
   const col = Object.fromEntries(fields.map((f, i) => [f, i]));
+  // The Library enriches entries with getLevel().words[ix]. Project only its
+  // A1 indices, retaining the file offsets for locate() even on a cold search.
+  if (wordroomData(cache.get(dataUrl('manifest.json')))) {
+    const { studyOrder } = await import('./english-editorial.js');
+    if (searchIndex) return searchIndex;
+    const a1 = raw.rows.filter((row) => row[col.level] === 'A1').sort((a, b) => a[col.ix] - b[col.ix]);
+    for (const row of a1) {
+      sourceOffsets.set(row[col.id], row[col.ix]);
+      row[col.ix] = null;
+    }
+    studyOrder(a1, (r) => r[col.id]).forEach((row, i) => { row[col.ix] = i; });
+  }
   const byId = new Map();
   const byLemma = new Map();
   for (const row of raw.rows || []) {
@@ -210,7 +239,7 @@ export async function locate(id) {
   try {
     const s = await getSearch();
     const row = s.byId.get(id);
-    if (row) return { level: row[s.col.level], ix: row[s.col.ix] };
+    if (row) return { level: row[s.col.level], ix: sourceOffsets.get(id) ?? row[s.col.ix] };
   } catch (err) {
     // Offline without search.json: the id prefix is the level the word had at its first build,
     // which is right for almost every word (ARCHITECTURE §2.2), and that level file may be cached.
@@ -232,6 +261,11 @@ export async function locate(id) {
 
 /** Rich entry (§2.5) for a word id, or null when the word has no details. */
 export async function getDetails(id) {
+  if (id?.includes(':community-')) {
+    await contentReady;
+    const approved=addedDetails(id);
+    if(approved)return editedMaterial('word:'+id,approved);
+  }
   const loc = await locate(id);
   if (!loc) return null;
   const m = await getManifest();
@@ -245,10 +279,11 @@ export async function getDetails(id) {
  * Level-file row for an id merged with { level, ix } (and `details` when asked).
  * Returns null when the id is unknown.
  */
-export async function resolveWord(id, { details = false } = {}) {
+export async function resolveWord(id, { details = false, dictionary = false } = {}) {
+  if (!dictionary && !details && needsEnglishReview(id)) return null;
   const loc = await locate(id);
   if (!loc) return null;
-  const lvl = await getLevel(loc.level);
+  const lvl = await getLevel(loc.level, { dictionary: true });
   const row = lvl.words?.[loc.ix];
   if (!row || row.id !== id) return null;
   const word = { ...row, level: loc.level, ix: loc.ix };
@@ -271,7 +306,16 @@ export async function optionalFile(name) {
   const path = m.files?.[name];
   return path ? fetchData(path) : null;
 }
-export const getColloc = () => optionalFile('colloc');
+export async function getColloc({ dictionary = false } = {}) {
+  const data = await optionalFile('colloc');
+  if (!data || dictionary) return data;
+  if (!studyViews.has(data)) {
+    const id = data.fields?.indexOf('id') ?? 0;
+    const rows = data.rows.filter((r) => !needsEnglishReview(r[id] ?? r.id));
+    studyViews.set(data, { ...data, rows });
+  }
+  return studyViews.get(data);
+}
 export const getRelations = () => optionalFile('rel');
 export const getForms = () => optionalFile('forms');
 export const getGloss = () => optionalFile('gloss');

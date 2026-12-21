@@ -1,4 +1,5 @@
 // Only material text is editable. IDs, file paths, metadata and executable content never pass through this layer.
+import {appendApproved,loadAdditions} from './additions.js';
 import {signal} from '@preact/signals';
 const version=signal(0);
 export const welcome={
@@ -19,7 +20,7 @@ export function setContent(list) {
 }
 export function startContent() {
   try { setContent(JSON.parse(localStorage.getItem('wr-materials') || '[]')) } catch {}
-  contentReady=(async()=>{
+  contentReady=Promise.all([loadAdditions(),(async()=>{
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),1800);
     try {
@@ -31,7 +32,7 @@ export function startContent() {
       localStorage.setItem('wr-materials',JSON.stringify(list));
     } catch { /* offline: keep previous public corrections */ }
     finally {clearTimeout(timer)}
-  })();
+  })()]);
 }
 export function visitText(obj,fn,field='') {
   if (!obj || typeof obj!=='object') return;
@@ -50,6 +51,7 @@ export function material(scope,obj) {
   return copy;
 }
 export function applyContent(path,d) {
+  appendApproved(path,d);
   if (!edits.size) return;
   function change(scope,obj) {
     const map=edits.get(scope);

@@ -4,12 +4,14 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { Trash2 } from 'lucide-preact';
 import { Button, ConfirmDialog, Dialog, Field, Segmented, Select, TextInput, Textarea } from '../../components/index.js';
-import { progress, updateItem, removeItem } from '../../lib/store.js';
+import { statusPatch } from '../../lib/study.js';
+import { api } from '../../lib/api.js';
+import { user, progress, updateItem, removeItem } from '../../lib/store.js';
 import { findLemma } from '../../lib/data.js';
 import { normalize } from '../../lib/normalize.js';
-import { POS, posLabel } from '../../lib/labels.js';
+import { POS, posLabel, STATUS } from '../../lib/labels.js';
 import { navigate } from '../../lib/router.js';
-import { toastSuccess } from '../../lib/toast.js';
+import { toastSuccess, toastError } from '../../lib/toast.js';
 
 const LIMITS = { en: 100, ru: 240, example: 300 };
 const POS_OPTIONS = Object.keys(POS).filter((p) => p !== 'phrasal').map((value) => ({ value, label: posLabel(value) }));
@@ -24,7 +26,8 @@ export const newId = () => (typeof crypto !== 'undefined' && crypto.randomUUID ?
     return (ch === 'x' ? r : (r & 0x3) | 0x8).toString(16);
   }));
 
-const emptyDraft = () => ({ en: '', ru: '', pos: 'noun', example: '', kind: 'word' });
+const statuses=Object.entries(STATUS).map(([value,label])=>({value,label}));
+const emptyDraft = () => ({ status:'new', en: '', ru: '', pos: 'noun', example: '', kind: 'word' });
 
 /** Pure: validation errors for a draft ({} when valid). */
 export function validateDraft(d) {
@@ -56,13 +59,15 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
   const [dict, setDict] = useState(null); // dictionary row when the spelling exists
   const [allowDup, setAllowDup] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [share,setShare]=useState(false);
   const [busy, setBusy] = useState(false);
 
   // Layout effect: the form is reset before the first paint, so nothing typed is lost.
   useLayoutEffect(() => {
     if (!open) return;
+    setShare(false);
     setDraft(item
-      ? { en: item.en ?? '', ru: item.ru ?? '', pos: item.pos && item.pos !== 'phrasal' ? item.pos : 'noun', example: item.example ?? '', kind: item.kind === 'phrasal' ? 'phrasal' : 'word' }
+      ? { status:item.status??'new', en: item.en ?? '', ru: item.ru ?? '', pos: item.pos && item.pos !== 'phrasal' ? item.pos : 'noun', example: item.example ?? '', kind: item.kind === 'phrasal' ? 'phrasal' : 'word' }
       : { ...emptyDraft(), en: /[a-z]/i.test(initialEn) ? initialEn.trim().slice(0, LIMITS.en) : '' });
     setErrors({});
     setDict(null);
@@ -86,21 +91,24 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
     const v = typeof e === 'string' ? e : e.currentTarget.value;
     setDraft((d) => ({ ...d, [k]: v }));
     if (errors[k]) setErrors((x) => ({ ...x, [k]: undefined }));
-    if (k === 'en') setAllowDup(false);
+    if (k === 'en') {setAllowDup(false); setDict(null); setShare(false)}
   };
 
   const save = async (e) => {
     e?.preventDefault();
+    if(busy)return;
+    const viewer=user.peek()?.id;
     const err = validateDraft(draft);
     const own = findCustomDuplicate(progress.value, draft.en, item?.id ?? null);
     if (own && !err.en) err.en = `Это слово уже есть в «Моих словах»: ${own.en} — ${own.ru}.`;
     setErrors(err);
     if (Object.keys(err).length) return;
     setBusy(true);
-    let row = dict;
+    let row = dict && normalize(dict.en)===normalize(draft.en) ? dict : null;
     const changedSpelling = !editing || normalize(draft.en) !== normalize(item?.en);
     if (changedSpelling && !row) row = await findLemma(draft.en).catch(() => null);
     setBusy(false);
+    if(viewer!==user.peek()?.id)return;
     if (changedSpelling && row && !allowDup) { setDict(row); return; }
     const id = item?.id ?? newId();
     const fields = {
@@ -110,8 +118,13 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
       example: draft.example.trim().slice(0, LIMITS.example),
       kind: draft.kind,
     };
-    const saved = updateItem('custom', id, editing ? fields : { ...fields, origin: 'custom', status: 'new' });
-    toastSuccess(editing ? 'Слово сохранено' : `«${fields.en}» добавлено в «Мои слова»`);
+    const saved = updateItem('custom',id,prev=>({...fields,origin:'custom',...statusPatch(prev,draft.status)}));
+    toastSuccess(editing ? 'Слово сохранено' : '«'+fields.en+'» добавлено · '+STATUS[saved.status]);
+    if (share && viewer && !row) {
+      api.post('/api/word-suggestions',{en:fields.en}).then(result=>{
+        if(user.peek()?.id===viewer)toastSuccess(result.exists?'Слово уже есть в общем словаре':'Предложение принято на проверку');
+      },()=>{if(user.peek()?.id===viewer)toastError('Личная запись сохранена. Предложение не отправлено. Повтори отправку через «Изменить слово».')});
+    }
     onSaved?.(saved);
     onClose?.();
   };
@@ -157,6 +170,9 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
             <legend class="field__label">Тип</legend>
             <Segmented label="Тип" value={draft.kind} onChange={set('kind')} options={KIND_OPTIONS} block />
           </fieldset>
+          <Field label="Статус" hint={['learning','review'].includes(draft.status)?'Слово появится в очереди повторения сегодня.':undefined}>
+            <Select value={draft.status} onChange={set('status')} options={statuses}/>
+          </Field>
           <Field label="По-английски" error={errors.en} required>
             <TextInput value={draft.en} onInput={set('en')} maxLength={LIMITS.en} lang="en" autoComplete="off" autoCapitalize="off" spellcheck={false} placeholder={draft.kind === 'phrasal' ? 'например, figure out' : 'например, serendipity'} />
           </Field>
@@ -181,6 +197,12 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
           <Field label="Пример" optional hint="Своё предложение с этим словом: оно появится в упражнениях с пропуском.">
             <Textarea rows={2} value={draft.example} onInput={set('example')} maxLength={LIMITS.example} lang="en" />
           </Field>
+          {user.value && !dict && <label class="cw-share">
+            <input type="checkbox" checked={share} onChange={e=>setShare(e.currentTarget.checked)}/>
+            <span>Предложить в общий словарь
+              <small>Редакторы увидят только английское написание. После проверки оно может стать общедоступным. Не отправляй личные данные.</small>
+            </span>
+          </label>}
         </form>
       </Dialog>
       <ConfirmDialog

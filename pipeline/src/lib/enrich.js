@@ -1,5 +1,5 @@
 // Merges the LLM "enrich" answers (pipeline/agent-data/results/enrich-*.json, requests by src/enrich-requests.js)
-// into word details. Fills what is missing and adds to lists; it never replaces a translation a source already gave.
+// into word details. Preserve sense translations, except for reviewed corrections and legacy headword fallbacks.
 //   senses[i].ru      — Russian for senses that have none
 //   senses[i].ex      — an example (en + ru) for senses that have none; translates an untranslated sense example
 //   examples          — new translated examples (src "llm"), up to MAX_EXAMPLES in total
@@ -7,16 +7,23 @@
 //   soundalike/similar — [{ en, ru, note }] words that sound alike / are easily confused in meaning
 //   coll              — more collocations [{ en, ru }]
 //   tip               — a short Russian usage tip
+import reviewed from '../../reviewed-examples.json' with {type:'json'};
+import {alignedIndex,requestSenses} from './sense-match.js';
 export const MAX_EXAMPLES = 10;
 export const LIST_MAX = { synonyms: 10, antonyms: 6, family: 10 };
 const MAX_COLL = 16;
+const byWord = new Map();
+for (const row of reviewed) {
+  if (!byWord.has(row.id)) byWord.set(row.id, []);
+  byWord.get(row.id).push(row);
+}
 
 const clean = (s) => (typeof s === 'string' ? s.replace(/́/g, '').replace(/\s+/g, ' ').trim() : '');
 const low = (s) => clean(s).toLowerCase();
 const okRu = (s) => /[а-яё]/i.test(s);
 
 export function applyEnrich({ entries, results, log = () => {} }) {
-  const st = { words: 0, skipped: 0, senseRu: 0, senseEx: 0, examples: 0, syn: 0, ant: 0, fam: 0, sound: 0, similar: 0, coll: 0, tips: 0 };
+  const st = { reviewed: 0, words: 0, skipped: 0, unmatched: 0, realigned: 0, senseRu: 0, senseEx: 0, examples: 0, syn: 0, ant: 0, fam: 0, sound: 0, similar: 0, coll: 0, tips: 0 };
   for (const e of entries) {
     const r = results.get('enrich', e.id);
     if (!r) continue;
@@ -26,16 +33,43 @@ export function applyEnrich({ entries, results, log = () => {} }) {
     const self = low(e.en);
     // senses
     (d.senses || []).forEach((s, i) => {
-      const a = r.senses?.[i];
+      const source=r[requestSenses];
+      const index=source ? alignedIndex(s,source) : i;
+      if(index<0){st.unmatched++;return}
+      if(index!==i)st.realigned++;
+      // Only replace the audited sense. A new definition or a revised source needs its own review.
+      const original=source?.[index];
+      const checked=byWord.get(e.id)?.find(x=>original && x.def===original.def && x.old===original.ex);
+      if(checked){
+        s.ru=checked.ru;
+        s.ex=[{en:checked.ex,ru:checked.exRu},...(s.ex||[]).filter(x=>x.ru && low(x.en)!==low(checked.ex) && low(x.en)!==low(checked.old))];
+        st.reviewed++;
+        return;
+      }
+      const a = r.senses?.[index];
       if (!a) return;
       const ru = clean(a.ru);
-      if (!s.ru && ru && okRu(ru)) { s.ru = ru; st.senseRu++; }
+      // full.js fills the first legacy sense with the whole headword gloss.
+      // It can mean something else entirely (issue: problem vs. outflow).
+      const headwordFallback=i===0 && e.lsrc==='wordroom' && s.ru===e.ru && source?.[index]?.def;
+      if ((!s.ru || headwordFallback) && ru && okRu(ru)) { s.ru = ru; st.senseRu++; }
       const ex = clean(a.ex), exRu = clean(a.exRu);
-      if (ex && exRu && okRu(exRu)) {
+      if (ex && exRu && okRu(exRu) && !ex.endsWith('…')) {
         if (!s.ex?.length) { s.ex = [{ en: ex, ru: exRu }]; st.senseEx++; }
-        else if (!s.ex[0].ru && low(s.ex[0].en) === low(ex)) s.ex[0].ru = exRu;
+        else {
+          const existing=s.ex.find(x=>low(x.en)===low(ex));
+          if(existing&&!existing.ru) existing.ru=exRu;
+          // A translation belongs only to its own complete sentence.
+          else if(!existing && !s.ex.some(x=>x.ru)) s.ex.unshift({en:ex,ru:exRu});
+        }
       }
     });
+    if(e.id==='A2:issue' && !d.senses.some(s=>s.def==='A problem or subject that people discuss')){
+      const everyday={pos:'noun',def:'A problem or subject that people discuss',ru:'вопрос; проблема',
+        ex:[{en:'We need to discuss this issue before we vote.',ru:'Нам нужно обсудить этот вопрос до голосования.'}]};
+      d.senses.unshift(everyday);
+      d.senses.sort((a,b)=>Number(/now rare/.test(a.def))-Number(/now rare/.test(b.def)));
+    }
     // examples
     const exs = d.examples ? d.examples.slice() : [];
     const seenEx = new Set(exs.map((x) => low(x.en)));

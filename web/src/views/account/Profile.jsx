@@ -362,6 +362,11 @@ export function Profile() {
   );
 }
 
+function Proposal({row}){
+ if(!row.scope.startsWith('addition:'))return <><h3>{row.scope}</h3><p>Оригинал · {row.original}</p><p>Правка · {row.replacement}</p></>;
+ const w=JSON.parse(row.replacement);
+ return <><h3>Новое слово · {w.en}</h3><p>{w.level} · {w.pos} · {w.ru}</p><p lang="en">{w.def}</p><p lang="en">{w.ex}</p><p>{w.exRu}</p></>;
+}
 function ReviewQueue(){
  const [rows,set]=useState([]),[error,fail]=useState('');
  useEffect(()=>{reviewApi.get('/api/review').then(v=>{if(Array.isArray(v))set(v)}).catch(()=>{})},[]);
@@ -371,6 +376,6 @@ function ReviewQueue(){
  }
  if(!rows.length)return null;
  return <section><h2>Проверка материалов</h2>{error&&<p role="alert">{error}</p>}
- {rows.map(r=><article key={r.id} class="panel"><h3>{r.scope}</h3><p>Оригинал · {r.original}</p><p>Правка · {r.replacement}</p>
+ {rows.map(r=><article key={r.id} class="panel"><Proposal row={r}/>
  <button onClick={()=>decide(r.id,'approved')}>Одобрить и опубликовать</button> <button onClick={()=>decide(r.id,'rejected')}>Отклонить</button></article>)}</section>
 }

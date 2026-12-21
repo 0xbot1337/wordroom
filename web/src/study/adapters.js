@@ -116,6 +116,7 @@ export function normalizeDetails(raw, { ipa: rowIpa = '' } = {}) {
   return {
     ipa: normalizeIpa(raw.ipa, rowIpa),
     senses: normalizeSenses(raw.senses),
+    referenceSenses: normalizeSenses(raw.referenceSenses),
     examples: (raw.examples || []).map(normalizeExample).filter(Boolean),
     synonyms: list(raw.synonyms),
     antonyms: list(raw.antonyms),

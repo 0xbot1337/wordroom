@@ -218,6 +218,27 @@ function exPair(item, e, given) {
 }
 
 // Checks one result file against its request: -> list of error strings.
+// Small editorial corrections for the frozen batches. Keep raw agent files intact.
+const fixes=new Map([
+  ['B1:diaper',['synonyms',s=>s.replace('Br. E','брит.')]],
+  ['B1:dishwasher',['synonyms',s=>s.replace('Br. E','брит.')]],
+  ['B1:campsite',['synonyms',s=>s.replace('Br. E','брит.')]],
+  ['B2:dissertation',['coll',s=>s.replace('диссертация на степень PhD','диссертация на соискание степени доктора философии')]],
+  ['C2:manifold',['senses',s=>s.replace('полигональная сетка (3D-модель)','замкнутая полигональная сетка (трёхмерная модель)')]],
+]);
+export function editEnrichment(item,rq){
+  const fix=fixes.get(item?.key);
+  if(fix){
+    const [field,edit]=fix;
+    if(Array.isArray(item[field]))return {...item,[field]:item[field].map(x=>typeof x?.ru==='string'?{...x,ru:edit(x.ru)}:x)};
+  }
+  if(item?.key==='C2:sharp tongue' && Array.isArray(item.senses)){
+    return {...item,senses:item.senses.map((s,i)=>rq?.senses?.[i]?.def==='a bitter or critical manner of speaking' && s && !s.ex
+      ? {...s,ex:'Her sharp tongue often gets her into trouble.',exRu:'Из-за своего острого языка она часто попадает в неприятности.'}:s)};
+  }
+  return item;
+}
+
 export function checkResult(res, req) {
   const errs = [];
   if (!res || typeof res !== 'object' || Array.isArray(res)) return ['result must be an object {"kind", "items"}'];
@@ -235,12 +256,13 @@ export function checkResult(res, req) {
     const rq = req?.items?.[i];
     if (rq && it.key !== rq.key) e(`key ${JSON.stringify(it.key)} != request key ${JSON.stringify(rq.key)} (same order required)`);
     if (res.kind !== 'colloc-gen' && res.kind !== 'enrich' && it.ru === undefined) e('ru missing (use null for junk)');
-    K.check(it, rq, e);
+    K.check(res.kind==='enrich'?editEnrichment(it,rq):it, rq, e);
   });
   return errs;
 }
 
 // All committed results -> { get(kind, key), size(kind), files }. Items that fail the per-kind check are ignored.
+import {requestSenses} from './sense-match.js';
 export function loadResults(log = () => {}) {
   const byKind = new Map();
   const files = [];
@@ -259,9 +281,11 @@ export function loadResults(log = () => {}) {
       res.items.forEach((it, i) => {
         if (!it || typeof it !== 'object' || it.key == null) { bad++; return; }
         const rq = req?.items?.find?.((x) => x.key === it.key) ?? req?.items?.[i];
+        if(res.kind==='enrich')it=editEnrichment(it,rq);
         const errs = [];
         K.check(it, rq && rq.key === it.key ? rq : null, (msg) => errs.push(msg));
         if (errs.length) { bad++; return; }
+        if (res.kind==='enrich') it[requestSenses]=rq?.key===it.key ? rq.senses : [];
         m.set(String(it.key), it);
       });
     }

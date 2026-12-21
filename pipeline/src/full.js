@@ -26,6 +26,7 @@ import { loadResults, RequestList } from './lib/agent.js';
 import { assignLevels, FINE_LEVELS } from './lib/fine.js';
 import { buildV3 } from './lib/v3.js';
 import { reviewLevels } from './lib/level-review.js';
+import { applyEnrich } from './lib/enrich.js';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 
@@ -1349,6 +1350,8 @@ export async function fullBuild({ log, args }) {
   log(`  reviewed levels: ${reviewLevels(entries)} changed`);
   const added = addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors: fineInfo.anchors, ipaFor });
   log(`  lesson supplement: ${added} new headwords`);
+  // Lesson words enter after the main relation pass. Apply their reviewed definitions too.
+  if (added) applyEnrich({ entries: entries.slice(-added), results, log });
   writeLock();
 
   // ---------- rank, layout, graph ----------

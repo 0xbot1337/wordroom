@@ -166,6 +166,27 @@ describe('Library', () => {
     expect(root.querySelector('.lib-nav__item[aria-current="page"]').textContent).toBe('Избранное');
   });
 
+  it.each([['Учу','learning'],['Повторяю','review'],['Знаю','known'],['Отложено','paused']])('creates a personal card with status %s',async(label,status)=>{
+    render(<Library params={{list:'mine'}} query={{}}/>,root);
+    await until(()=>root.querySelector('.empty__title'));
+    byText(root,'button','Добавить слово').click();
+    await until(()=>document.querySelector('.cw-form'));
+    const form=document.querySelector('.cw-form');
+    const [en,ru]=form.querySelectorAll('input.input');
+    typeInto(en,'sundial');
+    typeInto(ru,'солнечные часы');
+    await tick(10);
+    byText(form,'[role=combobox]','Новое').click();
+    await until(()=>byText(document,'[role=option]',label));
+    byText(document,'[role=option]',label).click();
+    await submit(form);
+    await until(()=>store.itemsOf('custom').length);
+    const [item]=store.itemsOf('custom');
+    expect(item.status).toBe(status);
+    expect(Boolean(item.card?.due)).toBe(['learning','review'].includes(status));
+    expect(store.reviews.value).toHaveLength(0);
+  });
+
   it('adds a custom word with dictionary duplicate detection, then edits and deletes it', async () => {
     render(<Library params={{ list: 'mine' }} query={{}} />, root);
     await until(() => root.querySelector('.empty__title')?.textContent === 'Своих слов пока нет');

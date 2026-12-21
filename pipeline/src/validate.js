@@ -2,7 +2,7 @@
 // Usage: node src/validate.js [--quiet]
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { gunzipSync } from 'node:zlib';
+import { gzipSync, gunzipSync } from 'node:zlib';
 import { DATA_DIR, OUT_DIR, LICENSES_DIR, CACHE_DIR } from './sources.js';
 import { LEVELS, POS_CODES, CHUNK_SIZE, sha } from './lib/util.js';
 import { loadLegacy, effectiveLegacyWord } from './lib/legacy.js';
@@ -50,6 +50,7 @@ function main() {
     } catch (e) { fail('lessons index unreadable: ' + e.message); }
   }
   let total = statSync(manifestPath).size;
+  let compressed=gzipSync(readFileSync(manifestPath)).length, lazy=0;
   const fileSet = new Set();
   for (const rel of listed) {
     if (!ok(typeof rel === 'string' && existsSync(join(DATA_DIR, rel)), `manifest file missing: ${rel}`)) continue;
@@ -59,6 +60,11 @@ function main() {
     ok(h && sha(body).slice(0, 10) === h, `hash mismatch: ${rel}`);
     const size = body.length;
     total += size;
+    compressed+=gzipSync(body).length;
+    if(rel.startsWith('details/')){
+      lazy+=size;
+      ok(size<=1.25*MB, rel+' exceeds 1.25 MiB per on-demand chunk');
+    }
     const limit = rel === m.files.graph ? 8 * MB : rel === m.files.rel ? 4 * MB : rel === m.files.colloc ? 3 * MB : 5 * MB;
     ok(size <= limit, `${rel} is ${(size / MB).toFixed(2)} MB (limit ${limit / MB} MB)`);
     ok(!body.includes('\n  "'), `${rel} looks pretty-printed`);
@@ -75,7 +81,11 @@ function main() {
     }
   };
   walk(DATA_DIR);
-  ok(total <= 70 * MB, `data total ${(total / MB).toFixed(1)} MB > 70 MB`);
+  // Optional per-sense translations are never precached. Budget both offline storage and transfer.
+  ok(total-lazy<=70*MB,'non-detail data over 70 MiB');
+  ok(total<=100*MB,'offline data over 100 MiB');
+  ok(compressed<=32*MB,'gzip transfer over 32 MiB');
+  console.log('Data MiB (total / lazy details / gzip):',...[total,lazy,compressed].map(n=>(n/MB).toFixed(2)));
 
   // ---- levels ----
   const byId = new Map();

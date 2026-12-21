@@ -51,6 +51,35 @@ test('owner verification, session isolation, presence, publication, versioning a
   const hidden=await call('admin/community/hide',{report:report.id});
   assert.equal(hidden.statusCode,200,hidden.body);
   assert.deepEqual((await call(tips)).json(),[]);
+  const submit='word-suggestions',queue='admin/word-suggestions';
+  for(const en of ['Give   UP','A lot of']){
+    assert.deepEqual((await call(submit,{en},other)).json(),{exists:true});
+  }
+  const ask={en:'Cloud  library',ru:'private',example:'personal story'};
+  assert.equal((await call(submit,ask,null)).statusCode,401);
+  assert.equal((await call(submit,{en:'<script>'},other)).statusCode,400);
+  assert.equal((await call(submit,ask,other)).statusCode,200);
+  await call(submit,{en:'cloud library'},other);
+  await call(submit,{en:' CLOUD library '});
+  assert.equal((await call(queue,undefined,other)).statusCode,403);
+  const requests=(await call(queue)).json();
+  assert.equal(requests.length,1);assert.equal(requests[0].votes,2);
+  assert(!JSON.stringify(requests).includes('private'));
+  const suggestion={id:requests[0].id,action:'submit',level:'B1',pos:'noun',ru:'облачная библиотека',ex:'Open your cloud library.',exRu:'Открой облачную библиотеку.',def:'A library kept online.',reviewer:other.user.id};
+  assert.equal((await call(queue,{...suggestion,reviewer:owner.user.id})).statusCode,400);
+  assert.equal((await call(queue,suggestion)).json().state,'review');
+  assert.equal((await call(queue,suggestion)).statusCode,409);
+  assert.deepEqual((await call('word-additions',undefined,null)).json(),[]);
+  const pending=(await call('review',undefined,other)).json()[0];
+  const approve={id:pending.id,decision:'approved'};
+  assert.equal((await call('review',approve)).statusCode,403);
+  assert.equal((await call('review',approve,other)).json().state,'published');
+  assert.equal((await call('review',approve,other)).statusCode,403);
+  const [publishedWord]=(await call('word-additions',undefined,null)).json();
+  assert.equal(publishedWord.details.examples[0].ru,suggestion.exRu);
+  assert.equal((await call('words/'+publishedWord.id,undefined,null)).json().ru,suggestion.ru);
+  assert.equal((await call(submit,{en:'cloud library'},other)).json().exists,true);
+  assert.deepEqual((await call(queue)).json(),[]);
   await call('admin/lock',{});
   assert.equal((await call('admin/accounts')).statusCode,403);
 });

@@ -1,6 +1,8 @@
 // Full entry for any word, phrasal verb, image material or custom word: dictionary data plus
 // the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
 // (views/word) and by WordSheet («Подробнее» in exercises).
+import {guides,contextClues,compareSenses} from './context-guides.js';
+import './context-guides.css';
 import {useTips,Tips} from '../community/Tips.jsx';
 import {FolderButton} from '../community/FolderButton.jsx';
 import {updateGerman} from '../lib/store.js';
@@ -9,18 +11,20 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import { Star, Flag, ExternalLink, Plus, X as XIcon, Eye, EyeOff } from 'lucide-preact';
 import { progress, defaultItem, updateItem } from '../lib/store.js';
 import { setStatus, toggleFavorite, toggleHard } from '../lib/study.js';
-import { findLemma, peekLemma, DataError, MESSAGES } from '../lib/data.js';
+import { findLemma, peekLemma, DataError, MESSAGES, resolveWord, getColloc } from '../lib/data.js';
+import { needsEnglishReview } from '../lib/english-review.js';
+import { phrases, phraseContrasts } from '../lib/english-phrases.js';
 import { useAsync } from '../lib/hooks.js';
 import { normalize } from '../lib/normalize.js';
 import { STATUS, REGISTERS, posLabel, plural, formatNumber } from '../lib/labels.js';
 import { formatDay, relativeDay, dayKey } from '../lib/date.js';
 import { Parallel } from './Parallel.jsx';
-import { href, navigate } from '../lib/router.js';
+import { buildPath, href, navigate } from '../lib/router.js';
 import { toast } from '../lib/toast.js';
 import { State } from '../lib/srs.js';
 import { AudioButton, Button, Chip, ErrorState, Field, GlossText, Select, Skeleton, Textarea, TextInput, Translation, cx } from '../components/index.js';
 import { revealAllTranslations } from '../components/Translation.jsx';
-import { resolveItem, keyOf } from './adapters.js';
+import { adaptWord, adaptColloc, collocRows, resolveItem, keyOf } from './adapters.js';
 import { loadDetails } from './details.js';
 import { Ipa, ItemMeta, WordAudio } from './parts.jsx';
 import { SemanticLinks } from './SemanticLinks.jsx';
@@ -229,6 +233,43 @@ function Section({ title, level, children, class: className }) {
   );
 }
 
+// Quarantined rows remain readable with their old notes and progress. Only
+// the dictionary opts in, so exercise queues cannot resolve them by key.
+async function dictionaryItem(collection, id) {
+  if (needsEnglishReview(id)) {
+    if (collection === 'words') {
+      const row = await resolveWord(id, { dictionary: true });
+      return row && adaptWord(row);
+    }
+    if (collection === 'colloc') {
+      const { rows, patterns } = collocRows(await getColloc({ dictionary: true }));
+      const row = rows.find((r) => r.id === id);
+      return row && adaptColloc(row, { patterns });
+    }
+  }
+  return resolveItem(keyOf(collection, id));
+}
+
+function PhraseLink({ item, level, onOpenItem }) {
+  const phrase = phrases.get(item.id);
+  if (!phrase?.other) return null;
+  const id = phrase.other;
+  const other = phrases.get(id);
+  const c = item.collection === 'phrasal' ? 'colloc' : 'phrasal';
+  const same = phrase.senseId === other.senseId;
+  const label = c === 'phrasal' ? 'Фразовый глагол' : 'Сочетание';
+  return (
+    <Section title={same ? 'Ещё один пример' : 'Другое значение'} level={level}>
+      <p data-sense-id={other.senseId}>
+        {onOpenItem
+          ? <button type="button" class="wd-chip wd-chip--link" onClick={() => onOpenItem(keyOf(c, id))}>{label}</button>
+          : <a class="wd-chip wd-chip--link" href={href(buildPath('/word/:id', { id }, { c }))}>{label}</a>}
+        {' '}<span lang="en" class="word">{item.en}</span>{' '}<Translation text={other.ru} />
+      </p>
+    </Section>
+  );
+}
+
 /**
  * Props:
  *   collection: 'words' | 'phrasal' | 'images' | 'custom' (default 'words') and id — or item (StudyItem)
@@ -241,7 +282,7 @@ import { Intensity } from './Intensity.jsx';
 export function WordDetails({ collection = 'words', id, item: given = null, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
   const key = given?.key ?? keyOf(collection, id);
   const { data, error, loading, slow, reload } = useAsync(async () => {
-    const item = given ?? (await resolveItem(key));
+    const item = given ?? (await dictionaryItem(collection, id));
     if (!item) throw new DataError('not-found', MESSAGES['not-found']);
     const details = await loadDetails(item);
     return { item, details };
@@ -259,8 +300,11 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
   const p = progress.value.get(item.key) ?? defaultItem(item.collection, item.id);
   const d = details ?? {};
   const c = item.collection;
+  const guide=c==='words'&&guides.get(item.en.toLowerCase());
   const lists = p.lists ?? {};
-  const senseGroups = groupSenses(d.senses ?? []);
+  const isPhrase = c === 'colloc' || c === 'phrasal';
+  const contrast = isPhrase && phraseContrasts.get(item.id);
+  const senses = compareSenses(d,contrast);
   const examples = d.examples?.length ? d.examples : item.examples ?? (item.ex ? [{ en: item.ex, ru: item.exRu }] : []);
   const relations = [
     ['Синонимы', mergeLists(lists.synonyms, d.synonyms)],
@@ -273,7 +317,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
   const Head = page ? 'h1' : 'p';
 
   return (
-    <article class={cx('wd', `wd--${variant}`)} lang="ru">
+    <article class={cx('wd', `wd--${variant}`)} lang="ru" data-sense-id={isPhrase ? phrases.get(item.id)?.senseId : undefined}>
       <header class="wd-head">
         <ItemMeta item={item} />
         <div class="wd-head__word">
@@ -283,6 +327,9 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         <Ipa item={item} details={details} />
         {d.symbol && <p class="wd-symbol" aria-label={`Символ ${d.symbol}`}>{d.symbol}</p>}
         <p class="wd-head__ru"><Translation text={item.ru} /></p>
+        {(c === 'words' || c === 'colloc') && needsEnglishReview(item.id) && (
+          <p class="wd-note">Значение на проверке. Пока оно доступно только для чтения.</p>
+        )}
         {c!=='custom' && <Report target={c+' · '+item.id+' · '+item.en}/>}
         <Parallel word={item.en}/>
         <div class="wd-head__actions">
@@ -317,26 +364,19 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         </Section>
       )}
 
-      {senseGroups.length > 0 && (
-        <Section title="Значения" level={lvl}>
-          {senseGroups.map(([pos, senses]) => (
-            <div key={pos || 'x'} class="wd-senses">
-              {pos && senseGroups.length > 1 && <p class="wd-senses__pos">{posLabel(pos)}</p>}
-              <ol class="wd-senses__list">
-                {senses.map((s, i) => (
-                  <li key={i} class="wd-sense">
-                    {s.def && <GlossText as="p" class="wd-sense__def" lang="en" text={s.def} focusable />}
-                    {s.ru && <p class="wd-sense__ru"><Translation text={s.ru} /></p>}
-                    {s.ex.map((x) => (
-                      <p key={x.en} class="wd-sense__ex example" lang="en"><GlossText text={x.en} />{x.ru && <> <Translation class="wd-sense__ex-ru" text={x.ru} /></>}</p>
-                    ))}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          ))}
-        </Section>
-      )}
+      {guide && <Section title="Как меняется смысл" level={lvl}>
+        <p class="muted">Сравни сочетания. Слово справа ведёт к связанной теме.</p>
+        <div class="sense-guide">
+          {guide.map(g=><div key={g.phrase} class="sense-guide__item">
+            <div class="sense-guide__row"><strong lang="en">{g.phrase}</strong><LemmaLink lemma={g.link} onOpenWord={onOpenWord}/></div>
+            <Translation text={g.ru}/>
+            <p class="wd-sense__ex example"><GlossText text={g.ex} lang="en" focusable/> <Translation text={g.exRu}/></p>
+          </div>)}
+        </div>
+      </Section>}
+
+      {senses.length > 0 && <SenseCards key={item.key} senses={senses} item={item}
+        details={d} level={lvl} curated={!!guide} onOpenWord={onOpenWord}/>}
 
       {examples.length > 0 && (
         <Section title="Примеры" level={lvl}>
@@ -355,6 +395,8 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
           </ul>
         </Section>
       )}
+
+      {isPhrase && <PhraseLink item={item} level={lvl} onOpenItem={onOpenItem} />}
 
       {d.phrasal && (d.phrasal.structure || d.phrasal.particle || d.phrasal.senses?.length > 0) && (
         <Section title="Порядок слов и значение частицы" level={lvl}>
@@ -493,14 +535,44 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
   );
 }
 
-function groupSenses(senses) {
-  const map = new Map();
-  for (const s of senses) {
-    const k = s.pos || '';
-    if (!map.has(k)) map.set(k, []);
-    if (map.get(k).length < 5) map.get(k).push(s);
+export function SenseCards({senses,item,details,level,curated,onOpenWord}){
+  const [all,expand]=useState(false);
+  const multi=senses.length>1;
+  const title=multi&&!curated?'Как меняется смысл':'Значения';
+  const [pair,choose]=useState([0,1]);
+  const visible=all||!multi?senses:pair.map(i=>senses[i]).filter(Boolean);
+  const options=senses.map((s,i)=>({value:String(i),label:(i+1)+' · '+(s.def||posLabel(s.pos)||'Значение')}));
+  function change(side,index){
+    const next=[...pair];
+    if(next[1-side]===index)next[1-side]=pair[side];
+    next[side]=index;
+    choose(next);
   }
-  return [...map.entries()];
+  return <Section title={title} level={level}>
+    {multi&&!curated&&<p class="muted">Сравни контексты и попробуй объяснить разницу до открытия перевода.</p>}
+    {!all&&senses.length>2&&<div class="sense-guide sense-guide__pick">
+      {pair.map((v,side)=><Field key={side} label={side?'С чем сравнить':'Первое значение'}>
+        <Select value={String(v)} options={options} onChange={value=>change(side,Number(value))}/>
+      </Field>)}
+    </div>}
+    <div class={multi?'sense-guide':'wd-senses'}>
+      {visible.map((s,i)=><div class={multi?'sense-guide__item wd-sense':'wd-sense'} key={senses.indexOf(s)}>
+        {multi&&<div class="sense-guide__row"><strong>{senses.indexOf(s)+1} / {senses.length}</strong>{s.pos&&<small>{posLabel(s.pos)}</small>}</div>}
+        {s.def&&<GlossText as="p" class="wd-sense__def" lang="en" text={s.def} focusable/>}
+        {s.ru&&<p class="wd-sense__ru"><Translation text={s.ru}/></p>}
+        {s.ex.map((x,j)=><p key={j} class="wd-sense__ex example" lang="en"><GlossText text={x.en}/>
+          {x.ru&&<> <Translation class="wd-sense__ex-ru" text={x.ru}/></>}</p>)}
+        {contextClues(s,details,item.en).map(({en,ru,kind,phrase})=>
+          <div class="sense-guide__clue" key={kind+en}><small>{kind}</small>
+            {phrase&&<span lang="en">{phrase}</span>}{phrase&&ru&&<Translation text={ru}/>}
+            <LemmaLink lemma={en} onOpenWord={onOpenWord}/>{!phrase&&ru&&<Translation text={ru}/>}
+          </div>)}
+      </div>)}
+    </div>
+    {senses.length>2&&<Button variant="ghost" aria-expanded={all} onClick={()=>expand(!all)}>
+      {all?'Вернуться к сравнению':'Все значения · '+senses.length}
+    </Button>}
+  </Section>;
 }
 
 /** The four note fields with one «Сохранить». */

@@ -1,3 +1,4 @@
+import { suggestionRoutes,decideSuggestion } from './suggestions.js';
 import { createHash } from 'node:crypto';
 import { isOwner, requireAuth } from '../auth/session.js';
 import { hashCode, newCode, codeMatches, MAX_ATTEMPTS } from '../auth/codes.js';
@@ -18,6 +19,7 @@ export default async function administration(app) {
     const ok = await db.query('SELECT 1 FROM sessions WHERE id=$1 AND owner_until>now()', [req.session.sessionId]);
     if (!ok.rowCount) throw denied();
   }};
+  suggestionRoutes(app,{auth,gate});
   app.post('/api/presence',{preParsing:auth},async req => {
     await db.query("UPDATE sessions SET active_at=now() WHERE id=$1 AND (active_at IS NULL OR active_at < now()-interval '25 seconds')",[req.session.sessionId]);
     return {ok:true};
@@ -92,7 +94,9 @@ export default async function administration(app) {
       await c.query('BEGIN');
       const {rows:[p]}=await c.query('SELECT * FROM material_proposals WHERE id=$1 AND decision IS NULL FOR UPDATE',[id]);
       if(!p||!p.editor||String(decision==='withdrawn'?p.editor:p.reviewer)!==String(req.user.id))throw denied();
-      if(decision==='approved'){
+      const addition=p.scope.startsWith('addition:');
+      const state=addition?await decideSuggestion(c,p,decision):null;
+      if(!addition&&decision==='approved'){
         if(String(p.editor)===String(req.user.id))throw denied();
         await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',[p.scope]);
         const prev=await c.query('SELECT id FROM material_edits WHERE scope=$1 AND fingerprint=$2 ORDER BY id DESC LIMIT 1',[p.scope,p.fingerprint]);
@@ -101,7 +105,7 @@ export default async function administration(app) {
       }
       await c.query('UPDATE material_proposals SET decision=$2,decided_at=now() WHERE id=$1',[id,decision]);
       await c.query('COMMIT');
-      return {ok:true};
+      return state?{ok:true,state}:{ok:true};
     }catch(error){await c.query('ROLLBACK');throw error}finally{c.release()}
   });
   app.post('/api/admin/content',gate,async req=>{

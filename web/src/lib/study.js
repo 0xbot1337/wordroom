@@ -55,15 +55,17 @@ export function finishDailySession({ minutes = 0 } = {}) {
  * new → card cleared; learning/review → scheduled for today if it had no card.
  */
 export function setStatus(c, id, status, now = new Date()) {
-  return updateItem(c, id, (prev) => {
-    if (prev.status === status) return null;
-    if (status === 'new') return { status, card: null, firstSeen: null };
-    if (status === 'learning' || status === 'review') {
-      const card = prev.card ? { ...prev.card, due: new Date(now).toISOString() } : newCard(now);
-      return { status, card, firstSeen: prev.firstSeen ?? dayKey(now) };
-    }
-    return { status };
-  });
+  return updateItem(c, id, prev => statusPatch(prev,status,now));
+}
+
+export function statusPatch(prev,status,now=new Date()) {
+  if (prev.status === status) return null;
+  if (status === 'new') return { status, card: null, firstSeen: null };
+  if (status === 'learning' || status === 'review') {
+    const card = prev.card ? { ...prev.card, due: new Date(now).toISOString() } : newCard(now);
+    return { status, card, firstSeen: prev.firstSeen ?? dayKey(now) };
+  }
+  return { status };
 }
 
 export const toggleFavorite = (c, id) => updateItem(c, id, (prev) => ({ fav: !prev.fav }));
