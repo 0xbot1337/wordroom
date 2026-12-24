@@ -29,6 +29,7 @@ import { reviewLevels } from './lib/level-review.js';
 import { applyEnrich } from './lib/enrich.js';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
+import { buildExams } from './exams.js';
 
 // per-kind caps of the LLM work lists (at most ~230 request files in total, A1–B2 first)
 const REQUEST_CAPS = { word: 4000, colloc: 7500, 'collocation-list': 10000, example: 15000, 'colloc-gen': 3000, phrasal: 900 };
@@ -1393,6 +1394,7 @@ export async function fullBuild({ log, args }) {
     byLevel, graph, placement, sources: SOURCES, ...extras,
     extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss },
     lessons: (put) => buildLessons(put, log),
+    exams: (put) => buildExams(put, log),
     counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length, colloc: v3.colloc.rows.length },
   });
   writeLicenses(SOURCES);

@@ -1,0 +1,44 @@
+# Exam content
+
+`content/exams/<exam>/exam.json`, `topics/<id>.json`, `tests/<id>.json`. Check: `node pipeline/src/exams.js check [file…]`.
+Publish to the site data without a full build: `node pipeline/src/exams.js`. The CT decks (.pptx) are generated from the same topic files.
+
+## exam.json
+```json
+{ "id": "ct", "title": "ЦТ / ЦЭ", "subtitle": "…", "summary": "…", "minutes": 120,
+  "facts": [["Заданий", "40"], ["Время", "120 минут"]],
+  "structure": [{ "tasks": "A1–A4", "what": "Времена и формы глагола", "count": 4, "points": 1, "topic": "a1-a4" }],
+  "topics": ["a1-a4"], "tests": ["test-1"],
+  "note": "…", "sources": [{ "title": "…", "url": "https://…" }] }
+```
+
+## topics/<id>.json (file name = id, lower-case latin, digits, hyphens)
+```json
+{ "id": "a6", "exam": "ct", "tasks": "A6", "part": "A", "title": "…", "summary": "…",
+  "grammar": ["21-determiners-pronouns"],
+  "theory": [{ "id": "rule-1", "kind": "rule", "title": "…", "blocks": [] }],
+  "sets": [{ "id": "set-1", "title": "Набор 1 · …", "instruction": "…", "passages": { "p1": { "title": "…", "text": "…" } }, "items": [] }] }
+```
+- `grammar`: ids of lessons in `content/grammar` (the site links to `#/grammar/<id>`).
+- `theory[].kind`: `format | algorithm | rule | trap | example | cheatsheet`.
+- `blocks` use the lesson block types (`pipeline/src/content-check.js`): `p {text}`, `list {items, ordered?}`, `table {head, rows}`,
+  `compare {columns:[{title, items}]}`, `note {tone: info|warn|tip, title?, text}`, `examples {items:[{en, ru?, note?}]}`, `usage`, `forms`.
+  Light markup in strings: `**bold**`, `*italic*`. Never HTML.
+- A passage has `text` (paragraphs separated by `\n\n`) and/or `table {head, rows}`.
+
+## Items
+Common: `id` (unique in the file), `q`, `why` (Russian explanation of the answer, required), optional `passage` (key in `passages`),
+`level` (`easy|medium|hard|top`), `hint`.
+- `type: "choice"`: `options` (2–5 strings without the letter), `answer` (0-based index), optional `whyNot` (one string or null per option).
+- `type: "write"`: `answers` (accepted answers, the main one first). Used for prepositions, gaps, the extra word, word formation, translation.
+  The gap is `___`; a base word for word formation is `base: "HEALTH"`; `bank` on the set (list of words) is an optional word bank.
+- `type: "error"`: `parts` (4–5 strings that joined with spaces give the sentence; the learner picks the wrong one), `answer` (0-based index),
+  `fix` (the corrected part). `q` is the instruction or an empty string.
+
+## tests/<id>.json
+```json
+{ "id": "test-1", "exam": "ct", "title": "Вариант 1", "minutes": 120,
+  "sections": [{ "title": "A1–A4", "topic": "a1-a4", "instruction": "…", "passages": {}, "items": [] }],
+  "scale": [[0, 0], [62, 100]] }
+```
+Items also carry `no` (`"A1"`) and `points`. `scale` (optional) maps raw points to the test score; values between rows are interpolated.

@@ -36,10 +36,11 @@ export function layoutLevels(entries) {
   return byLevel;
 }
 
-export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts, extra = {}, lessons = null }) {
+export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts, extra = {}, lessons = null, exams = null }) {
   mkdirSync(join(DATA_DIR, 'levels'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'details'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'lessons'), { recursive: true });
+  mkdirSync(join(DATA_DIR, 'exams'), { recursive: true });
   const written = new Set();
   const sizes = {};
   const put = (logical, json) => {
@@ -82,8 +83,9 @@ export function writeData({ byLevel, graph, phrasal, images, audio, placement, s
   files.audio = put('audio.json', audio);
   files.placement = put('placement.json', placement);
   // v3 lazy files: only keys whose data exist go into the manifest (the UI hides a feature whose key is missing)
-  for (const k of ['colloc', 'rel', 'forms', 'gloss']) if (extra[k]) files[k] = put(`${k}.json`, extra[k]);
+  for (const k of ['colloc', 'rel', 'forms', 'gloss', 'extra']) if (extra[k]) files[k] = put(`${k}.json`, extra[k]);
   if (lessons) { const idx = lessons(put); if (idx) files.lessons = idx; }
+  if (exams) { const idx = exams(put); if (idx) files.exams = idx; }
 
   Object.assign(counts, { total, listed, estimated }, extraCounts, hasFine ? { fine: Object.fromEntries(FINE_LEVELS.map((f) => [f, fineCounts[f] || 0])) } : {}, {
     graphNodes: graph.nodes.length, graphEdges: graph.edges.length,

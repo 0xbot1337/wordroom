@@ -319,6 +319,9 @@ export async function getColloc({ dictionary = false } = {}) {
 export const getRelations = () => optionalFile('rel');
 export const getForms = () => optionalFile('forms');
 export const getGloss = () => optionalFile('gloss');
+/** Related words that have no dictionary entry: { "term": "перевод" }. */
+export const getExtraGloss = () => optionalFile('extra');
+export const getExamsIndex = () => optionalFile('exams');
 export const getLessonsIndex = () => optionalFile('lessons');
 /** One lesson / practice / speaking file named in the lessons index (path relative to the data base). */
 export const getLessonFile = (path) => fetchData(path);

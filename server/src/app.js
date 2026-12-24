@@ -24,6 +24,9 @@ import administration from './routes/admin.js';
 import community from './routes/community.js';
 import reports from './routes/reports.js';
 import syncRoutes from './routes/sync.js';
+import plusRoutes from './routes/plus.js';
+import profileRoutes from './routes/profile.js';
+import studentRoutes from './routes/students.js';
 import wordRoutes from './routes/words.js';
 import { hasWebDist, inlineScriptHashes, registerStatic, wantsSpaFallback } from './static.js';
 
@@ -220,6 +223,9 @@ export async function buildApp(options = {}) {
   await app.register(reports);
   await app.register(community);
   await app.register(administration);
+  await app.register(plusRoutes);
+  await app.register(profileRoutes);
+  await app.register(studentRoutes);
   await app.register(wordRoutes);
   await app.register(statsRoutes);
   await app.register(identityRoutes);

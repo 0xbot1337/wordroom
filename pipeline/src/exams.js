@@ -1,0 +1,167 @@
+// Exams (content/exams/README.md): validates content/exams/** and publishes hashed files + an index referenced by
+// manifest.files.exams. `node pipeline/src/exams.js check [file…]` only validates; without arguments it publishes.
+import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { DATA_DIR } from './sources.js';
+import { sha } from './lib/util.js';
+import { checkBlocks } from './content-check.js';
+
+const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content');
+export const EXAMS_DIR = join(CONTENT, 'exams');
+const KINDS = ['format', 'algorithm', 'rule', 'trap', 'example', 'cheatsheet'];
+const LEVELS = ['easy', 'medium', 'hard', 'top'];
+const isStr = (v) => typeof v === 'string' && v.trim() !== '';
+const read = (f) => JSON.parse(readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
+
+function checkItem(it, passages, e, ids) {
+  if (!isStr(it.id)) e('id missing');
+  else if (ids.has(it.id)) e(`duplicate id ${it.id}`);
+  ids.add(it.id);
+  if (!isStr(it.why)) e('why missing');
+  if (it.level != null && !LEVELS.includes(it.level)) e(`level must be ${LEVELS.join('|')}`);
+  if (it.passage != null && !passages?.[it.passage]) e(`unknown passage ${it.passage}`);
+  for (const s of [it.q, it.why, it.hint, ...(it.options || []), ...(it.parts || [])]) if (typeof s === 'string' && /<\/?[a-z][^>]*>/i.test(s)) e(`HTML in "${s.slice(0, 40)}"`);
+  if (it.type === 'choice') {
+    if (!isStr(it.q)) e('q missing');
+    if (!Array.isArray(it.options) || it.options.length < 2 || it.options.length > 5 || !it.options.every(isStr)) e('options: 2–5 strings');
+    else {
+      if (it.options.some((o) => /^[A-EА-Д]\)\s/.test(o))) e('options must not carry their letter');
+      if (new Set(it.options.map((o) => o.trim())).size !== it.options.length) e('two equal options');
+      if (it.whyNot != null && (!Array.isArray(it.whyNot) || it.whyNot.length !== it.options.length)) e('whyNot: one entry per option');
+    }
+    if (!Number.isInteger(it.answer) || !it.options?.[it.answer]) e('answer must index options');
+  } else if (it.type === 'write') {
+    if (!isStr(it.q)) e('q missing');
+    if (!Array.isArray(it.answers) || !it.answers.length || !it.answers.every(isStr)) e('answers missing');
+    if (it.base != null && !isStr(it.base)) e('base must be a string');
+  } else if (it.type === 'error') {
+    if (!Array.isArray(it.parts) || it.parts.length < 3 || it.parts.length > 6 || !it.parts.every(isStr)) e('parts: 3–6 strings');
+    if (!Number.isInteger(it.answer) || !it.parts?.[it.answer]) e('answer must index parts');
+    if (!isStr(it.fix)) e('fix missing');
+  } else e(`unknown item type "${it.type}"`);
+}
+
+function checkGroup(g, e, ids) {
+  if (!isStr(g.title)) e('title missing');
+  for (const [k, p] of Object.entries(g.passages || {})) {
+    if (!isStr(p.text) && !p.table) e(`passage ${k}: text or table needed`);
+    if (p.table && (!Array.isArray(p.table.rows) || !p.table.rows.length)) e(`passage ${k}: empty table`);
+  }
+  if (g.bank != null && (!Array.isArray(g.bank) || !g.bank.every(isStr))) e('bank: list of words');
+  if (!Array.isArray(g.items) || !g.items.length) { e('items missing'); return; }
+  g.items.forEach((it, i) => checkItem(it, g.passages, (m) => e(`items[${i}] ${it.id ?? ''}: ${m}`), ids));
+}
+
+export function checkExamFile(file) {
+  const errors = [];
+  const e = (m) => errors.push(m);
+  let j;
+  try { j = read(file); } catch (err) { return { errors: [`invalid JSON: ${err.message}`], json: null }; }
+  const kind = basename(dirname(file));
+  const exam = kind === 'topics' || kind === 'tests' ? basename(dirname(dirname(file))) : kind;
+  if (kind === 'topics' || kind === 'tests') {
+    if (j.id !== basename(file, '.json') || !/^[a-z0-9-]+$/.test(j.id)) e('id must equal the file name (a-z, 0-9, -)');
+    if (j.exam !== exam) e(`exam must be ${exam}`);
+  }
+  const ids = new Set();
+  if (kind === 'topics') {
+    for (const f of ['tasks', 'part', 'title', 'summary']) if (!isStr(j[f])) e(`${f} missing`);
+    for (const g of j.grammar || []) if (!existsSync(join(CONTENT, 'grammar', `${g}.json`))) e(`unknown grammar lesson ${g}`);
+    const tids = new Set();
+    if (!Array.isArray(j.theory) || !j.theory.length) e('theory missing');
+    (j.theory || []).forEach((t, i) => {
+      if (!isStr(t.id) || tids.has(t.id)) e(`theory[${i}]: id missing or repeated`);
+      tids.add(t.id);
+      if (!isStr(t.title)) e(`theory[${i}]: title missing`);
+      if (!KINDS.includes(t.kind)) e(`theory[${i}]: kind must be ${KINDS.join('|')}`);
+      checkBlocks(t.blocks, (m) => e(`theory[${i}] ${m}`), 'grammar');
+    });
+    const sids = new Set();
+    if (!Array.isArray(j.sets)) e('sets missing');
+    (j.sets || []).forEach((s, i) => {
+      if (!isStr(s.id) || sids.has(s.id)) e(`sets[${i}]: id missing or repeated`);
+      sids.add(s.id);
+      checkGroup(s, (m) => e(`sets[${i}] ${m}`), ids);
+    });
+  } else if (kind === 'tests') {
+    if (!isStr(j.title) || !Number.isInteger(j.minutes)) e('title or minutes missing');
+    (j.sections || []).forEach((s, i) => checkGroup(s, (m) => e(`sections[${i}] ${m}`), ids));
+    if (!j.sections?.length) e('sections missing');
+    if (j.scale && !(Array.isArray(j.scale) && j.scale.every((r, i) => r.length === 2 && (!i || (r[0] > j.scale[i - 1][0] && r[1] >= j.scale[i - 1][1]))))) e('scale must grow');
+  } else {
+    for (const f of ['id', 'title', 'summary']) if (!isStr(j[f])) e(`${f} missing`);
+    if (!Array.isArray(j.structure) || !Array.isArray(j.topics) || !Array.isArray(j.tests)) e('structure, topics and tests must be lists');
+  }
+  const groups = j.sets || j.sections || [];
+  return { errors, json: j, items: groups.reduce((n, g) => n + (g.items?.length || 0), 0) };
+}
+
+function allFiles() {
+  const out = [];
+  if (!existsSync(EXAMS_DIR)) return out;
+  for (const d of readdirSync(EXAMS_DIR, { withFileTypes: true })) {
+    if (!d.isDirectory()) continue;
+    const dir = join(EXAMS_DIR, d.name);
+    if (existsSync(join(dir, 'exam.json'))) out.push(join(dir, 'exam.json'));
+    for (const k of ['topics', 'tests']) if (existsSync(join(dir, k))) for (const f of readdirSync(join(dir, k)).sort()) if (f.endsWith('.json')) out.push(join(dir, k, f));
+  }
+  return out;
+}
+
+// put(logicalName, json) -> relative hashed path. Returns the index path or null when nothing is published.
+export function buildExams(put, log = console.log) {
+  const index = [];
+  for (const file of allFiles().filter((f) => basename(f) === 'exam.json')) {
+    const exam = checkExamFile(file);
+    if (exam.errors.length) { log(`  exams: skipped ${relative(CONTENT, file)}: ${exam.errors[0]}`); continue; }
+    const j = exam.json;
+    const load = (kind, id) => {
+      const f = join(dirname(file), kind, `${id}.json`);
+      if (!existsSync(f)) { log(`  exams: ${j.id}/${kind}/${id} is listed but missing`); return null; }
+      const r = checkExamFile(f);
+      if (r.errors.length) { log(`  exams: skipped ${j.id}/${kind}/${id}: ${r.errors[0]} (+${r.errors.length - 1})`); return null; }
+      return r;
+    };
+    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(({ json: t, items }) => ({
+      id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
+      sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length })), items, file: put(`exams/${j.id}-${t.id}.json`, t),
+    }));
+    const tests = j.tests.map((id) => load('tests', id)).filter(Boolean).map(({ json: t, items }) => ({
+      id: t.id, title: t.title, summary: t.summary || '', minutes: t.minutes, items, file: put(`exams/${j.id}-${t.id}.json`, t),
+    }));
+    index.push({ ...j, topics, tests });
+  }
+  if (!index.length) return null;
+  log(`  exams: ${index.map((x) => `${x.id} ${x.topics.length} topics, ${x.tests.length} tests, ${[...x.topics, ...x.tests].reduce((n, t) => n + t.items, 0)} items`).join('; ')}`);
+  return put('exams/index.json', { exams: index });
+}
+
+export function runExamsStandalone(log = console.log) {
+  const manifestPath = join(DATA_DIR, 'manifest.json');
+  const manifest = read(manifestPath);
+  const dir = join(DATA_DIR, 'exams');
+  mkdirSync(dir, { recursive: true });
+  const written = new Set();
+  const idx = buildExams((logical, json) => {
+    const body = JSON.stringify(json);
+    const rel = logical.replace(/\.json$/, `.${sha(body).slice(0, 10)}.json`);
+    writeFileSync(join(DATA_DIR, rel), body);
+    written.add(rel);
+    return rel;
+  }, log);
+  if (idx) manifest.files.exams = idx; else delete manifest.files.exams;
+  writeFileSync(manifestPath, JSON.stringify(manifest));
+  for (const f of readdirSync(dir)) if (!written.has(`exams/${f}`)) unlinkSync(join(dir, f));
+}
+
+if (process.argv[1]?.endsWith('exams.js')) {
+  if (process.argv[2] === 'check') {
+    let bad = 0;
+    for (const f of process.argv.length > 3 ? process.argv.slice(3) : allFiles()) {
+      const { errors, items } = checkExamFile(f);
+      if (errors.length) { bad++; console.log(`✗ ${f}\n   ${errors.slice(0, 40).join('\n   ')}`); } else console.log(`✓ ${f}${items ? ` (${items} items)` : ''}`);
+    }
+    process.exitCode = bad ? 1 : 0;
+  } else runExamsStandalone();
+}

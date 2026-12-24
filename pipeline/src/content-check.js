@@ -68,7 +68,7 @@ function arr(v, e, name, each) {
   v.forEach((x, i) => each(x, (msg) => e(`${name}[${i}].${msg}`)));
 }
 
-function checkBlocks(blocks, e, kind) {
+export function checkBlocks(blocks, e, kind) {
   arr(blocks, e, 'blocks', (b, ee) => {
     if (!b || typeof b !== 'object') { ee('block must be an object'); return; }
     const fn = BLOCKS[b.t];

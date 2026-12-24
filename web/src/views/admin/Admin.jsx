@@ -40,6 +40,8 @@ function Panel() {
   </div>;
 }
 import {WordRequests} from './WordRequests.jsx';
+import Students from './Students.jsx';
+import Plans from './Plans.jsx';
 function Dashboard({fail,close}) {
   const [page,go]=useState(0),[q,search]=useState(''),[data,set]=useState(null),[tab,show]=useState(0),[reports,list]=useState([]);
   useEffect(()=>{
@@ -60,7 +62,7 @@ function Dashboard({fail,close}) {
     <div class="desk-row"><strong>Онлайн {data?.online??'…'} · Всего {data?.total??'…'}</strong>
     <button onClick={close}>Заблокировать панель</button></div>
     <small>Онлайн учитывает открытые вкладки вошедших пользователей за две минуты. Обновление каждые 30 секунд.</small>
-    <div class="desk-row">{['Аккаунты','Материалы','Замечания','Предложения слов'].map((name,i)=><button aria-pressed={tab===i} onClick={()=>show(i)}>{name}</button>)}</div>
+    <div class="desk-row">{['Аккаунты','Материалы','Замечания','Предложения слов','Ученики','Подписки'].map((name,i)=><button aria-pressed={tab===i} onClick={()=>show(i)}>{name}</button>)}</div>
     {tab===0&&<>
       <input type="search" placeholder="Имя, почта, Telegram или ID" value={q} onInput={e=>{search(e.currentTarget.value);go(0)}}/>
       {data?.accounts.map(a=><div key={a.id} class="panel">
@@ -72,6 +74,8 @@ function Dashboard({fail,close}) {
       <div class="desk-row"><button disabled={!page} onClick={()=>go(page-1)}>Назад</button>{page+1}<button disabled={!data?.more} onClick={()=>go(page+1)}>Дальше</button></div>
     </>}
     {tab===3&&<WordRequests fail={fail}/>}
+    {tab===4&&<Students fail={fail}/>}
+    {tab===5&&<Plans fail={fail}/>}
     {tab===1&&<Editor fail={fail}/>}
     {tab===2&&(!reports.length?<p>Нет открытых замечаний</p>:reports.map(r=><section class="panel" key={r.id}>
       <strong>{r.target}</strong>{r.word_key&&<p>{r.word_key} · {r.field}</p>}<p>{r.message}</p>

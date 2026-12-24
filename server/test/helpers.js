@@ -15,7 +15,7 @@ import { hashCode } from '../src/auth/codes.js';
 import { normalizeEmail } from '../src/routes/schemas.js';
 import { migrate } from '../src/migrations.js';
 
-export const TEST_DB = 'wordroom_test';
+export const TEST_DB = process.env.TEST_DB_NAME || 'wordroom_test';
 const SUPERUSER_PASSWORD_FILE = process.env.PG_SUPERUSER_PASSWORD_FILE || 'C:/Users/PC/tools/pg-postgres-password.txt';
 const APP_PASSWORD_FILE = process.env.PG_APP_PASSWORD_FILE || 'C:/Users/PC/tools/pg-wordroom-password.txt';
 

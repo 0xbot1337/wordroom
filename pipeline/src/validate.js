@@ -49,6 +49,13 @@ function main() {
       for (const t of ['grammar', 'speaking']) for (const x of lessonsIndex[t] || []) { if (x.file) listed.push(x.file); if (x.practice) listed.push(x.practice); }
     } catch (e) { fail('lessons index unreadable: ' + e.message); }
   }
+  if (m.files.exams) {
+    listed.push(m.files.exams);
+    try {
+      for (const x of read(m.files.exams).exams) for (const t of [...x.topics, ...x.tests]) listed.push(t.file);
+    } catch (e) { fail('exams index unreadable: ' + e.message); }
+  }
+  if (m.files.extra) listed.push(m.files.extra);
   let total = statSync(manifestPath).size;
   let compressed=gzipSync(readFileSync(manifestPath)).length, lazy=0;
   const fileSet = new Set();

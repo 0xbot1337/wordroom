@@ -7,18 +7,24 @@ import { errors, ApiError } from '../errors.js';
 const denied = () => new ApiError(403,'admin_required','Подтверди доступ к панели.');
 const conflict = () => new ApiError(409,'conflict','Материал уже изменился. Обнови страницу.');
 const latest = 'SELECT DISTINCT ON (scope,fingerprint) id,scope,original,replacement,created_at FROM material_edits ORDER BY scope,fingerprint,id DESC';
-export default async function administration(app) {
-  const db = app.pg;
-  const auth = requireAuth(app);
+/** Guards for the owner's panel: `owner` (the owner's account) and `gate` (plus the code from the mail). */
+export function ownerGate(app) {
+  const auth=requireAuth(app);
   const owner = async (req,reply) => {
     await auth(req,reply);
     if (!isOwner(req.user, app.ownerDigest)) throw denied();
   };
   const gate = { preParsing:async (req,reply) => {
     await owner(req,reply);
-    const ok = await db.query('SELECT 1 FROM sessions WHERE id=$1 AND owner_until>now()', [req.session.sessionId]);
+    const ok = await app.pg.query('SELECT 1 FROM sessions WHERE id=$1 AND owner_until>now()', [req.session.sessionId]);
     if (!ok.rowCount) throw denied();
   }};
+  return {owner,gate};
+}
+export default async function administration(app) {
+  const db = app.pg;
+  const auth = requireAuth(app);
+  const {owner,gate}=ownerGate(app);
   suggestionRoutes(app,{auth,gate});
   app.post('/api/presence',{preParsing:auth},async req => {
     await db.query("UPDATE sessions SET active_at=now() WHERE id=$1 AND (active_at IS NULL OR active_at < now()-interval '25 seconds')",[req.session.sessionId]);
