@@ -10,7 +10,7 @@ import { ClozeSentence } from './SentenceExercise.jsx';
 import { ExerciseFrame, Feedback, Instruction, NextBar, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
 import { buildCloze } from './cloze.js';
 import { buildSentenceOptions } from './distractors.js';
-import { mainRu } from './text.js';
+import { translations } from './text.js';
 
 /**
  * The sentence a «sentence» listening card uses: { en, ru, cloze } or null.
@@ -93,7 +93,7 @@ function SentenceListenInner({ item, s, options, mode, onAnswer, onNext, onDetai
         </div>
         <Instruction>Выбери перевод предложения</Instruction>
         <OptionList options={options} picked={picked} onPick={pick} />
-        <Feedback result={answered ? { correct: Boolean(options[picked]?.correct) } : null} answer={s.ru} answerLang="ru" note={answered ? `${item.en} — ${mainRu(item.ru)}` : null} />
+        <Feedback result={answered ? { correct: Boolean(options[picked]?.correct) } : null} answer={s.ru} answerLang="ru" note={answered ? `${item.en} — ${translations(item).join('; ')}` : null} />
       </ExerciseFrame>
     );
   }

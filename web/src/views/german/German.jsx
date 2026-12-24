@@ -1,3 +1,5 @@
+import {DURATIONS} from '../../lib/daily-plan.js';
+import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 import {useEffect,useState,useMemo} from 'preact/hooks';
 import {settings,updateSettings,german} from '../../lib/store.js';
 import {navigate} from '../../lib/router.js';
@@ -65,7 +67,8 @@ function Course({tab}){
  {!s.deLevel&&<p>Выбери уровень выше или <a href="#/de/test">пройди тест</a>.</p>}
  <button class="de-main" onClick={()=>start('daily')}>{hasSavedGermanSession()?'Продолжить занятие':'Начать занятие'} →</button>
  <p>План · {s.deCount?s.deCount+' слов':(s.deMinutes||5)+' мин'} · к повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
- <div class="de-row">{[5,10,15,20].map(m=><button key={m} aria-pressed={!s.deCount&&m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m,deCount:0})}>{m} мин</button>)}</div>
+ <div class="de-row">{DURATIONS.map(m=><button key={m} aria-pressed={!s.deCount&&m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m,deCount:0})}>{m} мин</button>)}</div>
+ <CustomMinutes choices={DURATIONS} active={!s.deCount} value={s.deMinutes||5} onChange={deMinutes=>updateSettings({deMinutes,deCount:0})}/>
  <div class="de-row"><small>Или по числу слов</small>{[10,20,30,50].map(n=><button key={n} aria-pressed={s.deCount===n} onClick={()=>updateSettings({deCount:n})}>{n}</button>)}</div>
  </section>}
  {home&&seen>0&&<News/>}

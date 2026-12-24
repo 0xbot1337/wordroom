@@ -8,14 +8,14 @@
 //   - never two options that look the same after normalize() (homographs like may / May, same text);
 //   - never the same headword as the answer.
 import { normalize } from '../lib/normalize.js';
-import { glosses, shuffle, mainRu } from './text.js';
+import { glosses, shuffle, translations } from './text.js';
 
-/** The text an option shows for a field: 'ru' → main translation, 'en' → headword, 'exRu' → example translation. */
+/** The text an option shows for a field: 'ru' → up to three translations, 'en' → headword, 'exRu' → example translation. */
 export function optionText(item, field = 'ru') {
   if (!item) return '';
   if (field === 'en') return item.en ?? '';
   if (field === 'exRu') return item.exRu ?? '';
-  return mainRu(item.ru);
+  return translations(item,null,3).join('; ');
 }
 
 /**
@@ -66,7 +66,7 @@ export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', sy
  */
 export function buildOptions(answer, pool, { field = 'ru', synonyms = [], rng = Math.random, count = 3 } = {}) {
   const distractors = pickDistractors(answer, pool, { field, synonyms, rng, count });
-  const opts = [answer, ...distractors].map((it) => ({ key: it.key, text: optionText(it, field), correct: it.key === answer.key, item: it }));
+  const opts = [answer, ...distractors].map((it) => ({ key: it.key, text: field==='ru' ? translations(it,null,3,rng).join('; ') : optionText(it, field), correct: it.key === answer.key, item: it }));
   return shuffle(opts, rng);
 }
 

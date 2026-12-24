@@ -1,3 +1,4 @@
+import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
 // lesson with the exact work stated («15 мин · 12 повторений · 8 новых: …»); the learner picks the
 // length and what to learn; then the daily goal, streak, due forecast, level and quick links.
@@ -59,8 +60,8 @@ export default function Today({ now: nowProp } = {}) {
 
   // Candidates are loaded once for the longest lesson; the plan itself is recomputed on every change.
   const loadedState = useAsync(
-    () => loadCandidates({ items: progress.peek(), settings: { ...settings.peek(), dailyMinutes: 45 }, minutes: 45 }),
-    [level, dailyNew, contentKey],
+    () => loadCandidates({ items: progress.peek(), settings: { ...settings.peek(), dailyMinutes: Math.max(45,minutesOf(s.dailyMinutes)) }, minutes: Math.max(45,minutesOf(s.dailyMinutes)) }),
+    [level, dailyNew, contentKey,Math.max(45,minutesOf(s.dailyMinutes))],
   );
   const manifest = useAsync(() => getManifest(), []);
   const [levelOpen, setLevelOpen] = useState(false);
@@ -177,6 +178,7 @@ export function LessonPickers({ settings: s }) {
           value={minutesOf(s.dailyMinutes)}
           onChange={(m) => updateSettings({ dailyMinutes: m })}
         />
+        <CustomMinutes choices={DURATIONS} value={minutesOf(s.dailyMinutes)} onChange={dailyMinutes=>updateSettings({dailyMinutes})}/>
       </div>
       <div class="today-pick__row">
         <span class="today-pick__label" id="today-content-label">Что учить</span>

@@ -81,7 +81,8 @@ describe('English editorial overlay on the shipped manifest', () => {
     expect(ids.size).toBe(starter.size + [...contrasts.values()].flat().length);
     expect((await getDetails('A1:the')).synonyms).toBeUndefined();
     const rel = await getRelations();
-    expect(rel.adj['A1:the'].some(([type]) => rel.types[type] === 'syn')).toBe(false);
+    expect(rel.types).toContain('syn');
+    expect((rel.adj['A1:the'] ?? []).some(([type]) => rel.types[type] === 'syn')).toBe(false);
   });
 
   it('introduces 14 batches of ten in context on the daily and scoped A1 paths', async () => {

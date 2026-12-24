@@ -135,8 +135,8 @@ const short = {
 };
 function gloss(w) {
   const text = meaning(w);
-  const first = text.split(/[,;]/)[0].trim();
-  return short[w.id] ?? (first && !first.includes('(') ? first : text);
+  if (short[w.id]) return short[w.id];
+  return [...new Set(text.split(';').map(x=>x.trim()).filter(Boolean))].slice(0,3).join('; ');
 }
 
 function optionsFor(w, reverse, index, familiar) {

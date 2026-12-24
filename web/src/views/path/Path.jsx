@@ -1,3 +1,4 @@
+import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 import { useState } from 'preact/hooks';
 import { Button, Card, Select } from '../../components/index.js';
 import { theory, settings, updateSettings, updateTheory } from '../../lib/store.js';
@@ -42,7 +43,8 @@ export default function Path({query={}}){
         <div class="path-grid">
           <label>Цель<Select value={goal} onChange={setGoal} options={Object.entries(goals).map(([value,label])=>({value,label}))}/></label>
           <label>Текущий уровень<Select value={level} onChange={setLevel} options={options(levels)}/></label>
-          <label>Время в день<Select value={String(time)} onChange={setTime} options={DURATIONS.map(v=>({value:String(v),label:v+' мин'}))}/></label>
+          <label>Время в день<Select value={String(time)} onChange={setTime} options={[...new Set([...DURATIONS,Number(time)])].map(v=>({value:String(v),label:v+' мин'}))}/></label>
+          <CustomMinutes choices={DURATIONS} value={time} onChange={setTime}/>
         </div>
         <label><input type="checkbox" checked={active} onChange={e=>setActive(e.currentTarget.checked)}/> Включать практику в занятие дня</label>
         <p class="muted">Уровень и время изменятся и на странице «Сегодня». <a class="path-link" href="#/placement">Пройти тест уровня</a></p>

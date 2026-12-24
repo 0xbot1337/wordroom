@@ -10,7 +10,7 @@ export const TRACKS = [
 ];
 
 export const DEFAULT_MUSIC = Object.freeze({ track: 'quiet', volume: 0.45 });
-export const DURATIONS = [15, 25, 45];
+export const DURATIONS = [15, 25, 45, 60, 90];
 export const NOTE_MAX = 2000;
 export const NOTES_LIMIT = 500;
 /** Byte budget of all notes: the whole `focus` object must stay under the sync limit (64 KB per value). */
@@ -50,7 +50,7 @@ export function normalizeMusic(music) {
   return { track: TRACKS.some((t) => t.id === m.track) ? m.track : DEFAULT_MUSIC.track, volume: m.volume == null ? DEFAULT_MUSIC.volume : clampVolume(m.volume) };
 }
 
-export const normalizeDuration = (d) => (DURATIONS.includes(Number(d)) ? Number(d) : 25);
+export const normalizeDuration = (d) => (Number.isInteger(Number(d)) && Number(d)>=1 && Number(d)<=240 ? Number(d) : 25);
 
 /** Seconds left from a deadline (ms); never negative. */
 export const remainingFrom = (deadline, now = Date.now()) => Math.max(0, Math.ceil((deadline - now) / 1000));

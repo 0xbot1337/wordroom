@@ -72,7 +72,8 @@ describe('settings helpers', () => {
 
   it('accepts only the offered durations', () => {
     expect(minutesOf(20)).toBe(20);
-    expect(minutesOf(7)).toBe(15);
+    for(const n of [1,7,60,90,137,240]) expect(minutesOf(n)).toBe(n);
+    for(const n of [0,241,1.5]) expect(minutesOf(n)).toBe(15);
     expect(minutesOf(undefined)).toBe(15);
   });
 });

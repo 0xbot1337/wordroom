@@ -28,6 +28,31 @@ async function exists(db,key) {
 
 export function suggestionRoutes(app,{auth,gate}) {
   const db=app.pg;
+  // No session lookup or requester row. Repeated reports count submissions, not people.
+  app.post('/api/word-suggestions/anonymous',{bodyLimit:4096,config:{rateLimit:{max:12,timeWindow:'1 minute'}}},async req=>{
+    const words=req.body?.words;
+    if(!Array.isArray(words)||!words.length||words.length>30||Object.keys(req.body).length!==1)
+      throw errors.invalid('Выбери от 1 до 30 слов.');
+    const keys=[...new Set(words.map(value=>{
+      const key=normalize(clean(value,100));
+      if(!/^[a-z]+(?:[' -][a-z]+)*$/.test(key)||key.split(' ').length>10)
+        throw errors.invalid('Проверь написание. Допустимы английские слова, пробелы, дефис и апостроф.');
+      return key;
+    }))].sort();
+    phraseIndex??=readPhrases().catch(err=>{phraseIndex=null;throw err});
+    const phrases=await phraseIndex;
+    const candidates=keys.filter(k=>!phrases.has(k));
+    if(!candidates.length)return {accepted:0};
+    const result=await db.query(`
+      INSERT INTO word_suggestions(spelling,normalized,anonymous_count)
+      SELECT k,k,1 FROM unnest($1::text[]) AS x(k)
+      WHERE NOT EXISTS (SELECT 1 FROM words WHERE lower(translate(trim(en),'’‘',repeat(chr(39),2)))=k)
+      ORDER BY k
+      ON CONFLICT(normalized) DO UPDATE SET anonymous_count=word_suggestions.anonymous_count+1
+      WHERE word_suggestions.state IN ('pending','review')
+      RETURNING id`,[candidates]);
+    return {accepted:result.rowCount};
+  });
   app.post('/api/word-suggestions',{preParsing:auth,bodyLimit:1024,config:{rateLimit:{max:25,timeWindow:'1 minute'}}},async req=>{
     const en=clean(req.body?.en,100);
     if(!/^[a-zA-Z][a-zA-Z ’‘'-]*$/.test(en)||en.split(' ').length>10)throw errors.invalid('Напиши английское слово или короткое выражение.');
@@ -44,7 +69,7 @@ export function suggestionRoutes(app,{auth,gate}) {
   app.get('/api/admin/word-suggestions',gate,async req=>{
     const state=['pending','review','published','rejected','duplicate'].includes(req.query.state)?req.query.state:'pending';
     const offset=Math.min(1000000,Math.max(0,parseInt(req.query.offset,10)||0));
-    return (await db.query(`SELECT s.id,s.spelling,s.state,s.proposal,s.word_id,count(r.requester)::int AS votes
+    return (await db.query(`SELECT s.id,s.spelling,s.state,s.proposal,s.word_id,s.anonymous_count::int AS anonymous_count,(count(r.requester)+s.anonymous_count)::int AS votes
       FROM word_suggestions s LEFT JOIN word_requests r ON s.id=r.suggestion
       WHERE s.state=$1 GROUP BY s.id ORDER BY votes DESC,s.id LIMIT 31 OFFSET $2`,[state,offset])).rows;
   });

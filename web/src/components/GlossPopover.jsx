@@ -1,3 +1,4 @@
+import {SuggestWords} from './SuggestWords.jsx';
 // The hover-glossary popover (spec/v3-plan.md F2) and the «Добавить в мои слова» dialog.
 // Loaded lazily by GlossHost on the first open. position: fixed, flipped/shifted into the viewport,
 // no effect on the layout of the page below.
@@ -102,6 +103,7 @@ function Panel({ open }) {
         <>
           <p class="gloss-pop__word word" lang="en">{token}</p>
           <p class="gloss-pop__def">Этого слова нет в словаре Wordroom.</p>
+          <SuggestWords key={token} word={token}/>
           <div class="gloss-pop__actions">
             <Button size="s" variant="secondary" icon={Plus} onClick={() => { glossAdd.value = token; closeGloss(); }}>Добавить в мои слова</Button>
           </div>

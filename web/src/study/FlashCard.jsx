@@ -8,7 +8,7 @@ import { RATINGS } from '../lib/labels.js';
 import { StudyCard, Kbd, AudioButton, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
 import { examplesFor } from './IntroCard.jsx';
-import { formatInterval, mainRu, otherRu } from './text.js';
+import { formatInterval, mainRu, translations } from './text.js';
 
 /** Rating buttons data: [{ rating, label, interval }]. */
 export function ratingOptions(card, { now = new Date(), retention = 0.9 } = {}) {
@@ -62,6 +62,7 @@ export function FlashCard({ autoplay = true, item, details, direction = 'en-ru',
     4: () => rate(4),
   });
 
+  const variants = useMemo(()=>translations(item,details,4,Math.random),[item.key,details]);
   const examples = examplesFor(item, details, 1);
   // Controls are rendered only on the visible face: the hidden face is aria-hidden and must
   // not keep focusable buttons.
@@ -78,8 +79,8 @@ export function FlashCard({ autoplay = true, item, details, direction = 'en-ru',
   const ruFace = (
     <div class="flash-face">
       {ruFirst && <ItemMeta item={item} />}
-      <FitText class="flash-face__ru" text={mainRu(item.ru)} />
-      {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 3).join('; ')}</p>}
+      <FitText class="flash-face__ru" text={variants[0] || mainRu(item.ru)} />
+      {variants.length > 1 && <p class="ex-card__more">{variants.slice(1).join('; ')}</p>}
     </div>
   );
   const back = (

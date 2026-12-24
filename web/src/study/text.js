@@ -27,6 +27,19 @@ export function otherRu(ru) {
     .filter(Boolean);
 }
 
+/** Keep the primary gloss visible, vary other meanings only between presentations. */
+export function translations(item, details, limit=4, rng) {
+  const values=[item?.ru,...(details?.senses||[]).map(s=>s.ru)];
+  const seen=new Set(),out=[];
+  for(const entry of values)for(const raw of String(entry||'').split(';')){
+    const value=raw.trim(),key=normalize(value);
+    if(!key||seen.has(key))continue;
+    seen.add(key);out.push(value);
+  }
+  if(rng&&out.length>2)return [out[0],...shuffle(out.slice(1),rng)].slice(0,limit);
+  return out.slice(0,limit);
+}
+
 /** Display label of an item's part of speech (images keep their free-form Russian label). */
 export const itemPos = (item) => item?.posLabel || posLabel(item?.pos) || '';
 

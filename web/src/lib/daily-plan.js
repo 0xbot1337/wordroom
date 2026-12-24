@@ -18,7 +18,7 @@
 import { isDue, retrievability } from './srs.js';
 import { LEVELS, countLabel } from './labels.js';
 
-export const DURATIONS = [5, 10, 15, 20, 30, 45];
+export const DURATIONS = [5, 10, 15, 20, 30, 45, 60, 90];
 export const DEFAULT_MINUTES = 15;
 export const EXTRA_MINUTES = 5;
 
@@ -74,7 +74,7 @@ const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 // ---------------------------------------------------------------- settings
 
 /** Valid duration in minutes. */
-export const minutesOf = (value) => (DURATIONS.includes(Number(value)) ? Number(value) : DEFAULT_MINUTES);
+export const minutesOf = (value) => (Number.isInteger(Number(value)) && Number(value)>=1 && Number(value)<=240 ? Number(value) : DEFAULT_MINUTES);
 
 /**
  * `settings.dailyContent` → { all, set }. «Всё вместе» is any choice that holds words, phrasal verbs and

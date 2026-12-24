@@ -80,6 +80,17 @@ test('owner verification, session isolation, presence, publication, versioning a
   assert.equal((await call('words/'+publishedWord.id,undefined,null)).json().ru,suggestion.ru);
   assert.equal((await call(submit,{en:'cloud library'},other)).json().exists,true);
   assert.deepEqual((await call(queue)).json(),[]);
+  const anonymous='word-suggestions/anonymous';
+  assert.equal((await call(anonymous,{words:['private@example.org']},null)).statusCode,400);
+  assert.equal((await call(anonymous,{words:['sundialkit'],text:'private'},null)).statusCode,400);
+  assert.equal((await call(anonymous,{words:Array(31).fill('example')},null)).statusCode,400);
+  assert.deepEqual((await call(anonymous,{words:['give up','cloud library','Sundialkit','sundialkit']},null)).json(),{accepted:1});
+  assert.equal((await call(anonymous,{words:['sundialkit']},null)).statusCode,200);
+  const [anon]=(await call(queue)).json();
+  assert.equal(anon.spelling,'sundialkit');
+  assert.equal(anon.anonymous_count,2);
+  assert.equal(anon.votes,2);
+  assert.equal((await app.pg.query('SELECT 1 FROM word_requests WHERE suggestion=$1',[anon.id])).rowCount,0);
   await call('admin/lock',{});
   assert.equal((await call('admin/accounts')).statusCode,403);
 });

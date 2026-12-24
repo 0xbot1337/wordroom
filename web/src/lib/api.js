@@ -54,7 +54,7 @@ function codeForStatus(status) {
  * Sends cookies (credentials: include) and a Bearer token when one is stored.
  * Throws ApiError with a Russian message.
  */
-export async function request(method, path, body, { timeout = 15000, signal: outer, headers = {} } = {}) {
+export async function request(method, path, body, { timeout = 15000, signal: outer, headers = {}, anonymous = false } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), timeout);
   if (outer) outer.addEventListener('abort', () => ctrl.abort(outer.reason), { once: true });
@@ -62,14 +62,15 @@ export async function request(method, path, body, { timeout = 15000, signal: out
   if (body !== undefined) h['Content-Type'] = 'application/json';
   if(path.startsWith('/api/sync') && auth.peek()?.user?.id)h['X-Wordroom-User']=String(auth.peek().user.id);
   const token = auth.value?.token;
-  if (token) h.Authorization = `Bearer ${token}`;
+  if (!anonymous && token) h.Authorization = `Bearer ${token}`;
   let res;
   try {
     res = await fetch(apiUrl(path), {
       method,
       headers: h,
       body: body === undefined ? undefined : JSON.stringify(body),
-      credentials: 'include',
+      credentials: anonymous ? 'omit' : 'include',
+      ...(anonymous ? { referrerPolicy: 'no-referrer' } : {}),
       signal: ctrl.signal,
     });
   } catch (err) {

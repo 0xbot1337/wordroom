@@ -120,9 +120,9 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
     };
     const saved = updateItem('custom',id,prev=>({...fields,origin:'custom',...statusPatch(prev,draft.status)}));
     toastSuccess(editing ? 'Слово сохранено' : '«'+fields.en+'» добавлено · '+STATUS[saved.status]);
-    if (share && viewer && !row) {
-      api.post('/api/word-suggestions',{en:fields.en}).then(result=>{
-        if(user.peek()?.id===viewer)toastSuccess(result.exists?'Слово уже есть в общем словаре':'Предложение принято на проверку');
+    if (share && !row) {
+      api.post('/api/word-suggestions/anonymous',{words:[fields.en]},{anonymous:true}).then(result=>{
+        if(user.peek()?.id===viewer)toastSuccess(!result.accepted?'Слово уже есть в словаре или рассмотрено':'Предложение принято на проверку');
       },()=>{if(user.peek()?.id===viewer)toastError('Личная запись сохранена. Предложение не отправлено. Повтори отправку через «Изменить слово».')});
     }
     onSaved?.(saved);
@@ -197,9 +197,9 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
           <Field label="Пример" optional hint="Своё предложение с этим словом: оно появится в упражнениях с пропуском.">
             <Textarea rows={2} value={draft.example} onInput={set('example')} maxLength={LIMITS.example} lang="en" />
           </Field>
-          {user.value && !dict && <label class="cw-share">
+          {!dict && <label class="cw-share">
             <input type="checkbox" checked={share} onChange={e=>setShare(e.currentTarget.checked)}/>
-            <span>Предложить в общий словарь
+            <span>Предложить в общий словарь анонимно
               <small>Редакторы увидят только английское написание. После проверки оно может стать общедоступным. Не отправляй личные данные.</small>
             </span>
           </label>}

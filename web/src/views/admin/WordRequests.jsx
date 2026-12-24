@@ -32,7 +32,7 @@ export function WordRequests({fail}){
     {!rows?<p role="status">Загружаем…</p>:!rows.length?<p>Заявок пока нет.</p>:rows.slice(0,30).map(r=>
       <article key={r.id} class="panel desk">
         <h3 lang="en">{r.spelling}</h3>
-        <small>Запросов · {r.votes}</small>
+        <small>Запросов · {r.votes}{r.anonymous_count>0 && <> · анонимных отправок {r.anonymous_count}</>}</small>
         {state==='published'&&<a href={'#/word/'+encodeURIComponent(r.word_id)}>Открыть статью</a>}
         {state==='review'&&<p>Проверка № {r.proposal} · отозвать можно в разделе «Материалы».</p>}
         {state==='rejected'&&<button disabled={busy} onClick={()=>send(r.id,'reopen')}>Вернуть на разбор</button>}

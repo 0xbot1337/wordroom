@@ -1,3 +1,4 @@
+import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 import {planHelp} from '../../study/checkpoint.js';
 // «Настройки» (/settings): name, theme, study plan, retention, direction, voice, onboarding and
 // level test, data (offline, backup, reset). Every change is saved at once through updateSettings.
@@ -217,7 +218,8 @@ export default function Settings() {
 
       {s.course==='de'?<Section title="План немецкого">
         <LevelPicker label="Уровень" value={s.deLevel||'A1'} levels={LEVELS} names={LEVEL_NAMES} onChange={deLevel=>updateSettings({deLevel})}/>
-        <Field label="План на день"><Select value={s.deCount?'n'+s.deCount:'m'+(s.deMinutes||5)} onChange={v=>updateSettings(v.startsWith('n')?{deCount:Number(v.slice(1))}:{deMinutes:Number(v.slice(1)),deCount:0})} options={[...[5,10,15,20].map(n=>({value:'m'+n,label:n+' мин'})),...[10,20,30,40,50].map(n=>({value:'n'+n,label:n+' слов'}))]}/></Field>
+        <Field label="План на день"><Select value={s.deCount?'n'+s.deCount:'m'+(s.deMinutes||5)} onChange={v=>updateSettings(v.startsWith('n')?{deCount:Number(v.slice(1))}:{deMinutes:Number(v.slice(1)),deCount:0})} options={[...withCurrent(DAILY_MINUTES_CHOICES,s.deMinutes||5).map(n=>({value:'m'+n,label:n+' мин'})),...[10,20,30,40,50].map(n=>({value:'n'+n,label:n+' слов'}))]}/></Field>
+        <CustomMinutes choices={DAILY_MINUTES_CHOICES} active={!s.deCount} value={s.deMinutes||5} onChange={deMinutes=>updateSettings({deMinutes,deCount:0})}/>
         <a href="#/de/learn">К немецкому занятию</a>
       </Section>:<Section title="План занятий" lead={`${countLabel(s.dailyNew, WORD_FORMS)} и до ${countLabel(s.dailyReviewMax, REVIEW_FORMS)}, ${dailyEstimate(s.dailyNew, s.dailyReviewMax)}.`}>
         <div class="field">
@@ -241,6 +243,7 @@ export default function Settings() {
             options={withCurrent(DAILY_MINUTES_CHOICES, s.dailyMinutes ?? 15).map((n) => ({ value: String(n), label: `${n} мин` }))}
           />
         </Field>
+        <CustomMinutes choices={DAILY_MINUTES_CHOICES} value={s.dailyMinutes??15} onChange={dailyMinutes=>updateSettings({dailyMinutes})}/>
         <Field label="Направление карточек" hint="В какую сторону показывать карточки на повторении.">
           <Select value={s.direction || 'en-ru'} onChange={(v) => updateSettings({ direction: v })} options={Object.entries(DIRECTIONS).map(([value, label]) => ({ value, label }))} />
         </Field>

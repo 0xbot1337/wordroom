@@ -1,3 +1,4 @@
+import {SuggestWords} from '../../components/SuggestWords.jsx';
 import {saveBook,savedBook,dropBook,position,owner} from './reader-state.js';
 import './book.css';
 import {useEffect,useRef,useState} from 'preact/hooks';
@@ -149,6 +150,7 @@ function Reader({item,listen,close}){
       if(!continuous)requestAnimationFrame(()=>root.current?.querySelector('[data-page="'+index+'"]')?.scrollIntoView({block:'start',behavior:'instant'}));
     }}>{full?'Листать по странице':'Показать книгу целиком'}</button>}
     <h1 tabIndex={-1} ref={head}>{item.title}</h1>
+    {!hidden&&<SuggestWords pages={item.pages||[paragraphs]}/>}
     <details class="reader-voice"><summary>{choice?choice.name+' · '+(choice.localService?'на устройстве':'сетевой голос'):'Нет доступного голоса'} · Настроить</summary>
       <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>
       <p>Сетевой голос может отправить текст поставщику синтеза. Для личных файлов оставь локальный режим.</p>

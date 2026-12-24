@@ -7,7 +7,7 @@ import { settings } from '../lib/store.js';
 import { OptionButton, Kbd } from '../components/index.js';
 import { FitText, ExerciseFrame, Feedback, Headword, Instruction, Ipa, ItemMeta, NextBar, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
 import { buildOptions } from './distractors.js';
-import { mainRu, otherRu } from './text.js';
+import { mainRu, translations } from './text.js';
 import { TypeExercise } from './TypeExercise.jsx';
 
 /**
@@ -81,6 +81,7 @@ export function ChoiceExercise({ item, details, direction = 'en-ru', options: gi
 }
 
 function ChoiceInner({ item, details, direction, options, autoplay = true, onAnswer, onNext, onDetails }) {
+  const variants = translations(item,details);
   const [picked, setPicked] = useState(null);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
@@ -131,8 +132,8 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
         {direction === 'ru-en' && (
           <>
             <ItemMeta item={item} />
-            <FitText as="h2" class="ex-card__prompt-ru" text={mainRu(item.ru)} tabIndex={-1} data-step-focus />
-            {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 2).join('; ')}</p>}
+            <FitText as="h2" class="ex-card__prompt-ru" text={variants[0] || mainRu(item.ru)} tabIndex={-1} data-step-focus />
+            {variants.length > 1 && <p class="ex-card__more">{variants.slice(1).join('; ')}</p>}
           </>
         )}
         {audio && (
@@ -159,7 +160,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
         result={result}
         answer={right?.text}
         answerLang={direction === 'en-ru' ? 'ru' : 'en'}
-        note={answered ? `${item.en} — ${mainRu(item.ru)}` : null}
+        note={answered ? `${item.en} — ${variants.join('; ')}` : null}
       />
     </ExerciseFrame>
   );

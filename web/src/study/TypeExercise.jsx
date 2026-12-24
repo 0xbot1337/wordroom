@@ -7,7 +7,7 @@ import { settings } from '../lib/store.js';
 import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
 import { Kbd, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
-import { hintPattern, letterCount, mainRu, otherRu } from './text.js';
+import { hintPattern, letterCount, mainRu, translations } from './text.js';
 import { definitionOf } from './IntroCard.jsx';
 import { formsPattern, sentenceForms } from './cloze.js';
 
@@ -244,6 +244,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
   useEffect(() => { if (audio && autoplay) say(); }, [item?.key]);
   useHotkeys({ Space: () => { if (audio) say(); else return false; } });
 
+  const variants = translations(item,details);
   const def = maskedDefinition(item, details);
   const template = item.en.includes('...') || item.en.includes('…');
   const label = audio ? 'Напиши, что услышал' : 'Напиши по-английски';
@@ -253,8 +254,8 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
         {!audio && <ItemMeta item={item} />}
         {prompt === 'ru' && (
           <>
-            <FitText as="h2" class="ex-card__prompt-ru" text={mainRu(item.ru)} />
-            {otherRu(item.ru).length > 0 && <p class="ex-card__more">{otherRu(item.ru).slice(0, 2).join('; ')}</p>}
+            <FitText as="h2" class="ex-card__prompt-ru" text={variants[0] || mainRu(item.ru)} />
+            {variants.length > 1 && <p class="ex-card__more">{variants.slice(1).join('; ')}</p>}
             {def && <p class="ex-card__def" lang="en">{def}</p>}
           </>
         )}
@@ -288,7 +289,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
         allowHint={allowHint}
         hintText={template ? 'Напиши английский шаблон; на месте переменных частей оставь многоточие (...).' : null}
         elapsed={elapsed}
-        after={<p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {mainRu(item.ru)}</p>}
+        after={<p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {variants.join("; ")}</p>}
       />
       {audio && <p class="ex__task ex__task--keys"><Kbd>Пробел</Kbd> повторить, когда курсор не в поле ввода</p>}
     </ExerciseFrame>

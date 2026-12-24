@@ -1,3 +1,4 @@
+import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 // «Фокус»: compact music player, focus timer and quick notes (legacy dashboard tools).
 // variant: 'column' (right column on ≥ 1280 px) | 'sheet' (sheet below 1280 px; the sheet has
 // its own «Фокус» title). Player and timer state live in modules, so they survive unmounting.
@@ -93,7 +94,8 @@ function FocusTimer() {
   };
   return (
     <Block icon={Timer} title="Таймер" labelId={`fx-timer-${uid}`}>
-      <Segmented label="Длительность фокуса" size="m" block options={DURATIONS.map((d) => ({ value: d, label: `${d} мин` }))} value={t.total / 60} onChange={pick} />
+      <Segmented class="custom-time-presets" label="Длительность фокуса" size="m" block options={DURATIONS.map((d) => ({ value: d, label: `${d} мин` }))} value={t.total / 60} onChange={pick} />
+      <CustomMinutes label="Длительность фокуса" choices={DURATIONS} value={t.total/60} onChange={pick}/>
       <div class={`fx-timer${t.running ? ' is-running' : ''}`}>
         <p class="fx-timer__clock tabular" role="timer" aria-label={clockLabel(t.remaining)}>{clock(t.remaining)}</p>
         <p class="fx-timer__state"><span class="fx-dot" aria-hidden="true" />{texts.status}</p>
