@@ -47,7 +47,30 @@ if [[ "${WORDROOM_KEEP_DICTIONARY:-0}" != 1 ]]; then
   node scripts/words-from-data.js
   node --env-file=.env scripts/seed-words.js
 fi
-mkdir -p tmp && touch tmp/restart.txt
+# The daily Telegram message (server/src/daily-bot.js) needs cron: the hosting stops an idle app, so its own timer
+# is not enough. Runs every 15 minutes. Only the line with our mark is added or replaced, other jobs stay.
+install_cron() {
+  local mark='# wordroom-daily-bot' line current others error
+  line="*/15 * * * * cd '$APP/server' && '$(command -v node)' --env-file=.env scripts/daily-bot.js >> tmp/daily-bot.log 2>&1 $mark"
+  if ! command -v crontab >/dev/null; then
+    echo "crontab недоступен. Добавь задание в cPanel, раздел «Cron Jobs»: $line"
+    return 0
+  fi
+  error="$(mktemp)"
+  if ! current="$(crontab -l 2>"$error")"; then
+    # An empty crontab is fine; after any other error writing would wipe jobs we could not read.
+    grep -qi 'no crontab' "$error" || { rm -f "$error"; echo "Не удалось прочитать crontab, задание не добавлено: $line"; return 0; }
+    current=''
+  fi
+  rm -f "$error"
+  [[ "$(grep -F -- "$mark" <<<"$current")" != "$line" ]] || return 0
+  others="$(grep -vF -- "$mark" <<<"$current" || true)"
+  { [[ -z "$others" ]] || printf '%s\n' "$others"; printf '%s\n' "$line"; } | crontab - || return 1
+  echo "Задание cron для ежедневных сообщений установлено"
+}
+mkdir -p tmp
+install_cron || echo "Задание cron не установлено"
+touch tmp/restart.txt
 # LiteSpeed applies restart.txt lazily: end the running app process so the next request starts the new code
 # with the current server/.env (variables saved in the cPanel UI also reach it only after LiteSpeed's own restart).
 pkill -f "lsnode:$HOME/wordroom-app/server/" 2>/dev/null || true

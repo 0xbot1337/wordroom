@@ -56,6 +56,7 @@ function main() {
     } catch (e) { fail('exams index unreadable: ' + e.message); }
   }
   if (m.files.extra) listed.push(m.files.extra);
+  if (m.files.prepositions) listed.push(m.files.prepositions);
   let total = statSync(manifestPath).size;
   let compressed=gzipSync(readFileSync(manifestPath)).length, lazy=0;
   const fileSet = new Set();

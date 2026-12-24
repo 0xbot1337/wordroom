@@ -1,0 +1,337 @@
+/* The cabinet (#/account when signed in). Tokens only (DESIGN.md §2–§7). */
+
+.cab,
+.cab-card {
+  display: grid;
+  gap: var(--s-4);
+  align-content: start;
+}
+
+.cab > * { min-width: 0; }
+
+.cab .tabs__panel[hidden] { display: none; }
+
+/* ------------------------------------------------ header */
+.cab-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+}
+
+.cab-head__avatar {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-full);
+  background: none;
+  cursor: pointer;
+}
+
+.cab-head__avatar:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.cab-head__edit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: var(--s-6);
+  height: var(--s-6);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.cab-head__edit svg {
+  width: var(--icon-s);
+  height: var(--icon-s);
+}
+
+.cab-head__avatar:hover .cab-head__edit {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.cab-head__text {
+  display: grid;
+  flex: 1 1 140px;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.cab-head__name {
+  font-size: var(--fs-6);
+  overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------ cards */
+.cab-grid {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+}
+
+.cab-grid > * { min-width: 0; }
+
+.cab-card__title {
+  font-size: var(--fs-4);
+  font-weight: var(--fw-heading);
+  letter-spacing: var(--ls-heading);
+}
+
+.cab-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-1) var(--s-3);
+}
+
+/* the buttons of neighbouring cards stand on one line */
+.cab-grid > .cab-card { grid-template-rows: auto 1fr; }
+.cab-card__foot { align-self: end; }
+
+/* ------------------------------------------------ today */
+.cab-today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-4) var(--s-5);
+}
+
+.cab-today__ring {
+  display: grid;
+  justify-items: center;
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  line-height: var(--lh-tight);
+}
+
+.cab-today__ring strong {
+  color: var(--ink);
+  font-size: var(--fs-5);
+}
+
+.cab-today__text {
+  display: grid;
+  flex: 1 1 220px;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+/* ------------------------------------------------ numbers */
+.cab-tiles {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .cab-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.cab-tile {
+  display: grid;
+  align-content: start;
+  gap: var(--s-1);
+}
+
+.cab-tile dt {
+  color: var(--ink-2);
+  font-size: var(--fs-2);
+  font-weight: var(--fw-label);
+}
+
+.cab-tile dd { margin: 0; }
+
+.cab-tile__value {
+  font-size: var(--fs-5);
+  font-weight: var(--fw-heading);
+  line-height: var(--lh-tight);
+}
+
+.cab-tile__hint {
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+}
+
+/* ------------------------------------------------ lists */
+.cab-words,
+.cab-courses,
+.cab-achs {
+  display: grid;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cab-words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s-3);
+  min-height: var(--touch);
+  overflow-wrap: anywhere;
+}
+
+.cab-words li + li { border-top: 1px solid var(--line); }
+
+.cab-words .word-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+.cab-courses { gap: var(--s-4); }
+
+.cab-course {
+  display: grid;
+  gap: var(--s-2);
+  max-width: none;
+}
+
+.cab-course a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+/* ------------------------------------------------ achievements */
+.cab-achs {
+  gap: var(--s-5) var(--s-4);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+.cab-ach {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.cab-ach__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border-radius: var(--r-full);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+
+.cab-ach.is-earned .cab-ach__icon {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.cab-ach__icon svg {
+  width: var(--icon-m);
+  height: var(--icon-m);
+}
+
+.cab-ach__text {
+  display: grid;
+  flex: 1;
+  gap: var(--s-1);
+  min-width: 0;
+  font-size: var(--fs-2);
+}
+
+.cab-ach__title {
+  font-size: var(--fs-3);
+  font-weight: var(--fw-strong);
+}
+
+/* ------------------------------------------------ subscription, message */
+.cab-plus {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+
+.cab-plus__icon {
+  flex: none;
+  width: var(--icon-l);
+  height: var(--icon-l);
+  color: var(--ink-2);
+}
+
+.cab-plus__icon.is-active { color: var(--good); }
+
+.cab-hour .select { max-width: 260px; }
+
+/* ------------------------------------------------ choosing an avatar */
+.cab-picks {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  grid-template-columns: repeat(auto-fill, minmax(calc(var(--s-8) + var(--s-1)), 1fr));
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cab-pick {
+  position: relative;
+  padding: var(--s-1);
+  border-radius: var(--r-full);
+  cursor: pointer;
+}
+
+.cab-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.cab-pick:hover { background: var(--surface-2); }
+.cab-pick:has(input:checked) { box-shadow: inset 0 0 0 3px var(--accent); }
+
+.cab-pick:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.cab-crop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-5);
+}
+
+.cab-crop__view {
+  width: calc(var(--s-8) * 3);
+  height: calc(var(--s-8) * 3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  cursor: grab;
+  touch-action: none;
+}
+
+.cab-crop__view:active { cursor: grabbing; }
+
+.cab-crop__sliders {
+  display: grid;
+  flex: 1 1 200px;
+  gap: var(--s-3);
+}
+
+.cab-crop__slider {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.cab-crop__slider input { width: 100%; }

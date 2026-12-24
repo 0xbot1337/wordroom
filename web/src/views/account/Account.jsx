@@ -1,8 +1,8 @@
-// «Профиль» (/account). Signed in → profile; inside Telegram → automatic Telegram sign-in;
+// «Профиль» (/account). Signed in → the cabinet (Cabinet.jsx, ?tab=words|plus|settings); inside Telegram → automatic Telegram sign-in;
 // server available → sign in / register; no server (static hosting) → progress is local only.
 // Reset links from the server (#/reset?token=…, or #/account?reset=…) show the new-password form.
 import { useEffect, useState } from 'preact/hooks';
-import { Skeleton } from '../../components/index.js';
+import { Skeleton, cx } from '../../components/index.js';
 import { isSignedIn, adoptCookieSession, refreshUser } from '../../lib/auth.js';
 import { navigate } from '../../lib/router.js';
 import { toast } from '../../lib/toast.js';
@@ -11,7 +11,7 @@ import { online } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
 import { useDocumentTitle } from '../../lib/hooks.js';
 import { AuthForm, ResetPasswordForm } from './AuthForm.jsx';
-import { Profile } from './Profile.jsx';
+import { Cabinet } from './Cabinet.jsx';
 import { LocalOnly } from './LocalOnly.jsx';
 import { TelegramSignIn } from './TelegramSignIn.jsx';
 import { VerifyEmail } from './VerifyEmail.jsx';
@@ -39,7 +39,7 @@ function useGoogleReturn(query) {
   const error = query.error;
   useEffect(() => {
     if (!result && !error) return;
-    navigate('/account', { replace: true });
+    navigate(isSignedIn.peek() ? '/account?tab=settings' : '/account', { replace: true });
     if (error) {
       toast(GOOGLE_ERRORS[error] || GOOGLE_ERRORS.google_failed, { tone: 'error', duration: 8000 });
     } else if (result === 'signed-in') {
@@ -73,8 +73,8 @@ export default function Account({ route, query = {} }) {
     lead = 'Последний шаг регистрации.';
     body = <VerifyEmail token={verifyToken} />;
   } else if (signedIn) {
-    lead = 'Аккаунт и синхронизация прогресса между устройствами.';
-    body = <Profile />;
+    lead = 'Твой прогресс, слова, подписка и настройки аккаунта.';
+    body = <Cabinet query={query} />;
   } else if (token) {
     lead = 'Придумай новый пароль для своего аккаунта.';
     body = <ResetPasswordForm token={token} />;
@@ -93,7 +93,7 @@ export default function Account({ route, query = {} }) {
   }
 
   return (
-    <div class="page acc-page">
+    <div class={cx('page', 'acc-page', signedIn && !verifyToken && 'acc-page--cabinet')}>
       <header class="page-head">
         <div class="page-head__text">
           <h1>{verifyToken ? 'Почта' : signedIn ? 'Профиль' : 'Вход'}</h1>

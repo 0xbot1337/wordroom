@@ -2,7 +2,7 @@
 import {
   House, CalendarCheck, Dumbbell, BookOpen, Waypoints, Blocks, Image, Gauge,
   CircleUser, Settings, ChartColumn, ScrollText, Ear, Ellipsis, Combine, BookText,
-  MessagesSquare, Compass, FolderOpen, GraduationCap,
+  MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2,
 } from 'lucide-preact';
 
 /** Rail, top group. `name` = route name used for preloading. `section` = rail group heading. */
@@ -16,6 +16,7 @@ export const MAIN_NAV = [
   { path: '/images', label: 'С картинок', icon: Image, name: 'images', section: 'material' },
   { path: '/placement', label: 'Тест уровня', icon: Gauge, name: 'placement', section: 'tools' },
   { path: '/collocations', label: 'Коллокации', icon: Combine, name: 'collocations', section: 'material' },
+  { path: '/prepositions', label: 'Слова с предлогами', short: 'Предлоги', icon: Link2, name: 'prepositions', section: 'material' },
   { path: '/grammar', label: 'Грамматика', icon: BookText, name: 'grammar', section: 'material' },
   { path: '/speaking', label: 'Разговор', icon: MessagesSquare, name: 'speaking', section: 'material' },
 ];
@@ -30,6 +31,7 @@ const STATS = { path: '/stats', label: 'Статистика', icon: ChartColumn
 const GUIDE = { path: '/guide', label: 'Гайд', icon: Compass, name: 'guide' };
 const SOURCES = { path: '/sources', label: 'Источники и лицензии', icon: ScrollText, name: 'sources' };
 const ACCOUNT = { path: '/account', label: 'Профиль', icon: CircleUser, name: 'account' };
+const PLUS = { path: '/plus', label: 'Подписка', icon: Ticket, name: 'plus' };
 const SETTINGS = { path: '/settings', label: 'Настройки', icon: Settings, name: 'settings' };
 
 /** Rail group headings (shown on wide rails only). */
@@ -38,12 +40,12 @@ export const NAV_SECTIONS = { study: 'Учёба', material: 'Материалы
 /** Rail, top group, in display order. */
 export const RAIL_NAV = [
   BY_NAME.today, BY_NAME.learn, BY_NAME.practice, READING, LISTENING, EXAMS,
-  BY_NAME.library, FOLDERS, BY_NAME.collocations, BY_NAME.phrasal, BY_NAME.grammar, BY_NAME.speaking, BY_NAME.images,
+  BY_NAME.library, FOLDERS, BY_NAME.collocations, BY_NAME.prepositions, BY_NAME.phrasal, BY_NAME.grammar, BY_NAME.speaking, BY_NAME.images,
   BY_NAME.map, BY_NAME.placement,
 ];
 
 /** Rail, bottom group. Sources stay reachable on every layout (licence attribution). */
-export const BOTTOM_NAV = [STATS, GUIDE, ACCOUNT, SETTINGS, SOURCES];
+export const BOTTOM_NAV = [STATS, GUIDE, ACCOUNT, PLUS, SETTINGS, SOURCES];
 
 /** Phone tab bar: four links + «Ещё». */
 export const TAB_NAV = [
@@ -60,6 +62,7 @@ export const MORE_NAV = [
   BY_NAME.practice,
   READING, LISTENING, EXAMS, FOLDERS,
   BY_NAME.collocations,
+  BY_NAME.prepositions,
   BY_NAME.phrasal,
   BY_NAME.speaking,
   BY_NAME.images,
@@ -68,6 +71,7 @@ export const MORE_NAV = [
   STATS,
   GUIDE,
   ACCOUNT,
+  PLUS,
   SETTINGS,
   SOURCES,
 ];

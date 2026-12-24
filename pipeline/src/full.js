@@ -30,6 +30,7 @@ import { applyEnrich } from './lib/enrich.js';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 import { buildExams } from './exams.js';
+import { loadPrepositions } from './prepositions.js';
 import { buildExtraGloss, cleanRelated, termKey } from './lib/extra-gloss.js';
 
 // per-kind caps of the LLM work lists (at most ~230 request files in total, A1–B2 first)
@@ -1403,6 +1404,7 @@ export async function fullBuild({ log, args }) {
     extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss, extra: rest.extra },
     lessons: (put) => buildLessons(put, log),
     exams: (put) => buildExams(put, log),
+    prepositions: loadPrepositions(log),
     counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length, colloc: v3.colloc.rows.length },
   });
   writeLicenses(SOURCES);

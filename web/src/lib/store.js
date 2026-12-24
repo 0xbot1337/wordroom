@@ -8,6 +8,7 @@
 import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
+import { mergeExams, sameExams } from '../views/exams/progress.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 export const SYNCED_KEYS = ['settings', 'daily', 'focus', 'theory'];
@@ -34,6 +35,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   showTranslations: false,
   focusCollapsed: false,
   tour: {},
+  // Words missing from the dictionary are sent without a link to the learner (lib/word-reports.js).
+  shareWords: true,
   updatedAt: 0,
 });
 
@@ -58,8 +61,8 @@ export const defaultFocus = () => ({
   updatedAt: 0,
 });
 
-/** Grammar and speaking progress (spec/v3-plan.md F7). */
-export const defaultTheory = () => ({ grammar: {}, speaking: {}, updatedAt: 0 });
+/** Grammar and speaking progress (spec/v3-plan.md F7); exams: views/exams/progress.js. */
+export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, updatedAt: 0 });
 
 // reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
 // server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
@@ -524,9 +527,14 @@ export function applyRemote(entry, { force = false } = {}) {
   let value = entry?.value;
   const updatedAt = Number(entry?.updatedAt) || 0;
   if (typeof key !== 'string' || !isSyncedKey(key)) return false;
+  // Exam results are joined, never replaced: a device that comes back after a week must not erase them.
+  const exams = key === 'theory' && !deleted && value ? mergeExams(theory.value.exams, value.exams) : null;
   // Ties go to the server (it keeps the first value it accepted), so every device converges.
   // force: the first sync of an account keeps the server's settings/daily/focus (see sync.js).
-  if (!force && updatedAt < localStamp(key)) return false;
+  if (!force && updatedAt < localStamp(key)) {
+    if (exams && !sameExams(exams, theory.value.exams ?? {})) updateTheory({ exams });
+    return false;
+  }
   if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
   const meta = syncMeta.value;
   if (meta.pending.includes(key)) {
@@ -558,6 +566,9 @@ export function applyRemote(entry, { force = false } = {}) {
   }
   touch(key);
   emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
+  // This device has exam results the server does not: send the joined value. Compared with the trimmed
+  // remote value, so that two app versions with different limits never answer each other for ever.
+  if (exams && !sameExams(exams, mergeExams({}, value.exams))) updateTheory({ exams });
   return true;
 }
 

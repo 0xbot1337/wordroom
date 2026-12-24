@@ -3,9 +3,9 @@
 //   guard({ route, settings, progress, firstRun }) → string | null
 // Sends a new learner to /onboarding until onboarding is finished. Learners who already have
 // progress (migrated from the old site or synced from the account) are never redirected.
-// The level test, the sources page, sign-in and the links from mail (reset, verify) stay reachable before onboarding.
+// The level test, the sources page, the subscription, the page for tutors, sign-in and the links from mail (reset, verify) stay reachable before onboarding.
 
-export const OPEN_PATHS = ['/onboarding', '/placement', '/sources', '/account', '/reset', '/verify'];
+export const OPEN_PATHS = ['/onboarding', '/placement', '/sources', '/account', '/reset', '/verify', '/partner', '/plus'];
 
 const isOpen = (path) => OPEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
 

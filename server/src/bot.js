@@ -33,7 +33,7 @@ export function botReply(update, publicUrl) {
   };
 }
 
-function apiCaller(token, fetchImpl, signal, timeoutMs) {
+export function apiCaller(token, fetchImpl, signal, timeoutMs) {
   // The token is part of the URL: never log the URL, only the method name and Telegram's description.
   return async function call(method, body = {}) {
     const res = await fetchImpl(`${API}/bot${token}/${method}`, {
@@ -43,22 +43,37 @@ function apiCaller(token, fetchImpl, signal, timeoutMs) {
       signal: AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]),
     });
     const json = await res.json().catch(() => ({ ok: false, description: `HTTP ${res.status}` }));
-    if (!json.ok) throw new Error(`Telegram ${method} failed: ${json.error_code ?? res.status} ${json.description ?? ''}`.trim());
+    if (!json.ok) {
+      const err = new Error(`Telegram ${method} failed: ${json.error_code ?? res.status} ${json.description ?? ''}`.trim());
+      // For daily-bot.js: an answer with a code means the message was not delivered.
+      throw Object.assign(err, { code: json.error_code ?? res.status, retryAfter: json.parameters?.retry_after });
+    }
     return json.result;
   };
 }
 
 async function setupProfile(call, publicUrl) {
   await call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Wordroom', web_app: { url: publicUrl } } });
-  await call('setMyCommands', { commands: [{ command: 'start', description: 'Открыть Wordroom' }] });
+  await call('setMyCommands', {
+    commands: [
+      { command: 'start', description: 'Открыть Wordroom' },
+      { command: 'word', description: 'Слово дня' },
+      { command: 'stop', description: 'Не присылать слово дня' },
+    ],
+  });
   await call('setMyShortDescription', { short_description: SHORT_DESCRIPTION });
   await call('setMyDescription', { description: DESCRIPTION });
 }
 
-const sleep = (ms, signal) =>
+export const sleep = (ms, signal) =>
   new Promise((resolve) => {
-    const t = setTimeout(resolve, ms);
-    signal?.addEventListener('abort', () => (clearTimeout(t), resolve()), { once: true });
+    const done = () => {
+      clearTimeout(t);
+      signal?.removeEventListener('abort', done); // the daily run sleeps after every message on one signal
+      resolve();
+    };
+    const t = setTimeout(done, ms);
+    signal?.addEventListener('abort', done, { once: true });
   });
 
 /**

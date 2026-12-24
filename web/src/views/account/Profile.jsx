@@ -1,7 +1,9 @@
 import {api as reviewApi} from '../../lib/api.js';
-// Signed-in profile: name, email, Telegram, sync status, password, sign out, delete account.
+// «Настройки аккаунта» of the cabinet (Cabinet.jsx): avatar, name, email, Telegram and its daily message, sync
+// status, password, sign out, delete account.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { RefreshCw, LogOut, Trash2, KeyRound, Send, Check, CloudCheck, CloudOff, WifiOff, Cloud } from 'lucide-preact';
+import { Avatar } from '../../components/Avatar.jsx';
 import { Button, Card, Field, TextInput, Dialog, Chip } from '../../components/index.js';
 import { user, logout, updateProfile, changePassword, deleteAccount, refreshUser, requestEmailVerification, providers } from '../../lib/auth.js';
 import { EmailLinkForm, GoogleButton, GoogleMark, TelegramCodeFlow } from './LinkFlows.jsx';
@@ -10,9 +12,10 @@ import { online, syncMeta, settings, updateSettings } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
 import { toast } from '../../lib/toast.js';
 import { useInterval } from '../../lib/hooks.js';
+import { DailyMessage } from './DailyMessage.jsx';
 import { PasswordInput } from './PasswordInput.jsx';
 import { validate, apiFieldError, nameError, PASSWORD_MIN } from './validate.js';
-import { syncSummary, initialOf } from './format.js';
+import { syncSummary } from './format.js';
 
 const SYNC_ICONS = { good: CloudCheck, bad: CloudOff, warn: WifiOff, accent: RefreshCw, neutral: Cloud };
 
@@ -284,7 +287,8 @@ function DeleteDialog({ open, onClose, needPassword }) {
   );
 }
 
-export function Profile() {
+/** `active`: the panel is on screen (it stays mounted while hidden, so half-filled forms survive a tab change). */
+export function Profile({ active = true, onAvatar }) {
   const u = user.value;
   const [pwOpen, setPwOpen] = useState(false);
   const [delOpen, setDelOpen] = useState(false);
@@ -302,28 +306,25 @@ export function Profile() {
       setLeaving(false);
     }
   };
-  const displayName = u.name || settings.value.name || '';
   return (
     <div class="stack acc-profile">
-      <Card padding="l" class="acc-card acc-id">
-        <span class="acc-avatar" aria-hidden="true">{initialOf(displayName, u.email)}</span>
-        <div class="acc-id__text">
-          <p class="acc-id__name">{displayName || 'Без имени'}</p>
-          {u.email && <p class="muted acc-mono">{u.email}</p>}
-          {!u.email && u.telegram && <p class="muted">Вход через Telegram</p>}
-        </div>
-      </Card>
-
       <Card padding="l" class="acc-card">
         <h2 class="acc-card__title">Данные аккаунта</h2>
-        {u.admin && <Button href="#/admin">Панель управления</Button>}
         <NameCard u={u} />
+        <div class="acc-row">
+          <Avatar user={u} />
+          <div class="acc-row__text">
+            <p class="acc-row__label">Аватар</p>
+            <p class="muted">Рисунок из набора, первая буква имени или своя картинка.</p>
+          </div>
+          <Button variant="secondary" onClick={onAvatar}>Сменить</Button>
+        </div>
         {u.email ? <EmailRow u={u} /> : <AddEmailRow />}
         <TelegramRow u={u} offered={offer.telegram && !isTelegram.value} />
         {(u.google || (offer.google && !isTelegram.value)) && <GoogleRow u={u} />}
       </Card>
 
-      <ReviewQueue key={u.id}/>
+      <DailyMessage linked={Boolean(u.telegram)} offered={offer.telegram} active={active} />
       <SyncCard />
 
       <Card padding="l" class="acc-card">
@@ -367,7 +368,7 @@ function Proposal({row}){
  const w=JSON.parse(row.replacement);
  return <><h3>Новое слово · {w.en}</h3><p>{w.level} · {w.pos} · {w.ru}</p><p lang="en">{w.def}</p><p lang="en">{w.ex}</p><p>{w.exRu}</p></>;
 }
-function ReviewQueue(){
+export function ReviewQueue(){
  const [rows,set]=useState([]),[error,fail]=useState('');
  useEffect(()=>{reviewApi.get('/api/review').then(v=>{if(Array.isArray(v))set(v)}).catch(()=>{})},[]);
  async function decide(id,decision){

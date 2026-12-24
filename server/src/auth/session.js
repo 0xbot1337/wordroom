@@ -27,6 +27,7 @@ export function publicUser(row, digest) {
     telegram: row.telegram_id ? { id: Number(row.telegram_id), username: row.telegram_username ?? null } : null,
     google: Boolean(row.google_sub),
     hasPassword: Boolean(row.password_hash),
+    avatar: row.avatar ?? null, // 'set:<id>' | 'photo:<version>' | null (routes/profile.js)
     createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : row.created_at,
   };
 }
@@ -112,7 +113,7 @@ export async function loadSession(app, request, reply) {
   const tokenHash = hashToken(found.token);
   const { rows } = await app.pg.query(
     `SELECT s.id AS session_id, s.expires_at, s.last_seen_at,
-            u.id, u.email, u.email_verified_at, u.google_sub, u.password_hash, u.name, u.telegram_id, u.telegram_username, u.created_at
+            u.id, u.email, u.email_verified_at, u.google_sub, u.password_hash, u.name, u.telegram_id, u.telegram_username, u.avatar, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now()`,
     [tokenHash],

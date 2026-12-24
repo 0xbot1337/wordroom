@@ -35,5 +35,4 @@ export function syncSummary(status, { online = true, pending = 0, now = new Date
   return { tone: 'good', title: 'Прогресс синхронизирован', text: `Последняя синхронизация: ${last}.${pendingText}` };
 }
 
-/** First letter for the avatar. */
-export const initialOf = (name, email) => (Array.from(String(name || email || '?').trim())[0] || '?').toUpperCase();
+export { initialOf } from '../../components/Avatar.jsx';

@@ -1,0 +1,104 @@
+/* «Ученики» in the owner's panel. Tokens only; controls come from .desk (styles/finish.css). */
+.st-block { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); min-width: 0; }
+.st > button, .st-block > button { justify-self: start; }
+.st li { max-width: none; }
+.st h3:focus:not(:focus-visible) { outline: none; }
+
+/* ---------------------------------------------------------------- filters and fields */
+.st-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--s-3);
+}
+
+.st-field { display: grid; gap: var(--s-1); min-width: 0; color: var(--ink-2); font-size: var(--fs-2); }
+.st-field--wide { grid-column: 1 / -1; }
+.st .st-field select { width: 100%; }
+.st .st-filters select { padding-inline: var(--s-2); }
+.st .st-field :is(input, select, textarea) { font-size: var(--fs-3); }
+.st-own { margin-top: var(--s-3); }
+.st-mark { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-2); }
+
+/* ---------------------------------------------------------------- list of students */
+.st .st-card { display: grid; gap: var(--s-2) var(--s-4); width: 100%; padding: var(--s-3) var(--s-4); }
+.st-card__name { display: grid; min-width: 0; }
+.st-card__facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-1) var(--s-3); }
+.st-card__facts b { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- words */
+.st-words { display: grid; margin: 0; padding: 0; list-style: none; }
+.st-word { display: grid; gap: var(--s-1); min-width: 0; padding-block: var(--s-2); border-top: 1px solid var(--line); }
+.st-word__pick { display: flex; align-items: center; gap: var(--s-3); min-height: var(--touch); cursor: pointer; }
+.st .st-word__pick input {
+  flex: none;
+  width: var(--icon-l);
+  height: var(--icon-l);
+  min-height: 0;
+  padding: 0;
+  border-radius: var(--r-s);
+}
+/* the shared look of a checkbox (styles/controls.css); .desk would leave a faint line */
+.st .st-word__pick input:not(:checked) { border-color: var(--line-strong); }
+.st .st-word__pick input:checked { border-color: var(--accent); background: var(--accent); }
+.st-word__text { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); min-width: 0; }
+.st-word__en { font-family: var(--font-word); font-size: var(--fs-4); font-weight: var(--fw-headword); color: var(--ink); }
+.st-word__ru { color: var(--ink-2); }
+.st-word__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); }
+.st-found { display: grid; gap: var(--s-1); max-height: 320px; overflow-y: auto; }
+
+/* ---------------------------------------------------------------- overview */
+.st-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr)); gap: var(--s-3); margin: 0; }
+.st-facts dt { color: var(--ink-2); font-size: var(--fs-2); }
+.st-facts dd { margin: 0; font-weight: var(--fw-strong); }
+.st-table { min-width: 0; overflow-x: auto; }
+.st-table table { width: 100%; border-collapse: collapse; font-size: var(--fs-2); }
+.st-table :is(th, td) { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+/* .desk breaks words anywhere, which would cut numbers and dates in a narrow column: scroll instead. */
+.st-table :is(thead th, td) { overflow-wrap: normal; }
+.st-table thead th { color: var(--ink-2); font-weight: var(--fw-label); }
+.st-table tbody th { min-width: 120px; font-weight: var(--fw-label); }
+.st-table td { font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- chosen words */
+.st-bar {
+  position: sticky;
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + var(--s-2));
+  z-index: var(--z-sticky);
+  display: grid;
+  gap: var(--s-2) var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-m);
+  background: var(--surface);
+}
+
+.st-bar__count { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+
+/* ---------------------------------------------------------------- lesson sheet */
+.st-sheet, .st-tasks { display: grid; gap: var(--s-4); margin: 0; padding-left: var(--s-5); }
+.st-tasks { gap: var(--s-2); }
+.st-sheet p { max-width: none; margin: 0; }
+.st-sheet__example { font-family: var(--font-word); color: var(--ink-2); }
+.st-sheet .st-sheet__line { margin-top: var(--s-2); padding-bottom: var(--s-2); border-bottom: 1px solid var(--line-strong); color: var(--ink-2); font-size: var(--fs-2); }
+.st-paper { display: none; }
+
+@media (min-width: 768px) {
+  .st .st-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; }
+  .st-filters { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .st-card__facts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .st-card__facts small { display: block; }
+  .st-bar { bottom: var(--s-3); grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .st-bar__count { justify-content: flex-start; }
+}
+
+@media print {
+  /* a dark theme would otherwise paint the whole page */
+  :root.st-printing { color-scheme: light; }
+  .st-printing, .st-printing body { background: none; }
+  .st-paper :is(li, p) { max-width: none; }
+  .st-printing body > :not(.st-paper) { display: none !important; }
+  .st-printing .st-paper { display: grid; gap: var(--s-4); background: var(--surface); color: var(--ink); }
+  .st-paper li { break-inside: avoid; }
+  .st-paper h4 { break-after: avoid; }
+  .st-paper .st-sheet .st-sheet__line { padding-bottom: var(--s-5); }
+}

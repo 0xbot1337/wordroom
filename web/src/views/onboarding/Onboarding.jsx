@@ -1,6 +1,7 @@
 // Знакомство (/onboarding?step=1|2|3): what Wordroom is → level (test or own choice) → daily goal.
 // The step lives in the query, so Back works and every step can be opened directly.
 // «Готово» writes settings { onboardingDone, level, dailyNew } in one update.
+import { InviteNote } from '../partner/InviteNote.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BookOpen, Blocks, Image, Waypoints, WifiOff, Gauge, ListChecks, ArrowLeft } from 'lucide-preact';
 import { Button, Card, ErrorState, Logo, ProgressBar, Skeleton, LegalLinks } from '../../components/index.js';
@@ -54,6 +55,7 @@ export default function Onboarding({ query = {} }) {
           <a class="ob__signin" href={href('/account')}>Уже есть аккаунт? Войти</a>
         </div>
       )}
+      <InviteNote link />
       <div class="ob__top">
         <p class="ob__count" id="ob-step">Шаг {step} из {course==='de'?1:TOTAL}</p>
         <ProgressBar class="ob__progress" size="s" value={step} max={course==='de'?1:TOTAL} label="Знакомство" valueText={`Шаг ${step} из ${course==='de'?1:TOTAL}`} />

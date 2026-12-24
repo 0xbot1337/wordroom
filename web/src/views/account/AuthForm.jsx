@@ -1,5 +1,6 @@
 // Sign in / register / forgot password / set a new password from a reset link.
 // Visible labels, inline errors, real autocomplete names so password managers fill and save.
+import { InviteNote } from '../partner/InviteNote.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { LogIn, UserPlus, Mail, KeyRound, Send } from 'lucide-preact';
 import { Button, Field, TextInput, Segmented, Card, LegalLinks } from '../../components/index.js';
@@ -149,6 +150,7 @@ export function AuthForm({ initialMode = 'login', onDone }) {
   }
   return (
     <Card padding="l" class="acc-auth">
+      <InviteNote />
       <Segmented label="Вход или регистрация" options={MODES} value={mode} onChange={switchMode} block />
       {codeTo && !isLogin ? (
         <form ref={formRef} class="stack" method="post" action="#" noValidate onSubmit={submit} aria-label="Код подтверждения">

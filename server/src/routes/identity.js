@@ -17,6 +17,7 @@ import { mergeAccounts } from '../auth/merge.js';
 import { issueSession, publicUser, requireAuth } from '../auth/session.js';
 import { hashToken, newToken, TOKEN_PATTERN } from '../auth/tokens.js';
 import { botReply } from '../bot.js';
+import { dailyCommands, unblockChat } from '../daily-bot.js';
 import { withTransaction } from '../db.js';
 import { ApiError } from '../errors.js';
 import { telegramDisplayName } from '../telegram.js';
@@ -343,14 +344,17 @@ export default async function identityRoutes(app) {
 
   /**
    * The bot's answer to one update: `/start login_<id>` / `/start link_<id>` get a code for that request,
-   * everything else the usual welcome (bot.js botReply). Returns sendMessage parameters or null.
+   * /start, /stop and /word switch or show the daily message (daily-bot.js), everything else gets the usual
+   * welcome (bot.js botReply). Returns sendMessage parameters or null.
    */
+  const dailyReply = dailyCommands({ db: app.pg, publicUrl: config.publicUrl });
   app.decorate('telegramReply', async (update) => {
     const msg = update?.message;
     const m = typeof msg?.text === 'string' ? /^\/start(?:@\w+)?\s+(login|link)_([A-Za-z0-9_-]{43})\s*$/.exec(msg.text.trim()) : null;
-    if (!m || !msg.from?.id || msg.chat?.type !== 'private') return botReply(update, config.publicUrl);
+    if (!m || !msg.from?.id || msg.chat?.type !== 'private') return (await dailyReply(update)) ?? botReply(update, config.publicUrl);
     const [, purpose, id] = m;
     const from = msg.from;
+    await unblockChat(app.pg, from.id);
     const code = newCode();
     const { rows: [row] } = await app.pg.query(
       `UPDATE tg_codes SET telegram_id = $2, telegram_username = $3, telegram_name = $4, code_hash = $5, attempts = 0

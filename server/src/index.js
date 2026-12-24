@@ -3,6 +3,7 @@ import { buildApp } from './app.js';
 import { cleanupExpired } from './auth/session.js';
 import { setupWebhook, startBot } from './bot.js';
 import { loadConfig } from './config.js';
+import { dailyEnabled, startDailyTimer } from './daily-bot.js';
 import { trigramsSeeCyrillic } from './db.js';
 
 const config = loadConfig();
@@ -54,6 +55,9 @@ if (config.telegramBotToken && config.telegramBot) {
   }
 }
 
+// The daily Telegram message, while this process lives; cron runs scripts/daily-bot.js for the rest of the time.
+const daily = dailyEnabled(config) ? startDailyTimer({ db: app.pg, config, log: app.log }) : null;
+
 // Hourly cleanup of expired sessions and reset tokens.
 const cleanup = setInterval(() => {
   cleanupExpired(app.pg)
@@ -71,7 +75,7 @@ async function shutdown(signal) {
   force.unref();
   clearInterval(cleanup);
   try {
-    await bot?.stop();
+    await Promise.all([bot?.stop(), daily?.stop()]);
     await app.close(); // stops accepting connections, waits for in-flight requests, ends the pg pool
     process.exit(0);
   } catch (err) {

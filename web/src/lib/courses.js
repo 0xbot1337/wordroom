@@ -36,5 +36,5 @@ export const germanPath=id=>id==='home'?'/de':'/de/'+id;
 export function isGerman(route,settings){
  if(route.path==='/folders')return route.query?.course==='de';
  if(route.path==='/de'||route.path.startsWith('/de/'))return true;
- return settings.course==='de'&&['/guide','/settings','/account','/sources','/admin'].includes(route.path);
+ return settings.course==='de'&&['/guide','/settings','/account','/plus','/sources','/admin'].includes(route.path);
 }

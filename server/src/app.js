@@ -24,6 +24,7 @@ import administration from './routes/admin.js';
 import community from './routes/community.js';
 import reports from './routes/reports.js';
 import syncRoutes from './routes/sync.js';
+import partnerRoutes from './routes/partners.js';
 import plusRoutes from './routes/plus.js';
 import profileRoutes from './routes/profile.js';
 import studentRoutes from './routes/students.js';
@@ -224,6 +225,7 @@ export async function buildApp(options = {}) {
   await app.register(community);
   await app.register(administration);
   await app.register(plusRoutes);
+  await app.register(partnerRoutes);
   await app.register(profileRoutes);
   await app.register(studentRoutes);
   await app.register(wordRoutes);

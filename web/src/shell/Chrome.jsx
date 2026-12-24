@@ -1,20 +1,26 @@
 // Shell chrome: rail (tablet/desktop), top bar + tab bar + «Ещё» sheet (phone).
 import {CourseSwitch as SwitchCourse} from './CourseSwitch.jsx';
 import {germanSections,germanPath,isGerman} from '../lib/courses.js';
-import { settings } from '../lib/store.js';
+import { settings, user } from '../lib/store.js';
 import { Headphones } from 'lucide-preact';
 import { route, href } from '../lib/router.js';
 import { focusSheetOpen, moreSheetOpen, pageTitle } from '../lib/ui.js';
 import { preloadRoute } from '../routes.js';
 import { Logo, Sheet, IconButton, cx } from '../components/index.js';
+import { Avatar } from '../components/Avatar.jsx';
 import { RAIL_NAV, BOTTOM_NAV, TAB_NAV, MORE_NAV, MORE_ICON, itemActive, groupBySection, OTHER_SECTION_LABEL } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
 import { StatusBadge } from './Status.jsx';
 
 const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
 
+/** The icon of a navigation item; the profile shows the learner's avatar once they are signed in. */
+function NavIcon({ item }) {
+  if (item.name === 'account' && user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
+  return <item.icon aria-hidden="true" />;
+}
+
 function NavLink({ item, path, class: className, labelClass, onClick }) {
-  const Icon = item.icon;
   const active = itemActive(item, path);
   return (
     <a
@@ -27,7 +33,7 @@ function NavLink({ item, path, class: className, labelClass, onClick }) {
       onFocus={preload(item)}
       onClick={onClick}
     >
-      <Icon aria-hidden="true" />
+      <NavIcon item={item} />
       <span class={labelClass}>{item.label}</span>
     </a>
   );
@@ -157,12 +163,11 @@ export function MoreSheet() {
           <h3 class="menu-group__title">{g.label}</h3>
           <ul class="menu-list">
             {g.items.map((item) => {
-              const Icon = item.icon;
               const active = itemActive(item, path);
               return (
                 <li key={item.path}>
                   <a class="menu-list__item" href={href(item.path)} aria-current={active ? 'page' : undefined} onClick={close}>
-                    <Icon aria-hidden="true" />
+                    <NavIcon item={item} />
                     <span>{item.label}</span>
                   </a>
                 </li>

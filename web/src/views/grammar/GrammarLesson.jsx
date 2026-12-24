@@ -12,6 +12,7 @@ import { toastSuccess } from '../../lib/toast.js';
 import { Blocks, Md } from './blocks.jsx';
 import { Toc, useActiveSection, scrollToSection } from './toc.jsx';
 import { lessonProgress, neighbours, sectionDomId, setRead } from './model.js';
+import { ExamLinks } from '../exams/ExamLinks.jsx';
 import './grammar.css';
 
 function ReadButton({ id, size }) {
@@ -100,6 +101,7 @@ export default function GrammarLesson({ params = {}, query = {} }) {
               {practiceCount > 0 && <Button href={href(`/grammar/${id}/practice`)} icon={Dumbbell}>К практике ({practiceCount})</Button>}
               <ReadButton id={id} />
             </div>
+            <ExamLinks lesson={id} />
           </header>
 
           {lesson.loading && <div aria-busy="true"><Skeleton lines={8} /></div>}

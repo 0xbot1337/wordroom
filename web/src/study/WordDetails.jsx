@@ -3,6 +3,8 @@
 // (views/word) and by WordSheet («Подробнее» in exercises).
 import {guides,contextClues,compareSenses} from './context-guides.js';
 import './context-guides.css';
+import { PrepUses } from '../views/prepositions/PrepUses.jsx';
+import { usesOf } from '../views/prepositions/model.js';
 import {useTips,Tips} from '../community/Tips.jsx';
 import {FolderButton} from '../community/FolderButton.jsx';
 import {updateGerman} from '../lib/store.js';
@@ -11,7 +13,7 @@ import { useEffect, useId, useState } from 'preact/hooks';
 import { Star, Flag, ExternalLink, Plus, X as XIcon, Eye, EyeOff } from 'lucide-preact';
 import { progress, defaultItem, updateItem } from '../lib/store.js';
 import { setStatus, toggleFavorite, toggleHard } from '../lib/study.js';
-import { findLemma, peekLemma, DataError, MESSAGES, resolveWord, getColloc } from '../lib/data.js';
+import { findLemma, peekLemma, DataError, MESSAGES, resolveWord, getColloc, getPrepositions } from '../lib/data.js';
 import { needsEnglishReview } from '../lib/english-review.js';
 import { phrases, phraseContrasts } from '../lib/english-phrases.js';
 import { useAsync } from '../lib/hooks.js';
@@ -312,6 +314,8 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
   const d = details ?? {};
   const c = item.collection;
   const guide=c==='words'&&guides.get(item.en.toLowerCase());
+  const prepositions = useAsync(() => (c === 'words' ? getPrepositions() : Promise.resolve(null)), [c]);
+  const prepWords = usesOf(prepositions.data?.words ?? [], item.en);
   const lists = p.lists ?? {};
   const isPhrase = c === 'colloc' || c === 'phrasal';
   const contrast = isPhrase && phraseContrasts.get(item.id);
@@ -385,6 +389,13 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
           </div>)}
         </div>
       </Section>}
+
+      {prepWords.length > 0 && (
+        <Section title="С разными предлогами" level={lvl}>
+          {prepWords.map((w) => <PrepUses key={w.pos} word={w} />)}
+          <a class="wd-pagelink" href={href(`/prepositions?q=${encodeURIComponent(item.en)}`)}>Тренировка и другие слова с предлогами</a>
+        </Section>
+      )}
 
       {senses.length > 0 && <SenseCards key={item.key} senses={senses} item={item}
         details={d} level={lvl} curated={!!guide} onOpenWord={onOpenWord}/>}

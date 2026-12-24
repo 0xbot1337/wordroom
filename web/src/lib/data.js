@@ -322,6 +322,8 @@ export const getGloss = () => optionalFile('gloss');
 /** Related words that have no dictionary entry: { "term": "перевод" }. */
 export const getExtraGloss = () => optionalFile('extra');
 export const getExamsIndex = () => optionalFile('exams');
+/** Words whose meaning depends on the preposition: { words: [{en, pos, level, ru, uses, mistakes}] }. */
+export const getPrepositions = () => optionalFile('prepositions');
 export const getLessonsIndex = () => optionalFile('lessons');
 /** One lesson / practice / speaking file named in the lessons index (path relative to the data base). */
 export const getLessonFile = (path) => fetchData(path);

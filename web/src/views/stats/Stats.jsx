@@ -206,7 +206,7 @@ function AccuracyList({ byMode, period }) {
 
 const HEAT_TEXT = ['нет повторений', 'немного', 'средне', 'много', 'очень много'];
 
-function HeatStrip({ byDay, today, now }) {
+export function HeatStrip({ byDay, today, now }) {
   const cols = heatGrid(byDay, { today });
   const active = cols.flat().filter((c) => c && c.n > 0).length;
   return (

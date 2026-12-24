@@ -28,6 +28,7 @@ export const userSchema = {
     },
     google: { type: 'boolean' },
     hasPassword: { type: 'boolean' },
+    avatar: { type: ['string', 'null'] },
     createdAt: { type: 'string' },
   },
 };

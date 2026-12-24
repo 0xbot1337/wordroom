@@ -75,6 +75,12 @@ export function loadConfig(env = process.env, overrides = {}) {
       : production && (publicUrl || '').startsWith('https://') ? 'webhook' : 'polling',
     smtpUrl: (env.SMTP_URL || '').trim() || null,
     mailFrom: (env.MAIL_FROM || '').trim() || null,
+    // Subscription payments through ERIP (src/payments). Nothing set = payments are off, the site works.
+    payments: {
+      provider: (env.ERIP_PROVIDER || '').trim().toLowerCase() || ((env.ERIP_SERVICE_PATH || '').trim() ? 'manual' : null),
+      servicePath: (env.ERIP_SERVICE_PATH || '').trim().slice(0, 300) || null,
+      notifySecret: (env.ERIP_NOTIFY_SECRET || '').trim() || null,
+    },
     webDist: isAbsolute(webDist) ? webDist : resolve(SERVER_DIR, webDist),
     trustProxy,
     logLevel: env.LOG_LEVEL || (nodeEnv === 'test' ? 'silent' : 'info'),

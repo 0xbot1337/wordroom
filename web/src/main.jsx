@@ -24,6 +24,7 @@ import { detectServer, api } from './lib/api.js';
 import { startSync } from './lib/sync.js';
 import { refreshUser } from './lib/auth.js';
 import { initVoices } from './lib/speech.js';
+import { captureInvite, inviteCode, joinInvite } from './lib/referral.js';
 import { toast, toastError } from './lib/toast.js';
 import { countLabel } from './lib/labels.js';
 import { routes } from './routes.js';
@@ -72,6 +73,7 @@ async function registerPwa() {
 async function boot() {
   const root = document.getElementById('app');
 
+  captureInvite();
   startContent();
   try {
     await store.load();
@@ -122,6 +124,12 @@ async function boot() {
   } else {
     detectServer();
   }
+
+  // An invitation of a partner tutor waits for the first sign-in (also after registration without a reload).
+  effect(() => {
+    if (!inviteCode.value || !store.isSignedIn.value) return;
+    joinInvite().then((name) => { if (name) toast(`Аккаунт привязан к приглашению: ${name}.`, { tone: 'success' }); });
+  });
 
   let lastBeat=0;
   const heartbeat=()=>{
