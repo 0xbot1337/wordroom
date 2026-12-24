@@ -1,7 +1,7 @@
 // Hover glossary data layer (spec/v3-plan.md F2): form → headword, short definition, popover entry.
 // Lookup order for a token: exact headword (search index) → forms.json (went → go) → a simple
 // English lemmatiser (used when forms.json is not built yet). Everything is lazy and cached.
-import { getForms, getGloss, getSearch, getDetails, resolveWord, rowObject } from './data.js';
+import { getForms, getGloss, getSearch, getDetails, getExtraGloss, getPhrasal, getColloc, resolveWord, rowObject } from './data.js';
 
 /** Irregular forms (top ≈150) → lemma. Used only when forms.json does not know the word. */
 export const IRREGULAR = {
@@ -153,6 +153,28 @@ export function firstDefinition(details) {
   return s ? String(s.def) : '';
 }
 
+/** Key of a related word or expression: lower case, straight apostrophes, single spaces. */
+export const termKey = (s) => String(s ?? '').normalize('NFC').replace(/[’‘ʼ`´]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+
+/** Phrasal verb or collocation with exactly this spelling: { collection, id, en, ru, level } or null. Pure. */
+export function findPhrase(key, phrasal, colloc) {
+  const v = phrasal?.entries?.find((e) => termKey(e.en) === key);
+  if (v) return { collection: 'phrasal', id: v.id, en: v.en, ru: v.ru, level: v.level ?? null, fine: v.fine ?? null };
+  const f = colloc?.fields;
+  const r = f && colloc.rows.find((x) => termKey(x[f.indexOf('en')]) === key);
+  return r ? { collection: 'colloc', id: r[f.indexOf('id')], en: r[f.indexOf('en')], ru: r[f.indexOf('ru')], level: r[f.indexOf('level')] ?? null, fine: r[f.indexOf('fine')] ?? null } : null;
+}
+
+/** Related word without an entry of its own, also by its inflected form: { term, ru, from, ipa } or null. Pure. */
+export function findExtra(key, extra) {
+  if (!extra) return null;
+  for (const k of [key, ...(key.includes(' ') ? [] : lemmaCandidates(key))]) {
+    const x = Object.hasOwn(extra, k) ? extra[k] : null;
+    if (x) return { term: k, ru: x[0], from: x[1] ?? null, ipa: x[2] ?? '' };
+  }
+  return null;
+}
+
 const optional = (loader) => loader().catch(() => null);
 const cache = new Map();
 
@@ -160,16 +182,29 @@ const cache = new Map();
  * Popover entry for a token (cached per token):
  * { token, known, id, collection, lemma, note, ipa, pos, level, fine, lsrc, def, ru, audio } — `known` false for
  * words the dictionary does not have. Never throws: a missing data file only makes the entry poorer.
+ * A related word without an entry of its own gives { known: false, extra: true, lemma, ru, ipa, from }.
+ * `term`: the whole string is one word or expression from a word's lists, not a token of a text.
  */
-export function lookup(token) {
-  const key = cleanToken(token);
+export function lookup(token, { term = false } = {}) {
+  const key = term ? termKey(token) : cleanToken(token);
   if (cache.has(key)) return cache.get(key);
   const p = (async () => {
     let search = null;
     try { search = await getSearch(); } catch { search = null; }
     const forms = await optional(getForms);
     const hit = resolveToken(key, { search, forms });
-    if (!hit) return { token: key, known: false };
+    if (!hit) {
+      const phrase = /[\s-]/.test(key) ? findPhrase(key, await optional(getPhrasal), await optional(() => getColloc({ dictionary: true }))) : null;
+      if (phrase) {
+        return { token: key, known: true, id: phrase.id, collection: phrase.collection, lemma: phrase.en, note: '', ipa: '', pos: '',
+          level: phrase.level, fine: phrase.fine, lsrc: null, def: '', ru: phrase.ru, audio: null };
+      }
+      const x = findExtra(key, await optional(getExtraGloss));
+      if (!x) return { token: key, known: false };
+      const parent = x.from ? search?.byId.get(x.from) : null;
+      return { token: key, known: false, extra: true, lemma: x.term, note: formNote(key, x.term), ru: x.ru, ipa: x.ipa,
+        from: parent ? { id: x.from, en: parent[search.col.en] } : null };
+    }
     const { id, row } = hit;
     const entry = {
       token: key, known: true, id, collection: collectionOfId(id), lemma: hit.lemma, note: formNote(key, hit.lemma),

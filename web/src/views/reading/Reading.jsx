@@ -1,4 +1,5 @@
 import {SuggestWords} from '../../components/SuggestWords.jsx';
+import {reportText,sharingWords} from '../../lib/word-reports.js';
 import {saveBook,savedBook,dropBook,position,owner} from './reader-state.js';
 import './book.css';
 import {useEffect,useRef,useState} from 'preact/hooks';
@@ -83,6 +84,13 @@ function Reader({item,listen,close}){
   const langVoices=voices.filter(v=>/^en[-_]/i.test(v.lang)&&(!local||v.localService===true));
   const choice=langVoices.find(v=>v.voiceURI===selected)||langVoices[0];
   const stamp=useRef(owner()).current;
+  const own=!item.id&&!!item.pages;
+  useEffect(()=>{
+    if(!own||!sharingWords())return;
+    const c=new AbortController();
+    const t=setTimeout(()=>{reportText(item.pages,c.signal).catch(()=>{})},4000);
+    return ()=>{clearTimeout(t);c.abort()};
+  },[]);
   useEffect(()=>{
     const synth=window.speechSynthesis;
     const sync=()=>refresh(synth?.getVoices()||[]);
@@ -150,7 +158,9 @@ function Reader({item,listen,close}){
       if(!continuous)requestAnimationFrame(()=>root.current?.querySelector('[data-page="'+index+'"]')?.scrollIntoView({block:'start',behavior:'instant'}));
     }}>{full?'Листать по странице':'Показать книгу целиком'}</button>}
     <h1 tabIndex={-1} ref={head}>{item.title}</h1>
-    {!hidden&&<SuggestWords pages={item.pages||[paragraphs]}/>}
+    {own&&!hidden&&(sharingWords()
+      ?<p class="muted">Слова, которых нет в словаре, мы собираем без привязки к тебе, чтобы добавить их на сайт. Сам текст остаётся на устройстве. <a href="#/settings">Отключить в настройках</a></p>
+      :<SuggestWords pages={item.pages}/>)}
     <details class="reader-voice"><summary>{choice?choice.name+' · '+(choice.localService?'на устройстве':'сетевой голос'):'Нет доступного голоса'} · Настроить</summary>
       <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>
       <p>Сетевой голос может отправить текст поставщику синтеза. Для личных файлов оставь локальный режим.</p>

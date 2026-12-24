@@ -30,6 +30,7 @@ import { applyEnrich } from './lib/enrich.js';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 import { buildExams } from './exams.js';
+import { buildExtraGloss, cleanRelated, termKey } from './lib/extra-gloss.js';
 
 // per-kind caps of the LLM work lists (at most ~230 request files in total, A1–B2 first)
 const REQUEST_CAPS = { word: 4000, colloc: 7500, 'collocation-list': 10000, example: 15000, 'colloc-gen': 3000, phrasal: 900 };
@@ -1390,9 +1391,16 @@ export async function fullBuild({ log, args }) {
   for (const e of entries) { delete e.A; delete e.F; }
   const extras = legacyExtras(L);
   extras.phrasal = v3.phrasal;
+  const openable = new Set([...entries.map((e) => termKey(e.en)), ...Object.keys(v3.forms || {}).map(termKey),
+    ...v3.phrasal.entries.map((p) => termKey(p.en)), ...v3.colloc.rows.map((r) => termKey(r[v3.colloc.fields.indexOf('en')]))]);
+  const cleaned = cleanRelated(entries, (k) => openable.has(k));
+  log(`  related words removed: ${cleaned.rude} rude, ${cleaned.dead} without a translation or an entry`);
+  const rest = buildExtraGloss(entries, (k) => openable.has(k), { ipaFor });
+  log(`  related words without an entry: ${Object.keys(rest.extra).length} with a translation, ${rest.missing.length} without`);
+  writeFileSync(join(OUT_DIR, 'extra-missing.tsv'), rest.missing.map((r) => r.join('\t')).join('\n') + '\n');
   const { manifest, sizes, removed } = writeData({
     byLevel, graph, placement, sources: SOURCES, ...extras,
-    extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss },
+    extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss, extra: rest.extra },
     lessons: (put) => buildLessons(put, log),
     exams: (put) => buildExams(put, log),
     counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length, colloc: v3.colloc.rows.length },

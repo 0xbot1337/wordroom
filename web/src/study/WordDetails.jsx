@@ -24,6 +24,7 @@ import { toast } from '../lib/toast.js';
 import { State } from '../lib/srs.js';
 import { AudioButton, Button, Chip, ErrorState, Field, GlossText, Select, Skeleton, Textarea, TextInput, Translation, cx } from '../components/index.js';
 import { revealAllTranslations } from '../components/Translation.jsx';
+import { glossOpen } from '../components/gloss-state.js';
 import { adaptWord, adaptColloc, collocRows, resolveItem, keyOf } from './adapters.js';
 import { loadDetails } from './details.js';
 import { Ipa, ItemMeta, WordAudio } from './parts.jsx';
@@ -138,8 +139,9 @@ export function srsSummary(p, now = new Date()) {
 
 /**
  * Link to a dictionary word by its headword. search.json (≈400 KB) is not loaded just to draw the
- * chips: when it is already in memory the chip is a link (or plain text for an unknown lemma);
- * otherwise it is a button that looks the lemma up when pressed.
+ * chips: when it is already in memory the chip is a link; otherwise it is a button that looks the lemma
+ * up when pressed. A word or expression without an entry of its own opens the glossary popover with its
+ * translation, sound and «Добавить в мои слова», so no related word is dead text.
  */
 /** Sound-alike / easily confused words: word, hidden translation, Russian note on the difference. */
 function NoteList({ items, linkable, onOpenWord }) {
@@ -148,7 +150,7 @@ function NoteList({ items, linkable, onOpenWord }) {
       {items.map((x) => (
         <li key={x.en} class="wd-notes-list__item">
           <span class="wd-notes-list__head">
-            {linkable ? <LemmaLink lemma={x.en} onOpenWord={onOpenWord} /> : <span class="wd-chip" lang="en">{x.en}</span>}
+            {linkable ? <LemmaLink lemma={x.en} ru={x.ru} onOpenWord={onOpenWord} /> : <span class="wd-chip" lang="en">{x.en}</span>}
             {x.ru && <Translation text={x.ru} label="перевод" />}
           </span>
           {x.note && <p class="wd-notes-list__note">{x.note}</p>}
@@ -158,22 +160,31 @@ function NoteList({ items, linkable, onOpenWord }) {
   );
 }
 
-export function LemmaLink({ lemma, onOpenWord, mine = false }) {
+export function LemmaLink({ lemma, ru = '', onOpenWord, mine = false }) {
   const [state, setState] = useState(() => peekLemma(lemma)); // row | null | undefined
   const [busy, setBusy] = useState(false);
   useEffect(() => { setState(peekLemma(lemma)); }, [lemma]);
   const cls = cx('wd-chip', mine && 'wd-chip--mine');
   const open = (id) => (onOpenWord ? onOpenWord(id) : navigate(`/word/${encodeURIComponent(id)}`));
-  if (state === null) return <span class={cls} lang="en">{lemma}</span>;
+  const peek = (anchor, key) => { glossOpen.value = { token: lemma, anchor, via: key ? 'key' : 'tap', term: true, ru }; };
+  if (state === null) {
+    return (
+      <button type="button" class={cx(cls, 'wd-chip--link', 'wd-chip--extra')} lang="en" aria-haspopup="dialog" onClick={(e) => peek(e.currentTarget, e.detail === 0)}>
+        {lemma}
+      </button>
+    );
+  }
   if (state === undefined) {
-    const lookUp = async () => {
+    const lookUp = async (e) => {
       if (busy) return;
+      const anchor = e.currentTarget;
+      const key = e.detail === 0;
       setBusy(true);
       try {
         const row = await findLemma(lemma);
         setState(row ?? null);
         if (row) open(row.id);
-        else toast(`Слова «${lemma}» нет в словаре.`);
+        else peek(anchor, key);
       } catch (err) {
         toast(err?.message || 'Не получилось открыть слово. Проверь соединение и попробуй ещё раз.', { tone: 'error' });
       } finally {
@@ -313,7 +324,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
     ['Связанные слова', mergeLists([], d.related)],
   ].filter(([, v]) => v.length);
   const collocations = collocationList(lists.collocations, d, 12);
-  const linkable = c !== 'images' && c !== 'phrasal';
+  const linkable = c !== 'images';
   const Head = page ? 'h1' : 'p';
 
   return (
@@ -432,7 +443,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
                   {values.map((v) => (
                     <span key={v.text} class="wd-rel" title={d.relRu?.[v.text] || undefined}>
                       {linkable
-                        ? <LemmaLink lemma={v.text} onOpenWord={onOpenWord} mine={v.mine} />
+                        ? <LemmaLink lemma={v.text} ru={d.relRu?.[v.text]} onOpenWord={onOpenWord} mine={v.mine} />
                         : <span class={cx('wd-chip', v.mine && 'wd-chip--mine')} lang="en">{v.text}</span>}
                       {d.relRu?.[v.text] && <Translation class="wd-rel__ru" text={d.relRu[v.text]} label="перевод" />}
                     </span>
@@ -565,7 +576,7 @@ export function SenseCards({senses,item,details,level,curated,onOpenWord}){
         {contextClues(s,details,item.en).map(({en,ru,kind,phrase})=>
           <div class="sense-guide__clue" key={kind+en}><small>{kind}</small>
             {phrase&&<span lang="en">{phrase}</span>}{phrase&&ru&&<Translation text={ru}/>}
-            <LemmaLink lemma={en} onOpenWord={onOpenWord}/>{!phrase&&ru&&<Translation text={ru}/>}
+            <LemmaLink lemma={en} ru={phrase?'':ru} onOpenWord={onOpenWord}/>{!phrase&&ru&&<Translation text={ru}/>}
           </div>)}
       </div>)}
     </div>

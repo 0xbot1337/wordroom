@@ -1,7 +1,6 @@
 import {useEffect,useRef,useState} from 'preact/hooks';
 import {api} from '../lib/api.js';
-import {getSearch} from '../lib/data.js';
-import {scanWords} from '../lib/scan-words.js';
+import {unknownWords} from '../lib/word-reports.js';
 import {Button} from './Button.jsx';
 
 export function SuggestWords({pages,word}) {
@@ -13,7 +12,7 @@ export function SuggestWords({pages,word}) {
     const c=control.current=new AbortController();
     wait(true);tell('Сверяем со словарём на устройстве…');
     try{
-      const keys=await scanWords(pages,(await getSearch()).byLemma,c.signal);
+      const keys=await unknownWords(pages,c.signal);
       if(!c.signal.aborted){set(keys);tell(keys.length?'':'Все подходящие слова уже есть в словаре.')}
     }catch{tell('Словарь не загрузился. Повтори попытку при подключении к сети.')}
     finally{wait(false)}

@@ -88,10 +88,12 @@ function main() {
     }
   };
   walk(DATA_DIR);
-  // Optional per-sense translations are never precached. Budget both offline storage and transfer.
+  // Nothing here is precached: a page loads one 1.25 MiB chunk (about 350 KB gzipped) at most, and only a learner who
+  // saves all six levels for offline use stores the total. The budgets cover the enriched word pages, the glossary of
+  // related words and the exam materials.
   ok(total-lazy<=70*MB,'non-detail data over 70 MiB');
-  ok(total<=100*MB,'offline data over 100 MiB');
-  ok(compressed<=32*MB,'gzip transfer over 32 MiB');
+  ok(total<=140*MB,'offline data over 140 MiB');
+  ok(compressed<=42*MB,'gzip transfer over 42 MiB');
   console.log('Data MiB (total / lazy details / gzip):',...[total,lazy,compressed].map(n=>(n/MB).toFixed(2)));
 
   // ---- levels ----

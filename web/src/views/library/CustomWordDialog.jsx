@@ -6,6 +6,7 @@ import { Trash2 } from 'lucide-preact';
 import { Button, ConfirmDialog, Dialog, Field, Segmented, Select, TextInput, Textarea } from '../../components/index.js';
 import { statusPatch } from '../../lib/study.js';
 import { api } from '../../lib/api.js';
+import { isReportable, reportWords, sharingWords } from '../../lib/word-reports.js';
 import { user, progress, updateItem, removeItem } from '../../lib/store.js';
 import { findLemma } from '../../lib/data.js';
 import { normalize } from '../../lib/normalize.js';
@@ -50,9 +51,9 @@ export function findCustomDuplicate(progressMap, en, exceptId = null) {
 
 /**
  * Props: open, onClose, item (custom progress item to edit, or null for a new word),
- *   initialEn (prefill from the search box), onSaved(item)
+ *   initialEn, initialRu (prefill from the search box or the glossary), onSaved(item)
  */
-export function CustomWordDialog({ open, onClose, item = null, initialEn = '', onSaved }) {
+export function CustomWordDialog({ open, onClose, item = null, initialEn = '', initialRu = '', onSaved }) {
   const editing = Boolean(item);
   const [draft, setDraft] = useState(emptyDraft);
   const [errors, setErrors] = useState({});
@@ -68,7 +69,7 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
     setShare(false);
     setDraft(item
       ? { status:item.status??'new', en: item.en ?? '', ru: item.ru ?? '', pos: item.pos && item.pos !== 'phrasal' ? item.pos : 'noun', example: item.example ?? '', kind: item.kind === 'phrasal' ? 'phrasal' : 'word' }
-      : { ...emptyDraft(), en: /[a-z]/i.test(initialEn) ? initialEn.trim().slice(0, LIMITS.en) : '' });
+      : { ...emptyDraft(), en: /[a-z]/i.test(initialEn) ? initialEn.trim().slice(0, LIMITS.en) : '', ru: initialRu.trim().slice(0, LIMITS.ru) });
     setErrors({});
     setDict(null);
     setAllowDup(false);
@@ -120,7 +121,10 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
     };
     const saved = updateItem('custom',id,prev=>({...fields,origin:'custom',...statusPatch(prev,draft.status)}));
     toastSuccess(editing ? 'Слово сохранено' : '«'+fields.en+'» добавлено · '+STATUS[saved.status]);
-    if (share && !row) {
+    if (!row && sharingWords()) {
+      const spelling = fields.en.toLowerCase();
+      if (isReportable(spelling) && !/[A-Z]/.test(fields.en)) reportWords([spelling]);
+    } else if (share && !row) {
       api.post('/api/word-suggestions/anonymous',{words:[fields.en]},{anonymous:true}).then(result=>{
         if(user.peek()?.id===viewer)toastSuccess(!result.accepted?'Слово уже есть в словаре или рассмотрено':'Предложение принято на проверку');
       },()=>{if(user.peek()?.id===viewer)toastError('Личная запись сохранена. Предложение не отправлено. Повтори отправку через «Изменить слово».')});
@@ -197,7 +201,8 @@ export function CustomWordDialog({ open, onClose, item = null, initialEn = '', o
           <Field label="Пример" optional hint="Своё предложение с этим словом: оно появится в упражнениях с пропуском.">
             <Textarea rows={2} value={draft.example} onInput={set('example')} maxLength={LIMITS.example} lang="en" />
           </Field>
-          {!dict && <label class="cw-share">
+          {!dict && sharingWords() && <p class="cw-share muted">Написание слова попадёт в общий список на добавление в словарь, без привязки к тебе. Отключить это можно в настройках.</p>}
+          {!dict && !sharingWords() && <label class="cw-share">
             <input type="checkbox" checked={share} onChange={e=>setShare(e.currentTarget.checked)}/>
             <span>Предложить в общий словарь анонимно
               <small>Редакторы увидят только английское написание. После проверки оно может стать общедоступным. Не отправляй личные данные.</small>

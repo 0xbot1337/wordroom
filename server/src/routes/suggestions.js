@@ -26,6 +26,15 @@ async function exists(db,key) {
   return rowCount>0;
 }
 
+/** Words waiting for a decision that are still missing from the dictionary, most frequent first. */
+export async function pendingWords(db,limit=5000) {
+  const {rows}=await db.query(`SELECT s.spelling,(count(r.requester)+s.anonymous_count)::int AS votes
+    FROM word_suggestions s LEFT JOIN word_requests r ON s.id=r.suggestion
+    WHERE s.state='pending' AND NOT EXISTS (SELECT 1 FROM words w WHERE lower(translate(trim(w.en),'’‘',repeat(chr(39),2)))=s.normalized)
+    GROUP BY s.id ORDER BY votes DESC,s.spelling LIMIT $1`,[Math.min(20000,Math.max(1,limit))]);
+  return rows;
+}
+
 export function suggestionRoutes(app,{auth,gate}) {
   const db=app.pg;
   // No session lookup or requester row. Repeated reports count submissions, not people.
@@ -66,6 +75,7 @@ export function suggestionRoutes(app,{auth,gate}) {
       ON CONFLICT DO NOTHING`,[en,key,req.user.id]);
     return {ok:true};
   });
+  app.get('/api/admin/word-suggestions/list',gate,async()=>pendingWords(db));
   app.get('/api/admin/word-suggestions',gate,async req=>{
     const state=['pending','review','published','rejected','duplicate'].includes(req.query.state)?req.query.state:'pending';
     const offset=Math.min(1000000,Math.max(0,parseInt(req.query.offset,10)||0));

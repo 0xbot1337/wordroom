@@ -91,6 +91,9 @@ test('owner verification, session isolation, presence, publication, versioning a
   assert.equal(anon.anonymous_count,2);
   assert.equal(anon.votes,2);
   assert.equal((await app.pg.query('SELECT 1 FROM word_requests WHERE suggestion=$1',[anon.id])).rowCount,0);
+  await call(anonymous,{words:['gadabouting']},null);
+  assert.deepEqual((await call(queue+'/list')).json(),[{spelling:'sundialkit',votes:2},{spelling:'gadabouting',votes:1}]);
+  assert.equal((await call(queue+'/list',undefined,other)).statusCode,403);
   await call('admin/lock',{});
   assert.equal((await call('admin/accounts')).statusCode,403);
 });

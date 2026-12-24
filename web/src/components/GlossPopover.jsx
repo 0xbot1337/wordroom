@@ -8,6 +8,7 @@ import { progress, updateItem } from '../lib/store.js';
 import { toggleFavorite } from '../lib/study.js';
 import { phraseAt } from './phrases.js';
 import { lookup } from '../lib/glossary.js';
+import { reportWords, sharingWords } from '../lib/word-reports.js';
 import { posLabel } from '../lib/labels.js';
 import { buildPath, navigate } from '../lib/router.js';
 import { toastSuccess } from '../lib/toast.js';
@@ -30,11 +31,12 @@ export function itemState(p) {
 }
 
 function Panel({ open }) {
-  const { token, anchor, via } = open;
+  const { token, anchor, via, term = false, ru: ownRu = '' } = open;
   const [phrases, setPhrases] = useState([]);
   useEffect(() => {
     let alive = true, nodes = [];
     setPhrases([]);
+    if (term) return undefined;
     phraseAt(anchor).then(hit => {
       if (!alive || !hit) return;
       nodes = hit.nodes;
@@ -50,7 +52,12 @@ function Panel({ open }) {
   useEffect(() => {
     let alive = true;
     setEntry(null);
-    lookup(token).then((e) => { if (alive) setEntry(e); }, () => { if (alive) setEntry({ token, known: false }); });
+    lookup(token, { term }).then((e) => {
+      if (!alive) return;
+      setEntry(e);
+      // a lower-case word the learner tapped and the dictionary cannot open (a name starts with a capital)
+      if (!e.known && !e.extra && !ownRu && via !== 'hover' && token === token.toLowerCase()) reportWords([e.token]);
+    }, () => { if (alive) setEntry({ token, known: false }); });
     return () => { alive = false; };
   }, [token]);
 
@@ -99,13 +106,30 @@ function Panel({ open }) {
         </div>
       ))}
       {!entry && <p class="gloss-pop__word word" lang="en">{token}</p>}
-      {entry && !entry.known && (
+      {entry && !entry.known && (entry.extra || ownRu) && (
+        <>
+          <div class="gloss-pop__head">
+            <p class="gloss-pop__word word" lang="en">{term ? token : entry.lemma}</p>
+            <AudioButton text={term ? token : entry.lemma} size="s" />
+          </div>
+          {!term && entry.note && <p class="gloss-pop__note" lang="en">{entry.note}</p>}
+          {entry.ipa && <p class="gloss-pop__meta"><span class="ipa" lang="en-fonipa">/{entry.ipa}/</span></p>}
+          <p class="gloss-pop__ru"><Translation text={ownRu || entry.ru} /></p>
+          {!term && entry.from && (
+            <p class="gloss-pop__note">Рядом со словом <a lang="en" href={`#/word/${encodeURIComponent(entry.from.id)}`} onClick={closeGloss}>{entry.from.en}</a></p>
+          )}
+          <div class="gloss-pop__actions">
+            <Button size="s" variant="secondary" icon={Plus} onClick={() => { glossAdd.value = { en: term ? token : entry.lemma, ru: ownRu || entry.ru }; closeGloss(); }}>Добавить в мои слова</Button>
+          </div>
+        </>
+      )}
+      {entry && !entry.known && !entry.extra && !ownRu && (
         <>
           <p class="gloss-pop__word word" lang="en">{token}</p>
-          <p class="gloss-pop__def">Этого слова нет в словаре Wordroom.</p>
-          <SuggestWords key={token} word={token}/>
+          <p class="gloss-pop__def">Этого слова пока нет в словаре Wordroom.</p>
+          {sharingWords() ? <p class="gloss-pop__note">Мы запомним его без привязки к тебе и рассмотрим для словаря.</p> : <SuggestWords key={token} word={token}/>}
           <div class="gloss-pop__actions">
-            <Button size="s" variant="secondary" icon={Plus} onClick={() => { glossAdd.value = token; closeGloss(); }}>Добавить в мои слова</Button>
+            <Button size="s" variant="secondary" icon={Plus} onClick={() => { glossAdd.value = { en: token, ru: '' }; closeGloss(); }}>Добавить в мои слова</Button>
           </div>
         </>
       )}
@@ -146,7 +170,8 @@ export function GlossPopover() {
       {open && <Panel key={open.token} open={open} />}
       <CustomWordDialog
         open={Boolean(add)}
-        initialEn={add ?? ''}
+        initialEn={add?.en ?? ''}
+        initialRu={add?.ru ?? ''}
         onClose={() => { glossAdd.value = null; }}
         onSaved={() => { glossAdd.value = null; }}
       />

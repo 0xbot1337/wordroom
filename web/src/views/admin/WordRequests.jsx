@@ -15,6 +15,15 @@ export function WordRequests({fail}){
     },e=>{if(live)fail(e)});
     return ()=>{live=false};
   },[state,offset,version]);
+  async function copy(){
+    wait(true);say('');
+    try{
+      const all=await api.get(url+'/list');
+      if(!all.length){say('Новых слов пока нет.');return}
+      await navigator.clipboard.writeText(all.map(r=>r.spelling+'\t'+r.votes).join('\n'));
+      say('Скопировано слов · '+all.length+'. Рядом с каждым стоит, сколько раз оно встретилось.');
+    }catch(e){if(e?.name==='NotAllowedError')say('Браузер не дал доступ к буферу обмена.');else fail(e)}finally{wait(false)}
+  }
   async function send(id,action,fields={}){
     wait(true);say('');
     try{
@@ -25,9 +34,11 @@ export function WordRequests({fail}){
   }
   return <section class="desk">
     <h2>Предложения слов</h2>
-    <p>Одинаковые запросы объединены. Считаем каждого ученика один раз. Подготовь статью и передай её на проверку. После одобрения она появится в общем словаре при следующем открытии сайта.</p>
+    <p>Сюда попадают слова, которых нет в словаре: из своих текстов учеников, из «Моих слов» и из нажатий при чтении. Кто их прислал, не сохраняется. Повторы объединены. </p>
+    <p>Подготовь статью и передай её на проверку. После одобрения она появится в общем словаре при следующем открытии сайта.</p>
     <div class="desk-row">{Object.entries(labels).map(([v,label])=><button key={v} disabled={busy} aria-pressed={state===v} onClick={()=>{choose(v);page(0);say('')}}>{label}</button>)}
-      <button onClick={()=>refresh(n=>n+1)}>Обновить</button></div>
+      <button onClick={()=>refresh(n=>n+1)}>Обновить</button>
+      <button disabled={busy} onClick={copy}>Скопировать весь список</button></div>
     {message&&<p role="status">{message}</p>}
     {!rows?<p role="status">Загружаем…</p>:!rows.length?<p>Заявок пока нет.</p>:rows.slice(0,30).map(r=>
       <article key={r.id} class="panel desk">
