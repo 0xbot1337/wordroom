@@ -7,8 +7,30 @@ import { LEVELS, rng, round1 } from './util.js';
 export const EDGE_TYPES = ['synonym', 'antonym', 'family', 'hypernym', 'related'];
 const PRIORITY = { antonym: 0, synonym: 1, family: 2, hypernym: 3, related: 4 };
 
-// nodesIn: entries ordered as they should appear (each with id, level, zipf, cluster label)
-// edgesIn: [idA, idB, type]
+/**
+ * Spreads points over a disc evenly, in place. The force layout leaves an uneven hole in the middle and a far thin
+ * ring, and on the map both look like a broken picture when one zooms in. Every point keeps its place in the order of
+ * directions, and the order of distances among the points of about the same direction, so neighbours stay together.
+ */
+export function fillDisc(points, window = 300) {
+  const n = points.length;
+  if (n < 3) return points;
+  const order = points.map((p) => ({ p, r: Math.hypot(p.x, p.y), a: Math.atan2(p.y, p.x) })).sort((a, b) => a.a - b.a);
+  const R = order.reduce((m, o) => Math.max(m, o.r), 1);
+  const w = Math.min(window, Math.floor((n - 1) / 2));
+  const r = order.map((o, k) => {
+    let closer = 0;
+    for (let d = -w; d <= w; d++) if (order[(k + d + n) % n].r < o.r) closer++;
+    return R * Math.sqrt((closer + 0.5) / (2 * w + 1));
+  });
+  order.forEach(({ p }, k) => {
+    const a = -Math.PI + (2 * Math.PI * (k + 0.5)) / n;
+    p.x = Math.cos(a) * r[k];
+    p.y = Math.sin(a) * r[k];
+  });
+  return points;
+}
+
 export function buildGraph(nodesIn, edgesIn, { seed = 7, iterations, maxEdges = Infinity, log = console.log } = {}) {
   const index = new Map(nodesIn.map((e, i) => [e.id, i]));
   const clusters = [];
@@ -123,6 +145,7 @@ export function buildGraph(nodesIn, edgesIn, { seed = 7, iterations, maxEdges = 
     start += span;
   }
 
+  fillDisc(nodesIn.map((_, i) => g.getNodeAttributes(i)));
   let maxAbs = 1;
   g.forEachNode((_, a) => { maxAbs = Math.max(maxAbs, Math.abs(a.x), Math.abs(a.y)); });
   const k = 1000 / maxAbs;

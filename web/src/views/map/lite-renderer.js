@@ -1,10 +1,31 @@
 // A single low-resolution backing store and no animation loop. Read the packed
 // graph directly: the full Graphology graph and WebGL buffers are never needed.
-import { headwordOf } from './graph-data.js';
+import { coreNodes, headwordOf } from './graph-data.js';
 
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 const MAX_DOTS = 6500;
-const MAX_LABELS = 36;
+const LABEL_TILE = { w: 150, h: 64 }; // one word label per tile at most, so labels cover the whole canvas
+/** How many labels fit a canvas: about one per tile, between 24 and 140. */
+export const labelBudget = (w, h) => clamp(Math.round((w * h) / (LABEL_TILE.w * LABEL_TILE.h)), 24, 140);
+
+/**
+ * Order in which words get their labels: the most important word of every screen tile first, then the
+ * second of every tile and so on. The grid is stored row by row, so labelling it in that order used to
+ * spend all labels on the top rows. `cells`: [{ i, x, y, size }].
+ */
+export function labelOrder(cells) {
+  const tiles = new Map();
+  for (const c of cells) {
+    const key = `${Math.floor(c.x / LABEL_TILE.w)}:${Math.floor(c.y / LABEL_TILE.h)}`;
+    if (!tiles.has(key)) tiles.set(key, []);
+    tiles.get(key).push(c);
+  }
+  const lists = [...tiles.values()];
+  for (const l of lists) l.sort((a, b) => b.size - a.size);
+  const out = [];
+  for (let k = 0; k < 3; k++) for (const l of lists) if (l[k]) out.push({ ...l[k], round: k });
+  return out.sort((a, b) => a.round - b.round || b.size - a.size);
+}
 
 function bounds(g, indices) {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
@@ -28,7 +49,7 @@ export class MapRenderer {
     this.mode = 'status';
     this.pointers = new Map();
     this.abort = new AbortController();
-    this.area = bounds(g);
+    this.area = bounds(g, coreNodes(g));
     this.canvas = document.createElement('canvas');
     this.canvas.style.cssText = 'width:100%;height:100%;display:block';
     this.ctx = this.canvas.getContext('2d', {alpha:false});
@@ -137,11 +158,13 @@ export class MapRenderer {
       if (old < 0 || i === selected || (old !== selected && g.size[i] > g.size[old])) grid[k] = i;
     }
     const labels = [];
+    const maxLabels = labelBudget(w, h);
+    const wanted = [];
     const named = new Set();
     ctx.font = '600 13px ' + this.opts.font;
     ctx.textBaseline = 'middle';
     const label = (text, x, y, color) => {
-      if (labels.length >= MAX_LABELS || x < 0 || y < 10 || x >= w || y > h - 10) return;
+      if (labels.length >= maxLabels || x < 0 || y < 10 || x >= w || y > h - 10) return;
       const width = Math.min(w - 12, ctx.measureText(text).width + 12);
       x = clamp(x - width / 2, 4, w - width - 4);
       if (labels.some(l => Math.abs(l.y - y) < 23 && x < l.x + l.width && l.x < x + width)) return;
@@ -184,9 +207,11 @@ export class MapRenderer {
         if (name) label(name, this.px(g.x[i]), this.py(g.y[i]), this.color(i));
         named.add(g.cluster[i]);
       }
-      if (!focus && (hub || this.zoom >= 3) && labels.length < MAX_LABELS) {
-        label(this.label(i), this.px(g.x[i]), this.py(g.y[i]) + 15, palette.ink);
-      }
+      if (!focus && (hub || this.zoom >= 2)) wanted.push({ i, x: this.px(g.x[i]), y: this.py(g.y[i]), size: hub ? 1e6 : g.size[i] });
+    }
+    for (const c of labelOrder(wanted)) {
+      if (labels.length >= maxLabels) break;
+      label(this.label(c.i), c.x, c.y + 15, palette.ink);
     }
     ctx.globalAlpha = 1;
     if (focus) {

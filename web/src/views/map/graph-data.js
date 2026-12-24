@@ -59,6 +59,21 @@ export const levelCode = (ix, levels = LEVELS) => levels[ix] ?? 'X';
  * Parses raw graph.json into typed arrays + CSR adjacency. Invalid edges (unknown index,
  * self loops) are dropped. Keeps every edge (also parallel ones of different types).
  */
+/**
+ * Indices of the dense part of the map: words within the 96th percentile of the distance to the middle.
+ * A thin ring of words with no links lies far outside and would shrink everything else to a small disc.
+ */
+export function coreNodes(g, share = 0.96) {
+  if (g.n < 200) return Array.from({ length: g.n }, (_, i) => i);
+  const mid = (a) => Float64Array.from(a.subarray ? a.subarray(0, g.n) : a.slice(0, g.n)).sort()[g.n >> 1];
+  const cx = mid(g.x), cy = mid(g.y);
+  const dist = Float64Array.from({ length: g.n }, (_, i) => Math.hypot(g.x[i] - cx, g.y[i] - cy));
+  const limit = dist.slice().sort()[Math.floor((g.n - 1) * share)];
+  const out = [];
+  for (let i = 0; i < g.n; i++) if (dist[i] <= limit) out.push(i);
+  return out;
+}
+
 export function parseGraph(raw) {
   const nodesIn = Array.isArray(raw?.nodes) ? raw.nodes : [];
   const edgesIn = Array.isArray(raw?.edges) ? raw.edges : [];

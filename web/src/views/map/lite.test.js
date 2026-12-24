@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { parseGraph, makeVisibility, defaultFilters } from './graph-data.js';
+import { coreNodes, parseGraph, makeVisibility, defaultFilters } from './graph-data.js';
 import { readPalette } from './palette.js';
-import { MapRenderer } from './lite-renderer.js';
+import { MapRenderer, labelBudget, labelOrder } from './lite-renderer.js';
 import { initialLight, preferLight, saveLight } from './map-mode.js';
 
 afterEach(() => {
@@ -53,4 +53,22 @@ it('coalesces updates, caps the backing store and respects masks and selection w
   map.kill();
   expect(container.children.length).toBe(0);
   expect(map.abort.signal.aborted).toBe(true);
+});
+
+it('spreads word labels over the whole canvas instead of the top rows', () => {
+  const cells = [];
+  for (let y = 0; y < 900; y += 10) for (let x = 0; x < 1200; x += 12) cells.push({ i: cells.length, x, y, size: (x * 7 + y * 13) % 5 });
+  const first = labelOrder(cells).slice(0, labelBudget(1200, 900));
+  const rows = [0, 1, 2].map((r) => first.filter((c) => c.y >= r * 300 && c.y < (r + 1) * 300).length);
+  expect(Math.min(...rows)).toBeGreaterThan(25);
+  expect(labelBudget(300, 300)).toBe(24);
+});
+
+it('frames the dense part of the map, not the far ring of unlinked words', () => {
+  const nodes = [];
+  for (let i = 0; i < 1000; i++) nodes.push([`A1:w${i}`, Math.cos(i) * (i < 980 ? 10 : 500), Math.sin(i) * (i < 980 ? 10 : 500), 2, 0]);
+  const g = parseGraph({ nodes, edges: [] });
+  const core = coreNodes(g);
+  expect(core.length).toBeGreaterThan(940);
+  expect(core.every((i) => i < 980)).toBe(true);
 });

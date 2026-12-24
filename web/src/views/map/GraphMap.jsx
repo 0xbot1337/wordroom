@@ -168,7 +168,7 @@ export default function GraphMap({ kind = 'words', params = {}, query = {} }) {
           font,
           levels: LEVELS,
           labels: topicsRef.current,
-          labelThreshold: phrasalMap ? 3.5 : 6.5,
+          labelThreshold: phrasalMap ? 3.5 : 3,
           anchorsAlways: phrasalMap,
           onClickNode: (i) => selectRef.current(i),
           onClickStage: () => selectRef.current(-1),

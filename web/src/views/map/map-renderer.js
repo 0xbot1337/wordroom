@@ -6,7 +6,7 @@
 // Imported dynamically by Map.jsx after webglAvailable() (sigma needs WebGL 2 at module load).
 import Graph from 'graphology';
 import Sigma from 'sigma';
-import { runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, levelCode, labelOf } from './graph-data.js';
+import { coreNodes, runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, levelCode, labelOf } from './graph-data.js';
 
 // ---------------------------------------------------------------- graphology (cached)
 let built = new WeakMap(); // parsed graph → graphology graph
@@ -63,7 +63,7 @@ const duration = (ms) => (reducedMotion() ? 0 : ms);
 
 const HOVER_IN_MS = 40; // hover intent: ignore a cursor that only passes over a node
 const HOVER_OUT_MS = 90; // …and do not flicker when it moves between neighbours
-const EDGES_BELOW_RATIO = 0.5; // base edges are drawn only when zoomed in (or around the focused word)
+const EDGES_BELOW_RATIO = 0.2; // base edges are drawn only when zoomed in (or around the focused word)
 
 // ---------------------------------------------------------------- renderer
 export class MapRenderer {
@@ -108,8 +108,8 @@ export class MapRenderer {
         autoRescale: 'once',
         stagePadding: opts.anchorsAlways ? 54 : 28,
         // Labels: few, big and only while the camera rests (hideLabelsOnMove), so panning stays at 60 fps.
-        labelDensity: 0.5,
-        labelGridCellSize: 110,
+        labelDensity: 1,
+        labelGridCellSize: 120,
         labelRenderedSizeThreshold: opts.labelThreshold ?? 6.5,
         minCameraRatio: 0.03,
         maxCameraRatio: 2.5,
@@ -134,8 +134,9 @@ export class MapRenderer {
     s.on('webglContextLost', () => opts.onContextLost?.());
     s.on('webglContextRestored', () => opts.onContextRestored?.());
     // Camera frames only touch the overlay (direct DOM) and flip the «edges» flag at a zoom threshold.
-    this.initialRatio = opts.anchorsAlways ? 1.32 : 1;
-    if (opts.anchorsAlways) s.getCamera().setState?.({ ratio: this.initialRatio });
+    this.home = { x: 0.5, y: 0.5, ratio: opts.anchorsAlways ? 1.32 : 1 };
+    if (!opts.anchorsAlways) Object.assign(this.home, this.boxOf(coreNodes(g), { pad: 1.12 }));
+    s.getCamera().setState?.(this.home);
     this.edgesOn = s.getCamera().ratio < EDGES_BELOW_RATIO;
     this.cameraHandler = () => this.onCamera();
     s.getCamera().on('updated', this.cameraHandler);
@@ -325,6 +326,11 @@ export class MapRenderer {
   /** Flies to the box around the given node indices (the visible nodes of a cluster / filter). */
   fitNodes(indices, { pad = 1.25, maxRatio = 1, offsetX = 0 } = {}) {
     if (!this.sigma || !indices.length) return Promise.resolve();
+    return this.sigma.getCamera().animate(this.boxOf(indices, { pad, maxRatio }), { duration: duration(600), easing: 'cubicInOut' });
+  }
+
+  /** Camera state { x, y, ratio } that shows the given nodes. */
+  boxOf(indices, { pad = 1.25, maxRatio = 1 } = {}) {
     let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
     for (const i of indices) {
       const a = this.graph.getNodeAttributes(this.g.ids[i]);
@@ -337,14 +343,14 @@ export class MapRenderer {
     const p1 = this.sigma.graphToFramedGraph({ x: x1, y: y1 });
     const span = Math.max(Math.abs(p1.x - p0.x), Math.abs(p1.y - p0.y), 0.02);
     const ratio = Math.min(maxRatio, Math.max(0.03, span * pad));
-    return this.sigma.getCamera().animate({ x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, ratio }, { duration: duration(600), easing: 'cubicInOut' });
+    return { x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, ratio };
   }
 
   zoomIn() { return this.sigma?.getCamera().zoomIn({ duration: duration(200) }); }
 
   zoomOut() { return this.sigma?.getCamera().zoomOut({ duration: duration(200) }); }
 
-  reset() { return this.sigma?.getCamera().animate({ x: 0.5, y: 0.5, ratio: this.initialRatio, angle: 0 }, { duration: duration(350), easing: 'cubicInOut' }); }
+  reset() { return this.sigma?.getCamera().animate({ ...this.home, angle: 0 }, { duration: duration(350), easing: 'cubicInOut' }); }
 
   /** Pans by a fraction of the viewport (keyboard arrows). */
   pan(dx, dy) {
@@ -399,7 +405,7 @@ export class MapRenderer {
       for (let i = 0; i < g.n; i++) if (this.vis.nodeVisible(i) && g.cluster[i] >= 0) this.anchorCounts[g.cluster[i]]++;
     }
     const ratio = this.sigma.getCamera().ratio;
-    const alpha = this.opts.anchorsAlways || ratio > 0.45 ? 1 : Math.max(0, (ratio - 0.12) / 0.33);
+    const alpha = this.opts.anchorsAlways || ratio > 0.5 ? 1 : Math.max(0, (ratio - 0.32) / 0.18);
     const { width, height } = this.sigma.getDimensions();
     const taken = [];
     const order = this.anchors.map((a, k) => k).sort((p, q) => this.anchors[q].n - this.anchors[p].n);
