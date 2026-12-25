@@ -15,7 +15,7 @@ import { writeLicenses } from './lib/licenses.js';
 import { loadCefrLists } from './lib/lists.js';
 import { loadOewn, senseKeyLemma, LEXFILE_RU } from './lib/oewn.js';
 import { loadNgsl } from './lib/ngsl.js';
-import { loadCmudict, loadBritfone, cleanIpa } from './lib/ipa.js';
+import { loadCmudict, loadBritfone, cleanIpa, broadIpa } from './lib/ipa.js';
 import { loadEnwikt, loadRuwikt, loadSimple, loadWikdict, loadLemmatization, senseOk } from './lib/sources-load.js';
 import { ruGlossCandidates, normCand, ruKey, ruZipf, similarRu } from './lib/russian.js';
 import { loadTatoebaPairs } from './lib/tatoeba.js';
@@ -28,6 +28,9 @@ import { buildV3 } from './lib/v3.js';
 import { reviewLevels } from './lib/level-review.js';
 import { applyEnrich } from './lib/enrich.js';
 import { markSoundalikes } from './lib/sound-alikes.js';
+import { sweepExamples, unsuitable } from './lib/suitable.js';
+import { tidyEntries } from './lib/tidy.js';
+import { forms as pilotForms } from '../../spec/calibration-en-material.mjs';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 import { buildExams } from './exams.js';
@@ -1193,7 +1196,7 @@ export async function fullBuild({ log, args }) {
       const i = p[k];
       const s = pairs[i];
       if (s.en.length > 110 || s.ru.length > 140 || s.ru.length < 2) continue;
-      if (isSensitive(s.en, e.en) || RU_MAT.test(s.ru)) continue;
+      if (isSensitive(s.en, e.en) || unsuitable(s.en) || RU_MAT.test(s.ru)) continue;
       const t = sentToks[i];
       let hard = 0;
       for (const tok of t) if (!headForms.has(tok.toLowerCase()) && tokLevel(tok) > target) hard++;
@@ -1282,10 +1285,10 @@ export async function fullBuild({ log, args }) {
     const a = e.A;
     const d = {};
     const ipa = {};
-    if (a.ipa.uk) ipa.uk = a.ipa.uk;
-    if (a.ipa.us) ipa.us = a.ipa.us;
+    if (a.ipa.uk) ipa.uk = broadIpa(a.ipa.uk, e.en);
+    if (a.ipa.us) ipa.us = broadIpa(a.ipa.us, e.en);
     if (Object.keys(ipa).length) d.ipa = ipa;
-    e.ipa = a.ipa.us || a.ipa.uk || '';
+    e.ipa = ipa.us || ipa.uk || '';
     d.senses = a.senses;
     // examples
     let ex = e.legacy ? [...(e.details.examples || [])] : [];
@@ -1381,11 +1384,15 @@ export async function fullBuild({ log, args }) {
   const isKnown = (w) => [w, w + 's', w + 'e', w + 'es', w.replace(/e$/, ''), w.replace(/(s|es|ed|er|ing|ly|y)$/, '')].some((x) => heads.has(x));
   const placement = buildPlacementV3(byLevel, isKnown, {
     ruOk: (r) => ruZipf(freqRu, r) >= 3.0, collocRows: v3.collocRows,
+    // the words of the calibration pilot must not be known from the placement test
+    exclude: new Set(Object.values(pilotForms).flat().map(([text]) => text.match(/\[(.+?)\]/)?.[1].toLowerCase())),
     phrasal: v3.phrasal.entries.map((p) => ({ id: p.id, en: p.en, ru: p.ru, level: p.level, fine: p.fine, d: p.d })),
   });
 
   // ---------- write ----------
   step('write');
+  tidyEntries(entries, v3.colloc, log);
+  sweepExamples(entries, v3.colloc, log);
   markSoundalikes(entries, log);
   const review = entries.filter((e) => e.lsrc === 'cefrj' || e.lsrc === 'octanove').filter((e) => e.A.ruPath !== 'scored')
     .map((e) => [e.level, e.en, e.pos, e.A.ruPath, e.ru].join('\t'));

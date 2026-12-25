@@ -1,9 +1,10 @@
 // Merges the LLM "enrich" answers (pipeline/agent-data/results/enrich-*.json, requests by src/enrich-requests.js)
-// into word details. Preserve sense translations, except for reviewed corrections and legacy headword fallbacks.
-//   senses[i].ru      — Russian for senses that have none
+// into word details. All batches went through an editorial pass, so their Russian wins over the sources.
+//   senses[i].ru      — Russian of the sense the answer was written for (matched by its definition)
 //   senses[i].ex      — an example (en + ru) for senses that have none; translates an untranslated sense example
 //   examples          — new translated examples (src "llm"), up to MAX_EXAMPLES in total
-//   synonyms/antonyms/family — strings merged (sources first), relRu: { en: ru } for every listed word
+//   synonyms/antonyms/family — strings merged (sources first), relRu: { en: ru } for every listed word;
+//                       source synonyms and antonyms the editors gave no Russian for are dropped (catalyst = solicitor)
 //   soundalike/similar — [{ en, ru, note }] words that sound alike / are easily confused in meaning
 //   coll              — more collocations [{ en, ru }]
 //   tip               — a short Russian usage tip
@@ -23,7 +24,7 @@ const low = (s) => clean(s).toLowerCase();
 const okRu = (s) => /[а-яё]/i.test(s);
 
 export function applyEnrich({ entries, results, log = () => {} }) {
-  const st = { reviewed: 0, words: 0, skipped: 0, unmatched: 0, realigned: 0, senseRu: 0, senseEx: 0, examples: 0, syn: 0, ant: 0, fam: 0, sound: 0, similar: 0, coll: 0, tips: 0 };
+  const st = { reviewed: 0, words: 0, skipped: 0, unmatched: 0, realigned: 0, senseRu: 0, senseEx: 0, examples: 0, syn: 0, ant: 0, fam: 0, dropped: 0, sound: 0, similar: 0, coll: 0, tips: 0 };
   for (const e of entries) {
     const r = results.get('enrich', e.id);
     if (!r) continue;
@@ -52,7 +53,7 @@ export function applyEnrich({ entries, results, log = () => {} }) {
       // full.js fills the first legacy sense with the whole headword gloss.
       // It can mean something else entirely (issue: problem vs. outflow).
       const headwordFallback=i===0 && e.lsrc==='wordroom' && s.ru===e.ru && source?.[index]?.def;
-      if ((!s.ru || headwordFallback) && ru && okRu(ru)) { s.ru = ru; st.senseRu++; }
+      if ((!s.ru || headwordFallback || source?.[index]?.def) && ru && okRu(ru) && s.ru !== ru) { s.ru = ru; st.senseRu++; }
       const ex = clean(a.ex), exRu = clean(a.exRu);
       if (ex && exRu && okRu(exRu) && !ex.endsWith('…')) {
         if (!s.ex?.length) { s.ex = [{ en: ex, ru: exRu }]; st.senseEx++; }
@@ -85,7 +86,9 @@ export function applyEnrich({ entries, results, log = () => {} }) {
     // relation lists + Russian for every listed word
     const relRu = { ...(d.relRu || {}) };
     for (const [field, key] of [['synonyms', 'syn'], ['antonyms', 'ant'], ['family', 'fam']]) {
-      const cur = (d[field] || []).slice();
+      const given = new Set((r[field] || []).filter((x) => okRu(clean(x.ru))).map((x) => low(x.en)));
+      const cur = (d[field] || []).filter((x) => field === 'family' || given.has(low(x)) || relRu[x]);
+      st.dropped += (d[field]?.length ?? 0) - cur.length;
       const seen = new Set(cur.map(low));
       for (const x of r[field] || []) {
         const en = clean(x.en), ru = clean(x.ru);
@@ -97,6 +100,7 @@ export function applyEnrich({ entries, results, log = () => {} }) {
         st[key]++;
       }
       if (cur.length) d[field] = cur.slice(0, LIST_MAX[field]);
+      else delete d[field];
     }
     if (Object.keys(relRu).length) d.relRu = relRu;
     // sound-alikes and easily confused words

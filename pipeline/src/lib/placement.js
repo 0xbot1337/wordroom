@@ -25,9 +25,9 @@ function goodItem(e) {
 
 // v3 (spec §1.6): items carry d and fine; at least `perBand` items in each of the 12 fine bands (list words first,
 // then reliably translated frequency words), pseudowords ≥ 200, optional colloc / phrasal item lists.
-export function buildPlacementV3(byLevel, knownForms, { perBand = 45, pseudoCount = 240, seed = 2026, ruOk = () => true, collocRows = [], phrasal = [] } = {}) {
+export function buildPlacementV3(byLevel, knownForms, { perBand = 45, pseudoCount = 240, seed = 2026, ruOk = () => true, collocRows = [], phrasal = [], exclude = new Set() } = {}) {
   const rand = rng(seed);
-  const all = LEVELS.flatMap((l) => byLevel[l]).filter((e) => e.fine && goodShape(e));
+  const all = LEVELS.flatMap((l) => byLevel[l]).filter((e) => e.fine && goodShape(e) && !exclude.has(e.en.toLowerCase()));
   const listed = (e) => e.lsrc !== 'freq';
   const strict = all.filter((e) => listed(e) && goodItem(e));
   const lenient = all.filter((e) => !listed(e) && e.rank != null && e.ruPath === 'scored' && goodItemShape(e));
