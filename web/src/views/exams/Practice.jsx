@@ -10,8 +10,8 @@ import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
 import { recordActivity } from '../../lib/study.js';
 import { registerCloseRequest } from '../../lib/ui.js';
-import { LEVELS, examSets, isAnswered, isOpen, isRight, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
-import { mistakes, percent, saveAnswer, saveSet, setResult } from './progress.js';
+import { LEVELS, examSets, isAnswered, isOpen, isRight, MIX_SIZE, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
+import { mistakes, percent, rechecks, saveAnswer, saveSet, setResult } from './progress.js';
 import { AddressToggle, Beside, Feedback, Question, ReviewList, Txt } from './parts.jsx';
 
 export const QUESTIONS = ['вопрос', 'вопроса', 'вопросов'];
@@ -23,9 +23,9 @@ export const practicePath = (exam, topic, run = '') => {
   return `/exams/${exam}/${topic}?view=practice${q}`;
 };
 
-const RUNS = { mix: 'Вперемешку', exam: 'Как на экзамене, случайные задания', mistakes: 'Мои ошибки' };
+const RUNS = { mix: 'Вперемешку', exam: 'Как на экзамене, случайные задания', mistakes: 'Мои ошибки', again: 'Проверка исправленного' };
 
-/** Which run the address asks for: 'mix' | 'exam' (mix in the exam format) | 'mistakes' | 'set:<id>' | null (the list of sets). */
+/** Which run the address asks for: 'mix' | 'exam' (mix in the exam format) | 'mistakes' | 'again' (corrected days ago) | 'set:<id>' | null (the list of sets). */
 export function runOf(query) {
   if (RUNS[query.run]) return query.run;
   return query.set ? `set:${query.set}` : null;
@@ -39,6 +39,8 @@ const draftKey = (exam, topic, run) => JSON.stringify([user.value?.id ?? 'guest'
 const runTitle = (topic, run) => RUNS[run] ?? topic.sets.find((s) => `set:${s.id}` === run)?.title ?? 'Набор';
 
 // ---------------------------------------------------------------- list of sets
+/** Sets of the topic and, when there are mistakes from full tests, their sections (ExamTopic.jsx loads them). */
+const allSets = (topic) => [...topic.sets, ...(topic.tested ?? [])];
 const count = (sets) => sets.reduce((n, s) => n + s.items.length, 0);
 
 function SetList({ id, title, exam, topic, sets }) {
@@ -95,7 +97,8 @@ function RealExam({ exam, topic, sets }) {
 
 export function PracticeHome({ exam, topic }) {
   const th = theory.value;
-  const wrong = mistakeQuestions(topic.sets, mistakes(th, exam.id, topic.id)).length;
+  const wrong = mistakeQuestions(allSets(topic), mistakes(th, exam.id, topic.id)).length;
+  const again = mistakeQuestions(allSets(topic), rechecks(th, exam.id, topic.id)).length;
   const real = examSets(topic.sets);
   const own = ownSets(topic.sets);
   const total = count(own);
@@ -125,6 +128,10 @@ export function PracticeHome({ exam, topic }) {
           <h2 class="exm-mode__title"><Target aria-hidden="true" /> Мои ошибки</h2>
           <p class="muted">{wrong ? `${countLabel(wrong, QUESTIONS)} с неверным ответом. Ответь верно, и вопрос уйдёт из списка.` : 'Ошибок пока нет. Сюда попадут вопросы, на которые ты ответишь неверно.'}</p>
           {wrong > 0 && <Button variant="secondary" href={href(practicePath(exam.id, topic.id, 'mistakes'))} icon={Play}>Разобрать</Button>}
+          {again > 0 && <>
+            <p class="muted">Исправлено больше трёх дней назад: {again}. Ответь ещё раз, чтобы убедиться, что запомнилось.</p>
+            <Button variant="secondary" href={href(practicePath(exam.id, topic.id, 'again'))} icon={RotateCcw}>Проверить</Button>
+          </>}
         </Card>
       </div>
 
@@ -140,7 +147,8 @@ function buildQuestions(exam, topic, run) {
     const sets = run === 'exam' ? examSets(topic.sets) : ownSets(topic.sets);
     return mixQuestions(sets, { size: mixSize(sets) });
   }
-  if (run === 'mistakes') return mistakeQuestions(topic.sets, mistakes(theory.peek(), exam, topic.id));
+  if (run === 'mistakes') return mistakeQuestions(allSets(topic), mistakes(theory.peek(), exam, topic.id));
+  if (run === 'again') return mistakeQuestions(allSets(topic), rechecks(theory.peek(), exam, topic.id)).slice(0, MIX_SIZE);
   return questionsOf(topic.sets.find((s) => `set:${s.id}` === run));
 }
 
@@ -180,7 +188,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   const submit = () => { if (isAnswered(q.item, st.value)) check(st.value); };
   // The result of a set counts only when every question has been answered.
   const finish = () => {
-    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5 });
+    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5, kind: 'exam' });
     if (run.startsWith('set:') && answered === questions.length) {
       const ok = Object.values(marks).filter(Boolean).length;
       updateTheory((t) => saveSet(t, exam.id, topic.id, run.slice(4), ok, questions.length));

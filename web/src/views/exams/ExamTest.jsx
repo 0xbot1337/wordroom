@@ -14,7 +14,7 @@ import { theory, updateTheory } from '../../lib/store.js';
 import { recordActivity } from '../../lib/study.js';
 import { pageTitle, registerCloseRequest } from '../../lib/ui.js';
 import { CODE, RANDOM, allQuestions, decimal, formatTimer, gradeTest, hasVariant, isAnswered, needsSubmit, outOf, pointsOf, randomTest, scaleTop, scoreText } from './model.js';
-import { saveAnswer, saveTest, testResult } from './progress.js';
+import { saveAnswer, saveTest, testItem, testResult } from './progress.js';
 import { AddressToggle, Back, Beside, Question, ReviewList, Txt, pageState, useExam } from './parts.jsx';
 import { QUESTIONS } from './Practice.jsx';
 import { clearRun, newRun, readRun, runKey, runState, timeLeft, writeRun } from './run.js';
@@ -376,12 +376,12 @@ function TestPage({ exam, test: fixed, topics, view, back }) {
     if (g.answered) {
       const minutes = Math.max(1, Math.round((doneAt - cur.startedAt) / 60_000));
       updateTheory((t) => saveTest(t, exam.id, test.id, { points: g.points, max: g.max, scaled: g.scaled, minutes }, doneAt));
-      recordActivity(Math.min(doneAt - cur.startedAt, g.answered * 3 * 60_000), { goal: g.answered >= 5 });
-      // Questions of a random variant live in the topics, so its mistakes go to «Мои ошибки» of each topic.
-      if (!fixed) {
-        for (const q of allQuestions(test.sections)) {
-          if (isAnswered(q.item, cur.answers[q.id])) updateTheory((t) => saveAnswer(t, exam.id, q.topic, q.id.slice(q.topic.length + 1), g.marks[q.id], doneAt));
-        }
+      recordActivity(Math.min(doneAt - cur.startedAt, g.answered * 3 * 60_000), { goal: g.answered >= 5, kind: 'exam' });
+      // Mistakes go to «Мои ошибки» of each topic. Questions of a random variant live in the topics themselves.
+      for (const q of allQuestions(test.sections)) {
+        if (!isAnswered(q.item, cur.answers[q.id]) || !exam.topics.some((t) => t.id === q.topic)) continue;
+        const id = fixed ? testItem(test.id, q.id) : q.id.slice(q.topic.length + 1);
+        updateTheory((t) => saveAnswer(t, exam.id, q.topic, id, g.marks[q.id], doneAt));
       }
     }
     navigate(`${path}?view=result`, { replace: true });

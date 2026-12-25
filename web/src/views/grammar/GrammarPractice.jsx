@@ -108,7 +108,7 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted, workbook }) {
     const { ok, total } = tally(ex, next);
     if (self && !free && items.some((it,i)=>hasKey(it)&&next.self[i]==null)) return;
     if (free && !next.free) return;
-    recordActivity(Math.min(Date.now() - since.current, Math.max(1, items.length) * 60_000));
+    recordActivity(Math.min(Date.now() - since.current, Math.max(1, items.length) * 60_000), { kind: 'grammar' });
     since.current = Date.now();
     updateTheory(t=>{
       const score=setScore(t, lessonId, ex.id, ok, total);

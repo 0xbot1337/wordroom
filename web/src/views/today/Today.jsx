@@ -1,4 +1,4 @@
-import { RouteCard } from '../grammar/RouteCard.jsx';
+import { NextSteps } from './NextSteps.jsx';
 import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
 // lesson with the exact work stated («15 мин · 12 повторений · 8 новых: …»); the learner picks the
@@ -122,15 +122,10 @@ export default function Today({ now: nowProp } = {}) {
         />
       </div>
 
-      <RouteCard />
-      <Card class="today-coach">
-        <div><h2>Практика по цели</h2><p class="muted">{tasks.length?tasks.map(k=>names[k]).join(' · ')+' · '+s.pathMinutes+' мин':config.usePath===false?'Практика отдельно от занятия':'Практика на сегодня завершена'}</p></div>
-        <Button href="#/path" variant="secondary">Открыть маршрут</Button>
-      </Card>
-      <Card class="today-coach">
-        <div><h2>Мои тренировки</h2><p class="muted">Ошибки, память, грамматика и практика речи</p></div>
-        <Button href="#/coach" variant="secondary">Перейти к тренировкам</Button>
-      </Card>
+      <NextSteps practice={firstRun || config.usePath === false ? null : {
+        text: tasks.length ? `${tasks.map((k) => names[k]).join(' · ')} · ${s.pathMinutes} мин` : 'Чтение, диалоги и письмо под твою цель',
+        done: !tasks.length,
+      }} />
 
       <section class="section" aria-labelledby="today-links">
         <h2 id="today-links" class="section__title">Разделы</h2>

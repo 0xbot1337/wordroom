@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   music: { track: 'quiet', volume: 0.45 },
   onboardingDone: false,
   placement: null,
+  exam: null, // { id, date: 'YYYY-MM-DD' | null }: the exam the learner prepares for
   // v3 (spec/v3-plan.md): daily lesson length and content, hidden translations, focus panel, guide tour.
   dailyMinutes: 15,
   dailyContent: ['words', 'phrasal', 'colloc'],
@@ -707,7 +708,7 @@ export function currentStreak(d, today = dayKey()) {
  * is passed (a lesson, a grammar step, an exam set finished) or reviewsDone reaches 10. Only `lessonDone` ends
  * the plan of the day: ten reviews in «Упражнения» must not take the rest of the lesson away.
  */
-export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMet = false, lessonDone = false } = {}, today = dayKey()) {
+export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMet = false, lessonDone = false, kind = null } = {}, today = dayKey()) {
   const cur = rollDaily(d, today);
   const next = {
     ...cur,
@@ -715,6 +716,7 @@ export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMe
     reviewsDone: cur.reviewsDone + reviewsDone,
     minutes: Math.round((cur.minutes + minutes) * 10) / 10,
     ...(lessonDone ? { lessonDone: true } : {}),
+    ...(kind ? { [kind]: (cur[kind] || 0) + 1 } : {}), // grammar, exam: steps and sets finished today
   };
   const counts = goalMet || next.reviewsDone >= 10;
   if (counts && !cur.goalMet) {

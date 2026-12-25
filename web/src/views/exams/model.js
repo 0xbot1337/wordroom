@@ -225,6 +225,10 @@ export function mistakeQuestions(sets, ids) {
   return allQuestions(sets).filter((q) => want.has(q.id));
 }
 
+/** Sections of full tests on one topic as sets: ids are the ones «Мои ошибки» keeps (progress.js testItem). */
+export const testSets = (tests, topic) => tests.flatMap((t) => (t.sections ?? []).map((s, i) => ({ s, i })).filter(({ s }) => s.topic === topic)
+  .map(({ s, i }) => ({ ...s, id: `test:${t.id}:${i}`, items: s.items.map((item) => ({ ...item, id: `test:${t.id}:${item.id}` })) })));
+
 /** Topics of writing and speaking: one task takes minutes, so a mixed round is short. */
 export const mixSize = (sets) => ((sets ?? []).some((s) => s.items.some(isOpen)) ? 4 : MIX_SIZE);
 

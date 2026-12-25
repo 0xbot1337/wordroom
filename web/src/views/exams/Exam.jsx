@@ -8,6 +8,7 @@ import { theory } from '../../lib/store.js';
 import { pageTitle } from '../../lib/ui.js';
 import { CODE, RANDOM, hasVariant, scoreText, topicGroups } from './model.js';
 import { testResult, topicSummary } from './progress.js';
+import { ExamPlan } from './ExamPlan.jsx';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
 import { MISTAKES, QUESTIONS } from './Practice.jsx';
 import { readRun, runKey, runState, timeLeft } from './run.js';
@@ -122,6 +123,8 @@ export default function Exam({ params = {} }) {
           {exam.facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd><Txt text={String(value)} /></dd></div>)}
         </dl>
       )}
+
+      {exam.topics.length > 0 && <ExamPlan exam={exam} />}
 
       <Structure exam={exam} />
 

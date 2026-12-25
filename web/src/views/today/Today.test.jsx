@@ -56,7 +56,7 @@ describe('Today', () => {
     await act(() => radio('5').click());
     expect(store.settings.value.dailyMinutes).toBe(5);
     await until(() => text().includes('4 новых: 4 слова')); // 180 s / 45 s, two minutes reserved for reading
-    expect(text()).toContain('Чтение');
+    expect(text()).not.toContain('Практика по цели'); // the first visit has one thing to do
     await act(()=>store.updateSettings({usePath:false}));
     await until(() => text().includes('6 новых: 6 слов'));
     const chip = (t) => [...root.querySelectorAll('.today-pick__chips button')].find((b) => b.textContent === t);
@@ -67,6 +67,20 @@ describe('Today', () => {
     expect(chip('Слова').getAttribute('aria-pressed')).toBe('true');
     await act(() => chip('Всё вместе').click());
     expect(store.settings.value.dailyContent).toEqual(['words', 'phrasal', 'colloc']);
+  });
+
+  it('lists what to do after the words: practice by goal and the exam', async () => {
+    store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 3, exam: 1, date: dayKey() });
+    FILES['manifest.json'].files.exams = 'exams.json';
+    FILES['exams.json'] = { exams: [{ id: 'ct', short: 'ЦТ', title: 'ЦТ и ЦЭ', topics: [{ id: 'a5', tasks: 'A5', title: 'Артикли', sets: [{ id: 's' }] }], tests: [] }] };
+    store.updateSettings({ exam: { id: 'ct', date: null } });
+    await show();
+    await until(() => text().includes('A5: Артикли'));
+    expect(text()).toContain('После слов');
+    expect(text()).toContain('Сегодня уже сделано. Можно продолжить.');
+    expect(root.querySelector('.today-next a[href="#/exams/ct/a5"]')).toBeTruthy();
+    expect(root.querySelector('.today-next a[href="#/path"]')).toBeTruthy();
+    delete FILES['manifest.json'].files.exams;
   });
 
   it('shows the first-run state with the session and the placement test', async () => {

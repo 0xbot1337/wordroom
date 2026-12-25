@@ -53,10 +53,10 @@ export function finishDailySession({ minutes = 0 } = {}) {
 /** Longest time one finished step, set or test may add to the day: a page left open is not study. */
 const ACTIVITY_CAP = 180;
 
-/** Study outside the word lesson: a grammar step, an exam set, a test. The day counts for the streak. */
-export function recordActivity(ms, { goal = true } = {}) {
+/** Study outside the word lesson: a grammar step, an exam set, a test. The day counts for the streak. kind: 'grammar' | 'exam'. */
+export function recordActivity(ms, { goal = true, kind = null } = {}) {
   const minutes = Math.min(ACTIVITY_CAP, Math.max(0, Math.round((Number(ms) || 0) / 6000) / 10));
-  return recordDaily({ minutes, goalMet: goal });
+  return recordDaily({ minutes, goalMet: goal, kind });
 }
 
 /**

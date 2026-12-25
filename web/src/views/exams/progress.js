@@ -2,7 +2,8 @@
 //
 // theory.exams = { <exam>: {
 //   sets:  { <topic>: { <set>: [best %, last ok, last total, at] } },
-//   wrong: { <topic>: { <item>: at | -at } },               at: still a mistake, -at: corrected since
+//   wrong: { <topic>: { <item>: at | -at | -at.5 } },       at: still a mistake, -at: corrected since, -at.5: right
+//                                                           again days later; a question of a full test: test:<test>:<item>
 //   tests: { <test>: { best: [points, max, scaled|null, at], log: [[at, points, max, scaled|null, minutes]] } },
 // } }
 // Times are minutes since 2026. The whole `theory` value must fit into 64 KB (lib/sync.js) together with
@@ -10,7 +11,7 @@
 // (LIMITS: about 30 KB at worst). Keeping «the newest N» also makes the merge give the same answer in
 // any order, so two devices always end up with equal values and stop sending them to each other.
 
-export const LIMITS = { sets: 450, wrong: 300, fixed: 60, tests: 40, log: 8, logAll: 60 };
+export const LIMITS = { sets: 450, wrong: 300, fixed: 120, tests: 40, log: 8, logAll: 60 };
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const stamp = (ms) => Math.max(1, Math.floor((ms - EPOCH) / 60_000));
@@ -149,6 +150,55 @@ export function mistakes(theory, exam, topic) {
     .map(([id]) => id);
 }
 
+/** A corrected mistake is asked once more after this many days: right at once does not mean remembered. */
+export const AGAIN_DAYS = 3;
+
+/** Item ids corrected at least AGAIN_DAYS ago and not checked again yet, the oldest first. */
+export function rechecks(theory, exam, topic, now = Date.now()) {
+  const limit = stamp(now) - AGAIN_DAYS * 1440;
+  return rows(examOf(theory, exam).wrong[topic])
+    .filter(([, at]) => Number.isInteger(at) && at < 0 && -at <= limit)
+    .sort((a, b) => b[1] - a[1])
+    .map(([id]) => id);
+}
+
+/** Id of a question of a full test in the list of mistakes, and the test an id belongs to. */
+export const testItem = (test, item) => `test:${test}:${item}`;
+export const testOf = (id) => /^test:([^:]+):/.exec(id)?.[1] ?? null;
+
+/**
+ * What to do next for an exam: { kind, topic?, n?, … }. Mistakes first, then corrected ones to check again, topics
+ * never opened (the exam's order), weak ones, a full test once a week, then the topic with the fewest sets done.
+ */
+export function examStep(theory, exam, now = Date.now()) {
+  const list = exam.topics.map((topic) => ({ topic, ...topicSummary(theory, exam.id, topic), again: rechecks(theory, exam.id, topic.id, now).length }))
+    .filter((t) => t.sets);
+  const most = (key) => list.reduce((a, b) => (b[key] > (a?.[key] ?? 0) ? b : a), null);
+  const wrong = most('mistakes');
+  if (wrong?.mistakes >= 5) return { kind: 'mistakes', topic: wrong.topic, n: wrong.mistakes };
+  const again = most('again');
+  if (again?.again >= 3) return { kind: 'again', topic: again.topic, n: again.again };
+  const fresh = list.find((t) => !t.done);
+  if (fresh) return { kind: 'topic', topic: fresh.topic };
+  const weak = list.filter((t) => t.average < 70).sort((a, b) => a.average - b.average)[0];
+  if (weak && weak.done < weak.sets) return { kind: 'weak', topic: weak.topic, average: weak.average };
+  if (wrong) return { kind: 'mistakes', topic: wrong.topic, n: wrong.mistakes };
+  const last = Math.max(0, ...rows(examOf(theory, exam.id).tests).flatMap(([id]) => testResult(theory, exam.id, id).log.map((l) => l.at)));
+  if ((exam.tests?.length || exam.variant) && now - last > 7 * 86_400_000) return { kind: 'test' };
+  const open = list.filter((t) => t.done < t.sets).sort((a, b) => a.done / a.sets - b.done / b.sets)[0];
+  return open ? { kind: 'practice', topic: open.topic, done: open.done, sets: open.sets } : { kind: 'test' };
+}
+
+/** Days to the exam, sets left and how many a week that makes. `date`, `today`: YYYY-MM-DD. */
+export function pace(theory, exam, date, today) {
+  const { sets, done } = examSummary(theory, exam);
+  const left = sets - done;
+  if (!date) return { days: null, left, perWeek: null };
+  const days = Math.round((Date.parse(date) - Date.parse(today)) / 86_400_000);
+  // The last week is for full tests and rest.
+  return { days, left, perWeek: days > 0 ? Math.max(1, Math.ceil(left / Math.max(1, (days - 7) / 7))) : null };
+}
+
 /** { best: {points,max,scaled,at}|null, log: [{at,points,max,scaled,minutes}] } of a full test; `at` in ms. */
 export function testResult(theory, exam, test) {
   const t = obj(examOf(theory, exam).tests[test]);
@@ -197,12 +247,17 @@ export function saveSet(theory, exam, topic, set, ok, total, now = Date.now()) {
   return patch(theory, { [exam]: { sets: { [topic]: { [set]: [percent(ok, total), ok, total, at] } } } });
 }
 
-/** One practice answer: a mistake enters the list, a right answer takes it out. Null when nothing changes. */
+/**
+ * One practice answer: a mistake enters the list, a right answer takes it out; right again AGAIN_DAYS later closes it
+ * for good. Null when nothing changes.
+ */
 export function saveAnswer(theory, exam, topic, item, right, now = Date.now()) {
   const saved = obj(examOf(theory, exam).wrong[topic])[item];
   const old = num(saved) ? saved : 0;
-  if (right && old <= 0) return null;
-  const at = Math.max(stamp(now), Math.abs(old) + 1);
+  const again = right && old < 0 && Number.isInteger(old) && stamp(now) + old >= AGAIN_DAYS * 1440;
+  if (right && old <= 0 && !again) return null;
+  const at = Math.max(stamp(now), Math.floor(Math.abs(old)) + 1);
+  if (again) return patch(theory, { [exam]: { wrong: { [topic]: { [item]: -(at + 0.5) } } } });
   return patch(theory, { [exam]: { wrong: { [topic]: { [item]: right ? -at : at } } } });
 }
 

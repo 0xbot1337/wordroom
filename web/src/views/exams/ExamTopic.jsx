@@ -2,15 +2,17 @@
 // lessons) and the practice (?view=practice, with &set=<id>, &run=mix or &run=mistakes for a run).
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { BookText, ChevronRight, Dumbbell, ListTree } from 'lucide-preact';
-import { Button, TabPanel, Tabs, cx } from '../../components/index.js';
+import { Button, Skeleton, TabPanel, Tabs, cx } from '../../components/index.js';
 import { getLessonFile, getLessonsIndex } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
+import { theory } from '../../lib/store.js';
 import { pageTitle } from '../../lib/ui.js';
 import { Blocks } from '../grammar/blocks.jsx';
 import { sectionDomId, stripMarkup } from '../grammar/model.js';
 import { scrollToSection, useActiveSection } from '../grammar/toc.jsx';
-import { groupTheory, taskName } from './model.js';
+import { groupTheory, taskName, testSets } from './model.js';
+import { mistakes, rechecks, testOf } from './progress.js';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
 import { PracticeHome, PracticeRun, practicePath, runOf } from './Practice.jsx';
 
@@ -116,6 +118,13 @@ export default function ExamTopic({ params = {}, query = {} }) {
   const idx = useExam(examId);
   const entry = idx.exam?.topics?.find((t) => t.id === topicId) ?? null;
   const file = useAsync(() => (entry ? getLessonFile(entry.file) : null), [entry?.file]);
+  // Full tests with mistakes on this topic: their questions join «Мои ошибки». Without them the page still works.
+  const failed = [...new Set([...mistakes(theory.value, examId, topicId), ...rechecks(theory.value, examId, topicId)].map(testOf))]
+    .map((id) => idx.exam?.tests?.find((t) => t.id === id)).filter(Boolean);
+  const tested = useAsync(
+    () => Promise.allSettled(failed.map((t) => getLessonFile(t.file).then((f) => ({ ...f, id: t.id })))).then((r) => r.flatMap((x) => x.value ?? [])),
+    [failed.map((t) => t.id).sort().join()],
+  );
   const [round, setRound] = useState(0);
   const title = entry && `${entry.tasks}: ${stripMarkup(entry.title)}`;
 
@@ -133,9 +142,10 @@ export default function ExamTopic({ params = {}, query = {} }) {
   if (state) return state;
 
   const { exam } = idx;
-  const topic = file.data;
+  const topic = tested.data?.length ? { ...file.data, tested: testSets(tested.data, topicId) } : file.data;
   const practice = query.view === 'practice';
   const run = practice ? runOf(query) : null;
+  if ((run === 'mistakes' || run === 'again') && failed.length && tested.loading) return <div class="page" aria-busy="true">{back}<Skeleton lines={6} /></div>;
   if (run) {
     return (
       <div class="page page--wide exm-page exm-page--run">

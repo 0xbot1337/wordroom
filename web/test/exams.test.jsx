@@ -6,7 +6,7 @@ import { createStorage } from '../src/lib/storage.js';
 import * as store from '../src/lib/store.js';
 import { MAX_VALUE_BYTES, valueBytes } from '../src/lib/sync.js';
 import {
-  LIMITS, examSummary, mergeExams, mistakes, sameExams, saveAnswer, saveSet, saveTest, setResult, testResult, topicSummary,
+  AGAIN_DAYS, LIMITS, examStep, examSummary, mergeExams, mistakes, pace, rechecks, sameExams, saveAnswer, saveSet, saveTest, setResult, testResult, topicSummary,
 } from '../src/views/exams/progress.js';
 import {
   MIX_SIZE, address, allQuestions, answerText, formatTimer, gapNumber, gradeTest, groupTheory, hasAddress, hasVariant, isAnswered, isRight, mixQuestions, orderPieces, outOf, randomTest, scaleScore, segments, taskLabel, taskName, topicGroups,
@@ -680,6 +680,16 @@ describe('full exam test', () => {
     const r = testResult(store.theory.value, 'demo', 'test-1');
     expect(r.best).toMatchObject({ points: 2, max: 4, scaled: 40 });
     expect(r.log).toHaveLength(1);
+    // The mistake waits in the practice of its topic; the question without a topic page stays in the review only.
+    expect(mistakes(store.theory.value, 'demo', 'a1-a4')).toEqual(['test:test-1:t1-a1']);
+    expect(store.theory.value.exams.demo.wrong.b1).toBeUndefined();
+    remount(ExamTopic, { params: { exam: 'demo', topic: 'a1-a4' }, query: { view: 'practice' } });
+    await until(() => root.textContent.includes('1 вопрос с неверным ответом'));
+    remount(ExamTopic, { params: { exam: 'demo', topic: 'a1-a4' }, query: { view: 'practice', run: 'mistakes' } });
+    await until(() => $('.exm-opt'));
+    expect($('.exm-passage').textContent).toContain('A letter');
+    await press('.exm-opt', 'miss');
+    expect(mistakes(store.theory.value, 'demo', 'a1-a4')).toEqual([]);
 
     remount(ExamTest, props());
     await until(() => byText('button', 'Начать тест'));
@@ -770,6 +780,71 @@ describe('full exam test', () => {
 });
 
 // ---------------------------------------------------------------- published content, when there is any
+describe('what to do next', () => {
+  const DAY = 24 * 60 * MIN;
+  const sets = (n) => Array.from({ length: n }, (_, i) => ({ id: `s${i}`, items: 10 }));
+  const exam = { id: 'ct', topics: [{ id: 'a', sets: sets(2) }, { id: 'b', sets: sets(2) }], tests: [{ id: 't' }] };
+  const add = (t, p) => ({ ...t, ...p });
+
+  it('asks a corrected mistake once more after three days, then never again', () => {
+    let t = add({}, saveAnswer({}, 'ct', 'a', 'i1', false, NOW));
+    t = add(t, saveAnswer(t, 'ct', 'a', 'i1', true, NOW + MIN));
+    expect(mistakes(t, 'ct', 'a')).toEqual([]);
+    expect(rechecks(t, 'ct', 'a', NOW + DAY)).toEqual([]);
+    expect(saveAnswer(t, 'ct', 'a', 'i1', true, NOW + DAY)).toBeNull();
+    const later = NOW + (AGAIN_DAYS + 1) * DAY;
+    expect(rechecks(t, 'ct', 'a', later)).toEqual(['i1']);
+    const wrong = add(t, saveAnswer(t, 'ct', 'a', 'i1', false, later));
+    expect(mistakes(wrong, 'ct', 'a')).toEqual(['i1']);
+    const right = add(t, saveAnswer(t, 'ct', 'a', 'i1', true, later));
+    expect(rechecks(right, 'ct', 'a', later + 30 * DAY)).toEqual([]);
+    expect(mistakes(right, 'ct', 'a')).toEqual([]);
+    // Another device still has the older mark: the later answer wins in both directions.
+    expect(sameExams(mergeExams(t.exams, right.exams), mergeExams(right.exams, t.exams))).toBe(true);
+    expect(rechecks({ exams: mergeExams(right.exams, t.exams) }, 'ct', 'a', later + 30 * DAY)).toEqual([]);
+  });
+
+  it('goes from new topics to mistakes, weak topics, a test and the sets left', () => {
+    let t = {};
+    const set = (topic, id, ok) => { t = add(t, saveSet(t, 'ct', topic, id, ok, 10, NOW)); };
+    expect(examStep(t, exam, NOW)).toMatchObject({ kind: 'topic', topic: { id: 'a' } });
+    set('a', 's0', 6);
+    expect(examStep(t, exam, NOW)).toMatchObject({ kind: 'topic', topic: { id: 'b' } });
+    set('b', 's0', 9);
+    expect(examStep(t, exam, NOW)).toMatchObject({ kind: 'weak', topic: { id: 'a' }, average: 60 });
+    set('a', 's0', 10);
+    expect(examStep(t, exam, NOW)).toEqual({ kind: 'test' });
+    t = add(t, saveTest(t, 'ct', 't', { points: 5, max: 10 }, NOW));
+    expect(examStep(t, exam, NOW + DAY)).toMatchObject({ kind: 'practice', done: 1, sets: 2 });
+    expect(examStep(t, exam, NOW + 8 * DAY)).toEqual({ kind: 'test' });
+    for (let i = 0; i < 5; i++) t = add(t, saveAnswer(t, 'ct', 'b', `i${i}`, false, NOW));
+    expect(examStep(t, exam, NOW)).toMatchObject({ kind: 'mistakes', topic: { id: 'b' }, n: 5 });
+  });
+
+  it('counts the pace up to the last week before the exam', () => {
+    expect(pace({}, exam, null, '2026-12-25')).toEqual({ days: null, left: 4, perWeek: null });
+    expect(pace({}, exam, '2027-01-15', '2026-12-25')).toEqual({ days: 21, left: 4, perWeek: 2 });
+    expect(pace({}, exam, '2026-12-28', '2026-12-25').perWeek).toBe(4);
+    expect(pace({}, exam, '2026-12-20', '2026-12-25')).toMatchObject({ days: -5, perWeek: null });
+  });
+
+  it('the exam page remembers the exam and its date', async () => {
+    mount(Exam, { params: { exam: 'demo' } });
+    await until(() => byText('button', 'Да, это мой экзамен'));
+    await press('button', 'Да, это мой экзамен');
+    expect(store.settings.value.exam).toEqual({ id: 'demo', date: null });
+    await until(() => root.textContent.includes('Следующий шаг'));
+    expect(byText('.exm-plan a', 'Открыть').getAttribute('href')).toBe('#/exams/demo/a1-a4');
+    const input = $('.exm-plan input[type=date]');
+    input.value = '2099-01-01';
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await until(() => root.textContent.includes('Осталось 2 набора'));
+    expect(store.settings.value.exam.date).toBe('2099-01-01');
+    await press('button', 'Больше не готовлюсь');
+    expect(store.settings.value.exam).toBeNull();
+  });
+});
+
 describe('exam content in the repository', () => {
   const files = {}; // what the data build would publish; nothing is written
   buildExams((name, json) => { files[name] = structuredClone(json); return name; }, () => {});
