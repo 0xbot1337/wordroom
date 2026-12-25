@@ -13,10 +13,13 @@ export const unsuitable = (en) => DROP.has(en) || OBSCENE.test(en) || UNFIT.test
 const written = (x) => x.src === 'llm' || x.src === 'wordroom';
 const rejected = (x) => (written(x) ? DROP.has(x.en) || OBSCENE.test(x.en) : unsuitable(x.en));
 const words = (s) => s.split(/\s+/).length;
+const stems = (s) => (s.toLowerCase().replace(/ё/g, 'е').match(/[а-я]{3,}/g) ?? []).map((w) => w.slice(0, Math.max(3, Math.min(5, w.length - 2))));
+/** The Russian sentence holds a word of the translation, in any form. */
+const agrees = (ru, sentence) => { const have = ' ' + sentence.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я]+/g, ' '); return stems(ru).some((s) => have.includes(' ' + s)); };
 
 /** Cleans the finished entries and the rows of collocations; picks a new card example where the old one is gone. */
 export function sweepExamples(entries, colloc = null, log = () => {}) {
-  const st = { examples: 0, defs: 0, senses: 0, cards: 0, colloc: 0, replaced: 0 };
+  const st = { examples: 0, defs: 0, senses: 0, cards: 0, filled: 0, better: 0, colloc: 0, replaced: 0 };
   for (const e of entries) {
     const d = e.details ?? {};
     if (d.examples) {
@@ -39,12 +42,13 @@ export function sweepExamples(entries, colloc = null, log = () => {}) {
       });
       if (kept.length) s.ex = kept; else delete s.ex;
     }
-    if (e.ex && unsuitable(e.ex)) {
-      st.cards++;
-      const next = (d.examples ?? []).find((x) => x.ru && x.en.length <= 110 && words(x.en) >= 4) ?? (d.senses ?? []).flatMap((s) => s.ex ?? []).find((x) => x.ru);
-      delete e.ex;
-      delete e.exRu;
-      if (next) { e.ex = next.en; e.exRu = next.ru; }
+    if (e.ex && unsuitable(e.ex)) { st.cards++; delete e.ex; delete e.exRu; }
+    // The card shows one translated sentence with the meaning the card teaches. Original words keep their chosen one.
+    const own = e.ex && e.exRu, shows = own && agrees(e.ru ?? '', e.exRu);
+    if (!own || (!shows && e.lsrc !== 'wordroom')) {
+      const good = [...(d.examples ?? []), ...(d.senses ?? []).flatMap((s) => s.ex ?? [])].filter((x) => x.ru && x.en.length <= 110 && words(x.en) >= 4);
+      const next = good.find((x) => agrees(e.ru ?? '', x.ru)) ?? (own ? null : good[0]);
+      if (next) { e.ex = next.en; e.exRu = next.ru; st[own ? 'better' : 'filled']++; }
     }
   }
   if (colloc) {

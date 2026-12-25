@@ -88,10 +88,12 @@ export function broadIpa(ipa, word = '') {
   if (!ipa) return ipa;
   let s = ipa.split(/\s*~\s*/)[0].trim();
   if (!/[\s-]/.test(word) && /\s/.test(s)) { const all = s.split(/\s+/); s = all.find((x) => !/[ɾɫʰ\u0325\u032A]/.test(x)) ?? all[0]; }
-  s = s.normalize('NFD').replace(/[\u0361\u032F\u0325\u030A\u032A\u031A\u02B2\u02E0\u02B7]/g, '').normalize('NFC') // tie bars, narrow marks
+  s = s.normalize('NFD').replace(/[\u0361\u031F\u0320\u02D4\u032F\u0325\u030A\u032A\u031A\u02B2\u02E0\u02B7]/g, '').normalize('NFC') // tie bars, narrow marks
     .replace(/\(?ʰ\)?/g, '').replace(/ɫ/g, 'l').replace(/ɻ/g, 'ɹ').replace(/ʍ/g, 'w')
     .replace(/t\u0303/g, 'nt').replace(/æ\u0303/g, 'æ').replace(/θɾ/g, 'θɹ')
     .replace(/ɾ/g, /d/i.test(word) && !/t/i.test(word) ? 'd' : 't')
+    .replace(/ʉw/g, 'uː').replace(/ʉ/g, 'u').replace(/ɪj(?![aeiouæɑɒɔəɛɜɪʊʌ])/g, 'iː').replace(/ɑj/g, 'aɪ')
+    .replace(/eə(?=[mn])/g, 'æ').replace(/eɪŋ/g, /an/i.test(word) ? 'æŋ' : 'ɛŋ') // American vowels before a nasal
     .replace(/ɐ(?=ɪ|ʊ)/g, 'a').replace(/ɑ(?=ɪ)/g, 'a').replace(/ɐ/g, 'ʌ').replace(/ɵ/g, 'ʊ').replace(/ɘ/g, 'ə')
     .replace(/([aeɛɔ])j(?![aeiouæɑɒɔəɛɜɪʊʌ])/g, (_, v) => (v === 'ɛ' ? 'e' : v) + 'ɪ')
     .replace(/([aəo])w(?![aeiouæɑɒɔəɛɜɪʊʌ])/g, '$1ʊ');

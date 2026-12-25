@@ -1022,17 +1022,19 @@ export async function fullBuild({ log, args }) {
     };
   }
 
-  // legacy words
+  const overrides = existsSync(OVERRIDES_PATH) ? JSON.parse(readFileSync(OVERRIDES_PATH, 'utf8')) : {};
+  const ov = (w) => (Object.hasOwn(overrides, w) && typeof overrides[w] === 'object' ? overrides[w] : null);
+  // legacy words; an override touches one only when it says so ({ legacy: true })
   for (const e of legacy) {
     const lex = L.lexicon[e.id] || {};
+    const o = ov(e.en);
+    if (o?.legacy) { e.ru = o.ru ?? e.ru; e.pos = o.pos ?? e.pos; }
     const a = assemble(e.en, { legacy: true, pos: e.pos, ru: e.ru, forms: e.details.forms, register: e.details.register, legacyIpa: lex.ipa?.[0], details: e.details });
     e.A = a;
     e.zipf = lemmaZipf(e.en);
     entries.push(e);
   }
   // new words
-  const overrides = existsSync(OVERRIDES_PATH) ? JSON.parse(readFileSync(OVERRIDES_PATH, 'utf8')) : {};
-  const ov = (w) => (Object.hasOwn(overrides, w) && typeof overrides[w] === 'object' ? overrides[w] : null);
   let order = legacy.length;
   let nOverride = 0;
   for (const c of cands.values()) {

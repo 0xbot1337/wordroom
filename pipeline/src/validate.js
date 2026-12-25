@@ -142,15 +142,16 @@ function main() {
   const ranks = [...byId.values()].map((w) => w.rank).filter((r) => r != null);
   ok(new Set(ranks).size === ranks.length, 'ranks are not unique');
 
-  // ---- legacy ids, ru and levels (stable forever) ----
+  // ---- legacy ids, ru and levels (stable forever; a translation changes only through overrides.json with `legacy: true`) ----
   const L = loadLegacy();
+  const overrides = JSON.parse(readFileSync(new URL('../overrides.json', import.meta.url), 'utf8'));
   ok(L.words.length === 4058, `legacy has ${L.words.length} words, expected 4058`);
   for (const w of L.words) {
     const e = byId.get(w.id);
     if (!ok(!!e, `legacy id missing: ${w.id}`)) continue;
     const eff = effectiveLegacyWord(w, L.lexicon);
     ok(e.level === w.level, `${w.id}: level ${e.level} != legacy ${w.level}`);
-    ok(e.ru === eff.ru, `${w.id}: ru "${e.ru}" != legacy "${eff.ru}"`);
+    if (!overrides[e.en]?.legacy) ok(e.ru === eff.ru, `${w.id}: ru "${e.ru}" != legacy "${eff.ru}"`);
     ok(e.lsrc === 'wordroom', `${w.id}: lsrc must be wordroom`);
     ok(e.en === eff.en, `${w.id}: en "${e.en}" != legacy "${eff.en}"`);
   }

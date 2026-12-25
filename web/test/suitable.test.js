@@ -9,7 +9,7 @@ describe('unsuitable examples in the data build', () => {
   });
 
   it('cleans an entry and gives the card another example', () => {
-    const e = { en: 'oversize', ex: 'It looks like an oversized clit.', exRu: '…', details: {
+    const e = { en: 'oversize', ru: 'слишком большой', ex: 'It looks like an oversized clit.', exRu: '…', details: {
       examples: [{ en: 'It looks like an oversized clit.', ru: '…', src: 'tatoeba' }, { en: 'She wore an oversize sweater.', ru: 'На ней был свитер оверсайз.', src: 'llm' }],
       senses: [{ def: 'too big', ex: [{ en: 'What an oversize ass!', ru: '…' }] }, { def: 'x', ex: [{ en: 'an oversize parcel', ru: 'негабаритная посылка' }] }] } };
     const condom = { en: 'condom', details: { examples: [{ en: 'Do not do it without a condom.', src: 'tatoeba' }, { en: 'A condom protects from infections.', ru: 'Презерватив защищает от инфекций.', src: 'llm' }] } };

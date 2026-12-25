@@ -1,6 +1,8 @@
 // Repairs of patterns found when teachers read random finished entries (audit of 26 December 2026).
 // Runs on the finished entries, before sweepExamples picks a card example.
 import FIXES from '../../corrections.json' with { type: 'json' };
+// English example -> its Russian after an editor's check (null: the example is not shown)
+import EXAMPLE_RU from '../../example-ru.json' with { type: 'json' };
 
 // Collocations cut out of a sentence keep its past tense or lose their verb.
 const COLL = { 'into account': 'take into account', 'into trouble': 'get into trouble' };
@@ -29,15 +31,17 @@ const low = (s) => s.toLowerCase();
 const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined);
 
 /** corrections.json on one entry; `used` collects the corrections that found their text. */
-export function correct(e, fixes = FIXES, used = new Set()) {
+export function correct(e, fixes = FIXES, used = new Set(), checked = EXAMPLE_RU) {
   const d = e.details ?? {};
   const f = own(fixes.entries, e.id);
   const ipa = own(fixes.ipa, e.en);
-  if (ipa) { e.ipa = ipa; d.ipa = Object.fromEntries(Object.keys(d.ipa ?? { uk: 1 }).map((k) => [k, ipa])); used.add('ipa ' + e.en); }
+  if (ipa) { d.ipa = typeof ipa === 'string' ? { uk: ipa, us: ipa } : { ...ipa }; e.ipa = d.ipa.us; used.add('ipa ' + e.en); }
   const example = (x) => {
     const mine = own(f?.ex, x.en), all = own(fixes.ru, x.ru);
     if (mine !== undefined) { used.add(`${e.id} ${x.en}`); return mine === null ? null : typeof mine === 'string' ? { ...x, ru: mine } : { ...mine }; }
     if (all !== undefined) { used.add('ru ' + x.ru); return all === null ? null : { ...x, ru: all }; }
+    const read = own(checked, x.en.replace(/\s+/g, ' ').trim());
+    if (read !== undefined) return read === null ? null : { ...x, ru: read };
     return x;
   };
   const list = (o, k) => { const kept = o[k]?.map(example).filter(Boolean); if (kept?.length) o[k] = kept; else delete o[k]; };
@@ -120,6 +124,8 @@ export function tidyEntries(entries, colloc = null, log = () => {}) {
     for (const r of colloc.rows) {
       const en = wholeColloc(r[f.en], r[f.ru]);
       if (en !== r[f.en]) { r[f.en] = en; st.coll++; }
+      const ex = !r[f.ex] && own(FIXES.collocEx, r[f.id]);
+      if (ex) { r[f.ex] = ex.en; r[f.exRu] = ex.ru; }
       fixRu(r, f.exRu);
     }
   }
