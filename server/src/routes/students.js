@@ -322,6 +322,7 @@ export default async function studentRoutes(app) {
         [who.id, day.since(ACTIVITY_DAYS), day.last],
       ),
     ]);
+    const { rows: [lesson] } = await db.query('SELECT max(used_on)::text AS day FROM lesson_words WHERE user_id = $1', [who.id]);
     const weak = await db.query(
       withPage(`fails AS (${fails('$3')}), items AS (${ITEMS}),
         i AS (SELECT coalesce(m.key, f.k) AS key, m.status, m.seen, m.hard, m.fav, coalesce(m.lapses, 0) AS lapses, m.changed,
@@ -367,6 +368,7 @@ export default async function studentRoutes(app) {
       days: day.list(ACTIVITY_DAYS).map((date, i) => ({
         date, reviews: reviewsBy.get(i)?.n ?? 0, wrong: reviewsBy.get(i)?.wrong ?? 0, fresh: freshBy.get(date) ?? 0,
       })),
+      lastLesson: lesson.day, // the last day the tutor marked words of a lesson
       weak: weak.rows.map(toWord),
       ...lessonResults(value.theory),
     };

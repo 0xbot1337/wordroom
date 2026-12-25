@@ -76,13 +76,25 @@ export function checkExamFile(file) {
   let j;
   try { j = read(file); } catch (err) { return { errors: [`invalid JSON: ${err.message}`], json: null }; }
   const kind = basename(dirname(file));
-  const exam = kind === 'topics' || kind === 'tests' ? basename(dirname(dirname(file))) : kind;
-  if (kind === 'topics' || kind === 'tests') {
+  const inside = ['topics', 'tests', 'bank'].includes(kind);
+  const exam = inside ? basename(dirname(dirname(file))) : kind;
+  if (inside) {
     if (j.id !== basename(file, '.json') || !/^[a-z0-9-]+$/.test(j.id)) e('id must equal the file name (a-z, 0-9, -)');
     if (j.exam !== exam) e(`exam must be ${exam}`);
   }
   const ids = new Set();
-  if (kind === 'topics') {
+  const checkSets = () => {
+    const sids = new Set();
+    if (!Array.isArray(j.sets)) e('sets missing');
+    (j.sets || []).forEach((s, i) => {
+      if (!isStr(s.id) || sids.has(s.id)) e(`sets[${i}]: id missing or repeated`);
+      if (kind === 'bank' && (s.exam !== true || !s.id.startsWith('exam-'))) e(`sets[${i}]: a bank set has "exam": true and an id «exam-…»`);
+      sids.add(s.id);
+      checkGroup(s, (m) => e(`sets[${i}] ${m}`), ids);
+    });
+  };
+  if (kind === 'bank') checkSets();
+  else if (kind === 'topics') {
     for (const f of ['tasks', 'part', 'title', 'summary']) if (!isStr(j[f])) e(`${f} missing`);
     for (const g of j.grammar || []) if (!existsSync(join(CONTENT, 'grammar', `${g}.json`))) e(`unknown grammar lesson ${g}`);
     const tids = new Set();
@@ -94,13 +106,7 @@ export function checkExamFile(file) {
       if (!KINDS.includes(t.kind)) e(`theory[${i}]: kind must be ${KINDS.join('|')}`);
       checkBlocks(t.blocks, (m) => e(`theory[${i}] ${m}`), 'grammar');
     });
-    const sids = new Set();
-    if (!Array.isArray(j.sets)) e('sets missing');
-    (j.sets || []).forEach((s, i) => {
-      if (!isStr(s.id) || sids.has(s.id)) e(`sets[${i}]: id missing or repeated`);
-      sids.add(s.id);
-      checkGroup(s, (m) => e(`sets[${i}] ${m}`), ids);
-    });
+    checkSets();
   } else if (kind === 'tests') {
     if (!isStr(j.title) || !Number.isInteger(j.minutes)) e('title or minutes missing');
     (j.sections || []).forEach((s, i) => checkGroup(s, (m) => e(`sections[${i}] ${m}`), ids));
@@ -109,6 +115,7 @@ export function checkExamFile(file) {
   } else {
     for (const f of ['id', 'title', 'summary']) if (!isStr(j[f])) e(`${f} missing`);
     if (!Array.isArray(j.structure) || !Array.isArray(j.topics) || !Array.isArray(j.tests)) e('structure, topics and tests must be lists');
+    if (j.variant && !(Number.isInteger(j.variant.minutes) && Array.isArray(j.variant.scale))) e('variant: minutes and scale');
   }
   const groups = j.sets || j.sections || [];
   return { errors, json: j, items: groups.reduce((n, g) => n + (g.items?.length || 0), 0) };
@@ -121,7 +128,7 @@ function allFiles() {
     if (!d.isDirectory()) continue;
     const dir = join(EXAMS_DIR, d.name);
     if (existsSync(join(dir, 'exam.json'))) out.push(join(dir, 'exam.json'));
-    for (const k of ['topics', 'tests']) if (existsSync(join(dir, k))) for (const f of readdirSync(join(dir, k)).sort()) if (f.endsWith('.json')) out.push(join(dir, k, f));
+    for (const k of ['topics', 'bank', 'tests']) if (existsSync(join(dir, k))) for (const f of readdirSync(join(dir, k)).sort()) if (f.endsWith('.json')) out.push(join(dir, k, f));
   }
   return out;
 }
@@ -140,9 +147,14 @@ export function buildExams(put, log = console.log) {
       if (r.errors.length) { log(`  exams: skipped ${j.id}/${kind}/${id}: ${r.errors[0]} (+${r.errors.length - 1})`); return null; }
       return r;
     };
-    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(({ json: t, items }) => ({
+    // The bank holds sets that look exactly like the exam; the page of a topic gets them after its own sets.
+    const withBank = ({ json: t, items }) => {
+      const bank = existsSync(join(dirname(file), 'bank', `${t.id}.json`)) ? load('bank', t.id) : null;
+      return bank ? { json: { ...t, sets: [...t.sets, ...bank.json.sets] }, items: items + bank.items } : { json: t, items };
+    };
+    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(({ json: t, items }) => ({
       id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
-      sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length })), items, file: put(`exams/${j.id}-${t.id}.json`, t),
+      sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length, ...(s.exam ? { exam: true } : {}) })), items, file: put(`exams/${j.id}-${t.id}.json`, t),
     }));
     const tests = j.tests.map((id) => load('tests', id)).filter(Boolean).map(({ json: t, items }) => ({
       id: t.id, title: t.title, summary: t.summary || '', minutes: t.minutes, items, file: put(`exams/${j.id}-${t.id}.json`, t),

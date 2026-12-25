@@ -5,18 +5,35 @@ import { WORD_FORMS, countLabel } from '../../lib/labels.js';
 import { getStudent, isGerman, markLesson, nameWords, pickWords } from './StudentData.js';
 import { StudentAssign } from './StudentAssign.jsx';
 import { StudentFolders } from './StudentFolders.jsx';
+import { StudentHomework } from './StudentHomework.jsx';
 import { StudentOverview } from './StudentOverview.jsx';
 import { StudentSheet } from './StudentSheet.jsx';
 import { StudentWordList } from './StudentWordList.jsx';
 import { StudentWords } from './StudentWords.jsx';
 
-const TABS = { overview: 'Обзор', words: 'Слова', folders: 'Подборки', assigned: 'Назначения' };
+const TABS = { overview: 'Обзор', words: 'Слова', folders: 'Подборки', homework: 'Домашнее задание', assigned: 'Назначить слова' };
+const OWN_FORM = new Set(['homework', 'assigned']); // tabs without the words for the lesson
+// Words chosen for the lesson survive a reload of the page: only in this tab, until it is closed.
+const draftOf = (id) => `wr-lesson-${id}`;
+function readPicked(id) {
+  try {
+    const list = JSON.parse(sessionStorage.getItem(draftOf(id)) ?? '[]');
+    return new Map(list.filter((w) => typeof w?.key === 'string').map((w) => [w.key, w]));
+  } catch { return new Map(); }
+}
+function keepPicked(id, picked) {
+  try {
+    if (picked.size) sessionStorage.setItem(draftOf(id), JSON.stringify([...picked.values()]));
+    else sessionStorage.removeItem(draftOf(id));
+  } catch { /* storage blocked: the choice lives as long as the page */ }
+}
 const LIMIT = 200; // the server marks up to 200 words at a time
 
 export function StudentView({ id, onBack, fail }) {
   const [data, setData] = useState(null);
   const [tab, setTab] = useState('overview');
-  const [picked, setPicked] = useState(new Map());
+  const [picked, setPicked] = useState(() => readPicked(id));
+  useEffect(() => { keepPicked(id, picked); }, [id, picked]);
   const [offer, setOffer] = useState(null); // { page, pages, words } of «Подобрать 10 слов»
   const [sheet, setSheet] = useState(false);
   const [version, setVersion] = useState(0);
@@ -96,7 +113,7 @@ export function StudentView({ id, onBack, fail }) {
         {Object.entries(TABS).map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key} onClick={() => { setTab(key); setMessage(''); }}>{label}</button>)}
       </div>
       {status}
-      {tab !== 'assigned' && (
+      {!OWN_FORM.has(tab) && (
         <section class="panel st-block">
           <div class="desk-row">
             <button type="button" class="primary" disabled={busy} onClick={() => pick(offer ? (offer.page + 1) % Math.max(1, offer.pages) : 0)}>
@@ -112,9 +129,10 @@ export function StudentView({ id, onBack, fail }) {
         {tab === 'overview' && <StudentOverview data={data} weak={data.weak} picked={picked} onToggle={toggle} />}
         {tab === 'words' && <StudentWords student={student} german={Boolean(data.collections.de)} version={version} picked={picked} onToggle={toggle} onPick={choose} fail={fail} />}
         {tab === 'folders' && <StudentFolders student={student} picked={picked} onToggle={toggle} fail={fail} />}
+        {tab === 'homework' && <StudentHomework student={student} fail={fail} say={setMessage} />}
         {tab === 'assigned' && <StudentAssign student={student} initial={english} fail={fail} say={setMessage} onDone={() => { setPicked(new Map()); setVersion((v) => v + 1); }} />}
       </div>
-      {words.length > 0 && tab !== 'assigned' && (
+      {words.length > 0 && !OWN_FORM.has(tab) && (
         <div class="st-bar" role="region" aria-label="Выбранные слова">
           <div class="st-bar__count">
             <strong role="status">Выбрано: {countLabel(words.length, WORD_FORMS)}</strong>

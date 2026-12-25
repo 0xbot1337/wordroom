@@ -22,6 +22,12 @@ function Panel() {
     open(false);
     try {await api.post('/api/admin/lock')} catch(err){fail(err)}
   }
+  // After a reload the server may still remember the code: then the panel opens again without a new letter.
+  useEffect(()=>{
+    let live=true;
+    api.get('/api/admin/accounts?page=0&q=').then(()=>{if(live)open(true)},()=>{});
+    return ()=>{live=false};
+  },[]);
   useEffect(()=>{
     if(!active)return;
     const id=setTimeout(close,30*60*1000);

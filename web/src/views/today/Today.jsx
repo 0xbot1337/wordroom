@@ -46,6 +46,7 @@ const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: String(m) }));
 const CHIP_LABEL = { words: 'Слова', phrasal: 'Фразовые', colloc: 'Коллокации', custom: 'Мои слова', images: 'С картинок' };
 
 import {News} from '../guide/News.jsx';
+import { Homework } from '../../components/Homework.jsx';
 import { TeacherWords } from '../../components/TeacherWords.jsx';
 export default function Today({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
@@ -89,6 +90,7 @@ export default function Today({ now: nowProp } = {}) {
         </div>
       </header>
       {!firstRun&&!draftForToday()&&<News/>}
+      <Homework />
       <TeacherWords />
 
       <div class="today__grid">

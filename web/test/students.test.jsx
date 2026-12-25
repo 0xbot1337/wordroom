@@ -5,12 +5,14 @@ import { act } from 'preact/test-utils';
 import * as store from '../src/lib/store.js';
 import { createStorage } from '../src/lib/storage.js';
 import { configureData, clearDataCache } from '../src/lib/data.js';
-import { dayKey } from '../src/lib/date.js';
+import { addDays, dayKey } from '../src/lib/date.js';
 import { planDay } from '../src/lib/daily-plan.js';
 import { resolveItem } from '../src/study/adapters.js';
 import Students from '../src/views/admin/Students.jsx';
 import { findToAssign, nameWords, siteKeys } from '../src/views/admin/StudentData.js';
 import { lessonTasks, sheetText } from '../src/views/admin/StudentLesson.js';
+import { Homework } from '../src/components/Homework.jsx';
+import { dueOf, homeworkPath, progressOf } from '../src/lib/homework.js';
 import { TeacherWords, learnAssigned } from '../src/components/TeacherWords.jsx';
 
 const FILES = {
@@ -40,6 +42,7 @@ beforeEach(async () => {
   await store.load();
   configureData({ base: 'http://test.local/data/', fetch: dataFetch });
   clearDataCache?.();
+  sessionStorage.clear();
   calls = [];
   routes = {};
   vi.stubGlobal('fetch', async (url, { method, body }) => {
@@ -198,6 +201,64 @@ describe('«Ученики»', () => {
     expect(document.activeElement.textContent).toBe('Анна');
   });
 
+  it('keeps the words chosen for the lesson when the page is loaded again', async () => {
+    await openStudent();
+    await act(async () => { root.querySelector('.st-word__pick input').click(); });
+    await until(() => text().includes('Выбрано: 1 слово'));
+    act(() => { render(null, root); });
+    await openStudent();
+    expect(text()).toContain('Выбрано: 1 слово');
+  });
+
+  it('sums up the work since the last lesson, the grammar route and the exam mistakes', async () => {
+    FILES['manifest.json'].files.lessons = 'lessons.json';
+    FILES['manifest.json'].files.exams = 'exams.json';
+    FILES['lessons.json'] = { grammar: [{ id: 'present-simple', title: 'Present Simple' }], speaking: [], route: [{ id: '1.1', level: 'B1', title: 'Порядок слов' }, { id: '1.2', level: 'B1', title: 'Артикли' }] };
+    FILES['exams.json'] = { exams: [{ id: 'ct', title: 'ЦТ', topics: [{ id: 'a1', title: 'Времена', file: 'a1.json', sets: [] }], tests: [] }] };
+    FILES['a1.json'] = { sets: [{ id: 's', passages: { p: { text: 'We met Ann. She (1) ___ now. Bye.' } }, items: [{ id: 'i1', type: 'choice', passage: 'p', q: 'Выбери вариант для пропуска (1).', options: ['sleeps', 'is sleeping'], answer: 1, why: 'Now значит «сейчас».' }] }] };
+    routes[`GET ${base}/5`] = {
+      ...overview, lastLesson: '2026-11-30', route: { level: 'B1', steps: [{ id: '1.1', stage: 2, ok: 5, total: 5 }, { id: '1.2', stage: 0, ok: 1, total: 4 }] },
+      exams: [{ id: 'ct', topics: [{ id: 'a1', sets: 2, average: 80, mistakes: 1, wrong: ['i1'], at: Date.UTC(2026, 11, 2) }], tests: [] }],
+    };
+    await openStudent();
+    await until(() => text().includes('Грамматика: Present Simple (90%).'));
+    for (const part of ['С прошлого урока, 30 ноября', 'Дней со словами: 1 из 8. 20 повторений, верно 75%, начато новых слов: 3.', 'Задания экзамена: Времена (80%).', 'Уровень маршрута B1. Пройден']) expect(text()).toContain(part);
+    expect(text()).toContain('Артикли');
+    expect(text()).not.toContain('Порядок слов');
+    await act(async () => { const d = root.querySelector('.st-mistakes'); d.open = true; d.dispatchEvent(new Event('toggle')); });
+    await until(() => text().includes('She (1) ___ now.'));
+    expect(text()).toContain('Ответ: is sleeping');
+  });
+
+  it('sets homework: a lesson with a number of exercises and a date, a task in own words, and takes it back', async () => {
+    FILES['manifest.json'].files.lessons = 'lessons.json';
+    FILES['lessons.json'] = { grammar: [{ id: 'g-1', title: 'Present Simple', group: 'Времена', exercises: 5 }], speaking: [], route: [] };
+    const row = { id: '3', kind: 'grammar', ref: 'g-1', title: 'Articles', note: '', need: 3, due: '2020-01-01', created_at: '2026-12-01T10:00:00Z', done_at: null, count: 1, ok: 4, total: 5 };
+    routes[`GET ${base}/5/homework`] = { items: [row] };
+    routes[`POST ${base}/5/homework`] = { ok: true, id: '4' };
+    routes[`DELETE ${base}/5/homework/3`] = { ok: true };
+    await openStudent();
+    await click('Домашнее задание');
+    await until(() => text().includes('Articles'));
+    expect(text()).toContain('Срок был 1 января 2020');
+    expect(text()).toContain('Сделано 1 из 3 упражнений, верно 80%');
+    await until(() => !field('Материал').disabled);
+    await type(field('Материал'), 'g-1');
+    await type(field('Сколько упражнений'), '9');
+    await click('через неделю');
+    await click('Задать');
+    await until(() => text().includes('Задано: Present Simple.'));
+    expect(last('POST', '/homework').body).toEqual({ kind: 'grammar', ref: 'g-1', title: 'Present Simple', note: '', need: 5, due: addDays(dayKey(), 7) });
+    await click('Своё задание');
+    await type(field('Что сделать'), 'Рассказ о выходных');
+    await click('Задать');
+    await until(() => last('POST', '/homework').body.kind === 'task');
+    expect(last('POST', '/homework').body).toMatchObject({ title: 'Рассказ о выходных', due: addDays(dayKey(), 7) });
+    await click('Убрать задание «Articles»');
+    await until(() => last('DELETE', '/homework/3'));
+    expect(errors).toEqual([]);
+  });
+
   it('collects words from different tabs into a sheet, copies it and marks the lesson', async () => {
     await openStudent();
     await act(async () => { root.querySelector('.st-words input').click(); }); // weak
@@ -279,7 +340,7 @@ describe('«Ученики»', () => {
 
   it('assigns dictionary words and own ones with a comment, and takes them back', async () => {
     await openStudent();
-    await click('Назначения');
+    await click('Назначить слова');
     await until(() => text().includes('Добавлено в обучение'));
     await type(field('Найти в словаре'), 'подарок');
     await until(() => button('gift'));
@@ -298,6 +359,48 @@ describe('«Ученики»', () => {
 });
 
 // ---------------------------------------------------------------- the learner's side
+describe('<Homework/>', () => {
+  const url = '/api/homework';
+  const work = (more) => ({ id: '1', kind: 'topic', ref: 'ct/a5', title: 'ЦТ: A5. Артикли', note: 'Повтори географию', need: 2, due: null, created_at: '2026-12-01T10:00:00Z', done_at: null, count: 1, ok: 8, total: 10, ...more });
+  const show = () => act(async () => { render(<Homework />, root); });
+
+  it('words dates, progress and links', () => {
+    expect(dueOf({ due: '2026-12-25' }, '2026-12-25').text).toBe('Сдать сегодня');
+    expect(dueOf({ due: '2026-12-24' }, '2026-12-25')).toEqual({ text: 'Срок был 24 декабря', late: true });
+    expect(dueOf({ due: '2026-12-24', done_at: 'x' }, '2026-12-25').late).toBe(false);
+    expect(progressOf(work())).toBe('Сделано 1 из 2 наборов, верно 80%');
+    expect(progressOf(work({ need: 1 }))).toBe('Верно 80%');
+    expect(homeworkPath(work())).toBe('/exams/ct/a5?view=practice');
+    expect(homeworkPath({ kind: 'test', ref: 'ct/random' })).toBe('/exams/ct/test/random');
+    expect(homeworkPath({ kind: 'task', ref: '' })).toBeNull();
+  });
+
+  it('is empty when signed out and without a server', async () => {
+    routes[`GET ${url}`] = { items: [work()] };
+    await show();
+    expect(root.innerHTML).toBe('');
+    delete routes[`GET ${url}`];
+    store.setAuth({ token: 't', user: { id: 7, email: 'bo@example.com', name: 'Бо' } });
+    await until(() => calls.length);
+    expect(root.innerHTML).toBe('');
+  });
+
+  it('links to the work and lets the student tick off only a task in words', async () => {
+    routes[`GET ${url}`] = { items: [work(), work({ id: '2', kind: 'task', ref: '', title: 'Рассказ', note: '', count: 0, ok: 0, total: 0 })] };
+    routes[`POST ${url}/2`] = { ok: true };
+    store.setAuth({ token: 't', user: { id: 7, email: 'bo@example.com', name: 'Бо' } });
+    await show();
+    await until(() => text().includes('Домашнее задание'));
+    expect(root.querySelector('a.btn').getAttribute('href')).toBe('#/exams/ct/a5?view=practice');
+    expect(text()).toContain('Повтори географию');
+    await click('Сделано: Рассказ');
+    await until(() => text().includes('Сделано за неделю: 1'));
+    expect(last('POST', '/homework/2').body).toEqual({ done: true });
+    await click('Вернуть: Рассказ');
+    await until(() => !text().includes('Сделано за неделю'));
+  });
+});
+
 describe('<TeacherWords/>', () => {
   const url = '/api/teacher-words';
   const items = [

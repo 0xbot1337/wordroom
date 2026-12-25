@@ -29,7 +29,8 @@ export function StudentWordList({ words, picked, onToggle, empty }) {
             {w.weak && <Chip size="s" tone="warn">Слабое</Chip>}
             {w.hard && <Chip size="s" tone="bad">Трудное</Chip>}
             {w.fav && <Chip size="s">В избранном</Chip>}
-            {w.firstSeen && <small>Начато {formatDay(w.firstSeen)}</small>}
+            {w.waiting && <Chip size="s">Ещё не начато</Chip>}
+            {w.firstSeen && <small>{w.waiting ? 'Добавлено' : 'Начато'} {formatDay(w.firstSeen)}</small>}
             {w.lapses > 0 && <small>{countLabel(w.lapses, ['раз забыто', 'раза забыто', 'раз забыто'])}</small>}
             {w.fails > 0 && <small>{countLabel(w.fails, ['ошибка', 'ошибки', 'ошибок'])} за 90 дней</small>}
             {w.usedOn && <small>На уроке {formatDay(w.usedOn)}{w.times > 1 ? `, всего ${countLabel(w.times, ['раз', 'раза', 'раз'])}` : ''}</small>}

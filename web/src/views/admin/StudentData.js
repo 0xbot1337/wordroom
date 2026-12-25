@@ -23,6 +23,9 @@ export const getFolder = (id, folder) => api.get(url(`/${id}/folders/${folder}`)
 export const markLesson = (id, keys, date, used = true) => api.post(url(`/${id}/lesson`), { keys, date, used });
 export const getAssigned = (id) => api.get(url(`/${id}/assigned`));
 export const assignWords = (id, words, note) => api.post(url(`/${id}/assigned`), { words, note });
+export const getHomework = (id) => api.get(url(`/${id}/homework`));
+export const addHomework = (id, work) => api.post(url(`/${id}/homework`), work);
+export const removeHomework = (id, work) => api.del(url(`/${id}/homework/${work}`));
 export const unassignWord = (id, word) => api.del(url(`/${id}/assigned/${word}`));
 
 export const collectionOf = (key) => String(key).split(':')[0];

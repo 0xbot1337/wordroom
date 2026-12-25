@@ -1,7 +1,7 @@
 // Practice of one exam topic: choice of a set, all sets mixed or only the mistakes, and the run itself.
 // The answer and the explanation come right after every question.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { ArrowRight, Check, Lightbulb, ListChecks, Play, RotateCcw, Shuffle, Target } from 'lucide-preact';
+import { ArrowRight, Check, GraduationCap, Lightbulb, ListChecks, Play, RotateCcw, Shuffle, Target } from 'lucide-preact';
 import { Button, Card, Chip, ConfirmDialog, EmptyState, ProgressBar, SessionBar } from '../../components/index.js';
 import Report from '../../components/Report.jsx';
 import { useHotkeys } from '../../lib/hotkeys.js';
@@ -9,11 +9,12 @@ import { countLabel } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
 import { registerCloseRequest } from '../../lib/ui.js';
-import { LEVELS, isAnswered, isOpen, isRight, mistakeQuestions, mixQuestions, mixSize, needsSubmit, questionsOf } from './model.js';
+import { LEVELS, examSets, isAnswered, isOpen, isRight, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
 import { mistakes, percent, saveAnswer, saveSet, setResult } from './progress.js';
 import { AddressToggle, Beside, Feedback, Question, ReviewList, Txt } from './parts.jsx';
 
 export const QUESTIONS = ['вопрос', 'вопроса', 'вопросов'];
+const TASKS = ['задание', 'задания', 'заданий'];
 export const MISTAKES = ['ошибка', 'ошибки', 'ошибок'];
 
 export const practicePath = (exam, topic, run = '') => {
@@ -21,9 +22,11 @@ export const practicePath = (exam, topic, run = '') => {
   return `/exams/${exam}/${topic}?view=practice${q}`;
 };
 
-/** Which run the address asks for: 'mix' | 'mistakes' | 'set:<id>' | null (the list of sets). */
+const RUNS = { mix: 'Вперемешку', exam: 'Как на экзамене, случайные задания', mistakes: 'Мои ошибки' };
+
+/** Which run the address asks for: 'mix' | 'exam' (mix in the exam format) | 'mistakes' | 'set:<id>' | null (the list of sets). */
 export function runOf(query) {
-  if (query.run === 'mix' || query.run === 'mistakes') return query.run;
+  if (RUNS[query.run]) return query.run;
   return query.set ? `set:${query.set}` : null;
 }
 
@@ -32,15 +35,70 @@ export function runOf(query) {
 let draft = null;
 const draftKey = (exam, topic, run) => JSON.stringify([user.value?.id ?? 'guest', exam, topic, run]);
 
-const runTitle = (topic, run) => (run === 'mix' ? 'Вперемешку' : run === 'mistakes' ? 'Мои ошибки'
-  : topic.sets.find((s) => `set:${s.id}` === run)?.title ?? 'Набор');
+const runTitle = (topic, run) => RUNS[run] ?? topic.sets.find((s) => `set:${s.id}` === run)?.title ?? 'Набор';
 
 // ---------------------------------------------------------------- list of sets
+const count = (sets) => sets.reduce((n, s) => n + s.items.length, 0);
+
+function SetList({ id, title, exam, topic, sets }) {
+  const th = theory.value;
+  if (!sets.length) return null;
+  return (
+    <section class="exm-sets" aria-labelledby={id}>
+      <h2 id={id} class="section__title">{title}</h2>
+      <ul class="exm-sets__list">
+        {sets.map((s) => {
+          const r = setResult(th, exam.id, topic.id, s.id);
+          return (
+            <li key={s.id}>
+              <Card href={href(practicePath(exam.id, topic.id, `set:${s.id}`))} class="exm-set" padding="s">
+                <Txt as="span" class="exm-set__title" text={s.title} gloss={false} />
+                <span class="exm-set__meta">
+                  <span>{countLabel(s.items.length, QUESTIONS)}</span>
+                  {r && <span>Последний раз {r.ok} из {r.total}</span>}
+                </span>
+                {r && <Chip size="s" class="exm-set__best" tone={r.best >= 80 ? 'good' : r.best >= 50 ? 'warn' : 'bad'}>Лучший {r.best}%</Chip>}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+/** The main way in: tasks that look exactly like the exam, the next set that is not done yet. */
+function RealExam({ exam, topic, sets }) {
+  if (!sets.length) return null;
+  const done = sets.filter((s) => setResult(theory.value, exam.id, topic.id, s.id)).length;
+  const next = sets.find((s) => !setResult(theory.value, exam.id, topic.id, s.id));
+  const name = exam.short ?? 'экзамене';
+  const choice = sets[0].items.every((i) => i.type === 'choice');
+  const error = sets[0].items.every((i) => i.type === 'error');
+  return (
+    <Card class="exm-real" padding="l">
+      <h2 class="exm-real__title"><GraduationCap aria-hidden="true" /> Как на настоящем {name}</h2>
+      <p>
+        {choice ? 'Все задания с вариантами ответа, ' : error ? 'Предложения из пяти частей, ошибка в одной, ' : 'Ответ вписываешь сам, без вариантов, '}
+        в том же виде, что в тесте. В базе {countLabel(count(sets), TASKS)}.
+      </p>
+      <ProgressBar value={done} max={sets.length} size="s" tone="good" label="Пройдено наборов в формате экзамена" valueText={`${done} из ${sets.length}`} />
+      <p class="muted">Наборы: {done} из {sets.length}</p>
+      <div class="exm-buttons">
+        <Button size="l" icon={Play} href={href(practicePath(exam.id, topic.id, next ? `set:${next.id}` : 'exam'))}>{done && next ? 'Решать дальше' : `Решать как на ${name}`}</Button>
+        {next && <Button size="l" variant="secondary" icon={Shuffle} href={href(practicePath(exam.id, topic.id, 'exam'))}>Случайные задания</Button>}
+      </div>
+    </Card>
+  );
+}
+
 export function PracticeHome({ exam, topic }) {
   const th = theory.value;
   const wrong = mistakeQuestions(topic.sets, mistakes(th, exam.id, topic.id)).length;
-  const total = topic.sets.reduce((n, s) => n + s.items.length, 0);
-  const open = draft && topic.sets.length && ['mix', 'mistakes', ...topic.sets.map((s) => `set:${s.id}`)]
+  const real = examSets(topic.sets);
+  const own = ownSets(topic.sets);
+  const total = count(own);
+  const open = draft && topic.sets.length && [...Object.keys(RUNS), ...topic.sets.map((s) => `set:${s.id}`)]
     .find((r) => draftKey(exam.id, topic.id, r) === draft.key);
   if (!topic.sets.length) {
     return <EmptyState icon={ListChecks} title="Набор заданий ещё готовится" text="Пока прочитай теорию и разборы: они уже на месте." action={<Button href={href(`/exams/${exam.id}/${topic.id}`)}>К теории</Button>} />;
@@ -54,13 +112,14 @@ export function PracticeHome({ exam, topic }) {
         </Card>
       )}
       <AddressToggle texts={topic.sets.map((s) => s.instruction)} />
+      <RealExam exam={exam} topic={topic} sets={real} />
 
       <div class="exm-modes">
-        <Card class="exm-mode" padding="m">
+        {own.length > 0 && <Card class="exm-mode" padding="m">
           <h2 class="exm-mode__title"><Shuffle aria-hidden="true" /> Вперемешку</h2>
-          <p class="muted">{total > mixSize(topic.sets) ? `Около ${mixSize(topic.sets)} случайных вопросов из всех наборов. Каждый раз новые.` : `Все вопросы темы в случайном порядке: ${total}.`}</p>
+          <p class="muted">{total > mixSize(own) ? `Около ${mixSize(own)} случайных вопросов ${real.length ? 'из упражнений и тренировок' : 'из всех наборов'}. Каждый раз новые.` : `Все вопросы темы в случайном порядке: ${total}.`}</p>
           <Button variant="secondary" href={href(practicePath(exam.id, topic.id, 'mix'))} icon={Play}>Начать</Button>
-        </Card>
+        </Card>}
         <Card class="exm-mode" padding="m">
           <h2 class="exm-mode__title"><Target aria-hidden="true" /> Мои ошибки</h2>
           <p class="muted">{wrong ? `${countLabel(wrong, QUESTIONS)} с неверным ответом. Ответь верно, и вопрос уйдёт из списка.` : 'Ошибок пока нет. Сюда попадут вопросы, на которые ты ответишь неверно.'}</p>
@@ -68,33 +127,18 @@ export function PracticeHome({ exam, topic }) {
         </Card>
       </div>
 
-      <section class="exm-sets" aria-labelledby="exm-sets-h">
-        <h2 id="exm-sets-h" class="section__title">Наборы</h2>
-        <ul class="exm-sets__list">
-          {topic.sets.map((s) => {
-            const r = setResult(th, exam.id, topic.id, s.id);
-            return (
-              <li key={s.id}>
-                <Card href={href(practicePath(exam.id, topic.id, `set:${s.id}`))} class="exm-set" padding="s">
-                  <Txt as="span" class="exm-set__title" text={s.title} gloss={false} />
-                  <span class="exm-set__meta">
-                    <span>{countLabel(s.items.length, QUESTIONS)}</span>
-                    {r && <span>Последний раз {r.ok} из {r.total}</span>}
-                  </span>
-                  {r && <Chip size="s" class="exm-set__best" tone={r.best >= 80 ? 'good' : r.best >= 50 ? 'warn' : 'bad'}>Лучший {r.best}%</Chip>}
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+      <SetList id="exm-sets-h" title={real.length ? 'Упражнения и тренировки' : 'Наборы'} exam={exam} topic={topic} sets={own} />
+      <SetList id="exm-real-h" title={`Наборы «Как на ${exam.short ?? 'экзамене'}»`} exam={exam} topic={topic} sets={real} />
     </div>
   );
 }
 
 // ---------------------------------------------------------------- run
 function buildQuestions(exam, topic, run) {
-  if (run === 'mix') return mixQuestions(topic.sets, { size: mixSize(topic.sets) });
+  if (run === 'mix' || run === 'exam') {
+    const sets = run === 'exam' ? examSets(topic.sets) : ownSets(topic.sets);
+    return mixQuestions(sets, { size: mixSize(sets) });
+  }
   if (run === 'mistakes') return mistakeQuestions(topic.sets, mistakes(theory.peek(), exam, topic.id));
   return questionsOf(topic.sets.find((s) => `set:${s.id}` === run));
 }
@@ -243,9 +287,10 @@ function Summary({ exam, topic, run, st, onRestart }) {
   const wrong = seen.filter((q) => !st.marks[q.id]);
   const ok = seen.length - wrong.length;
   const left = mistakeQuestions(topic.sets, mistakes(theory.value, exam.id, topic.id)).length;
-  const ix = topic.sets.findIndex((s) => `set:${s.id}` === run);
-  const following = ix >= 0 ? topic.sets[ix + 1] : null;
-  const best = ix >= 0 ? setResult(theory.value, exam.id, topic.id, topic.sets[ix].id)?.best : null;
+  const set = topic.sets.find((s) => `set:${s.id}` === run);
+  const same = set ? (set.exam ? examSets : ownSets)(topic.sets) : [];
+  const following = set ? same[same.indexOf(set) + 1] : null; // exam sets go on with exam sets
+  const best = set ? setResult(theory.value, exam.id, topic.id, set.id)?.best : null;
   const title = useRef(null);
   useEffect(() => { window.scrollTo?.(0, 0); title.current?.focus({ preventScroll: true }); }, []);
   return (
@@ -259,7 +304,7 @@ function Summary({ exam, topic, run, st, onRestart }) {
         <div class="exm-buttons">
           {following && <Button href={href(practicePath(exam.id, topic.id, `set:${following.id}`))} iconRight={ArrowRight}>Следующий набор</Button>}
           {left > 0 && run !== 'mistakes' && <Button variant={following ? 'secondary' : 'primary'} icon={Target} href={href(practicePath(exam.id, topic.id, 'mistakes'))}>Мои ошибки ({left})</Button>}
-          {(run !== 'mistakes' || left > 0) && <Button variant="secondary" icon={RotateCcw} onClick={onRestart}>{run === 'mix' ? 'Ещё вопросы' : 'Ещё раз'}</Button>}
+          {(run !== 'mistakes' || left > 0) && <Button variant="secondary" icon={RotateCcw} onClick={onRestart}>{run === 'mix' || run === 'exam' ? 'Ещё вопросы' : 'Ещё раз'}</Button>}
           <Button variant="ghost" href={href(practicePath(exam.id, topic.id))}>К наборам</Button>
         </div>
       </Card>

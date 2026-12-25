@@ -4,6 +4,7 @@
 import { useMemo } from 'preact/hooks';
 import { ArrowRight, BookOpen, CalendarCheck, Flame, GraduationCap, Play, Repeat, ScrollText } from 'lucide-preact';
 import { Button, Card, ProgressBar, ProgressRing, cx } from '../../components/index.js';
+import { Homework } from '../../components/Homework.jsx';
 import { TeacherWords } from '../../components/TeacherWords.jsx';
 import { api } from '../../lib/api.js';
 import { getExamsIndex, getLessonsIndex } from '../../lib/data.js';
@@ -144,6 +145,7 @@ export function Overview({ act, now }) {
   }).filter((a) => english || a.id === 'words');
   return (
     <div class="stack cab-overview">
+      <Homework />
       <TeacherWords />
       {isGerman && germanCard}
       {english && (

@@ -1,5 +1,6 @@
 // «/exams/:exam/test/:test»: a full test on time. Intro → run (kept on this device, see run.js) → result and
 // the review of every answer (?view=result). Gloss, hints and translations are off while the test runs.
+// «…/test/random» puts a new test together from the bank at every start; the run keeps its seed.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, ArrowRight, Flag, LayoutGrid, Play, RotateCcw, Timer as TimerIcon, TriangleAlert, X } from 'lucide-preact';
 import { Button, Card, ConfirmDialog, Dialog, IconButton, Segmented, cx } from '../../components/index.js';
@@ -11,8 +12,8 @@ import { MINUTE_FORMS, countLabel, plural } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory } from '../../lib/store.js';
 import { pageTitle, registerCloseRequest } from '../../lib/ui.js';
-import { CODE, allQuestions, decimal, formatTimer, gradeTest, isAnswered, needsSubmit, outOf, pointsOf, scaleTop, scoreText } from './model.js';
-import { saveTest, testResult } from './progress.js';
+import { CODE, RANDOM, allQuestions, decimal, formatTimer, gradeTest, hasVariant, isAnswered, needsSubmit, outOf, pointsOf, randomTest, scaleTop, scoreText } from './model.js';
+import { saveAnswer, saveTest, testResult } from './progress.js';
 import { AddressToggle, Back, Beside, Question, ReviewList, Txt, pageState, useExam } from './parts.jsx';
 import { QUESTIONS } from './Practice.jsx';
 import { clearRun, newRun, readRun, runKey, runState, timeLeft, writeRun } from './run.js';
@@ -47,7 +48,7 @@ function Intro({ exam, test, run, onStart }) {
         </ul>
         <AddressToggle texts={[...test.sections.map((s) => s.instruction), ...questions.map((q) => q.item.q)]} />
         <div class="exm-buttons">
-          <Button size="l" icon={Play} onClick={onStart}>Начать тест</Button>
+          <Button size="l" icon={Play} onClick={onStart}>{test.id === RANDOM.id && run?.doneAt ? 'Начать новый вариант' : 'Начать тест'}</Button>
           {run?.doneAt && <Button size="l" variant="secondary" href={href(`/exams/${exam.id}/test/${test.id}?view=result`)}>Разбор прошлой попытки</Button>}
         </div>
         {run?.doneAt && <p class="muted">Новая попытка заменит этот разбор. Результаты останутся в истории.</p>}
@@ -287,7 +288,7 @@ function Result({ exam, test, run }) {
         {g.scaled != null && <p class="muted">Балл пересчитан приблизительно. На настоящем экзамене шкала может отличаться.</p>}
         <div class="exm-buttons">
           <Button href={href(`/exams/${exam.id}`)}>К экзамену</Button>
-          <Button variant="secondary" icon={RotateCcw} href={href(`/exams/${exam.id}/test/${test.id}`)}>Пройти ещё раз</Button>
+          <Button variant="secondary" icon={RotateCcw} href={href(`/exams/${exam.id}/test/${test.id}`)}>{test.id === RANDOM.id ? 'Новый вариант' : 'Пройти ещё раз'}</Button>
         </div>
       </Card>
 
@@ -339,10 +340,16 @@ function Result({ exam, test, run }) {
 }
 
 // ---------------------------------------------------------------- page
-function TestPage({ exam, test, view, back }) {
-  const key = runKey(exam.id, test.id);
-  const path = `/exams/${exam.id}/test/${test.id}`;
+const newSeed = () => Math.random().toString(36).slice(2, 10);
+
+/** `test`: the file of a fixed test; `topics`: files of the topics a random variant is made of. */
+function TestPage({ exam, test: fixed, topics, view, back }) {
+  const id = fixed?.id ?? RANDOM.id;
+  const key = runKey(exam.id, id);
+  const path = `/exams/${exam.id}/test/${id}`;
   const [run, setRun] = useState(() => readRun(key));
+  const [seed] = useState(newSeed); // for the page before the start
+  const test = useMemo(() => fixed ?? randomTest(exam, topics, run?.seed ?? seed), [fixed, topics, run?.seed, seed]);
   const [kept, setKept] = useState(true);
   // Time that ran out while the page was closed is a question to the learner; in an open test it submits.
   const [stale, setStale] = useState(() => runState(run) === 'expired');
@@ -368,10 +375,16 @@ function TestPage({ exam, test, view, back }) {
     if (g.answered) {
       const minutes = Math.max(1, Math.round((doneAt - cur.startedAt) / 60_000));
       updateTheory((t) => saveTest(t, exam.id, test.id, { points: g.points, max: g.max, scaled: g.scaled, minutes }, doneAt));
+      // Questions of a random variant live in the topics, so its mistakes go to «Мои ошибки» of each topic.
+      if (!fixed) {
+        for (const q of allQuestions(test.sections)) {
+          if (isAnswered(q.item, cur.answers[q.id])) updateTheory((t) => saveAnswer(t, exam.id, q.topic, q.id.slice(q.topic.length + 1), g.marks[q.id], doneAt));
+        }
+      }
     }
     navigate(`${path}?view=result`, { replace: true });
   };
-  const start = () => { save(newRun(test.minutes)); setStale(false); if (view) navigate(path, { replace: true }); };
+  const start = () => { save({ ...newRun(test.minutes), ...(fixed ? {} : { seed: newSeed() }) }); setStale(false); if (view) navigate(path, { replace: true }); };
   const drop = () => { clearRun(key); show(null); navigate(`/exams/${exam.id}`); };
 
   if (run && !run.doneAt && !stale) {
@@ -394,8 +407,12 @@ function TestPage({ exam, test, view, back }) {
 export default function ExamTest({ params = {}, query = {} }) {
   const { exam: examId, test: testId } = params;
   const idx = useExam(examId);
-  const entry = idx.exam?.tests?.find((t) => t.id === testId) ?? null;
-  const file = useAsync(() => (entry ? getLessonFile(entry.file) : null), [entry?.file]);
+  const random = testId === RANDOM.id && hasVariant(idx.exam);
+  const entry = random ? RANDOM : idx.exam?.tests?.find((t) => t.id === testId) ?? null;
+  const file = useAsync(
+    () => (random ? Promise.all(idx.exam.topics.map((t) => getLessonFile(t.file))) : entry ? getLessonFile(entry.file) : null),
+    [random, entry?.file],
+  );
   useEffect(() => {
     if (!entry) return undefined;
     pageTitle.value = entry.title;
@@ -407,5 +424,5 @@ export default function ExamTest({ params = {}, query = {} }) {
     back, idx, file, found: entry, title: 'Такого теста нет', text: 'Возможно, ссылка устарела. Выбери тест на странице экзамена.',
     to, action: idx.exam ? 'К экзамену' : 'К списку экзаменов',
   });
-  return state ?? <TestPage key={runKey(examId, testId)} exam={idx.exam} test={file.data} view={query.view} back={back} />;
+  return state ?? <TestPage key={runKey(examId, testId)} exam={idx.exam} test={random ? null : file.data} topics={random ? file.data : null} view={query.view} back={back} />;
 }

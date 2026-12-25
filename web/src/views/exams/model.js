@@ -166,6 +166,59 @@ export function mixQuestions(sets, { size = MIX_SIZE, rng = Math.random } = {}) 
   return out;
 }
 
+/** Sets in the exact format of the exam (content/exams/README.md, bank), and all the others. */
+export const examSets = (sets) => (sets ?? []).filter((s) => s.exam);
+export const ownSets = (sets) => (sets ?? []).filter((s) => !s.exam);
+
+/** Repeatable random numbers 0…1 from a text seed. */
+export function seeded(seed) {
+  let h = 1779033703;
+  for (const c of String(seed)) h = Math.imul(h ^ c.codePointAt(0), 3432918353) >>> 0;
+  return () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * A full test put together from the sets in the exam format, always the same for one seed. Every row of
+ * exam.structure takes `count` questions: a whole text, a whole set when it is as long as the task (a story of ten
+ * lines), or single questions from different sets. Ids carry the topic: «a5:exam-1-1-3».
+ */
+export function randomTest(exam, topics, seed) {
+  const rng = seeded(seed);
+  const sections = [];
+  for (const row of exam.structure ?? []) {
+    const topic = topics.find((t) => t.id === row.topic);
+    const sets = examSets(topic?.sets);
+    if (!sets.length) continue;
+    const texts = sets.flatMap((s) => Object.keys(s.passages ?? {}).map((p) => ({ set: s, items: s.items.filter((i) => i.passage === p) })))
+      .filter((b) => b.items.length === row.count);
+    const whole = sets.filter((s) => !s.passages && s.items.length === row.count);
+    let items; let from = sets[0];
+    if (texts.length || whole.length) {
+      const b = shuffle(texts.length ? texts : whole.map((s) => ({ set: s, items: s.items })), rng)[0];
+      items = b.items; from = b.set;
+    } else {
+      items = shuffle(sets, rng).slice(0, row.count).map((s) => s.items[Math.floor(rng() * s.items.length)]);
+    }
+    const [, letterOf, first] = /^([A-ZА-Я])(\d+)/.exec(row.tasks) ?? [null, '', '1'];
+    sections.push({
+      title: row.tasks, topic: row.topic, instruction: from.instruction, passages: from.passages ?? {},
+      items: items.map((item, i) => ({ ...item, id: `${row.topic}:${item.id}`, no: `${letterOf}${Number(first) + i}`, points: row.points })),
+    });
+  }
+  return { ...RANDOM, minutes: exam.variant.minutes, scale: exam.variant.scale, sections };
+}
+/** A random variant needs its settings and every task of the exam in the bank. */
+export const hasVariant = (exam) => Boolean(exam?.variant) && exam.structure.every((r) => exam.topics.find((t) => t.id === r.topic)?.sets?.some((s) => s.exam));
+
+export const RANDOM = {
+  id: 'random', title: 'Случайный вариант', summary: 'Каждый раз новый вариант из базы заданий: тот же порядок, баллы и время, что на экзамене.',
+};
+
 /** Questions answered wrongly before, in the order of the sets. */
 export function mistakeQuestions(sets, ids) {
   const want = new Set(ids);

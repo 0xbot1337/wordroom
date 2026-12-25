@@ -9,7 +9,7 @@ import {
   LIMITS, examSummary, mergeExams, mistakes, sameExams, saveAnswer, saveSet, saveTest, setResult, testResult, topicSummary,
 } from '../src/views/exams/progress.js';
 import {
-  MIX_SIZE, address, allQuestions, answerText, formatTimer, gapNumber, gradeTest, groupTheory, hasAddress, isAnswered, isRight, mixQuestions, orderPieces, outOf, scaleScore, segments, taskLabel, taskName, topicGroups,
+  MIX_SIZE, address, allQuestions, answerText, formatTimer, gapNumber, gradeTest, groupTheory, hasAddress, hasVariant, isAnswered, isRight, mixQuestions, orderPieces, outOf, randomTest, scaleScore, segments, taskLabel, taskName, topicGroups,
 } from '../src/views/exams/model.js';
 import { clearRun, newRun, readRun, runKey, runState, timeLeft, writeRun } from '../src/views/exams/run.js';
 import Exams from '../src/views/exams/Exams.jsx';
@@ -401,6 +401,29 @@ describe('exam practice', () => {
     expect(byText('.exm-mode', 'Мои ошибки').querySelector('a')).toBeNull();
   });
 
+  it('leads to the sets in the exam format first and goes on with them', async () => {
+    const real = (n) => ({ id: `exam-1-${n}`, exam: true, title: `Как на ЦТ ${n}`, instruction: 'Выбери один вариант.', items: [{ id: `exam-1-${n}-1`, type: 'choice', q: `He ___ ${n}.`, options: ['is', 'are'], answer: 0, why: 'После he нужно is.' }] });
+    const files = structuredClone(FILES);
+    const topic = Object.keys(files).find((k) => files[k]?.sets && files[k]?.theory);
+    files[topic].sets.push(real(1), real(2));
+    useFiles(files);
+    mount(ExamTopic, props());
+    await until(() => $('.exm-real'));
+    expect($('.exm-real').textContent).toContain('с вариантами ответа');
+    expect($('.exm-real a').getAttribute('href')).toBe('#/exams/demo/a1-a4?view=practice&set=exam-1-1');
+    expect(byText('.exm-mode', 'Вперемешку').textContent).toContain('5');
+    remount(ExamTopic, props({ set: 'exam-1-1' }));
+    await until(() => $('.exm-question'));
+    await press('.exm-question button, .exm-question label', 'is');
+    await press('button', 'Показать итог');
+    expect(byText('a', 'Следующий набор').getAttribute('href')).toBe('#/exams/demo/a1-a4?view=practice&set=exam-1-2');
+    remount(ExamTopic, props());
+    await until(() => $('.exm-real'));
+    expect($('.exm-real a').getAttribute('href')).toBe('#/exams/demo/a1-a4?view=practice&set=exam-1-2');
+    expect($('.exm-real a').textContent).toContain('Решать дальше');
+    useFiles(FILES);
+  });
+
   it('switches instructions to «вы»', async () => {
     mount(ExamTopic, props());
     await until(() => $('.exm-address'));
@@ -767,6 +790,28 @@ describe('exam content in the repository', () => {
         for (const k of keysOf(item)) expect(isRight(item, k), `${name} ${id}`).toBe(true);
       }
     }
+  });
+
+  it('a random CT variant is a whole exam, repeats for its seed and differs from the next one', () => {
+    const ct = exams.find((e) => e.id === 'ct');
+    expect(hasVariant(ct)).toBe(true);
+    const topics = ct.topics.map((t) => files[t.file]);
+    const ids = new Set();
+    for (const seed of ['a', 'b', 'c', 'd', 'e', 'f']) {
+      const test = randomTest(ct, topics, seed);
+      const qs = allQuestions(test.sections);
+      expect(qs.map((q) => q.no)).toEqual([...Array.from({ length: 18 }, (_, i) => `A${i + 1}`), ...Array.from({ length: 22 }, (_, i) => `B${i + 1}`)]);
+      expect(new Set(qs.map((q) => q.id)).size).toBe(40);
+      expect(gradeTest(test, {}).max).toBe(62);
+      // Part A is answered by choice only; a question about a text brings its text.
+      for (const q of qs) {
+        expect(q.item.type === 'write', q.no).toBe(q.no.startsWith('B'));
+        expect(Boolean(q.passage), q.no).toBe(['a1-a4', 'a9-a12', 'a15-a18', 'b4-b8', 'b19-b22'].includes(q.topic));
+      }
+      ids.add(qs.map((q) => q.id).join());
+    }
+    expect(randomTest(ct, topics, 'a')).toEqual(randomTest(ct, topics, 'a'));
+    expect(ids.size).toBe(6);
   });
 
   it('every exam, topic and test opens', async () => {

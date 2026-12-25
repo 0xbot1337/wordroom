@@ -6,6 +6,7 @@ import { getExamsIndex, getLessonsIndex } from '../../lib/data.js';
 import { COLLECTIONS, DAY_FORMS, REVIEW_FORMS, WORD_FORMS, countLabel, formatNumber } from '../../lib/labels.js';
 import { goals } from '../path/plan.js';
 import { BarChart } from '../stats/BarChart.jsx';
+import { ExamMistakes, GrammarRouteBlock, SinceLesson } from './StudentProgress.jsx';
 import { StudentWordList } from './StudentWordList.jsx';
 
 const PARTS = { ...COLLECTIONS, custom: 'Свои слова', de: 'Немецкий курс' };
@@ -25,13 +26,14 @@ function useTitles() {
       for (const l of [...(lessons.value?.grammar ?? []), ...(lessons.value?.speaking ?? [])]) map.set(l.id, l.title);
       for (const e of exams.value?.exams ?? []) {
         map.set(e.id, e.title);
+        map.set(`${e.id}/random`, 'Случайный вариант');
         for (const t of [...(e.topics ?? []), ...(e.tests ?? [])]) map.set(`${e.id}/${t.id}`, t.title);
       }
       setTitles(map);
     });
     return () => { live = false; };
   }, []);
-  return (id, exam = '') => titles.get(exam ? `${exam}/${id}` : id) || id;
+  return (id, exam = '') => String(titles.get(exam ? `${exam}/${id}` : id) || id).replace(/\*+/g, '');
 }
 
 function Table({ caption, head, rows }) {
@@ -81,6 +83,8 @@ export function StudentOverview({ data, weak, picked, onToggle }) {
         {facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
       </dl>
 
+      <SinceLesson data={data} title={title} />
+
       <section class="panel st-block">
         <h4>Занятия за 90 дней</h4>
         <p>
@@ -116,6 +120,8 @@ export function StudentOverview({ data, weak, picked, onToggle }) {
         {data.speaking.length > 0 && <p>Темы для разговора: {data.speaking.map((s) => title(s.id)).join(', ')}.</p>}
       </section>
 
+      <GrammarRouteBlock route={data.route} />
+
       {data.exams.map((exam) => (
         <section class="panel st-block" key={exam.id}>
           <h4>{title(exam.id)}</h4>
@@ -131,6 +137,7 @@ export function StudentOverview({ data, weak, picked, onToggle }) {
               rows={exam.topics.map((t) => [t.id, title(t.id, exam.id), t.sets, t.average === null ? '' : `${t.average}%`, t.mistakes, day(t.at)])}
             />
           )}
+          {exam.topics.map((t) => <ExamMistakes key={t.id} exam={exam.id} topic={t} title={title(t.id, exam.id)} />)}
         </section>
       ))}
       {!data.exams.length && <p>Результатов экзаменов пока нет.</p>}

@@ -47,6 +47,12 @@ Common: `id` (unique in the file), `q`, `why` (Russian explanation of the answer
 A listening passage has `audio`: `[{ "who": "Woman", "voice": "f", "text": "…" }]` (voice `f` or `m`, one entry per turn or paragraph). The site
 reads it with device voices and shows the text only after the answers. `text` / `table` beside `audio` are visible (a form, notes, options).
 
+## bank/<id>.json
+`{ "id": "a5", "exam": "ct", "sets": [{ "id": "exam-1-1", "exam": true, … }] }`: sets that look exactly like the exam (same as `sets` of a topic).
+They are added to the topic when published. «Как на настоящем ЦТ» in the practice runs only them, and a random variant is put together from
+them when `exam.json` has `"variant": { "minutes": 120, "scale": [[0, 0], [62, 100]] }` (counts and points come from `structure`).
+The files are built by `node pipeline/src/exam-bank.js build` from drafts; the tool shuffles the options and refuses repeats.
+
 ## tests/<id>.json
 ```json
 { "id": "test-1", "exam": "ct", "title": "Вариант 1", "minutes": 120,

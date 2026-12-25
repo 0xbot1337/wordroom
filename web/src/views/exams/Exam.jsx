@@ -6,7 +6,7 @@ import { MINUTE_FORMS, countLabel } from '../../lib/labels.js';
 import { href } from '../../lib/router.js';
 import { theory } from '../../lib/store.js';
 import { pageTitle } from '../../lib/ui.js';
-import { CODE, scoreText, topicGroups } from './model.js';
+import { CODE, RANDOM, hasVariant, scoreText, topicGroups } from './model.js';
 import { testResult, topicSummary } from './progress.js';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
 import { MISTAKES, QUESTIONS } from './Practice.jsx';
@@ -83,7 +83,7 @@ function TestCard({ exam, test }) {
       </p>
       <p>{best ? <>Лучший результат: <strong>{scoreText(best)}</strong></> : <span class="muted">Результата пока нет.</span>}</p>
       <Button variant={active ? 'primary' : 'secondary'} href={href(`/exams/${exam.id}/test/${test.id}`)}>
-        {active ? `Продолжить, осталось ${Math.ceil(timeLeft(run) / 60_000)} мин` : best ? 'Открыть ещё раз' : 'Открыть тест'}
+        {active ? `Продолжить, осталось ${Math.ceil(timeLeft(run) / 60_000)} мин` : test.id === RANDOM.id ? 'Собрать вариант' : best ? 'Открыть ещё раз' : 'Открыть тест'}
       </Button>
     </Card>
   );
@@ -104,6 +104,9 @@ export default function Exam({ params = {} }) {
   });
   if (state) return state;
   const groups = topicGroups(exam.topics);
+  const tests = hasVariant(exam)
+    ? [{ ...RANDOM, minutes: exam.variant.minutes, items: exam.structure.reduce((n, r) => n + r.count, 0) }, ...exam.tests]
+    : exam.tests;
 
   return (
     <div class="page exm-page">
@@ -136,11 +139,11 @@ export default function Exam({ params = {} }) {
         </section>
       )}
 
-      {exam.tests.length > 0 && (
+      {tests.length > 0 && (
         <section class="section" aria-labelledby="exm-tests">
           <h2 id="exm-tests" class="section__title">Полные тесты</h2>
           <p class="muted">Все задания подряд и таймер, как на экзамене. Подсказки и переводы во время теста выключены, разбор откроется после сдачи.</p>
-          <div class="exm-grid">{exam.tests.map((t) => <TestCard key={t.id} exam={exam} test={t} />)}</div>
+          <div class="exm-grid">{tests.map((t) => <TestCard key={t.id} exam={exam} test={t} />)}</div>
         </section>
       )}
 
