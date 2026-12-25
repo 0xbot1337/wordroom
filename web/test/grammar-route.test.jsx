@@ -49,6 +49,17 @@ describe('«Разбор ошибок» of the daily lesson', () => {
     expect(theory.value.path.history).toMatchObject([{ kind: 'fix', score: null }]);
   });
 
+  it('takes turns with the drills while a topic of «Моя практика» has mistakes', async () => {
+    const route = { level: 'A1', steps: { '01.1.A1': [1, '2026-01-01', 6, 6] } };
+    updateTheory({ path: { errors: { article: 3 } }, route });
+    await block();
+    expect(root.textContent).toContain('Артикли');
+    await act(() => render(null, root));
+    updateTheory({ path: { errors: { article: 3 }, counts: { fix: 1 } }, route });
+    await block();
+    expect(root.textContent).toContain('Проверка пройденного');
+  });
+
   it('practises the last failed step without closing it, and keeps the drills when there is nothing to check', async () => {
     updateTheory({ path: {}, route: { level: 'A1', steps: { '01.1.A1': [0, '2099-01-01', 1, 6] } } });
     await block();

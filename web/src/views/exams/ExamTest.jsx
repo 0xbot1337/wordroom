@@ -376,7 +376,7 @@ function TestPage({ exam, test: fixed, topics, view, back }) {
     if (g.answered) {
       const minutes = Math.max(1, Math.round((doneAt - cur.startedAt) / 60_000));
       updateTheory((t) => saveTest(t, exam.id, test.id, { points: g.points, max: g.max, scaled: g.scaled, minutes }, doneAt));
-      recordActivity(Math.min(doneAt - cur.startedAt, g.answered * 3 * 60_000), { goal: g.answered >= 5, kind: 'exam' });
+      recordActivity(Math.min(doneAt - cur.startedAt, g.answered * 3 * 60_000), { goal: g.answered >= 5, kind: g.answered >= 5 ? 'exam' : null });
       // Mistakes go to «Мои ошибки» of each topic. Questions of a random variant live in the topics themselves.
       for (const q of allQuestions(test.sections)) {
         if (!isAnswered(q.item, cur.answers[q.id]) || !exam.topics.some((t) => t.id === q.topic)) continue;

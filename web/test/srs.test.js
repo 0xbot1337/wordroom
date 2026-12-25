@@ -135,7 +135,12 @@ describe('applyRating', () => {
     // The flag goes away when the word holds for more than three weeks; one set by hand stays.
     const strong = { ...patch.card, state: 2, stability: 40, last_review: '2026-11-07T09:00:00.000Z', due: '2026-12-07T00:00:00.000Z' };
     expect(applyRating({ ...patch, card: strong }, Rating.Good, NOW).patch).toMatchObject({ hard: false, hardAuto: false });
-    expect(applyRating({ status: 'review', hard: true, card: strong }, Rating.Good, NOW).patch.hard).toBe(true);
+    expect(applyRating({ status: 'review', hard: true, hardAuto: false, card: strong }, Rating.Good, NOW).patch.hard).toBe(true);
+    // A flag without the mark: automatic when the lapses or the old site's mistakes explain it, otherwise by hand.
+    const calm = { ...strong, lapses: 1 };
+    expect(applyRating({ status: 'review', hard: true, card: strong }, Rating.Good, NOW).patch).toMatchObject({ hard: false, hardAuto: false });
+    expect(applyRating({ status: 'review', hard: true, legacy: { mistakes: 2 }, card: calm }, Rating.Good, NOW).patch.hard).toBe(false);
+    expect(applyRating({ status: 'review', hard: true, card: calm }, Rating.Good, NOW).patch.hard).toBe(true);
   });
 });
 

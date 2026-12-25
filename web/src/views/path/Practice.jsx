@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { Button, Card, GlossText, AudioButton } from '../../components/index.js';
 import { settings, theory, progress, reviews, updateTheory, lessonDraft, saveLesson } from '../../lib/store.js';
 import { useHotkeys } from '../../lib/hotkeys.js';
@@ -188,6 +188,16 @@ function Practice({kind,finish,quiet,topic,picked,block,patch}){
   </section>;
 }
 
+/**
+ * «Разбор ошибок» checks the route; topics with mistakes on «Моя практика» need the short drills, which clear them,
+ * so the two take turns.
+ */
+function checksRoute(){
+  const {route,path}=theory.peek();
+  const trouble=Object.entries(path?.errors??{}).some(([k,n])=>n>0 && drills[k]);
+  return Boolean(route?.level) && !(trouble && (path.counts?.fix||0)%2===0);
+}
+
 /** «Разбор ошибок» from the grammar route; the short drills stay for everyone else and when the file does not load. */
 function RouteBlock(props){
   const {data,error}=useAsync(()=>import('./RouteChecks.jsx'),[]);
@@ -222,9 +232,10 @@ export function Activities({tasks,quiet=false,onDone,topic,picked,resumeId}){
   };
   const patch=change=>setState(prev=>({...prev,block:{...prev.block,...change}}));
   useEffect(()=>{if(silent && kind==='sound')move();},[silent,kind]);
+  // Chosen once per task: the counters change when the block ends.
+  const Block=useMemo(()=>kind==='fix' && !topic && !block.doc && checksRoute()?RouteBlock:Practice,[idx]);
   if(!kind)return <Card class="path-stack"><h2>Практика завершена</h2><p>{result}</p><Button onClick={onDone}>Продолжить</Button></Card>;
   if(silent && kind==='sound')return null;
-  const Block=kind==='fix' && !topic && !block.doc && theory.peek().route?.level?RouteBlock:Practice;
   return <Card class="path-stack">
     <div class="row"><b>{names[kind]} · {duration[kind]} мин</b>
       {!silent && <button class="path-link" onClick={()=>{

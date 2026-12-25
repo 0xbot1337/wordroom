@@ -15,6 +15,7 @@ import { clearRun, newRun, readRun, runKey, runState, timeLeft, writeRun } from 
 import Exams from '../src/views/exams/Exams.jsx';
 import Exam from '../src/views/exams/Exam.jsx';
 import ExamTopic from '../src/views/exams/ExamTopic.jsx';
+import { stepView } from '../src/views/exams/ExamPlan.jsx';
 import ExamTest from '../src/views/exams/ExamTest.jsx';
 import GrammarLesson from '../src/views/grammar/GrammarLesson.jsx';
 import { buildExams } from '../../pipeline/src/exams.js';
@@ -488,6 +489,53 @@ describe('exam practice', () => {
     await until(() => root.textContent.includes('Ошибок не осталось'));
   });
 
+  it('keeps a run of mistakes from two tests in place while they get corrected', async () => {
+    const second = { ...structuredClone(TEST), id: 'test-2', title: 'Полный тест 2' };
+    const index = structuredClone(EXAMS);
+    index.exams[0].tests.push({ ...index.exams[0].tests[0], id: 'test-2', title: second.title, file: 'exams/test-2.json' });
+    useFiles({ ...FILES, 'exams/index.json': index, 'exams/test-2.json': second });
+    for (const id of ['test:test-1:t1-a1', 'test:test-2:t1-a1']) store.updateTheory((t) => saveAnswer(t, 'demo', 'a1-a4', id, false, NOW));
+    mount(ExamTopic, props({ run: 'mistakes' }));
+    await until(() => $('.exm-opt'));
+    const run = $('.exm-question');
+    await press('.exm-opt', 'miss');
+    await tick(60);
+    expect(mistakes(store.theory.value, 'demo', 'a1-a4')).toHaveLength(1);
+    expect($('.exm-question')).toBe(run); // neither a skeleton nor a new run
+    expect($('.exm-fb').textContent).toContain('Верно');
+    await press('button', 'Дальше');
+    await press('.exm-opt', 'misses');
+    await press('button', 'Показать итог');
+    expect($('.exm-summary__title').textContent).toBe('Верно 1 из 2');
+    expect(byText('button', 'Ещё раз')).toBeTruthy(); // the mistake of a full test is still there
+  });
+
+  it('ends the check of corrected mistakes without a dead end', async () => {
+    store.updateTheory((t) => saveAnswer(t, 'demo', 'a1-a4', 's2-1', false, NOW));
+    store.updateTheory((t) => saveAnswer(t, 'demo', 'a1-a4', 's2-1', true, NOW + MIN));
+    mount(ExamTopic, props({ run: 'again' }));
+    await until(() => $('input.exm-input'));
+    await type('since');
+    await submitForm();
+    await press('button', 'Показать итог');
+    expect($('.exm-summary__title').textContent).toBe('Верно 1 из 1');
+    expect(byText('button', 'Ещё раз')).toBeUndefined();
+    remount(ExamTopic, props({ run: 'again' }));
+    await until(() => root.textContent.includes('Всё проверено'));
+  });
+
+  it('does not call the exam done for today after one answer', async () => {
+    mount(ExamTopic, props({ set: 'set-1' }));
+    await until(() => $('.exm-opt'));
+    await press('.exm-opt', 'wakes');
+    $('button[aria-label="Закончить набор"]').click();
+    await until(() => byText('button', 'Закончить', document.querySelector('dialog, [role=dialog], [role=alertdialog]') ?? document));
+    [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Закончить').click();
+    await until(() => $('.exm-summary__title'));
+    expect($('.exm-summary__title').textContent).toBe('Верно 1 из 1');
+    expect(store.daily.value.exam ?? 0).toBe(0);
+  });
+
   it('mixes all sets without writing a set result', async () => {
     mount(ExamTopic, props({ run: 'mix' }));
     await until(() => $('.exm-question'));
@@ -819,6 +867,29 @@ describe('what to do next', () => {
     expect(examStep(t, exam, NOW + 8 * DAY)).toEqual({ kind: 'test' });
     for (let i = 0; i < 5; i++) t = add(t, saveAnswer(t, 'ct', 'b', `i${i}`, false, NOW));
     expect(examStep(t, exam, NOW)).toMatchObject({ kind: 'mistakes', topic: { id: 'b' }, n: 5 });
+  });
+
+  it('a finished weak topic does not hide the other weak ones', () => {
+    const three = { ...exam, topics: [...exam.topics, { id: 'c', sets: sets(9) }] };
+    let t = {};
+    for (const [topic, id, ok] of [['a', 's0', 4], ['a', 's1', 4], ['b', 's0', 5], ['c', 's0', 10]]) t = add(t, saveSet(t, 'ct', topic, id, ok, 10, NOW));
+    expect(examStep(t, three, NOW)).toMatchObject({ kind: 'weak', topic: { id: 'b' } });
+  });
+
+  it('closed mistakes do not push out the ones that wait for a check', () => {
+    const wait = Object.fromEntries(Array.from({ length: LIMITS.fixed }, (_, i) => [`w${i}`, -(1000 + i)]));
+    const closed = Object.fromEntries(Array.from({ length: LIMITS.closed + 20 }, (_, i) => [`c${i}`, -(9000 + i) - 0.5]));
+    const kept = Object.keys(mergeExams({}, { ct: { wrong: { a: { ...wait, ...closed } } } }).ct.wrong.a);
+    expect(kept.filter((id) => id[0] === 'w')).toHaveLength(LIMITS.fixed);
+    expect(kept.filter((id) => id[0] === 'c')).toHaveLength(LIMITS.closed);
+  });
+
+  it('leads to a test that can be opened from the exam page itself', () => {
+    const e = { id: 'ct', topics: [], tests: [{ id: 't1' }, { id: 't2' }] };
+    expect(stepView(e, { kind: 'test' }).to).toBe('/exams/ct/test/t1');
+    store.updateTheory((t) => saveTest(t, 'ct', 't1', { points: 5, max: 10 }, NOW));
+    expect(stepView(e, { kind: 'test' }).to).toBe('/exams/ct/test/t2');
+    expect(stepView(e, { kind: 'again', topic: { id: 'a', tasks: 'A1', title: 'x' }, n: 21 }).text).toContain('21 ошибку ты');
   });
 
   it('counts the pace up to the last week before the exam', () => {

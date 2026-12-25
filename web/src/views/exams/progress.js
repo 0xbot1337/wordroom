@@ -11,7 +11,7 @@
 // (LIMITS: about 30 KB at worst). Keeping «the newest N» also makes the merge give the same answer in
 // any order, so two devices always end up with equal values and stop sending them to each other.
 
-export const LIMITS = { sets: 450, wrong: 300, fixed: 120, tests: 40, log: 8, logAll: 60 };
+export const LIMITS = { sets: 450, wrong: 300, fixed: 120, closed: 60, tests: 40, log: 8, logAll: 60 };
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const stamp = (ms) => Math.max(1, Math.floor((ms - EPOCH) / 60_000));
@@ -89,7 +89,10 @@ export function mergeExams(local, remote) {
   const marks = join(sides, 'wrong', isMark, mergeMark);
   const when = (x) => Math.abs(x.v);
   for (const r of newest(marks.filter((x) => x.v > 0), when, LIMITS.wrong)) put(out, 'wrong', r);
-  for (const r of newest(marks.filter((x) => x.v < 0), when, LIMITS.fixed)) put(out, 'wrong', r);
+  // Mistakes that wait for a second check and those closed for good are counted apart: the closed ones are newer.
+  const waits = (x) => Number.isInteger(x.v);
+  for (const r of newest(marks.filter((x) => x.v < 0 && waits(x)), when, LIMITS.fixed)) put(out, 'wrong', r);
+  for (const r of newest(marks.filter((x) => x.v < 0 && !waits(x)), when, LIMITS.closed)) put(out, 'wrong', r);
 
   const best = join(sides, 'tests', isBest, mergeBest).filter((r) => r.id === 'best');
   for (const r of newest(best, (x) => x.v[3], LIMITS.tests)) put(out, 'tests', r);
@@ -180,8 +183,8 @@ export function examStep(theory, exam, now = Date.now()) {
   if (again?.again >= 3) return { kind: 'again', topic: again.topic, n: again.again };
   const fresh = list.find((t) => !t.done);
   if (fresh) return { kind: 'topic', topic: fresh.topic };
-  const weak = list.filter((t) => t.average < 70).sort((a, b) => a.average - b.average)[0];
-  if (weak && weak.done < weak.sets) return { kind: 'weak', topic: weak.topic, average: weak.average };
+  const weak = list.filter((t) => t.average < 70 && t.done < t.sets).sort((a, b) => a.average - b.average)[0];
+  if (weak) return { kind: 'weak', topic: weak.topic, average: weak.average };
   if (wrong) return { kind: 'mistakes', topic: wrong.topic, n: wrong.mistakes };
   const last = Math.max(0, ...rows(examOf(theory, exam.id).tests).flatMap(([id]) => testResult(theory, exam.id, id).log.map((l) => l.at)));
   if ((exam.tests?.length || exam.variant) && now - last > 7 * 86_400_000) return { kind: 'test' };

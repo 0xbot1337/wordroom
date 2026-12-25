@@ -21,11 +21,12 @@ export function optionText(item, field = 'ru') {
 
 /**
  * Sound-alikes from the word entry as option items, for a word the learner has met before. Only `soundalike`:
- * `similar` holds near-synonyms, and one of them could be a second right answer. `audio`: homophones are left out.
+ * `similar` holds near-synonyms, and one of them could be a second right answer. The build marks the pairs
+ * (pipeline/src/lib/sound-alikes.js): `dup` shares a meaning with the word, `ear` can be told apart by ear.
  */
 export function confusable(details, { audio = false } = {}) {
   return (details?.soundalike ?? [])
-    .filter((x) => /^[a-z'-]+$/.test(x.en) && x.ru && !(audio && /одинаков|омофон/i.test(x.note)))
+    .filter((x) => /^[a-z'-]+$/.test(x.en) && x.ru && (audio ? x.ear : !x.dup))
     .map((x) => ({ key: `near:${x.en}`, en: x.en, ru: x.ru, note: x.note, near: true }));
 }
 
@@ -33,11 +34,11 @@ export function confusable(details, { audio = false } = {}) {
  * Picks up to `count` distractors for `answer` from `pool` (StudyItems).
  *   pickDistractors(item, collection.items, { field: 'ru', synonyms: details.synonyms, rng })
  */
-export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', synonyms = [], near = [], rng = Math.random } = {}) {
+export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', synonyms = [], near = [], meanings = [], rng = Math.random } = {}) {
   if (!answer) return [];
   const answerEn = normalize(answer.en);
   const syn = new Set([...(synonyms || [])].map(normalize).filter(Boolean));
-  const answerGlosses = new Set(glosses(answer.ru));
+  const answerGlosses = new Set([answer.ru, ...meanings].flatMap(glosses));
   const taken = new Set([normalize(optionText(answer, field))]);
   const takenEn = new Set([answerEn]);
   const takenGlosses = new Set(answerGlosses);
@@ -75,8 +76,8 @@ export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', sy
  * Options for a choice exercise: [{ key, text, correct, item }] in random order (answer included).
  * Fewer than 4 when the pool is small.
  */
-export function buildOptions(answer, pool, { field = 'ru', synonyms = [], near = [], rng = Math.random, count = 3 } = {}) {
-  const distractors = pickDistractors(answer, pool, { field, synonyms, near, rng, count });
+export function buildOptions(answer, pool, { field = 'ru', synonyms = [], near = [], meanings = [], rng = Math.random, count = 3 } = {}) {
+  const distractors = pickDistractors(answer, pool, { field, synonyms, near, meanings, rng, count });
   const opts = [answer, ...distractors].map((it) => ({ key: it.key, text: field==='ru' ? translations(it,null,3,rng).join('; ') : optionText(it, field), correct: it.key === answer.key, item: it }));
   return shuffle(opts, rng);
 }

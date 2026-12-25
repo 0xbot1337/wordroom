@@ -43,7 +43,7 @@ export function shuffle(list, rng = Math.random) {
 /**
  * Progress-based candidates (keys 'collection:id'), most relevant first:
  *   today — introduced today (firstSeen) or reviewed today (review log), latest first;
- *   fav — favourites; hard — marked difficult or a leech (lapses ≥ 6).
+ *   fav — favourites; hard — marked difficult, by hand or after six lapses (lib/srs.js).
  * Paused items and custom words without text are left out.
  */
 export function progressCandidates(source, { items, reviews = [], today, now = Date.now() } = {}) {
@@ -52,7 +52,7 @@ export function progressCandidates(source, { items, reviews = [], today, now = D
   if (source === 'fav') return list.filter((it) => usable(it) && it.fav).map(keyOfItem);
   if (source === 'hard') {
     return list
-      .filter((it) => usable(it) && (it.hard || (it.card?.lapses ?? 0) >= LEECH_LAPSES))
+      .filter((it) => usable(it) && it.hard)
       .map(keyOfItem);
   }
   if (source === 'today') {

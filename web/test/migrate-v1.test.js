@@ -86,7 +86,7 @@ describe('convertV1', () => {
     expect(new Date(you.card.due).getTime()).toBe(new Date(2026, 11, 5).getTime());
     expect(you.firstSeen).toBe('2026-11-01');
     expect(you.legacy).toEqual({ attempts: 5, mistakes: 1 });
-    expect(you.hard).toBe(true);
+    expect(you).toMatchObject({ hard: true, hardAuto: true });
   });
 
   it('keeps user annotations', () => {

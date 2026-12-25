@@ -71,8 +71,13 @@ const fieldOf = (direction) => (direction === 'en-ru' ? 'ru' : 'en');
  */
 export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], seen = false, autoplay = true }) {
   const field = fieldOf(direction);
+  const audio = direction === 'audio-en';
+  // The prompt shows meanings from the details too: a word with one of them would be a second right answer.
   const options = useMemo(
-    () => given ?? buildOptions(item, pool, { field, synonyms: [...(details?.synonyms ?? []), ...extraSyn], near: seen ? confusable(details, { audio: direction === 'audio-en' }) : [], rng }),
+    () => given ?? buildOptions(item, pool, {
+      field, rng, synonyms: [...(details?.synonyms ?? []), ...extraSyn],
+      near: seen ? confusable(details, { audio }) : [], meanings: audio ? [] : translations(item, details, Infinity),
+    }),
     [item?.key, direction, given],
   );
   if (options.length < 2 || (options.length < 4 && pool.some(it=>it.familiar))) {

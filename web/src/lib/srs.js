@@ -147,6 +147,9 @@ export function mapAnswer({ correct, hinted = false, retried = false, ms = Infin
   return Rating.Good;
 }
 
+// Flags from before `hardAuto` existed: the ones that the lapses or the old site's mistakes explain are automatic.
+const flaggedHere = (item) => item?.hardAuto ?? (Boolean(item?.hard) && ((item.card?.lapses ?? 0) >= LEECH_LAPSES || (item.legacy?.mistakes ?? 0) > 0));
+
 /**
  * Progress-item patch after a rating: new card, status ('learning' after Again,
  * otherwise 'review'), leech flag (lapses ≥ 6 → hard), firstSeen. A flag set here (hardAuto) goes away once the
@@ -155,7 +158,7 @@ export function mapAnswer({ correct, hinted = false, retried = false, ms = Infin
 export function applyRating(item, rating, now = new Date(), { retention = 0.9, fuzz = true } = {}) {
   const { card, log } = rate(item?.card ?? null, rating, now, { retention, fuzz });
   const leech = Number(rating) === Rating.Again && card.lapses >= LEECH_LAPSES && !item?.hard;
-  const cured = Boolean(item?.hardAuto) && isMature(card);
+  const cured = Boolean(item?.hard && flaggedHere(item)) && isMature(card);
   return {
     patch: {
       card,

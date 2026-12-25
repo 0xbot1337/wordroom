@@ -109,12 +109,13 @@ describe('distractors', () => {
   it('puts sound-alikes among the options, but never a homophone by ear or a shared meaning', () => {
     const ball = { key: 'words:A1:ball', collection: 'words', en: 'ball', ru: 'мяч; бал', pos: 'noun', band: 'A1' };
     const details = { soundalike: [
-      { en: 'bowl', ru: 'миска; чаша', note: 'Различаются гласным.' },
+      { en: 'bowl', ru: 'миска; чаша', note: 'Различаются гласным.', ear: 1 },
       { en: 'bawl', ru: 'орать', note: 'Звучат одинаково.' },
-      { en: 'beach ball', ru: 'пляжный мяч', note: '' },
+      { en: 'beach ball', ru: 'пляжный мяч', note: '', ear: 1 },
+      { en: 'dance', ru: 'танец; бал', note: '', ear: 1, dup: 1 },
     ] };
     expect(confusable(details).map((x) => x.en)).toEqual(['bowl', 'bawl']);
-    expect(confusable(details, { audio: true }).map((x) => x.en)).toEqual(['bowl']);
+    expect(confusable(details, { audio: true }).map((x) => x.en)).toEqual(['bowl', 'dance']);
     expect(confusable(null)).toEqual([]);
     const opts = buildOptions(ball, POOL, { field: 'en', near: confusable(details), rng: seededRng(3) });
     expect(opts).toHaveLength(4);
@@ -122,6 +123,11 @@ describe('distractors', () => {
     expect(opts.filter((o) => o.correct).map((o) => o.text)).toEqual(['ball']);
     const same = buildOptions(ball, POOL, { field: 'ru', near: [{ key: 'near:globe', en: 'globe', ru: 'мяч' }], rng: seededRng(3) });
     expect(same.some((o) => o.key === 'near:globe')).toBe(false);
+    // A meaning shown only in the details is a right answer as well.
+    for (let seed = 1; seed < 20; seed++) {
+      const some = buildOptions(ball, POOL, { field: 'en', meanings: [POOL[0].ru], rng: seededRng(seed) });
+      expect(some.some((o) => o.key === POOL[0].key)).toBe(false);
+    }
   });
 
   const cat = POOL[0];

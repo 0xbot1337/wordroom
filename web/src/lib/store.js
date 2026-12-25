@@ -645,6 +645,8 @@ function mergeFirstSync(key, remote) {
       minutes: Math.max(remote.minutes || 0, local.minutes || 0),
       goalMet: Boolean(remote.goalMet || local.goalMet),
       lessonDone: Boolean(remote.lessonDone || local.lessonDone),
+      grammar: Math.max(remote.grammar || 0, local.grammar || 0),
+      exam: Math.max(remote.exam || 0, local.exam || 0),
       streak: Math.max(remote.streak || 0, local.streak || 0),
     };
   }

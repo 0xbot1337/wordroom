@@ -76,6 +76,7 @@ function convertRecord(rec, det, today) {
     card,
     fav: Boolean(det?.favorite),
     hard: mistakes > 0 || (card?.lapses ?? 0) >= LEECH_LAPSES,
+    ...(mistakes > 0 || (card?.lapses ?? 0) >= LEECH_LAPSES ? { hardAuto: true } : {}), // the old site had no flag set by hand
     notes: Object.fromEntries(NOTE_FIELDS.map((f) => [f, str(det?.notes?.[f])])),
     lists: Object.fromEntries(LIST_FIELDS.map((f) => [f, strList(det?.lexical?.[f])])),
     registers: Array.isArray(det?.register) ? det.register.filter((r) => REGISTERS.includes(r)) : [],

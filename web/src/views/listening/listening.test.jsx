@@ -105,8 +105,8 @@ describe('sources', () => {
   it('collects today, favourite and difficult keys, skipping paused items', () => {
     expect(progressCandidates('today', { items, reviews, today, now })).toEqual(['phrasal:pv-give-up', 'words:A1:cat']);
     expect(progressCandidates('fav', { items, today })).toEqual(['words:A1:cat']);
-    expect(progressCandidates('hard', { items, today })).toEqual(['words:A1:dog', 'words:A1:car']);
-    expect(sourceCounts({ items, reviews, today, now })).toEqual({ today: 2, fav: 1, hard: 2 });
+    expect(progressCandidates('hard', { items, today })).toEqual(['words:A1:dog']); // six lapses without the flag: it was taken off
+    expect(sourceCounts({ items, reviews, today, now })).toEqual({ today: 2, fav: 1, hard: 1 });
   });
 
   it('puts words in progress first for a level, then the next new ones, known last', () => {

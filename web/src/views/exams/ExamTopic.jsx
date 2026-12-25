@@ -119,7 +119,11 @@ export default function ExamTopic({ params = {}, query = {} }) {
   const entry = idx.exam?.topics?.find((t) => t.id === topicId) ?? null;
   const file = useAsync(() => (entry ? getLessonFile(entry.file) : null), [entry?.file]);
   // Full tests with mistakes on this topic: their questions join «Мои ошибки». Without them the page still works.
-  const failed = [...new Set([...mistakes(theory.value, examId, topicId), ...rechecks(theory.value, examId, topicId)].map(testOf))]
+  // The list only grows while the topic is open: a corrected mistake must not reload the files in the middle of a run.
+  const seen = useRef({ key: '', ids: new Set() });
+  if (seen.current.key !== `${examId}/${topicId}`) seen.current = { key: `${examId}/${topicId}`, ids: new Set() };
+  for (const id of [...mistakes(theory.value, examId, topicId), ...rechecks(theory.value, examId, topicId)]) seen.current.ids.add(testOf(id));
+  const failed = [...seen.current.ids]
     .map((id) => idx.exam?.tests?.find((t) => t.id === id)).filter(Boolean);
   const tested = useAsync(
     () => Promise.allSettled(failed.map((t) => getLessonFile(t.file).then((f) => ({ ...f, id: t.id })))).then((r) => r.flatMap((x) => x.value ?? [])),

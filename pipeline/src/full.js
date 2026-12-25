@@ -27,6 +27,7 @@ import { assignLevels, FINE_LEVELS } from './lib/fine.js';
 import { buildV3 } from './lib/v3.js';
 import { reviewLevels } from './lib/level-review.js';
 import { applyEnrich } from './lib/enrich.js';
+import { markSoundalikes } from './lib/sound-alikes.js';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 import { buildExams } from './exams.js';
@@ -1385,6 +1386,7 @@ export async function fullBuild({ log, args }) {
 
   // ---------- write ----------
   step('write');
+  markSoundalikes(entries, log);
   const review = entries.filter((e) => e.lsrc === 'cefrj' || e.lsrc === 'octanove').filter((e) => e.A.ruPath !== 'scored')
     .map((e) => [e.level, e.en, e.pos, e.A.ruPath, e.ru].join('\t'));
   mkdirSync(OUT_DIR, { recursive: true });

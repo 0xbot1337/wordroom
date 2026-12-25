@@ -186,9 +186,10 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     else check(value);
   };
   const submit = () => { if (isAnswered(q.item, st.value)) check(st.value); };
-  // The result of a set counts only when every question has been answered.
+  // The result of a set counts only when every question has been answered; one answer is not yet «сделано сегодня».
   const finish = () => {
-    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5, kind: 'exam' });
+    const whole = answered >= 5 || answered === questions.length;
+    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5, kind: whole ? 'exam' : null });
     if (run.startsWith('set:') && answered === questions.length) {
       const ok = Object.values(marks).filter(Boolean).length;
       updateTheory((t) => saveSet(t, exam.id, topic.id, run.slice(4), ok, questions.length));
@@ -231,8 +232,11 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     return (
       <EmptyState
         icon={Target}
-        title={run === 'mistakes' ? 'Ошибок не осталось' : 'Такого набора нет'}
-        text={run === 'mistakes' ? 'Все прошлые ошибки по этой теме исправлены.' : 'Возможно, ссылка устарела. Выбери набор из списка.'}
+        title={{ mistakes: 'Ошибок не осталось', again: 'Всё проверено' }[run] ?? 'Такого набора нет'}
+        text={{
+          mistakes: 'Все прошлые ошибки по этой теме исправлены.',
+          again: 'Исправленные ошибки вернутся на проверку через несколько дней.',
+        }[run] ?? 'Возможно, ссылка устарела. Выбери набор из списка.'}
         action={<Button href={href(home)}>К наборам</Button>}
       />
     );
@@ -297,7 +301,9 @@ function Summary({ exam, topic, run, st, onRestart }) {
   const seen = useMemo(() => st.questions.filter((q) => q.id in st.marks), [st]);
   const wrong = seen.filter((q) => !st.marks[q.id]);
   const ok = seen.length - wrong.length;
-  const left = mistakeQuestions(topic.sets, mistakes(theory.value, exam.id, topic.id)).length;
+  const left = mistakeQuestions(allSets(topic), mistakes(theory.value, exam.id, topic.id)).length;
+  // These two runs empty their own list, so they can be repeated only while something is left in it.
+  const more = { mistakes: left, again: mistakeQuestions(allSets(topic), rechecks(theory.value, exam.id, topic.id)).length }[run] ?? 1;
   const set = topic.sets.find((s) => `set:${s.id}` === run);
   const same = set ? (set.exam ? examSets : ownSets)(topic.sets) : [];
   const following = set ? same[same.indexOf(set) + 1] : null; // exam sets go on with exam sets
@@ -315,7 +321,7 @@ function Summary({ exam, topic, run, st, onRestart }) {
         <div class="exm-buttons">
           {following && <Button href={href(practicePath(exam.id, topic.id, `set:${following.id}`))} iconRight={ArrowRight}>Следующий набор</Button>}
           {left > 0 && run !== 'mistakes' && <Button variant={following ? 'secondary' : 'primary'} icon={Target} href={href(practicePath(exam.id, topic.id, 'mistakes'))}>Мои ошибки ({left})</Button>}
-          {(run !== 'mistakes' || left > 0) && <Button variant="secondary" icon={RotateCcw} onClick={onRestart}>{run === 'mix' || run === 'exam' ? 'Ещё вопросы' : 'Ещё раз'}</Button>}
+          {more > 0 && <Button variant="secondary" icon={RotateCcw} onClick={onRestart}>{run === 'mix' || run === 'exam' ? 'Ещё вопросы' : 'Ещё раз'}</Button>}
           <Button variant="ghost" href={href(practicePath(exam.id, topic.id))}>К наборам</Button>
         </div>
       </Card>
