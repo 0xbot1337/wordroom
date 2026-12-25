@@ -355,7 +355,7 @@ describe('engine', () => {
     items.started = { status: 'learning', card: null };
     const out = practiceWrites([ev('due', 3), ev('later', 3), ev('later', 1), ev('known', 1), ev('fresh', 3), ev('fresh', 1), ev('started', 3), { type: 'step', c: 'words', id: 'due' }], get, NOW);
     expect(out.map((w) => [w.id, w.rating, w.write, w.daily])).toEqual([
-      ['due', 3, 'review', 'reviewsDone'], ['later', 3, 'log', null], ['later', 1, 'due', null],
+      ['due', 3, 'review', 'reviewsDone'], ['later', 3, 'log', null], ['later', 1, 'review', null],
       ['known', 1, 'log', null], ['fresh', 3, 'log', null], ['fresh', 1, 'log', null], ['started', 3, 'review', null],
     ]);
   });
@@ -409,14 +409,17 @@ describe('persistence', () => {
     expect(store.reviews.value).toHaveLength(2);
     expect(store.reviews.value.at(-1)).toMatchObject({ k: 'words:A1:known', r: 1 });
     expect(store.daily.value.reviewsDone).toBe(0);
-    // A wrong answer on a card scheduled later brings it forward to now, with no FSRS lapse.
+    // A wrong answer on a card scheduled later is a forgotten word: rated «Again», but only once a day.
     const card = { ...rate(null, 3, new Date(NOW.getTime() - 2 * DAY), { fuzz: false }).card, due: new Date(NOW.getTime() + 5 * DAY).toISOString() };
     store.updateItem('words', 'A1:later', { status: 'review', card });
     persistEvents([{ type: 'review', c: 'words', id: 'A1:later', rating: 1, mode: 'choice', ms: 10 }], { mode: 'practice', now: NOW });
     const later = store.getItem('words', 'A1:later');
-    expect(later.card.due).toBe(NOW.toISOString());
-    expect(later.card.lapses).toBe(card.lapses);
-    expect(later.card.stability).toBe(card.stability);
+    expect(later.card.due < card.due).toBe(true);
+    expect(later.card.stability).toBeLessThan(card.stability);
+    expect(later.card.last_review).toBe(NOW.toISOString());
+    persistEvents([{ type: 'review', c: 'words', id: 'A1:later', rating: 1, mode: 'choice', ms: 10 }, { type: 'review', c: 'words', id: 'A1:later', rating: 3, mode: 'choice', ms: 10 }], { mode: 'practice', now: new Date(NOW.getTime() + 60_000) });
+    expect(store.getItem('words', 'A1:later').card).toEqual(later.card);
+    expect(store.reviews.value).toHaveLength(5);
   });
 
   it('records minutes and the daily goal', () => {
@@ -424,7 +427,9 @@ describe('persistence', () => {
     expect(store.daily.value.minutes).toBe(1.5);
     expect(store.daily.value.goalMet).toBe(false);
     persistTime(30_000, { goal: true });
-    expect(store.daily.value).toMatchObject({ minutes: 2, goalMet: true, streak: 1 });
+    expect(store.daily.value).toMatchObject({ minutes: 2, goalMet: true, lessonDone: false, streak: 1 });
+    persistTime(60_000, { goal: true, lesson: true });
+    expect(store.daily.value).toMatchObject({ minutes: 3, lessonDone: true, streak: 1 });
   });
 });
 

@@ -250,7 +250,7 @@ export function planDay({
   const spentMs = extra ? 0 : (done.reviewsDone ?? 0) * model.reviewMs + (done.newDone ?? 0) * model.newMs;
   const reserved = extra ? 0 : Math.min(Math.max(0,totalMin-3),settings.pathMinutes||0);
   let budget = Math.max(0, (totalMin-reserved) * 60_000 - spentMs);
-  if (!extra && done.goalMet) budget = 0;
+  if (!extra && done.lessonDone) budget = 0;
 
   // 2. due reviews of every collection: the choice is about new items, a studied word must always come back
   const retention = settings.retention ?? 0.9;

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { ChevronLeft, ChevronDown, Check, X, Lightbulb, Star, Eye, RotateCcw, Dumbbell, BookText } from 'lucide-preact';
 import { Button, Card, Chip, EmptyState, ErrorState, ProgressBar, Skeleton, cx } from '../../components/index.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
+import { recordActivity } from '../../lib/study.js';
 import { getLessonsIndex, getLessonFile } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
@@ -102,10 +103,13 @@ function Exercise({ ex, lessonId, open, onToggle, rule, targeted, workbook }) {
     return diagnose(given,keyText(it).split(' / ')[0],lessonId+' '+ex.title);
   };
   const lastTopics=useRef(new Set());
+  const since = useRef(Date.now()); // time since the last saved answer of this exercise
   const persist = (next) => {
     const { ok, total } = tally(ex, next);
     if (self && !free && items.some((it,i)=>hasKey(it)&&next.self[i]==null)) return;
     if (free && !next.free) return;
+    recordActivity(Math.min(Date.now() - since.current, Math.max(1, items.length) * 60_000));
+    since.current = Date.now();
     updateTheory(t=>{
       const score=setScore(t, lessonId, ex.id, ok, total);
       if(self)return score;

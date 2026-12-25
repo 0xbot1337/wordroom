@@ -1,6 +1,6 @@
 // Store writes for a running session. Daily / learn / review sessions use lib/study.js
 // (applySessionEvents); practice runs follow engine.practiceWrites (no schedule inflation).
-import { getItem, recordDaily, addReview, updateItem } from '../lib/store.js';
+import { getItem, recordDaily, addReview } from '../lib/store.js';
 import { applySessionEvents, recordReview, finishDailySession } from '../lib/study.js';
 import { practiceWrites } from './engine.js';
 import { toMinutes } from './text.js';
@@ -16,24 +16,20 @@ export function persistEvents(events, { mode = 'daily', now = new Date() } = {})
     if (w.write === 'review') {
       recordReview(w.c, w.id, w.rating, { mode: w.mode, ms: w.ms, now });
     } else {
-      // Log only (no FSRS change); 'due' also brings the card forward so it comes back today.
+      // Log only, no change of the schedule.
       addReview({ k: `${w.c}:${w.id}`, r: Number(w.rating), t: new Date(now).getTime(), mode: w.mode, ms: w.ms });
-      if (w.write === 'due') {
-        const at = new Date(now).toISOString();
-        updateItem(w.c, w.id, (prev) => (prev.card && prev.card.due > at ? { card: { ...prev.card, due: at } } : null));
-      }
     }
     if (w.daily) recordDaily({ [w.daily]: 1 });
   }
 }
 
 /**
- * Adds the active time to today's minutes; with `goal` the daily goal counts as met (streak).
- * Returns the minutes recorded.
+ * Adds the active time to today's minutes. With `goal` the day counts for the streak; `lesson`: the daily lesson
+ * itself was finished, so nothing more is planned today. Returns the minutes recorded.
  */
-export function persistTime(ms, { goal = false } = {}) {
+export function persistTime(ms, { goal = false, lesson = false } = {}) {
   const minutes = toMinutes(ms);
-  if (goal) finishDailySession({ minutes });
-  else if (minutes > 0) recordDaily({ minutes });
+  if (lesson) finishDailySession({ minutes });
+  else if (goal || minutes > 0) recordDaily({ minutes, goalMet: goal });
   return minutes;
 }

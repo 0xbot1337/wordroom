@@ -45,7 +45,8 @@ export const defaultDaily = (today = dayKey()) => ({
   newDone: 0,
   reviewsDone: 0,
   minutes: 0,
-  goalMet: false,
+  goalMet: false, // the day counts for the streak
+  lessonDone: false, // the daily lesson was finished: nothing more is planned today
   streak: 0,
   lastActiveDate: null,
   updatedAt: 0,
@@ -589,6 +590,7 @@ function mergeFirstSync(key, remote) {
       reviewsDone: Math.max(remote.reviewsDone || 0, local.reviewsDone || 0),
       minutes: Math.max(remote.minutes || 0, local.minutes || 0),
       goalMet: Boolean(remote.goalMet || local.goalMet),
+      lessonDone: Boolean(remote.lessonDone || local.lessonDone),
       streak: Math.max(remote.streak || 0, local.streak || 0),
     };
   }
@@ -649,15 +651,17 @@ export function currentStreak(d, today = dayKey()) {
 
 /**
  * Pure: adds activity to a daily object. A day counts for the streak when `goalMet`
- * is passed (session finished) or reviewsDone reaches 10.
+ * is passed (a lesson, a grammar step, an exam set finished) or reviewsDone reaches 10. Only `lessonDone` ends
+ * the plan of the day: ten reviews in «Упражнения» must not take the rest of the lesson away.
  */
-export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMet = false } = {}, today = dayKey()) {
+export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMet = false, lessonDone = false } = {}, today = dayKey()) {
   const cur = rollDaily(d, today);
   const next = {
     ...cur,
     newDone: cur.newDone + newDone,
     reviewsDone: cur.reviewsDone + reviewsDone,
     minutes: Math.round((cur.minutes + minutes) * 10) / 10,
+    ...(lessonDone ? { lessonDone: true } : {}),
   };
   const counts = goalMet || next.reviewsDone >= 10;
   if (counts && !cur.goalMet) {

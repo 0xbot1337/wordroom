@@ -201,7 +201,8 @@ Custom words (`p:custom:<uuid>`) additionally carry `{ en, ru, pos, example, kin
   autoplay:true, music:{track,volume}, onboardingDone:false, placement:null|{level,vocab,date,scores},
   updatedAt }`
 - `reviews` — append-only array of `{ k: '<collection>:<id>', r: 1..4, t: ms, mode:'card'|'choice'|'type'|'listen'|'sentence', ms: elapsedMs }`, kept to the last 20 000 locally; synced to server.
-- `daily` — `{ date:'YYYY-MM-DD', newDone, reviewsDone, minutes, goalMet, streak, lastActiveDate }`.
+- `daily` — `{ date:'YYYY-MM-DD', newDone, reviewsDone, minutes, goalMet, lessonDone, streak, lastActiveDate }`. `goalMet`: the day counts for the streak (10 reviews, a lesson, a grammar step, an exam set). `lessonDone`: the daily lesson was finished, only this ends the plan of the day.
+- A wrong answer in practice on a card that is not due yet is rated «Again» once a day; right answers there never move the schedule.
 - `focus` — dashboard notes and timer prefs (from old `wordroom-dashboard-v1`).
 - `sync` — `{ cursor: <server rev>, lastSync: ms, pending: [...keys] }`.
 - `auth` — `{ token, user:{id,email,name,telegram} }` (token only used as Bearer when cookies are unavailable, e.g. Telegram).

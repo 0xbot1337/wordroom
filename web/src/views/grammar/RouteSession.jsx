@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowRight, X } from 'lucide-preact';
 import { Button, Card, ErrorState, ProgressBar, Skeleton, Textarea } from '../../components/index.js';
 import { progress, theory, updateTheory } from '../../lib/store.js';
+import { recordActivity } from '../../lib/study.js';
 import { getLessonFile, getLessonsIndex, getSearch, rowObject } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
@@ -102,6 +103,7 @@ function Player({ session, onAgain }) {
   const [at, setAt] = useState(0);
   const score = useRef({ checks: new Map(), try: [], practice: [] });
   const saved = useRef(false);
+  const started = useRef(Date.now());
   const [end, setEnd] = useState(null);
   const card = cards[at];
 
@@ -114,6 +116,7 @@ function Player({ session, onAgain }) {
     saved.current = true;
     const result = { ok: answers.filter(Boolean).length, total: answers.length };
     saveStep(step.id, result);
+    recordActivity(Math.min(Date.now() - started.current, 20 * 60_000));
     setEnd({ ...result, record: theory.peek().route.steps[step.id] });
   };
   const answer = (right) => {

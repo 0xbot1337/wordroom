@@ -115,7 +115,7 @@ describe('Today', () => {
 
   it('shows the done state with «Ещё 5 минут» and the streak', async () => {
     store.updateItems([['words', 'A1:w0', { status: 'review', card: card(addDays(TODAY, 1)) }]]);
-    store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 10, reviewsDone: 4, goalMet: true, streak: 3, lastActiveDate: TODAY });
+    store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 10, reviewsDone: 4, goalMet: true, lessonDone: true, streak: 3, lastActiveDate: TODAY });
     await show();
     await until(() => text().includes('На завтра запланировано'));
     expect(text()).toContain('План на сегодня выполнен');

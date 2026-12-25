@@ -44,7 +44,7 @@ export function todayState(daily, settings, now = new Date()) {
   const d = daily?.date === dayKey(now) ? daily : {};
   const started = Boolean(d.newDone || d.reviewsDone || d.minutes);
   return {
-    met: Boolean(d.goalMet),
+    met: Boolean(d.lessonDone),
     minutes: Math.round(d.minutes ?? 0),
     goal: Math.max(1, Number(settings?.dailyMinutes) || 15),
     newDone: d.newDone ?? 0,

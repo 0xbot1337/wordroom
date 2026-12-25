@@ -8,6 +8,7 @@ import { useHotkeys } from '../../lib/hotkeys.js';
 import { countLabel } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
+import { recordActivity } from '../../lib/study.js';
 import { registerCloseRequest } from '../../lib/ui.js';
 import { LEVELS, examSets, isAnswered, isOpen, isRight, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
 import { mistakes, percent, saveAnswer, saveSet, setResult } from './progress.js';
@@ -151,6 +152,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   const [hint, setHint] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [textOpen, setTextOpen] = useState(true);
+  const started = useRef(Date.now());
   const root = useRef(null);
   const input = useRef(null);
   const active = !st.done && st.questions.length > 0;
@@ -178,6 +180,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   const submit = () => { if (isAnswered(q.item, st.value)) check(st.value); };
   // The result of a set counts only when every question has been answered.
   const finish = () => {
+    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5 });
     if (run.startsWith('set:') && answered === questions.length) {
       const ok = Object.values(marks).filter(Boolean).length;
       updateTheory((t) => saveSet(t, exam.id, topic.id, run.slice(4), ok, questions.length));

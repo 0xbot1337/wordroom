@@ -104,7 +104,9 @@ describe('daily numbers', () => {
     const q = { counts: { reviews: 4, fresh: 6 } };
     expect(goalOf({ date: TODAY, newDone: 2, reviewsDone: 3, goalMet: false }, q, TODAY)).toMatchObject({ done: 5, total: 15, left: 10, started: true, met: false });
     expect(goalOf({ date: addDays(TODAY, -1), newDone: 9, reviewsDone: 9 }, q, TODAY)).toMatchObject({ done: 0, total: 10, started: false });
-    expect(goalOf({ date: TODAY, newDone: 10, reviewsDone: 5, goalMet: true }, { counts: { reviews: 0, fresh: 0 } }, TODAY)).toMatchObject({ met: true, ratio: 1 });
+    expect(goalOf({ date: TODAY, newDone: 10, reviewsDone: 5, goalMet: true, lessonDone: true }, { counts: { reviews: 0, fresh: 0 } }, TODAY)).toMatchObject({ met: true, ratio: 1 });
+    // Ten reviews outside the lesson keep the streak but do not end the plan of the day.
+    expect(goalOf({ date: TODAY, newDone: 0, reviewsDone: 10, goalMet: true }, q, TODAY)).toMatchObject({ met: false, left: 10 });
   });
 
   it('streak days mark the chain, partial days and empty days', () => {
@@ -261,7 +263,7 @@ describe('loaders', () => {
       item('words', 'A1:w9', 'review', { card: card(TODAY) }),
     ]);
     const settings = { level: 'A1', dailyNew: 10, dailyContent: ['words'], dailyMinutes: 15 };
-    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({ more: '5' }), items, settings, daily: { date: TODAY, newDone: 10, goalMet: true }, now: NOW });
+    const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({ more: '5' }), items, settings, daily: { date: TODAY, newDone: 10, goalMet: true, lessonDone: true }, now: NOW });
     expect(plan.queue.reviews.map((r) => r.id)).toEqual(['A1:w9']); // still due: not done today
     expect(plan.queue.fresh[0].id).toBe('A1:w4');
     expect(plan.queue.fresh.map((f) => f.id)).not.toContain('A1:w9');
@@ -272,7 +274,7 @@ describe('loaders', () => {
 
   it('the plain lesson of a finished day is empty; the daily lesson mixes the chosen collections', async () => {
     const settings = { level: 'B1', dailyNew: 10, dailyContent: ['words', 'phrasal'], dailyMinutes: 15 };
-    const none = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, daily: { date: TODAY, goalMet: true, newDone: 9 }, now: NOW });
+    const none = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, daily: { date: TODAY, goalMet: true, lessonDone: true, newDone: 9 }, now: NOW });
     expect(none.empty).toBe(true);
     const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, now: NOW });
     const by = (c) => plan.queue.fresh.filter((f) => f.c === c).length;

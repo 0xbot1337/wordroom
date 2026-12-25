@@ -220,8 +220,9 @@ describe('planDay', () => {
   it('today’s work already done shortens the lesson; a finished day is empty; «Ещё N минут» ignores both', () => {
     const half = plan({ done: { newDone: 4, reviewsDone: 0 } });
     expect(half.fresh).toHaveLength(6); // dailyNew cap 10 − 4
-    expect(plan({ done: { goalMet: true, newDone: 10 } }).fresh).toEqual([]);
-    const more = plan({ done: { goalMet: true, newDone: 10 }, minutes: 5, extra: true });
+    expect(plan({ done: { lessonDone: true, goalMet: true, newDone: 10 } }).fresh).toEqual([]);
+    expect(plan({ done: { goalMet: true, reviewsDone: 10 } }).fresh.length).toBeGreaterThan(0); // the streak alone does not end the lesson
+    const more = plan({ done: { lessonDone: true, goalMet: true, newDone: 10 }, minutes: 5, extra: true });
     expect(more.fresh).toHaveLength(6);
     expect(more.estimate.minutes).toBeLessThanOrEqual(5);
   });

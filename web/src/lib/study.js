@@ -45,9 +45,18 @@ export function applySessionEvents(events = [], { now = new Date() } = {}) {
   }
 }
 
-/** Marks today's goal as met (the daily session was finished) and adds minutes spent. */
+/** Marks today's lesson as finished (the day also counts for the streak) and adds minutes spent. */
 export function finishDailySession({ minutes = 0 } = {}) {
-  return recordDaily({ goalMet: true, minutes });
+  return recordDaily({ goalMet: true, lessonDone: true, minutes });
+}
+
+/** Longest time one finished step, set or test may add to the day: a page left open is not study. */
+const ACTIVITY_CAP = 180;
+
+/** Study outside the word lesson: a grammar step, an exam set, a test. The day counts for the streak. */
+export function recordActivity(ms, { goal = true } = {}) {
+  const minutes = Math.min(ACTIVITY_CAP, Math.max(0, Math.round((Number(ms) || 0) / 6000) / 10));
+  return recordDaily({ minutes, goalMet: goal });
 }
 
 /**

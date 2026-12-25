@@ -50,7 +50,7 @@ describe('numbers of the cabinet', () => {
     const act = activity(log, {}, NOW);
     expect(act).toMatchObject({ days: 3, reviews: 3, week: { reviews: 2, days: 2 } });
     expect(act.best).toBeGreaterThanOrEqual(act.streak);
-    const saved = { date: TODAY, newDone: 5, reviewsDone: 7, minutes: 6.4, goalMet: true };
+    const saved = { date: TODAY, newDone: 5, reviewsDone: 7, minutes: 6.4, goalMet: true, lessonDone: true };
     expect(todayState(saved, { dailyMinutes: 20 }, NOW)).toEqual({ met: true, minutes: 6, goal: 20, newDone: 5, reviewsDone: 7, started: true });
     expect(todayState({ ...saved, date: addDays(TODAY, -1) }, {}, NOW)).toEqual({ met: false, minutes: 0, goal: 15, newDone: 0, reviewsDone: 0, started: false });
   });

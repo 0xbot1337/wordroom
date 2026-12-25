@@ -94,6 +94,9 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   const sessionRef = useRef(null);
   if (!committed.current) sessionRef.current = run.session;
   const countsAsGoal = goal ?? (mode === 'daily' || mode === 'learn');
+  // A lesson begun before midnight must not close the plan of the new day.
+  const startDay = useRef(dayKey());
+  const endsPlan = () => mode === 'daily' && startDay.current === dayKey();
   const nowFn = () => (nowProp ? new Date(nowProp) : new Date());
 
   // ------------------------------------------------------------ load
@@ -159,7 +162,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   useLayoutEffect(() => {
     if (phase !== 'done' || timeSaved.current) return;
     timeSaved.current = true;
-    persistTime(activeMs.current, { goal: countsAsGoal });
+    persistTime(activeMs.current, { goal: countsAsGoal, lesson: endsPlan() });
   }, [phase]);
 
   // ------------------------------------------------------------ answering
@@ -197,7 +200,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
     sessionRef.current = next;
     if(resumeDaily){
       if(isFinished(next)){
-        persistTime(activeMs.current,{goal:countsAsGoal});
+        persistTime(activeMs.current,{goal:countsAsGoal,lesson:endsPlan()});
         timeSaved.current=true;
       }
       checkpoint(next,{quiet,activities,id:resumeId.current});

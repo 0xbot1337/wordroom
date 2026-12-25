@@ -11,6 +11,7 @@ import { useHotkeys } from '../../lib/hotkeys.js';
 import { MINUTE_FORMS, countLabel, plural } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory } from '../../lib/store.js';
+import { recordActivity } from '../../lib/study.js';
 import { pageTitle, registerCloseRequest } from '../../lib/ui.js';
 import { CODE, RANDOM, allQuestions, decimal, formatTimer, gradeTest, hasVariant, isAnswered, needsSubmit, outOf, pointsOf, randomTest, scaleTop, scoreText } from './model.js';
 import { saveAnswer, saveTest, testResult } from './progress.js';
@@ -375,6 +376,7 @@ function TestPage({ exam, test: fixed, topics, view, back }) {
     if (g.answered) {
       const minutes = Math.max(1, Math.round((doneAt - cur.startedAt) / 60_000));
       updateTheory((t) => saveTest(t, exam.id, test.id, { points: g.points, max: g.max, scaled: g.scaled, minutes }, doneAt));
+      recordActivity(Math.min(doneAt - cur.startedAt, g.answered * 3 * 60_000), { goal: g.answered >= 5 });
       // Questions of a random variant live in the topics, so its mistakes go to «Мои ошибки» of each topic.
       if (!fixed) {
         for (const q of allQuestions(test.sections)) {

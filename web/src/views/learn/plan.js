@@ -112,7 +112,7 @@ export function goalOf(daily, queue, today = dayKey()) {
   const d = daily?.date === today ? daily : null;
   const done = (d?.newDone ?? 0) + (d?.reviewsDone ?? 0);
   const left = (queue?.counts?.reviews ?? 0) + (queue?.counts?.fresh ?? 0);
-  const met = Boolean(d?.goalMet);
+  const met = Boolean(d?.lessonDone);
   const total = met ? Math.max(done, 1) : done + left;
   return { done, total, left, met, started: done > 0, ratio: total ? Math.min(1, done / total) : 0 };
 }

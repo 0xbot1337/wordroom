@@ -2,7 +2,7 @@
 // Pure: no store and no DOM, so it is unit-tested directly.
 import { createSession, answer as answerSession, current, chooseExercise, MODE_OF } from '../lib/session.js';
 import { isDue } from '../lib/srs.js';
-import { endOfDay } from '../lib/date.js';
+import { dayKey, endOfDay } from '../lib/date.js';
 
 /** Practice kinds (route names and step names) → the session step they run. */
 export const PRACTICE_STEPS = {
@@ -170,8 +170,8 @@ export const modeOf = (step) => MODE_OF[step] ?? 'card';
  *   - learning item without a card (introduced, not finished): its first FSRS review → 'review';
  *   - never-studied item (status new): practice never enrols it (spec/legacy-app.md «Free tests
  *     silently enrol words»): both outcomes only go to the review log → 'log';
- *   - scheduled but not due: a wrong answer is logged and the card is brought forward to now,
- *     without an FSRS lapse → 'due'; right answers do not move the schedule.
+ *   - scheduled but not due: a wrong answer is a forgotten word, so it is rated «Again» once a day → 'review'
+ *     (FSRS handles early reviews); the same day again → 'log'. Right answers do not move the schedule.
  * The log rows feed «Повторить ошибки» and «Трудные». Returns [{ ...event, write, daily }].
  */
 export function practiceWrites(events, getProgress, now = new Date()) {
@@ -185,7 +185,11 @@ export function practiceWrites(events, getProgress, now = new Date()) {
     if (status === 'known') { out.push({ ...e, write: 'log', daily: null }); continue; }
     if (it?.card && isDue(it, now)) out.push({ ...e, write: 'review', daily: 'reviewsDone' });
     else if (!it?.card && status !== 'new') out.push({ ...e, write: 'review', daily: null });
-    else out.push({ ...e, write: it?.card && wrong ? 'due' : 'log', daily: null });
+    else {
+      const today = it?.card?.last_review && dayKey(new Date(it.card.last_review)) === dayKey(now);
+      const missed = wrong && it?.card && !today && !out.some((w) => w.write === 'review' && w.c === e.c && w.id === e.id);
+      out.push({ ...e, write: missed ? 'review' : 'log', daily: null });
+    }
   }
   return out;
 }
