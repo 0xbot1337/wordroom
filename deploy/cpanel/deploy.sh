@@ -14,7 +14,12 @@ cd "$APP"
 if [[ -n "${WORDROOM_REVISION:-}" ]]; then
   [[ "$(git rev-parse HEAD)" == "$WORDROOM_REVISION" ]] || { echo "Unexpected release"; exit 1; }
 else
+  before="$(git rev-parse HEAD)"
   git pull --ff-only
+  # bash goes on reading the script it opened: after an update start the new version of this file, once.
+  if [[ -z "${WORDROOM_PULLED:-}" && "$(git rev-parse HEAD)" != "$before" ]]; then
+    WORDROOM_PULLED=1 exec bash "$APP/deploy/cpanel/deploy.sh"
+  fi
 fi
 npm ci --no-audit --no-fund --loglevel=error
 npm run build -w web
