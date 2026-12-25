@@ -30,7 +30,7 @@ export function learnAssigned(items, now = Date.now()) {
       const own = c === 'custom' && !prev.en
         ? { en: word.en, ru: word.ru, pos: 'phrase', example: '', kind: 'word', origin: 'custom' }
         : null;
-      if (prev.status === 'new') return { ...own, queued: prev.queued || now + i };
+      if (prev.status === 'new') return { ...own, queued: i + 1 }; // the queue goes by number: before the learner's own words
       if (prev.status === 'known' || prev.status === 'paused') return { ...own, ...statusPatch(prev, 'review', new Date(now)) };
       return own;
     }];

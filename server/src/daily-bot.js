@@ -147,6 +147,11 @@ export async function learnerState(db, userId, today) {
       [userId, german ? 'de:%' : 'p:%', endIso, startIso],
     ),
   ]);
+  const { rows: [tutor] } = await db.query(
+    `SELECT (SELECT count(*)::int FROM teacher_words WHERE user_id = $1 AND state = 'new') AS words,
+            count(*)::int AS homework, min(due_on)::text AS due FROM homework WHERE user_id = $1 AND done_at IS NULL`,
+    [userId],
+  );
   const yesterday = new Date(Date.parse(`${today.day}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
   const mine = daily.date === today.day;
   const counted = mine && !german ? count(daily.reviewsDone) : 0;
@@ -154,6 +159,7 @@ export async function learnerState(db, userId, today) {
   return {
     level: LEVELS.includes(settings.level) ? settings.level : 'A1',
     german,
+    tutor: { ...tutor, late: Boolean(tutor.due && tutor.due < today.day) },
     minutes: count(settings.dailyMinutes, 120) || 15,
     due: cards.due,
     newDone: mine && !german ? count(daily.newDone) : 0,
@@ -196,12 +202,23 @@ export function lessonText(s) {
   return { text: `Занятие дня ещё впереди.${due} ${time}${keep}`, action: 'Начать занятие' };
 }
 
+/** What the tutor has set and the learner has not done yet; empty when there is nothing. */
+export function tutorText({ words: assigned = 0, homework = 0, due = null, late = false } = {}) {
+  const date = due ? new Date(`${due}T00:00:00Z`).toLocaleDateString('ru', { day: 'numeric', month: 'long', timeZone: 'UTC' }) : '';
+  const when = !date ? '' : late ? `, срок ${date} уже прошёл` : `, ближайшее до ${date}`;
+  const parts = [
+    homework && `Домашнее задание: ${plural(homework, 'пункт', 'пункта', 'пунктов')}${when}.`,
+    assigned && `Новые слова от преподавателя: ${assigned}.`,
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(' ')} Всё это на странице «Сегодня».` : '';
+}
+
 /** The whole daily message (sendMessage parameters without chat_id). */
 export function dailyMessage(word, state, publicUrl) {
   const lesson = lessonText(state);
   return {
     parse_mode: 'HTML',
-    text: [wordText(word, state), lesson.text, 'Не присылать: /stop'].filter(Boolean).join('\n\n'),
+    text: [wordText(word, state), tutorText(state.tutor), lesson.text, 'Не присылать: /stop'].filter(Boolean).join('\n\n'),
     link_preview_options: { is_disabled: true },
     reply_markup: button(lesson.action, publicUrl),
   };

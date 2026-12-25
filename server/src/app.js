@@ -28,6 +28,7 @@ import partnerRoutes from './routes/partners.js';
 import plusRoutes from './routes/plus.js';
 import profileRoutes from './routes/profile.js';
 import studentRoutes from './routes/students.js';
+import homeworkRoutes from './routes/homework.js';
 import wordRoutes from './routes/words.js';
 import { hasWebDist, inlineScriptHashes, registerStatic, wantsSpaFallback } from './static.js';
 
@@ -228,6 +229,7 @@ export async function buildApp(options = {}) {
   await app.register(partnerRoutes);
   await app.register(profileRoutes);
   await app.register(studentRoutes);
+  await app.register(homeworkRoutes);
   await app.register(wordRoutes);
   await app.register(statsRoutes);
   await app.register(identityRoutes);

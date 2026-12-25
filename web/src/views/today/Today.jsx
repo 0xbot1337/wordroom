@@ -185,7 +185,7 @@ export function LessonPickers({ settings: s }) {
         <CustomMinutes choices={DURATIONS} value={minutesOf(s.dailyMinutes)} onChange={dailyMinutes=>updateSettings({dailyMinutes})}/>
       </div>
       <div class="today-pick__row">
-        <span class="today-pick__label" id="today-content-label">Что учить</span>
+        <span class="today-pick__label" id="today-content-label">Что учить нового</span>
         <div class="today-pick__chips" role="group" aria-labelledby="today-content-label">
           <Chip selected={all} onClick={() => updateSettings({ dailyContent: [...BASE_CONTENT] })}>Всё вместе</Chip>
           {CONTENT_KEYS.map((c) => (

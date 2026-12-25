@@ -61,6 +61,7 @@ export async function mergeAccounts(db, fromId, intoId) {
   await db.query(`UPDATE teacher_words t SET user_id=$2 WHERE t.user_id=$1 AND NOT EXISTS
     (SELECT 1 FROM teacher_words d WHERE d.user_id=$2 AND d.word_key=t.word_key)`,pair);
   await db.query('INSERT INTO lesson_words (user_id,word_key,used_on) SELECT $2,word_key,used_on FROM lesson_words WHERE user_id=$1 ON CONFLICT DO NOTHING',pair);
+  await db.query('UPDATE homework SET user_id=$2 WHERE user_id=$1',pair);
   await db.query('DELETE FROM users WHERE id = $1', [fromId]); // cascades sessions, codes, kv, reviews
   if (from?.name) {
     await db.query("UPDATE users SET name = $2, updated_at = now() WHERE id = $1 AND name = ''", [intoId, from.name]);

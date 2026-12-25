@@ -171,13 +171,18 @@ describe('planDay', () => {
     expect(p.estimate.queued).toBe(2);
   });
 
-  it('respects the chosen content; reviews of «Всё вместе» include own words and images', () => {
+  it('limits new items to the chosen content, reviews always come from every collection', () => {
     const items = [due('colloc', 'c1'), due('words', 'w1'), due('custom', 'u1')];
     const only = plan({ items, settings: { ...base, dailyContent: ['colloc'] } });
     expect(only.fresh.every((f) => f.c === 'colloc')).toBe(true);
-    expect(only.reviews.map((r) => r.c)).toEqual(['colloc']);
+    expect(only.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
     const every = plan({ items });
     expect(every.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
+  });
+
+  it('brings back a word whose first lesson was not finished, before the queue', () => {
+    const items = [{ c: 'words', id: 'lost', status: 'learning', card: null }, { c: 'custom', id: 'mine', status: 'new', queued: 5 }];
+    expect(plan({ items }).fresh.slice(0, 2).map((f) => f.id)).toEqual(['lost', 'mine']);
   });
 
   it('redistributes when a collection is empty (no collocation data yet)', () => {

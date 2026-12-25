@@ -45,11 +45,14 @@ function calendar(tz = 0) {
 // Synced values come from the client, so every cast below is guarded.
 const SEEN = "CASE WHEN value->>'firstSeen' ~ '^\\d{4}-\\d{2}-\\d{2}$' THEN value->>'firstSeen' END";
 const LEARNING = "('learning', 'review')";
+// Added by the student and not started yet: such a word is new for the tutor from the day it was added.
+const ADDED = `CASE WHEN coalesce(value->>'status', 'new') = 'new' AND (key LIKE 'p:custom:%' OR jsonb_typeof(value->'queued') = 'number')
+  THEN to_char(to_timestamp(least(greatest(updated_at, 0), 4102444800000) / 1000.0) AT TIME ZONE 'UTC', 'YYYY-MM-DD') END`;
 
 /** Studied items of student $1; $2 is the key pattern of the course ('p:%' or 'de:%'). */
 const ITEMS = `
   SELECT CASE WHEN key LIKE 'p:%' THEN substr(key, 3) ELSE key END AS key, updated_at AS changed,
-         coalesce(value->>'status', 'new') AS status, ${SEEN} AS seen,
+         coalesce(value->>'status', 'new') AS status, coalesce(${SEEN}, ${ADDED}) AS seen,
          coalesce(value->'hard' = 'true', false) AS hard,
          coalesce(value->'fav' = 'true' OR value->'saved' = 'true', false) AS fav,
          coalesce(jsonb_typeof(value->'queued') = 'number', false) AS queued,
@@ -95,6 +98,7 @@ const toWord = (r) => ({
   ex: r.ex ?? '',
   status: r.status ?? 'new',
   firstSeen: r.seen ?? null,
+  waiting: (r.status ?? 'new') === 'new' && Boolean(r.seen), // added by the student, not started: firstSeen is the day it was added
   hard: r.hard === true,
   fav: r.fav === true,
   lapses: r.lapses ?? 0,
@@ -130,16 +134,16 @@ const STUDENT_SORTS = {
 };
 
 // ---------------------------------------------------------------- results from kv `theory`
-const object = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
+export const object = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const number = (v, max = 1e6) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : 0);
-const time = (v) => number(v, 8.64e15) || null; // the last moment a JS Date can hold
-const isScore = (v) => typeof v.ok === 'number' && typeof v.total === 'number';
+export const time = (v) => number(v, 8.64e15) || null; // the last moment a JS Date can hold
+export const isScore = (v) => typeof v.ok === 'number' && typeof v.total === 'number';
 
 // The format is described in web/src/views/exams/progress.js: short arrays, times in minutes since 2026.
 const EXAM_EPOCH = Date.UTC(2026, 0, 1);
-const examTime = (v) => (number(v) ? EXAM_EPOCH + number(v, 1e8) * 60_000 : null);
+export const examTime = (v) => (number(v) ? EXAM_EPOCH + number(v, 1e8) * 60_000 : null);
 const entries = (v, max = 500) => Object.entries(object(v)).slice(0, max);
-const numbers = (v, from, to) => Array.isArray(v) && v.slice(from, to).every((n) => typeof n === 'number' && Number.isFinite(n));
+export const numbers = (v, from, to) => Array.isArray(v) && v.slice(from, to).every((n) => typeof n === 'number' && Number.isFinite(n));
 
 /** [{ id, topics: [{ id, sets, average, mistakes, at }], tests: [{ id, points, max, scaled, at }] }] */
 function examResults(exams) {
@@ -148,7 +152,7 @@ function examResults(exams) {
     const exam = object(value);
     const topics = new Map();
     const topic = (name) => {
-      if (!topics.has(name)) topics.set(name, { id: name.slice(0, 100), sets: 0, average: null, mistakes: 0, at: null });
+      if (!topics.has(name)) topics.set(name, { id: name.slice(0, 100), sets: 0, average: null, mistakes: 0, wrong: [], at: null });
       return topics.get(name);
     };
     for (const [name, sets] of entries(exam.sets)) {
@@ -162,7 +166,8 @@ function examResults(exams) {
     }
     for (const [name, marks] of entries(exam.wrong)) {
       const open = Object.values(object(marks)).filter((v) => typeof v === 'number' && v > 0);
-      if (open.length) Object.assign(topic(name), { mistakes: open.length, at: Math.max(topic(name).at ?? 0, examTime(Math.max(...open))) });
+      const ids = Object.entries(object(marks)).filter(([, v]) => typeof v === 'number' && v > 0).sort((x, y) => y[1] - x[1]);
+      if (open.length) Object.assign(topic(name), { wrong: ids.slice(0, 20).map(([item]) => item.slice(0, 100)), mistakes: open.length, at: Math.max(topic(name).at ?? 0, examTime(Math.max(...open))) });
     }
     const tests = entries(exam.tests).map(([name, test]) => [name, object(test).best])
       .filter(([, v]) => numbers(v, 0, 2) && v[1] > 0) // [points, max, scaled or null, at]
@@ -171,7 +176,14 @@ function examResults(exams) {
   }).filter((e) => e.topics.length || e.tests.length);
 }
 
-/** What the tutor sees of `theory`: lessons read, exercise scores, speaking topics, exam results. */
+/** The grammar route (web/src/views/grammar/route-model.js): steps[id] = [stage, due, right, total], stage -1 = skipped by the test. */
+function routeResults(route) {
+  const steps = entries(object(route).steps, 2000).filter(([, v]) => numbers(v, 0, 1) && v[0] >= 0)
+    .map(([id, v]) => ({ id: id.slice(0, 100), stage: number(v[0], 100), ok: number(v[2]), total: number(v[3]) }));
+  return { level: LEVELS.includes(object(route).level) ? route.level : null, steps };
+}
+
+/** What the tutor sees of `theory`: lessons read, exercise scores, the grammar route, speaking topics, exam results. */
 export function lessonResults(theory) {
   const t = object(theory);
   const byTime = (a, b) => (b.at ?? 0) - (a.at ?? 0);
@@ -189,7 +201,7 @@ export function lessonResults(theory) {
   }).filter((g) => g.read || g.exercises).sort(byTime);
   const speaking = Object.entries(object(t.speaking)).slice(0, 300)
     .map(([id, s]) => ({ id: id.slice(0, 100), at: time(object(s).done) })).filter((s) => s.at).sort(byTime);
-  return { grammar, speaking, exams: examResults(t.exams) };
+  return { grammar, route: routeResults(t.route), speaking, exams: examResults(t.exams) };
 }
 
 // ---------------------------------------------------------------- schemas
@@ -411,7 +423,7 @@ export default async function studentRoutes(app) {
         withPage(`fails AS (${fails('$3')}),
           pool AS (SELECT m.*, coalesce(f.n, 0) AS fails, m.lapses + coalesce(f.n, 0) + CASE WHEN m.hard THEN 3 ELSE 0 END AS weak
                      FROM (${ITEMS}) m LEFT JOIN fails f ON f.k = m.key
-                    WHERE m.status IN ${LEARNING} AND NOT EXISTS (
+                    WHERE (m.status IN ${LEARNING} OR (m.status = 'new' AND m.seen >= $5)) AND NOT EXISTS (
                       SELECT 1 FROM lesson_words l WHERE l.user_id = $1 AND l.word_key = m.key AND l.used_on > $4::date - ${LESSON_PAUSE_DAYS})),
           i AS (SELECT pool.*, CASE WHEN weak > 0 THEN row_number() OVER (ORDER BY weak DESC, key) END AS by_weak,
                        CASE WHEN seen >= $5 THEN row_number() OVER (ORDER BY seen DESC NULLS LAST, key) END AS by_new FROM pool),

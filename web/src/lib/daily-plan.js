@@ -252,23 +252,24 @@ export function planDay({
   let budget = Math.max(0, (totalMin-reserved) * 60_000 - spentMs);
   if (!extra && done.goalMet) budget = 0;
 
-  // 2. due reviews: collections of the choice («Всё вместе» takes all of them)
+  // 2. due reviews of every collection: the choice is about new items, a studied word must always come back
   const retention = settings.retention ?? 0.9;
   const due = [];
   for (const it of all) {
-    if (!content.has(it.c) || !isDue(it, now)) continue;
+    if (!isDue(it, now)) continue;
     due.push({ c: it.c, id: it.id, item: it, r: retrievability(it.card, now, { retention }) });
   }
   const dueTime = (e) => (e.item?.card?.due ? new Date(e.item.card.due).getTime() : 0);
   due.sort((a, b) => a.r - b.r || dueTime(a) - dueTime(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const reviewCap = Math.max(0, (settings.dailyReviewMax ?? 150) - (extra ? 0 : done.reviewsDone ?? 0));
 
-  // 3. new items: queued first, then candidates by collection
+  // 3. new items: first those whose first lesson was not finished (no card yet, so they are never due), then queued
+  // ones, then candidates by collection
   const byKey = new Map(all.map((it) => [`${it.c}:${it.id}`, it]));
   const taken = new Set();
   const queued = all
-    .filter((it) => it.queued && isFreshItem(it) && it.status !== 'known' && it.status !== 'paused')
-    .sort((a, b) => a.queued - b.queued || (a.id < b.id ? -1 : 1))
+    .filter((it) => (it.queued || unscheduled(it)) && isFreshItem(it) && it.status !== 'known' && it.status !== 'paused')
+    .sort((a, b) => (a.queued || 0) - (b.queued || 0) || (a.id < b.id ? -1 : 1))
     .map((it) => ({ c: it.c, id: it.id, word: null, queued: true }));
   for (const q of queued) taken.add(`${q.c}:${q.id}`);
 

@@ -44,10 +44,13 @@ export function nextStep(steps, route) {
   return open.find((s) => LEVELS.indexOf(s.level) < from && route?.steps?.[s.id]) ?? open.find((s) => LEVELS.indexOf(s.level) >= from) ?? open[0] ?? null;
 }
 
-/** Up to `max` steps to check today: the longest overdue first; two of one lesson only when there is nothing else. */
-export function dueSteps(steps, route, today, max = 3) {
+/**
+ * Up to `max` steps to check today: learned ones first, then those assumed by the level test (there are hundreds of
+ * them, they would take every place); the longest overdue first; two of one lesson only when there is nothing else.
+ */
+export function dueSteps(steps, route, today, max = 4) {
   const due = steps.filter((s) => { const r = route?.steps?.[s.id]; return r && r[0] !== 0 && r[1] <= today; })
-    .sort((a, b) => route.steps[a.id][1].localeCompare(route.steps[b.id][1]));
+    .sort((a, b) => Number(route.steps[a.id][0] < 0) - Number(route.steps[b.id][0] < 0) || route.steps[a.id][1].localeCompare(route.steps[b.id][1]));
   const lessons = new Set();
   const first = due.filter((s) => !lessons.has(s.lesson) && lessons.add(s.lesson));
   return [...first, ...due.filter((s) => !first.includes(s))].slice(0, max);

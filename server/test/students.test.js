@@ -125,7 +125,7 @@ describe('students', { skip: db.skip }, () => {
     const at = (minutes) => Date.UTC(2026, 0, 1) + minutes * 60_000;
     assert.deepEqual(o.exams, [{
       id: 'ct',
-      topics: [{ id: 'a1', sets: 2, average: 80, mistakes: 1, at: at(510_000) }],
+      topics: [{ id: 'a1', sets: 2, average: 80, mistakes: 1, wrong: ['i1'], at: at(510_000) }],
       tests: [{ id: 't1', points: 31, max: 40, scaled: 78, at: at(511_000) }],
     }]);
     assert.equal(o.weak[0].key, 'words:A1:cat');
