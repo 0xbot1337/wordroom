@@ -137,12 +137,13 @@ export const isMature = (card) => Boolean(card) && Number(card.stability) > MATU
 
 /**
  * Maps an exercise result to a rating (§4): wrong → 1; right with a hint or after a retry → 2;
- * right → 3; right and fast (< 4 s) on a mature card (stability > 21 d) → 4.
+ * right → 3; right, fast (< 4 s) and written from memory (`typed`) on a mature card (stability > 21 d) → 4.
+ * A quick tap on one of four options proves too little for a longer interval.
  */
-export function mapAnswer({ correct, hinted = false, retried = false, ms = Infinity, card = null } = {}) {
+export function mapAnswer({ correct, hinted = false, retried = false, ms = Infinity, card = null, typed = false } = {}) {
   if (!correct) return Rating.Again;
   if (hinted || retried) return Rating.Hard;
-  if (isMature(card) && Number(ms) < FAST_ANSWER_MS) return Rating.Easy;
+  if (typed && isMature(card) && Number(ms) < FAST_ANSWER_MS) return Rating.Easy;
   return Rating.Good;
 }
 

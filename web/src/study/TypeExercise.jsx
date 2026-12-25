@@ -7,7 +7,7 @@ import { settings } from '../lib/store.js';
 import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
 import { Kbd, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
-import { hintPattern, letterCount, mainRu, translations } from './text.js';
+import { glosses, hintPattern, letterCount, mainRu, translations } from './text.js';
 import { definitionOf } from './IntroCard.jsx';
 import { formsPattern, sentenceForms } from './cloze.js';
 
@@ -25,12 +25,34 @@ export function maskedDiff(value, expected) {
   return diffChars(value, expected).map((p) => (p.type === 'missing' ? { type: 'missing', text: '_'.repeat(p.text.length) } : p));
 }
 
+const firstLetter = (text) => [...String(text)].find((ch) => /[\p{L}\p{N}]/u.test(ch)) ?? '';
+
 /** Expected-answer checker for English: the headword (never split on commas) or a spelling variant. */
 export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], item.variants || []);
+
+const CONTENT_POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'adj', 'adv']);
+
+/**
+ * RU→EN: is `value` another good translation of the prompt? The learner who writes «large» for «большой» knows
+ * the meaning, so it is not a mistake: they are asked for the word of this card. A synonym from the dictionary
+ * (content words only: lists of prepositions are too loose) or a pool word with the same main translation.
+ */
+export function closeInMeaning(item, details, pool = [], extra = []) {
+  const own = new Set(glosses(item.ru).map(normalize));
+  const synonyms = CONTENT_POS.has(item.pos) ? new Set([...(details?.synonyms ?? []), ...extra].map(normalize)) : new Set();
+  const expected = normalize(item.en);
+  return (value) => {
+    const v = normalize(value);
+    if (!v || v === expected) return false;
+    if (synonyms.has(v)) return true;
+    return pool.some((it) => normalize(it.en) === v && it.pos === item.pos && own.has(normalize(mainRu(it.ru))));
+  };
+}
 
 /**
  * Input + «Проверить» with the retry rules (shared by Type, Sentence and Listen exercises):
  *   1. right → result { correct: true, hinted }
+ *   1a. another word with this meaning (`fits`) → a note with the first letter, the try does not count
  *   2. a near miss (typo) → letter diff with the wrong letters marked and the missing ones as «_»,
  *      one more try; right then → { correct: true, retried: true }
  *   3. otherwise → the answer and a full diff are shown; result { correct: false } is reported and
@@ -44,7 +66,7 @@ export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], i
  */
 export function TypedAnswer({
   expected, accept, onResult, onNext, onDetails, label = 'Напиши по-английски', placeholder = 'Ответ',
-  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak, autoplay = true,
+  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak, autoplay = true, fits = null,
 }) {
   const inputId = `ta-${useId()}`;
   const [value, setValue] = useState('');
@@ -53,6 +75,7 @@ export function TypedAnswer({
   const [attempt, setAttempt] = useState(''); // last wrong attempt
   const [result, setResult] = useState(null);
   const [mismatch, setMismatch] = useState(false);
+  const [other, setOther] = useState(''); // a word that fits the meaning but is not the one of this card
   const ref = useRef(null);
   const keyRef = useRef(resetKey);
 
@@ -67,6 +90,7 @@ export function TypedAnswer({
     setAttempt('');
     setResult(null);
     setMismatch(false);
+    setOther('');
   }, [resetKey]);
 
   const focusInput = () => raf(() => ref.current?.focus({ preventScroll: true }));
@@ -95,6 +119,13 @@ export function TypedAnswer({
       if (autoplay && settings.peek().autoplay && lang === 'en') (speak ? speak() : play({ text: expected }));
       return;
     }
+    if (fits?.(v) && normalize(v) !== normalize(other)) {
+      setOther(v);
+      setValue('');
+      focusInput();
+      return;
+    }
+    setOther('');
     setAttempt(v);
     if (phase === 'input' && isNearMiss(v, expected)) {
       setPhase('retry');
@@ -183,7 +214,12 @@ export function TypedAnswer({
       </form>
 
       <div class="ex-feedback" role="status" aria-live="polite" aria-atomic="true">
-        {phase === 'retry' && (
+        {other && (phase === 'input' || phase === 'retry') && (
+          <p class="ex-feedback__note">
+            <span class="word" lang="en">{other}</span> близко по смыслу. На этой карточке другое слово: первая буква «{firstLetter(expected)}», всего букв {letterCount(expected)}.
+          </p>
+        )}
+        {phase === 'retry' && !other && (
           <div class="typed__diff-wrap">
             <p class="typed__diff" lang={lang} aria-label={`Ты написал: ${attempt}. Есть ошибка.`}>
               {maskedDiff(attempt, expected).map((p, i) => <span key={i} class={`diff diff--${p.type}`}>{p.text}</span>)}
@@ -229,13 +265,13 @@ export function maskedDefinition(item, details) {
 
 /**
  * Props:
- *   item, details
+ *   item, details · pool, synonyms (for «близко по смыслу», see closeInMeaning)
  *   prompt: 'ru' (translation; definition as a clue) | 'def' (definition only) | 'audio' (dictation)
  *   allowHint: letter hints (default true; Spelling practice turns them off)
  *   onAnswer({ correct, hinted, retried, ms, value }) · onNext() · onDetails?()
  * Keys: Enter checks / continues; Space replays audio when focus is outside the input.
  */
-export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails, autoplay = true }) {
+export function TypeExercise({ item, details, pool = [], synonyms = [], prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails, autoplay = true }) {
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
@@ -281,6 +317,7 @@ export function TypeExercise({ item, details, prompt = 'ru', allowHint = true, o
         autoplay={autoplay}
         speak={() => say()}
         accept={checkEnglish(item)}
+        fits={prompt === 'ru' ? closeInMeaning(item, details, pool, synonyms) : null}
         onResult={onAnswer}
         onNext={onNext}
         onDetails={onDetails}

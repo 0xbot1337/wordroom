@@ -409,7 +409,7 @@ async function buildDailyLesson({ items, settings, daily, reviewLog, now, more =
   });
   const empty = plan.reviews.length + plan.fresh.length === 0;
   if (empty && cand.errors.length && !list(items).some((it) => isDue(it, now))) throw cand.errors[0];
-  const queue = { reviews: plan.reviews, fresh: plan.fresh, counts: plan.counts, minutes: plan.minutes, batch: plan.batch };
+  const queue = { reviews: plan.reviews, fresh: plan.fresh, spare: plan.spare, counts: plan.counts, minutes: plan.minutes, batch: plan.batch };
   const warm = reviewLevels(queue).filter((l) => !cand.items.some((it) => it.collection === 'words' && it.level === l));
   await Promise.allSettled(warm.map((l) => getLevel(l)));
   return {

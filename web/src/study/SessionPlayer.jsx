@@ -6,11 +6,13 @@ import { useHotkeys } from '../lib/hotkeys.js';
 import { back } from '../lib/router.js';
 import { registerCloseRequest } from '../lib/ui.js';
 import { checkpoint } from './checkpoint.js';
-import { progress, settings, getItem, updateDaily, saveLesson, user } from '../lib/store.js';
+import { progress, settings, getItem, updateDaily, updateSettings, saveLesson, user } from '../lib/store.js';
 import { canHear, hasEnglishDeviceVoice, neuralVoiceOn, stop as stopSpeech } from '../lib/speech.js';
 import { getAudio } from '../lib/data.js';
 import { current, isFinished, wordProgress, progressOf } from '../lib/session.js';
 import { dayKey } from '../lib/date.js';
+import { LEVELS } from '../lib/labels.js';
+import { toast } from '../lib/toast.js';
 import { SessionBar, ConfirmDialog, EmptyState, ErrorState, Button, Skeleton } from '../components/index.js';
 import { resolveItems, loadCollection, mergeCollections } from './adapters.js';
 import { loadDetails, prefetchDetails, useDetails } from './details.js';
@@ -87,6 +89,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   const [sheet, setSheet] = useState(null);
   const [confirm, setConfirm] = useState(false);
   const [moreBusy, setMoreBusy] = useState(false);
+  const [raised, setRaised] = useState(null);
   const [attempt, setAttempt] = useState(0);
   const pending = useRef(null); // { uid, result } answered but not advanced
   const activeMs = useRef(0);
@@ -98,6 +101,13 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   const startDay = useRef(dayKey());
   const endsPlan = () => mode === 'daily' && startDay.current === dayKey();
   const nowFn = () => (nowProp ? new Date(nowProp) : new Date());
+
+  /** Most new words of the lesson were already known: offer the next level instead of a string of «Уже знаю». */
+  const levelUp = ({ known, met }) => {
+    const next = LEVELS[LEVELS.indexOf(settings.value.level || 'A1') + 1];
+    if ((mode !== 'daily' && mode !== 'learn') || raised === false || !next || known < 5 || known < met * 0.6) return null;
+    return { known, met, next, onUp: () => { updateSettings({ level: next }); setRaised(false); toast(`Новые слова теперь с уровня ${next}.`, { tone: 'success' }); } };
+  };
 
   // ------------------------------------------------------------ load
   useEffect(() => {
@@ -343,6 +353,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             moreLabel={moreLabel}
             homeLabel={homeLabel}
             busy={moreBusy}
+            levelUp={levelUp(sessionStats(session))}
           />
         )}
       </div>
@@ -383,7 +394,7 @@ function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNe
     case 'sentence':
       return <SentenceExercise {...common} notes={progressItem?.notes ?? null} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
     default:
-      return <TypeExercise {...common} prompt={view.prompt ?? 'ru'} allowHint={view.allowHint !== false} />;
+      return <TypeExercise {...common} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} prompt={view.prompt ?? 'ru'} allowHint={view.allowHint !== false} />;
   }
 }
 

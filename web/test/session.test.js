@@ -105,6 +105,17 @@ describe('session runner', () => {
     expect(summaryOf(session).known).toBe(1);
   });
 
+  it('«Уже знаю» brings the next spare word of the same collection, each once', () => {
+    let s = createSession({ fresh: [{ c: 'words', id: 'A1:cat' }], spare: [{ c: 'colloc', id: 'x' }, { c: 'words', id: 'A1:dog' }], rng: seededRng(1) });
+    s = answer(s, { known: true }).session;
+    expect(s.queue.map((e) => [e.key, e.step])).toEqual([['words:A1:dog', 'intro']]);
+    s = answer(s, { known: true }).session;
+    expect(s.queue.map((e) => e.key)).toEqual(['colloc:x']);
+    s = answer(s, { known: true }).session;
+    expect(isFinished(s)).toBe(true);
+    expect(summaryOf(s).known).toBe(3);
+  });
+
   it('brings a failed step back 3–5 cards later', () => {
     const rng = seededRng(3);
     const fresh = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((x) => ({ c: 'words', id: `A1:${x}` }));

@@ -101,6 +101,47 @@ describe('first sync of an account', () => {
   });
 });
 
+describe('progress of a guest', () => {
+  const asGuest = async () => {
+    store.setAuth(null);
+    store.updateItem('words', 'A1:cat', { status: 'learning' });
+    store.addReview({ k: 'words:A1:cat', r: 3, t: 1000 });
+    store.updateSettings({ onboardingDone: true, level: 'B1' });
+    store.updateDaily({ newDone: 1, streak: 4, lastActiveDate: store.daily.value.date });
+    await store.flush();
+  };
+
+  it('moves into a new account once and is synced', async () => {
+    await asGuest();
+    await store.switchProfile({ user: { id: 8 } });
+    expect(store.progress.value.size).toBe(0);
+    await syncNow();
+    expect(store.getItem('words', 'A1:cat').status).toBe('learning');
+    expect(store.settings.value).toMatchObject({ onboardingDone: true, level: 'B1' });
+    expect(store.daily.value.streak).toBe(4);
+    expect(net.server.kv.has('p:words:A1:cat')).toBe(true);
+    expect(net.server.reviews.size).toBe(1);
+    await store.switchProfile(null);
+    expect(store.progress.value.size).toBe(0);
+    net.server = fakeServer();
+    await store.switchProfile({ user: { id: 9 } });
+    await syncNow();
+    expect(store.progress.value.size).toBe(0);
+    await store.switchProfile({ user: { id: 8 } });
+    expect(store.progress.value.size).toBe(1);
+  });
+
+  it('stays in the browser when the account already has progress', async () => {
+    await asGuest();
+    net.server.seed('p:words:A1:dog', { status: 'known' }, 1000);
+    await store.switchProfile({ user: { id: 8 } });
+    await syncNow();
+    expect([...store.progress.value.keys()]).toEqual(['words:A1:dog']);
+    await store.switchProfile(null);
+    expect(store.getItem('words', 'A1:cat')).toBeTruthy();
+  });
+});
+
 describe('reviews', () => {
   it('pushes every local review even after pulling reviews with later timestamps', async () => {
     store.addReview({ k: 'words:A1:a', r: 3, t: 1000 });

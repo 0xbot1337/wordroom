@@ -63,9 +63,9 @@ function isSession(q) {
 /** Keys (collection:id) a queue refers to: daily queue, practice list or a session. */
 export function queueKeys(queue) {
   if (!queue) return [];
-  if (isSession(queue)) return Object.keys(queue.words);
+  if (isSession(queue)) return [...Object.keys(queue.words), ...(queue.spare || []).map((r) => `${r.c}:${r.id}`)];
   if (Array.isArray(queue)) return queue.map((x) => (typeof x === 'string' ? x : x?.key ?? `${x?.c ?? x?.collection}:${x?.id}`));
-  return [...(queue.reviews || []), ...(queue.fresh || [])].map((r) => `${r.c}:${r.id}`);
+  return [...(queue.reviews || []), ...(queue.fresh || []), ...(queue.spare || [])].map((r) => `${r.c}:${r.id}`);
 }
 
 /**
@@ -101,7 +101,8 @@ export function toSession(queue, { exercise, rng = Math.random, info = () => ({}
   else {
     const reviews = (queue?.reviews || []).filter((r) => keep(`${r.c}:${r.id}`));
     const fresh = (queue?.fresh || []).filter((f) => keep(`${f.c}:${f.id}`));
-    s = createSession({ reviews, fresh, rng, info, batch: queue?.batch ?? 0 });
+    const spare = (queue?.spare || []).filter((f) => keep(`${f.c}:${f.id}`));
+    s = createSession({ reviews, fresh, spare, rng, info, batch: queue?.batch ?? 0 });
     const fixed = practiceStep(exercise);
     if (fixed) s = { ...s, queue: s.queue.map((e) => (e.kind === 'review' ? { ...e, step: fixed } : e)), fixedStep: fixed };
   }
@@ -224,6 +225,7 @@ export function sessionStats(session, { activeMs = null } = {}) {
     pct: scored.length ? Math.round((correct / scored.length) * 100) : null,
     learned: words.filter((w) => w.kind === 'new' && w.rated).length,
     known: log.filter((r) => r.known).length,
+    met: log.filter((r) => r.step === 'intro').length, // new words shown
     reviewed: words.filter((w) => w.kind === 'review' && w.rated).length,
     mistakes: scored.length - correct,
     mistakeKeys,

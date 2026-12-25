@@ -111,8 +111,9 @@ describe('mapAnswer', () => {
     expect(mapAnswer({ correct: true, hinted: true })).toBe(Rating.Hard);
     expect(mapAnswer({ correct: true, retried: true, card: mature, ms: 1000 })).toBe(Rating.Hard);
     expect(mapAnswer({ correct: true, ms: 1000 })).toBe(Rating.Good);
-    expect(mapAnswer({ correct: true, ms: 1000, card: mature })).toBe(Rating.Easy);
-    expect(mapAnswer({ correct: true, ms: 6000, card: mature })).toBe(Rating.Good);
+    expect(mapAnswer({ correct: true, ms: 1000, card: mature, typed: true })).toBe(Rating.Easy);
+    expect(mapAnswer({ correct: true, ms: 1000, card: mature })).toBe(Rating.Good); // one of four options
+    expect(mapAnswer({ correct: true, ms: 6000, card: mature, typed: true })).toBe(Rating.Good);
   });
 });
 

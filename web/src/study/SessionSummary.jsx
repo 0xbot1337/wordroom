@@ -11,9 +11,10 @@ import { raf, cancelRaf } from './parts.jsx';
  *   nextDue: { tomorrow, week } (nextDueCounts)
  *   mistakes?: StudyItem[] — words answered wrong (opened with onDetails)
  *   onHome() — «К плану на сегодня»; onMore?() — «Ещё 10 слов» (hidden without it)
+ *   levelUp?: { known, met, next, onUp } — most new words were known: offer the next level
  *   onDetails?(item) · title? · moreLabel? · homeLabel? · busy? (onMore is loading)
  */
-export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, onDetails, title = 'Занятие завершено', moreLabel = 'Ещё 10 слов', homeLabel = 'К плану на сегодня', busy = false }) {
+export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, onDetails, title = 'Занятие завершено', moreLabel = 'Ещё 10 слов', homeLabel = 'К плану на сегодня', busy = false, levelUp = null }) {
   const head = useRef(null);
   useEffect(() => {
     const id = raf(() => head.current?.focus({ preventScroll: true }));
@@ -60,6 +61,13 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
         {t > 0 ? `Завтра на повторение: ${countLabel(t, WORD_FORMS)}.` : 'Завтра повторять нечего.'}
         {w > t ? ` За неделю: ${countLabel(w, WORD_FORMS)}.` : ''}
       </p>
+      {levelUp && (
+        <div class="summary__mistakes">
+          <h3 class="summary__subtitle">Слова этого уровня уже знакомы</h3>
+          <p class="summary__hint">Отмечено «Уже знаю»: {levelUp.known} из {levelUp.met}. На уровне {levelUp.next} новых для тебя слов будет больше. Уровень можно вернуть на странице «Сегодня».</p>
+          <Button variant="secondary" onClick={levelUp.onUp}>Перейти на {levelUp.next}</Button>
+        </div>
+      )}
       {mistakes.length > 0 && (
         <div class="summary__mistakes">
           <h3 class="summary__subtitle">{s.againKeys?.length ? 'Стоит повторить' : plural(mistakes.length, ['Слово с ошибкой', 'Слова с ошибками', 'Слова с ошибками'])}</h3>

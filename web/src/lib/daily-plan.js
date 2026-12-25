@@ -231,6 +231,9 @@ export const lessonMinutes = (n) => Math.ceil(goalMinutes(n) / 5) * 5;
 /** New words of a day. A lesson chosen longer than the goal needs brings more of them, in proportion. */
 export const newCap = (dailyNew, minutes) => Math.round(dailyNew * Math.max(1, minutes / Math.max(DEFAULT_MINUTES, lessonMinutes(dailyNew))));
 
+/** Words kept ready to replace the ones the learner already knows. */
+const SPARE = 30;
+
 // ---------------------------------------------------------------- the plan
 
 /**
@@ -332,6 +335,11 @@ export function planDay({
     picked[c] = pool[c].slice(0, alloc[c]).map((cand) => ({ c, id: cand.id, word: cand.item ?? null }));
   }
   const fresh = [...queuedTaken, ...interleave(picked)];
+  // Next in line: a word marked «Уже знаю» is replaced, or a strong learner would get an empty lesson.
+  const spare = [
+    ...queued.slice(target),
+    ...interleave(Object.fromEntries(Object.entries(pool).map(([c, l]) => [c, l.slice(alloc[c] ?? 0, (alloc[c] ?? 0) + SPARE).map((cand) => ({ c, id: cand.id }))]))),
+  ].slice(0, SPARE);
 
   // numbers for the card
   const byCollection = {};
@@ -357,6 +365,7 @@ export function planDay({
   return {
     reviews,
     fresh,
+    spare: fresh.length ? spare : [],
     counts: { reviews: reviews.length, fresh: fresh.length, due: due.length },
     minutes: estimate.minutes,
     estimate,

@@ -411,6 +411,59 @@ export const updateFocus = (patch) => setSynced('focus', focus, patch);
 export const updateDaily = (patch) => setSynced('daily', daily, patch);
 export const updateTheory = (patch) => setSynced('theory', theory, patch);
 
+/**
+ * A learner studied without an account and then created one: the progress of this browser moves into the
+ * account. Only into an account that is empty after its first sync, so nothing is ever mixed with other
+ * people's or older progress; the guest profile is emptied, so a second account cannot get it too.
+ * Returns the number of words moved.
+ */
+export async function adoptGuest() {
+  const scope = prefix;
+  const blank = () => !progress.value.size && !reviews.value.length && !settings.value.onboardingDone;
+  if (!auth.value?.user || !blank()) return 0;
+  const raw = new Map(await storage.entries());
+  const from = (raw.get('profileOwner') ?? 'guest') === 'guest' ? '' : 'profile:guest:';
+  if (from === scope) return 0;
+  const guest = {};
+  const keys = [];
+  for (const [k, v] of raw) {
+    if (typeof k !== 'string' || k === 'profileOwner' || !scoped(k)) continue;
+    if (from ? !k.startsWith(from) : k.startsWith('profile:')) continue;
+    keys.push(k);
+    if (v != null) guest[k.slice(from.length)] = v;
+  }
+  const words = Object.keys(guest).filter((k) => k.startsWith('p:') && parseItemKey(k));
+  const started = words.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
+  // The learner may have signed out or answered something while the storage was read.
+  if (!started || prefix !== scope || !auth.value?.user || !blank()) return 0;
+  batch(() => {
+    const map = new Map(progress.value);
+    for (const k of words) {
+      const { c, id } = parseItemKey(k);
+      map.set(`${c}:${id}`, { ...defaultItem(c, id), ...guest[k], c, id });
+    }
+    progress.value = map;
+    const de = new Map(german.value);
+    const deKeys = Object.keys(guest).filter((k) => k.startsWith('de:') && !de.has(k.slice(3)));
+    for (const k of deKeys) de.set(k.slice(3), guest[k]);
+    german.value = de;
+    for (const k of [...words, ...deKeys]) touch(k, { pending: true });
+    if (Array.isArray(guest.reviews)) {
+      reviews.value = guest.reviews;
+      syncMeta.value = { ...syncMeta.value, reviewQueue: guest.reviews.map(reviewId) };
+      touch('reviews');
+      touch('sync');
+    }
+    if (guest.settings) updateSettings({ ...guest.settings, name: settings.value.name || guest.settings.name || '' });
+    if (guest.theory) updateTheory({ ...guest.theory });
+    if (guest.focus) updateFocus({ ...guest.focus });
+    if (guest.daily) updateDaily(rollDaily({ ...defaultDaily(), ...guest.daily }, dayKey()));
+  });
+  await flush();
+  if (prefix === scope) await storage.delMany(keys);
+  return words.length;
+}
+
 /** Local-only keys. */
 let switching=Promise.resolve();
 export function switchProfile(next) {

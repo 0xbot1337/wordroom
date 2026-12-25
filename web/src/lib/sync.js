@@ -90,7 +90,12 @@ async function pushPull() {
   // settings/daily/focus win over values this device stamped before signing in (defaults from
   // onboarding, a v1 migration). Otherwise a fresh device would overwrite the learner's settings.
   const first = !meta0.cursor || (meta0.syncedUser != null && meta0.syncedUser !== uid);
-  if (first) await pullAll({ first: true });
+  if (first) {
+    await pullAll({ first: true });
+    ensureProfile(g);
+    const moved = await store.adoptGuest();
+    if (moved) toast('Прогресс из этого браузера теперь в твоём аккаунте.', { tone: 'success', id: 'guest-moved', duration: 8000 });
+  }
   ensureProfile(g);
   let pushedAny = false;
   for (let guard = 0; guard < MAX_PAGES; guard++) {

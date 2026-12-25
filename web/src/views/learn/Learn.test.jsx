@@ -116,7 +116,7 @@ describe('Learn / Review', () => {
     expect(root.querySelector('.session__counter').textContent).toBe('0/2');
   });
 
-  it('«Уже знаю» on every word finishes; «Ещё 5 минут» continues with the next words', async () => {
+  it('«Уже знаю» brings the next words of the level instead of ending the lesson', async () => {
     await show('learn');
     for (let i = 0; i < 2; i++) {
       await until(() => byText('button', 'Уже знаю'));
@@ -124,12 +124,7 @@ describe('Learn / Review', () => {
       await act(() => byText('button', 'Уже знаю').click());
       await tick(20);
     }
-    await until(() => text().includes('Чтение'));
-    await act(()=>byText('button','Закончить').click());
-    await until(() => byText('button', 'Ещё 5 минут'));
-    expect(store.getItem('words', 'A1:cat').status).toBe('known');
-    await act(() => byText('button', 'Ещё 5 минут').click());
     await until(() => text().includes('Уже знаю') && text().includes('house'));
-    expect(root.querySelector('.session__counter').textContent).toBe('0/2'); // 2 distinct words (dailyNew: 2)
+    expect(store.getItem('words', 'A1:cat').status).toBe('known');
   });
 });

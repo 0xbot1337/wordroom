@@ -172,6 +172,25 @@ describe('TypeExercise', () => {
     expect(onNext).toHaveBeenCalled();
   });
 
+  it('does not count another word with the same meaning as a mistake', async () => {
+    const onAnswer = vi.fn();
+    render(<TypeExercise item={item} details={{ synonyms: ['enhance'] }} pool={[W('B1:better', 'better', 'улучшать', 'verb'), W('B1:grow', 'grow', 'расти', 'verb')]} onAnswer={onAnswer} onNext={() => {}} />, root);
+    await until(() => input());
+    for (const word of ['enhance', 'better']) {
+      typeInto(input(), word);
+      await tick(20);
+      check();
+      await until(() => root.textContent.includes(`${word} близко по смыслу`));
+      expect(root.textContent).toContain('первая буква «i», всего букв 7');
+    }
+    expect(onAnswer).not.toHaveBeenCalled();
+    typeInto(input(), 'improve');
+    await tick(20);
+    check();
+    await until(() => root.querySelector('.typed--done'));
+    expect(onAnswer).toHaveBeenCalledWith(expect.objectContaining({ correct: true, retried: false, hinted: false }));
+  });
+
   it('counts letter hints', async () => {
     const onAnswer = vi.fn();
     render(<TypeExercise item={item} details={null} onAnswer={onAnswer} onNext={() => {}} />, root);

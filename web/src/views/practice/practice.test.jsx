@@ -135,7 +135,13 @@ describe('Practice hub', () => {
     // another collection: its own scopes
     await pickOption(root.querySelectorAll('.select__control')[0], 'phrasal');
     await until(() => root.querySelectorAll('.select__control')[1]?.dataset.value !== 'A1-A2');
-    expect(await selectOptions(root.querySelectorAll('.select__control')[1])).toContain('v:GIVE');
+    // The scopes of phrasal verbs are loaded after the switch.
+    let scopes = [];
+    for (let i = 0; i < 50 && !scopes.includes('v:GIVE'); i++) {
+      await tick(20);
+      scopes = await selectOptions(root.querySelectorAll('.select__control')[1]);
+    }
+    expect(scopes).toContain('v:GIVE');
     expect(root.querySelector('.field__label').closest('.practice__grid')).toBeTruthy();
     expect(byText(root, 'label', 'Группа')).toBeTruthy();
     await until(() => root.querySelector('.practice__avail').textContent.includes('из 1 доступных'));

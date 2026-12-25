@@ -141,6 +141,9 @@ export function spaceOut(queue, lastKey = null) {
   return out;
 }
 
+/** Steps where the answer is written from memory; only they can be rated «Easy». */
+const TYPED_STEPS = new Set(['recall', 'sentence', 'dictation']);
+
 const stepsAfter = (entry) => (entry.kind === 'new' ? NEW_STEPS.length - 1 - NEW_STEPS.indexOf(entry.step) : 0);
 
 /**
@@ -165,7 +168,7 @@ export function mixBatches(reviews, fresh, batch = 3) {
  * Creates a session from buildDailyQueue's output.
  * info(c, id) → { hasSentence, hasAudio } lets the exercise choice know what the word supports.
  */
-export function createSession({ reviews = [], fresh = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
+export function createSession({ reviews = [], fresh = [], spare = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
   let seq = 0;
   const reviewQueue = [];
   const freshQueue = [];
@@ -185,7 +188,7 @@ export function createSession({ reviews = [], fresh = [], rng = Math.random, inf
     freshQueue.push({ uid: ++seq, key, c: f.c, id: f.id, kind: 'new', step: 'intro', relearn: false });
   }
   const queue = batch > 0 ? mixBatches(reviewQueue, freshQueue, batch) : [...reviewQueue, ...freshQueue];
-  return { queue: spaceOut(queue), words, done: 0, seq, log: [], lastKey: null };
+  return { queue: spaceOut(queue), words, done: 0, seq, log: [], lastKey: null, ...(spare.length ? { spare: spare.map(({ c, id }) => ({ c, id })) } : {}) };
 }
 
 export const current = (session) => session?.queue[0] ?? null;
@@ -226,6 +229,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
   words[entry.key] = w;
   let rest = session.queue.slice(1);
   let seq = session.seq;
+  let spare = session.spare;
   const events = [];
   const ms = Math.max(0, Math.round(result.ms ?? 0));
   const correct = Boolean(result.correct) || (result.rating != null && Number(result.rating) > 1);
@@ -239,6 +243,15 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
         w.done = true;
         rest = rest.filter((e) => e.key !== entry.key);
         logRow.known = true;
+        // The lesson keeps its size: the next word of the same collection takes the place of a known one.
+        const left = (spare ?? []).filter((f) => !words[`${f.c}:${f.id}`]);
+        const nextWord = left.find((f) => f.c === entry.c) ?? left[0];
+        if (nextWord) {
+          const key = `${nextWord.c}:${nextWord.id}`;
+          words[key] = { c: nextWord.c, id: nextWord.id, kind: 'new', failures: 0, rated: false, done: false };
+          rest = insertAt(rest, { uid: ++seq, key, c: nextWord.c, id: nextWord.id, kind: 'new', step: 'intro', relearn: false }, randInt(rng, REQUEUE_GAP));
+          spare = left.filter((f) => f !== nextWord);
+        }
       } else {
         events.push({ type: 'introduced', c: entry.c, id: entry.id });
         rest = insertAt(rest, { ...entry, uid: ++seq, step: 'recognition' }, randInt(rng, STEP_GAP));
@@ -275,7 +288,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
   } else {
     const rating = result.rating != null
       ? Number(result.rating)
-      : mapAnswer({ correct, hinted: result.hinted, retried: result.retried, ms, card: w.card });
+      : mapAnswer({ correct, hinted: result.hinted, retried: result.retried, ms, card: w.card, typed: TYPED_STEPS.has(entry.step) });
     events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct: rating > 1 });
     events.push({ type: 'review', c: entry.c, id: entry.id, rating, mode: MODE_OF[entry.step] ?? 'card', ms });
     w.rated = true;
@@ -293,6 +306,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
     session: {
       ...session,
       queue: spaceOut(rest, entry.key),
+      ...(spare ? { spare } : {}),
       words,
       seq,
       done: session.done + 1,
