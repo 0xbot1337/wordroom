@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { learningPlan, grammarNeeds, sentenceCheck } from '../src/lib/training.js';
+import { advice, learningPlan, grammarNeeds, sentenceCheck } from '../src/lib/training.js';
 import { phraseIndex, matchPhrase } from '../src/components/phrases.js';
 import { ruleFor } from '../src/views/grammar/rules.js';
 
@@ -21,6 +21,14 @@ describe('personal practice',()=>{
     expect(grammarNeeds({grammar:{one:{practice:{a:{ok:1,total:2}, b:{ok:0,total:3}, c:{ok:1,total:1}}}}}).map(x=>x.exercise)).toEqual(['b','a']);
     expect(ruleFor([{title:'Present Simple: когда употребляем'},{title:'Окончание -s / -es: правила написания'}],{title:'Present Simple'},{id:'01-1',title:'Add -s / -es / -ies'}).index).toBe(1);
     expect(ruleFor([{title:'Практика Past Simple'},{title:'Past Simple'},{title:'Future'}],{title:'Часть 2'},{title:'Past Simple'}).index).toBe(1);
+  });
+  it('advises at most three steps and only from real data',()=>{
+    expect(advice({})).toEqual([]);
+    const byMode={type:{n:40,correct:20},listen:{n:30,correct:21},choice:{n:10,correct:1},card:{n:90,correct:9}};
+    const needs=[{id:'gone',exercise:'x',ok:0,total:2},{id:'one',exercise:'a 1',ok:1,total:4}];
+    const lesson=id=>id==='one'?'Артикли':null;
+    expect(advice({byMode,needs,lesson}).map(x=>x.to)).toEqual(['/practice/spelling','/grammar/one/practice?exercise=a%201']);
+    expect(advice({due:5,mistakes:['a'],byMode,needs,lesson}).map(x=>x.to)).toEqual(['/review','/coach','/practice/spelling']);
   });
   it('checks whole tokens and inflections in personal sentences',()=>{
     expect(sentenceCheck('She made a decision today.', 'make a decision')).toBe('matched');

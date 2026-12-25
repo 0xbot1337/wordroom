@@ -6,7 +6,7 @@ import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
 import { OptionButton, Kbd } from '../components/index.js';
 import { FitText, ExerciseFrame, Feedback, Headword, Instruction, Ipa, ItemMeta, NextBar, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
-import { buildOptions } from './distractors.js';
+import { buildOptions, confusable } from './distractors.js';
 import { mainRu, translations } from './text.js';
 import { TypeExercise } from './TypeExercise.jsx';
 
@@ -63,15 +63,16 @@ const fieldOf = (direction) => (direction === 'en-ru' ? 'ru' : 'en');
  *   direction: 'en-ru' | 'ru-en' | 'audio-en'
  *   options?: [{ key, text, correct }] — ready options; otherwise built from `pool`
  *   pool?: StudyItem[] — distractor pool (same level & part of speech preferred)
+ *   seen?: the learner has met the word before: its sound-alikes may be among the options
  *   autoplay: the audio prompt plays when the card opens (default true)
  *   onAnswer({ correct, ms, value }) · onNext() · onDetails?() · rng?
  * Falls back to TypeExercise when the pool gives fewer than 2 options.
  * Keys: 1–4 choose, Enter continues, Space replays the word (en→ru, audio→en).
  */
-export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], autoplay = true }) {
+export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], seen = false, autoplay = true }) {
   const field = fieldOf(direction);
   const options = useMemo(
-    () => given ?? buildOptions(item, pool, { field, synonyms: [...(details?.synonyms ?? []), ...extraSyn], rng }),
+    () => given ?? buildOptions(item, pool, { field, synonyms: [...(details?.synonyms ?? []), ...extraSyn], near: seen ? confusable(details, { audio: direction === 'audio-en' }) : [], rng }),
     [item?.key, direction, given],
   );
   if (options.length < 2 || (options.length < 4 && pool.some(it=>it.familiar))) {
@@ -110,6 +111,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
   });
 
   const right = options.find((o) => o.correct);
+  const near = answered && !result.correct && options[picked].item?.near ? options[picked].item : null;
   const task = direction === 'en-ru' ? 'Выбери перевод' : direction === 'ru-en' ? 'Выбери английское слово' : 'Послушай и выбери слово';
   return (
     <ExerciseFrame
@@ -160,7 +162,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
         result={result}
         answer={right?.text}
         answerLang={direction === 'en-ru' ? 'ru' : 'en'}
-        note={answered ? `${item.en} — ${variants.join('; ')}` : null}
+        note={!answered ? null : `${item.en} — ${variants.join('; ')}${near ? `. Не путай: ${near.en} — ${near.ru}` : ''}`}
       />
     </ExerciseFrame>
   );

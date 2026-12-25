@@ -83,6 +83,7 @@ export default function Onboarding({ query = {} }) {
 import { material,welcome } from '../../lib/content.js';
 import {activeCourses} from '../../lib/courses.js';
 import { THEMES } from '../../lib/labels.js';
+import { release } from '../guide/News.jsx';
 function StepIntro({ headRef, manifest, slow, onNext, course }) {
   const intro=material('lesson:welcome',welcome);
   const c = manifest?.counts;
@@ -238,7 +239,7 @@ function StepGoal({ headRef, onBack }) {
   const groupRef = useRef(null);
 
   const finish = () => {
-    updateSettings({ onboardingDone: true, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,lessonMinutes(goal))) });
+    updateSettings({ onboardingDone: true, readNews: release, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,lessonMinutes(goal))) });
     navigate('/', { replace: true });
   };
   const onKeyDown = (e) => {

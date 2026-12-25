@@ -5,7 +5,8 @@ import { Chip, LevelChip } from '../../components/index.js';
 import { getExamsIndex, getLessonFile, getLessonsIndex } from '../../lib/data.js';
 import { dayKey, formatDay } from '../../lib/date.js';
 import { countLabel } from '../../lib/labels.js';
-import { answerText, mistakeQuestions } from '../exams/model.js';
+import { answerText, mistakeQuestions, testSets } from '../exams/model.js';
+import { testOf } from '../exams/progress.js';
 
 const REVIEWS = ['повторение', 'повторения', 'повторений'];
 const plain = (s) => String(s ?? '').replace(/\*+/g, '');
@@ -103,8 +104,13 @@ export function ExamMistakes({ exam, topic, title }) {
   useEffect(() => {
     if (!open || state) return undefined;
     let live = true;
-    getExamsIndex().then((i) => getLessonFile(i.exams.find((e) => e.id === exam).topics.find((t) => t.id === topic.id).file))
-      .then((file) => { if (live) setState(mistakeQuestions(file.sets, ids)); }, () => { if (live) setState('error'); });
+    getExamsIndex().then(async (i) => {
+      const entry = i.exams.find((e) => e.id === exam);
+      const failed = (entry.tests ?? []).filter((t) => ids.some((id) => testOf(id) === t.id));
+      const [file, ...tests] = await Promise.all([entry.topics.find((t) => t.id === topic.id), ...failed].map((x) => getLessonFile(x.file)));
+      const sets = [...file.sets, ...testSets(tests.map((t, n) => ({ ...t, id: failed[n].id })), topic.id)];
+      if (live) setState(mistakeQuestions(sets, ids));
+    }).catch(() => { if (live) setState('error'); });
     return () => { live = false; };
   }, [open]);
   const text = useMemo(() => (Array.isArray(state) ? mistakesText(state) : ''), [state]);

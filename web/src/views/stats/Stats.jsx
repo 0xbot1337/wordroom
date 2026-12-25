@@ -1,10 +1,12 @@
 // «Статистика» (/stats): reviews per day (30/90 days, with a table), accuracy, words by level,
 // a 12-week activity strip and time spent. Everything is computed from local progress and the
 // review log, so it works offline and without an account.
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { ChartColumn, Table } from 'lucide-preact';
-import { progress, reviews, daily } from '../../lib/store.js';
-import { getManifest } from '../../lib/data.js';
+import { progress, reviews, daily, theory } from '../../lib/store.js';
+import { getLessonsIndex, getManifest } from '../../lib/data.js';
+import { isDue } from '../../lib/srs.js';
+import { advice, grammarNeeds, learningPlan } from '../../lib/training.js';
 import { useAsync } from '../../lib/hooks.js';
 import { dayKey, addDays, parseDay, formatDay, dayStart } from '../../lib/date.js';
 import {
@@ -14,6 +16,7 @@ import { Card, Segmented, EmptyState, Button, LevelChip } from '../../components
 import {
   reviewsByDay, reviewTotals, dailySeries, levelStats, longestRun, formatDuration, visibleStreak,
 } from '../learn/plan.js';
+import { Courses } from '../account/Courses.jsx';
 import { BarChart } from './BarChart.jsx';
 import './stats.css';
 
@@ -63,6 +66,9 @@ export default function Stats({ now: nowProp } = {}) {
   const items = progress.value;
   const manifest = useAsync(() => getManifest(), []);
 
+  const lessons = useAsync(() => getLessonsIndex().catch(() => null), []);
+  const mistakes = useMemo(() => learningPlan(log, items, now.getTime()).mistakes, [log, items, today]);
+
   const byDay = reviewsByDay(log);
   const streak = visibleStreak(daily.value, byDay, { today });
   const from = dayStart(addDays(today, -(period - 1))).getTime();
@@ -81,10 +87,18 @@ export default function Stats({ now: nowProp } = {}) {
           text="Здесь будут повторения по дням, точность ответов, изученные слова по уровням и время занятий."
           action={<Button href="#/learn">Начать занятие</Button>}
         />
+        <Courses started />
       </div>
     );
   }
 
+  const steps = advice({
+    due: [...items.values()].filter((it) => isDue(it, now)).length,
+    mistakes,
+    byMode: totals.byMode,
+    needs: grammarNeeds(theory.value),
+    lesson: (id) => lessons.data?.grammar?.find((l) => l.id === id)?.title,
+  });
   const chartData = series.map((d, i) => ({
     key: d.key,
     n: d.n,
@@ -104,7 +118,22 @@ export default function Stats({ now: nowProp } = {}) {
         <Tile label="Время занятий" value={formatDuration(allTime.ms)} hint="Активное время, не больше 2 минут на карточку" />
       </div>
 
-      <Button href="#/coach" variant="secondary">Ошибки и память через 7, 30 и 90 дней</Button>
+      <Card class="stats-next" padding="l" aria-labelledby="stats-next">
+        <h2 id="stats-next" class="section__title">Что сделать дальше</h2>
+        {steps.length > 0 ? (
+          <ul role="list">
+            {steps.map((x) => (
+              <li key={x.to}>
+                <div><p class="stats-next__title">{x.title}</p><p class="muted">{x.text}.</p></div>
+                <Button href={`#${x.to}`} variant="secondary">{x.action}</Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="stats-next__row"><p>Ошибок и просроченных повторений нет. Можно взять новые слова.</p><Button href="#/learn">Начать занятие</Button></div>
+        )}
+        <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в <a href="#/coach">тренировках</a>.</p>
+      </Card>
       <section class="section" aria-labelledby="stats-days">
         <div class="stats__head">
           <h2 id="stats-days" class="section__title">Повторения по дням</h2>
@@ -154,6 +183,8 @@ export default function Stats({ now: nowProp } = {}) {
           <OtherCollections other={levels.other} />
         </Card>
       </section>
+
+      <Courses started />
     </div>
   );
 }

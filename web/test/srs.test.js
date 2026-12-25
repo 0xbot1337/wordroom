@@ -131,7 +131,11 @@ describe('applyRating', () => {
     const card = cardFromLegacy({ successes: 4, interval: 10, lapses: 5, due: '2026-12-07' }, '2026-12-07');
     const { patch } = applyRating({ status: 'review', card, hard: false }, Rating.Again, NOW);
     expect(patch.card.lapses).toBe(6);
-    expect(patch.hard).toBe(true);
+    expect(patch).toMatchObject({ hard: true, hardAuto: true });
+    // The flag goes away when the word holds for more than three weeks; one set by hand stays.
+    const strong = { ...patch.card, state: 2, stability: 40, last_review: '2026-11-07T09:00:00.000Z', due: '2026-12-07T00:00:00.000Z' };
+    expect(applyRating({ ...patch, card: strong }, Rating.Good, NOW).patch).toMatchObject({ hard: false, hardAuto: false });
+    expect(applyRating({ status: 'review', hard: true, card: strong }, Rating.Good, NOW).patch.hard).toBe(true);
   });
 });
 

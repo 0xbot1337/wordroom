@@ -1,6 +1,6 @@
 import {settings,updateSettings} from '../../lib/store.js';
 import {X} from 'lucide-preact';
-const release='books-2026-12-19';
+export const release='books-2026-12-19';
 export function News(){
  const s=settings.value;
  if(s.readNews===release)return null;

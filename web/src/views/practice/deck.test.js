@@ -152,6 +152,13 @@ describe('difficulty', () => {
     expect(stats.get('words:A1:dog')).toEqual({ attempts: 2, mistakes: 2 });
     expect(stats.get('words:A2:car')).toEqual({ attempts: 4, mistakes: 1 });
   });
+  it('two confident answers in a row close the mistakes, the old counter too', () => {
+    const more = [...log, { k: 'words:A1:dog', r: 4, t: 7 }, { k: 'words:A1:dog', r: 3, t: 6 }, { k: 'words:A2:car', r: 3, t: 8 }, { k: 'words:A2:car', r: 2, t: 9 }, { k: 'words:A2:car', r: 3, t: 10 }];
+    const s = mistakeStats(more, progress);
+    expect(s.get('words:A1:dog')).toEqual({ attempts: 4, mistakes: 0 });
+    expect(s.get('words:A2:car')).toEqual({ attempts: 7, mistakes: 1 }); // «Трудно» between them does not count
+    expect(listKeys('difficult', 'all', progress, s).sort()).toEqual(['words:A1:cat', 'words:A2:car', 'words:A2:tree']);
+  });
   it('difficult = marked hard or any mistake', () => {
     expect(isDifficult(P('words', 'x', { hard: true }), null)).toBe(true);
     expect(isDifficult(null, { mistakes: 1 })).toBe(true);

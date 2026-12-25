@@ -19,6 +19,7 @@ vi.mock('../src/lib/data.js', async (load) => ({
 const { theory, updateTheory } = await import('../src/lib/store.js');
 const { default: RouteSession } = await import('../src/views/grammar/RouteSession.jsx');
 const { RouteCard } = await import('../src/views/grammar/RouteCard.jsx');
+const { Activities } = await import('../src/views/path/Practice.jsx');
 
 let root;
 const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 15)); });
@@ -33,6 +34,34 @@ beforeEach(() => {
   updateTheory({ route: { level: 'A1', steps: {} } });
 });
 afterEach(() => { act(() => render(null, root)); root.remove(); });
+
+describe('«Разбор ошибок» of the daily lesson', () => {
+  const block = async () => { await show(<Activities tasks={['fix']} onDone={() => {}} />); for (let i = 0; i < 50 && !control('yes') && !root.textContent.includes('Артикли'); i++) await settle(); };
+
+  it('checks a due step of the route and moves it on', async () => {
+    updateTheory({ path: {}, route: { level: 'A1', steps: { '01.1.A1': [1, '2026-01-01', 6, 6] } } });
+    await block();
+    expect(root.textContent).toContain('Проверка пройденного');
+    await answer('yes');
+    await answer('no');
+    expect(root.textContent).toContain('Разбор ошибок · верно 1 из 2');
+    expect(theory.value.route.steps['01.1.A1']).toMatchObject({ 0: 0, 2: 7, 3: 8 });
+    expect(theory.value.path.history).toMatchObject([{ kind: 'fix', score: null }]);
+  });
+
+  it('practises the last failed step without closing it, and keeps the drills when there is nothing to check', async () => {
+    updateTheory({ path: {}, route: { level: 'A1', steps: { '01.1.A1': [0, '2099-01-01', 1, 6] } } });
+    await block();
+    expect(root.textContent).toContain('Тема, в которой были ошибки');
+    await answer('yes');
+    await answer('yes');
+    expect(theory.value.route.steps['01.1.A1']).toEqual([0, '2099-01-01', 1, 6]);
+    await act(() => render(null, root));
+    updateTheory({ path: {}, route: { level: 'A1', steps: {} } });
+    await block();
+    expect(root.textContent).toContain('Артикли');
+  });
+});
 
 describe('a step of the route', () => {
   it('skips the rule for those who know it and is saved', async () => {

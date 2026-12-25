@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   adaptWord, adaptPhrasal, adaptImage, adaptCustom, normalizeDetails, normalizeForms, normalizeIpa, makeCollection, parseKey,
 } from '../src/study/adapters.js';
-import { pickDistractors, buildOptions, buildSentenceOptions } from '../src/study/distractors.js';
+import { pickDistractors, buildOptions, buildSentenceOptions, confusable } from '../src/study/distractors.js';
 import { buildCloze, sentenceForms, regularForms, hasSentence, fallbackCloze, filledSegments, rotationSeed } from '../src/study/cloze.js';
 import {
   toSession, createPracticeSession, advance, stepView, practiceWrites, sessionStats, nextDueCounts, queueKeys,
@@ -106,6 +106,24 @@ describe('adapters', () => {
 });
 
 describe('distractors', () => {
+  it('puts sound-alikes among the options, but never a homophone by ear or a shared meaning', () => {
+    const ball = { key: 'words:A1:ball', collection: 'words', en: 'ball', ru: 'мяч; бал', pos: 'noun', band: 'A1' };
+    const details = { soundalike: [
+      { en: 'bowl', ru: 'миска; чаша', note: 'Различаются гласным.' },
+      { en: 'bawl', ru: 'орать', note: 'Звучат одинаково.' },
+      { en: 'beach ball', ru: 'пляжный мяч', note: '' },
+    ] };
+    expect(confusable(details).map((x) => x.en)).toEqual(['bowl', 'bawl']);
+    expect(confusable(details, { audio: true }).map((x) => x.en)).toEqual(['bowl']);
+    expect(confusable(null)).toEqual([]);
+    const opts = buildOptions(ball, POOL, { field: 'en', near: confusable(details), rng: seededRng(3) });
+    expect(opts).toHaveLength(4);
+    expect(opts.map((o) => o.text)).toEqual(expect.arrayContaining(['ball', 'bowl', 'bawl']));
+    expect(opts.filter((o) => o.correct).map((o) => o.text)).toEqual(['ball']);
+    const same = buildOptions(ball, POOL, { field: 'ru', near: [{ key: 'near:globe', en: 'globe', ru: 'мяч' }], rng: seededRng(3) });
+    expect(same.some((o) => o.key === 'near:globe')).toBe(false);
+  });
+
   const cat = POOL[0];
   it('prefers the same level and part of speech', () => {
     for (let seed = 1; seed < 20; seed++) {

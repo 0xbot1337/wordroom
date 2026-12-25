@@ -11,7 +11,7 @@ import { persistTime } from '../../study/persist.js';
 import { shuffle } from '../../study/text.js';
 import { story, scenes } from './reading.js';
 import { conversation, scripts } from './dialogues.js';
-import { schedule, activeDates, drills, names, duration } from './plan.js';
+import { schedule, logBlock, drills, names, duration } from './plan.js';
 import { contrasts } from './voice.js';
 import Recorder from '../speaking/Recorder.jsx';
 import Report from '../../components/Report.jsx';
@@ -76,11 +76,7 @@ function complete(kind,doc,answers,rubrics,audio){
     const p=t.path||{};
     const errors={...p.errors};
     if(doc.category)errors[doc.category]=entry.score===1?Math.max(0,(errors[doc.category]||0)-2):Math.min(10,(errors[doc.category]||0)+1);
-    const dates=activeDates(p);
-    if(!dates.includes(date))dates.push(date);
-    const path={...p,start:p.start||date,activeDates:dates,errors,
-      counts:{...p.counts,[entry.kind]:(p.counts?.[entry.kind]||0)+1},
-      history:[...(p.history||[]),entry].slice(-100)};
+    const path={...logBlock(p,entry),errors};
     if(kind==='read')path.seen=[...(p.seen||[]).filter(t=>t!==doc.title),doc.title].slice(-scenes.length);
     if(kind==='talk')path.seenTalk=[...(p.seenTalk||[]).filter(t=>t!==doc.title),doc.title].slice(-scripts.length);
     if(doc.transfer)path.transfers={...p.transfers,[entry.word]:{firstSeen:doc.transfer.firstSeen,date,attempts:rubrics[0]}};
@@ -192,6 +188,15 @@ function Practice({kind,finish,quiet,topic,picked,block,patch}){
   </section>;
 }
 
+/** «Разбор ошибок» from the grammar route; the short drills stay for everyone else and when the file does not load. */
+function RouteBlock(props){
+  const {data,error}=useAsync(()=>import('./RouteChecks.jsx'),[]);
+  const plain=<Practice {...props}/>;
+  if(error)return plain;
+  if(!data)return <p role="status">Подбираем задания…</p>;
+  return <data.RouteChecks finish={props.finish} fallback={plain}/>;
+}
+
 // The daily word queue owns the draft. Attach only this activity's serializable
 // state and never recreate a discarded lesson or overwrite a newer session.
 export function Activities({tasks,quiet=false,onDone,topic,picked,resumeId}){
@@ -219,6 +224,7 @@ export function Activities({tasks,quiet=false,onDone,topic,picked,resumeId}){
   useEffect(()=>{if(silent && kind==='sound')move();},[silent,kind]);
   if(!kind)return <Card class="path-stack"><h2>Практика завершена</h2><p>{result}</p><Button onClick={onDone}>Продолжить</Button></Card>;
   if(silent && kind==='sound')return null;
+  const Block=kind==='fix' && !topic && !block.doc && theory.peek().route?.level?RouteBlock:Practice;
   return <Card class="path-stack">
     <div class="row"><b>{names[kind]} · {duration[kind]} мин</b>
       {!silent && <button class="path-link" onClick={()=>{
@@ -229,7 +235,7 @@ export function Activities({tasks,quiet=false,onDone,topic,picked,resumeId}){
       <button class="path-link" onClick={onDone}>Закончить</button>
     </div>
     {result && <p role="status">{result}</p>}
-    <Practice topic={topic} picked={picked} key={idx} kind={kind} quiet={silent} finish={move} block={block} patch={patch}/>
+    <Block topic={topic} picked={picked} key={idx} kind={kind} quiet={silent} finish={move} block={block} patch={patch}/>
     <button class="path-link" onClick={()=>move()}>Пропустить задание</button>
   </Card>;
 }

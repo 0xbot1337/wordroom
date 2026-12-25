@@ -214,11 +214,12 @@ describe('«Ученики»', () => {
     FILES['manifest.json'].files.lessons = 'lessons.json';
     FILES['manifest.json'].files.exams = 'exams.json';
     FILES['lessons.json'] = { grammar: [{ id: 'present-simple', title: 'Present Simple' }], speaking: [], route: [{ id: '1.1', level: 'B1', title: 'Порядок слов' }, { id: '1.2', level: 'B1', title: 'Артикли' }] };
-    FILES['exams.json'] = { exams: [{ id: 'ct', title: 'ЦТ', topics: [{ id: 'a1', title: 'Времена', file: 'a1.json', sets: [] }], tests: [] }] };
+    FILES['exams.json'] = { exams: [{ id: 'ct', title: 'ЦТ', topics: [{ id: 'a1', title: 'Времена', file: 'a1.json', sets: [] }], tests: [{ id: 't1', title: 'Тест 1', file: 't1.json' }] }] };
+    FILES['t1.json'] = { sections: [{ title: 'A1', topic: 'a1', items: [{ id: 'q9', type: 'choice', q: 'Test question ___.', options: ['one', 'two'], answer: 0, why: 'Из теста.' }] }] };
     FILES['a1.json'] = { sets: [{ id: 's', passages: { p: { text: 'We met Ann. She (1) ___ now. Bye.' } }, items: [{ id: 'i1', type: 'choice', passage: 'p', q: 'Выбери вариант для пропуска (1).', options: ['sleeps', 'is sleeping'], answer: 1, why: 'Now значит «сейчас».' }] }] };
     routes[`GET ${base}/5`] = {
       ...overview, lastLesson: '2026-11-30', route: { level: 'B1', steps: [{ id: '1.1', stage: 2, ok: 5, total: 5 }, { id: '1.2', stage: 0, ok: 1, total: 4 }] },
-      exams: [{ id: 'ct', topics: [{ id: 'a1', sets: 2, average: 80, mistakes: 1, wrong: ['i1'], at: Date.UTC(2026, 11, 2) }], tests: [] }],
+      exams: [{ id: 'ct', topics: [{ id: 'a1', sets: 2, average: 80, mistakes: 2, wrong: ['i1', 'test:t1:q9'], at: Date.UTC(2026, 11, 2) }], tests: [] }],
     };
     await openStudent();
     await until(() => text().includes('Грамматика: Present Simple (90%).'));

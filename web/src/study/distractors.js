@@ -6,7 +6,8 @@
 //   - never an option whose meaning overlaps the answer's (any shared Russian gloss), so the prompt
 //     has exactly one right answer — the old app's rule;
 //   - never two options that look the same after normalize() (homographs like may / May, same text);
-//   - never the same headword as the answer.
+//   - never the same headword as the answer;
+//   - `near`: words that sound or look like the answer (confusable) come before all of these.
 import { normalize } from '../lib/normalize.js';
 import { glosses, shuffle, translations } from './text.js';
 
@@ -19,10 +20,20 @@ export function optionText(item, field = 'ru') {
 }
 
 /**
+ * Sound-alikes from the word entry as option items, for a word the learner has met before. Only `soundalike`:
+ * `similar` holds near-synonyms, and one of them could be a second right answer. `audio`: homophones are left out.
+ */
+export function confusable(details, { audio = false } = {}) {
+  return (details?.soundalike ?? [])
+    .filter((x) => /^[a-z'-]+$/.test(x.en) && x.ru && !(audio && /одинаков|омофон/i.test(x.note)))
+    .map((x) => ({ key: `near:${x.en}`, en: x.en, ru: x.ru, note: x.note, near: true }));
+}
+
+/**
  * Picks up to `count` distractors for `answer` from `pool` (StudyItems).
  *   pickDistractors(item, collection.items, { field: 'ru', synonyms: details.synonyms, rng })
  */
-export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', synonyms = [], rng = Math.random } = {}) {
+export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', synonyms = [], near = [], rng = Math.random } = {}) {
   if (!answer) return [];
   const answerEn = normalize(answer.en);
   const syn = new Set([...(synonyms || [])].map(normalize).filter(Boolean));
@@ -40,7 +51,7 @@ export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', sy
   }
   // tier indexes above: 0 same band+pos, 1 same pos, 2 same band, 3 rest
   const out = [];
-  for (const tier of tiers) {
+  for (const tier of [near.slice(0, 2), ...tiers]) {
     for (const it of shuffle(tier, rng)) {
       if (out.length >= count) return out;
       const en = normalize(it.en);
@@ -64,8 +75,8 @@ export function pickDistractors(answer, pool = [], { count = 3, field = 'ru', sy
  * Options for a choice exercise: [{ key, text, correct, item }] in random order (answer included).
  * Fewer than 4 when the pool is small.
  */
-export function buildOptions(answer, pool, { field = 'ru', synonyms = [], rng = Math.random, count = 3 } = {}) {
-  const distractors = pickDistractors(answer, pool, { field, synonyms, rng, count });
+export function buildOptions(answer, pool, { field = 'ru', synonyms = [], near = [], rng = Math.random, count = 3 } = {}) {
+  const distractors = pickDistractors(answer, pool, { field, synonyms, near, rng, count });
   const opts = [answer, ...distractors].map((it) => ({ key: it.key, text: field==='ru' ? translations(it,null,3,rng).join('; ') : optionText(it, field), correct: it.key === answer.key, item: it }));
   return shuffle(opts, rng);
 }

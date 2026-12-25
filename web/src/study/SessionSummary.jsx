@@ -12,9 +12,10 @@ import { raf, cancelRaf } from './parts.jsx';
  *   mistakes?: StudyItem[] — words answered wrong (opened with onDetails)
  *   onHome() — «К плану на сегодня»; onMore?() — «Ещё 10 слов» (hidden without it)
  *   levelUp?: { known, met, next, onUp } — most new words were known: offer the next level
+ *   footer? — a note above the buttons
  *   onDetails?(item) · title? · moreLabel? · homeLabel? · busy? (onMore is loading)
  */
-export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, onDetails, title = 'Занятие завершено', moreLabel = 'Ещё 10 слов', homeLabel = 'К плану на сегодня', busy = false, levelUp = null }) {
+export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, onDetails, title = 'Занятие завершено', moreLabel = 'Ещё 10 слов', homeLabel = 'К плану на сегодня', busy = false, levelUp = null, footer = null }) {
   const head = useRef(null);
   useEffect(() => {
     const id = raf(() => head.current?.focus({ preventScroll: true }));
@@ -86,6 +87,7 @@ export function SessionSummary({ stats, nextDue, mistakes = [], onHome, onMore, 
           </ul>
         </div>
       )}
+      {footer}
       <div class={cx('summary__actions', onMore && 'summary__actions--two')}>
         {onMore && <Button variant="secondary" size="l" onClick={onMore} loading={busy}>{moreLabel}</Button>}
         <Button variant="primary" size="l" onClick={onHome}>{homeLabel}</Button>

@@ -14,6 +14,15 @@ export function activeDates(data) {
   return [...new Set(dates.filter(isValidDayKey))].sort();
 }
 
+/** `theory.path` with one more finished block: { date, kind, score, … }. */
+export function logBlock(path, entry) {
+  const p=path||{}, dates=activeDates(p);
+  if(!dates.includes(entry.date))dates.push(entry.date);
+  return {...p,start:p.start||entry.date,activeDates:dates,
+    counts:{...p.counts,[entry.kind]:(p.counts?.[entry.kind]||0)+1},
+    history:[...(p.history||[]),entry].slice(-100)};
+}
+
 export function nextTransfer(data,items,date) {
   const cutoff=addDays(date,-7);
   let next=null;

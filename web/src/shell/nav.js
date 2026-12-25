@@ -2,7 +2,7 @@
 import {
   House, CalendarCheck, Dumbbell, BookOpen, Waypoints, Blocks, Image, Gauge,
   CircleUser, Settings, ChartColumn, ScrollText, Ear, Ellipsis, Combine, BookText,
-  MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2,
+  MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target,
 } from 'lucide-preact';
 
 /** Rail, top group. `name` = route name used for preloading. `section` = rail group heading. */
@@ -27,6 +27,7 @@ const FOLDERS={path:'/folders',label:'Подборки',icon:FolderOpen,name:'fo
 const READING = {path:'/reading',label:'Чтение',icon:BookOpen,name:'reading',section:'study'};
 const EXAMS = { path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', section: 'study' };
 export const LISTENING = { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening', section: 'study' };
+const COACH = { path: '/coach', label: 'Мои тренировки', short: 'Тренировки', icon: Target, name: 'coach', section: 'study' };
 const STATS = { path: '/stats', label: 'Статистика', icon: ChartColumn, name: 'stats' };
 const GUIDE = { path: '/guide', label: 'Гайд', icon: Compass, name: 'guide' };
 const SOURCES = { path: '/sources', label: 'Источники и лицензии', icon: ScrollText, name: 'sources' };
@@ -39,7 +40,7 @@ export const NAV_SECTIONS = { study: 'Учёба', material: 'Материалы
 
 /** Rail, top group, in display order. */
 export const RAIL_NAV = [
-  BY_NAME.today, BY_NAME.learn, BY_NAME.practice, READING, LISTENING, EXAMS,
+  BY_NAME.today, BY_NAME.learn, BY_NAME.practice, COACH, READING, LISTENING, EXAMS,
   BY_NAME.library, FOLDERS, BY_NAME.collocations, BY_NAME.prepositions, BY_NAME.phrasal, BY_NAME.grammar, BY_NAME.speaking, BY_NAME.images,
   BY_NAME.map, BY_NAME.placement,
 ];
@@ -59,7 +60,7 @@ export const MORE_ICON = Ellipsis;
 
 /** Phone «Ещё» sheet: everything not in the tab bar. */
 export const MORE_NAV = [
-  BY_NAME.practice,
+  BY_NAME.practice, COACH,
   READING, LISTENING, EXAMS, FOLDERS,
   BY_NAME.collocations,
   BY_NAME.prepositions,

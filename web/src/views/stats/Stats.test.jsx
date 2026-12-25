@@ -46,6 +46,14 @@ describe('Stats', () => {
     expect(root.querySelector('a[href="#/learn"]')).not.toBeNull();
   });
 
+  it('says what to do next', async () => {
+    store.mergeReviews([{ k: 'words:A1:b', r: 1, t: at(addDays(TODAY, -1)), mode: 'type', ms: 9000 }]);
+    store.updateItems([['words', 'A1:b', { status: 'learning', card: { due: new Date(at(addDays(TODAY, -1))).toISOString(), stability: 1 } }]]);
+    await show();
+    const links = [...root.querySelectorAll('.stats-next li a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['#/review', '#/coach']);
+  });
+
   it('shows tiles, the daily chart with a table, accuracy, levels and the heat strip', async () => {
     store.mergeReviews([
       { k: 'words:A1:a', r: 3, t: at(TODAY, 1), mode: 'choice', ms: 4000 },

@@ -42,14 +42,14 @@ export function listeningSentence(item, details) {
  *   onAnswer(result) · onNext() · onDetails?() · rng?
  * Replay button, «Медленнее» (0.75×) and Space replay in every mode.
  */
-export function ListenExercise({ item, details, pool = [], mode = 'choose', task = 'auto', onAnswer, onNext, onDetails, rng = Math.random, allowHint = true, autoplay = true }) {
+export function ListenExercise({ item, details, pool = [], mode = 'choose', task = 'auto', onAnswer, onNext, onDetails, rng = Math.random, allowHint = true, seen = false, autoplay = true }) {
   if (mode === 'dictation') {
     return <TypeExercise item={item} details={details} prompt="audio" allowHint={allowHint} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
   }
   if (mode === 'sentence') {
     return <SentenceListen item={item} details={details} pool={pool} task={task} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} rng={rng} allowHint={allowHint} autoplay={autoplay} />;
   }
-  return <ChoiceExercise item={item} details={details} direction="audio-en" pool={pool} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} rng={rng} autoplay={autoplay} />;
+  return <ChoiceExercise item={item} details={details} direction="audio-en" pool={pool} seen={seen} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} rng={rng} autoplay={autoplay} />;
 }
 
 function SentenceListen({ item, details, pool, task, onAnswer, onNext, onDetails, rng, allowHint, autoplay }) {

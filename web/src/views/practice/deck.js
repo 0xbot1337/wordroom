@@ -17,6 +17,7 @@ import { LEVELS } from '../../lib/labels.js';
 import { hasSentence } from '../../study/cloze.js';
 import { loadCollection, makeCollection, resolveItems, parseKey } from '../../study/adapters.js';
 import { getPhrasal, getImages, getColloc } from '../../lib/data.js';
+import { openMistakes } from '../../lib/training.js';
 
 export const PRACTICE_MODES = ['cards', 'quiz', 'spelling', 'sentences', 'mix'];
 
@@ -222,7 +223,8 @@ export function matchesScope(item, c, scope) {
 
 /**
  * Attempts and mistakes per key: the review log (rating 1 = mistake) plus counters imported
- * from the old site (item.legacy). Returns Map(key → { attempts, mistakes }).
+ * from the old site (item.legacy). `mistakes` counts the open ones: two confident answers in a row close them
+ * (lib/training.js openMistakes). Returns Map(key → { attempts, mistakes }).
  */
 export function mistakeStats(reviewLog = [], progressMap = new Map()) {
   const out = new Map();
@@ -238,16 +240,21 @@ export function mistakeStats(reviewLog = [], progressMap = new Map()) {
     s.attempts += Number(l.attempts) || 0;
     s.mistakes += Number(l.mistakes) || 0;
   }
+  const rows = new Map();
   for (const r of reviewLog) {
     if (!r?.k) continue;
-    const s = get(r.k);
-    s.attempts += 1;
-    if (Number(r.r) === 1) s.mistakes += 1;
+    if (!rows.has(r.k)) rows.set(r.k, []);
+    rows.get(r.k).push(r);
+  }
+  for (const [k, list] of rows) {
+    const s = get(k);
+    s.attempts += list.length;
+    s.mistakes = openMistakes(list.sort((a, b) => (a.t ?? 0) - (b.t ?? 0)), s.mistakes);
   }
   return out;
 }
 
-/** «Трудные»: marked difficult (by hand or as a leech) or answered wrong at least once. */
+/** «Трудные»: marked difficult (by hand or as a leech) or with a mistake not corrected yet. */
 export function isDifficult(p, stat) {
   return Boolean(p?.hard) || (stat?.mistakes ?? 0) > 0;
 }

@@ -27,6 +27,8 @@ import { ListenExercise } from './ListenExercise.jsx';
 import { SentenceExercise } from './SentenceExercise.jsx';
 import { Activities } from '../views/path/Practice.jsx';
 import Report from '../components/Report.jsx';
+import { GuestNote } from '../components/GuestNote.jsx';
+import { requestPersist } from '../lib/offline.js';
 import { SessionSummary } from './SessionSummary.jsx';
 import { WordSheet } from './WordSheet.jsx';
 
@@ -167,6 +169,9 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
     if (!session || phase !== 'ready') return;
     prefetchDetails(session.queue.slice(1, 4).map((e) => items.get(e.key)));
   }, [entry?.uid]);
+
+  // Something to lose from now on: ask the browser to keep it.
+  useEffect(() => { if (phase === 'done' && countsAsGoal) requestPersist(); }, [phase]);
 
   // Persist time (and the daily goal) before displaying the completed session.
   useLayoutEffect(() => {
@@ -354,6 +359,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             homeLabel={homeLabel}
             busy={moreBusy}
             levelUp={levelUp(sessionStats(session))}
+            footer={wordCount && <GuestNote />}
           />
         )}
       </div>
@@ -382,15 +388,17 @@ function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNe
     );
   }
   const common = { item, details, onAnswer, onNext, onDetails, autoplay };
+  // Close neighbours confuse while a word is still new; for a known one they are the best check.
+  const seen = entry.kind !== 'new' && Boolean(progressItem?.card);
   switch (view.kind) {
     case 'intro':
       return <IntroCard {...common} />;
     case 'card':
       return <FlashCard {...common} allowSkip={allowSkip} direction={view.direction} card={progressItem?.card ?? null} now={now} />;
     case 'choice':
-      return <ChoiceExercise {...common} direction={view.direction} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} rng={rng} />;
+      return <ChoiceExercise {...common} direction={view.direction} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} seen={seen} rng={rng} />;
     case 'listen':
-      return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
+      return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} seen={seen} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
     case 'sentence':
       return <SentenceExercise {...common} notes={progressItem?.notes ?? null} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
     default:

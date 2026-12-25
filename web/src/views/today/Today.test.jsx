@@ -91,7 +91,13 @@ describe('Today', () => {
     const links = [...root.querySelectorAll('a')].map((a) => a.getAttribute('href'));
     expect(links).toContain('#/learn');
     expect(links).toContain('#/placement');
-    expect(links).toEqual(expect.arrayContaining(['#/library', '#/map', '#/listening', '#/phrasal']));
+    // One thing to do on the first day: the rest of the site waits in the menu.
+    expect(links).not.toContain('#/listening');
+    expect(root.querySelector('.today-next')).toBeNull();
+    expect(root.querySelector('.today-plan__more [role="radiogroup"]')).not.toBeNull();
+    await act(() => store.updateSettings({ placement: { level: 'A1' }, exam: { id: 'ct', date: null } }));
+    expect(root.querySelector('.today-plan a[href="#/placement"]')).toBeNull();
+    expect(root.querySelector('a[href="#/listening"]')).not.toBeNull(); // came for an exam: everything is shown
     // no empty streak/forecast cards on the first visit
     expect(root.querySelector('.today-streak')).toBeNull();
     expect(root.querySelector('h1').textContent).toBe('Сегодня');

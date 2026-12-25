@@ -78,4 +78,4 @@ export function statusPatch(prev,status,now=new Date()) {
 }
 
 export const toggleFavorite = (c, id) => updateItem(c, id, (prev) => ({ fav: !prev.fav }));
-export const toggleHard = (c, id) => updateItem(c, id, (prev) => ({ hard: !prev.hard }));
+export const toggleHard = (c, id) => updateItem(c, id, (prev) => ({ hard: !prev.hard, hardAuto: false }));

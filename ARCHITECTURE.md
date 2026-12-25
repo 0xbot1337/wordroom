@@ -199,9 +199,11 @@ Custom words (`p:custom:<uuid>`) additionally carry `{ en, ru, pos, example, kin
 - `settings` — `{ name, theme:'system'|'light'|'dark', level:'A1'.., dailyNew:10, dailyReviewMax:150,
   retention:0.9, direction:'en-ru'|'ru-en'|'mixed', voice:'heart'|'bella'|'device:<name>', rate:1,
   autoplay:true, music:{track,volume}, onboardingDone:false, placement:null|{level,vocab,date,scores},
+  exam:null|{id,date:'YYYY-MM-DD'|null}, guestNote?:true,
   updatedAt }`
 - `reviews` — append-only array of `{ k: '<collection>:<id>', r: 1..4, t: ms, mode:'card'|'choice'|'type'|'listen'|'sentence', ms: elapsedMs }`, kept to the last 20 000 locally; synced to server.
-- `daily` — `{ date:'YYYY-MM-DD', newDone, reviewsDone, minutes, goalMet, lessonDone, streak, lastActiveDate }`. `goalMet`: the day counts for the streak (10 reviews, a lesson, a grammar step, an exam set). `lessonDone`: the daily lesson was finished, only this ends the plan of the day.
+- `daily` — `{ date:'YYYY-MM-DD', newDone, reviewsDone, minutes, goalMet, lessonDone, streak, lastActiveDate }`. `goalMet`: the day counts for the streak (10 reviews, a lesson, a grammar step, an exam set). `lessonDone`: the daily lesson was finished, only this ends the plan of the day. `grammar`, `exam`: steps and sets finished today («После слов» on «Сегодня»).
+- `theory.exams` — see `web/src/views/exams/progress.js`: mistakes of full tests are kept as `test:<test>:<item>`; a corrected mistake is asked once more after three days.
 - A wrong answer in practice on a card that is not due yet is rated «Again» once a day; right answers there never move the schedule.
 - `focus` — dashboard notes and timer prefs (from old `wordroom-dashboard-v1`).
 - `sync` — `{ cursor: <server rev>, lastSync: ms, pending: [...keys] }`.
@@ -223,7 +225,9 @@ Sets `migratedFromV1: true` in settings.
 - A **daily session** = due reviews (most overdue / lowest retrievability first, capped by `dailyReviewMax`) + new words up to `dailyNew` (from the learner's level, in level order, skipping known).
 - New word flow (in-session): introduce (card with audio, translation, example, definition) → "Уже знаю" (status known, no scheduling) or learn → recognition (choose translation, 4 options) → listening (hear, choose word) → recall (type the English word from Russian). A failed step re-queues the word 3–5 cards later. When all steps pass, first FSRS review = Good.
 - Review exercise choice by card stability: < 3 d recognition or listening; 3–21 d recall typing or sentence gap; > 21 d mixed incl. listening dictation.
-- Leeches: lapses ≥ 6 → auto-flag `hard`, shown in "Трудные".
+- Leeches: lapses ≥ 6 → auto-flag `hard` (+ `hardAuto`), shown in "Трудные"; the automatic flag goes away at stability > 21 d. A mistake leaves "Трудные" after two confident answers in a row (`openMistakes`, web/src/lib/training.js).
+- Wrong options: for a word met before, up to two sound-alikes of its entry (`soundalike`) come first; no homophones by ear, no shared translation.
+- «Разбор ошибок» in the daily practice takes the due checks of the grammar route (`path/RouteChecks.jsx`); without a route it uses the short drills.
 - Interleaving: never two consecutive cards of the same word; mix exercise types.
 - Streak: a day counts when the learner finishes the daily goal (or at least 10 reviews).
 - All answer checking uses `normalize()` (NFC, lowercase, ё→е, curly quotes → straight, collapse spaces, trim, strip trailing punctuation) and accepts any `;`/`,`-separated alternative, and for EN answers also British/American spelling variants when the data has them.

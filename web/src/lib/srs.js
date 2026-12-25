@@ -149,15 +149,19 @@ export function mapAnswer({ correct, hinted = false, retried = false, ms = Infin
 
 /**
  * Progress-item patch after a rating: new card, status ('learning' after Again,
- * otherwise 'review'), leech flag (lapses ≥ 6 → hard), firstSeen.
+ * otherwise 'review'), leech flag (lapses ≥ 6 → hard), firstSeen. A flag set here (hardAuto) goes away once the
+ * word holds for more than three weeks; a flag set by hand stays.
  */
 export function applyRating(item, rating, now = new Date(), { retention = 0.9, fuzz = true } = {}) {
   const { card, log } = rate(item?.card ?? null, rating, now, { retention, fuzz });
+  const leech = Number(rating) === Rating.Again && card.lapses >= LEECH_LAPSES && !item?.hard;
+  const cured = Boolean(item?.hardAuto) && isMature(card);
   return {
     patch: {
       card,
       status: Number(rating) === Rating.Again ? 'learning' : 'review',
-      hard: Boolean(item?.hard) || card.lapses >= LEECH_LAPSES,
+      hard: (Boolean(item?.hard) && !cured) || leech,
+      ...(leech || cured ? { hardAuto: leech } : {}),
       firstSeen: item?.firstSeen ?? dayKey(now),
     },
     log,

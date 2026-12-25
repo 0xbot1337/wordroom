@@ -1,4 +1,5 @@
 import { NextSteps } from './NextSteps.jsx';
+import { GuestNote } from '../../components/GuestNote.jsx';
 import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
 // lesson with the exact work stated («15 мин · 12 повторений · 8 новых: …»); the learner picks the
@@ -80,6 +81,8 @@ export default function Today({ now: nowProp } = {}) {
   const forecast = dueForecast(items, { now, days: 7 });
   const rowLevels = new Map((loaded?.items ?? []).filter((it) => it.collection === 'words').map((it) => [it.id, it.level]));
   const stats = levelStats(items, manifest.data?.counts ?? {}, (id) => rowLevels.get(id) ?? null);
+  // Before the first lesson the page has one thing to do, unless the learner came for the grammar route or an exam.
+  const bare = firstRun && !s.exam && !theory.value.route?.level;
   const introducedToday = [...items.values()].some((it) => it.firstSeen === today);
 
   return (
@@ -122,12 +125,14 @@ export default function Today({ now: nowProp } = {}) {
         />
       </div>
 
-      <NextSteps practice={firstRun || config.usePath === false ? null : {
+      {!firstRun && byDay.size > 1 && <GuestNote />}
+
+      {!bare && <NextSteps practice={firstRun || config.usePath === false ? null : {
         text: tasks.length ? `${tasks.map((k) => names[k]).join(' · ')} · ${s.pathMinutes} мин` : 'Чтение, диалоги и письмо под твою цель',
         done: !tasks.length,
-      }} />
+      }} />}
 
-      <section class="section" aria-labelledby="today-links">
+      {!bare && <section class="section" aria-labelledby="today-links">
         <h2 id="today-links" class="section__title">Разделы</h2>
         <div class="today__links">
           {QUICK_LINKS.map((l) => (
@@ -140,7 +145,7 @@ export default function Today({ now: nowProp } = {}) {
             </Card>
           ))}
         </div>
-      </section>
+      </section>}
 
       <Dialog
         open={levelOpen}
@@ -251,7 +256,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
     actions = (
       <>
         <Button href="#/learn" size="l" icon={Play} disabled={!hasWork}>Начать занятие</Button>
-        <Button href="#/placement" size="l" variant="secondary" icon={Gauge}>Пройти тест уровня</Button>
+        {!s.placement && <Button href="#/placement" size="l" variant="secondary" icon={Gauge}>Пройти тест уровня</Button>}
       </>
     );
   } else if (hasWork) {
@@ -314,9 +319,11 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
           <p class="today-plan__note">Не всё загрузилось, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
         )}
         <div class="today-plan__actions">{actions}</div>
-        {!draft && <LessonPickers settings={s} />}
+        {!draft && (firstRun
+          ? <details class="today-plan__more"><summary>Настроить занятие</summary><LessonPickers settings={s} /></details>
+          : <LessonPickers settings={s} />)}
         <small class="muted">{planHelp}</small>
-        {!goal.met && hasWork && s.pathMinutes>0 && <p class="today-plan__note">Затем практика по маршруту · {s.pathMinutes} мин</p>}
+        {!goal.met && hasWork && s.pathMinutes>0 && <p class="today-plan__note">Затем практика по цели · {s.pathMinutes} мин</p>}
       </div>
       {!firstRun && !(loading && !line) && (goal.total > 0 || goal.met) && ring}
     </Card>

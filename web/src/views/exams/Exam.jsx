@@ -118,13 +118,13 @@ export default function Exam({ params = {} }) {
         <Txt as="p" class="gl-head__summary" text={exam.summary} />
       </header>
 
+      {exam.topics.length > 0 && <ExamPlan exam={exam} />}
+
       {exam.facts?.length > 0 && (
         <dl class="exm-facts exm-facts--rows">
           {exam.facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd><Txt text={String(value)} /></dd></div>)}
         </dl>
       )}
-
-      {exam.topics.length > 0 && <ExamPlan exam={exam} />}
 
       <Structure exam={exam} />
 
