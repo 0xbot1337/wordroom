@@ -486,6 +486,28 @@ function InsufficientView({ result, fromOnboarding, onRetry }) {
   const headRef = useRef(null);
   useEffect(() => { headRef.current?.focus(); }, []);
   const choosing = fromOnboarding || !settings.value.onboardingDone;
+  // A learner who already studies at a higher level keeps the plan; this is for a first visit and for A1.
+  if (result.beginner && (choosing || (settings.value.level || 'A1') === 'A1')) {
+    const start = () => {
+      updateSettings({ level: 'A1' });
+      navigate(choosing ? '/onboarding?step=3' : '/learn');
+    };
+    return (
+      <div class="page pl pl-result">
+        <header class="page-head">
+          <div class="page-head__text">
+            <h1 ref={headRef} tabIndex={-1}>Начнём с самых частых слов</h1>
+            <p class="page-head__lead">Почти все слова теста пока новые для тебя. Это нормальное начало: на уровне A1 собраны слова, которые встречаются чаще всего.</p>
+          </div>
+        </header>
+        <Observed result={result} />
+        <div class="pl-actions pl-actions--result">
+          <Button size="l" onClick={start}>Начать с A1</Button>
+          <Button size="l" variant="secondary" icon={RotateCcw} onClick={onRetry}>Пройти ещё раз</Button>
+        </div>
+      </div>
+    );
+  }
   return (
     <div class="page pl pl-result">
       <header class="page-head">

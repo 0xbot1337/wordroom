@@ -7,7 +7,7 @@ import { dayKey, addDays, parseDay } from '../../lib/date.js';
 import { LEVELS } from '../../lib/labels.js';
 import { getLevel, getPhrasal, getImages, getColloc, peekLevelOf } from '../../lib/data.js';
 import { itemsOf } from '../../lib/store.js';
-import { planDay, resolveContent, isFreshItem, EXTRA_MINUTES } from '../../lib/daily-plan.js';
+import { planDay, resolveContent, isFreshItem, newCap, EXTRA_MINUTES } from '../../lib/daily-plan.js';
 import {
   loadCollection, makeCollection, adaptWord, adaptPhrasal, adaptImage, adaptCustom, adaptColloc, collocRows,
 } from '../../study/adapters.js';
@@ -335,7 +335,7 @@ export async function loadCandidates({ items, settings = {}, minutes = null } = 
   const byKey = new Map(all.map((it) => [`${it.c}:${it.id}`, it]));
   const fresh = (c, id) => isFreshItem(byKey.get(`${c}:${id}`));
   const mins = minutes ?? (Number(settings.dailyMinutes) || 15);
-  const need = Math.ceil((settings.dailyNew ?? 10) * Math.max(1, mins / 15)) + 6;
+  const need = newCap(settings.dailyNew ?? 10, mins) + 6;
   const candidates = {};
   const adapted = [];
   const errors = [];

@@ -43,6 +43,7 @@ const QUICK_LINKS = [
 ];
 
 const DURATION_OPTIONS = DURATIONS.map((m) => ({ value: m, label: String(m) }));
+const LESSON_FORMS = ['занятие', 'занятия', 'занятий'];
 const CHIP_LABEL = { words: 'Слова', phrasal: 'Фразовые', colloc: 'Коллокации', custom: 'Мои слова', images: 'С картинок' };
 
 import {News} from '../guide/News.jsx';
@@ -235,6 +236,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
 
   let title;
   let text;
+  let note = null;
   let actions;
   if(draft) {
     title='Занятие начато';
@@ -260,6 +262,10 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
   } else if (hasWork) {
     title = started ? 'Занятие начато' : 'Занятие дня';
     text = started ? `Осталось: ${line}` : line;
+    // A missed week: say why there are so few new words, and that nobody has to catch up in one day.
+    if (plan.notes?.includes('backlog') && plan.counts.reviews) {
+      note = `Накопилось ${countLabel(plan.counts.due, REVIEW_FORMS)}. Сегодня самые забытые, остальное разойдётся примерно за ${countLabel(Math.ceil(plan.counts.due / plan.counts.reviews), LESSON_FORMS)}. Новых слов пока меньше.`;
+    } else if (plan.notes?.includes('accuracy')) note = 'Новых слов сегодня меньше: сначала закрепим те, в которых были ошибки.';
     actions = (
       <>
         <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>
@@ -276,11 +282,19 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
       </>
     );
   } else if (goal.met || goal.started) {
+    const due = plan.counts.due ?? 0; // did not fit into the lesson
     title = 'План на сегодня выполнен';
-    text = tomorrow
-      ? `На завтра запланировано: ${countLabel(tomorrow, REVIEW_FORMS)}. Если есть время, позанимайся ещё.`
-      : 'Если есть время, позанимайся ещё.';
-    actions = <Button href={`#/learn?more=${EXTRA_MINUTES}`} size="l" icon={Plus}>Ещё {EXTRA_MINUTES} минут</Button>;
+    text = due
+      ? `Ждут повторения ещё ${countLabel(due, REVIEW_FORMS)}. Они разойдутся по следующим занятиям, а если есть время, повтори часть сейчас.`
+      : tomorrow
+        ? `На завтра запланировано: ${countLabel(tomorrow, REVIEW_FORMS)}. Если есть время, позанимайся ещё.`
+        : 'Если есть время, позанимайся ещё.';
+    actions = (
+      <>
+        {due > 0 && <Button href={`#/review?n=${Math.min(20, due)}`} size="l" icon={RotateCcw}>Повторить {Math.min(20, due)}</Button>}
+        <Button href={`#/learn?more=${EXTRA_MINUTES}`} size="l" variant={due ? 'secondary' : 'primary'} icon={Plus}>Ещё {EXTRA_MINUTES} минут</Button>
+      </>
+    );
   } else {
     title = 'Сейчас учить нечего';
     text = error
@@ -300,6 +314,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, loading, error, onRetry, 
         ) : (
           text && <p class="today-plan__work" aria-live="polite">{text}</p>
         )}
+        {note && !draft && <p class="today-plan__note">{note}</p>}
         {error && hasWork && (
           <p class="today-plan__note">Не всё загрузилось, в занятии будут только повторения. <button type="button" class="link-btn" onClick={onRetry}>Попробовать ещё раз</button></p>
         )}

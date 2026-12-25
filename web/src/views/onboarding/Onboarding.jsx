@@ -12,7 +12,7 @@ import { settings, progress, updateSettings } from '../../lib/store.js';
 import { LEVELS, LEVEL_NAMES, countLabel, plural, MINUTE_FORMS, WORD_FORMS } from '../../lib/labels.js';
 import { cx } from '../../components/cx.js';
 import {planHelp} from '../../study/checkpoint.js';
-import { sampleWords, GOALS, goalMinutes } from './samples.js';
+import { sampleWords, GOALS, goalMinutes, lessonMinutes } from './samples.js';
 import './onboarding.css';
 
 const TOTAL = 3;
@@ -238,7 +238,7 @@ function StepGoal({ headRef, onBack }) {
   const groupRef = useRef(null);
 
   const finish = () => {
-    updateSettings({ onboardingDone: true, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,Math.ceil(goalMinutes(goal)/5)*5)) });
+    updateSettings({ onboardingDone: true, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,lessonMinutes(goal))) });
     navigate('/', { replace: true });
   };
   const onKeyDown = (e) => {

@@ -209,6 +209,18 @@ describe('placement view', { timeout: 30000 }, () => {
     expect(text()).toContain('Прошлый ориентир для старта — B1');
   });
 
+  it('a beginner who honestly knows no words starts with A1 instead of an error', async () => {
+    render(<Placement query={{ from: 'onboarding' }} rng={rngFrom(4)} />, root);
+    await play('Начать быстрый тест', { knows: () => false });
+    await until(() => !inSession.value);
+    expect(text()).toContain('Начнём с самых частых слов');
+    expect(text()).not.toContain('Недостаточно данных');
+    expect(store.settings.value.placement).toBeNull();
+    button('Начать с A1').click();
+    expect(store.settings.value.level).toBe('A1');
+    await until(() => location.hash === '#/onboarding?step=3');
+  });
+
   it('an empty bank exits to a retry instead of a blank session', async () => {
     configureData({ base: BASE, fetch: mockFetch({ 'manifest.json': manifest, 'placement.x.json': { items: [], pseudo: [] } }) });
     render(<Placement />, root);

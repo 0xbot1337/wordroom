@@ -413,10 +413,14 @@ export function buildResult({ yn, mc = null, extra = null, listening = null, cou
   const se = last ? last.se : yn.se;
   const fa = rawFalseAlarm(yn.answers);
   const reason = insufficientReason({ yn, mc, variant, counts, fa, se, theta });
+  const words = yn.answers.filter((a) => a.kind === 'word');
+  const hits = words.filter((a) => a.yes).length;
   const observations = {
     variant, theta, se, fa, reason, sufficient: !reason, warn: Boolean(reason),
     counts: { yn: yn.answers.length, pseudo: yn.answers.filter((a) => a.kind === 'pseudo').length, mc: mc?.answers.length ?? 0, extra: extra?.answers.length ?? 0 },
     mcOk: mc?.answers.filter((a) => a.ok).length ?? 0,
+    // Honest «не знаю» almost everywhere: no estimate, but a clear place to start.
+    beginner: reason === 'unconfirmed' && fa <= 0.2 && hits <= words.length * 0.3,
     extra: extra?.answers.length ? { n: extra.answers.length, ok: extra.answers.filter((a) => a.ok).length } : null,
     listening: listening?.n ? { n: listening.n, ok: listening.ok } : null,
   };

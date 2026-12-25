@@ -3,11 +3,7 @@ import { LEVELS } from '../../lib/labels.js';
 
 export const GOALS = [5, 10, 15, 20];
 
-/**
- * Rough daily time for a goal of `n` new words, reviews included (≈1.2 min per new word
- * once the review load settles, plus a minute to get going).
- */
-export const goalMinutes = (n) => Math.round(n * 1.2 + 1);
+export { goalMinutes, lessonMinutes } from '../../lib/daily-plan.js';
 
 /**
  * Three example words per level from data/placement.json (precached, small): common words

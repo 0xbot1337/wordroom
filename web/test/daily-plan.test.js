@@ -2,8 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   planDay, allocate, interleave, timeModel, recentAccuracy, resolveContent, toggleContent, mixWeights, minutesOf,
-  describePlan, freshBreakdown, FALLBACK_REVIEW_MS, FALLBACK_NEW_MS, MIX_BY_LEVEL, NEW_BATCH,
-} from '../src/lib/daily-plan.js';
+  describePlan, freshBreakdown, FALLBACK_REVIEW_MS, FALLBACK_NEW_MS, MIX_BY_LEVEL, NEW_BATCH, lessonMinutes, newCap } from '../src/lib/daily-plan.js';
 import { mixBatches, createSession } from '../src/lib/session.js';
 import { rate, Rating } from '../src/lib/srs.js';
 
@@ -178,6 +177,12 @@ describe('planDay', () => {
     expect(only.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
     const every = plan({ items });
     expect(every.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
+  });
+
+  it('keeps the promise of the goal: the length chosen for it adds no words, a longer lesson does', () => {
+    for (const n of [5, 10, 15, 20]) expect(newCap(n, lessonMinutes(n))).toBe(n);
+    expect(newCap(10, 30)).toBe(20);
+    expect(newCap(20, 50)).toBe(40);
   });
 
   it('brings back a word whose first lesson was not finished, before the queue', () => {

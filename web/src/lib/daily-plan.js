@@ -221,6 +221,16 @@ const unscheduled = (it) => Boolean(it && !it.card && (it.status === 'learning' 
 /** An item that may be introduced as new (never studied, or introduced but without a first review). */
 export const isFreshItem = (it) => !it || !it.status || it.status === 'new' || unscheduled(it);
 
+/**
+ * Rough daily time for a goal of `n` new words, reviews included (≈1.2 min per new word
+ * once the review load settles, plus a minute to get going).
+ */
+export const goalMinutes = (n) => Math.round(n * 1.2 + 1);
+/** Length of a lesson that fits the goal: the settings of the first visit use the same rounding. */
+export const lessonMinutes = (n) => Math.ceil(goalMinutes(n) / 5) * 5;
+/** New words of a day. A lesson chosen longer than the goal needs brings more of them, in proportion. */
+export const newCap = (dailyNew, minutes) => Math.round(dailyNew * Math.max(1, minutes / Math.max(DEFAULT_MINUTES, lessonMinutes(dailyNew))));
+
 // ---------------------------------------------------------------- the plan
 
 /**
@@ -296,7 +306,7 @@ export function planDay({
   const afterReviews = budget - nReviews * model.reviewMs;
   let target = Math.floor(afterReviews / model.newMs);
   const dailyNew = settings.dailyNew ?? 10;
-  const cap = Math.max(0, Math.round(dailyNew * Math.max(1, totalMin / DEFAULT_MINUTES)) - (extra ? 0 : done.newDone ?? 0));
+  const cap = Math.max(0, newCap(dailyNew, totalMin) - (extra ? 0 : done.newDone ?? 0));
   target = Math.min(target, cap);
 
   let factor = 1;

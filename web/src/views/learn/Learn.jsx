@@ -16,7 +16,8 @@ import { useAsync } from '../../lib/hooks.js';
 import { back, navigate } from '../../lib/router.js';
 import { useHotkeys } from '../../lib/hotkeys.js';
 import { toast } from '../../lib/toast.js';
-import { COLLECTIONS } from '../../lib/labels.js';
+import { COLLECTIONS, REVIEW_FORMS, countLabel } from '../../lib/labels.js';
+import { isDue } from '../../lib/srs.js';
 import { SessionBar, Skeleton, EmptyState, ErrorState, Button } from '../../components/index.js';
 import { SessionPlayer } from '../../study/index.js';
 import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N, EXTRA_MINUTES } from './plan.js';
@@ -155,14 +156,18 @@ function Nothing({ review, q }) {
       />
     );
   }
+  const due = [...progress.value.values()].filter((it) => isDue(it, new Date())).length;
   return (
     <EmptyState
       icon={CalendarCheck}
       title="План на сегодня выполнен"
-      text="Повторений больше нет, новое на сегодня изучено. Если есть время, можно позаниматься ещё."
+      text={due
+        ? `Новое на сегодня изучено. Ждут повторения ещё ${countLabel(due, REVIEW_FORMS)}: они разойдутся по следующим занятиям, а часть можно повторить сейчас.`
+        : 'Повторений больше нет, новое на сегодня изучено. Если есть время, можно позаниматься ещё.'}
       action={(
         <div class="row">
-          <Button icon={Plus} onClick={() => navigate(more, { replace: true })}>Ещё {EXTRA_MINUTES} минут</Button>
+          {due > 0 && <Button onClick={() => navigate(`/review?n=${Math.min(20, due)}`, { replace: true })}>Повторить {Math.min(20, due)}</Button>}
+          <Button icon={Plus} variant={due ? 'secondary' : 'primary'} onClick={() => navigate(more, { replace: true })}>Ещё {EXTRA_MINUTES} минут</Button>
           <Button variant="secondary" onClick={() => back('/')}>К плану на сегодня</Button>
         </div>
       )}
