@@ -13,23 +13,19 @@ const deviceZone = () => {
     return timeZone && timeZone !== 'Etc/Unknown' ? timeZone : null;
   } catch { return null; }
 };
-/** «Польша» for Europe/Warsaw; the zone's own name where the browser has no other. */
+/** «UTC+3»: browsers do not know every zone's Russian name. Zones with the same clock now look the same. */
 const zoneName = (tz) => {
   try {
-    return new Intl.DateTimeFormat('ru', { timeZone: tz, timeZoneName: 'shortGeneric' }).formatToParts().find((p) => p.type === 'timeZoneName').value;
+    const parts = new Intl.DateTimeFormat('ru', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts();
+    return parts.find((p) => p.type === 'timeZoneName').value.replace('GMT', 'UTC');
   } catch { return tz; }
-};
-/** Clocks of the two zones show the same now (Minsk and Moscow): then there is nothing to choose between. */
-const sameClock = (a, b) => {
-  const now = new Date();
-  try { return a === b || now.toLocaleString('en', { timeZone: a }) === now.toLocaleString('en', { timeZone: b }); } catch { return false; }
 };
 
 function Settings({ initial }) {
   const [daily, setDaily] = useState(initial);
   const last = useRef(0);
   const zone = deviceZone();
-  const otherZone = Boolean(zone) && !sameClock(zone, daily.tz);
+  const otherZone = Boolean(zone) && zoneName(zone) !== zoneName(daily.tz);
   // The switch answers at once; the server's word is final, and only the newest request may change the form.
   const save = async (patch) => {
     const before = daily;
@@ -51,7 +47,7 @@ function Settings({ initial }) {
         <p class="acc-form-error" role="status">Бот не может тебе написать: чат с ним закрыт. Открой бота в Telegram и отправь ему /start.</p>
       )}
       {daily.on && (
-        <Field label="Во сколько" hint={`Часовой пояс: ${otherZone ? `${zoneName(daily.tz)}, на этом устройстве: ${zoneName(zone)}` : zoneName(zone ?? daily.tz)}.`} class="cab-hour">
+        <Field label="Во сколько" hint={`Часовой пояс: ${zoneName(daily.tz)}${otherZone ? `, на этом устройстве: ${zoneName(zone)}` : ''}.`} class="cab-hour">
           <Select value={String(daily.hour)} options={HOURS} onChange={(h) => save({ hour: Number(h), ...(zone && { tz: zone }) })} />
         </Field>
       )}

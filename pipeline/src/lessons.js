@@ -2,6 +2,7 @@
 // web/public/data/lessons/… (hashed files) plus the index referenced by manifest.files.lessons.
 // Used by the build (via writeData) and standalone: `node src/lessons.js` / `npm run lessons -w pipeline`.
 // Invalid files are skipped with a warning; whatever valid files exist are published.
+import { buildRoute } from './lib/grammar-route.js';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, dirname, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -50,9 +51,10 @@ export function buildLessons(put, log = console.log) {
     return { id: j.id, n: j.n, title: j.title, subtitle: j.subtitle || '', levels: j.levels, summary: j.summary, file: put(`lessons/speaking-${j.id}.json`, j) };
   });
   for (const p of practice) if (!grammar.some((g) => g.json.id === p.json.lesson)) log(`  lessons: practice ${p.json.id} has no grammar lesson "${p.json.lesson}" (skipped, not published)`);
-  const index = { grammar: gIndex, speaking: sIndex, order: orderDoc };
+  const route = buildRoute(gIndex, new Map(practice.map((p) => [p.json.lesson, p.json])), orderDoc);
+  const index = { grammar: gIndex, speaking: sIndex, order: orderDoc, route };
   const rel = put('lessons/index.json', index);
-  log(`  lessons: ${gIndex.length} grammar (${gIndex.filter((g) => g.practice).length} with practice), ${sIndex.length} speaking, order ${orderDoc ? 'yes' : 'no'}`);
+  log(`  lessons: ${gIndex.length} grammar (${gIndex.filter((g) => g.practice).length} with practice), ${sIndex.length} speaking, order ${orderDoc ? 'yes' : 'no'}, route of ${route.length} steps`);
   return rel;
 }
 

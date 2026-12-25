@@ -43,6 +43,8 @@ export const backoffDelay = (n) => Math.min(5 * 60_000, 5000 * 2 ** Math.max(0, 
 
 /** The server refuses a whole push when one value is over 64 KB (MAX_VALUE_BYTES). */
 export const MAX_VALUE_BYTES = 64 * 1024;
+/** Lessons, exams and the grammar route together (MAX_THEORY_BYTES on the server). */
+export const MAX_THEORY_BYTES = 256 * 1024;
 const encoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
 export const valueBytes = (value) => {
   const json = JSON.stringify(value ?? null) ?? 'null';
@@ -57,10 +59,11 @@ const keyName = (key) => KEY_NAMES[key] ?? (key.startsWith('p:custom:') ? 'св�
 function pushableEntries() {
   const out = [];
   for (const e of store.pendingEntries()) {
-    if (!e.deleted && valueBytes(e.value) > MAX_VALUE_BYTES - 256) {
+    const max = e.key === 'theory' ? MAX_THEORY_BYTES : MAX_VALUE_BYTES;
+    if (!e.deleted && valueBytes(e.value) > max - 256) {
       if (!tooLargeWarned.has(e.key)) {
         tooLargeWarned.add(e.key);
-        toast(`Не получилось синхронизировать ${keyName(e.key)}: слишком много текста (больше 64 КБ). Сократи заметки — остальное синхронизируется.`, { tone: 'error', id: `sync-size-${e.key}`, duration: 10000 });
+        toast(`Не получилось синхронизировать ${keyName(e.key)}: слишком много текста (больше ${max / 1024} КБ). Сократи заметки — остальное синхронизируется.`, { tone: 'error', id: `sync-size-${e.key}`, duration: 10000 });
       }
       continue;
     }

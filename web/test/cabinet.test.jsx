@@ -272,7 +272,7 @@ describe('daily message', () => {
     await until(() => !settings().querySelector('.cab-hour'));
   });
 
-  it('names the time zone in Russian and offers the one of the device only when the clocks differ', async () => {
+  it('shows the time zone as an offset and offers the one of the device only when the clocks differ', async () => {
     store.setAuth({ token: 't', user: linked });
     const device = vi.spyOn(Intl.DateTimeFormat.prototype, 'resolvedOptions').mockReturnValue({ timeZone: 'Europe/Moscow' });
     let daily = DAILY; // Minsk: the same time as in Moscow
@@ -281,14 +281,14 @@ describe('daily message', () => {
     try {
       show({ tab: 'settings' });
       await until(() => settings().querySelector('.cab-hour'));
-      expect(settings().textContent).toContain('Часовой пояс: Москва.');
+      expect(settings().textContent).toContain('Часовой пояс: UTC+3.');
       expect(button('Взять пояс устройства', settings())).toBeUndefined();
 
       render(null, root);
       daily = { ...DAILY, tz: 'Asia/Yekaterinburg' };
       show({ tab: 'settings' });
       await until(() => button('Взять пояс устройства', settings()));
-      expect(settings().textContent).toContain('Часовой пояс: Екатеринбург, на этом устройстве: Москва.');
+      expect(settings().textContent).toContain('Часовой пояс: UTC+5, на этом устройстве: UTC+3.');
       button('Взять пояс устройства', settings()).click();
       await until(() => !button('Взять пояс устройства', settings()));
       expect(called('PATCH', '/api/profile').at(-1).body).toEqual({ daily: { tz: 'Europe/Moscow' } });

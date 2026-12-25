@@ -22,17 +22,20 @@
 .exm-facts--rows dd { margin: 0; font-size: var(--fs-3); font-weight: var(--fw-label); line-height: 1.45; }
 .exm-facts--rows dt { line-height: 1.6; }
 
-.exm-table { min-width: 0; }
-.exm-table tbody th { background: none; }
-.exm-table tbody tr:last-child th { border-bottom: 0; }
-.exm-table td, .exm-table th { overflow-wrap: normal; }
+/* grammar.css is a chunk of its own and may load after this file, so overrides of .lx-table name both classes.
+   The wrap is positioned to keep visually hidden text of a wide table from widening the page. */
+.exm-page .lx-table-wrap { position: relative; }
+.lx-table.exm-table, .lx-table.exm-passage__table { min-width: 0; }
+.lx-table.exm-table tbody th { background: none; }
+.lx-table.exm-table tbody tr:last-child th { border-bottom: 0; }
+.lx-table.exm-table td, .lx-table.exm-table th { overflow-wrap: normal; font-variant-numeric: tabular-nums; }
 .exm-table td a, .exm-table__num { white-space: nowrap; }
-@media (max-width: 479px) { .exm-table td, .exm-table th { padding-inline: var(--s-2); } }
-.exm-passage__table td, .exm-passage__table th { padding-inline: var(--s-2); }
-.exm-table .exm-table__name { white-space: normal; min-width: 110px; }
-.exm-table td, .exm-table th { font-variant-numeric: tabular-nums; }
-.exm-table td:first-child { font-weight: var(--fw-body); }
-.exm-table thead th { white-space: normal; }
+.exm-table a { display: inline-block; padding-block: var(--s-3); margin-block: calc(-1 * var(--s-2)); }
+@media (max-width: 479px) { .lx-table.exm-table td, .lx-table.exm-table th { padding-inline: var(--s-2); hyphens: auto; } }
+.lx-table.exm-passage__table td, .lx-table.exm-passage__table th { padding-inline: var(--s-2); white-space: normal; }
+.lx-table.exm-table .exm-table__name { white-space: normal; min-width: 110px; }
+.lx-table.exm-table td:first-child { font-weight: var(--fw-body); }
+.lx-table.exm-table thead th { white-space: normal; }
 
 .exm-grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
 .exm-part-group { display: grid; gap: var(--s-3); }
@@ -124,18 +127,19 @@
 .exm-passage__toggle .exm-chev { margin-left: auto; transform: rotate(180deg); transition: transform var(--t-med) var(--ease); }
 .exm-passage.is-closed .exm-chev { transform: none; }
 .exm-passage__toggle:focus-visible { border-radius: var(--r-l); }
-.exm-passage__body { display: grid; gap: var(--s-3); padding: var(--s-4); font-family: var(--font-word); font-size: var(--fs-4); line-height: 1.6; overflow-wrap: anywhere; }
+.exm-passage__body { position: relative; display: grid; gap: var(--s-3); padding: var(--s-4); font-family: var(--font-word); font-size: var(--fs-4); line-height: 1.6; overflow-wrap: anywhere; }
 .exm-passage__toggle + .exm-passage__body { padding-top: var(--s-1); }
 .exm-passage__body:focus-visible { border-radius: var(--r-l); }
 .exm-passage.is-closed .exm-passage__body { display: none; }
 .exm-passage__title { font-weight: var(--fw-headword); font-size: var(--fs-5); line-height: var(--lh-tight); }
-.exm-passage__table { font-family: var(--font-ui); min-width: 0; }
+.exm-passage__table { font-family: var(--font-ui); }
 @container (min-width: 690px) {
   .exm-beside__in.has-passage { max-width: 1120px; padding-inline: var(--s-4); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--s-4); }
   .has-passage > .exm-passage { position: sticky; top: calc(var(--sessionbar-h) + var(--s-4)); }
   .has-passage .exm-passage__toggle { display: none; }
   .has-passage .exm-passage__body, .has-passage .exm-passage.is-closed .exm-passage__body {
-    display: grid; padding: var(--s-4); max-height: calc(100dvh - var(--sessionbar-h) - var(--s-7)); overflow-y: auto; font-size: var(--fs-3);
+    /* leaves room for the buttons under the question: a long text must not push them off the screen */
+    display: grid; padding: var(--s-4); max-height: calc(100dvh - var(--sessionbar-h) - 2 * var(--s-8) - var(--s-2)); overflow-y: auto; font-size: var(--fs-3);
   }
 }
 

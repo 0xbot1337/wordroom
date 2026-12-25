@@ -529,6 +529,8 @@ export function applyRemote(entry, { force = false } = {}) {
   if (typeof key !== 'string' || !isSyncedKey(key)) return false;
   // Exam results are joined, never replaced: a device that comes back after a week must not erase them.
   const exams = key === 'theory' && !deleted && value ? mergeExams(theory.value.exams, value.exams) : null;
+  // A route begun before signing in stays when the account has none yet.
+  const route = key === 'theory' && !deleted && value && !value.route ? theory.value.route : null;
   // Ties go to the server (it keeps the first value it accepted), so every device converges.
   // force: the first sync of an account keeps the server's settings/daily/focus (see sync.js).
   if (!force && updatedAt < localStamp(key)) {
@@ -569,6 +571,7 @@ export function applyRemote(entry, { force = false } = {}) {
   // This device has exam results the server does not: send the joined value. Compared with the trimmed
   // remote value, so that two app versions with different limits never answer each other for ever.
   if (exams && !sameExams(exams, mergeExams({}, value.exams))) updateTheory({ exams });
+  if (route) updateTheory({ route });
   return true;
 }
 

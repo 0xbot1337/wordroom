@@ -523,9 +523,9 @@ describe('exam practice', () => {
   });
 
   it('goes to the empty gap on Enter instead of checking half an answer', async () => {
-    const set = { id: 'set-gaps', title: 'Артикли', items: [{ id: 'g1', type: 'write', q: 'I saw ___ dog. ___ dog was black.', answers: ['a; the', 'a … the'], why: 'Сначала a, потом the.' }] };
+    const set = { id: 'set-enter', title: 'Артикли', items: [{ id: 'g1', type: 'write', q: 'I saw ___ dog. ___ dog was black.', answers: ['a; the', 'a … the'], why: 'Сначала a, потом the.' }] };
     useFiles({ ...FILES, 'exams/a1-a4.json': { ...TOPIC, sets: [set] } });
-    mount(ExamTopic, props({ set: 'set-gaps' }));
+    mount(ExamTopic, props({ set: 'set-enter' }));
     await until(() => root.querySelectorAll('input.exm-input').length === 2);
     await type('a');
     await submitForm();
@@ -700,31 +700,30 @@ describe('full exam test', () => {
 
   it('brings the list of questions into view and closes it on a phone after a choice', async () => {
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    const focused = () => until(() => document.activeElement === $('[data-question]'));
     await start();
-    await tick(30);
+    await focused();
     scroll.mockClear();
     $('[aria-label="Все вопросы"]').click();
-    await tick(30);
+    await until(() => $('.exm-nav') && scroll.mock.calls.length);
     expect(scroll).toHaveBeenCalledWith(0, 0);
     root.querySelectorAll('.exm-nav__q')[1].click();
-    await tick(30);
-    expect($('.exm-nav')).toBeNull();
+    await until(() => !$('.exm-nav'));
     expect($('.exm-head__title').textContent).toBe('Задание A2');
-    expect(document.activeElement).toBe($('[data-question]'));
+    await focused();
     $('[aria-label="Все вопросы"]').click();
-    await tick(30);
+    await until(() => $('.exm-nav'));
     root.querySelectorAll('.exm-nav__q')[1].focus();
     root.querySelectorAll('.exm-nav__q')[1].click(); // the same question: the focus must not get lost
-    await tick(30);
-    expect(document.activeElement).toBe($('[data-question]'));
+    await until(() => !$('.exm-nav'));
+    await focused();
   });
 
   it('goes on with Enter', async () => {
     await start();
-    await tick(60);
+    await until(() => document.activeElement === $('[data-question]'));
     $('[data-question]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-    await tick(30);
-    expect($('.exm-head__title').textContent).toBe('Задание A2');
+    await until(() => $('.exm-head__title').textContent === 'Задание A2');
   });
 
   it('names weak tasks that have no topic page yet', async () => {

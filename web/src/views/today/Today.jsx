@@ -1,3 +1,4 @@
+import { RouteCard } from '../grammar/RouteCard.jsx';
 import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
 // lesson with the exact work stated («15 мин · 12 повторений · 8 новых: …»); the learner picks the
@@ -118,8 +119,9 @@ export default function Today({ now: nowProp } = {}) {
         />
       </div>
 
+      <RouteCard />
       <Card class="today-coach">
-        <div><h2>Мой маршрут</h2><p class="muted">{tasks.length?tasks.map(k=>names[k]).join(' · ')+' · '+s.pathMinutes+' мин':config.usePath===false?'Практика отдельно от занятия':'Практика на сегодня завершена'}</p></div>
+        <div><h2>Практика по цели</h2><p class="muted">{tasks.length?tasks.map(k=>names[k]).join(' · ')+' · '+s.pathMinutes+' мин':config.usePath===false?'Практика отдельно от занятия':'Практика на сегодня завершена'}</p></div>
         <Button href="#/path" variant="secondary">Открыть маршрут</Button>
       </Card>
       <Card class="today-coach">

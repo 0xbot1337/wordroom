@@ -9,6 +9,7 @@ import { href } from '../../lib/router.js';
 import {
   groupLessons, levelMatches, lessonProgress, nextToRead, overallProgress, presentLevels, teachingOrder,
 } from './model.js';
+import { RouteCard } from './RouteCard.jsx';
 import './grammar.css';
 
 /** «5 из 12» style plural-free summary of a lesson's practice. */
@@ -113,6 +114,7 @@ export default function Grammar() {
 
       {lessons.length > 0 && (
         <>
+          <RouteCard />
           <Card class="gr-overview" padding="l">
             <div class="gr-overview__row">
               <div>

@@ -46,9 +46,10 @@ export function validTimeZone(tz) {
   }
 }
 
-/** «Польша» for Europe/Warsaw. */
-const zoneName = (tz) =>
-  new Intl.DateTimeFormat('ru', { timeZone: tz, timeZoneName: 'shortGeneric' }).formatToParts(0).find((p) => p.type === 'timeZoneName').value;
+/** «UTC+3», the same as in the cabinet (web/src/views/account/DailyMessage.jsx). */
+const zoneName = (tz, ms) =>
+  new Intl.DateTimeFormat('ru', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(ms)
+    .find((p) => p.type === 'timeZoneName').value.replace('GMT', 'UTC');
 
 /** Milliseconds to add to UTC to get the wall clock of `tz` at the moment `ms`. */
 function offsetAt(tz, ms) {
@@ -77,11 +78,17 @@ export function localDay(tz, ms) {
 
 // ------------------------------------------------------------------ word of the day
 
-const COMPLETE = `level = $1 AND ru <> '' AND ipa <> '' AND ex <> '' AND details->>'exRu' <> ''
+// Nobody asked for this very word, and some learners are teenagers: sex, violence of that kind, suicide and
+// swearing stay in the dictionary but are never sent as the word of the day. Checked in the word and its example.
+const UNSUITABLE = '\\m(sex\\w*|rap(e|ed|es|ing|ists?)|naked|nud(e|es|ity)|porn\\w*|erotic\\w*|orgasm\\w*|penis\\w*|vagina\\w*' +
+  '|condoms?|prostitut\\w*|masturbat\\w*|molest\\w*|incest\\w*|suicid\\w*|whores?|sluts?|bitch\\w*|bastards?|damn(ed)?|crap' +
+  '|shit\\w*|fuck\\w*|ass(es|holes?)?)\\M';
+const ANY = `level = $1 AND ru <> '' AND concat_ws(' ', en, ex) !~* '${UNSUITABLE}'`;
+const COMPLETE = `${ANY} AND ipa <> '' AND ex <> '' AND details->>'exRu' <> ''
   AND pos IN ('noun', 'verb', 'adj', 'adv', 'phrase', 'phrasal') AND NOT COALESCE(details->'register' ? 'slang', false)`;
 // The best pool that is big enough wins: words whose level comes from a word list, not from frequency; then
 // any complete entry; then anything with a translation.
-const POOLS = [`${COMPLETE} AND COALESCE(details->>'lsrc', '') <> 'freq'`, COMPLETE, "level = $1 AND ru <> ''"];
+const POOLS = [`${COMPLETE} AND COALESCE(details->>'lsrc', '') <> 'freq'`, COMPLETE, ANY];
 const MIN_POOL = 30;
 
 /**
@@ -104,13 +111,16 @@ export function wordPicker(db) {
 async function wordOfDay(db, level, day) {
   const n = Math.floor(Date.parse(`${day}T00:00:00Z`) / DAY_MS);
   for (const [i, where] of POOLS.entries()) {
-    const { rows: [{ count }] } = await db.query(`SELECT count(*)::int AS count FROM words WHERE ${where}`, [level]);
-    if (!count || (count < MIN_POOL && i < POOLS.length - 1)) continue;
-    const { rows: [word] } = await db.query(
-      `SELECT id, en, ru, ipa, pos, level, ex, details->>'exRu' AS "exRu" FROM words WHERE ${where} ORDER BY md5(id), id LIMIT 1 OFFSET $2`,
-      [level, n % count],
+    // The pool is read once: the checks look into every entry's details.
+    const { rows: [found] } = await db.query(
+      `WITH pool AS MATERIALIZED (SELECT id, count(*) OVER ()::int AS size FROM words WHERE ${where}),
+            chosen AS (SELECT id, size FROM pool ORDER BY md5(id), id LIMIT 1 OFFSET (SELECT $2::int % max(size) FROM pool))
+       SELECT c.size, w.id, w.en, w.ru, w.ipa, w.pos, w.level, w.ex, w.details->>'exRu' AS "exRu" FROM chosen c JOIN words w ON w.id = c.id`,
+      [level, n],
     );
-    return word ?? null;
+    if (!found || (found.size < MIN_POOL && i < POOLS.length - 1)) continue;
+    const { size, ...word } = found;
+    return word;
   }
   return null;
 }
@@ -392,7 +402,7 @@ export function dailyCommands({ db, publicUrl, now = Date.now }) {
     if (command === '/start') {
       const { rows: [prefs] } = await setDaily(db, from, true);
       const welcome = botReply(update, publicUrl);
-      const zone = !prefs || prefs.tz === DEFAULT_TZ || !validTimeZone(prefs.tz) ? 'по Минску' : `(часовой пояс: ${zoneName(prefs.tz)})`;
+      const zone = !prefs || prefs.tz === DEFAULT_TZ || !validTimeZone(prefs.tz) ? 'по Минску' : `(часовой пояс ${zoneName(prefs.tz, now())})`;
       const note = prefs
         ? `Каждый день в ${prefs.hour}:00 ${zone} сюда приходят слово дня и напоминание о занятии. Слово прямо сейчас: /word. Не присылать: /stop.`
         : 'Слово дня: /word. Чтобы оно приходило каждый день, войди в Wordroom через Telegram.';

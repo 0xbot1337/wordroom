@@ -70,6 +70,8 @@ export const routes = [
   { path: '/collocations/:group', name: 'collocations-group', title: 'Коллокации', load: Collocations },
   { path: '/prepositions', name: 'prepositions', title: 'Слова с предлогами', load: () => import('./views/prepositions/Prepositions.jsx') },
   { path: '/grammar', name: 'grammar', title: 'Грамматика', load: Grammar },
+  { path: '/grammar/route', name: 'grammar-route', title: 'Маршрут по грамматике', load: () => import('./views/grammar/GrammarRoute.jsx') },
+  { path: '/grammar/route/go', name: 'grammar-step', title: 'Шаг маршрута', load: () => import('./views/grammar/RouteSession.jsx') },
   { path: '/grammar/:id/practice', name: 'grammar-practice', title: 'Практика', load: GrammarPractice },
   { path: '/grammar/:id', name: 'grammar-lesson', title: 'Грамматика', load: GrammarLesson },
   { path: '/speaking', name: 'speaking', title: 'Разговор', load: Speaking },

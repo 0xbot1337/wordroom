@@ -32,7 +32,7 @@ export default function Prepositions({ query = {} }) {
       <header class="page-head">
         <div class="page-head__text">
           <h1>Слова с предлогами</h1>
-          <p class="page-head__lead">Один и тот же корень, другой предлог, другой смысл: good at, good for и good with говорят о разном.</p>
+          <p class="page-head__lead">Слово одно, предлог другой, и смысл меняется: good at, good for и good with говорят о разном.</p>
         </div>
       </header>
       {error && <ErrorState error={error} onRetry={reload} />}
@@ -43,7 +43,7 @@ export default function Prepositions({ query = {} }) {
         <>
           {total > 0 && (
             <section class="prep-start" aria-label="Тренировка">
-              <ProgressBar value={known} max={total} label="Уверенно знаешь" valueText={`${known} из ${total}`} tone="good" />
+              <div><p>Уверенно знаешь {known} из {total}</p><ProgressBar value={known} max={total} label="Уверенно знаешь" valueText={`${known} из ${total}`} tone="good" /></div>
               <Button size="l" icon={Dumbbell} disabled={!questionPool(list).length} onClick={() => { setTraining(true); window.scrollTo(0, 0); }}>Тренироваться</Button>
             </section>
           )}

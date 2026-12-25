@@ -23,6 +23,9 @@ export const REVIEW_KEY_PATTERN = '^(words|phrasal|images|custom|colloc):.{1,200
 export const MAX_ITEMS = 5000;
 export const MAX_REVIEWS = 20000;
 export const MAX_VALUE_BYTES = 64 * 1024;
+// All 39 workbooks, both exams and the grammar route of one learner take about 130 KB.
+export const MAX_THEORY_BYTES = 256 * 1024;
+const maxBytes = (key) => (key === 'theory' ? MAX_THEORY_BYTES : MAX_VALUE_BYTES);
 export const MAX_FUTURE_MS = 86_400_000;
 const KV_PAGE = 5000;
 const REVIEWS_PAGE = 20000;
@@ -82,6 +85,39 @@ const syncResponse = {
 
 // Merge independent offline grammar exercises even when the older client reconnects last.
 const object = value=>value && typeof value==='object'&&!Array.isArray(value)?value:{};
+// Exam results (format: web/src/views/exams/progress.js): records of both devices stay, the web client trims the lists.
+const union=(a,b,join)=>{
+  const x=object(a), y=object(b);
+  return Object.fromEntries([...new Set([...Object.keys(x),...Object.keys(y)])].map(k=>
+    [k,!Object.hasOwn(x,k)?y[k]:!Object.hasOwn(y,k)?x[k]:join(x[k],y[k],k)]));
+};
+const EXAM_LOG=8;
+const EXAM_RECORDS=new Map([
+  ['sets',(a,b)=>{ // [best %, ok, total, at]
+    if(!Array.isArray(a)||!Array.isArray(b)) return b;
+    const last=a[3]>b[3]?a:b;
+    return [Math.max(a[0],b[0]),...last.slice(1)];
+  }],
+  ['wrong',(a,b)=>Math.abs(a)>Math.abs(b)?a:b], // at, or -at when corrected
+  ['tests',(a,b,id)=>{ // best: [points, max, scaled, at]; log: [[at, …]]
+    if(!Array.isArray(a)||!Array.isArray(b)) return b;
+    if(id!=='log') return a[0]/a[1]>b[0]/b[1]?a:b;
+    return [...new Map([...a,...b].map(r=>[JSON.stringify(r),r])).values()].sort((p,q)=>q?.[0]-p?.[0]).slice(0,EXAM_LOG);
+  }],
+]);
+export const mergeExams=(before,after)=>union(before,after,(a,b)=>union(a,b,(p,q,part)=>{
+  const join=EXAM_RECORDS.get(part);
+  return join?union(p,q,(g,h)=>union(g,h,join)):q;
+}));
+// Grammar route (web/src/views/grammar/route-model.js): steps { id: [stage, due, right, total] }. The record with more
+// answers is the later one. Steps only assumed by an old level test (-1) do not come back.
+export function mergeRoute(before,after){
+  const old=object(before), now=object(after);
+  const steps=Object.fromEntries(Object.entries(object(old.steps)).filter(([,r])=>Array.isArray(r)&&r[0]!==-1));
+  const list=v=>Array.isArray(v)?v:[];
+  const mine=[...new Map([...list(now.mine),...list(old.mine)].map(m=>[JSON.stringify(m),m])).values()].slice(0,30);
+  return {...old,...now,steps:union(steps,now.steps,(a,b)=>!Array.isArray(b)||a[3]>b[3]?a:b),mine};
+}
 export function mergeLessons(previous, latest){
   const before=object(previous), after=object(latest);
   const grammar={...object(before.grammar),...object(after.grammar)};
@@ -94,7 +130,12 @@ export function mergeLessons(previous, latest){
     }
     grammar[id]={...old,...object(current),practice};
   }
-  return {...before,...after,grammar,speaking:{...object(before.speaking),...object(after.speaking)}};
+  const merged={...before,...after,grammar,speaking:{...object(before.speaking),...object(after.speaking)}};
+  if(before.route&&after.route) merged.route=mergeRoute(before.route,after.route);
+  if(!before.exams||!after.exams) return merged;
+  const full={...merged,exams:mergeExams(before.exams,after.exams)};
+  // Near the size limit the newer results are enough: a value that is too large would stop the whole sync.
+  return Buffer.byteLength(JSON.stringify(full))>MAX_THEORY_BYTES?merged:full;
 }
 const toItem = (row) => ({ key: row.key, value: row.value, updatedAt: row.updated_at, deleted: row.deleted });
 const toReview = (row) => ({ k: row.k, r: row.r, t: row.t, mode: row.mode, ms: row.ms });
@@ -231,8 +272,8 @@ export default async function syncRoutes(app) {
         const deleted = item.deleted === true;
         const value = deleted ? null : (item.value ?? null);
         const size = deleted ? 0 : Buffer.byteLength(JSON.stringify(value), 'utf8');
-        if (size > MAX_VALUE_BYTES) {
-          throw new ApiError(413, 'value_too_large', `Слишком большое значение для ключа «${item.key}»: больше 64 КБ.`);
+        if (size > maxBytes(item.key)) {
+          throw new ApiError(413, 'value_too_large', `Слишком большое значение для ключа «${item.key}»: больше ${maxBytes(item.key) / 1024} КБ.`);
         }
         const prev = byKey.get(item.key);
         if (!prev || item.updatedAt >= prev.updated_at) {
@@ -270,7 +311,7 @@ export default async function syncRoutes(app) {
             lesson.value=mergeLessons(...parts);
             lesson.updated_at=Math.max(Number(old.updated_at)+1,lesson.updated_at);
             lesson.size=Buffer.byteLength(JSON.stringify(lesson.value));
-            if(lesson.size>MAX_VALUE_BYTES)throw new ApiError(413,'value_too_large','История уроков превышает лимит синхронизации.');
+            if(lesson.size>MAX_THEORY_BYTES)throw new ApiError(413,'value_too_large','История уроков превышает лимит синхронизации.');
             merged=lesson;
           }
         }

@@ -317,7 +317,7 @@ export function Profile({ active = true, onAvatar }) {
             <p class="acc-row__label">Аватар</p>
             <p class="muted">Рисунок из набора, первая буква имени или своя картинка.</p>
           </div>
-          <Button variant="secondary" onClick={onAvatar}>Сменить</Button>
+          <Button variant="secondary" aria-label="Сменить аватар" onClick={onAvatar}>Сменить</Button>
         </div>
         {u.email ? <EmailRow u={u} /> : <AddEmailRow />}
         <TelegramRow u={u} offered={offer.telegram && !isTelegram.value} />

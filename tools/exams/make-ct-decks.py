@@ -87,6 +87,7 @@ VY_PHRASES = [
     ('когда ты чего-то не находишь', 'когда вы чего-то не находите'),
     ('Образовал слово — спроси', 'Образовали слово — спросите'),
     ('**Нужно:** самому вписать', '**Нужно:** самостоятельно вписать'),
+    ('what / , which', 'what / …, which'),
 ]
 VY_RE = re.compile(r'(?<![А-Яа-яЁё-])(' + '|'.join(sorted(VY, key=len, reverse=True)) + r')(?![А-Яа-яЁё-])', re.I)
 TY_LEFT = re.compile(r'(?<![А-Яа-яЁё])(ты|тебе|тебя|тобой|тво[йяёеию]\w*|[А-Яа-яё]+(?:ешь|ишь|ешься|ишься|ёшь))(?![А-Яа-яЁё])', re.I)
@@ -115,6 +116,7 @@ def vy(text):
 def tidy(text):
     text = text.replace(' — ', NB + '— ').replace(' = ', NB + '= ').replace(') ___', ')' + NB + '___').replace(' … ', f'{NB}…{NB}').replace(' / ', f'{NB}/ ')
     text = re.sub(r"(?<![\w'*])(\*{0,2})-(?=\w)", lambda m: m.group(1) + '\u2011', text)      # or PowerPoint breaks «-ly» after the hyphen
+    text = re.sub(r'(\d) (минут|балл|задан)', lambda m: m.group(1) + NB + m.group(2), text)
     return text.replace('в формате ЦТ', f'в{NB}формате{NB}ЦТ')
 
 
@@ -387,7 +389,7 @@ class Grid(Block):
         return sum(self.row_height(r, s) for r in self.rows) + 10 * (len(self.rows) - 1)
 
     def stretch(self, s):
-        return len(self.rows) * s * 1.6
+        return len(self.rows) * s * 2.2
 
     def draw(self, sl, x, y, w, h, s):
         spare = (h - self.natural(s)) / len(self.rows)
@@ -871,7 +873,7 @@ class Deck:
         self.sets = [s for s in self.topic['sets'] if s['id'].startswith('set')]
         self.drills = [s for s in self.topic['sets'] if s['id'].startswith('drill')]
         for s in self.sets + self.drills:
-            s['title'] = re.sub(r'^(Тренировка|Тренажёр)', 'Отработка', s['title'])
+            s['title'] = ' · '.join(upper_first(t) for t in re.sub(r'^(Тренировка|Тренажёр)', 'Отработка', s['title']).split(' · '))
             for item in s['items']:
                 item['why'] = vy(item['why'])
         self.build()
@@ -1283,7 +1285,7 @@ class Drill(Block):
         return sum(heights) + s * 0.6 * (len(heights) - 1)
 
     def stretch(self, s):
-        return len(self.texts) / 2 * s * 1.1
+        return len(self.texts) / 2 * s * 1.7
 
     def draw(self, sl, x, y, w, h, s):
         rows, heights = self.rows(s)

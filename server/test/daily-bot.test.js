@@ -83,6 +83,8 @@ describe('daily message: database', { skip: db.skip }, () => {
       row('A1', 900, { details: { exRu: 'Пример.', register: ['slang'] } }),
       row('A1', 901, { ipa: '' }),
       row('A1', 902, { details: { exRu: 'Пример.', lsrc: 'freq' } }),
+      row('A1', 903, { en: 'Naked' }),
+      row('A1', 904, { ex: 'Suicide is not the answer.' }),
       ...Array.from({ length: 35 }, (_, i) => row('B2', i)),
       row('C2', 1, { ipa: null, ex: null, details: null }),
       row('C2', 2, { ru: '' }),
@@ -147,7 +149,7 @@ describe('daily message: database', { skip: db.skip }, () => {
     const month = [];
     for (const d of days) month.push(await pick('A1', d));
     assert.equal(new Set(month.map((w) => w.id)).size, 40, 'no repeats before the pool ends');
-    assert.ok(month.every((w) => !/90\d$/.test(w.id)), 'slang, incomplete and frequency-only entries are left out');
+    assert.ok(month.every((w) => !/90\d$/.test(w.id)), 'slang, incomplete, frequency-only and unsuitable entries are left out');
     assert.deepEqual(month[0], { ...month[0], pos: 'noun', level: 'A1', ipa: 'wɜːd' });
     assert.match(month[0].exRu, /^Пример \d+\.$/);
     assert.deepEqual(await wordPicker(db.pool)('A1', days[7]), month[7], 'another process picks the same');
@@ -410,7 +412,7 @@ describe('daily message: database', { skip: db.skip }, () => {
       assert.deepEqual(tg.chats(), [a.tg]);
 
       const abroad = await learner({ prefs: { hour: 8, tz: 'Europe/Warsaw' } });
-      assert.match((await say('/start', abroad.tg)).text, /Каждый день в 8:00 \(часовой пояс: Польша\)/);
+      assert.match((await say('/start', abroad.tg)).text, /Каждый день в 8:00 \(часовой пояс UTC\+[12]\)/);
       const odd = await learner({ prefs: { tz: 'Old/Zone' } });
       assert.match((await say('/start', odd.tg)).text, /Каждый день в 17:00 по Минску/, 'the zone the message really uses');
     });
