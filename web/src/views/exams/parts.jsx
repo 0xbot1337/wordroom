@@ -7,34 +7,15 @@ import { getExamsIndex } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
 import { settings, updateSettings } from '../../lib/store.js';
-import { itemLayout, parseMarkup } from '../grammar/model.js';
-import { GAP_JOIN, address, answerText, fixedParts, gapNumber, hasAddress, isAnswered, langOf, letter, segments } from './model.js';
+import { itemLayout } from '../grammar/model.js';
+import { GAP_JOIN, address, answerText, fixedParts, gapNumber, hasAddress, isAnswered, isOpen, langOf, letter } from './model.js';
+import { Listen } from './listen.jsx';
+import { Txt } from './text.jsx';
+import { Essay, Order, Say, Speak } from './open.jsx';
 import '../grammar/grammar.css';
 import './exams.css';
 
-// ---------------------------------------------------------------- text
-/**
- * Light markup, gaps and the language of every piece. `gloss` makes English words hoverable; inside a
- * running test it is off, and then nothing in the page reacts to a word.
- */
-export function Txt({ text, gloss = true, as: Tag = 'span', class: className, ...rest }) {
-  if (text == null || text === '') return null;
-  const whole = langOf(text);
-  const pieces = (s) => segments(s, whole === 'ru').map((p, i) => {
-    if (p.gap) return <span key={i} class="exm-gap"><span class="visually-hidden"> пропуск </span></span>;
-    return gloss ? <GlossText key={i} text={p.s} lang={p.lang} /> : <span key={i} lang={p.lang}>{p.s}</span>;
-  });
-  return (
-    <Tag class={className} lang={whole} data-phrase-context={gloss ? '' : undefined} {...rest}>
-      {parseMarkup(text).map((p, i) => {
-        if (p.k === 'b') return <strong key={i}>{pieces(p.s)}</strong>;
-        if (p.k === 'i') return <em key={i}>{pieces(p.s)}</em>;
-        if (p.k === 'c') return <code key={i} class="lx-code">{p.s}</code>;
-        return <span key={i}>{pieces(p.s)}</span>;
-      })}
-    </Tag>
-  );
-}
+export { Txt };
 
 // ---------------------------------------------------------------- «ты» / «вы»
 export const useAddress = () => (settings.value.examAddress === 'vy' ? 'vy' : 'ty');
@@ -55,19 +36,20 @@ export function AddressToggle({ texts }) {
 }
 
 // ---------------------------------------------------------------- passage
-const NUMBERED = /(\((\d{1,2})\)\s*_{2,})/g;
+// «(3) ___» in a form, «(3) wat___» where the first letters are given
+const NUMBERED = /(\((\d{1,2})\)\s*(\p{L}*)_{2,})/gu;
 
 function PassageText({ text, gloss, current }) {
   return String(text).split(/\n{2,}/).map((para, i) => {
-    const bits = para.split(NUMBERED); // [text, whole match, number, text, …]
+    const bits = para.split(NUMBERED); // [text, whole match, number, first letters, text, …]
     const out = [];
-    for (let k = 0; k < bits.length; k += 3) {
+    for (let k = 0; k < bits.length; k += 4) {
       if (bits[k]) out.push(<Txt key={k} text={bits[k]} gloss={gloss} />);
       if (bits[k + 1]) {
         const n = Number(bits[k + 2]);
         out.push(
           <span key={`g${k}`} class={cx('exm-pgap', n === current && 'is-current')} aria-current={n === current ? 'true' : undefined}>
-            <span class="visually-hidden"> пропуск </span>({n})<span class="exm-gap" aria-hidden="true" />
+            <span class="visually-hidden"> пропуск </span>({n}){bits[k + 3] && ` ${bits[k + 3]}`}<span class="exm-gap" aria-hidden="true" />
           </span>,
         );
       }
@@ -77,18 +59,20 @@ function PassageText({ text, gloss, current }) {
 }
 
 /** Text or table of a question. On wide screens it stands beside the question, on narrow ones it folds. */
-export function Passage({ passage, gloss = true, current = null, open = true, onToggle }) {
+export function Passage({ passage, gloss = true, current = null, open = true, onToggle, reveal = false }) {
   const id = useId();
-  const label = passage.title ? `Текст: ${passage.title}` : 'Текст к заданию';
+  const what = passage.audio && !passage.text ? 'запись' : 'текст';
+  const label = `${what === 'текст' ? 'Текст' : 'Запись'}${passage.title ? `: ${passage.title}` : ' к заданию'}`;
   return (
     <div class={cx('exm-passage', !open && 'is-closed')}>
       {onToggle && (
         <button type="button" class="exm-passage__toggle" aria-expanded={open} aria-controls={id} onClick={() => onToggle(!open)}>
-          <FileText aria-hidden="true" /> <span>{open ? 'Скрыть текст' : 'Показать текст'}</span> <ChevronDown class="exm-chev" aria-hidden="true" />
+          <FileText aria-hidden="true" /> <span>{open ? 'Скрыть' : 'Показать'} {what}</span> <ChevronDown class="exm-chev" aria-hidden="true" />
         </button>
       )}
       <div class="exm-passage__body" id={id} role="region" aria-label={label} tabIndex={0}>
         {passage.title && <Txt as="p" class="exm-passage__title" text={passage.title} gloss={gloss} />}
+        {passage.audio && <Listen lines={passage.audio} reveal={reveal} hint />}
         {passage.text && <PassageText text={passage.text} gloss={gloss} current={current} />}
         {passage.table && (
           <div class="lx-table-wrap">
@@ -263,17 +247,18 @@ function QText({ item, gloss }) {
 export function Question({ q, value, onChange, onSubmit, checked = false, right = false, gloss = true, context = true, inputRef }) {
   const form = useAddress();
   const { item } = q;
-  const Body = item.type === 'choice' ? Choice : ErrorParts;
+  const Body = { choice: Choice, order: Order, essay: Essay, speak: Speak }[item.type] ?? ErrorParts;
   return (
     <div class="exm-question">
       {context && q.instruction && <Txt as="p" class="exm-instr" text={address(q.instruction, form)} gloss={gloss} />}
+      {item.say && <Say item={item} reveal={checked} />}
       {item.type === 'write'
         ? <Write q={q} value={value} onChange={onChange} onSubmit={onSubmit} checked={checked} right={right} gloss={gloss} context={context} inputRef={inputRef} />
         : (
           <>
             {context && q.bank?.length > 0 && <Bank words={q.bank} />}
-            {item.q && <QText item={item} gloss={gloss} />}
-            <Body item={item} value={value} onChange={onChange} checked={checked} gloss={gloss} />
+            {item.q && (isOpen(item) ? item.q.split(/\n{2,}/).map((p, i) => <Txt key={i} as="p" class="exm-task" text={langOf(p) === 'ru' ? address(p, form) : p} gloss={gloss} />) : <QText item={item} gloss={gloss} />)}
+            <Body item={item} value={value} onChange={onChange} checked={checked} right={right} gloss={gloss} />
           </>
         )}
     </div>
@@ -288,13 +273,13 @@ export function Feedback({ item, value, right }) {
   const others = right && item.type === 'write' && text.includes(' / ');
   return (
     <div class={cx('exm-fb', right ? 'is-right' : answered ? 'is-wrong' : 'is-empty')}>
-      <p class="exm-fb__head"><Icon aria-hidden="true" /> {right ? 'Верно' : answered ? 'Неверно' : 'Без ответа'}</p>
+      <p class="exm-fb__head"><Icon aria-hidden="true" /> {!answered ? 'Без ответа' : isOpen(item) ? `Отмечено ${value.checks?.length ?? 0} из ${item.checks.length}` : right ? 'Верно' : 'Неверно'}</p>
       {item.type === 'error' && (
         <p>Без ошибки: <span lang="en" data-phrase-context="">{fixedParts(item).map((p, i) => (
           <span key={i}>{i ? ' ' : ''}{p.fixed ? <strong><GlossText text={p.s} /></strong> : <GlossText text={p.s} />}</span>
         ))}</span></p>
       )}
-      {item.type !== 'error' && !right && <p>Верный ответ: <Txt as="strong" text={text} /></p>}
+      {item.type !== 'error' && !isOpen(item) && !right && <p>Верный ответ: <Txt as="strong" text={text} /></p>}
       {others && <p>Засчитываются ответы: <Txt as="strong" text={text} /></p>}
       <Txt as="p" class="exm-fb__why" text={item.why} />
     </div>
@@ -327,7 +312,7 @@ export function ReviewList({ questions, answers, marks, source, label = (q) => `
             <li key={`p:${q.passageKey}`} class="exm-reviews__passage">
               <details>
                 <summary><span>{q.passage.title ? <>Текст: <Txt text={q.passage.title} gloss={false} /></> : 'Текст к заданиям'}</span></summary>
-                <Passage passage={q.passage} />
+                <Passage passage={q.passage} reveal />
               </details>
             </li>
           ),
@@ -340,11 +325,11 @@ export function ReviewList({ questions, answers, marks, source, label = (q) => `
 
 // ---------------------------------------------------------------- layout and page states
 /** Passage beside the question when the column is wide enough, above it otherwise. */
-export function Beside({ q, gloss, open, onToggle, children }) {
+export function Beside({ q, gloss, open, onToggle, reveal = false, children }) {
   return (
     <div class="exm-beside">
       <div class={cx('exm-beside__in', q.passage && 'has-passage')}>
-        {q.passage && <Passage key={q.passageKey} passage={q.passage} gloss={gloss} current={gapNumber(q.item.q)} open={open} onToggle={onToggle} />}
+        {q.passage && <Passage key={q.passageKey} passage={q.passage} gloss={gloss} current={gapNumber(q.item.q)} open={open} onToggle={onToggle} reveal={reveal} />}
         <div class="exm-beside__main">{children}</div>
       </div>
     </div>

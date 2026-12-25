@@ -33,7 +33,7 @@ function Structure({ exam }) {
             {exam.structure.map((r) => {
               const topic = exam.topics.find((t) => t.id === r.topic);
               return (
-                <tr key={r.tasks}>
+                <tr key={`${r.tasks} ${r.topic ?? r.what}`}>
                   <th scope="row" class={CODE.test(r.tasks) ? undefined : 'exm-table__name'}>{topic ? <a href={href(`/exams/${exam.id}/${topic.id}`)}>{r.tasks}</a> : r.tasks}</th>
                   <td><Txt text={r.what} /></td>
                   {counts && <td>{r.count ?? ''}</td>}

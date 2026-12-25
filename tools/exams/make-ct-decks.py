@@ -1371,7 +1371,8 @@ def section_list(deck, first_id):
 
 
 def write_deck(deck, template, target):
-    name = f'ЦТ · Часть {deck.cfg["part"]} · {deck.cfg["code"]}: {" ".join(deck.cfg["title"]).split(":")[1].strip()}'
+    # make-exam-decks.py names its decks itself
+    name = getattr(deck, 'name', None) or f'ЦТ · Часть {deck.cfg["part"]} · {deck.cfg["code"]}: {" ".join(deck.cfg["title"]).split(":")[1].strip()}'
     count = len(deck.slides)
     parts = {}
     with zipfile.ZipFile(template) as z:

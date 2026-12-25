@@ -11,7 +11,7 @@ import { MINUTE_FORMS, countLabel, plural } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory } from '../../lib/store.js';
 import { pageTitle, registerCloseRequest } from '../../lib/ui.js';
-import { CODE, allQuestions, decimal, formatTimer, gradeTest, isAnswered, outOf, pointsOf, scaleTop, scoreText } from './model.js';
+import { CODE, allQuestions, decimal, formatTimer, gradeTest, isAnswered, needsSubmit, outOf, pointsOf, scaleTop, scoreText } from './model.js';
 import { saveTest, testResult } from './progress.js';
 import { AddressToggle, Back, Beside, Question, ReviewList, Txt, pageState, useExam } from './parts.jsx';
 import { QUESTIONS } from './Practice.jsx';
@@ -166,14 +166,14 @@ function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
   const answer = (v) => onChange((r) => {
     const answers = { ...r.answers, [q.id]: v };
     // A second click takes the choice back: the question is blank again.
-    if (q.item.type === 'write' ? !v : v === r.answers[q.id]) delete answers[q.id];
+    if (needsSubmit(q.item) ? !v?.length : v === r.answers[q.id]) delete answers[q.id];
     return { answers };
   });
   const flag = () => onChange((r) => ({ flags: r.flags.includes(q.id) ? r.flags.filter((id) => id !== q.id) : [...r.flags, q.id] }));
 
   useEffect(() => registerCloseRequest(() => setAsking('leave')), []);
   const keys = { Escape: () => setAsking('leave'), Enter: next, ArrowLeft: () => go(at - 1), ArrowRight: () => go(at + 1) };
-  if (q.item.type !== 'write') (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => answer(i); });
+  if (!needsSubmit(q.item)) (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => answer(i); });
   useHotkeys(keys, { enabled: !asking });
 
   const showQuestion = () => {
@@ -279,7 +279,7 @@ function Result({ exam, test, run }) {
         <h1 class="exm-result__title" ref={title} tabIndex={-1}>{test.title}: {outOf(g.points, g.max)}</h1>
         {run.auto && <p>Время вышло, и тест сдался сам. Засчитаны ответы, которые были к этому моменту.</p>}
         <dl class="exm-facts">
-          {g.scaled != null && <div><dt>Примерный балл</dt><dd>{g.scaled} из {top}</dd></div>}
+          {g.scaled != null && <div><dt>Примерный балл</dt><dd>{decimal(g.scaled)} из {top}</dd></div>}
           <div><dt>Верно</dt><dd>{g.ok} из {g.total}</dd></div>
           <div><dt>Без ответа</dt><dd>{g.total - g.answered}</dd></div>
           <div><dt>Время</dt><dd>{minutes} мин из {test.minutes}</dd></div>

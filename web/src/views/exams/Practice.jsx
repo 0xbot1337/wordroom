@@ -9,7 +9,7 @@ import { countLabel } from '../../lib/labels.js';
 import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
 import { registerCloseRequest } from '../../lib/ui.js';
-import { LEVELS, MIX_SIZE, isAnswered, isRight, mistakeQuestions, mixQuestions, questionsOf } from './model.js';
+import { LEVELS, isAnswered, isOpen, isRight, mistakeQuestions, mixQuestions, mixSize, needsSubmit, questionsOf } from './model.js';
 import { mistakes, percent, saveAnswer, saveSet, setResult } from './progress.js';
 import { AddressToggle, Beside, Feedback, Question, ReviewList, Txt } from './parts.jsx';
 
@@ -58,7 +58,7 @@ export function PracticeHome({ exam, topic }) {
       <div class="exm-modes">
         <Card class="exm-mode" padding="m">
           <h2 class="exm-mode__title"><Shuffle aria-hidden="true" /> Вперемешку</h2>
-          <p class="muted">{total > MIX_SIZE ? `Около ${MIX_SIZE} случайных вопросов из всех наборов. Каждый раз новые.` : `Все вопросы темы в случайном порядке: ${total}.`}</p>
+          <p class="muted">{total > mixSize(topic.sets) ? `Около ${mixSize(topic.sets)} случайных вопросов из всех наборов. Каждый раз новые.` : `Все вопросы темы в случайном порядке: ${total}.`}</p>
           <Button variant="secondary" href={href(practicePath(exam.id, topic.id, 'mix'))} icon={Play}>Начать</Button>
         </Card>
         <Card class="exm-mode" padding="m">
@@ -94,7 +94,7 @@ export function PracticeHome({ exam, topic }) {
 
 // ---------------------------------------------------------------- run
 function buildQuestions(exam, topic, run) {
-  if (run === 'mix') return mixQuestions(topic.sets);
+  if (run === 'mix') return mixQuestions(topic.sets, { size: mixSize(topic.sets) });
   if (run === 'mistakes') return mistakeQuestions(topic.sets, mistakes(theory.peek(), exam, topic.id));
   return questionsOf(topic.sets.find((s) => `set:${s.id}` === run));
 }
@@ -128,7 +128,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     updateTheory((t) => saveAnswer(t, exam.id, topic.id, q.id, right));
   };
   const change = (value) => {
-    if (q.item.type === 'write') setSt((s) => ({ ...s, value }));
+    if (needsSubmit(q.item)) setSt((s) => ({ ...s, value }));
     else check(value);
   };
   const submit = () => { if (isAnswered(q.item, st.value)) check(st.value); };
@@ -154,7 +154,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
 
   const keys = { Escape: close };
   if (checked) keys.Enter = { handler: next, allowInInput: true };
-  else if (q && q.item.type !== 'write') {
+  else if (q && !needsSubmit(q.item)) {
     (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => check(i); });
   }
   useHotkeys(keys, { enabled: active && !leaving });
@@ -188,7 +188,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   return (
     <div class="session exm-run" ref={root}>
       <SessionBar done={answered} total={questions.length} onClose={close} closeLabel="Закончить набор" label="Прогресс набора" />
-      <Beside q={q} gloss open={textOpen} onToggle={setTextOpen}>
+      <Beside q={q} gloss open={textOpen} onToggle={setTextOpen} reveal={questions.every((x) => x.passageKey !== q.passageKey || x.id in marks)}>
         <div class="exm-head" tabIndex={-1} data-question="">
           <h1 class="exm-head__title">Вопрос {at + 1}<span class="visually-hidden"> из {questions.length}</span></h1>
           {LEVELS[q.item.level] && <Chip size="s"><span class="visually-hidden">Уровень: </span>{LEVELS[q.item.level]}</Chip>}
@@ -219,9 +219,9 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
           ? <Button size="l" data-next="" iconRight={ArrowRight} onClick={next}>{last ? 'Показать итог' : 'Дальше'}</Button>
           : (
             <>
-              {q.item.type === 'write' && <Button size="l" icon={Check} disabled={!isAnswered(q.item, st.value)} onClick={submit}>Проверить</Button>}
+              {needsSubmit(q.item) && <Button size="l" icon={Check} disabled={!isAnswered(q.item, st.value)} onClick={submit}>{isOpen(q.item) ? 'Готово' : 'Проверить'}</Button>}
               {q.item.hint && !hint && <Button variant="secondary" size="l" icon={Lightbulb} onClick={() => setHint(true)}>Подсказка</Button>}
-              {q.item.type === 'write' && <Button variant="ghost" size="l" onClick={() => check('')}>Не знаю</Button>}
+              {needsSubmit(q.item) && <Button variant="ghost" size="l" onClick={() => check('')}>{isOpen(q.item) ? 'Пропустить' : 'Не знаю'}</Button>}
             </>
           )}
       </div>

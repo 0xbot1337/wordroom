@@ -39,13 +39,30 @@ function checkItem(it, passages, e, ids) {
     if (!Array.isArray(it.parts) || it.parts.length < 3 || it.parts.length > 6 || !it.parts.every(isStr)) e('parts: 3–6 strings');
     if (!Number.isInteger(it.answer) || !it.parts?.[it.answer]) e('answer must index parts');
     if (!isStr(it.fix)) e('fix missing');
+  } else if (it.type === 'order') {
+    if (!Array.isArray(it.parts) || it.parts.length < 4 || it.parts.length > 12 || !it.parts.every(isStr)) e('parts: 4–12 strings in the right order');
+    for (const k of ['extra', 'also']) if (it[k] != null && (!Array.isArray(it[k]) || !it[k].every(isStr))) e(`${k}: list of strings`);
+    for (const k of ['start', 'end']) if (it[k] != null && !isStr(it[k])) e(`${k} must be a string`);
+    const bricks = [...(it.parts || []), ...(it.extra || [])].map((x) => String(x).toLowerCase()).sort().join(' ').split(' ').sort().join(' ');
+    for (const a of it.also || []) for (const w of String(a).toLowerCase().split(' ')) if (!bricks.split(' ').includes(w)) e(`also: "${w}" is not among the parts`);
+  } else if (it.type === 'essay' || it.type === 'speak') {
+    if (!isStr(it.q)) e('q missing');
+    if (!isStr(it.model)) e('model answer missing');
+    if (!Array.isArray(it.checks) || it.checks.length < 3 || it.checks.length > 7 || !it.checks.every(isStr)) e('checks: 3–7 strings');
+    if (it.type === 'essay') {
+      if (!(Number.isInteger(it.minutes) && it.minutes > 0)) e('minutes missing');
+      if (!Array.isArray(it.words) || it.words.length !== 2 || !(it.words[0] > 0 && it.words[1] > it.words[0])) e('words: [min, max]');
+      else { const n = String(it.model).split(/\s+/).filter(Boolean).length; if (n < it.words[0]) e(`model answer has ${n} words, the task asks for ${it.words[0]}`); }
+    } else if (!(Number.isInteger(it.seconds) && it.seconds > 0)) e('seconds missing');
   } else e(`unknown item type "${it.type}"`);
+  if (it.say != null && !isStr(it.say)) e('say must be a string');
 }
 
 function checkGroup(g, e, ids) {
   if (!isStr(g.title)) e('title missing');
   for (const [k, p] of Object.entries(g.passages || {})) {
-    if (!isStr(p.text) && !p.table) e(`passage ${k}: text or table needed`);
+    if (!isStr(p.text) && !p.table && !p.audio) e(`passage ${k}: text, table or audio needed`);
+    if (p.audio && (!Array.isArray(p.audio) || !p.audio.length || !p.audio.every((l) => isStr(l.text) && ['f', 'm'].includes(l.voice)))) e(`passage ${k}: audio is a list of {who, voice: f|m, text}`);
     if (p.table && (!Array.isArray(p.table.rows) || !p.table.rows.length)) e(`passage ${k}: empty table`);
   }
   if (g.bank != null && (!Array.isArray(g.bank) || !g.bank.every(isStr))) e('bank: list of words');

@@ -172,9 +172,32 @@ export function mistakeQuestions(sets, ids) {
   return allQuestions(sets).filter((q) => want.has(q.id));
 }
 
+/** Topics of writing and speaking: one task takes minutes, so a mixed round is short. */
+export const mixSize = (sets) => ((sets ?? []).some((s) => s.items.some(isOpen)) ? 4 : MIX_SIZE);
+
 // ---------------------------------------------------------------- answers
-/** Answers: an index for choice and error, a string for write. */
+/** Marked by the learner with a checklist after seeing a model answer. */
+export const isOpen = (item) => item.type === 'essay' || item.type === 'speak';
+/** The answer is put together and then sent with a button; a choice is sent by the click itself. */
+export const needsSubmit = (item) => item.type === 'write' || item.type === 'order' || isOpen(item);
+/** Share of the checklist an open answer needs to count as good. */
+export const GOOD_SHARE = 0.7;
+
+export const countWords = (text) => String(text ?? '').match(/[\p{L}\p{N}][\p{L}\p{N}'’.,-]*/gu)?.length ?? 0;
+
+/** Pieces of an «order» question in a shuffled order that stays the same for the question. */
+export function orderPieces(item) {
+  const all = [...item.parts, ...(item.extra ?? [])];
+  const hash = (s) => { let h = 7; for (const c of s) h = Math.imul(h ^ c.codePointAt(0), 2654435761) >>> 0; return h; };
+  const mixed = all.map((p, i) => ({ p, h: hash(`${item.id}:${i}:${p}`) })).sort((a, b) => a.h - b.h).map((x) => x.p);
+  return mixed.slice(0, item.parts.length).join(' ') === item.parts.join(' ') ? [...mixed].reverse() : mixed;
+}
+const orderText = (item, value) => { const pieces = orderPieces(item); return value.map((i) => pieces[i]).join(' ').toLowerCase(); };
+
+/** Answers: an index for choice and error, a string for write, piece numbers for order, { shown, checks } for open tasks. */
 export function isAnswered(item, value) {
+  if (item.type === 'order') return Array.isArray(value) && value.length >= item.parts.length;
+  if (isOpen(item)) return Boolean(value?.shown);
   if (item.type === 'write') return typeof value === 'string' && normalizeAnswer(value).replace(/[\s…]/g, '') !== '';
   const n = (item.type === 'error' ? item.parts : item.options)?.length ?? 0;
   return Number.isInteger(value) && value >= 0 && value < n;
@@ -190,6 +213,8 @@ const signs = (s) => normalizeAnswer(s).replace(/\s*[;,/…]\s*/g, ' ');
  */
 export function isRight(item, value) {
   if (!isAnswered(item, value)) return false;
+  if (isOpen(item)) return (value.checks?.length ?? 0) / item.checks.length >= GOOD_SHARE;
+  if (item.type === 'order') return [item.parts.join(' '), ...(item.also ?? [])].some((s) => s.toLowerCase() === orderText(item, value));
   if (item.type !== 'write') return value === item.answer;
   if (checkGaps([value], item.answers)) return true;
   if (itemLayout(item).gaps < 2) return false;
@@ -199,6 +224,8 @@ export function isRight(item, value) {
 
 /** The right answer as text. Answers that differ only in the sign between two gaps are shown once. */
 export function answerText(item) {
+  if (isOpen(item)) return '';
+  if (item.type === 'order') return [item.start, item.parts.join(' '), item.end].filter(Boolean).join(' ').replace(/\s+([.,!?])/g, '$1');
   if (item.type === 'write') {
     const seen = new Map();
     for (const a of item.answers ?? []) if (!seen.has(signs(a))) seen.set(signs(a), a);
@@ -223,7 +250,7 @@ const round2 = (n) => Math.round(n * 100) / 100;
 export function scaleScore(scale, points) {
   if (!Array.isArray(scale) || !scale.length) return null;
   const top = scale[scale.length - 1];
-  const step = top[1] > 200 ? 10 : 1;
+  const step = top[1] > 200 ? 10 : top[1] <= 9 ? 0.5 : 1; // bands go in halves
   const round = (n) => Math.round(n / step) * step;
   if (points <= scale[0][0]) return round(scale[0][1]);
   if (points >= top[0]) return round(top[1]);
@@ -286,7 +313,7 @@ export function outOf(points, max) {
 }
 
 /** «45 из 62 баллов, примерно 78»: raw points first, the converted score is only an estimate. */
-export const scoreText = ({ points, max, scaled }) => `${outOf(points, max)}${scaled != null ? `, примерно ${scaled}` : ''}`;
+export const scoreText = ({ points, max, scaled }) => `${outOf(points, max)}${scaled != null ? `, примерно ${decimal(scaled)}` : ''}`;
 
 // ---------------------------------------------------------------- names of tasks
 export const CODE = /^[A-Za-zА-Яа-я]?\d/; // «A1–A4», «15–18», not «Words in Context»

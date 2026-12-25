@@ -9,7 +9,7 @@ import {
   LIMITS, examSummary, mergeExams, mistakes, sameExams, saveAnswer, saveSet, saveTest, setResult, testResult, topicSummary,
 } from '../src/views/exams/progress.js';
 import {
-  MIX_SIZE, address, allQuestions, answerText, formatTimer, gapNumber, gradeTest, groupTheory, hasAddress, isAnswered, isRight, mixQuestions, outOf, scaleScore, segments, taskLabel, taskName, topicGroups,
+  MIX_SIZE, address, allQuestions, answerText, formatTimer, gapNumber, gradeTest, groupTheory, hasAddress, isAnswered, isRight, mixQuestions, orderPieces, outOf, scaleScore, segments, taskLabel, taskName, topicGroups,
 } from '../src/views/exams/model.js';
 import { clearRun, newRun, readRun, runKey, runState, timeLeft, writeRun } from '../src/views/exams/run.js';
 import Exams from '../src/views/exams/Exams.jsx';
@@ -752,10 +752,19 @@ describe('exam content in the repository', () => {
   buildExams((name, json) => { files[name] = structuredClone(json); return name; }, () => {});
   const exams = files['exams/index.json']?.exams ?? [];
 
+  const keysOf = (item) => {
+    if (item.type === 'write') return item.answers;
+    if (item.type === 'essay' || item.type === 'speak') return [{ shown: true, checks: item.checks.map((_, i) => i) }];
+    if (item.type !== 'order') return [item.answer];
+    const used = new Set();
+    const pieces = orderPieces(item);
+    return [item.parts.map((p) => { const i = pieces.findIndex((x, k) => x === p && !used.has(k)); used.add(i); return i; })];
+  };
+
   it('every key is accepted by the answer check', () => {
     for (const [name, file] of Object.entries(files)) {
       for (const { id, item } of allQuestions(file.sets ?? file.sections)) {
-        for (const k of item.type === 'write' ? item.answers : [item.answer]) expect(isRight(item, k), `${name} ${id}`).toBe(true);
+        for (const k of keysOf(item)) expect(isRight(item, k), `${name} ${id}`).toBe(true);
       }
     }
   });

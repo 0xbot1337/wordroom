@@ -34,6 +34,18 @@ Common: `id` (unique in the file), `q`, `why` (Russian explanation of the answer
   The gap is `___`; a base word for word formation is `base: "HEALTH"`; `bank` on the set (list of words) is an optional word bank.
 - `type: "error"`: `parts` (4–5 strings that joined with spaces give the sentence; the learner picks the wrong one), `answer` (0-based index),
   `fix` (the corrected part). `q` is the instruction or an empty string.
+- `type: "order"` (build a sentence): `parts` (4–12 pieces in the RIGHT order, the site shuffles them), optional `extra` (pieces that
+  do not belong), `start` / `end` (words or a sign shown ready before / after the gaps), `also` (other full orders that are right, as strings
+  of the same pieces joined with spaces). `q` is the line it answers or the task.
+- `type: "essay"`: `q` (the whole task), `minutes`, `words: [min, max]`, `model` (model answer inside these limits), `checks` (3–7 yes/no points
+  in Russian the learner marks in their own text after seeing the model), `why` (what makes the model good). Paragraphs: `\n\n`.
+- `type: "speak"`: `q` (task or cue card), `seconds` (time to answer), optional `prep` (seconds to prepare), `model`, `checks`, `why`.
+- `say` (any type): English text the site reads aloud before the answer; it stays hidden until the answer is given. With `say`, `q` holds
+  only what the test taker sees.
+- `essay` and `speak` are marked by the learner, so they are never used in `tests`.
+
+A listening passage has `audio`: `[{ "who": "Woman", "voice": "f", "text": "…" }]` (voice `f` or `m`, one entry per turn or paragraph). The site
+reads it with device voices and shows the text only after the answers. `text` / `table` beside `audio` are visible (a form, notes, options).
 
 ## tests/<id>.json
 ```json
