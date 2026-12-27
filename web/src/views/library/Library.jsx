@@ -8,6 +8,7 @@ import { Star, Plus, SlidersHorizontal, Pencil, Flag, BookOpen, ArchiveRestore, 
 import {
   AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, Translation, cx,
 } from '../../components/index.js';
+import { getForms } from '../../lib/data.js';
 import { progress, reviews, settings, offlineMeta } from '../../lib/store.js';
 import { toggleFavorite } from '../../lib/study.js';
 import { navigate, href, buildPath } from '../../lib/router.js';
@@ -149,6 +150,16 @@ export default function Library({ params = {}, query = {}, route }) {
     seed: s.seed,
   }), [items, lastMap, s.seed]);
 
+  // Inflections and British spellings (went, neighbour) are looked up once somebody types an English word.
+  const [forms, setForms] = useState(null);
+  const wantForms = !forms && /[a-z]{3}/i.test(debounced);
+  useEffect(() => {
+    if (!wantForms) return undefined;
+    let alive = true;
+    getForms().then((f) => { if (alive && f) setForms(f); }, () => {});
+    return () => { alive = false; };
+  }, [wantForms]);
+
   const search = useMemo(() => {
     if (!entries) return null;
     return runSearch(entries, {
@@ -156,8 +167,9 @@ export default function Library({ params = {}, query = {}, route }) {
       filters: { levels: s.levels, fine: s.fine, pos: s.pos, status: s.status, lsrc: s.lsrc, list: list === 'favorites' || list === 'difficult' ? list : '' },
       sort: s.mode ? 'shuffle' : s.sort,
       ctx,
+      forms,
     });
-  }, [entries, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
+  }, [entries, forms, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
 
   const ordered = useMemo(() => {
     if (!search || s.mode) return [];
@@ -299,6 +311,7 @@ export default function Library({ params = {}, query = {}, route }) {
 
       <p class="lib-count" role="status" aria-live="polite">
         {search ? resultText(total, debounced, list, s.c) : ''}
+        {search?.form && <> · «{debounced.trim()}» есть в словаре как <span lang="en">{search.form.en}</span></>}
       </p>
 
       {error && <ErrorState error={error} onRetry={retry} />}

@@ -1069,15 +1069,17 @@ export async function fullBuild({ log, args }) {
   const inDict = (w) => byLemma.get(String(w).toLowerCase().replace(/_/g, ' '));
 
   // variants: alternative spellings (colour/color) for answer checking
-  for (const [alt, ls] of en.altOf) {
+  // both ways: neighbor is «US spelling of neighbour» in the source, and the headword here is neighbor
+  // (only when the word is nothing but a spelling: pal has a life of its own beside Paul)
+  const onlySpelling = (w) => !(en.byWord.get(w) || []).some((r) => r.s.some(senseOk));
+  const spellings = [...en.altOf].flatMap(([alt, ls]) => [...ls].flatMap((l) => (onlySpelling(alt) ? [[alt, l], [l, alt]] : [[alt, l]])));
+  for (const [alt, l] of spellings) {
     if (/\s/.test(alt) || alt !== alt.toLowerCase() || zipf(alt) < 2.5) continue;
-    for (const l of ls) {
-      const e = inDict(l);
-      if (!e || e.en.toLowerCase() === alt || inDict(alt)) continue;
-      if (Math.abs(alt.length - e.en.length) > 2 || alt.slice(0, 2) !== e.en.toLowerCase().slice(0, 2)) continue;
-      e.variants = e.variants || [];
-      if (!e.variants.includes(alt) && e.variants.length < 4) e.variants.push(alt);
-    }
+    const e = inDict(l);
+    if (!e || e.en.toLowerCase() === alt || inDict(alt)) continue;
+    if (Math.abs(alt.length - e.en.length) > 2 || alt.slice(0, 2) !== e.en.toLowerCase().slice(0, 2)) continue;
+    e.variants = e.variants || [];
+    if (!e.variants.includes(alt) && e.variants.length < 4) e.variants.push(alt);
   }
 
   // ---------- levels: fine difficulty d (spec §1.1), group level, derived-word rule ----------
@@ -1358,7 +1360,7 @@ export async function fullBuild({ log, args }) {
   };
   const v3 = await buildV3({ log, entries, L, en, corpus, pairs, lemmaForms, lemmatization, freq, results, requests, lock, inDict, oewn, ipaFor, caps: REQUEST_CAPS });
   log(`  reviewed levels: ${reviewLevels(entries)} changed`);
-  const added = addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors: fineInfo.anchors, ipaFor });
+  const added = addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors: fineInfo.anchors, ipaFor, spellings: spellings.filter(([alt]) => zipf(alt) >= 2.5), lemmaForms });
   log(`  lesson supplement: ${added} new headwords`);
   // Lesson words enter after the main relation pass. Apply their reviewed definitions too.
   if (added) applyEnrich({ entries: entries.slice(-added), results, log });
