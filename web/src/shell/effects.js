@@ -15,6 +15,7 @@ let disposers = [];
  * main.jsx awaits it once before the first render so a first visit never flashes the home page.
  */
 export async function runGuard(r = route.peek(), firstRun = false) {
+  if (import.meta.env.MODE === 'redesign' && settings.peek().course !== 'de') return false;
   try {
     const to = await guard({ route: r, settings: settings.peek(), progress: progress.peek(), firstRun });
     if (typeof to !== 'string' || !to) return false;
@@ -51,6 +52,7 @@ export function startShellEffects() {
     if (!pathChanged) return;
 
     document.title = r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`;
+    if (import.meta.env.MODE === 'redesign') document.title = r.def.title + ' — Say by Day · Тестовая версия';
     pageTitle.value = null;
     moreSheetOpen.value = false;
     focusSheetOpen.value = false;

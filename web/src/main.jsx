@@ -32,6 +32,7 @@ import { runGuard, startShellEffects } from './shell/effects.js';
 import { App } from './app.jsx';
 
 async function registerPwa() {
+  if (import.meta.env.MODE === 'redesign') return;
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   try {
     const { registerSW } = await import('virtual:pwa-register');
@@ -74,7 +75,7 @@ async function boot() {
   const root = document.getElementById('app');
 
   captureInvite();
-  startContent();
+  if (import.meta.env.MODE !== 'redesign') startContent();
   try {
     await store.load();
     if(window.BroadcastChannel){
@@ -103,6 +104,10 @@ async function boot() {
   // by the SDK first, then the router puts its own #/ path in place.
   const tg = isTelegramUrl() ? await initTelegram({ onBack: () => { if (!requestSessionClose()) back('/'); } }) : false;
 
+  if (import.meta.env.MODE === 'redesign') {
+    const { installPreview } = await import('./say/preview.js');
+    installPreview(routes);
+  }
   startRouter(routes);
   // A returning learner on a new Telegram client: give the automatic sign-in and its first pull
   // a moment, so the guard does not send them through onboarding again.

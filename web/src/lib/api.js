@@ -55,6 +55,7 @@ function codeForStatus(status) {
  * Throws ApiError with a Russian message.
  */
 export async function request(method, path, body, { timeout = 15000, signal: outer, headers = {}, anonymous = false } = {}) {
+  if (import.meta.env.MODE === 'redesign') throw new ApiError('no_server');
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), timeout);
   if (outer) outer.addEventListener('abort', () => ctrl.abort(outer.reason), { once: true });
@@ -107,6 +108,10 @@ let detecting = null;
  * Pass { force: true } to re-check (e.g. after coming back online).
  */
 export function detectServer({ force = false } = {}) {
+  if (import.meta.env.MODE === 'redesign') {
+    serverAvailable.value = false;
+    return Promise.resolve(false);
+  }
   if (!force && serverAvailable.value !== null) return Promise.resolve(serverAvailable.value);
   if (!force && detecting) return detecting;
   detecting = (async () => {
