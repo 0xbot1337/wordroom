@@ -29,6 +29,8 @@ export async function runGuard(r = route.peek(), firstRun = false) {
   }
 }
 
+const titleOf = (r) => (r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`);
+
 export function startShellEffects() {
   stopShellEffects();
   watchSystemTheme();
@@ -51,7 +53,7 @@ export function startShellEffects() {
     lastPath = r.path;
     if (!pathChanged) return;
 
-    document.title = r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`;
+    document.title = titleOf(r);
     pageTitle.value = null;
     findOpen.value = false;
     focusSheetOpen.value = false;
@@ -73,6 +75,7 @@ export function startShellEffects() {
   disposers.push(effect(() => {
     const t = pageTitle.value;
     if (t) document.title = `${t} — Wordroom`;
+    else if (route.peek().def) document.title = titleOf(route.peek()); // back from a text to the list
   }));
 }
 

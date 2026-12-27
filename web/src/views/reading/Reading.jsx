@@ -9,6 +9,7 @@ import {settings,updateTheory} from '../../lib/store.js';
 import {useAsync} from '../../lib/hooks.js';
 import {pageTitle} from '../../lib/ui.js';
 import {useHotkeys} from '../../lib/hotkeys.js';
+import {navigate} from '../../lib/router.js';
 import {playSentence,stop} from '../../lib/speech.js';
 import {contentReady} from '../../lib/content.js';
 import {getShelf,getText} from './library.js';
@@ -162,8 +163,8 @@ function Reader({item,listen,close,onDone}){
   }
   return <article ref={root} class={"page desk "+(book?"reader-book":"")}>
     <div class="desk-row"><button onClick={close}>← К текстам</button>
-      {item.level&&<strong>{item.level}</strong>}</div>
-    <button aria-pressed={book} onClick={()=>toggle(!book)}>{book?'К обычному виду':'Книжный вид'}</button>
+      {item.level&&<strong>{item.level}</strong>}
+    <button class="reader-look" aria-pressed={book} onClick={()=>toggle(!book)}>{book?'К обычному виду':'Книжный вид'}</button></div>
     {item.pages&&book&&!hidden&&<button aria-pressed={full} onClick={()=>{
       cancel();all(!continuous);
       if(!continuous)requestAnimationFrame(()=>root.current?.querySelector('[data-page="'+index+'"]')?.scrollIntoView({block:'start',behavior:'instant'}));
@@ -172,17 +173,18 @@ function Reader({item,listen,close,onDone}){
     {own&&!hidden&&(sharingWords()
       ?<p class="muted">Слова, которых нет в словаре, мы собираем без привязки к тебе, чтобы добавить их на сайт. Сам текст остаётся на устройстве. <a href="#/settings">Отключить в настройках</a></p>
       :<SuggestWords pages={item.pages}/>)}
-    <details class="reader-voice"><summary>{choice?choice.name+' · '+(choice.localService?'на устройстве':'сетевой голос'):'Нет доступного голоса'} · Настроить</summary>
-      <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>
-      <p>Сетевой голос может отправить текст поставщику синтеза. Для личных файлов оставь локальный режим.</p>
-      {langVoices.length>0&&<select aria-label="Голос чтения" value={choice.voiceURI} onChange={e=>{cancel();select(e.currentTarget.value)}}>{langVoices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.localService?'локальный':'сетевой'}</option>)}</select>}
-    </details>
-    <div class="desk-row">
+    <div class="desk-row reader-tools">
       <button disabled={!choice} class="primary" onClick={()=>playing>=0?cancel():speak(0,paragraphs.length)}>{playing>=0?'Остановить':'▶ Слушать '+(item.pages?'страницу':'текст')}</button>
       <select aria-label="Скорость чтения" value={rate} onChange={e=>{cancel();speed(Number(e.currentTarget.value))}}>
         {[0.7,0.85,1,1.15,1.3].map(r=><option value={r}>{r}×</option>)}
       </select>
       <button onClick={()=>hide(!hidden)}>{hidden?'Показать текст':'Скрыть текст'}</button>
+    <details class="reader-voice"><summary>{choice?'Голос':'Нет голоса'}</summary>
+      <p>{choice?choice.name+', '+(choice.localService?'на устройстве':'сетевой'):'В браузере нет английского голоса. Попробуй другой браузер или разреши сетевые голоса.'}</p>
+      <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>
+      <p>Сетевой голос может отправить текст поставщику синтеза. Для личных файлов оставь локальный режим.</p>
+      {langVoices.length>0&&<select aria-label="Голос чтения" value={choice.voiceURI} onChange={e=>{cancel();select(e.currentTarget.value)}}>{langVoices.map(v=><option key={v.voiceURI} value={v.voiceURI}>{v.name} · {v.localService?'локальный':'сетевой'}</option>)}</select>}
+    </details>
     </div>
     {error&&<p role="alert">Озвучка недоступна. Открой текст и продолжай чтение.</p>}
     {!hidden&&<small>Нажми на слово или наведи курсор, чтобы открыть подсказку.</small>}
@@ -226,7 +228,8 @@ function Library({query}){
     try{
       await contentReady;
       const text=await getText(shelf.data??await getShelf(),id);
-      if(text)open(text);else warning('Такого текста нет. Выбери другой из списка.');
+      if(text){open(text);return true}
+      warning('Такого текста нет. Выбери другой из списка.');
     }catch{warning('Текст не загрузился. Проверь соединение и попробуй ещё раз.')}
   }
   useEffect(()=>{
@@ -240,20 +243,28 @@ function Library({query}){
       else if(previous?.active){
         const id=previous.active;
         change(id==='own'?'own':previous.listen?'audio':'read');
-        if(id!=='own')await openText(id);
+        if(id!=='own'){if(await openText(id))navigate('/reading?text='+id,{replace:true})}
         else if(draft.current) open({title:draft.current.name,pages:pages(draft.current.text)});
       }
       if(alive)loadedBook(true);
     }
     resume();return ()=>{alive=false};
   },[]);
+  // The address says which text is open: «Назад» and «Чтение» in the menu lead back to the list.
+  const seen=useRef(query.text);
+  useEffect(()=>{
+    if(!loaded||seen.current===query.text)return;
+    seen.current=query.text;
+    if(!query.text){if(active?.id){position(null);open(null)}}
+    else if(active?.id!==query.text){position(null);openText(query.text)}
+  },[query.text,loaded]);
   useEffect(()=>{
     if(!active?.id)return undefined;
     pageTitle.value=active.title;
     return ()=>{if(pageTitle.peek()===active.title)pageTitle.value=null};
   },[active]);
   if(!loaded)return <p role="status">Открываем библиотеку…</p>;
-  if(active)return <>{err&&<p role="alert">{err}</p>}<Reader item={active} listen={mode==='audio'} close={()=>{position(null);open(null)}}
+  if(active)return <>{err&&<p role="alert">{err}</p>}<Reader key={active.id} item={active} listen={mode==='audio'} close={()=>{position(null);open(null);if(active.id)navigate('/reading')}}
     onDone={active.id?(right,total)=>updateTheory(t=>withResult(t,active.id,right,total)):null}/></>;
   return <section class="page desk">
     <h1>Чтение</h1>
@@ -264,7 +275,7 @@ function Library({query}){
     {err&&<p role="alert">{err}</p>}
     {mode==='own'?<Import open={item=>{saveBook(draft.current).catch(()=>warning('Места на устройстве недостаточно. Не закрывай вкладку, пока не закончишь чтение.'));open(item)}} draft={draft} erase={()=>{position(null);dropBook().catch(()=>warning('Не удалось удалить локальную копию'))}}/>:<>
       <p>{mode==='audio'?'Послушай текст, не подглядывая. Расшифровку можно открыть в любой момент.':'Прочитай текст и ответь на вопросы. Любое слово открывается нажатием.'}</p>
-      <Shelf shelf={shelf} level={filter} listen={mode==='audio'} onOpen={openText} onLevel={l=>{choose(l);try{localStorage.setItem(LEVEL_KEY,l)}catch{}}}/>
+      <Shelf shelf={shelf} level={filter} listen={mode==='audio'} onOpen={async id=>{if(await openText(id))navigate('/reading?text='+id)}} onLevel={l=>{choose(l);try{localStorage.setItem(LEVEL_KEY,l)}catch{}}}/>
     </>}
   </section>;
 }
