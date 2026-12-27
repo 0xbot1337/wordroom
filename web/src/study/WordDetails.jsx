@@ -290,9 +290,10 @@ function PhraseLink({ item, level, onOpenItem }) {
  *   onOpenWord?(id) — open a related dictionary word in place (sheet); default: link to #/word/<id>
  *   onOpenItem?(key) — open a related image material / phrasal entry in place
  *   pageLink: show «Открыть страницу слова» (sheet, words only; default true)
+ *   children: study actions of the word page, under the translation
  */
 import { Intensity } from './Intensity.jsx';
-export function WordDetails({ collection = 'words', id, item: given = null, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
+export function WordDetails({ collection = 'words', id, item: given = null, variant = 'page', onOpenWord, onOpenItem, pageLink = true, children }) {
   const key = given?.key ?? keyOf(collection, id);
   const { data, error, loading, slow, reload } = useAsync(async () => {
     const item = given ?? (await dictionaryItem(collection, id));
@@ -303,11 +304,11 @@ export function WordDetails({ collection = 'words', id, item: given = null, vari
 
   if (error) return <ErrorState error={error} onRetry={error.code === 'not-found' ? undefined : reload} title={error.code === 'not-found' ? 'Слово не найдено' : undefined} />;
   if (loading || !data) return <div class="wd wd--loading" aria-busy="true">{slow && <Skeleton lines={6} />}</div>;
-  return <WordDetailsView item={data.item} details={data.details} variant={variant} onOpenWord={onOpenWord} onOpenItem={onOpenItem} pageLink={pageLink} />;
+  return <WordDetailsView item={data.item} details={data.details} variant={variant} onOpenWord={onOpenWord} onOpenItem={onOpenItem} pageLink={pageLink}>{children}</WordDetailsView>;
 }
 
 /** Rendering part of WordDetails (item and details already loaded). */
-export function WordDetailsView({ item, details, variant = 'page', onOpenWord, onOpenItem, pageLink = true }) {
+export function WordDetailsView({ item, details, variant = 'page', onOpenWord, onOpenItem, pageLink = true, children }) {
   const page = variant === 'page';
   const lvl = page ? 1 : 2;
   const p = progress.value.get(item.key) ?? defaultItem(item.collection, item.id);
@@ -345,8 +346,8 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         {(c === 'words' || c === 'colloc') && needsEnglishReview(item.id) && (
           <p class="wd-note">Значение на проверке. Пока оно доступно только для чтения.</p>
         )}
-        {c!=='custom' && <Report target={c+' · '+item.id+' · '+item.en}/>}
         <Parallel word={item.en}/>
+        {children}
         <div class="wd-head__actions">
           {c!=='custom'&&<FolderButton itemKey={item.key} name={item.en}/>}
           <Button variant={p.fav ? 'soft' : 'secondary'} icon={Star} aria-pressed={Boolean(p.fav)} onClick={() => toggleFavorite(c, item.id)}>
@@ -553,6 +554,8 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         <RegistersEditor c={c} id={item.id} value={p.registers ?? []} />
         <TagsEditor c={c} id={item.id} value={p.tags ?? []} />
       </Section>
+
+      {c !== 'custom' && <Report target={`${c} · ${item.id} · ${item.en}`} />}
     </article>
   );
 }

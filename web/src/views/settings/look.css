@@ -1,0 +1,85 @@
+/* «Оформление» and the preview of a look. Tokens only: inside a preview they come from its own attributes. */
+.look-page { display: grid; gap: var(--s-6); }
+.look-page .page-head { margin-bottom: 0; }
+.look-part { display: grid; gap: var(--s-3); min-width: 0; }
+.look-part__title { font-size: var(--fs-4); }
+.look-part__note { font-size: var(--fs-2); }
+
+/* ---------------------------------------------------------------- preview */
+.look-pre {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: min(var(--r-m), 14px);
+  background-color: var(--bg);
+  background-image: var(--page-image);
+  background-size: var(--page-image-size);
+  color: var(--ink);
+  text-align: left;
+}
+.look-pre__menu { display: flex; flex-direction: column; gap: 5px; padding: 10px 8px; border-right: 1px solid var(--line); background: var(--rail-bg); }
+.look-pre__menu i { display: block; width: 100%; height: 7px; border-radius: min(var(--r-ctl), 7px); background: var(--line-strong); opacity: 0.45; }
+.look-pre__menu i.is-on { background: var(--accent); opacity: 1; }
+.look-pre__page { display: grid; align-content: start; gap: 6px; padding: 10px; }
+.look-pre__title { font-family: var(--font-head); font-size: 18px; font-weight: var(--fw-heading); letter-spacing: var(--ls-heading); line-height: 1; }
+.look-pre__card { display: grid; gap: 5px; padding: 8px; border: var(--bw) solid var(--card-line); border-radius: min(var(--r-l), 14px); background: var(--card-bg); box-shadow: var(--card-shadow); }
+.look-pre__card i { display: block; height: 5px; border-radius: 3px; background: var(--ink-2); opacity: 0.4; }
+.look-pre__card i.is-short { width: 60%; }
+.look-pre__card em { display: block; width: 46%; height: 12px; margin-top: 2px; border-radius: min(var(--r-ctl), 12px); background: var(--accent); }
+.look-pre--slim { grid-template-columns: 14% minmax(0, 1fr); }
+.look-pre--slim .look-pre__menu { align-items: center; padding-inline: 4px; }
+.look-pre--slim .look-pre__menu i { width: 8px; height: 8px; border-radius: 50%; }
+.look-pre--top { grid-template: 22px minmax(0, 1fr) / minmax(0, 1fr); }
+.look-pre--top .look-pre__menu, .look-pre--dock .look-pre__menu { flex-direction: row; align-items: center; justify-content: center; padding: 0 10px; border-right: 0; background: var(--bar-bg); }
+.look-pre--top .look-pre__menu { border-bottom: 1px solid var(--line); }
+.look-pre--top .look-pre__menu i, .look-pre--dock .look-pre__menu i { width: 14%; height: 6px; }
+.look-pre--dock { grid-template-columns: minmax(0, 1fr); }
+.look-pre--dock .look-pre__menu { position: absolute; bottom: 7px; left: 50%; z-index: 1; width: 62%; height: 18px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 9px; }
+
+/* ---------------------------------------------------------------- choices */
+.look-presets { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr)); }
+.look-styles { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.look-layouts { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr)); }
+
+.look-preset, .look-style, .look-layout {
+  display: grid;
+  align-content: start;
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2);
+  border: 2px solid transparent;
+  border-radius: calc(min(var(--r-m), 14px) + var(--s-2));
+  color: var(--ink);
+  font-size: var(--fs-2);
+  text-align: left;
+  transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.look-preset:hover, .look-style:hover, .look-layout:hover { background: var(--hover); }
+.look-preset:active, .look-style:active, .look-layout:active { transform: scale(0.98); }
+:is(.look-preset, .look-style, .look-layout)[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.look-preset__name { display: flex; align-items: center; justify-content: space-between; gap: var(--s-1); min-height: 24px; padding-inline: 2px; font-weight: var(--fw-strong); }
+.look-preset__name svg { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--accent); }
+.look-style { grid-template-columns: 118px minmax(0, 1fr); align-items: center; }
+.look-style__text { display: grid; gap: 2px; min-width: 0; line-height: var(--lh-label); }
+.look-style__text strong, .look-layout strong { display: flex; align-items: center; justify-content: space-between; gap: var(--s-1); font-size: var(--fs-3); }
+:is(.look-style, .look-layout) strong svg { flex: none; width: var(--icon-s); height: var(--icon-s); color: var(--accent); }
+/* Contrast themes of Windows take the colours away: the frame marks the choice, the pictures keep their colours. */
+@media (forced-colors: active) {
+  :is(.look-preset, .look-style, .look-layout, .look-color) { border-color: Canvas; }
+  :is(.look-preset, .look-style, .look-layout, .look-color)[aria-pressed='true'] { border-color: Highlight; }
+  .look-pre, .look-color__dot { forced-color-adjust: none; }
+}
+@media (max-width: 767px) { .look-layouts, .look-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.look-colors { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.look-color { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); padding: 0 var(--s-3) 0 var(--s-2); border: 2px solid transparent; border-radius: var(--r-full); font-size: var(--fs-2); font-weight: var(--fw-label); }
+.look-color:hover { background: var(--hover); }
+.look-color[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
+.look-color__dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); }
+.look-color__dot svg { width: var(--icon-s); height: var(--icon-s); stroke-width: 3; }
+.look-more { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); }
+@media (max-width: 767px) { .look-more__width { display: none; } }

@@ -55,6 +55,14 @@ function main() {
       for (const x of read(m.files.exams).exams) for (const t of [...x.topics, ...x.tests]) listed.push(t.file);
     } catch (e) { fail('exams index unreadable: ' + e.message); }
   }
+  if (m.files.reading) {
+    listed.push(m.files.reading);
+    try {
+      const { files, texts } = read(m.files.reading);
+      listed.push(...Object.values(files));
+      ok(texts.length === Object.values(files).reduce((n, f) => n + read(f).length, 0), 'reading: the index and the level files differ');
+    } catch (e) { fail('reading index unreadable: ' + e.message); }
+  }
   if (m.files.extra) listed.push(m.files.extra);
   if (m.files.prepositions) listed.push(m.files.prepositions);
   let total = statSync(manifestPath).size;

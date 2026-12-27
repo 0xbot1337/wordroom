@@ -7,7 +7,7 @@ import { dayKey, addDays, parseDay } from '../../lib/date.js';
 import { LEVELS } from '../../lib/labels.js';
 import { getLevel, getPhrasal, getImages, getColloc, peekLevelOf } from '../../lib/data.js';
 import { itemsOf } from '../../lib/store.js';
-import { planDay, resolveContent, isFreshItem, newCap, EXTRA_MINUTES } from '../../lib/daily-plan.js';
+import { planDay, resolveContent, isFreshItem, limitsOf, EXTRA_NEW } from '../../lib/daily-plan.js';
 import {
   loadCollection, makeCollection, adaptWord, adaptPhrasal, adaptImage, adaptCustom, adaptColloc, collocRows,
 } from '../../study/adapters.js';
@@ -15,7 +15,7 @@ import {
 export const COLLECTION_PARAMS = ['phrasal', 'images', 'custom', 'colloc'];
 export const MAX_N = 100;
 export const MORE_N = 10;
-export { EXTRA_MINUTES };
+export { EXTRA_NEW };
 /** Candidates kept per collection when the daily lesson is planned (the rest is never reached in one lesson). */
 const CANDIDATE_LIMIT = { colloc: 400, phrasal: 300, images: 200, custom: 200 };
 /** Most levels a plain daily session walks through when the learner's level runs out. */
@@ -27,7 +27,7 @@ const SPILL_LEVELS = 2;
  * Reads the learn/review query:
  *   ?level=B1&n=20                                  — new words of one level
  *   ?collection=phrasal|images|custom&scope=<id>    — one collection, optionally one group/deck/list
- *   ?more=5                                          — «Ещё 5 минут»: another lesson-sized portion of the daily mix
+ *   ?more=5                                          — «Ещё 5 слов»: a few more words of the daily mix
  * Unknown values are ignored. Returns { collection, level, scope, n, more, scoped }.
  */
 export function parseLearnQuery(query = {}) {
@@ -327,15 +327,14 @@ const levelDistance = (level, learner) => {
  * Only the collections of the learner's choice are loaded. A file that cannot be loaded (offline, missing
  * from the manifest) leaves its collection empty and is reported in `errors`.
  */
-export async function loadCandidates({ items, settings = {}, minutes = null } = {}) {
+export async function loadCandidates({ items, settings = {} } = {}) {
   const { set } = resolveContent(settings.dailyContent);
   const level = LEVELS.includes(settings.level) ? settings.level : 'A1';
   const li = LEVELS.indexOf(level);
   const all = list(items);
   const byKey = new Map(all.map((it) => [`${it.c}:${it.id}`, it]));
   const fresh = (c, id) => isFreshItem(byKey.get(`${c}:${id}`));
-  const mins = minutes ?? (Number(settings.dailyMinutes) || 15);
-  const need = newCap(settings.dailyNew ?? 10, mins) + 6;
+  const need = Math.max(limitsOf(settings).fresh, EXTRA_NEW) + 6;
   const candidates = {};
   const adapted = [];
   const errors = [];
@@ -399,13 +398,13 @@ export async function loadCandidates({ items, settings = {}, minutes = null } = 
 
 /**
  * The daily lesson: plan (lib/daily-plan.js) → queue for the session player.
- *   more — minutes of «Ещё N минут» (extra portion on top of the day's plan), or null
+ *   more — «Ещё 5 слов»: an extra portion on top of the day's plan, or null
  */
 async function buildDailyLesson({ items, settings, daily, reviewLog, now, more = null }) {
   const extra = Boolean(more);
-  const cand = await loadCandidates({ items, settings, minutes: more });
+  const cand = await loadCandidates({ items, settings });
   const plan = planDay({
-    items, candidates: cand.candidates, reviewLog, settings, done: daily, now, minutes: more, extra, known: cand.known,
+    items, candidates: cand.candidates, reviewLog, settings, done: daily, now, extra, known: cand.known,
   });
   const empty = plan.reviews.length + plan.fresh.length === 0;
   if (empty && cand.errors.length && !list(items).some((it) => isDue(it, now))) throw cand.errors[0];
@@ -452,18 +451,20 @@ export async function buildLearnPlan({
   const today = dayKey(now);
   const done = daily?.date === today ? daily : {};
   const review = mode === 'review';
-  // «Занятие дня»: the plain /learn (and «Ещё 5 минут») is planned by lib/daily-plan.js
+  // «Занятие дня»: the plain /learn (and «Ещё 5 слов») is planned by lib/daily-plan.js
   if (!review && !query.scoped && !query.n) {
-    return buildDailyLesson({ items, settings, daily: done, reviewLog, now, more: query.more ?? (extra ? EXTRA_MINUTES : null) });
+    return buildDailyLesson({ items, settings, daily: done, reviewLog, now, more: query.more ?? (extra ? EXTRA_NEW : null) });
   }
   const { collection: c, level, scope, n } = query;
   const plain = !query.scoped;
-  const freshCap = review ? 0 : extra ? n ?? MORE_N : n ?? (settings.dailyNew ?? 10);
+  // A set opened on purpose is studied even when the daily lesson is switched off (its numbers are 0).
+  const limits = limitsOf(settings);
+  const freshCap = review ? 0 : extra ? n ?? MORE_N : n ?? (limits.fresh || DEFAULT_NEW);
   const capsDone = {
     reviewsDone: review ? 0 : done.reviewsDone ?? 0,
     newDone: plain && !n && !extra ? done.newDone ?? 0 : 0,
   };
-  const qs = { ...settings, dailyNew: freshCap, ...(review && n ? {dailyReviewMax:n} : {}) };
+  const qs = { ...settings, dailyNew: freshCap, dailyReviewMax: review && n ? n : limits.reviews || DEFAULT_REVIEWS };
   const all = list(items);
 
   let collection;

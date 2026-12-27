@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { configureData } from '../src/lib/data.js';
 import { createStorage } from '../src/lib/storage.js';
 import * as store from '../src/lib/store.js';
-import { MAX_VALUE_BYTES, valueBytes } from '../src/lib/sync.js';
+import { MAX_THEORY_BYTES, valueBytes } from '../src/lib/sync.js';
 import {
   AGAIN_DAYS, LIMITS, examStep, examSummary, mergeExams, mistakes, pace, rechecks, sameExams, saveAnswer, saveSet, saveTest, setResult, testResult, topicSummary,
 } from '../src/views/exams/progress.js';
@@ -166,7 +166,7 @@ describe('exam progress', () => {
       big[`exam-${e}`] = exam;
     }
     const bytes = valueBytes({ exams: mergeExams({}, big) });
-    expect(bytes).toBeLessThan(MAX_VALUE_BYTES / 2);
+    expect(bytes).toBeLessThan(MAX_THEORY_BYTES / 2);
   });
 });
 

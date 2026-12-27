@@ -33,8 +33,10 @@ export const germanSections=[
  ['test','Тест уровня','placement'],['stats','Статистика','stats']
 ];
 export const germanPath=id=>id==='home'?'/de':'/de/'+id;
+/** Pages both courses use: they keep the menu of the course that is on. */
+export const SHARED_PATHS=['/study','/guide','/settings','/settings/look','/settings/offline','/account','/plus','/sources','/admin'];
 export function isGerman(route,settings){
  if(route.path==='/folders')return route.query?.course==='de';
  if(route.path==='/de'||route.path.startsWith('/de/'))return true;
- return settings.course==='de'&&['/guide','/settings','/account','/plus','/sources','/admin'].includes(route.path);
+ return settings.course==='de'&&SHARED_PATHS.includes(route.path);
 }

@@ -2,6 +2,7 @@
 // Esc to close, focus return, body scroll lock, hotkey scope.
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useHotkeyScope, useHotkeys } from '../lib/hotkeys.js';
+import { reducedMotion } from '../lib/motion.js';
 
 const FOCUSABLE = [
   'a[href]', 'area[href]', 'button:not([disabled])', 'input:not([disabled]):not([type="hidden"])',
@@ -11,7 +12,7 @@ const FOCUSABLE = [
 
 export function focusables(root) {
   if (!root) return [];
-  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0);
+  return [...root.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]') && el.getClientRects().length > 0);
 }
 
 let locks = 0;
@@ -30,7 +31,12 @@ function unlockScroll() {
   }
 }
 
-const EXIT_MS = 140;
+/** How long a closing window stays: --t-exit of the look; 0 without motion. */
+function exitMs() {
+  if (reducedMotion()) return 0;
+  const ms = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-exit'));
+  return Number.isFinite(ms) ? ms : 140;
+}
 
 /**
  * useModal({ open, onClose, initialFocus, dismissible })
@@ -52,8 +58,7 @@ export function useModal({ open, onClose, initialFocus, dismissible = true }) {
     }
     if (!mounted) return undefined;
     setClosing(true);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const t = setTimeout(() => { setMounted(false); setClosing(false); }, reduce ? 0 : EXIT_MS);
+    const t = setTimeout(() => { setMounted(false); setClosing(false); }, exitMs());
     return () => clearTimeout(t);
   }, [open]);
 

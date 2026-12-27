@@ -1,9 +1,9 @@
 import {useEffect,useState} from 'preact/hooks';
 import {api} from '../../lib/api.js';
 import {getManifest,dataUrl,detailsFileFor,rowObject} from '../../lib/data.js';
-import {SECTIONS,ROUTINE,REPETITION,HINTS} from '../guide/guide-data.js';
+import {ROUTINE,REPETITION,HINTS} from '../guide/guide-data.js';
 import {visitText,welcome} from '../../lib/content.js';
-import {passages} from '../reading/passages.js';
+import {getShelf,getText} from '../reading/library.js';
 import {scripts,editableDialogue} from '../path/dialogues.js';
 import {scenes,editableScene} from '../path/reading.js';
 async function raw(file) {
@@ -14,9 +14,9 @@ async function raw(file) {
 async function catalog(group) {
   if(group==='site')return [
     {scope:'lesson:welcome',label:'Приветствие',get:()=>welcome},
-    {scope:'lesson:guide',label:'Гайд',get:()=>({sections:SECTIONS,routine:ROUTINE,paragraphs:REPETITION,items:HINTS})}
+    {scope:'lesson:guide',label:'Гайд',get:()=>({routine:ROUTINE,paragraphs:REPETITION,items:HINTS})}
   ];
-  if(group==='reading') return passages.map(o=>({scope:'reading:'+o.id,label:o.title,get:()=>o}));
+  if(group==='reading') {const shelf=await getShelf();return shelf.texts.map(o=>({scope:'reading:'+o.id,label:o.level+' · '+o.title,get:()=>getText(shelf,o.id,true)}))}
   if(group==='dialogue') return scripts.map(s=>({scope:'story:dialogue-'+s[1],label:s[1],get:()=>editableDialogue(s)}));
   if(group==='story') return scenes.map(s=>({scope:'story:'+s[0],label:s[0],get:()=>editableScene(s)}));
   const m=await getManifest();

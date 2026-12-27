@@ -34,6 +34,7 @@ import { forms as pilotForms } from '../../spec/calibration-en-material.mjs';
 import { addSupplement } from './lib/supplement.js';
 import { buildLessons } from './lessons.js';
 import { buildExams } from './exams.js';
+import { buildReading } from './reading.js';
 import { loadPrepositions } from './prepositions.js';
 import { buildExtraGloss, cleanRelated, termKey } from './lib/extra-gloss.js';
 
@@ -1415,6 +1416,7 @@ export async function fullBuild({ log, args }) {
     extra: { colloc: v3.colloc, rel: v3.rel, forms: v3.forms, gloss: v3.gloss, extra: rest.extra },
     lessons: (put) => buildLessons(put, log),
     exams: (put) => buildExams(put, log),
+    reading: (put) => buildReading(put, log),
     prepositions: loadPrepositions(log),
     counts: { phrasal: extras.phrasal.entries.length, images: extras.images.entries.length, colloc: v3.colloc.rows.length },
   });

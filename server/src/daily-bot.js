@@ -160,7 +160,7 @@ export async function learnerState(db, userId, today) {
     level: LEVELS.includes(settings.level) ? settings.level : 'A1',
     german,
     tutor: { ...tutor, late: Boolean(tutor.due && tutor.due < today.day) },
-    minutes: count(settings.dailyMinutes, 120) || 15,
+    minutes: lessonMinutes(settings, german, cards.due),
     due: cards.due,
     newDone: mine && !german ? count(daily.newDone) : 0,
     reviewed: mine && !german ? counted : answered, // the review log also holds the first answers to new words
@@ -173,6 +173,29 @@ export async function learnerState(db, userId, today) {
 
 const words = (n) => plural(n, 'слово', 'слова', 'слов');
 const button = (text, publicUrl) => ({ inline_keyboard: [[{ text, web_app: { url: publicUrl } }]] });
+
+/** New words and reviews a day, with the rules of older profiles (web/src/lib/limits.js). */
+function limitsOf(settings) {
+  let fresh = settings.dailyNew == null ? 10 : count(settings.dailyNew, 500);
+  const old = count(settings.dailyReviewMax, 1000);
+  let reviews = old && old !== 150 ? old : null;
+  const minutes = count(settings.dailyMinutes, 240);
+  if (settings.dailyReviews != null) reviews = count(settings.dailyReviews, 1000);
+  else if (minutes && minutes !== 15 && fresh) {
+    const fits = Math.max(1, Math.round((minutes * 60 * 0.4) / 45));
+    fresh = minutes < 15 ? Math.min(fresh, fits) : Math.max(fresh, Math.min(20, fits));
+    reviews = Math.min(reviews ?? 1000, Math.max(10, Math.round((minutes * 60 * 0.6) / 10 / 10) * 10));
+  }
+  return { fresh, reviews: reviews ?? 50 };
+}
+
+/** About how long today's lesson takes: 45 s for a new word, 10 s for a review; 0: nothing to do. */
+function lessonMinutes(settings, german, due) {
+  if (german) return Math.max(3, Math.round((count(settings.deCount, 200) || Math.min(100, (count(settings.deMinutes, 240) || 5) * 2)) / 2));
+  const { fresh, reviews } = limitsOf(settings);
+  const seconds = fresh * 45 + Math.min(due, reviews) * 10;
+  return seconds && Math.max(1, Math.round(seconds / 60));
+}
 
 /** The word of the day as Telegram HTML. */
 export function wordText(word, { german = false } = {}) {
@@ -197,9 +220,9 @@ export function lessonText(s) {
     s.reviewed && plural(s.reviewed, 'повторение', 'повторения', 'повторений'),
   ].filter(Boolean).join(', ');
   if (doneSoFar) return { text: `Занятие уже начато: ${doneSoFar}. Осталось закончить.${keep}`, action: 'Продолжить занятие' };
-  const time = `Это около ${plural(s.minutes, 'минуты', 'минут', 'минут')}.`;
+  const time = s.minutes ? ` Это около ${plural(s.minutes, 'минуты', 'минут', 'минут')}.` : '';
   const due = s.due ? ` К повторению ${words(s.due)}.` : '';
-  return { text: `Занятие дня ещё впереди.${due} ${time}${keep}`, action: 'Начать занятие' };
+  return { text: `Занятие дня ещё впереди.${due}${time}${keep}`, action: 'Начать занятие' };
 }
 
 /** What the tutor has set and the learner has not done yet; empty when there is nothing. */

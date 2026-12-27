@@ -4,7 +4,7 @@ import { render } from 'preact';
 import { createStorage } from '../../lib/storage.js';
 import * as store from '../../lib/store.js';
 import {
-  withCurrent, clampRetention, retentionText, dailyEstimate, confirmMatches, percent,
+  clampRetention, retentionText, confirmMatches, percent,
 } from './prefs.js';
 import { downloadVoice, recordedVoice, percentDone, usageShare } from './offline-logic.js';
 import { resetProgress } from './reset.js';
@@ -89,11 +89,6 @@ const labelled = (root, text) => {
 };
 
 describe('settings helpers', () => {
-  it('keeps custom values in choice lists', () => {
-    expect(withCurrent([5, 10, 20], 10)).toEqual([5, 10, 20]);
-    expect(withCurrent([5, 10, 20], 12)).toEqual([5, 10, 12, 20]);
-  });
-
   it('clamps retention to 0.80–0.95 and explains it in plain words', () => {
     expect(clampRetention(0.5)).toBe(0.8);
     expect(clampRetention(0.99)).toBe(0.95);
@@ -104,8 +99,7 @@ describe('settings helpers', () => {
     expect(retentionText(0.8)).toMatch('времени совсем мало');
   });
 
-  it('estimates daily minutes and checks the typed confirmation', () => {
-    expect(dailyEstimate(10, 150)).toMatch(/^около \d+ минут/);
+  it('checks the typed confirmation', () => {
     expect(confirmMatches('  СБРОСИТЬ ')).toBe(true);
     expect(confirmMatches('сброс')).toBe(false);
   });
@@ -140,8 +134,8 @@ describe('settings view', () => {
     await until(() => root.querySelector('h1'));
     expect(root.querySelector('h1').textContent).toBe('Настройки');
 
-    byText(root, '[role="radio"]', 'Тёмная').click();
-    await until(() => store.settings.value.theme === 'dark');
+    expect(root.querySelector('a[href="#/settings/look"]').textContent).toContain('Кабинет, синий');
+    expect(root.textContent).toMatch(/Получится около \d+ минут/);
 
     const range = root.querySelector('input[type="range"]');
     expect(range.min).toBe('0.8');
@@ -150,17 +144,22 @@ describe('settings view', () => {
     await until(() => store.settings.value.retention === 0.93);
     await until(() => root.textContent.includes('Подходит перед экзаменом'));
 
-    const daily = labelled(root, 'Новых слов в день');
-    await pickOption(daily, '20');
-    expect(store.settings.value.dailyNew).toBe(20);
-
-    const cap = labelled(root, 'Повторений в день');
-    await pickOption(cap, '300');
-    expect(store.settings.value.dailyReviewMax).toBe(300);
-
-    const minutes = labelled(root, 'Длительность занятия дня');
-    await pickOption(minutes, '30');
-    expect(store.settings.value.dailyMinutes).toBe(30);
+    const type = async (label, value) => {
+      const input = labelled(root, label);
+      input.focus();
+      await tick(20);
+      typeInto(input, value);
+      await tick(20);
+      input.blur();
+      return input;
+    };
+    await type('Новых слов', '23');
+    await until(() => store.settings.value.dailyNew === 23);
+    const reviews = await type('Повторений', '5000'); // the largest number means «no limit»
+    await until(() => store.settings.value.dailyReviews === 1000);
+    await until(() => reviews.value === 'Все');
+    byText(root, '.count', 'Новых слов').querySelector('[aria-label$="больше"]').click();
+    await until(() => store.settings.value.dailyNew === 25);
 
     const voice = labelled(root, 'Голос');
     expect(await selectOptions(voice)).toEqual(expect.arrayContaining(['heart', 'bella', 'device:Samantha']));
@@ -185,7 +184,7 @@ describe('settings view', () => {
     name.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     await until(() => store.settings.value.name === 'Мира');
 
-    expect(root.querySelector('a[href="#/placement"]').textContent).toContain('Пройти тест уровня заново');
+    expect(root.querySelector('a[href="#/placement"]').textContent).toContain('Тест уровня');
     expect(root.querySelector('a[href="#/settings/offline"]')).toBeTruthy();
   });
 

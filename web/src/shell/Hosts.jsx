@@ -1,34 +1,16 @@
 // Shell-level overlays: the Focus panel (column ≥ 1280, sheet elsewhere) and the word sheet.
 import { useEffect, useRef } from 'preact/hooks';
-import { PanelRightOpen } from 'lucide-preact';
 import { route } from '../lib/router.js';
-import { updateSettings } from '../lib/store.js';
-import { focusSheetOpen, wordSheet, closeWordSheet } from '../lib/ui.js';
+import { findOpen, focusSheetOpen, wordSheet, closeWordSheet } from '../lib/ui.js';
 import { Sheet, Skeleton } from '../components/index.js';
 import { Lazy } from './Lazy.jsx';
 
 const loadFocus = () => import('../views/focus/FocusPanel.jsx');
+const loadFind = () => import('../views/find/Find.jsx');
 const loadWordSheet = () => import('../study/WordSheet.jsx').then((m) => ({ default: m.WordSheet }));
 
-/** Right column on ≥ 1280 px (DESIGN.md §5). */
-export function FocusColumn({ collapsed = false }) {
-  if (collapsed) {
-    // Slim vertical handle: one click brings the panel back (settings.focusCollapsed).
-    return (
-      <aside class="focus-col focus-col--collapsed" aria-label="Фокус">
-        <button
-          type="button"
-          class="focus-handle"
-          aria-expanded="false"
-          title="Показать панель «Фокус»"
-          onClick={() => updateSettings({ focusCollapsed: false })}
-        >
-          <PanelRightOpen aria-hidden="true" />
-          <span class="focus-handle__label">Фокус</span>
-        </button>
-      </aside>
-    );
-  }
+/** Right column on ≥ 1280 px (settings.focusPanel). */
+export function FocusColumn() {
   return (
     <aside class="focus-col" aria-label="Фокус">
       <div class="focus-col__inner">
@@ -59,4 +41,22 @@ export function WordSheetHost() {
   if (!shown) return null;
   // Related words open inside the sheet with «Назад» (study/WordSheet).
   return <Lazy load={loadWordSheet} props={{ open: Boolean(id), onClose: closeWordSheet, id: shown }} fallback={null} />;
+}
+
+/** Search over the features of the site: Ctrl+K or the magnifier in the menu. */
+export function FindHost() {
+  const open = findOpen.value;
+  const used = useRef(false);
+  if (open) used.current = true;
+  useEffect(() => {
+    const onKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.code === 'KeyK') {
+        e.preventDefault();
+        findOpen.value = !findOpen.peek();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+  return used.current ? <Lazy load={loadFind} props={{ open, onClose: () => { findOpen.value = false; } }} fallback={null} /> : null;
 }

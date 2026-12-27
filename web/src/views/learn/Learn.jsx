@@ -1,7 +1,7 @@
 // «Занятие дня» (/learn) and «Повторение» (/review) — session mode (meta.session).
 //   /learn                         the daily lesson: due reviews + new words, collocations and phrasal verbs,
-//                                  planned by lib/daily-plan.js for settings.dailyMinutes / dailyContent
-//   ?more=5                        «Ещё 5 минут» after the lesson
+//                                  planned by lib/daily-plan.js for settings.dailyNew / dailyReviews / dailyContent
+//   ?more=5                        «Ещё 5 слов» after the lesson
 //   /review                        due reviews only
 //   ?level=B1&n=20                 new words of one level (plus its due reviews on /learn)
 //   ?collection=phrasal|images|custom&scope=<group|deck|list>   one collection / group / deck / list
@@ -20,7 +20,7 @@ import { COLLECTIONS, REVIEW_FORMS, countLabel } from '../../lib/labels.js';
 import { isDue } from '../../lib/srs.js';
 import { SessionBar, Skeleton, EmptyState, ErrorState, Button } from '../../components/index.js';
 import { SessionPlayer } from '../../study/index.js';
-import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N, EXTRA_MINUTES } from './plan.js';
+import { parseLearnQuery, buildLearnPlan, learnQuery, MORE_N, EXTRA_NEW } from './plan.js';
 
 /** Session heading: «Занятие дня», «Повторение», «Новые слова: B1», «Фразовые глаголы: UP». */
 export function sessionTitle(review, q) {
@@ -47,19 +47,19 @@ export default function Learn({ route, query = {} }) {
       mode: review ? 'review' : 'learn',
       query: q,
       items: progress.peek(),
-      settings: {...settings.peek(),pathMinutes:tasks.reduce((n,k)=>n+duration[k],0)},
+      settings: settings.peek(),
       daily: daily.peek(),
       reviewLog: reviews.peek(),
     }),
     [sig],
   );
 
-  const lesson = !review && !q.scoped && !q.n; // the daily lesson (and «Ещё 5 минут»)
+  const lesson = !review && !q.scoped && !q.n; // the daily lesson (and «Ещё 5 слов»)
   const onMore = async () => {
     try {
       const next = await buildLearnPlan({
         mode: 'learn',
-        query: lesson ? { ...q, more: EXTRA_MINUTES } : { ...q, n: MORE_N },
+        query: lesson ? { ...q, more: EXTRA_NEW } : { ...q, n: MORE_N },
         items: progress.peek(),
         settings: settings.peek(),
         daily: daily.peek(),
@@ -104,7 +104,7 @@ export default function Learn({ route, query = {} }) {
       restored={restored}
       activities={restored?.activities??tasks}
       onMore={onMore}
-      moreLabel={lesson ? `Ещё ${EXTRA_MINUTES} минут` : `Ещё ${MORE_N} слов`}
+      moreLabel={`Ещё ${lesson ? EXTRA_NEW : MORE_N} слов`}
       onExit={() => back('/')}
     />
   );
@@ -125,7 +125,7 @@ function SessionShell({ title, children }) {
 }
 
 function Nothing({ review, q }) {
-  const more = `/learn?${learnQuery(q.scoped || q.n || review ? { ...q, n: MORE_N } : { more: EXTRA_MINUTES })}`;
+  const more = `/learn?${learnQuery(q.scoped || q.n || review ? { ...q, n: MORE_N } : { more: EXTRA_NEW })}`;
   if (review) {
     return (
       <EmptyState
@@ -167,7 +167,7 @@ function Nothing({ review, q }) {
       action={(
         <div class="row">
           {due > 0 && <Button onClick={() => navigate(`/review?n=${Math.min(20, due)}`, { replace: true })}>Повторить {Math.min(20, due)}</Button>}
-          <Button icon={Plus} variant={due ? 'secondary' : 'primary'} onClick={() => navigate(more, { replace: true })}>Ещё {EXTRA_MINUTES} минут</Button>
+          <Button icon={Plus} variant={due ? 'secondary' : 'primary'} onClick={() => navigate(more, { replace: true })}>Ещё {EXTRA_NEW} слов</Button>
           <Button variant="secondary" onClick={() => back('/')}>К плану на сегодня</Button>
         </div>
       )}

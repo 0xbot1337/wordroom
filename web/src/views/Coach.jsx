@@ -76,10 +76,10 @@ export default function Coach() {
   },[level,recent.join('|')]);
   const item=deck.data?.[cursor%deck.data.length];
   useSessionMode(Boolean(run));
-  if (run) return <SessionPlayer mode="practice" title={run.title} exercise={run.type} queue={run.keys} onExit={()=>setRun(null)} homeLabel="К моим тренировкам" />;
+  if (run) return <SessionPlayer mode="practice" title={run.title} exercise={run.type} queue={run.keys} onExit={()=>setRun(null)} homeLabel="К моим ошибкам" />;
   return <div class="page coach-stack">
     <a class="coach-link" href="#/">← Сегодня</a>
-    <h1>Мои тренировки</h1>
+    <h1>Мои ошибки</h1>
     <Card class="coach-stack"><h2>Мой маршрут</h2><p>Чтение, диалоги, произношение и разбор ошибок на 12 недель.</p><Button href="#/path">Открыть маршрут</Button></Card>
     <Card class="coach-stack">
       <h2>Работа над ошибками</h2>

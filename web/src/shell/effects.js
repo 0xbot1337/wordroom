@@ -1,11 +1,12 @@
 // Side effects that follow global state (started once by main.jsx after the store is loaded):
-// theme, document title, focus after navigation, Telegram Back button, first-visit guard.
+// look, document title, focus after navigation, Telegram Back button, first-visit guard.
 import { effect } from '@preact/signals';
 import { route, navigate } from '../lib/router.js';
 import { settings, progress, onChange } from '../lib/store.js';
-import { applyTheme, watchSystemTheme, setTokenOverrides } from '../lib/theme.js';
+import { applyLook, watchSystemTheme, setTokenOverrides } from '../lib/theme.js';
+import { isDefaultLook, lookOf, modeOf } from '../lib/looks.js';
 import { isTelegram, setTelegramBack, applyTelegramTheme, telegramTokens } from '../lib/telegram.js';
-import { moreSheetOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
+import { findOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
 import guard from '../views/onboarding/guard.js';
 
 let disposers = [];
@@ -32,12 +33,12 @@ export function startShellEffects() {
   stopShellEffects();
   watchSystemTheme();
 
-  // Theme (Telegram supplies its own colours).
+  // The look. Telegram supplies its own colours until the learner chooses a look or a mode.
   disposers.push(effect(() => {
-    const theme = settings.value.theme;
-    if (isTelegram.value) setTokenOverrides(Object.fromEntries(Object.keys(telegramTokens({})).map(k=>[k,null])));
-    applyTheme(theme);
-    if (isTelegram.value && theme==='system') applyTelegramTheme();
+    const s = settings.value;
+    if (isTelegram.value) setTokenOverrides(Object.fromEntries(Object.keys(telegramTokens({})).map((k) => [k, null])));
+    applyLook(s);
+    if (isTelegram.value && modeOf(s) === 'system' && isDefaultLook(lookOf(s))) applyTelegramTheme();
   }));
 
   // Route changes: title, overlays, focus, Telegram Back, guard.
@@ -52,7 +53,7 @@ export function startShellEffects() {
 
     document.title = r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`;
     pageTitle.value = null;
-    moreSheetOpen.value = false;
+    findOpen.value = false;
     focusSheetOpen.value = false;
     setTelegramBack(r.path !== '/' && !r.meta?.hideBack);
 

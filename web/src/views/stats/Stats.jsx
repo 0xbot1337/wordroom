@@ -14,7 +14,7 @@ import {
 } from '../../lib/labels.js';
 import { Card, Segmented, EmptyState, Button, LevelChip } from '../../components/index.js';
 import {
-  reviewsByDay, reviewTotals, dailySeries, levelStats, longestRun, formatDuration, visibleStreak,
+  dueForecast, reviewsByDay, reviewTotals, dailySeries, levelStats, longestRun, formatDuration, visibleStreak,
 } from '../learn/plan.js';
 import { Courses } from '../account/Courses.jsx';
 import { BarChart } from './BarChart.jsx';
@@ -25,6 +25,7 @@ const PERIODS = [
   { value: 90, label: '90 дней' },
 ];
 const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WEEKDAY = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WEEKDAY_ROWS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 export const HEAT_WEEKS = 12;
 
@@ -55,6 +56,23 @@ export function heatGrid(byDay, { today = dayKey(), weeks = HEAT_WEEKS } = {}) {
     cols.push(col);
   }
   return cols;
+}
+
+/** How many words come back in the next seven days. */
+function Forecast({ items, now }) {
+  const days = dueForecast(items, { now, days: 7 });
+  const total = days.reduce((n, d) => n + d.n, 0);
+  const data = days.map((d, i) => ({ key: d.key, n: d.n, label: i ? WEEKDAY[parseDay(d.key).getDay()] : 'сег.', title: formatDay(d.key), current: i === 0 }));
+  return (
+    <section class="section" aria-labelledby="stats-forecast" data-feature="forecast">
+      <h2 id="stats-forecast" class="section__title">Повторения на неделю</h2>
+      <Card>
+        {total
+          ? <><p class="stats__lead">Впереди {countLabel(total, REVIEW_FORMS)}.</p><BarChart data={data} caption="Сколько слов придёт на повторение в ближайшие 7 дней" valueHead="Повторений" showValues height={110} /></>
+          : <p class="muted">На этой неделе повторений нет. Они появятся, когда ты выучишь новые слова.</p>}
+      </Card>
+    </section>
+  );
 }
 
 export default function Stats({ now: nowProp } = {}) {
@@ -132,7 +150,7 @@ export default function Stats({ now: nowProp } = {}) {
         ) : (
           <div class="stats-next__row"><p>Ошибок и просроченных повторений нет. Можно взять новые слова.</p><Button href="#/learn">Начать занятие</Button></div>
         )}
-        <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в <a href="#/coach">тренировках</a>.</p>
+        <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в разделе <a href="#/coach">«Мои ошибки»</a>.</p>
       </Card>
       <section class="section" aria-labelledby="stats-days">
         <div class="stats__head">
@@ -157,6 +175,8 @@ export default function Stats({ now: nowProp } = {}) {
           )}
         </Card>
       </section>
+
+      <Forecast items={progress.value} now={now} />
 
       <div class="stats__two">
         <section class="section" aria-labelledby="stats-accuracy">

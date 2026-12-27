@@ -143,6 +143,20 @@ export default function Sources() {
         </div>
       </Section>
 
+      <Section id="src-exams" title="Тексты и диаграммы IELTS">
+        <div class="src-prose">
+          <p>
+            Все задания, модельные ответы и пояснения написаны для Wordroom. Это не настоящие варианты экзамена.
+            Числа на графиках взяты из <Ext href="https://data.worldbank.org/">открытых данных Всемирного банка</Ext>{' '}
+            (лицензия <Ext href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</Ext>) или придуманы для задания.
+          </p>
+          <p>
+            Статьи для чтения написаны заново по материалам государственных служб США, которые находятся в общественном
+            достоянии: NASA, NOAA, USGS, NIST, NIMH, USDA и Службы национальных парков. Ссылка на материал стоит под текстом.
+          </p>
+        </div>
+      </Section>
+
       <Section id="src-voices" title="Озвучка">
         <div class="src-prose">
           <p>

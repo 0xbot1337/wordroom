@@ -2,7 +2,7 @@
 // compares the answer with a model and marks a checklist). Value of the last two: { text?, shown, checks: [index] }.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Clock, Eye, Mic, Square } from 'lucide-preact';
-import { Button, Textarea, cx } from '../../components/index.js';
+import { Button, Segmented, Textarea, cx } from '../../components/index.js';
 import { canRecord, micErrorMessage, startRecorder } from '../speaking/recorder.js';
 import { countWords, formatTimer, orderPieces } from './model.js';
 import { CopyButton } from '../plus/CopyButton.jsx';
@@ -59,14 +59,34 @@ function useCountdown(onEnd) {
   };
 }
 
+/** Answers of several levels (item.models) or one model answer, with the phrases worth taking. */
+function Models({ item }) {
+  const list = item.models?.length ? item.models : [{ band: '', text: item.model }];
+  const [at, setAt] = useState(Math.min(1, list.length - 1));
+  const m = list[at];
+  return (
+    <div class="exm-models">
+      {list.length > 1 && <Segmented block label="Уровень ответа" value={at} onChange={setAt} options={list.map((x, i) => ({ value: i, label: `Балл ${x.band}` }))} />}
+      <div>{String(m.text).split(/\n{2,}/).map((p, i) => <Txt as="p" key={`${at}-${i}`} text={p} />)}</div>
+      {m.note && <p class="exm-models__note"><Txt text={m.note} /></p>}
+      {item.useful?.length > 0 && (
+        <div>
+          <p class="muted">Слова и фразы по теме</p>
+          <ul class="exm-useful">{item.useful.map((u) => <li key={u.en}><Txt as="strong" text={u.en} /> — {u.ru}</li>)}</ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Compare({ item, value, onChange, checked }) {
   const checks = value?.checks ?? [];
   const toggle = (i) => onChange({ ...value, checks: checks.includes(i) ? checks.filter((x) => x !== i) : [...checks, i] });
   return (
     <div class="exm-compare">
       <details open={!checked}>
-        <summary>Образец ответа</summary>
-        {String(item.model).split(/\n{2,}/).map((p, i) => <Txt as="p" key={i} text={p} />)}
+        <summary>{item.models?.length > 1 ? 'Ответы на разные баллы' : 'Образец ответа'}</summary>
+        <Models item={item} />
       </details>
       <fieldset disabled={checked}>
         <legend>Проверь свой ответ: что в нём есть?</legend>

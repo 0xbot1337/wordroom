@@ -5,11 +5,16 @@ import './book.css';
 import {useEffect,useRef,useState} from 'preact/hooks';
 import {GlossText} from '../../components/index.js';
 import {LEVELS} from '../../lib/labels.js';
-import {settings} from '../../lib/store.js';
+import {settings,updateTheory} from '../../lib/store.js';
+import {useAsync} from '../../lib/hooks.js';
+import {pageTitle} from '../../lib/ui.js';
 import {useHotkeys} from '../../lib/hotkeys.js';
 import {playSentence,stop} from '../../lib/speech.js';
-import {material,contentReady} from '../../lib/content.js';
-import {passages} from './passages.js';
+import {contentReady} from '../../lib/content.js';
+import {getShelf,getText} from './library.js';
+import {withResult} from './results.js';
+import {Shelf} from './Shelf.jsx';
+import {TextWords} from './TextWords.jsx';
 import {pages,readFile} from './import.js';
 
 function Import({open,draft,erase}) {
@@ -41,14 +46,19 @@ function Import({open,draft,erase}) {
     }}>Открыть текст</button>
   </section>;
 }
-function Check({questions,initial,onChange}){
+function Check({questions,initial,onChange,onDone}){
   const [given,record]=useState(initial?.given||[]),[index,move]=useState(initial?.index||0);
   useEffect(()=>{onChange({given,index})},[given,index]);
   const step=questions[index];
   const answer=given[index];
-  function pick(i){if(step&&answer==null)record([...given,i])}
-  useHotkeys({'1':()=>pick(0),'2':()=>pick(1),'3':()=>pick(2),Enter:()=>{if(answer!=null)move(index+1)}});
-  if(!step) return <div class="panel desk" role="status"><h2>Верно {given.filter((a,i)=>a===questions[i].correct).length} из {questions.length}</h2>
+  function pick(i){if(step?.choices[i]!=null&&answer==null)record([...given,i])}
+  const right=given.filter((a,i)=>a===questions[i]?.correct).length;
+  const complete=given.length>=questions.length;
+  // The result is kept once, when the last question is answered, not when the summary is opened again.
+  const counted=useRef(complete);
+  useEffect(()=>{if(!complete)counted.current=false;else if(!counted.current){counted.current=true;onDone?.(right,questions.length)}},[complete]);
+  useHotkeys({'1':()=>pick(0),'2':()=>pick(1),'3':()=>pick(2),'4':()=>pick(3),Enter:()=>{if(answer!=null)move(index+1)}});
+  if(!step) return <div class="panel desk" role="status"><h2>Верно {right} из {questions.length}</h2>
     <button onClick={()=>{record([]);move(0)}}>Пройти ещё раз</button></div>;
   return <section class="desk panel">
     <small>Понимание · {index+1} из {questions.length}</small>
@@ -56,6 +66,7 @@ function Check({questions,initial,onChange}){
     {step.choices.map((choice,i)=><button key={index+'-'+i} disabled={answer!=null} class={answer==null?'':step.correct===i?'correct':answer===i?'incorrect':''} onClick={()=>pick(i)}>
       <kbd>{i+1}</kbd> {choice}{answer!=null&&i===step.correct?' ✓':''}</button>)}
     {answer!=null&&<><p role="status"><strong>{answer===step.correct?'Верно. ':'Пока нет. '}</strong>{step.explain}</p>
+      {step.evidence&&<p class="reader-proof"><span>В тексте:</span> <GlossText as="q" lang="en" text={step.evidence}/></p>}
       <button class="primary" onClick={()=>move(index+1)}>{index===questions.length-1?'Итог':'Дальше'} ↵</button></>}
   </section>
 }
@@ -74,7 +85,7 @@ function Leaf({page,n}){
     {page.map((p,i)=>near?<GlossText key={i} as="p" text={p} lang="en" focusable/>:<p lang="en" key={i}>{p}</p>)}
   </section>;
 }
-function Reader({item,listen,close}){
+function Reader({item,listen,close,onDone}){
   const init=useRef(position()).current;
   const [continuous,all]=useState(!!init?.continuous);
   const [book,toggle]=useState(init?.book??!!item.pages);
@@ -190,17 +201,34 @@ function Reader({item,listen,close}){
       {index+1} / {item.pages.length}
       <button disabled={index+1===item.pages.length} onClick={()=>{jump(index+ 1)}}>Вперёд</button>
     </div>}
-    {item.questions&&<Check questions={item.questions} initial={init?.check} onChange={save}/>}
+    {item.source&&!hidden&&<p class="reader-source">По материалам: <a href={item.source.url} target="_blank" rel="noopener noreferrer">{item.source.name}</a>. Текст написан для Wordroom.</p>}
+    {item.questions&&<Check questions={item.questions} initial={init?.check} onChange={save} onDone={onDone}/>}
+    {item.words&&!hidden&&<TextWords item={item}/>}
   </article>
 }
 export default function Reading({query={}}){
   return <Library key={owner()} query={query}/>;
 }
+const LEVEL_KEY='wr-read-level';
+function firstLevel(){
+  let kept=null;
+  try{kept=localStorage.getItem(LEVEL_KEY)}catch{}
+  return kept===''||LEVELS.includes(kept)?kept:settings.peek().level;
+}
 function Library({query}){
   const draft=useRef(null);
+  const shelf=useAsync(()=>getShelf(),[]);
   const [err,warning]=useState(''), [loaded,loadedBook]=useState(false);
-  const [filter,choose]=useState(''),[ready,set]=useState(false),[active,open]=useState(null),[mode,change]=useState(query.listen==='1'?'audio':'read');
-  useEffect(()=>{contentReady.then(()=>set(true))},[]);
+  const [filter,choose]=useState(firstLevel),[active,open]=useState(null),[mode,change]=useState(query.listen==='1'?'audio':'read');
+  // A text by its id: from the shelf, from a link (?text=…) or the one left open before a reload.
+  async function openText(id){
+    warning('');
+    try{
+      await contentReady;
+      const text=await getText(shelf.data??await getShelf(),id);
+      if(text)open(text);else warning('Такого текста нет. Выбери другой из списка.');
+    }catch{warning('Текст не загрузился. Проверь соединение и попробуй ещё раз.')}
+  }
   useEffect(()=>{
     let alive=true;
     const previous=position();
@@ -208,37 +236,35 @@ function Library({query}){
       try {draft.current=await savedBook()} catch {}
       await contentReady;
       if(!alive)return;
-      if(previous?.active){
+      if(query.text&&previous?.active!==query.text){position(null);await openText(query.text)}
+      else if(previous?.active){
         const id=previous.active;
-        const found=passages.find(it=>it.id===id);
         change(id==='own'?'own':previous.listen?'audio':'read');
-        if(found)open(material('reading:'+id,found));
-        else if(id==='own'&&draft.current) open({title:draft.current.name,pages:pages(draft.current.text)});
+        if(id!=='own')await openText(id);
+        else if(draft.current) open({title:draft.current.name,pages:pages(draft.current.text)});
       }
-      loadedBook(true);
+      if(alive)loadedBook(true);
     }
     resume();return ()=>{alive=false};
   },[]);
+  useEffect(()=>{
+    if(!active?.id)return undefined;
+    pageTitle.value=active.title;
+    return ()=>{if(pageTitle.peek()===active.title)pageTitle.value=null};
+  },[active]);
   if(!loaded)return <p role="status">Открываем библиотеку…</p>;
-  const list=passages.filter(p=>!filter||filter===p.level);
-  if(active)return <>{err&&<p role="alert">{err}</p>}<Reader item={active} listen={mode==='audio'} close={()=>{position(null);open(null)}}/></>;
+  if(active)return <>{err&&<p role="alert">{err}</p>}<Reader item={active} listen={mode==='audio'} close={()=>{position(null);open(null)}}
+    onDone={active.id?(right,total)=>updateTheory(t=>withResult(t,active.id,right,total)):null}/></>;
   return <section class="page desk">
     <h1>Чтение</h1>
     <div class="desk-row reader-modes">{['Читать','Слушать','Свой текст'].map((l,i)=>{
       const m=['read','audio','own'][i];
-      return <button aria-pressed={mode===m} onClick={()=>change(m)}>{l}</button>;
+      return <button key={m} aria-pressed={mode===m} onClick={()=>change(m)}>{l}</button>;
     })}</div>
+    {err&&<p role="alert">{err}</p>}
     {mode==='own'?<Import open={item=>{saveBook(draft.current).catch(()=>warning('Места на устройстве недостаточно. Не закрывай вкладку, пока не закончишь чтение.'));open(item)}} draft={draft} erase={()=>{position(null);dropBook().catch(()=>warning('Не удалось удалить локальную копию'))}}/>:<>
-      <p>{mode==='audio'?'Послушай текст без подсказок. Открой расшифровку, когда будешь готов.':'Прочитай материал и ответь на вопросы. Тренируй поиск деталей и выводы по тексту в стиле SAT и IELTS.'}</p>
-      <div class="desk-row reader-levels">{['',...LEVELS].map(l=><button aria-pressed={filter===l} onClick={()=>choose(l)}>{l||'Все'}</button>)}</div>
-      <div class="reading-grid">{ready&&list.map(item=>{
-        const p=material('reading:'+item.id,item);
-        return <button class="reading-card" key={p.id} onClick={()=>open(p)}>
-          <small>{p.level} · {Math.ceil(p.paragraphs.join(' ').split(/\s+/).length/90)} мин чтения</small>
-          <strong lang="en">{p.title}</strong>
-          <small>{p.questions.length} вопроса →</small>
-        </button>
-      })}</div>
+      <p>{mode==='audio'?'Послушай текст, не подглядывая. Расшифровку можно открыть в любой момент.':'Прочитай текст и ответь на вопросы. Любое слово открывается нажатием.'}</p>
+      <Shelf shelf={shelf} level={filter} listen={mode==='audio'} onOpen={openText} onLevel={l=>{choose(l);try{localStorage.setItem(LEVEL_KEY,l)}catch{}}}/>
     </>}
   </section>;
 }

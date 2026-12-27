@@ -1,5 +1,5 @@
 // Render tests for «Учить» / «Повторение» (jsdom): the queue reaches SessionPlayer, empty
-// states, scoped titles, and «Ещё 5 минут» from the summary continues with new words.
+// states, scoped titles, and «Ещё 5 слов» from the summary continues with new words.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -102,11 +102,11 @@ describe('Learn / Review', () => {
     expect(byText('button', 'К плану на сегодня')).toBeTruthy();
   });
 
-  it('daily plan done: offers «Ещё 5 минут»', async () => {
+  it('daily plan done: offers «Ещё 5 слов»', async () => {
     store.updateDaily({ ...store.defaultDaily(TODAY), newDone: 2, goalMet: true });
     await show('learn');
     await until(() => text().includes('План на сегодня выполнен'));
-    expect(byText('button', 'Ещё 5 минут')).toBeTruthy();
+    expect(byText('button', 'Ещё 5 слов')).toBeTruthy();
   });
 
   it('scoped phrasal session takes words of the group', async () => {

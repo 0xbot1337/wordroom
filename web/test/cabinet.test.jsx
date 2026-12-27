@@ -51,8 +51,8 @@ describe('numbers of the cabinet', () => {
     expect(act).toMatchObject({ days: 3, reviews: 3, week: { reviews: 2, days: 2 } });
     expect(act.best).toBeGreaterThanOrEqual(act.streak);
     const saved = { date: TODAY, newDone: 5, reviewsDone: 7, minutes: 6.4, goalMet: true, lessonDone: true };
-    expect(todayState(saved, { dailyMinutes: 20 }, NOW)).toEqual({ met: true, minutes: 6, goal: 20, newDone: 5, reviewsDone: 7, started: true });
-    expect(todayState({ ...saved, date: addDays(TODAY, -1) }, {}, NOW)).toEqual({ met: false, minutes: 0, goal: 15, newDone: 0, reviewsDone: 0, started: false });
+    expect(todayState(saved, { dailyNew: 20 }, NOW)).toEqual({ met: true, minutes: 6, goal: 20, newDone: 5, reviewsDone: 7, started: true });
+    expect(todayState({ ...saved, date: addDays(TODAY, -1) }, {}, NOW)).toEqual({ met: false, minutes: 0, goal: 10, newDone: 0, reviewsDone: 0, started: false });
   });
 
   it('lists words with the newest first', () => {
@@ -137,7 +137,7 @@ let calls;
 let routes; // 'METHOD /path' → body | (request) => body; missing → 404
 const show = (query = {}) => render(<Account route={{ path: '/account' }} query={query} />, root);
 const button = (text, from = document) => [...from.querySelectorAll('button')].find((b) => b.textContent.includes(text) || b.getAttribute('aria-label') === text);
-const panel = (id) => root.querySelector(`#cab-panel-${id}`);
+const settings = () => root.querySelector('.cab > div:last-of-type');
 const called = (method, path) => calls.filter((c) => c.method === method && c.path === path);
 
 beforeEach(async () => {
@@ -175,8 +175,18 @@ afterEach(() => {
 });
 
 describe('cabinet', () => {
-  it('knows its tabs', () => {
-    expect([tabOf({}), tabOf({ tab: 'plus' }), tabOf({ tab: 'nope' }), tabOf(undefined)]).toEqual(['overview', 'plus', 'overview', 'overview']);
+  it('knows its pages', () => {
+    expect([{}, { tab: 'words' }, { tab: 'settings' }, { tab: 'nope' }, undefined].map(tabOf)).toEqual(['overview', 'words', 'settings', 'overview', 'overview']);
+  });
+
+  it('leads to every section of the profile, and old links of the subscription to its page', async () => {
+    show();
+    await until(() => root.querySelector('.cab-overview'));
+    const links = [...root.querySelectorAll('nav[aria-label="Разделы профиля"] a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['#/stats', '#/settings', '#/settings/look', '#/placement', '#/plus', '#/guide', '#/sources']);
+    show({ tab: 'plus' });
+    await until(() => location.hash === '#/plus');
+    location.hash = '';
   });
 
   it('shows who I am, real totals, weak words and course progress', async () => {
@@ -186,7 +196,7 @@ describe('cabinet', () => {
     store.reviews.value = [review('words:A1:give', Date.now() - 60_000, 1)];
     store.theory.value = { ...store.theory.value, grammar: { g1: { read: 1 } }, exams: { ct: { sets: { t1: { 1: [90, 9, 10, 5] } } } } };
     show();
-    await until(() => panel('overview').textContent.includes('Грамматика и экзамены') && panel('overview').querySelector('.cab-words a'));
+    await until(() => root.textContent.includes('Грамматика и экзамены') && root.querySelector('.cab-words a'));
     expect(root.querySelector('.cab-head').textContent).toContain('Аня');
     expect(root.querySelector('.cab-head').textContent).toContain('В Wordroom с 2 марта 2026');
     const tiles = Object.fromEntries([...root.querySelectorAll('.cab-tile')].map((t) => [t.querySelector('dt').textContent, t.querySelector('.cab-tile__value').textContent.replace(/\s/g, ' ')]));
@@ -219,35 +229,16 @@ describe('cabinet', () => {
   it('lists my words with links to the library', async () => {
     store.progress.value = mapOf(item('A1:give', { hard: true }), item('A1:gift', { status: 'known' }));
     show({ tab: 'words' });
-    await until(() => panel('words').querySelectorAll('.cab-words a').length === 4); // started: both, learned, hard
-    const links = [...panel('words').querySelectorAll('.cab-card__foot a')].map((a) => a.getAttribute('href'));
+    await until(() => root.querySelectorAll('.cab-words a').length === 4); // started: both, learned, hard
+    const links = [...root.querySelectorAll('.cab-card__foot a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['#/library?sort=recent', '#/library?st=known', '#/library/difficult', '#/library?add=1']);
-    expect(panel('overview').textContent).toBe('');
-    expect(root.querySelector('[role="tab"][aria-selected="true"]').textContent).toBe('Мои слова');
-  });
-
-  it('shows the subscription, its absence on the server and an error', async () => {
-    routes['GET /api/plus'] = { active: true, plan: 'year', until: '2090-05-01T00:00:00.000Z', forever: false, orders: [] };
-    show({ tab: 'plus' });
-    await until(() => panel('plus').textContent.includes('Подписка действует до'));
-    expect(panel('plus').querySelector('a').getAttribute('href')).toBe('#/plus');
-
-    render(null, root);
-    store.setAuth({ token: 't', user: { ...USER, id: 8 } }); // another account never sees the first one's state
-    delete routes['GET /api/plus'];
-    show({ tab: 'plus' });
-    await until(() => panel('plus').textContent.includes('подписка не подключена'));
-
-    render(null, root);
-    routes['GET /api/plus'] = { fail: 500 };
-    show({ tab: 'plus' });
-    await until(() => button('Попробовать ещё раз', panel('plus')));
+    expect(root.querySelector('.cab-overview')).toBeNull();
+    expect(root.querySelector('.cab-back').textContent).toBe('ПрофильМои слова');
   });
 });
 
 describe('daily message', () => {
   const linked = { ...USER, telegram: { username: 'ann' } };
-  const settings = () => panel('settings');
 
   it('switches the message and sends the hour with the time zone of the device', async () => {
     store.setAuth({ token: 't', user: linked });
@@ -356,7 +347,7 @@ describe('avatar', () => {
     routes['PATCH /api/profile'] = ({ body }) => ({ avatar: body.avatar, daily: DAILY });
     const nav = document.body.appendChild(document.createElement('div'));
     render(<Rail />, nav);
-    expect(nav.querySelector('[data-tour="account"] .avatar').textContent).toBe('А');
+    expect(nav.querySelector('[data-nav="profile"] .avatar').textContent).toBe('А');
     const dialog = await openPicker();
     const radios = [...dialog.querySelectorAll('input[type="radio"]')];
     expect(radios).toHaveLength(17);
@@ -367,7 +358,7 @@ describe('avatar', () => {
     button('Сохранить', dialog).click();
     await until(() => store.user.value.avatar === 'set:fox');
     expect(called('PATCH', '/api/profile')[0].body).toEqual({ avatar: 'set:fox' });
-    await until(() => root.querySelector('.cab-head svg.avatar__art') && nav.querySelector('[data-tour="account"] svg.avatar__art'));
+    await until(() => root.querySelector('.cab-head svg.avatar__art') && nav.querySelector('[data-nav="profile"] svg.avatar__art'));
     render(null, nav);
   });
 

@@ -1,5 +1,6 @@
 /* Wordroom design tokens (DESIGN.md §2–§7). Components use only these variables.
-   Themes: :root = light; [data-theme="dark"] or system dark when no data-theme is set.
+   Themes: data-theme on <html> is always light or dark («Как в системе» is resolved in lib/theme.js and theme-boot.js).
+   Styles, colours and layouts chosen by the learner are in looks.css.
    Telegram: src/lib/telegram.js overrides --bg --surface --ink --ink-2 --accent --accent-ink
    inline on <html> (inline style beats these rules). */
 
@@ -12,7 +13,7 @@
   --surface: #ffffff;
   --surface-2: #eaeff5;
   --line: #d5dce6;
-  --line-strong: #8a97ab;
+  --line-strong: #8592a7;
   --ink: #14213b;
   --ink-2: #475670;
   --accent: #2251cc;
@@ -40,6 +41,7 @@
   /* overlays */
   --scrim: rgba(8, 14, 28, 0.55);
   --shadow: 0 8px 24px rgba(13, 24, 48, 0.12);
+  --focus-ring: 2px solid var(--accent); /* here, so that a dark place on a light page takes its own accent */
   --hover: rgba(20, 33, 59, 0.05);
   --press: rgba(20, 33, 59, 0.09);
 }
@@ -73,43 +75,9 @@
   --level-c2: #c98563;
   --level-x: #97a1b3;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --focus-ring: 2px solid var(--accent);
   --hover: rgba(232, 237, 246, 0.06);
   --press: rgba(232, 237, 246, 0.11);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    color-scheme: dark;
-    --bg: #0c1322;
-    --surface: #131c2e;
-    --surface-2: #1b2740;
-    --line: #26334d;
-    --line-strong: #5b6b88;
-    --ink: #e8edf6;
-    --ink-2: #a9b5cb;
-    --accent: #7ea0ff;
-    --accent-ink: #0c1322;
-    --accent-soft: #1c2b52;
-    --good: #4cc38a;
-    --good-soft: rgba(76, 195, 138, 0.15);
-    --warn: #f0b941;
-    --warn-fill: #f0b941;
-    --warn-soft: rgba(240, 185, 65, 0.15);
-    --bad: #ff7a70;
-    --bad-soft: rgba(255, 122, 112, 0.15);
-    --night: #070d1b;
-    --night-ink: #e8edf6;
-    --level-a1: #4cc0b2;
-    --level-a2: #5ca7dc;
-    --level-b1: #6f93ff;
-    --level-b2: #8aa2e8;
-    --level-c1: #e08a62;
-    --level-c2: #c98563;
-    --level-x: #97a1b3;
-    --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    --hover: rgba(232, 237, 246, 0.06);
-    --press: rgba(232, 237, 246, 0.11);
-  }
 }
 
 :root {
@@ -163,7 +131,6 @@
 
   /* touch */
   --touch: 44px;
-  --focus-ring: 2px solid var(--accent);
   --focus-offset: 2px;
 
   /* motion (§7) */
@@ -173,13 +140,15 @@
   --t-exit: 140ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   /* layout (§5) */
   --page-max: 960px;
   --rail-w: 248px;
-  --rail-w-compact: 76px;
+  --rail-w-compact: 92px;
   --focus-w: 320px;
   --topbar-h: 56px;
+  --topnav-h: 64px;
   --tabbar-h: 64px;
   --sessionbar-h: 56px;
 
@@ -213,22 +182,4 @@
     --t-flip: 80ms;
     --t-exit: 60ms;
   }
-}
-
-:root[data-palette="light-pop"] {
-  --bg:#f7f5ff; --accent:#6520d5; --accent-soft:#ece1ff; --accent-ink:#fff;
-  --line:#dcd3ee; --ink:#211435; --surface-2:#f3eefc; --good:#007258;
-}
-:root[data-palette="dark-pop"] {
-  --bg:#091525; --surface:#122339; --surface-2:#1a304a;
-  --accent:#4cecd1; --accent-soft:#113f48; --accent-ink:#04212a; --line:#2c455d;
-}
-
-:root {
-  --swatch-cloud: #ddd;
-  --swatch-ink: #142139;
-  --swatch-light: #2251cc;
-  --swatch-dark: #7ea0ff;
-  --swatch-lilac: #8c40ff;
-  --swatch-aurora: #21dac1;
 }

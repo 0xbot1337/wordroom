@@ -1,41 +1,33 @@
-import {CustomMinutes} from '../../components/CustomMinutes.jsx';
-import {planHelp} from '../../study/checkpoint.js';
-// «Настройки» (/settings): name, theme, study plan, retention, direction, voice, onboarding and
-// level test, data (offline, backup, reset). Every change is saved at once through updateSettings.
-import {CourseSwitch} from '../../shell/CourseSwitch.jsx';
+// «Настройки» (/settings): study plan, voice, translations, account and data. Every change is saved at once
+// through updateSettings. Colours and layout have their own page, /settings/look (Look.jsx).
+import { CourseSwitch } from '../../shell/CourseSwitch.jsx';
 import { useEffect, useId, useLayoutEffect, useState } from 'preact/hooks';
-import { Play, Sun, Moon, Monitor, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, ScrollText, ChartColumn } from 'lucide-preact';
+import { Play, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, Palette, KeyRound } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Select, Segmented, Toggle, Dialog, LevelPicker } from '../../components/index.js';
-import { settings, updateSettings, isSignedIn } from '../../lib/store.js';
-import { LEVELS, LEVEL_NAMES, VOICES, DIRECTIONS, countLabel, WORD_FORMS, REVIEW_FORMS } from '../../lib/labels.js';
+import { settings, updateSettings, isSignedIn, progress, reviews as reviewLog } from '../../lib/store.js';
+import { NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, timeModel } from '../../lib/daily-plan.js';
+import { isDue } from '../../lib/srs.js';
+import { LEVELS, LEVEL_NAMES, VOICES, DIRECTIONS, countLabel, WORD_FORMS } from '../../lib/labels.js';
+import { lookOf, lookName } from '../../lib/looks.js';
+import { CountStepper } from '../../components/CountStepper.jsx';
+import { germanCount, GERMAN_STEPS } from '../german/count.js';
 import { deviceVoices, initVoices, playSample, RATES, isPlaying, playingKey, stop, speechAvailable } from '../../lib/speech.js';
 import { navigate } from '../../lib/router.js';
 import { toast } from '../../lib/toast.js';
-import { isTelegram } from '../../lib/telegram.js';
 import { BackupDialog } from '../library/BackupDialog.jsx';
 import { WhatsNewDialog } from '../focus/WhatsNew.jsx';
-import {
-  DAILY_NEW_CHOICES, DAILY_MINUTES_CHOICES, REVIEW_CAP_CHOICES, RETENTION_MIN, RETENTION_MAX, RETENTION_STEP, RESET_WORD,
-  withCurrent, clampRetention, percent, retentionText, dailyEstimate, confirmMatches,
-} from './prefs.js';
+import { RETENTION_MIN, RETENTION_MAX, RETENTION_STEP, RESET_WORD, clampRetention, percent, retentionText, confirmMatches } from './prefs.js';
 import { resetProgress } from './reset.js';
-import { restartTour } from '../guide/tour.js';
 import './settings.css';
-
-const THEME_OPTIONS = [
-  { value: 'system', label: 'Как в системе', icon: Monitor },
-  { value: 'light', label: 'Светлая', icon: Sun },
-  { value: 'dark', label: 'Тёмная', icon: Moon },
-  { value: 'light-pop', label: 'Сирень', icon: Sun },
-  { value: 'dark-pop', label: 'Аврора', icon: Moon },
-];
 
 const rateLabel = (r) => (r === 1 ? 'Обычная' : `${String(r).replace('.', ',')}×`);
 
-function Section({ title, lead, children }) {
+const SHARE_HINT = 'Когда в твоём тексте или в «Моих словах» есть английское слово, которого нет на сайте, мы сохраняем только его написание, без текста и без привязки к тебе.';
+
+function Section({ title, lead, feature, children }) {
   const id = useId();
   return (
-    <section class="set-section" aria-labelledby={`set-${id}`}>
+    <section class="set-section" data-feature={feature} aria-labelledby={`set-${id}`}>
       <div class="set-section__head">
         <h2 id={`set-${id}`} class="set-section__title">{title}</h2>
         {lead && <p class="muted">{lead}</p>}
@@ -188,6 +180,8 @@ function LinkRow({ href, onClick, icon: Icon, title, text }) {
 
 export default function Settings() {
   const s = settings.value;
+  const german = s.course === 'de';
+  const { fresh, reviews } = limitsOf(s);
   const [backupOpen, setBackupOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
   const [newsOpen, setNewsOpen] = useState(false);
@@ -195,7 +189,10 @@ export default function Settings() {
     updateSettings({ onboardingDone: false });
     navigate('/onboarding?step=1');
   };
-  const replayGuide = () => { navigate('/'); restartTour(); };
+  const pace = timeModel(reviewLog.value);
+  // A day with this many new words brings about six reviews for each of them; without new words only what is due counts.
+  const waiting = fresh ? fresh * 6 : [...progress.value.values()].filter((it) => isDue(it)).length;
+  const minutes = Math.round((Math.min(reviews, waiting) * pace.reviewMs + fresh * pace.newMs) / 60_000);
   return (
     <div class="page set-page">
       <header class="page-head">
@@ -205,83 +202,65 @@ export default function Settings() {
         </div>
       </header>
 
-      <Section title="Ты и оформление">
-        <NameField />
-        <div class="field">
-          <span class="field__label">Тема</span>
-          <CourseSwitch/>
-          <Toggle checked={!!s.trilingual} onChange={v=>updateSettings({trilingual:v})} label="Три языка в словаре · RU, EN, DE" />
-          <Segmented label="Тема" options={THEME_OPTIONS} value={s.theme || 'system'} onChange={(v) => updateSettings({ theme: v })} class="set-wrap" />
-          {isTelegram.value && <p class="field__hint">В Telegram цвета берутся из темы Telegram.</p>}
-        </div>
-      </Section>
+      {german ? (
+        <Section title="Занятие немецкого">
+          <LevelPicker label="Уровень" value={s.deLevel || 'A1'} levels={LEVELS} names={LEVEL_NAMES} onChange={(deLevel) => updateSettings({ deLevel })} />
+          <CountStepper label="Слов в занятии" value={germanCount(s)} steps={GERMAN_STEPS} max={200} onChange={(deCount) => updateSettings({ deCount })} />
+        </Section>
+      ) : (
+        <Section title="Занятие дня" lead={minutes ? `Получится около ${countLabel(minutes, ['минуты', 'минут', 'минут'])} в день.` : undefined}>
+          <div class="field" data-feature="level">
+            <span class="field__label">Уровень новых слов</span>
+            <LevelPicker label="Уровень" value={s.level} levels={LEVELS} names={LEVEL_NAMES} onChange={(l) => updateSettings({ level: l })} />
+          </div>
+          <CountStepper feature="new-words" label="Новых слов в день" value={fresh} steps={NEW_STEPS} max={500} onChange={(dailyNew) => updateSettings({ dailyNew })} />
+          <CountStepper feature="reviews" label="Повторений в день" hint="Если слов к повторению больше, остальные перейдут на следующий день." value={reviews} steps={REVIEW_STEPS} all={ALL_REVIEWS} onChange={(dailyReviews) => updateSettings({ dailyReviews })} />
+          <details class="set-more" data-feature="cards">
+            <summary>Карточки и запоминание</summary>
+            <div class="stack">
+              <Field label="Направление карточек" hint="В какую сторону показывать карточки на повторении.">
+                <Select value={s.direction || 'en-ru'} onChange={(v) => updateSettings({ direction: v })} options={Object.entries(DIRECTIONS).map(([value, label]) => ({ value, label }))} />
+              </Field>
+              <RetentionField />
+            </div>
+          </details>
+        </Section>
+      )}
 
-      {s.course==='de'?<Section title="План немецкого">
-        <LevelPicker label="Уровень" value={s.deLevel||'A1'} levels={LEVELS} names={LEVEL_NAMES} onChange={deLevel=>updateSettings({deLevel})}/>
-        <Field label="План на день"><Select value={s.deCount?'n'+s.deCount:'m'+(s.deMinutes||5)} onChange={v=>updateSettings(v.startsWith('n')?{deCount:Number(v.slice(1))}:{deMinutes:Number(v.slice(1)),deCount:0})} options={[...withCurrent(DAILY_MINUTES_CHOICES,s.deMinutes||5).map(n=>({value:'m'+n,label:n+' мин'})),...[10,20,30,40,50].map(n=>({value:'n'+n,label:n+' слов'}))]}/></Field>
-        <CustomMinutes choices={DAILY_MINUTES_CHOICES} active={!s.deCount} value={s.deMinutes||5} onChange={deMinutes=>updateSettings({deMinutes,deCount:0})}/>
-        <a href="#/de/learn">К немецкому занятию</a>
-      </Section>:<Section title="План занятий" lead={`${countLabel(s.dailyNew, WORD_FORMS)} и до ${countLabel(s.dailyReviewMax, REVIEW_FORMS)}, ${dailyEstimate(s.dailyNew, s.dailyReviewMax)}.`}>
-        <div class="field">
-          <span class="field__label">Уровень</span>
-          <LevelPicker label="Уровень" value={s.level} levels={LEVELS} names={LEVEL_NAMES} onChange={(l) => updateSettings({ level: l })} />
-          <p class="field__hint">Из этого уровня берутся новые слова. Сомневаешься — пройди тест уровня.</p>
-        </div>
-        <div class="set-grid">
-          <small class="muted">{planHelp}</small>
-          <Field label="Новых слов в день">
-            <Select value={String(s.dailyNew)} onChange={(v) => updateSettings({ dailyNew: Number(v) })} options={withCurrent(DAILY_NEW_CHOICES, s.dailyNew).map((n) => ({ value: String(n), label: String(n) }))} />
-          </Field>
-          <Field label="Повторений в день, не больше" hint="Остальные перейдут на следующий день.">
-            <Select value={String(s.dailyReviewMax)} onChange={(v) => updateSettings({ dailyReviewMax: Number(v) })} options={withCurrent(REVIEW_CAP_CHOICES, s.dailyReviewMax).map((n) => ({ value: String(n), label: String(n) }))} />
-          </Field>
-        </div>
-        <Field label="Длительность занятия дня" hint="Столько времени «Занятие дня» подберёт по умолчанию. Перед стартом можно изменить.">
-          <Select
-            value={String(s.dailyMinutes ?? 15)}
-            onChange={(v) => updateSettings({ dailyMinutes: Number(v) })}
-            options={withCurrent(DAILY_MINUTES_CHOICES, s.dailyMinutes ?? 15).map((n) => ({ value: String(n), label: `${n} мин` }))}
-          />
-        </Field>
-        <CustomMinutes choices={DAILY_MINUTES_CHOICES} value={s.dailyMinutes??15} onChange={dailyMinutes=>updateSettings({dailyMinutes})}/>
-        <Field label="Направление карточек" hint="В какую сторону показывать карточки на повторении.">
-          <Select value={s.direction || 'en-ru'} onChange={(v) => updateSettings({ direction: v })} options={Object.entries(DIRECTIONS).map(([value, label]) => ({ value, label }))} />
-        </Field>
-        <RetentionField />
-      </Section>}
-
-      <Section title="Озвучка">
+      <Section title="Озвучка" feature="voice">
         <VoiceSection />
       </Section>
 
-      <Section title="Переводы и подсказки">
+      <Section title="Переводы и подсказки" feature="translations">
         <Toggle
           checked={s.showTranslations === true}
           onChange={(v) => updateSettings({ showTranslations: v })}
           label="Показывать переводы сразу"
-          hint="По умолчанию переводы скрыты: пока ты вспоминаешь значение по-английски, мозг учится думать на английском. Нажми на скрытый перевод, чтобы проверить себя."
+          hint="По умолчанию переводы скрыты: сначала вспомни значение, потом нажми на размытое место."
         />
+        <Toggle checked={!!s.trilingual} onChange={(v) => updateSettings({ trilingual: v })} label="Три языка в словаре" hint="Рядом с русским переводом появится немецкий." />
         <Toggle
           checked={s.shareWords !== false}
           onChange={(v) => updateSettings({ shareWords: v })}
           label="Помогать пополнять словарь"
-          hint="Когда в твоём тексте или в «Моих словах» есть английское слово, которого нет на сайте, мы сохраняем только его написание, без текста и без привязки к тебе."
+          hint={SHARE_HINT}
         />
-        <LinkRow onClick={replayGuide} icon={Compass} title="Показать гайд заново" text="Короткий тур по главным разделам. Полный гайд всегда есть в меню." />
       </Section>
 
-      <Section title="Знакомство и уровень">
-        <LinkRow href={s.course==="de"?"#/de/test":"#/placement"} icon={ClipboardCheck} title="Пройти тест уровня заново" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Покажет, какой уровень тебе подходит.'} />
+      <Section title="Профиль и помощь">
+        <NameField />
+        <div class="field" data-feature="course">
+          <span class="field__label">Язык курса</span>
+          <div class="row"><CourseSwitch /></div>
+        </div>
+        <LinkRow href="#/settings/look" icon={Palette} title="Оформление" text={lookName(lookOf(s))} />
+        {isSignedIn.value && <LinkRow href="#/account?tab=settings" icon={KeyRound} title="Вход и пароль" text="Почта, пароль, Google, Telegram и удаление аккаунта." />}
+        <LinkRow href={german ? '#/de/test' : '#/placement'} icon={ClipboardCheck} title="Тест уровня" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Займёт около трёх минут.'} />
         <LinkRow onClick={restartOnboarding} icon={Compass} title="Пройти знакомство заново" text="Снова выбрать уровень и цель на день. Прогресс не пропадёт." />
-        <LinkRow onClick={() => setNewsOpen(true)} icon={Sparkles} title="Что нового в Wordroom 2" />
+        <LinkRow onClick={() => setNewsOpen(true)} icon={Sparkles} title="Что нового" />
       </Section>
 
-      <Section title="О приложении">
-        <LinkRow href={s.course==="de"?"#/de/stats":"#/stats"} icon={ChartColumn} title="Статистика" text="Повторения по дням, серия и выученные слова." />
-        <LinkRow href="#/sources" icon={ScrollText} title="Источники и лицензии" text="Откуда взяты слова, примеры, озвучка и картинки." />
-      </Section>
-
-      <Section title="Данные">
+      <Section title="Данные" feature="data">
         <LinkRow href="#/settings/offline" icon={CloudDownload} title="Офлайн-режим" text="Скачать уровни и озвучку, чтобы учить без интернета." />
         <LinkRow onClick={() => setBackupOpen(true)} icon={Download} title="Резервная копия" text="Скачать прогресс в файл или загрузить его из файла." />
         <div class="set-danger">

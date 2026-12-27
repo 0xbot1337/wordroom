@@ -1,5 +1,6 @@
 // Numbers of the cabinet (/account). Pure: everything is counted from the learner's own progress, review log
 // and theory, the same way as «Статистика» does it.
+import { limitsOf } from '../../lib/daily-plan.js';
 import { addDays, dayKey, dayStart } from '../../lib/date.js';
 import { isDue } from '../../lib/srs.js';
 import { longestRun, reviewsByDay, reviewTotals, visibleStreak } from '../learn/plan.js';
@@ -39,14 +40,14 @@ export function activity(log, daily, now = new Date()) {
   };
 }
 
-/** State of today's lesson: { met, minutes, goal, newDone, reviewsDone, started }. */
+/** State of today's lesson: { met, minutes, goal: new words a day, newDone, reviewsDone, started }. */
 export function todayState(daily, settings, now = new Date()) {
   const d = daily?.date === dayKey(now) ? daily : {};
   const started = Boolean(d.newDone || d.reviewsDone || d.minutes);
   return {
     met: Boolean(d.lessonDone),
     minutes: Math.round(d.minutes ?? 0),
-    goal: Math.max(1, Number(settings?.dailyMinutes) || 15),
+    goal: limitsOf(settings).fresh,
     newDone: d.newDone ?? 0,
     reviewsDone: d.reviewsDone ?? 0,
     started,

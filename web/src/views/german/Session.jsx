@@ -1,3 +1,4 @@
+import { germanCount } from './count.js';
 import { useEffect, useState, useRef, useLayoutEffect } from 'preact/hooks';
 import { german, updateGerman, settings, updateSettings, user } from '../../lib/store.js';
 import { Rating, applyRating, isDue } from '../../lib/srs.js';
@@ -129,7 +130,7 @@ function prepare(state, mode, index) {
 
 function startRun(mode, index, level, selection) {
   const s = settings.peek();
-  const count = (mode === 'daily' && s.deCount) || (s.deMinutes || 5) * 2;
+  const count = mode === 'daily' ? germanCount(s) : Math.min(20, germanCount(s));
   const progress = german.peek();
   const words = selection || plan(index.words, progress, level, count, mode);
   const ids = [...new Set(words.map(w => w.id))].filter(id => index.byId.has(id));

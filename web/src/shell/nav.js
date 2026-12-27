@@ -1,100 +1,79 @@
-// Navigation items (DESIGN.md §5, spec/v3-plan.md §3).
+// Navigation (DESIGN.md §5): five hubs, the same on every layout and screen. The sections of a hub are shown in
+// the side rail under it, or as a bar on top of the page (SectionNav). The German course has the same hubs.
 import {
-  House, CalendarCheck, Dumbbell, BookOpen, Waypoints, Blocks, Image, Gauge,
-  CircleUser, Settings, ChartColumn, ScrollText, Ear, Ellipsis, Combine, BookText,
-  MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target,
+  House, Dumbbell, BookOpen, BookOpenText, Waypoints, Blocks, Image, Gauge, CircleUser, Settings, ChartColumn, ScrollText, Ear,
+  Combine, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
 } from 'lucide-preact';
 
-/** Rail, top group. `name` = route name used for preloading. `section` = rail group heading. */
-export const MAIN_NAV = [
-  { path: '/', label: 'Сегодня', icon: House, name: 'today', section: 'study' },
-  { path: '/learn', label: 'Занятие дня', short: 'Занятие', icon: CalendarCheck, name: 'learn', match: ['/learn', '/review'], section: 'study' },
-  { path: '/practice', label: 'Упражнения', icon: Dumbbell, name: 'practice', section: 'study' },
-  { path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', match: ['/library', '/word'], section: 'material' },
-  { path: '/map', label: 'Карта слов', short: 'Карта', icon: Waypoints, name: 'map', section: 'tools' },
-  { path: '/phrasal', label: 'Фразовые глаголы', short: 'Фразовые', icon: Blocks, name: 'phrasal', section: 'material' },
-  { path: '/images', label: 'С картинок', icon: Image, name: 'images', section: 'material' },
-  { path: '/placement', label: 'Тест уровня', icon: Gauge, name: 'placement', section: 'tools' },
-  { path: '/collocations', label: 'Коллокации', icon: Combine, name: 'collocations', section: 'material' },
-  { path: '/prepositions', label: 'Слова с предлогами', short: 'Предлоги', icon: Link2, name: 'prepositions', section: 'material' },
-  { path: '/grammar', label: 'Грамматика', icon: BookText, name: 'grammar', section: 'material' },
-  { path: '/speaking', label: 'Разговор', icon: MessagesSquare, name: 'speaking', section: 'material' },
+/** Every section: path, icon and one line about it for the hub pages and the guide. `match`: other addresses of the section. */
+const SECTION = {
+  practice: { path: '/practice', label: 'Упражнения', icon: Dumbbell, text: 'Карточки, выбор ответа, написание слов и предложения' },
+  grammar: { path: '/grammar', label: 'Грамматика', icon: BookText, text: 'Короткие шаги от A1 до C2 и все уроки по темам' },
+  reading: { path: '/reading', label: 'Чтение', icon: BookOpenText, text: 'Тексты с вопросами и твой собственный текст' },
+  listening: { path: '/listening', label: 'Аудирование', icon: Ear, text: 'Слова и фразы на слух, диктант' },
+  speaking: { path: '/speaking', label: 'Разговор', icon: MessagesSquare, text: 'Темы, вопросы, полезные фразы и диалоги' },
+  coach: { path: '/coach', label: 'Мои ошибки', icon: Target, text: 'Слабые слова и темы, в которых были ошибки' },
+  library: { path: '/library', label: 'Слова', icon: BookOpen, match: ['/library', '/word'], text: 'Поиск, уровни, избранное и свои слова' },
+  folders: { path: '/folders', label: 'Подборки', icon: FolderOpen, text: 'Списки слов по темам, свои и чужие' },
+  collocations: { path: '/collocations', label: 'Коллокации', icon: Combine, text: 'Какие слова ставят вместе' },
+  prepositions: { path: '/prepositions', label: 'Предлоги', icon: Link2, text: 'Слова, за которыми идёт свой предлог' },
+  phrasal: { path: '/phrasal', label: 'Фразовые глаголы', icon: Blocks, text: 'Глагол с частицей и новым значением' },
+  images: { path: '/images', label: 'С картинок', icon: Image, text: 'Слова по иллюстрациям, без перевода' },
+  map: { path: '/map', label: 'Карта слов', icon: Waypoints, text: 'Как слова связаны между собой' },
+  account: { path: '/account', label: 'Обзор', icon: CircleUser, text: 'Серия дней, слова и достижения' },
+  stats: { path: '/stats', label: 'Статистика', icon: ChartColumn, text: 'Повторения по дням, память и уровни' },
+  settings: { path: '/settings', label: 'Настройки', icon: Settings, exact: true, match: ['/settings', '/settings/offline'], text: 'Слова в день, озвучка, переводы и данные' },
+  look: { path: '/settings/look', label: 'Оформление', icon: Palette, text: 'Стиль, цвет, тема и расположение меню' },
+  placement: { path: '/placement', label: 'Тест уровня', icon: Gauge, text: 'Узнать уровень и размер словаря' },
+  plus: { path: '/plus', label: 'Подписка', icon: Ticket, text: 'Срок, промокод и оплата' },
+  guide: { path: '/guide', label: 'Гайд', icon: Compass, text: 'Все функции сайта и где их найти' },
+  sources: { path: '/sources', label: 'Источники', icon: ScrollText, text: 'Откуда взяты слова, тексты и картинки' },
+};
+for (const [name, item] of Object.entries(SECTION)) item.name = name;
+export { SECTION };
+
+const pick = (...names) => names.map((n) => SECTION[n]);
+const de = (name, id, label, text) => ({ ...SECTION[name], path: `/de/${id}`, match: undefined, name: `de-${id}`, ...(label && { label }), ...(text && { text }) });
+
+const profileItems = (stats, test) => [SECTION.account, stats, SECTION.settings, SECTION.look, test, SECTION.plus, SECTION.guide, SECTION.sources];
+const PROFILE_PATHS = ['/partner', '/admin', '/reset', '/verify', '/onboarding'];
+
+/** The five hubs. `path`: where the menu item leads. `match`: pages of the hub that are not in `items`. */
+export const HUBS = [
+  { id: 'today', path: '/', label: 'Сегодня', icon: House, name: 'today', match: ['/learn', '/review', '/path'], items: [] },
+  { id: 'study', path: '/study', label: 'Учиться', icon: Shapes, name: 'study', items: pick('practice', 'grammar', 'reading', 'listening', 'speaking', 'coach') },
+  { id: 'words', path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', items: pick('library', 'folders', 'collocations', 'prepositions', 'phrasal', 'images', 'map') },
+  { id: 'exams', path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', items: [] },
+  { id: 'profile', path: '/account', label: 'Профиль', icon: CircleUser, name: 'account', match: PROFILE_PATHS, items: profileItems(SECTION.stats, SECTION.placement) },
 ];
 
-const BY_NAME = Object.fromEntries(MAIN_NAV.map((item) => [item.name, item]));
-
-const FOLDERS={path:'/folders',label:'Подборки',icon:FolderOpen,name:'folders',section:'material'};
-const READING = {path:'/reading',label:'Чтение',icon:BookOpen,name:'reading',section:'study'};
-const EXAMS = { path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', section: 'study' };
-export const LISTENING = { path: '/listening', label: 'Аудирование', icon: Ear, name: 'listening', section: 'study' };
-const COACH = { path: '/coach', label: 'Мои тренировки', short: 'Тренировки', icon: Target, name: 'coach', section: 'study' };
-const STATS = { path: '/stats', label: 'Статистика', icon: ChartColumn, name: 'stats' };
-const GUIDE = { path: '/guide', label: 'Гайд', icon: Compass, name: 'guide' };
-const SOURCES = { path: '/sources', label: 'Источники и лицензии', icon: ScrollText, name: 'sources' };
-const ACCOUNT = { path: '/account', label: 'Профиль', icon: CircleUser, name: 'account' };
-const PLUS = { path: '/plus', label: 'Подписка', icon: Ticket, name: 'plus' };
-const SETTINGS = { path: '/settings', label: 'Настройки', icon: Settings, name: 'settings' };
-
-/** Rail group headings (shown on wide rails only). */
-export const NAV_SECTIONS = { study: 'Учёба', material: 'Материалы', tools: 'Инструменты' };
-
-/** Rail, top group, in display order. */
-export const RAIL_NAV = [
-  BY_NAME.today, BY_NAME.learn, BY_NAME.practice, COACH, READING, LISTENING, EXAMS,
-  BY_NAME.library, FOLDERS, BY_NAME.collocations, BY_NAME.prepositions, BY_NAME.phrasal, BY_NAME.grammar, BY_NAME.speaking, BY_NAME.images,
-  BY_NAME.map, BY_NAME.placement,
+export const GERMAN_HUBS = [
+  { ...HUBS[0], path: '/de', name: 'german', match: ['/de/learn'] },
+  {
+    ...HUBS[1],
+    items: [de('practice', 'practice'), de('grammar', 'grammar', null, 'Артикли, множественное число и правила'), de('reading', 'read'), de('listening', 'listen'), de('speaking', 'dialog', 'Диалоги', 'Реплики по ролям с проверкой')],
+  },
+  {
+    ...HUBS[2],
+    path: '/de/dictionary',
+    name: 'de-dictionary',
+    items: [de('library', 'dictionary'), de('collocations', 'phrases', 'Выражения', 'Готовые фразы с примерами'), { ...SECTION.folders, path: '/folders?course=de', match: ['/folders'] }],
+  },
+  { ...HUBS[4], items: profileItems(de('stats', 'stats'), de('placement', 'test')) },
 ];
 
-/** Rail, bottom group. Sources stay reachable on every layout (licence attribution). */
-export const BOTTOM_NAV = [STATS, GUIDE, ACCOUNT, PLUS, SETTINGS, SOURCES];
+const under = (path, prefix) => path === prefix || path.startsWith(`${prefix}/`);
 
-/** Phone tab bar: four links + «Ещё». */
-export const TAB_NAV = [
-  BY_NAME.today,
-  { ...BY_NAME.learn, label: 'Занятие' },
-  BY_NAME.library,
-  BY_NAME.grammar,
-];
-
-export const MORE_ICON = Ellipsis;
-
-/** Phone «Ещё» sheet: everything not in the tab bar. */
-export const MORE_NAV = [
-  BY_NAME.practice, COACH,
-  READING, LISTENING, EXAMS, FOLDERS,
-  BY_NAME.collocations,
-  BY_NAME.prepositions,
-  BY_NAME.phrasal,
-  BY_NAME.speaking,
-  BY_NAME.images,
-  BY_NAME.map,
-  BY_NAME.placement,
-  STATS,
-  GUIDE,
-  ACCOUNT,
-  PLUS,
-  SETTINGS,
-  SOURCES,
-];
-
-/** Heading of the trailing group of items without a section (stats, guide, profile…). */
-export const OTHER_SECTION_LABEL = 'Приложение';
-
-/** Groups consecutive items by `section`: [{ key, label, items }]. Items without a section share one group. */
-export function groupBySection(items, otherLabel = null) {
-  const groups = [];
-  for (const item of items) {
-    const key = item.section ?? '';
-    const last = groups[groups.length - 1];
-    if (last && last.key === key) last.items.push(item);
-    else groups.push({ key, label: key ? NAV_SECTIONS[key] : otherLabel, items: [item] });
-  }
-  return groups;
-}
-
-/** Is a nav item active for the current path? */
+/** Is a section open at this path? */
 export function itemActive(item, path) {
   const prefixes = item.match ?? [item.path];
-  if (item.path === '/'||item.path==='/de') return path === item.path;
-  return prefixes.some((p) => path === p || path.startsWith(`${p}/`));
+  return prefixes.some((p) => (item.exact ? path === p : under(path, p)));
 }
+
+/** Is a hub open: its own page, one of its sections, or another page that belongs to it. */
+export function hubActive(hub, path) {
+  return path === hub.path || (hub.path !== '/' && hub.path !== '/de' && under(path, hub.path))
+    || (hub.match ?? []).some((p) => under(path, p)) || hub.items.some((i) => itemActive(i, path));
+}
+
+export const hubOf = (path, hubs = HUBS) => hubs.find((h) => hubActive(h, path)) ?? null;

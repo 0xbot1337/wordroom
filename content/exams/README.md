@@ -47,7 +47,21 @@ Common: `id` (unique in the file), `q`, `why` (Russian explanation of the answer
 A listening passage has `audio`: `[{ "who": "Woman", "voice": "f", "text": "…" }]` (voice `f` or `m`, one entry per turn or paragraph). The site
 reads it with device voices and shows the text only after the answers. `text` / `table` beside `audio` are visible (a form, notes, options).
 
+### Diagrams, sources, answers of several levels
+- A passage may have `chart` (one object or a list), drawn by the site:
+  - `{ "kind": "line" | "bar" | "stacked", "title": "…", "unit": "%" or "million tonnes", "x": ["1990", "2000"], "series": [{ "name": "Car", "values": [40, 52] }], "max": 100 }`
+    (`max` is optional; 1–6 series; at most 24 bars; numbers ≥ 0).
+  - `{ "kind": "pie", "title": "…", "unit": "%", "pies": [{ "title": "1990", "slices": [{ "name": "Coal", "value": 38 }] }] }` (percent adds up to 100, the same names in every pie).
+  - `{ "kind": "process", "title": "…", "cycle": false, "steps": [{ "name": "Harvesting", "text": "ripe olives are picked by hand" }] }` (4–12 steps).
+  - `{ "kind": "map", "title": "…", "plans": [{ "title": "1990", "w": 100, "h": 70, "shapes": [{ "kind": "building", "x": 5, "y": 8, "w": 22, "h": 14, "name": "School" }] }] }`
+    (`kind`: building, road, path, water, green, area; drawn in the order of the list; north is up; shapes stay inside w × h).
+- `source: { "title": "World Bank, World Development Indicators", "url": "https://…", "licence": "CC BY 4.0" }` for texts and data taken from an open source; `more: [{ "title": "…", "url": "…" }]` for the other pages used. Link to a page people can read, not to an API.
+- `essay` and `speak` may have `models: [{ "band": "5–5.5", "text": "…", "note": "…" }]`, 2–4 answers from the weakest to the strongest; `note` says in Russian what
+  gives this band and what to improve. `model` is still required and equals the text of one of them. `useful: [{ "en": "…", "ru": "…" }]`: phrases of the topic.
+
 ## bank/<id>.json
+Several authors of one topic write `bank/<topic>--1.json`, `bank/<topic>--2.json` (id = file name) with different set ids.
+
 `{ "id": "a5", "exam": "ct", "sets": [{ "id": "exam-1-1", "exam": true, … }] }`: sets that look exactly like the exam (same as `sets` of a topic).
 They are added to the topic when published. «Как на настоящем ЦТ» in the practice runs only them, and a random variant is put together from
 them when `exam.json` has `"variant": { "minutes": 120, "scale": [[0, 0], [62, 100]] }` (counts and points come from `structure`).

@@ -76,15 +76,14 @@ function RealExam({ exam, topic, sets }) {
   const done = sets.filter((s) => setResult(theory.value, exam.id, topic.id, s.id)).length;
   const next = sets.find((s) => !setResult(theory.value, exam.id, topic.id, s.id));
   const name = exam.short ?? 'экзамене';
-  const choice = sets[0].items.every((i) => i.type === 'choice');
-  const error = sets[0].items.every((i) => i.type === 'error');
+  const all = (type) => sets[0].items.every((i) => i.type === type);
+  const what = all('speak') ? 'Ответь вслух, потом сравни себя с образцами трёх уровней.'
+    : all('essay') ? 'Напиши свой ответ, потом сравни его с образцами трёх уровней.'
+      : `${all('choice') ? 'Все задания с вариантами ответа' : all('error') ? 'Предложения из пяти частей, ошибка в одной' : 'Ответ вписываешь сам, без вариантов'}, в том же виде, что в тесте.`;
   return (
     <Card class="exm-real" padding="l">
       <h2 class="exm-real__title"><GraduationCap aria-hidden="true" /> Как на настоящем {name}</h2>
-      <p>
-        {choice ? 'Все задания с вариантами ответа, ' : error ? 'Предложения из пяти частей, ошибка в одной, ' : 'Ответ вписываешь сам, без вариантов, '}
-        в том же виде, что в тесте. В базе {countLabel(count(sets), TASKS)}.
-      </p>
+      <p>{what} В базе {countLabel(count(sets), TASKS)}.</p>
       <ProgressBar value={done} max={sets.length} size="s" tone="good" label="Пройдено наборов в формате экзамена" valueText={`${done} из ${sets.length}`} />
       <p class="muted">Наборы: {done} из {sets.length}</p>
       <div class="exm-buttons">

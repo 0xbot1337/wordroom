@@ -9,6 +9,13 @@ import { BarChart } from '../stats/BarChart.jsx';
 import { ExamMistakes, GrammarRouteBlock, SinceLesson } from './StudentProgress.jsx';
 import { StudentWordList } from './StudentWordList.jsx';
 
+/** The two numbers of the lesson; null: the student has never changed the number. */
+export function planText({ dailyNew = null, dailyReviews = null } = {}) {
+  const fresh = dailyNew === 0 ? 'без новых слов' : dailyNew && countLabel(dailyNew, ['новое слово', 'новых слова', 'новых слов']);
+  const reviews = dailyReviews === 0 ? 'без повторений' : dailyReviews >= 1000 ? 'все повторения' : dailyReviews && `до ${countLabel(dailyReviews, ['повторения', 'повторений', 'повторений'])}`;
+  return [fresh, reviews].filter(Boolean).join(', ') || 'По умолчанию';
+}
+
 const PARTS = { ...COLLECTIONS, custom: 'Свои слова', de: 'Немецкий курс' };
 const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
 const percent = (ok, total) => (total ? `${Math.round((ok / total) * 100)}%` : '');
@@ -67,7 +74,7 @@ export function StudentOverview({ data, weak, picked, onToggle }) {
     ['Уровень', data.level ?? 'Не выбран'],
     ['Тест уровня', placement ? `${placement.level}${placement.vocab ? `, около ${countLabel(placement.vocab, ['слова', 'слов', 'слов'])}` : ''}` : 'Не пройден'],
     ['Цель', goals[goal.id] ?? 'Не выбрана'],
-    ['План на день', [goal.minutes && `${formatNumber(goal.minutes)} мин`, goal.dailyNew && `до ${goal.dailyNew} новых`].filter(Boolean).join(', ') || 'По умолчанию'],
+    ['План на день', planText(goal)],
   ];
   const bars = days.map((d) => {
     const date = parseDay(d.date);

@@ -4,7 +4,8 @@
 //   node pipeline/src/exam-bank.js check a5-1       format, counts, repeats
 //   node pipeline/src/exam-bank.js blind a5-1       the questions without the key, for an independent solver
 //   node pipeline/src/exam-bank.js compare a5-1     the solver's answers (<part>.solved.json) against the key
-//   node pipeline/src/exam-bank.js build            all drafts -> content/exams/ct/bank
+//   node pipeline/src/exam-bank.js build            all drafts -> content/exams/ct/bank and the full variants in tests
+// Parts 5–6 feed the full variants first (VARIANTS): a variant is made only of tasks that the training never shows.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +32,7 @@ export const TOPICS = {
 const PER_PART = 40;
 const PART = /^([ab]\d+(?:-[ab]\d+)?-\d+)\.json$/;
 const LEVELS = ['easy', 'medium', 'hard'];
+const VARIANTS = { parts: [5, 6], count: 8, first: 4 }; // «Вариант 4» … «Вариант 11»
 const ARTICLES = ['a', 'an', 'the', '–'];
 const PREPOSITIONS = new Set(`about above across after against along among around at away back before behind below beneath beside besides between beyond by
   despite down during except for forward from in inside into like near of off on onto opposite out outside over past round since than through
@@ -52,6 +54,7 @@ function published() {
   const seen = new Map();
   for (const dir of ['topics', 'tests']) {
     for (const f of readdirSync(join(CT, dir))) {
+      if (dir === 'tests' && Number(/\d+/.exec(f)?.[0]) >= VARIANTS.first) continue; // built from these same drafts
       const j = read(join(CT, dir, f));
       for (const g of [...(j.sets ?? []), ...(j.sections ?? [])]) {
         for (const p of Object.values(g.passages ?? {})) if (p.title) seen.set(`t:${norm(p.title)}`, `${f} ${g.id ?? g.title}`);
@@ -207,10 +210,80 @@ function compare(part) {
   return `${same} of ${total} agree\n${out.join('\n')}`;
 }
 
+/**
+ * Full variants of 40 tasks out of the drafts: { variants: [{ topic: [{ g, i }] }], used: Map(`part:group` -> Set(items)) }.
+ * `drafts`: { topic: [{ part, k, g }] }, every group of the parts for variants. Texts and the ten sentences of B9–B18 go whole;
+ * single tasks come from different sets, of different levels, without the same answer twice in a variant.
+ */
+export function pickVariants(drafts, structure, count = VARIANTS.count) {
+  const used = new Map();
+  const take = (src, i) => { const key = `${src.part}:${src.k}`; if (!used.has(key)) used.set(key, new Set()); used.get(key).add(i); return { ...src, i }; };
+  const free = (src, i) => !used.get(`${src.part}:${src.k}`)?.has(i);
+  const variants = Array.from({ length: count }, () => ({}));
+  for (const { topic, count: need } of structure) {
+    const groups = drafts[topic] ?? [];
+    const whole = TOPICS[topic].text || need === TOPICS[topic].size;
+    variants.forEach((variant, v) => {
+      if (whole) {
+        const src = groups[v];
+        if (!src) throw new Error(`${topic}: no group for variant ${v + 1}`);
+        variant[topic] = src.g.items.map((_, i) => take(src, i));
+        return;
+      }
+      const list = []; const answers = new Set();
+      const keyOf = (it) => (it.answers?.[0] ?? it.right ?? String(it.bad)).toLowerCase();
+      for (let slot = 0; slot < need; slot += 1) {
+        const want = LEVELS[(v + slot) % LEVELS.length];
+        const all = groups.flatMap((_, d) => { const src = groups[(v + slot + d) % groups.length]; return src.g.items.map((it, i) => ({ src, it, i })); })
+          .filter((x) => free(x.src, x.i) && !list.some((y) => y.k === x.src.k && y.part === x.src.part));
+        const fresh = all.filter((x) => !answers.has(keyOf(x.it)));
+        const best = fresh.find((x) => x.it.level === want) ?? fresh[0] ?? all[0];
+        if (!best) throw new Error(`${topic}: not enough tasks for variant ${v + 1}`);
+        answers.add(keyOf(best.it));
+        list.push(take(best.src, best.i));
+      }
+      variant[topic] = list;
+    });
+  }
+  return { variants, used };
+}
+
+/** A variant in the format of content/exams/ct/tests. */
+function testOf(variant, no, structure, scale) {
+  let a = 0; let b = 0;
+  const sections = structure.map(({ tasks, topic, points }) => {
+    const spec = TOPICS[topic]; const picked = variant[topic];
+    const items = picked.map((x, i) => {
+      const n = spec.type === 'write' ? `B${b += 1}` : `A${a += 1}`;
+      const { id, ...it } = itemOf(x.g.items[x.i], i, `test-${no}-${n.toLowerCase()}`, topic, spec);
+      return { id: n.toLowerCase(), no: n, points, ...it, ...(spec.text ? { passage: 'p1' } : {}) };
+    });
+    const { title, text } = picked[0].g;
+    return { title: tasks, topic, instruction: spec.instruction, ...(spec.text ? { passages: { p1: { title, text } } } : {}), items };
+  });
+  return { id: `test-${no}`, exam: 'ct', title: `Вариант ${no}`, summary: '40 новых заданий в формате ЦЭ / ЦТ. В тренировках их нет.', minutes: 120, sections, scale };
+}
+
 function build(log = console.log) {
   const dir = join(CT, 'bank'); mkdirSync(dir, { recursive: true });
   const parts = readdirSync(DRAFTS).map((f) => PART.exec(f)?.[1]).filter(Boolean)
     .sort((a, b) => topicOf(a).localeCompare(topicOf(b)) || Number(a.split('-').at(-1)) - Number(b.split('-').at(-1)));
+  const exam = read(join(CT, 'exam.json'));
+  const drafts = {};
+  for (const topic of Object.keys(TOPICS)) drafts[topic] = VARIANTS.parts.flatMap((n) => {
+    const r = checkDraft(`${topic}-${n}`);
+    if (r.errors.length) throw new Error(`${topic}-${n}: ${r.errors[0]}`);
+    // Half of the variants from each part, so both are left with even numbers of texts.
+    return r.groups.map((g, k) => ({ part: `${topic}-${n}`, k, g }));
+  });
+  for (const topic of Object.keys(TOPICS)) drafts[topic].sort((x, y) => (TOPICS[topic].text ? Math.floor(x.k / 4) - Math.floor(y.k / 4) : 0));
+  const { variants, used } = pickVariants(drafts, exam.structure);
+  const { scale } = read(join(CT, 'tests', 'test-1.json'));
+  variants.forEach((v, i) => {
+    const no = VARIANTS.first + i;
+    writeFileSync(join(CT, 'tests', `test-${no}.json`), `${JSON.stringify(testOf(v, no, exam.structure, scale), null, 1)}\n`);
+  });
+  log(`✓ variants ${VARIANTS.first}–${VARIANTS.first + variants.length - 1}`);
   for (const [topic, spec] of Object.entries(TOPICS)) {
     const sets = [];
     for (const part of parts.filter((p) => topicOf(p) === topic)) {
@@ -218,8 +291,9 @@ function build(log = console.log) {
       if (r.errors.length) { log(`✗ ${part}: ${r.errors[0]} (+${r.errors.length - 1})`); continue; }
       const n = part.split('-').at(-1);
       const step = spec.text ? 2 : 1; // two texts make a set, like ten sentences
-      for (let k = 0; k < r.groups.length; k += step) {
-        const chunk = r.groups.slice(k, k + step); const id = `exam-${n}-${k / step + 1}`;
+      const left = r.groups.map((g, k) => ({ ...g, items: g.items.filter((_, i) => !used.get(`${part}:${k}`)?.has(i)) })).filter((g) => g.items.length);
+      for (let k = 0; k < left.length; k += step) {
+        const chunk = left.slice(k, k + step); const id = `exam-${n}-${k / step + 1}`;
         const passages = spec.text ? Object.fromEntries(chunk.map((g, i) => [`p${i + 1}`, { title: g.title, text: g.text }])) : undefined;
         const items = chunk.flatMap((g, gi) => g.items.map((it, i) => ({ ...itemOf(it, i, `${id}-${gi * spec.size + i + 1}`, topic, spec), ...(spec.text ? { passage: `p${gi + 1}` } : {}) })));
         sets.push({ id, title: '', exam: true, instruction: spec.instruction, ...(passages ? { passages } : {}), items, name: chunk.map((g) => g.title).join(' · ') });

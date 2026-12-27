@@ -113,7 +113,7 @@ function SentenceListenInner({ item, s, options, mode, onAnswer, onNext, onDetai
         onNext={onNext}
         onDetails={onDetails}
         label="Впиши слово, которое услышал"
-        placeholder="Слово из предложения"
+        placeholder="Слово"
         allowHint={allowHint}
         elapsed={elapsed}
         after={

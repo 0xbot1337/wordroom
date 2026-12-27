@@ -10,6 +10,7 @@
 // comes back 3–5 cards later as an unrated relearning card.
 // Never two consecutive cards of the same word (unless nothing else is left).
 import { isDue, retrievability, mapAnswer } from './srs.js';
+import { limitsOf } from './daily-plan.js';
 
 export const NEW_STEPS = ['intro', 'recognition', 'listening', 'recall'];
 export const REQUEUE_GAP = [3, 5];
@@ -61,7 +62,7 @@ export function estimateMinutes(reviews, fresh) {
  */
 export function buildDailyQueue({ items, levelWords = [], settings = {}, now = new Date(), done = {} } = {}) {
   const retention = settings.retention ?? 0.9;
-  const reviewCap = Math.max(0, (settings.dailyReviewMax ?? 150) - (done.reviewsDone ?? 0));
+  const reviewCap = Math.max(0, (settings.dailyReviewMax ?? limitsOf(settings).reviews) - (done.reviewsDone ?? 0));
   const newCap = Math.max(0, (settings.dailyNew ?? 10) - (done.newDone ?? 0));
   const list = items instanceof Map ? [...items.values()] : Array.from(items || []);
 

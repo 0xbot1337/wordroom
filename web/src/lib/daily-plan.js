@@ -2,25 +2,25 @@
 // views/learn/plan.js loads the candidates and calls planDay(); everything here is unit-tested in
 // test/daily-plan.test.js.
 //
-//   planDay({ items, candidates, reviewLog, settings, done, now, minutes?, extra?, known? })
+//   planDay({ items, candidates, reviewLog, settings, done, now, extra?, known? })
 //     → { reviews, fresh, counts, minutes, estimate, notes }
 //
-// What it decides, in order:
-//   1. time budget: settings.dailyMinutes (or `minutes`), minus what today's work already took;
-//   2. due reviews, the most forgotten first, at most ~70 % of the budget (all of it when there is
-//      nothing new to learn);
-//   3. new items with the rest of the time. Time per review / per new item comes from the learner's
-//      own review log (medians), with fallbacks of 10 s and 45 s. `settings.dailyNew` caps the number
-//      (scaled up for longer lessons), recent accuracy under 80 % or a big backlog reduce it;
+// The learner chooses two numbers and gets exactly these: new words a day (settings.dailyNew) and reviews a day
+// (settings.dailyReviews). There is no time setting: the minutes in the answer are only an estimate.
+//   1. due reviews, the most forgotten first, up to the number of the day minus what is already done;
+//   2. new items up to the number of the day minus what is already done;
+//   3. notes tell about a backlog or many mistakes; they never change the numbers;
 //   4. queued items («Учить») come first, oldest first; the rest is split between collections by the
 //      level mix, redistributed when a collection is empty or not chosen; collocations and phrasal
 //      verbs whose head words the learner already knows are preferred; types are interleaved.
 import { isDue, retrievability } from './srs.js';
 import { LEVELS, countLabel } from './labels.js';
+import { limitsOf } from './limits.js';
 
-export const DURATIONS = [5, 10, 15, 20, 30, 45, 60, 90];
-export const DEFAULT_MINUTES = 15;
-export const EXTRA_MINUTES = 5;
+export * from './limits.js';
+/** «Ещё 5 слов» after the lesson: new words, and due reviews beside them. */
+export const EXTRA_NEW = 5;
+export const EXTRA_REVIEWS = 10;
 
 /** Collections the lesson can draw from, in display order. */
 export const CONTENT_KEYS = ['words', 'phrasal', 'colloc', 'custom', 'images'];
@@ -36,8 +36,6 @@ export const BASE_CONTENT = ['words', 'phrasal', 'colloc'];
 
 export const FALLBACK_REVIEW_MS = 10_000;
 export const FALLBACK_NEW_MS = 45_000;
-/** Share of the time budget the due reviews may take when there is something new to learn. */
-export const REVIEW_SHARE = 0.7;
 export const ACCURACY_FLOOR = 0.8;
 /** New items are introduced in batches of this size (lib/session.js interleaves them with reviews). */
 export const NEW_BATCH = 3;
@@ -72,9 +70,6 @@ const median = (a) => {
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 // ---------------------------------------------------------------- settings
-
-/** Valid duration in minutes. */
-export const minutesOf = (value) => (Number.isInteger(Number(value)) && Number(value)>=1 && Number(value)<=240 ? Number(value) : DEFAULT_MINUTES);
 
 /**
  * `settings.dailyContent` → { all, set }. «Всё вместе» is any choice that holds words, phrasal verbs and
@@ -221,15 +216,8 @@ const unscheduled = (it) => Boolean(it && !it.card && (it.status === 'learning' 
 /** An item that may be introduced as new (never studied, or introduced but without a first review). */
 export const isFreshItem = (it) => !it || !it.status || it.status === 'new' || unscheduled(it);
 
-/**
- * Rough daily time for a goal of `n` new words, reviews included (≈1.2 min per new word
- * once the review load settles, plus a minute to get going).
- */
+/** Rough daily time for a goal of `n` new words, reviews included (≈1.2 min per new word once the review load settles). */
 export const goalMinutes = (n) => Math.round(n * 1.2 + 1);
-/** Length of a lesson that fits the goal: the settings of the first visit use the same rounding. */
-export const lessonMinutes = (n) => Math.ceil(goalMinutes(n) / 5) * 5;
-/** New words of a day. A lesson chosen longer than the goal needs brings more of them, in proportion. */
-export const newCap = (dailyNew, minutes) => Math.round(dailyNew * Math.max(1, minutes / Math.max(DEFAULT_MINUTES, lessonMinutes(dailyNew))));
 
 /** Words kept ready to replace the ones the learner already knows. */
 const SPARE = 30;
@@ -248,7 +236,6 @@ export function planDay({
   settings = {},
   done = {},
   now = new Date(),
-  minutes = null,
   extra = false,
   known = null,
 } = {}) {
@@ -256,16 +243,11 @@ export function planDay({
   const { set: content, all: everything } = resolveContent(settings.dailyContent);
   const model = timeModel(reviewLog);
   const accuracy = recentAccuracy(reviewLog, now);
-  const totalMin = minutes ?? minutesOf(settings.dailyMinutes);
+  const limits = extra ? { fresh: EXTRA_NEW, reviews: EXTRA_REVIEWS } : limitsOf(settings);
+  const over = !extra && done.lessonDone; // the lesson of the day is finished
   const notes = [];
 
-  // 1. time budget
-  const spentMs = extra ? 0 : (done.reviewsDone ?? 0) * model.reviewMs + (done.newDone ?? 0) * model.newMs;
-  const reserved = extra ? 0 : Math.min(Math.max(0,totalMin-3),settings.pathMinutes||0);
-  let budget = Math.max(0, (totalMin-reserved) * 60_000 - spentMs);
-  if (!extra && done.lessonDone) budget = 0;
-
-  // 2. due reviews of every collection: the choice is about new items, a studied word must always come back
+  // 1. due reviews of every collection: the choice is about new items, a studied word must always come back
   const retention = settings.retention ?? 0.9;
   const due = [];
   for (const it of all) {
@@ -274,9 +256,9 @@ export function planDay({
   }
   const dueTime = (e) => (e.item?.card?.due ? new Date(e.item.card.due).getTime() : 0);
   due.sort((a, b) => a.r - b.r || dueTime(a) - dueTime(b) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  const reviewCap = Math.max(0, (settings.dailyReviewMax ?? 150) - (extra ? 0 : done.reviewsDone ?? 0));
+  const reviewCap = over ? 0 : Math.max(0, limits.reviews - (extra ? 0 : done.reviewsDone ?? 0));
 
-  // 3. new items: first those whose first lesson was not finished (no card yet, so they are never due), then queued
+  // 2. new items: first those whose first lesson was not finished (no card yet, so they are never due), then queued
   // ones, then candidates by collection
   const byKey = new Map(all.map((it) => [`${it.c}:${it.id}`, it]));
   const taken = new Set();
@@ -302,28 +284,11 @@ export function planDay({
   const available = Object.fromEntries(Object.entries(pool).map(([c, l]) => [c, l.length]));
   const freshAvailable = queued.length + Object.values(available).reduce((n, v) => n + v, 0);
 
-  // time split
-  const reviewLimit = freshAvailable > 0 ? budget * REVIEW_SHARE : budget;
-  const nReviews = Math.min(due.length, reviewCap, Math.floor(reviewLimit / model.reviewMs));
+  const nReviews = Math.min(due.length, reviewCap);
   const reviews = due.slice(0, nReviews);
-  const afterReviews = budget - nReviews * model.reviewMs;
-  let target = Math.floor(afterReviews / model.newMs);
-  const dailyNew = settings.dailyNew ?? 10;
-  const cap = Math.max(0, newCap(dailyNew, totalMin) - (extra ? 0 : done.newDone ?? 0));
-  target = Math.min(target, cap);
-
-  let factor = 1;
-  if (accuracy != null && accuracy < ACCURACY_FLOOR) {
-    factor *= 0.6;
-    notes.push('accuracy');
-  }
-  const backlog = due.length - nReviews;
-  if (backlog > Math.max(2, nReviews * 0.5)) {
-    factor *= backlog > nReviews * 2 ? 0.35 : 0.6;
-    notes.push('backlog');
-  }
-  if (factor < 1 && target > 0) target = Math.max(1, Math.round(target * factor));
-  target = Math.min(target, freshAvailable);
+  const target = over ? 0 : Math.min(freshAvailable, Math.max(0, limits.fresh - (extra ? 0 : done.newDone ?? 0)));
+  if (accuracy != null && accuracy < ACCURACY_FLOOR && target > 0) notes.push('accuracy');
+  if (due.length - nReviews > Math.max(2, nReviews * 0.5) && nReviews > 0) notes.push('backlog');
 
   const queuedTaken = queued.slice(0, target);
   const slots = target - queuedTaken.length;
@@ -352,7 +317,7 @@ export function planDay({
   const ms = reviews.length * model.reviewMs + fresh.length * model.newMs;
   const estimate = {
     minutes: ms === 0 ? 0 : Math.max(1, Math.round(ms / 60_000)),
-    budgetMinutes: totalMin,
+    limits,
     reviews: reviews.length,
     fresh: fresh.length,
     due: due.length,
@@ -386,11 +351,12 @@ export function freshBreakdown(estimate) {
   return parts.join(', ');
 }
 
-/** «15 мин · 12 повторений · 8 новых: 5 слов, 2 коллокации, 1 фразовый глагол». */
+/** «8 новых: 5 слов, 2 коллокации, 1 фразовый глагол · 12 повторений · около 8 мин». */
 export function describePlan(estimate) {
   if (!estimate || (!estimate.reviews && !estimate.fresh)) return '';
-  const parts = [`${estimate.minutes} мин`];
-  if (estimate.reviews) parts.push(countLabel(estimate.reviews, REVIEW_UNIT));
+  const parts = [];
   if (estimate.fresh) parts.push(`${estimate.fresh} ${estimate.fresh % 10 === 1 && estimate.fresh % 100 !== 11 ? 'новое' : 'новых'}: ${freshBreakdown(estimate)}`);
+  if (estimate.reviews) parts.push(countLabel(estimate.reviews, REVIEW_UNIT));
+  parts.push(`около ${estimate.minutes} мин`);
   return parts.join(' · ');
 }

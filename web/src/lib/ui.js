@@ -12,8 +12,8 @@ export const focusSheetOpen = signal(false);
 /** «Фокус-режим»: hides the rail / tab bar / focus panel during a session until Esc or the button. Not persisted. */
 export const focusMode = signal(false);
 
-/** Phone "Ещё" sheet. */
-export const moreSheetOpen = signal(false);
+/** Search over the features of the site (views/find). */
+export const findOpen = signal(false);
 
 /** Page title override for the phone top bar (views may set it; reset on route change). */
 export const pageTitle = signal(null);

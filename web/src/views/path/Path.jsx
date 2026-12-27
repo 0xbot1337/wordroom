@@ -1,9 +1,7 @@
-import {CustomMinutes} from '../../components/CustomMinutes.jsx';
 import { useState } from 'preact/hooks';
 import { Button, Card, Select } from '../../components/index.js';
 import { theory, settings, updateSettings, updateTheory } from '../../lib/store.js';
 import { dayKey } from '../../lib/date.js';
-import { DURATIONS } from '../../lib/daily-plan.js';
 import { levels, scenes } from './reading.js';
 import { scripts } from './dialogues.js';
 import { names, goals, drills, schedule, duration } from './plan.js';
@@ -23,12 +21,11 @@ export default function Path({query={}}){
   const cycle=plan.week>=12;
   const [goal,setGoal]=useState(data.goal||'life');
   const [level,setLevel]=useState(config.level);
-  const [time,setTime]=useState(config.dailyMinutes);
   const [active,setActive]=useState(config.usePath!==false);
   const [saved,setSaved]=useState(false);
   const [showForm,setForm]=useState(!data.goal);
   const save=()=>{
-    updateSettings({level,dailyMinutes:Number(time),usePath:active});
+    updateSettings({level,usePath:active});
     updateTheory({path:{...data,goal,start:cycle?dayKey():data.start||dayKey(),...(cycle?{activeDates:[]}: {})}});
     setSaved(true);setForm(false);
   };
@@ -37,17 +34,15 @@ export default function Path({query={}}){
     <a class="path-link" href="#/">← Сегодня</a>
     <h1>Мой маршрут</h1>
     <Card class="path-stack">
-      <div class="row"><strong>{goals[data.goal]||'Выбери цель'} · {config.level} · {config.dailyMinutes} мин в день</strong>
+      <div class="row"><strong>{goals[data.goal]||'Выбери цель'} · {config.level}</strong>
         <button class="path-link" onClick={()=>setForm(!showForm)}>{showForm?'Свернуть':'Настроить'}</button></div>
       {showForm && <>
         <div class="path-grid">
           <label>Цель<Select value={goal} onChange={setGoal} options={Object.entries(goals).map(([value,label])=>({value,label}))}/></label>
           <label>Текущий уровень<Select value={level} onChange={setLevel} options={options(levels)}/></label>
-          <label>Время в день<Select value={String(time)} onChange={setTime} options={[...new Set([...DURATIONS,Number(time)])].map(v=>({value:String(v),label:v+' мин'}))}/></label>
-          <CustomMinutes choices={DURATIONS} value={time} onChange={setTime}/>
         </div>
         <label><input type="checkbox" checked={active} onChange={e=>setActive(e.currentTarget.checked)}/> Включать практику в занятие дня</label>
-        <p class="muted">Уровень и время изменятся и на странице «Сегодня». <a class="path-link" href="#/placement">Пройти тест уровня</a></p>
+        <p class="muted">Уровень изменится и на странице «Сегодня». <a class="path-link" href="#/placement">Пройти тест уровня</a></p>
         <Button onClick={save}>{cycle?'Начать новый цикл':'Сохранить маршрут'}</Button>
       </>}
       {saved && <span role="status">Маршрут сохранён</span>}

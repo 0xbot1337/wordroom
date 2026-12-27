@@ -67,9 +67,10 @@ export default function Word({ params = {}, query = {}, variant = 'page' }) {
 
   return (
     <div class="page word-page">
-      <div class="word-toolbar" role="toolbar" aria-label="Действия со словом">
-        {backLink}
-        <div class="word-toolbar__actions">
+      {backLink}
+
+      <WordDetails collection={c} id={id} variant="page">
+        <div class="word-actions" role="group" aria-label="Действия со словом">
           {actions.canLearn && <Button icon={GraduationCap} onClick={() => setLearning((n) => n + 1)}>Учить это слово</Button>}
           {actions.canReview && <Button variant="secondary" icon={CalendarPlus} onClick={addToReview}>Добавить в повторение</Button>}
           {actions.scheduled && (
@@ -77,9 +78,7 @@ export default function Word({ params = {}, query = {}, variant = 'page' }) {
           )}
           {c === 'words' && <Button variant="ghost" icon={Network} href={href(`/map/${encodeURIComponent(id)}`)}>Показать на карте</Button>}
         </div>
-      </div>
-
-      <WordDetails collection={c} id={id} variant="page" />
+      </WordDetails>
 
       {c === 'words' && (
         <div class="word-graph">

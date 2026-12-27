@@ -1,4 +1,4 @@
-// «Профиль» (/account). Signed in → the cabinet (Cabinet.jsx, ?tab=words|plus|settings); inside Telegram → automatic Telegram sign-in;
+// «Профиль» (/account). Signed in → the cabinet (Cabinet.jsx, ?tab=words|settings); inside Telegram → automatic Telegram sign-in;
 // server available → sign in / register; no server (static hosting) → progress is local only.
 // Reset links from the server (#/reset?token=…, or #/account?reset=…) show the new-password form.
 import { useEffect, useState } from 'preact/hooks';
@@ -11,7 +11,7 @@ import { online } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
 import { useDocumentTitle } from '../../lib/hooks.js';
 import { AuthForm, ResetPasswordForm } from './AuthForm.jsx';
-import { Cabinet } from './Cabinet.jsx';
+import { Cabinet, ProfileSections } from './Cabinet.jsx';
 import { LocalOnly } from './LocalOnly.jsx';
 import { TelegramSignIn } from './TelegramSignIn.jsx';
 import { VerifyEmail } from './VerifyEmail.jsx';
@@ -59,7 +59,7 @@ export default function Account({ route, query = {} }) {
   const signedIn = isSignedIn.value;
   const server = serverAvailable.value;
   const [retrying, setRetrying] = useState(false);
-  useDocumentTitle(verifyToken ? 'Подтверждение почты' : signedIn ? 'Профиль' : 'Вход');
+  useDocumentTitle(verifyToken ? 'Подтверждение почты' : 'Профиль');
   useEffect(() => { if (!signedIn) detectServer(); }, [signedIn]);
 
   const retry = async () => {
@@ -73,7 +73,7 @@ export default function Account({ route, query = {} }) {
     lead = 'Последний шаг регистрации.';
     body = <VerifyEmail token={verifyToken} />;
   } else if (signedIn) {
-    lead = 'Твой прогресс, слова, подписка и настройки аккаунта.';
+    lead = null;
     body = <Cabinet query={query} />;
   } else if (token) {
     lead = 'Придумай новый пароль для своего аккаунта.';
@@ -96,10 +96,11 @@ export default function Account({ route, query = {} }) {
     <div class={cx('page', 'acc-page', signedIn && !verifyToken && 'acc-page--cabinet')}>
       <header class="page-head">
         <div class="page-head__text">
-          <h1>{verifyToken ? 'Почта' : signedIn ? 'Профиль' : 'Вход'}</h1>
-          <p class="page-head__lead">{lead}</p>
+          <h1>{verifyToken ? 'Почта' : token && !signedIn ? 'Новый пароль' : 'Профиль'}</h1>
+          {lead && <p class="page-head__lead">{lead}</p>}
         </div>
       </header>
+      {!signedIn && !verifyToken && !token && <ProfileSections />}
       {body}
     </div>
   );

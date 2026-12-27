@@ -99,7 +99,7 @@ describe('account view', () => {
     serverAvailable.value = false;
     render(<Account route={{ path: '/account' }} query={{}} />, root);
     await until(() => root.textContent.includes('Прогресс хранится на этом устройстве'));
-    expect(root.querySelector('h1').textContent).toBe('Вход');
+    expect(root.querySelector('h1').textContent).toBe('Профиль');
     expect(root.textContent).toContain('Экспорт и импорт');
     expect(root.querySelector('a[href="#/library"]')).toBeTruthy();
     expect(root.querySelector('input[type="password"]')).toBeNull();

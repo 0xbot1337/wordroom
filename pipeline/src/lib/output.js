@@ -36,11 +36,12 @@ export function layoutLevels(entries) {
   return byLevel;
 }
 
-export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts, extra = {}, lessons = null, exams = null, prepositions = null }) {
+export function writeData({ byLevel, graph, phrasal, images, audio, placement, sources, counts: extraCounts, extra = {}, lessons = null, exams = null, reading = null, prepositions = null }) {
   mkdirSync(join(DATA_DIR, 'levels'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'details'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'lessons'), { recursive: true });
   mkdirSync(join(DATA_DIR, 'exams'), { recursive: true });
+  mkdirSync(join(DATA_DIR, 'reading'), { recursive: true });
   const written = new Set();
   const sizes = {};
   const put = (logical, json) => {
@@ -86,6 +87,7 @@ export function writeData({ byLevel, graph, phrasal, images, audio, placement, s
   for (const k of ['colloc', 'rel', 'forms', 'gloss', 'extra']) if (extra[k]) files[k] = put(`${k}.json`, extra[k]);
   if (lessons) { const idx = lessons(put); if (idx) files.lessons = idx; }
   if (exams) { const idx = exams(put); if (idx) files.exams = idx; }
+  if (reading) { const idx = reading(put); if (idx) files.reading = idx; }
   if (prepositions?.length) files.prepositions = put('prepositions.json', { words: prepositions });
 
   Object.assign(counts, { total, listed, estimated }, extraCounts, hasFine ? { fine: Object.fromEntries(FINE_LEVELS.map((f) => [f, fineCounts[f] || 0])) } : {}, {

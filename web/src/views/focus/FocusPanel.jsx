@@ -196,7 +196,7 @@ export default function FocusPanel({ variant = 'column' }) {
             label="Свернуть панель «Фокус»"
             size="s"
             aria-expanded="true"
-            onClick={() => updateSettings({ focusCollapsed: true })}
+            onClick={() => updateSettings({ focusPanel: false })}
           />
         </div>
       )}
