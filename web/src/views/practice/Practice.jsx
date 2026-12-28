@@ -15,6 +15,7 @@ import {
 } from './deck.js';
 import { readPrefs, resolveOptions, savedMode, savePrefs } from './prefs.js';
 import './practice.css';
+import { Options, simple } from '../../say/Options.jsx';
 
 const MODE_OPTIONS = PRACTICE_MODES.map((m) => ({ value: m, label: MODE_INFO[m].label }));
 const COUNT_OPTIONS = COUNTS.map((n) => ({ value: n, label: String(n) }));
@@ -78,19 +79,35 @@ export default function Practice({ query = {} }) {
   const info = MODE_INFO[mode];
   const ready = available != null && !pool.loading;
   const count = ready ? Math.min(o.n, available) : 0;
+  const filters = <>
+    <Field label="Список">
+      <Select value={o.list} onChange={(list) => set({ list })} options={LIST_OPTIONS} />
+    </Field>
+    <Field label="Слова">
+      <Select value={o.pool} onChange={(pool) => set({ pool })} options={POOL_OPTIONS} />
+    </Field>
+    {(tags.length > 0 || (simple && !!o.tag)) && (
+      <Field label="Тема или тег">
+        <Select value={o.tag} onChange={(tag) => set({ tag })} options={[{ value: '', label: 'Любые' }, ...tags.map((t) => ({ value: t, label: t }))]} />
+      </Field>
+    )}
+  </>;
 
   return (
     <div class="page practice">
       <header class="page-head">
         <div class="page-head__text">
-          <h1>Упражнения</h1>
-          <p class="page-head__lead">Выбери упражнение и набор слов. Настройки запомнятся до следующего раза.</p>
+          <h1>{simple?'Практика':'Упражнения'}</h1>
+          {!simple && <p class="page-head__lead">Выбери упражнение и набор слов. Настройки запомнятся до следующего раза.</p>}
         </div>
       </header>
 
       <section class="practice__panel card card--pad-m" aria-labelledby="practice-setup-title">
         <h2 id="practice-setup-title" class="visually-hidden">Настройка упражнения</h2>
         <div class="practice__mode">
+          {simple && <div class="sd-mode-picker">
+            <Field label="Упражнение"><Select value={mode} options={MODE_OPTIONS} onChange={setMode} /></Field>
+          </div>}
           <Segmented block label="Упражнение" options={MODE_OPTIONS} value={mode} onChange={setMode} class="practice__modes" />
           <p class="practice__lead">{info.lead}</p>
         </div>
@@ -114,21 +131,14 @@ export default function Practice({ query = {} }) {
             </Select>
           </Field>
           )}
-          <Field label="Список">
-            <Select value={o.list} onChange={(list) => set({ list })} options={LIST_OPTIONS} />
-          </Field>
-          <Field label="Слова">
-            <Select value={o.pool} onChange={(p) => set({ pool: p })} options={POOL_OPTIONS} />
-          </Field>
-          {tags.length > 0 && (
-            <Field label="Тема или тег">
-              <Select value={o.tag} onChange={(tag) => set({ tag })} options={[{ value: '', label: 'Любые' }, ...tags.map((t) => ({ value: t, label: t }))]} />
-            </Field>
-          )}
+          {!simple && filters}
         </div>
 
+        {simple && <LabeledSegmented id="practice-size" label="Сколько заданий" options={COUNT_OPTIONS} value={o.n} onChange={(n) => set({ n })} />}
+        <Options title="Ещё настройки" expanded={o.list!=='all'||o.pool!=='all'||!!o.tag||ready&&!available}>
         <div class="practice__grid practice__grid--controls">
-          <LabeledSegmented id="practice-count" label="Сколько" options={COUNT_OPTIONS} value={o.n} onChange={(n) => set({ n })} />
+          {simple && filters}
+          {!simple && <LabeledSegmented id="practice-count" label="Сколько" options={COUNT_OPTIONS} value={o.n} onChange={(n) => set({ n })} />}
           {mode === 'quiz' && (
             <LabeledSegmented id="practice-type" label="Вид теста" options={QUIZ_TYPES} value={o.type} onChange={(type) => set({ type })} />
           )}
@@ -145,6 +155,7 @@ export default function Practice({ query = {} }) {
           </div>
         </div>
 
+        </Options>
         <div class="practice__footer">
           <p class="practice__avail" role="status" aria-live="polite">
             {pool.error ? '' : !ready ? 'Считаем слова…' : available === 0 ? emptyText(o) : `${capital(countLabel(count, UNIT[mode]))} из ${formatNumber(available)} доступных.`}
@@ -156,6 +167,7 @@ export default function Practice({ query = {} }) {
         {pool.error && <ErrorState error={pool.error} onRetry={pool.reload} class="practice__error" />}
       </section>
 
+      <Options title="Трудные слова и аудирование">
       <section class="section" aria-labelledby="practice-quick-title">
         <h2 id="practice-quick-title" class="section__title">Быстрый старт</h2>
         <div class="grid-cards">
@@ -181,6 +193,7 @@ export default function Practice({ query = {} }) {
           </Card>
         </div>
       </section>
+      </Options>
     </div>
   );
 }

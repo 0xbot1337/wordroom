@@ -235,6 +235,8 @@ export function ExampleSource({ ex, headword }) {
   return null;
 }
 
+import { Options } from '../say/Options.jsx';
+
 function Section({ title, level, children, class: className }) {
   const id = `wd-${useId()}`;
   const H = level === 1 ? 'h2' : 'h3';
@@ -436,6 +438,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         </Section>
       )}
 
+      <Options title="Формы, сочетания и связи" defer>
       {d.forms?.length > 0 && (
         <Section title="Формы слова" level={lvl}>
           <dl class="wd-dl wd-dl--grid">
@@ -532,6 +535,8 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         </Section>
       )}
 
+      </Options>
+      <Options title="Заметки, списки и теги">
       <Section title="Мои заметки" level={lvl} class="wd-sec--mine">
         <NotesEditor key={item.key} c={c} id={item.id} notes={p.notes} />
       </Section>
@@ -553,6 +558,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         <RegistersEditor c={c} id={item.id} value={p.registers ?? []} />
         <TagsEditor c={c} id={item.id} value={p.tags ?? []} />
       </Section>
+      </Options>
     </article>
   );
 }

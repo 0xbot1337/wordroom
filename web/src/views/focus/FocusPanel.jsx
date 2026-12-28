@@ -184,6 +184,7 @@ function Notes({ variant }) {
   );
 }
 
+import { Options, simple } from '../../say/Options.jsx';
 export default function FocusPanel({ variant = 'column' }) {
   const [newsOpen, setNewsOpen] = useState(false);
   return (
@@ -200,12 +201,12 @@ export default function FocusPanel({ variant = 'column' }) {
           />
         </div>
       )}
-      <MusicPlayer />
+      <Options title="Музыка"><MusicPlayer /></Options>
       <FocusTimer />
-      <Notes variant={variant} />
-      <button type="button" class="fx-link fx-news-link" onClick={() => setNewsOpen(true)}>
+      <Options title="Мои заметки"><Notes variant={variant} /></Options>
+      {!simple && <button type="button" class="fx-link fx-news-link" onClick={() => setNewsOpen(true)}>
         <Sparkles aria-hidden="true" /> Что нового в Wordroom 2
-      </button>
+      </button>}
       <WhatsNewDialog open={newsOpen} onClose={() => setNewsOpen(false)} />
     </div>
   );

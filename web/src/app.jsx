@@ -13,6 +13,8 @@ import { FocusColumn, FocusSheet, WordSheetHost } from './shell/Hosts.jsx';
 import { FocusModeExit } from './shell/FocusMode.jsx';
 import { RouteView } from './shell/RouteView.jsx';
 import { TourHost } from './views/guide/TourHost.jsx';
+import { isGerman } from './lib/courses.js';
+import { PreviewHeader } from './say/Header.jsx';
 
 function skipToMain(e) {
   // A plain href="#main" would be taken by the hash router.
@@ -27,7 +29,9 @@ export function App() {
   const bare = inBare.value;
   const session = inSession.value;
   const zen = session && focusMode.value;
-  const chrome = !bare && !zen;
+  const preview = import.meta.env.MODE === 'redesign' && !isGerman(r, settings.value);
+  const chrome = !preview && !bare && !zen;
+  const compact = preview && !bare && !session;
   const tablet = useMediaQuery('(min-width: 768px)');
   const desktopWide = useMediaQuery('(min-width: 1280px)');
   const focusColumn = chrome && desktopWide;
@@ -37,12 +41,13 @@ export function App() {
   useEffect(() => { if (!session) focusMode.value = false; }, [session]);
   // Phone-only and sheet-only overlays close when the layout no longer needs them.
   useEffect(() => { if (tablet) moreSheetOpen.value = false; }, [tablet]);
-  useEffect(() => { if (focusColumn || !chrome) focusSheetOpen.value = false; }, [focusColumn, chrome]);
+  useEffect(() => { if (focusColumn || (!chrome && !compact)) focusSheetOpen.value = false; }, [focusColumn, chrome, compact]);
 
   return (
     <div class={cx('app', !chrome && 'app--session', session && 'app--in-session', focusColumn && 'app--focus', focusColumn && collapsed && 'app--focus-collapsed', r.meta?.wide && 'app--wide')}>
       <a class="skip-link" href="#main" onClick={skipToMain}>Перейти к содержимому</a>
       {chrome && <Rail />}
+      {compact && <PreviewHeader />}
       <div class="app__body">
         {chrome && <TopBar />}
         <main id="main" class="main" tabIndex={-1}>
@@ -52,7 +57,7 @@ export function App() {
       {focusColumn && <FocusColumn collapsed={collapsed} />}
       {chrome && <TabBar />}
       {chrome && !tablet && <MoreSheet />}
-      {chrome && !focusColumn && <FocusSheet />}
+      {(compact || (chrome && !focusColumn)) && <FocusSheet />}
       {zen && <FocusModeExit />}
       {!bare && <TourHost />}
       <WordSheetHost />

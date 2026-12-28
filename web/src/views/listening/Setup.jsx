@@ -14,6 +14,8 @@ const VOICE_SETTLE_MS = 1500;
 const hasSynth = () => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
 
 /** Device voice state with a short grace period: browsers report voices asynchronously. */
+import { Options } from '../../say/Options.jsx';
+
 export function useDeviceVoiceState() {
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -151,6 +153,7 @@ export function Setup({ config, onChange, counts, onStart, busy = false, error =
           <Segmented label="Сколько слов" value={config.count} onChange={(count) => onChange({ count })} options={COUNTS.map((n) => ({ value: n, label: String(n) }))} />
         </div>
 
+        <Options title="Голос, скорость и автозапуск">
         <fieldset class="listening-fieldset">
           <legend class="listening-legend">Звук</legend>
           <p class="listening-fieldset__hint">Голос, скорость и автозапуск сохраняются в настройках и действуют во всех занятиях.</p>
@@ -175,6 +178,7 @@ export function Setup({ config, onChange, counts, onStart, busy = false, error =
           />
         </fieldset>
 
+        </Options>
         <VoiceNotice plan={plan} state={state} />
 
         <div class="listening-start">

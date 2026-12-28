@@ -24,6 +24,7 @@ import { RandomCards, Feed } from './RandomMode.jsx';
 import { CustomWordDialog } from './CustomWordDialog.jsx';
 import { BackupDialog } from './BackupDialog.jsx';
 import './library.css';
+import { simple } from '../../say/Options.jsx';
 
 const LISTS = {
   '': { title: 'Словарь', lead: 'Все слова A1–C2: ищи по-английски или по-русски.' },
@@ -107,7 +108,8 @@ export default function Library({ params = {}, query = {}, route }) {
   });
   const reverse = language === 'ru';
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const wide = useMediaQuery('(min-width: 1024px)');
+  const desktop = useMediaQuery('(min-width: 1024px)');
+  const wide = desktop && !simple;
   const [filtersOpen, setFiltersOpen] = useState(() => activeFilterCount(s) > 0);
   const [sheetKey, setSheetKey] = useState(null);
   // ?add=1 (e.g. from Today when every level is done) opens «Добавить слово» right away.
@@ -193,16 +195,24 @@ export default function Library({ params = {}, query = {}, route }) {
   const isEmptyList = entries && entries.length === 0;
   const sheet = sheetKey ? { c: sheetKey.slice(0, sheetKey.indexOf(':')), id: sheetKey.slice(sheetKey.indexOf(':') + 1) } : null;
 
+  const displayOptions = <>
+    <Segmented label="Как смотреть слова" value={s.mode} onChange={v=>update({mode:v})} options={VIEW_OPTIONS} class="lib-views"/>
+    {!s.mode && <Segmented class="lib-direction" label="Направление словаря" value={language} onChange={v=>{
+      setLanguage(v);
+      try { sessionStorage.setItem('wr-lib-lang',v) } catch { /* private browsing */ }
+    }} options={[{value:'en',label:'EN → RU'},{value:'ru',label:'RU → EN'}]} />}
+  </>;
+  const backup = <Button icon={ArchiveRestore} aria-label="Экспорт и импорт" title="Экспорт и импорт" variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>;
   return (
     <div class="page lib">
       <header class="page-head">
         <div class="page-head__text">
           <h1>{meta.title}</h1>
-          <p class="page-head__lead">{meta.lead}</p>
+          {(!simple || list) && <p class="page-head__lead">{meta.lead}</p>}
         </div>
         <div class="page-head__actions">
           <Button icon={Plus} aria-label="Добавить слово" title="Добавить слово" variant={list === 'mine' ? 'primary' : 'secondary'} onClick={() => setEdit({ open: true, item: null })}>Добавить слово</Button>
-          <Button icon={ArchiveRestore} aria-label="Экспорт и импорт" title="Экспорт и импорт" variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>
+          {!simple && backup}
         </div>
       </header>
 
@@ -215,43 +225,39 @@ export default function Library({ params = {}, query = {}, route }) {
         ))}
       </nav>
 
-      <Segmented label="Как смотреть слова" value={s.mode} onChange={(v) => update({ mode: v })} options={VIEW_OPTIONS} class="lib-views" />
-
-      {!s.mode && <Segmented class="lib-direction" label="Направление словаря" value={language} onChange={v=>{
-        setLanguage(v);
-        try { sessionStorage.setItem('wr-lib-lang',v) } catch { /* private browsing */ }
-      }} options={[{value:'en',label:'EN → RU'},{value:'ru',label:'RU → EN'}]} />}
+      {!simple && displayOptions}
       <div class="lib-tools">
         <SearchField
           value={text}
           onInput={setText}
           onSubmit={(v) => update({ q: v })}
           label="Поиск по словарю"
-          placeholder={list === 'mine' ? 'Найти в своих словах' : reverse ? 'Напиши по-русски, например «возможность»' : 'Например, opportunity или возможность'}
+          placeholder={list === 'mine' ? 'Найти в своих словах' : simple ? (reverse ? 'Перевод на русском' : 'Слово или перевод') : reverse ? 'Напиши по-русски, например «возможность»' : 'Например, opportunity или возможность'}
           class="lib-search"
         />
         <div class="lib-tools__row">
           {!wide && (
             <Button variant="secondary" icon={SlidersHorizontal} aria-expanded={filtersOpen} aria-controls="lib-filters" onClick={() => setFiltersOpen((o) => !o)}>
-              {filterCount ? `Фильтры: ${filterCount}` : 'Фильтры'}
+              {simple ? 'Вид и фильтры'+(filterCount?' · '+filterCount:'') : filterCount ? `Фильтры: ${filterCount}` : 'Фильтры'}
             </Button>
           )}
-          {!s.mode && (
+          {!s.mode && (!simple || showFilters) && (
             <div class="lib-sort">
               <ArrowDownUp aria-hidden="true" class="lib-sort__icon" />
               <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
             </div>
           )}
-          <Button variant="secondary" icon={Shuffle} aria-label="Перемешать" title="Перемешать" onClick={reshuffle} class="lib-shuffle">Перемешать</Button>
+          {(!simple || s.mode || showFilters) && <Button variant="secondary" icon={Shuffle} aria-label="Перемешать" title="Перемешать" onClick={reshuffle} class="lib-shuffle">Перемешать</Button>}
         </div>
       </div>
 
-      {!list && (
+      {!list && (!simple || showFilters || s.c!=='words') && (
         <Segmented label="Раздел" value={s.c} onChange={(v) => update({ c: v })} options={COLLECTION_OPTIONS} class="lib-collections" />
       )}
 
       {!s.mode && (!reverse || /[a-z]/i.test(debounced)) && <Intensity word={debounced} browse />}
       <div id="lib-filters" class="lib-filters" hidden={!showFilters}>
+        {simple && <div class="sd-display">{displayOptions}{backup}</div>}
         <fieldset class="lib-levels">
           <legend class="lib-filters__label">Уровень</legend>
           <div class="lib-levels__chips">

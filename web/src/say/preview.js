@@ -1,10 +1,11 @@
 import { settings, updateSettings } from '../lib/store.js';
 import './tokens.css';
+import './dashboard.css';
 
 export function installPreview(routes) {
   const home = routes.find(r => r.path === '/');
   routes.unshift({ ...home, name: 'daily-settings', path: '/plan', meta: {} });
-  Object.assign(home, { title:'Главная', load: () => import('./Dashboard.jsx'), meta: { bare:true, hideBack:true } });
+  Object.assign(home, { title:'Сегодня', load: () => import('./Dashboard.jsx'), meta: { hideBack:true } });
   document.documentElement.classList.add('say-preview');
   try {
     if (settings.peek().theme === 'system' && !localStorage.getItem('say-started')) {

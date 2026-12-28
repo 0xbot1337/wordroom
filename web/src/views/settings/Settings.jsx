@@ -21,6 +21,7 @@ import {
 import { resetProgress } from './reset.js';
 import { restartTour } from '../guide/tour.js';
 import './settings.css';
+import { simple, Options } from '../../say/Options.jsx';
 
 const THEME_OPTIONS = [
   { value: 'system', label: 'Как в системе', icon: Monitor },
@@ -34,6 +35,9 @@ const rateLabel = (r) => (r === 1 ? 'Обычная' : `${String(r).replace('.',
 
 function Section({ title, lead, children }) {
   const id = useId();
+  if (simple) return <Options title={title} group="preferences">
+    <div class="set-card">{children}</div>
+  </Options>;
   return (
     <section class="set-section" aria-labelledby={`set-${id}`}>
       <div class="set-section__head">
@@ -205,7 +209,7 @@ export default function Settings() {
         </div>
       </header>
 
-      <Section title="Ты и оформление">
+      <Section title={simple?'Профиль, язык и тема':'Ты и оформление'}>
         <NameField />
         <div class="field">
           <span class="field__label">Тема</span>
@@ -281,7 +285,7 @@ export default function Settings() {
         <LinkRow href="#/sources" icon={ScrollText} title="Источники и лицензии" text="Откуда взяты слова, примеры, озвучка и картинки." />
       </Section>
 
-      <Section title="Данные">
+      <Section title={simple?'Данные и резервные копии':'Данные'}>
         <LinkRow href="#/settings/offline" icon={CloudDownload} title="Офлайн-режим" text="Скачать уровни и озвучку, чтобы учить без интернета." />
         <LinkRow onClick={() => setBackupOpen(true)} icon={Download} title="Резервная копия" text="Скачать прогресс в файл или загрузить его из файла." />
         <div class="set-danger">

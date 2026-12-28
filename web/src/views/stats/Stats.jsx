@@ -2,6 +2,8 @@
 // a 12-week activity strip and time spent. Everything is computed from local progress and the
 // review log, so it works offline and without an account.
 import { useMemo, useState } from 'preact/hooks';
+import { simple, Options } from '../../say/Options.jsx';
+import { ReviewWeek } from '../../say/ReviewWeek.jsx';
 import { ChartColumn, Table } from 'lucide-preact';
 import { progress, reviews, daily, theory } from '../../lib/store.js';
 import { getLessonsIndex, getManifest } from '../../lib/data.js';
@@ -87,6 +89,7 @@ export default function Stats({ now: nowProp } = {}) {
           text="Здесь будут повторения по дням, точность ответов, изученные слова по уровням и время занятий."
           action={<Button href="#/learn">Начать занятие</Button>}
         />
+        {simple && <ReviewWeek today={today}/>}
         <Courses started />
       </div>
     );
@@ -134,6 +137,8 @@ export default function Stats({ now: nowProp } = {}) {
         )}
         <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в <a href="#/coach">тренировках</a>.</p>
       </Card>
+      {simple && <ReviewWeek today={today}/>}
+      <Options title="Повторения по дням">
       <section class="section" aria-labelledby="stats-days">
         <div class="stats__head">
           <h2 id="stats-days" class="section__title">Повторения по дням</h2>
@@ -158,6 +163,8 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
+      </Options>
+      <Options title="Точность и активность">
       <div class="stats__two">
         <section class="section" aria-labelledby="stats-accuracy">
           <h2 id="stats-accuracy" class="section__title">Оценки памяти</h2>
@@ -176,6 +183,8 @@ export default function Stats({ now: nowProp } = {}) {
         </section>
       </div>
 
+      </Options>
+      <Options title="Слова по уровням">
       <section class="section" aria-labelledby="stats-levels">
         <h2 id="stats-levels" class="section__title">Слова по уровням</h2>
         <Card>
@@ -184,6 +193,7 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
+      </Options>
       <Courses started />
     </div>
   );
@@ -194,7 +204,7 @@ function Head() {
     <header class="page-head">
       <div class="page-head__text">
         <h1>Статистика</h1>
-        <p class="page-head__lead">Считается по прогрессу на этом устройстве. После входа в аккаунт сюда добавляются занятия с других устройств.</p>
+        {!simple && <p class="page-head__lead">Считается по прогрессу на этом устройстве. После входа в аккаунт сюда добавляются занятия с других устройств.</p>}
       </div>
     </header>
   );

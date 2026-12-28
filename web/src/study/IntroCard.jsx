@@ -6,6 +6,7 @@ import { play } from '../lib/speech.js';
 import { AudioButton, GlossText, Kbd, Translation } from '../components/index.js';
 import { FitText, ExerciseFrame, Headword, Ipa, ItemMeta, WordAudio, useStepClock, useStepFocus } from './parts.jsx';
 import { mainRu, otherRu } from './text.js';
+import { simple } from '../say/Options.jsx';
 
 /** First sense definition in English (≤ 160 chars by the data contract). */
 export function definitionOf(item, details) {
@@ -58,9 +59,10 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
   const replay = () => play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio });
   useHotkeys({ Space: replay, Enter: learn, k: known, 'л': known });
 
-  const def = definitionOf(item, details);
-  const examples = examplesFor(item, details, 2);
-  const synonyms = (details?.synonyms ?? []).slice(0, 4);
+  const concise = simple && !!onDetails;
+  const examples = examplesFor(item, details, concise ? 1 : 2);
+  const def = concise && examples.length && item.ru ? '' : definitionOf(item, details);
+  const synonyms = concise ? [] : (details?.synonyms ?? []).slice(0, 4);
   const others = otherRu(item.ru).slice(0, 3);
   const titleId = `intro-${item.key.replace(/[^\w-]/g, '_')}`;
 
