@@ -34,11 +34,12 @@ export const germanSections=[
  ['phrases','Выражения','collocations'],['grammar','Грамматика','grammar'],['dialog','Диалоги','speaking'],
  ['coach','Мои ошибки','coach'],['prepositions','Предлоги','prepositions'],['verbs','Глаголы с приставками','phrasal'],
  ['images','С картинок','images'],['map','Карта слов','map'],['exams','Экзамены','exams'],['history','История языка','history'],
+ ['themes','Темы','themes'],['writing','Письмо','writing'],['near','Похожие слова','confusing'],
  ['test','Тест уровня','placement'],['stats','Статистика','stats']
 ];
 export const germanPath=id=>id==='home'?'/de':'/de/'+id;
 /** Pages both courses use: they keep the menu of the course that is on. */
-export const SHARED_PATHS=['/study','/guide','/settings','/settings/look','/settings/offline','/account','/plus','/sources','/admin'];
+export const SHARED_PATHS=['/study','/guide','/settings','/settings/look','/settings/offline','/account','/plus','/groups','/sources','/admin'];
 /** The course of the page: 'en', 'de' or a course that is being made. */
 export function courseOf(route,settings){
  const own=/^\/c\/([a-z]{2})(?:\/|$)/.exec(route.path)?.[1];

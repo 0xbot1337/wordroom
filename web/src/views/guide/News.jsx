@@ -4,7 +4,7 @@ import { IconButton } from '../../components/index.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { GERMAN_TOUR, TOUR_STEPS, startTour } from './tour.js';
 
-export const release = 'more-2026-12-28';
+export const release = 'route-2026-12-28';
 
 export function News() {
   if (settings.value.readNews === release) return null;
@@ -12,8 +12,8 @@ export function News() {
   return (
     <aside class="wr-news" aria-label="Что нового">
       <div>
-        <strong>Статистика стала подробнее</strong>
-        <p>После входа в аккаунт сайт запоминает время, устройство и IP-адрес посещений, их видно в <a href="#/stats" onClick={read}>статистике</a>. 1-го числа придут итоги месяца. Обновлена <a href="./privacy.html">политика конфиденциальности</a>. Ещё появились <a href="#/history" onClick={read}>история английского</a>, <a href="#/settings/look" onClick={read}>старое оформление</a>, новые языки и колода для Anki.</p>
+        <strong>Один план на день вместо россыпи разделов</strong>
+        <p>Укажи цель и время, и «Сегодня» само разделит минуты между словами, грамматикой, чтением, слухом и речью. Появились <a href="#/themes" onClick={read}>занятия по темам</a>, <a href="#/dialogs" onClick={read}>свободные диалоги</a>, <a href="#/writing" onClick={read}>письмо</a>, <a href="#/confusing" onClick={read}>похожие слова</a>, полка для книг EPUB и PDF, тетрадь ошибок к экзамену и <a href="#/report" onClick={read}>отчёт за неделю</a>. Меню можно включить на английском в <a href="#/settings" onClick={read}>настройках</a>.</p>
         <button type="button" class="wr-news__tour" onClick={() => { read(); startTour(settings.peek().course === 'de' ? GERMAN_TOUR : TOUR_STEPS); }}>Показать, что где</button>
       </div>
       <IconButton icon={X} label="Закрыть новости" onClick={read} />

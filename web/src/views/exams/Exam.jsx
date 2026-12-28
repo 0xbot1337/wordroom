@@ -119,6 +119,7 @@ export default function Exam({ params = {} }) {
       </header>
 
       {exam.topics.length > 0 && <ExamPlan exam={exam} />}
+      {exam.topics.length > 0 && <div class="row"><Button variant="secondary" icon={Target} href={href(`/exams/${exam.id}/notebook`)}>Диагностика и тетрадь ошибок</Button></div>}
 
       {exam.facts?.length > 0 && (
         <dl class="exm-facts exm-facts--rows">

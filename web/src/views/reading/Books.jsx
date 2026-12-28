@@ -1,0 +1,123 @@
+// «Мои книги»: the shelf of own books, getting ready for a book, and the panel of chapters, bookmarks and quotes in the reader.
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { Bookmark, BookmarkCheck, Quote, Trash2 } from 'lucide-preact';
+import { Button, Card, ErrorState, IconButton, ProgressBar, Skeleton, TextInput } from '../../components/index.js';
+import { placeIn, withMark, withNote, withoutNote } from '../../lib/book-marks.js';
+import { bookPlan, readingDays, readingSpeed } from '../../lib/book-plan.js';
+import { getForms, getSearch, rowObject } from '../../lib/data.js';
+import { useAsync } from '../../lib/hooks.js';
+import { DAY_FORMS, WORD_FORMS, countLabel } from '../../lib/labels.js';
+import { progress, settings, theory, updateItem, updateTheory } from '../../lib/store.js';
+import { toastSuccess } from '../../lib/toast.js';
+import { fitOf, wordsOf } from './known.js';
+import { getBook } from './books.js';
+import './books.css';
+
+const hue = (id) => [...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7);
+function Cover({ book }) {
+  const [url, set] = useState(null);
+  useEffect(() => {
+    if (!(book.cover instanceof Blob)) return undefined;
+    const u = URL.createObjectURL(book.cover);
+    set(u);
+    return () => URL.revokeObjectURL(u);
+  }, [book.id]);
+  return url ? <img class="book-cover" src={url} alt="" /> : <span class="book-cover book-cover--text" lang="en" style={{ '--h': hue(book.id) }} aria-hidden="true">{book.title.slice(0, 60)}</span>;
+}
+
+export function BookShelf({ books, onOpen, onPrepare, onRemove }) {
+  const [sure, ask] = useState(null);
+  if (!books.length) return null;
+  const at = (b) => placeIn(theory.value, b.id);
+  const list = [...books].sort((a, b) => (at(b)?.at ?? b.added) - (at(a)?.at ?? a.added));
+  return (
+    <section aria-labelledby="my-books"><h2 id="my-books">Мои книги</h2>
+      <ul class="book-shelf">{list.map((b) => {
+        const p = at(b), page = p ? Math.min(p.p, b.pages - 1) : 0;
+        return (
+          <li key={b.id}><Card class="book-card">
+            <Cover book={b} />
+            <div class="book-card__text"><strong>{b.title}</strong>{b.author && <span class="muted">{b.author}</span>}
+              <span class="muted">{countLabel(b.words, WORD_FORMS)}</span>
+              {p && <ProgressBar size="s" value={page + 1} max={b.pages} label="Прочитано" valueText={`Страница ${page + 1} из ${b.pages}`} />}
+              <div class="row"><Button onClick={() => onOpen(b.id)}>{p ? `Продолжить · стр. ${page + 1}` : 'Читать'}</Button><Button variant="secondary" onClick={() => onPrepare(b.id)}>Подготовиться</Button>
+                <IconButton icon={Trash2} label={`Удалить книгу «${b.title}»`} onClick={() => ask(sure === b.id ? null : b.id)} /></div>
+              {sure === b.id && <p role="alert">Удалить книгу с этого устройства? Закладки и цитаты останутся в аккаунте. <Button variant="danger" onClick={() => { ask(null); onRemove(b.id); }}>Удалить</Button></p>}
+            </div>
+          </Card></li>
+        );
+      })}</ul>
+    </section>
+  );
+}
+
+/** Volume, share of known words, what fifty words change, and a plan by days. */
+export function BookPrep({ id, onRead, onBack }) {
+  const level = settings.value.level || 'A1';
+  const data = useAsync(async () => {
+    const [book, search, forms] = await Promise.all([getBook(id), getSearch(), getForms().catch(() => null)]);
+    if (!book) throw Error('Книги нет на этом устройстве.');
+    return { book, rows: wordsOf(book.pages.flat(), { search, forms }), name: (w) => { const r = search.byId.get(w); return r ? rowObject(r) : null; } };
+  }, [id]);
+  const [done, finish] = useState(false);
+  const plan = useMemo(() => (data.data ? bookPlan(data.data.rows, progress.value, level) : null), [data.data, level]);
+  if (data.error) return <ErrorState error={data.error} onRetry={data.reload} />;
+  if (!plan) return <Skeleton height={220} />;
+  const { book, name } = data.data;
+  const speed = readingSpeed(theory.value.days, level), days = readingDays(book.words, speed);
+  const words = plan.words.map(([w, , n]) => ({ ...name(w), n })).filter((w) => w.en);
+  const learn = () => {
+    plan.words.forEach(([w], i) => updateItem('words', w, (prev) => (prev.queued ? null : { queued: Date.now() + i })));
+    finish(true); toastSuccess('Слова книги попадут в ближайшие занятия');
+  };
+  return (
+    <section class="book-prep"><Button variant="ghost" onClick={onBack}>← Мои книги</Button>
+      <h2>Подготовка к книге «{book.title}»</h2>
+      <dl class="book-prep__facts">
+        <div><dt>Объём</dt><dd>{countLabel(book.words, WORD_FORMS)}, {countLabel(book.pages.length, ['страница', 'страницы', 'страниц'])}</dd></div>
+        <div><dt>Разных слов</dt><dd>{plan.unique}</dd></div>
+        <div><dt>Сейчас знакомо</dt><dd>{plan.known}% текста, {fitOf(plan.known)}</dd></div>
+        {words.length > 0 && <div><dt>После {words.length} слов ниже</dt><dd>{plan.after}% текста, {fitOf(plan.after)}</dd></div>}
+      </dl>
+      <p class="muted">Знакомыми считаем слова, которые ты учишь, и слова ниже твоего уровня. Имена и слова вне словаря не входят в подсчёт, поэтому числа примерные.</p>
+      <h3>План</h3>
+      <ol>
+        {words.length > 0 && <li>Выучи частые слова книги: по 10 в день это {countLabel(Math.ceil(words.length / 10), DAY_FORMS)}.</li>}
+        <li>Читай по 20 минут. При скорости около {speed} слов в минуту книга займёт {countLabel(days, DAY_FORMS)}.</li>
+        <li>{plan.known < 85 ? 'Начни с одной-двух страниц и открывай перевод без стеснения: первая глава всегда самая трудная.' : 'Незнакомое слово угадывай по смыслу и проверяй, только если без него непонятно.'}</li>
+      </ol>
+      <div class="row">{words.length > 0 && <Button disabled={done} onClick={learn}>{done ? 'Слова добавлены' : `Учить ${countLabel(words.length, WORD_FORMS)}`}</Button>}<Button variant="secondary" onClick={onRead}>Открыть книгу</Button></div>
+      {words.length > 0 && <details open><summary>Частые незнакомые слова</summary><ul class="book-prep__words">{words.map((w) => <li key={w.en}><strong lang="en">{w.en}</strong> <span>{w.ru}</span> <span class="muted">×{w.n}</span></li>)}</ul></details>}
+    </section>
+  );
+}
+
+const selected = () => { const s = globalThis.getSelection?.(); const n = s?.anchorNode?.parentElement; return n?.closest('.reader-book, .reader-line') ? String(s).replace(/\s+/g, ' ').trim().slice(0, 300) : ''; };
+
+/** Bookmark, quotes and chapters of an own book. Quotes open their page. */
+export function BookTools({ book, page, go }) {
+  const place = placeIn(theory.value, book.bookId);
+  const [quote, pick] = useState(''), [note, write] = useState('');
+  useEffect(() => {
+    const look = () => { const q = selected(); if (q.length > 1) pick(q); };
+    document.addEventListener('selectionchange', look);
+    return () => document.removeEventListener('selectionchange', look);
+  }, []);
+  const marks = Object.keys(place?.marks ?? {}).map(Number).sort((a, b) => a - b), notes = place?.notes ?? [], on = marks.includes(page);
+  const chapter = [...book.chapters].reverse().find((c) => c.page <= page);
+  return (
+    <div class="book-tools">
+      <div class="desk-row">
+        {book.chapters.length > 0 && <label>Глава <select value={chapter?.page ?? 0} onChange={(e) => go(Number(e.currentTarget.value))}>{book.chapters.map((c) => <option key={c.page + c.title} value={c.page}>{c.title}</option>)}</select></label>}
+        <button type="button" aria-pressed={on} onClick={() => updateTheory((t) => withMark(t, book.bookId, page))}>{on ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />} {on ? 'Закладка стоит' : 'Закладка'}</button>
+      </div>
+      {quote && <div class="book-quote"><Quote aria-hidden="true" /><q lang="en">{quote}</q><TextInput aria-label="Заметка к цитате" placeholder="Заметка, если нужна" maxLength={300} value={note} onInput={(e) => write(e.currentTarget.value)} />
+        <div class="row"><Button onClick={() => { updateTheory((t) => withNote(t, book.bookId, { page, quote, note: note.trim() })); pick(''); write(''); toastSuccess('Цитата сохранена'); }}>Сохранить цитату</Button><Button variant="ghost" onClick={() => { pick(''); write(''); }}>Не нужно</Button></div></div>}
+      {(marks.length > 0 || notes.length > 0) && <details><summary>Закладки и цитаты · {marks.length + notes.length}</summary>
+        {marks.length > 0 && <div class="desk-row">{marks.map((m) => <button type="button" key={m} onClick={() => go(m)}>стр. {m + 1}</button>)}</div>}
+        <ul class="book-notes">{notes.map((n) => <li key={n.id}><q lang="en">{n.q}</q>{n.n && <p>{n.n}</p>}<div class="row"><button type="button" onClick={() => go(n.p)}>стр. {n.p + 1}</button><button type="button" onClick={() => updateTheory((t) => withoutNote(t, book.bookId, n.id))}>Удалить</button></div></li>)}</ul>
+      </details>}
+      {!quote && !notes.length && <small class="muted">Выдели строку в тексте, чтобы сохранить её как цитату.</small>}
+    </div>
+  );
+}

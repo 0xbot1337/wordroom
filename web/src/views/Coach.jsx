@@ -8,6 +8,9 @@ import { Button, Card, GlossText, Translation, ErrorState, Skeleton } from '../c
 import { resolveItems, adaptWord } from '../study/adapters.js';
 import { SessionPlayer } from '../study/SessionPlayer.jsx';
 import Recorder from './speaking/Recorder.jsx';
+import { SlipTable } from './report/Report.jsx';
+import { slipProfile } from '../lib/slips.js';
+import { dayKey } from '../lib/date.js';
 import { logWork } from '../lib/study.js';
 
 function Sentence({ item, next }) {
@@ -78,6 +81,7 @@ export default function Coach() {
   },[level,recent.join('|')]);
   const item=deck.data?.[cursor%deck.data.length];
   useSessionMode(Boolean(run));
+  const slips=slipProfile(theory.value.slips, reviews.value, dayKey());
   if (run) return <SessionPlayer mode="practice" title={run.title} exercise={run.type} queue={run.keys} onExit={()=>setRun(null)} homeLabel="К моим ошибкам" />;
   return <div class="page coach-stack">
     <a class="coach-link" href="#/">← Сегодня</a>
@@ -97,6 +101,10 @@ export default function Coach() {
         {b.tested>0 && <span>Вспомнил {b.ok} из {b.tested}</span>}
         {b.due.length>0 && <Button variant="secondary" onClick={()=>setRun({title:'Проверка памяти',type:'spelling',keys:b.due.slice(0,10)})}>Проверить · {Math.min(10,b.due.length)}</Button>}
       </div>)}</div>
+    </Card>
+    <Card class="coach-stack">
+      <h2>Языковые ошибки за 30 дней</h2>
+      {slips.length ? <><SlipTable rows={slips}/><Button href="#/weak">Потренировать слабые места · 5 минут</Button></> : <p>Виды ошибок появятся, когда ты напишешь свои предложения: в <a class="coach-link" href="#/writing">«Письме»</a>, <a class="coach-link" href="#/dialogs">диалогах</a> или заданиях на слова.</p>}
     </Card>
     <Recommendations needs={needs}/>
     <Card class="coach-stack">

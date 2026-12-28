@@ -79,10 +79,10 @@ describe('Today', () => {
     store.updateSettings({ exam: { id: 'ct', date: null } });
     await show();
     await until(() => text().includes('A5: Артикли'));
-    expect(text()).toContain('После слов');
-    expect(text()).toContain('Сегодня уже сделано. Можно продолжить.');
-    expect(root.querySelector('.today-next a[href="#/exams/ct/a5"]')).toBeTruthy();
-    expect(root.querySelector('.today-next a[href="#/path"]')).toBeTruthy();
+    const exam = root.querySelector('.route-steps a[href="#/exams/ct/a5"]');
+    expect(exam.closest('li').className).toContain('is-done');
+    expect(root.querySelector('.route-steps a[href="#/learn"]')).toBeTruthy();
+    expect(root.querySelector('a[href="#/quick"]')).toBeTruthy();
     delete FILES['manifest.json'].files.exams;
   });
 
@@ -95,11 +95,11 @@ describe('Today', () => {
     expect(links).toContain('#/learn');
     expect(links).toContain('#/placement');
     // One thing to do on the first day: the rest of the site waits in the menu.
-    expect(root.querySelector('.today-next')).toBeNull();
+    expect(root.querySelector('.route-card')).toBeNull();
     expect(root.querySelector('.today-plan__more .count')).not.toBeNull();
     await act(() => store.updateSettings({ placement: { level: 'A1' }, exam: { id: 'ct', date: null } }));
     expect(root.querySelector('.today-plan a[href="#/placement"]')).toBeNull();
-    await until(() => root.querySelector('.today-next')); // came for an exam or grammar: the next steps are shown
+    await until(() => root.querySelector('.route-card')); // came for an exam or grammar: the route is shown
     // no empty streak card on the first visit
     expect(root.querySelector('.today-streak')).toBeNull();
     expect(root.querySelector('h1').textContent).toBe('Сегодня');
@@ -114,7 +114,7 @@ describe('Today', () => {
     ]);
     await show();
     await until(() => text().includes('10 новых: 10 слов · 2 повторения'));
-    expect(text()).toContain('Занятие дня');
+    expect(text()).toContain('Слова на сегодня');
     expect(text()).toContain('Начать занятие');
     const ring = root.querySelector('[aria-label="Цель дня"]');
     expect(ring.getAttribute('aria-valuetext')).toBe('0 из 12');

@@ -13,13 +13,14 @@ import { toastError } from '../lib/toast.js';
 import { Button } from './Button.jsx';
 import { Card } from './Card.jsx';
 import { Chip } from './Chip.jsx';
+import { GroupTasks } from './GroupTasks.jsx';
 import './homework.css';
 
 const ENDPOINT = '/api/homework';
 
 export function Homework() {
   const viewer = user.value?.id;
-  return viewer ? <List key={viewer} viewer={viewer} /> : null;
+  return viewer ? <><List key={viewer} viewer={viewer} /><GroupTasks /></> : null;
 }
 
 function List({ viewer }) {

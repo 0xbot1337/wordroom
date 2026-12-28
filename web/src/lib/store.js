@@ -9,8 +9,11 @@ import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
 import { mergeExams, sameExams } from '../views/exams/progress.js';
+import { mergeSlips } from './slips.js';
+import { mergeThemes } from '../views/themes/state.js';
 import { mergeDays } from './journal.js';
 import { upgradeSettings } from './limits.js';
+import { mergeBooks } from './book-marks.js';
 import { mergeReading } from '../views/reading/results.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
@@ -38,6 +41,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   music: { track: 'quiet', volume: 0.45 },
   onboardingDone: false,
   placement: null,
+  goal: null, // one of GOALS (lib/route.js); null: taken from the exam or the older route
+  minutes: null, // minutes of study a day for the route; null: 20
+  routeStart: null, // the first day of the 12 weeks
+  immersion: 'ru', // language of the interface texts of tasks: lib/immersion.js
   exam: null, // { id, date: 'YYYY-MM-DD' | null }: the exam the learner prepares for
   // v3 (spec/v3-plan.md): content of the daily lesson, hidden translations, focus panel, guide tour.
   dailyContent: ['words', 'phrasal', 'colloc'],
@@ -72,7 +79,7 @@ export const defaultFocus = () => ({
 });
 
 /** Grammar and speaking progress (spec/v3-plan.md F7); exams: views/exams/progress.js. */
-export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, days: {}, updatedAt: 0 });
+export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, days: {}, slips: {}, themes: {}, updatedAt: 0 });
 
 // reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
 // server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
@@ -582,7 +589,7 @@ function localStamp(key) {
 }
 
 /** What two devices did apart: exam results, texts read and the journal of days. */
-const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading), days: mergeDays(a.days, b.days) });
+const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading), days: mergeDays(a.days, b.days), slips: mergeSlips(a.slips, b.slips), themes: mergeThemes(a.themes, b.themes), books: mergeBooks(a.books, b.books) });
 
 /**
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.

@@ -2,7 +2,7 @@
 // progress on this device (synced with the account); only the total of reviews may come from the server, because
 // the device keeps the latest 20 000 of them.
 import { useMemo } from 'preact/hooks';
-import { ArrowRight, BookOpen, CalendarCheck, Flame, GraduationCap, Play, Repeat, ScrollText } from 'lucide-preact';
+import { Anchor, ArrowRight, BookOpen, CalendarCheck, Ear, FileText, Flame, GraduationCap, LibraryBig, Mic, PenLine, Play, Repeat, ScrollText, TrendingUp } from 'lucide-preact';
 import { Button, Card, ProgressBar, ProgressRing, cx } from '../../components/index.js';
 import { Homework } from '../../components/Homework.jsx';
 import { TeacherWords } from '../../components/TeacherWords.jsx';
@@ -16,12 +16,12 @@ import { formatDuration } from '../learn/plan.js';
 import { HeatStrip } from '../stats/Stats.jsx';
 import { Courses } from './Courses.jsx';
 import { WordList } from './WordList.jsx';
-import { achievements, examSets, lessonsRead, todayState, wordCounts } from './summary.js';
+import { achievements, examSets, lessonsRead, skillNumbers, todayState, wordCounts } from './summary.js';
 
 const WEAK_SHOWN = 8;
 const CARD_FORMS = ['карточка', 'карточки', 'карточек'];
 const NEW_FORMS = ['новое слово', 'новых слова', 'новых слов'];
-const ICONS = { words: BookOpen, streak: Flame, reviews: Repeat, days: CalendarCheck, grammar: ScrollText, exams: GraduationCap };
+const ICONS = { words: BookOpen, streak: Flame, reviews: Repeat, days: CalendarCheck, grammar: ScrollText, exams: GraduationCap, kept: Anchor, writing: PenLine, speech: Mic, ear: Ear, texts: FileText, books: LibraryBig, gain: TrendingUp };
 
 function Tile({ label, value, hint }) {
   return (
@@ -106,10 +106,12 @@ export function Overview({ act, now }) {
     days: act.days,
     grammar: lessonsRead(th),
     exams: examSets(th),
+    ...skillNumbers(th, items),
   }).filter((a) => english || a.id === 'words');
   return (
     <div class="stack cab-overview">
       <Homework />
+      <p><a href="#/groups">Группы с преподавателем</a></p>
       <TeacherWords />
       {isGerman && germanCard}
       {english && (

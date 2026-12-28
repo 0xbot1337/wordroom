@@ -8,6 +8,7 @@ import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
 import { byNumber, levelMatches, presentLevels } from '../grammar/model.js';
 import '../grammar/grammar.css';
+import '../../study/kit/kit.css';
 import './speaking.css';
 
 export default function Speaking() {
@@ -27,6 +28,11 @@ export default function Speaking() {
           <p class="page-head__lead">Темы для живой речи: вопросы, слова, диалоги и ролевые задания. Говори вслух, не про себя.</p>
         </div>
       </header>
+
+      <div class="kit-grid sp-ways">
+        <Card href={href('/dialogs')}><strong>Свободный диалог</strong><br /><span class="muted">Собеседование, аэропорт, звонок: отвечай своими словами и сразу видь ошибки</span></Card>
+        <Card href={href('/shadow')}><strong>Повтор за диктором</strong><br /><span class="muted">Говори вместе с образцом, запиши себя и сравни</span></Card>
+      </div>
 
       {loading && <div aria-busy="true"><Skeleton height={96} /><Skeleton lines={4} /></div>}
       {error && <ErrorState error={error} onRetry={reload} />}

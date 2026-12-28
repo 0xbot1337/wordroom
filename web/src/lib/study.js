@@ -2,6 +2,7 @@
 // Keeps status/card/review-log/daily-counter updates consistent everywhere.
 import { getItem, updateItem, addReview, recordDaily, settings, updateTheory } from './store.js';
 import { withWork } from './journal.js';
+import { withSlips } from './slips.js';
 import { applyRating, newCard } from './srs.js';
 import { dayKey } from './date.js';
 import { abilityPatch } from './mastery.js';
@@ -71,6 +72,9 @@ const ACTIVITY_CAP = 180;
 
 /** One finished piece of work for the journal of skills (lib/journal.js). */
 export const logWork = (skill, amount, ms = 0) => updateTheory((t) => ({ days: withWork(t.days, skill, amount, Math.min(ACTIVITY_CAP * 60_000, Math.max(0, Number(ms) || 0))) }));
+
+/** Kinds of mistakes in the learner's own sentences (lib/slips.js). */
+export const logSlips = (kinds) => { if (kinds.length) updateTheory((t) => ({ slips: withSlips(t.slips, kinds) })); };
 
 /**
  * Study outside the word lesson: a grammar step, an exam set, a text, a talk. With `goal` the day counts for the streak.

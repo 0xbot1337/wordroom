@@ -1,4 +1,5 @@
 import { cx } from './cx.js';
+import { Label } from './Label.jsx';
 import { Spinner } from './Spinner.jsx';
 
 /**
@@ -35,7 +36,7 @@ export function Button({
   const content = (
     <>
       {Icon && <Icon class="btn__icon" aria-hidden="true" />}
-      {children != null && children !== false && <span class="btn__label">{children}</span>}
+      {children != null && children !== false && <span class="btn__label">{typeof children === 'string' ? <Label>{children}</Label> : children}</span>}
       {IconRight && <IconRight class="btn__icon" aria-hidden="true" />}
       {loading && <Spinner class="btn__spinner" size={18} />}
     </>

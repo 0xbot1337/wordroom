@@ -132,14 +132,13 @@ describe('onboarding view', () => {
   it('step 3 saves the goal and finishes onboarding', async () => {
     store.updateSettings({ level: 'B2' });
     render(<Onboarding query={{ step: '3' }} />, root);
-    await until(() => root.querySelectorAll('[role="radio"]').length === 4);
+    await until(() => root.querySelectorAll('[data-target]').length === 10);
     expect(text()).toContain('Начнём с уровня B2');
-    const g15 = root.querySelector('[data-goal="15"]');
-    expect(g15.textContent).toContain('около 19 минут');
-    g15.click();
-    await until(() => g15.getAttribute('aria-checked') === 'true');
+    const goal = root.querySelector('[data-target="travel"]');
+    goal.click();
+    await until(() => goal.getAttribute('aria-checked') === 'true');
     button('Начать учиться').click();
-    expect(store.settings.value).toMatchObject({ onboardingDone: true, level: 'B2', dailyNew: 15 });
+    expect(store.settings.value).toMatchObject({ onboardingDone: true, level: 'B2', goal: 'travel', minutes: 20 });
     expect(window.location.hash).toBe('#/');
   });
 

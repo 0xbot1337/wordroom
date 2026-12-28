@@ -4,6 +4,7 @@ import { Chip, EmptyState, ErrorState, Skeleton, cx } from '../../components/ind
 import { LEVELS, countLabel } from '../../lib/labels.js';
 import { useAsync } from '../../lib/hooks.js';
 import { progress, settings, theory } from '../../lib/store.js';
+import { TextCover } from './TextCover.jsx';
 import { fitOf, knownShare, shelfWords } from './known.js';
 import { KINDS, TOPICS, minutesOf } from './library.js';
 import { resultOf } from './results.js';
@@ -40,6 +41,7 @@ export function Shelf({ shelf, level, onLevel, onOpen, listen }) {
           return (
             <li key={t.id}>
               <button type="button" class={cx('shelf__card', r && 'is-read')} onClick={() => onOpen(t.id)}>
+                <TextCover topic={t.topic} />
                 <span class="shelf__meta">
                   {!level && <Chip size="s">{t.level}</Chip>}
                   <span>{[KINDS[t.kind], TOPICS[t.topic]].filter(Boolean).join(' · ') || 'Короткий текст'}</span>

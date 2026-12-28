@@ -153,7 +153,7 @@ function pickDeviceVoice(setting) {
   return voices[0] ?? null;
 }
 
-function speakDevice(text, { rate = 1, voice, token, key, onError }) {
+function speakDevice(text, { rate = 1, pitch = 1, voice, token, key, onError }) {
   const s = synth();
   if (!s || typeof SpeechSynthesisUtterance === 'undefined') {
     report('Озвучка недоступна в этом браузере.', onError);
@@ -168,7 +168,7 @@ function speakDevice(text, { rate = 1, voice, token, key, onError }) {
     if (v) u.voice = v;
     u.lang = v?.lang || 'en-US';
     u.rate = rate;
-    u.pitch = 1;
+    u.pitch = pitch;
     u.onend = () => { if (token === serial) setPlaying(null); resolve(true); };
     u.onerror = (e) => {
       if (token === serial) setPlaying(null);
@@ -223,11 +223,11 @@ export async function playSample({ voice, rate, onError } = {}) {
 }
 
 /** Example sentences always use the device voice (there are no sentence clips). */
-export function playSentence(text, { rate, onError, key, selectedVoice } = {}) {
+export function playSentence(text, { rate, pitch, onError, key, selectedVoice } = {}) {
   stop();
   const token = serial;
   const v = selectedVoice ?? settings.value.voice;
-  return speakDevice(text, { rate: Number(rate ?? settings.value.rate ?? 1) || 1, voice: v, token, key: key ?? text, onError });
+  return speakDevice(text, { rate: Number(rate ?? settings.value.rate ?? 1) || 1, pitch, voice: v, token, key: key ?? text, onError });
 }
 
 if (hasWindow) window.addEventListener('pagehide', () => stop());

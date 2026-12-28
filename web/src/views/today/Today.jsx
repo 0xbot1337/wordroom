@@ -1,4 +1,4 @@
-import { NextSteps } from './NextSteps.jsx';
+import { RouteCard } from './RouteCard.jsx';
 import { GuestNote } from '../../components/GuestNote.jsx';
 import { CountStepper } from '../../components/CountStepper.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
@@ -18,7 +18,7 @@ import { getManifest } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { dayKey, formatWeekday, formatDay, parseDay } from '../../lib/date.js';
 import {
-  LEVEL_NAMES, countLabel, plural, formatNumber, REVIEW_FORMS, DAY_FORMS, WORD_FORMS,
+  LEVEL_NAMES, LEVEL_CAN, countLabel, plural, formatNumber, REVIEW_FORMS, DAY_FORMS, WORD_FORMS,
 } from '../../lib/labels.js';
 import {
   LESSON_MINUTES, sizeFor, NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, describePlan, BASE_CONTENT,
@@ -75,13 +75,16 @@ export default function Today({ now: nowProp } = {}) {
   const studied = known + learning;
   // Before the first lesson the page has one thing to do, unless the learner came for the grammar route or an exam.
   const bare = firstRun && !s.exam && !theory.value.route?.level;
+  const name = String(s.name ?? '').trim().split(/\s+/)[0].slice(0, 24);
   const introducedToday = [...items.values()].some((it) => it.firstSeen === today);
+
+  const route = <RouteCard today={dayKey(now)} vocabText={describePlan(plan.estimate).replace(/ · около \d+ мин$/, '')} vocabMinutes={plan.estimate?.minutes} />;
 
   return (
     <div class="page today">
       <header class="page-head">
         <div class="page-head__text">
-          <h1>Сегодня</h1>
+          <h1>{!firstRun && name ? `Привет, ${name}!` : 'Сегодня'}</h1>
           <p class="page-head__lead">{capitalize(formatWeekday(now, now))}</p>
         </div>
         <button type="button" class="today-level" data-feature="today-level" aria-haspopup="dialog" onClick={() => setLevelOpen(true)}>
@@ -94,8 +97,10 @@ export default function Today({ now: nowProp } = {}) {
       <Homework />
       <TeacherWords />
 
+      {!bare && !firstRun && route}
       <div class="today__grid">
         <PlanCard
+          second={!bare && !firstRun}
           firstRun={firstRun}
           plan={plan}
           goal={goal}
@@ -113,10 +118,8 @@ export default function Today({ now: nowProp } = {}) {
 
       {!firstRun && byDay.size > 1 && <GuestNote />}
 
-      {!bare && <NextSteps practice={firstRun || config.usePath === false ? null : {
-        text: tasks.length ? `${tasks.map((k) => names[k]).join(' · ')} · ${pathMinutes} мин` : 'Чтение, диалоги и письмо под твою цель',
-        done: !tasks.length,
-      }} />}
+      {!bare && firstRun && route}
+      {!firstRun && config.usePath !== false && <p class="muted">Ещё есть <a href="#/path">практика по цели</a>: {tasks.length ? `${tasks.map((k) => names[k]).join(', ').toLowerCase()}, ${pathMinutes} мин` : 'на сегодня пройдена'}.</p>}
 
       <Dialog
         open={levelOpen}
@@ -129,6 +132,7 @@ export default function Today({ now: nowProp } = {}) {
           value={level}
           onChange={(l) => { updateSettings({ level: l }); setLevelOpen(false); }}
         />
+        <p class="today__dialog-note">{LEVEL_CAN[level]}</p>
         <p class="muted today__dialog-note">
           {level}: изучено {formatNumber(studied)} из {countLabel(total, ['слова', 'слов', 'слов'])}.
           {s.placement?.level ? ` По тесту уровня: ${s.placement.level}.` : ''} Сомневаешься? <a href="#/placement" onClick={() => setLevelOpen(false)}>Пройди тест уровня</a>.
@@ -177,7 +181,8 @@ export function LessonPickers({ settings: s }) {
   );
 }
 
-function PlanCard({ firstRun, plan, goal, settings: s, pathMinutes, loading, error, onRetry, started, tomorrow }) {
+function PlanCard({ second, firstRun, plan, goal, settings: s, pathMinutes, loading, error, onRetry, started, tomorrow }) {
+  const main = second ? 'secondary' : 'primary'; // the route above has the main button
   const draft=draftForToday();
   if(draft) goal={...goal,...wordProgress(draft.session),met:false};
   const line = describePlan(plan.estimate);
@@ -212,13 +217,13 @@ function PlanCard({ firstRun, plan, goal, settings: s, pathMinutes, loading, err
   if(draft) {
     title='Занятие начато';
     text=draft.session.queue.length ? 'Продолжим с последнего задания. Твои ответы сохранены.' : 'Слова пройдены. Осталось закрепить материал.';
-    actions=<><Button href="#/learn" size="l" icon={Play}>Продолжить</Button>
+    actions=<><Button href="#/learn" size="l" variant={main} icon={Play}>Продолжить</Button>
       <button class="link-btn" type="button" onClick={()=>{if(window.confirm('Собрать новый план? Выполненные ответы останутся в истории.'))saveLesson(null)}}>Собрать заново</button></>;
   } else if (loading && !line) {
     // Candidates are still loading: do not guess «done» or «nothing to do» yet.
     title = firstRun ? 'Первое занятие' : started ? 'Занятие начато' : 'Занятие дня';
     text = null;
-    actions = <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>;
+    actions = <Button href="#/learn" size="l" variant={main} icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>;
   } else if (firstRun) {
     title = 'Первое занятие';
     text = line
@@ -231,7 +236,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, pathMinutes, loading, err
       </>
     );
   } else if (hasWork) {
-    title = started ? 'Занятие начато' : 'Занятие дня';
+    title = started ? 'Занятие начато' : 'Слова на сегодня';
     text = started ? `Осталось: ${line}` : line;
     // A missed week: nobody has to catch up in one day.
     if (plan.notes?.includes('backlog') && plan.counts.reviews) {
@@ -240,7 +245,7 @@ function PlanCard({ firstRun, plan, goal, settings: s, pathMinutes, loading, err
     else if (plan.notes?.includes('accuracy')) note = 'В последних занятиях было много ошибок. Можно на время убавить новые слова, чтобы закрепить старые.';
     actions = (
       <>
-        <Button href="#/learn" size="l" icon={Play}>{started ? 'Продолжить' : 'Начать занятие'}</Button>
+        <Button href="#/learn" size="l" variant={main} icon={Play}>{started ? 'Продолжить' : second ? 'Начать слова' : 'Начать занятие'}</Button>
         {plan.counts.reviews > 0 && plan.counts.fresh > 0 && <Button href={`#/review?n=${plan.counts.reviews}`} size="l" variant="ghost" icon={RotateCcw}>Только повторение</Button>}
       </>
     );

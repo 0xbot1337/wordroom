@@ -1,6 +1,6 @@
-// Знакомство (/onboarding?step=1|2|3): what Wordroom is → level (test or own choice) → daily goal.
+// Знакомство (/onboarding?step=1|2|3): what Wordroom is → level (test or own choice) → goal and minutes a day.
 // The step lives in the query, so Back works and every step can be opened directly.
-// «Готово» writes settings { onboardingDone, level, dailyNew } in one update.
+// «Готово» writes settings { onboardingDone, level, goal, minutes, … } in one update (GoalForm.jsx saveGoal).
 import { InviteNote } from '../partner/InviteNote.jsx';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BookOpen, Blocks, Image, Waypoints, WifiOff, Gauge, ListChecks, ArrowLeft } from 'lucide-preact';
@@ -9,9 +9,11 @@ import { getManifest, getPlacement } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
 import { navigate, href, useBareMode } from '../../lib/router.js';
 import { settings, progress, updateSettings } from '../../lib/store.js';
-import { LEVELS, LEVEL_NAMES, countLabel, plural, MINUTE_FORMS, WORD_FORMS } from '../../lib/labels.js';
+import { LEVELS, LEVEL_NAMES, LEVEL_CAN, countLabel, WORD_FORMS } from '../../lib/labels.js';
 import { cx } from '../../components/cx.js';
-import { sampleWords, GOALS, goalMinutes } from './samples.js';
+import { sampleWords } from './samples.js';
+import { GoalForm, saveGoal, wordsFor } from './GoalForm.jsx';
+import { goalById, minutesOf, planDay } from '../../lib/route.js';
 import './onboarding.css';
 
 const TOTAL = 3;
@@ -207,6 +209,7 @@ function StepLevel({ headRef, manifest, placement, onBack, onNext }) {
                       <span class="ob-level__code">{l}</span>
                       <span class="ob-level__name">{names[l]}</span>
                     </span>
+                    <span class="ob-level__can">{LEVEL_CAN[l]}</span>
                     {samples[l]?.length > 0 && (
                       <span class="ob-level__words" lang="en">
                         {samples[l].map((w) => <span key={w} class="ob-level__word">{w}</span>)}
@@ -231,55 +234,23 @@ function StepLevel({ headRef, manifest, placement, onBack, onNext }) {
 
 // ---------------------------------------------------------------- step 3
 function StepGoal({ headRef, onBack }) {
-  const current = GOALS.includes(settings.value.dailyNew) ? settings.value.dailyNew : 10;
-  const [goal, setGoal] = useState(current);
-  const level = settings.value.level || 'A1';
-  const groupRef = useRef(null);
-
+  const kept = settings.value;
+  const [goal, setGoal] = useState(kept.goal);
+  const [minutes, setMinutes] = useState(minutesOf(kept));
+  const level = kept.level || 'A1';
+  const plan = planDay({ goal: goalById(goal) ?? goalById('general'), minutes });
+  const words = wordsFor(goal, minutes);
   const finish = () => {
-    updateSettings({ onboardingDone: true, readNews: release, level, dailyNew: goal });
+    saveGoal(goal ?? 'general', minutes, { onboardingDone: true, readNews: release, level });
     navigate('/', { replace: true });
   };
-  const onKeyDown = (e) => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!d) return;
-    e.preventDefault();
-    const i = (GOALS.indexOf(goal) + d + GOALS.length) % GOALS.length;
-    setGoal(GOALS[i]);
-    requestAnimationFrame(() => groupRef.current?.querySelector(`[data-goal="${GOALS[i]}"]`)?.focus());
-  };
-
   return (
     <section class="ob-step" aria-labelledby="ob-h">
-      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">Сколько новых слов в день?</h1>
-      <p class="ob-step__lead">
-        Начнём с уровня {level} ({LEVEL_NAMES[level]?.toLowerCase()}). Цель можно поменять в настройках; повторения добавятся сами.
-      </p>
-      <div ref={groupRef} class="ob-goals" role="radiogroup" aria-label="Новых слов в день" onKeyDown={onKeyDown}>
-        {GOALS.map((n) => {
-          const checked = n === goal;
-          const min = goalMinutes(n);
-          return (
-            <button
-              key={n}
-              type="button"
-              role="radio"
-              aria-checked={checked}
-              tabIndex={checked ? 0 : -1}
-              data-goal={n}
-              class={cx('ob-goal', checked && 'is-checked')}
-              onClick={() => setGoal(n)}
-            >
-              <span class="ob-goal__n tabular">{n}</span>
-              <span class="ob-goal__label">{plural(n, ['новое слово', 'новых слова', 'новых слов'])}</span>
-              <span class="ob-goal__time">около {countLabel(min, MINUTE_FORMS)}</span>
-            </button>
-          );
-        })}
-      </div>
-      <p class="ob-goal-note muted">
-        {goal} {plural(goal, ['новое слово', 'новых слова', 'новых слов'])} в день — около {countLabel(goalMinutes(goal), MINUTE_FORMS)} вместе с повторениями.
-        {goal >= 20 ? ' Это много: повторений через неделю станет заметно больше.' : ''}
+      <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">Зачем тебе английский?</h1>
+      <p class="ob-step__lead">Начнём с уровня {level} ({LEVEL_NAMES[level]?.toLowerCase()}). По цели и времени сайт составит план на каждый день. Поменять их можно на странице «Сегодня».</p>
+      <GoalForm goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
+      <p class="ob-goal-note muted" role="status">
+        В день: {plan.map((x) => `${x.label.toLowerCase()} ${x.minutes} мин`).join(', ')}. Новых слов: {words.dailyNew}. Состав дня меняется, чтобы за неделю дошла очередь до каждого навыка.
       </p>
       <div class="ob-actions">
         <Button variant="secondary" size="l" icon={ArrowLeft} onClick={onBack}>Назад</Button>

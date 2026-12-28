@@ -51,7 +51,7 @@ const RULES = [
   [/\b(advice|information|furniture|homework|equipment|knowledge)s\b/i, '$1', 'Слово неисчисляемое, множественного числа нет.'],
   [/\b(peoples|childrens|mans|womans|childs)\b(?!')/i, 'people / children / men / women', 'Множественное число здесь особое: people, children, men, women.'],
   [/(?<!\b(?:\w+ing|for|of|other|old|young) (?:other )?)\bpeople (is|was|has|likes|wants|goes|thinks)\b/i, 'people + форма без -s', 'People — множественное число: people are, people have, people like.'],
-  [/\b(everybody|everyone|somebody|someone|nobody|everything) (are|have|know)\b/i, null, 'После этих слов глагол стоит в единственном числе: everybody is, everyone knows.'],
+  [/(?<!\b(?:does|did|do|let|will|can) )\b(everybody|everyone|somebody|someone|nobody|everything) (are|have|know)\b/i, null, 'После этих слов глагол стоит в единственном числе: everybody is, everyone knows.'],
   [/\b(he|she) (don't|have not|haven't|have|go|like|want|need|live|work|play|know|think|say|make|do)\b(?!')/i, null, 'С he и she в Present Simple нужно окончание -s или doesn\'t. После does, did и модальных глаголов всё верно.'],
   [/(?<!\b(?:the|a|free|his|her|their|my|your|our|of|no) )\b(can|must|should|will|could|would|may|might) to (?=\w)/i, '$1 ', 'После модального глагола to не нужен.'],
   [/\b(i am|i'm) agree\b/i, 'I agree', 'Agree — глагол, am не нужен.'],
@@ -66,7 +66,35 @@ const RULES = [
   [/\b(look|looking) forward to (meet|see|hear|visit|work|go|get|receive)\b/i, '$1 forward to …ing', 'После look forward to нужна форма на -ing: to seeing you.'],
   [/\b(make|makes|made|making) (homework|sport|sports|exercises|the shopping|the dishes)\b/i, 'do …', 'Говорят do homework, do sport, do the shopping.'],
   [/\b(do|does|did|doing) (a )?(mistakes?|decisions?|breakfast|dinner|friends|noise)\b/i, 'make $2$3', 'Говорят make a mistake, make a decision, make dinner.'],
+  // Questions and word order.
+  [/\b(do|does|did) (i|you|he|she|it|we|they|the \w+|my \w+|your \w+|this \w+|that \w+) (has|goes|likes|wants|needs|works|lives|plays|knows|makes|costs|takes|contains|includes|starts|opens|means|looks|comes)\b/i, (m) => `${m[1]} ${m[2]} ${BASE[m[3].toLowerCase()] ?? m[3].replace(/s$/i, '')}`, 'После do, does и did в вопросе глагол стоит в начальной форме.'],
+  [/\b(did) (i|you|he|she|it|we|they) (went|saw|bought|came|took|made|had|gave|told|found|knew|thought|wrote|ate|got|was|were)\b/i, null, 'В вопросе с did глагол стоит в начальной форме: Did you go?'],
+  [/(?<=^|[.!?] )(what|where|when|why|how) (you|he|she|they|we|it) (do|does|did|want|wants|go|goes|like|likes|live|lives|think|thinks|work|works|need|needs)\b[^.!?]*\?/i, null, 'В вопросе перед подлежащим нужен do, does или did: Where do you live?'],
+  [/\bhow (it|this|that) (?:is )?called\b/i, 'what is $1 called', 'В вопросе «Как это называется?» говорят What is it called?'],
+  [/\bhow (?:does|do) (it|he|she|they) looks? like\b/i, 'what does $1 look like', 'В вопросе о внешности: What does it look like?'],
+  [/\b(i|you|we|they) (very|really much) (like|love|want|enjoy)\b(?! \w+ed)/i, 'I really $3 … / I $3 … very much', 'Порядок слов: very не ставят перед глаголом. I really like it. I like it very much.'],
+  [/\b(?:don't|doesn't|didn't|can't|won't|haven't) (?:\w+ )?(nothing|nobody|nowhere|never)\b/i, null, 'В одном предложении хватает одного отрицания, согласуй: I don\'t know anything.'],
+  [/\bthere is (many|two|three|four|five|some \w+s|a lot of \w+s)\b/i, 'there are $1', 'Глагол согласуй с тем, что стоит после: there are many books.'],
+  [/\bthere (?:is|are) not (\w+) in\b/i, null, null],
+  [/(?<!\b(?:of|and|or|to|for|like|about|than|between|with|if|wish) )\b(i|we|they|you) (was|is)\b(?! \w+ing\?)/i, (m) => (m[1].toLowerCase() === 'i' && m[2].toLowerCase() === 'was' ? null : `${m[1]} ${m[2].toLowerCase() === 'was' ? 'were' : m[1].toLowerCase() === 'i' ? 'am' : 'are'}`), 'Форма be должна быть согласована с подлежащим: we were, they are.'],
+  [/(?<!\b(?:and|if|as|wish|though|of|than|or|to|for|like|with|only|were|see|unless|suppose|about) )\b(he|she|it) (were|are|am)\b(?! \w+ing\?)/i, null, 'Форма be должна быть согласована с подлежащим: he is, she was. После if и wish форма were верна.'],
+  [/(?<=^|[.!?] |\b(?:and|but|now|because) )(I|he|she|we|they) (?!(?:bring|sing|ring|swing|cling|spring|fling|sting|string|wing|wring|sling|ping|king)\b)(\w{2,}ing)\b(?! (?:is|was)\b)/im, (m) => `${m[1]} ${{ i: 'am', he: 'is', she: 'is' }[m[1].toLowerCase()] ?? 'are'} ${m[2]}`, 'Перед глаголом с -ing нужна форма be: I am flying, she is working.'],
+  [/\bi am (go|live|work|like|want|have|study|play|think|know)\b/i, 'I $1', 'Глагол be лишний: в Present Simple говорят I live, I work.'],
+  // Forms and tenses.
+  [/\b(want|wants|wanted|need|needs|needed|decide|decided|hope|hoped|would like) (go|buy|see|be|have|make|do|take|learn|get|find|ask|eat)\b/i, '$1 to $2', 'После этого глагола нужен to, форма на -ing не подходит: want to go.'],
+  [/\b(?:have|has|'ve) (?:\w+ )?(went|saw|came|did|wrote|ate|took|gave|knew|spoke|broke|forgot)\b/i, null, 'В Perfect нужна третья форма глагола: have gone, have seen.'],
+  [/\b(?:have|has|'ve) (?:\w+ ){1,4}(yesterday|(?<!since |on )last (?:week|month|year|night|summer)|\w+ (?:days|weeks|months|years) ago)\b/i, null, 'Если назван момент в прошлом, нужен Past Simple без have: I saw him yesterday.'],
+  [/\bsince (two|three|four|five|six|seven|ten|\d{1,2}|many|a few) (days|weeks|months|years|hours)\b(?! ago)/i, 'for $1 $2', 'В Perfect: длительность называют с for, а since показывает начало.'],
+  [/(?<!\b(?:know|wonder|ask|asked|sure|see|know|tell me) )\b(?:if|when) (?:i|you|he|she|we|they|it) will (\w+)\b[^.!?]*(?:,| i'll| will)/i, null, 'О будущем после if и when ставят настоящее время, не прошлое и не will: If it rains, …'],
+  // Set phrases.
+  [/\b(make|makes|made|making) (?:my |your |his |her |our |their |the |some )(homework|shopping|housework|research)\b/i, 'do $2', 'Говорят do homework, do research, do the shopping.'],
+  [/\b(do|does|did|doing) (?:my |your |his |her |our |their |the |a |an )(mistakes?|decisions?|choice|plans?|phone call|appointment)\b/i, 'make $2', 'Говорят make a mistake, make a decision, make a choice.'],
+  [/\bpersonally for me\b/i, 'personally / for me', 'Достаточно чего-то одного.'],
+  [/\b(strong rain|big rain)\b/i, 'heavy rain', 'О сильном дожде говорят heavy rain.'],
+  [/\blearn (me|him|her|us|them)\b/i, 'teach $1', 'Учить кого-то — teach, учиться самому — learn.'],
+  [/\bon my work\b/i, 'at work', '«На работе» — at work.'],
 ].filter(([, , why]) => why);
+const BASE = { has: 'have', goes: 'go' };
 
 const SKIP_BEFORE = /\b(does|did|do|can|could|will|would|should|must|may|might|let|make|makes|made|help|helps|helped|see|saw|hear|heard|that|if|and|or|suggest|suggested|insist|insisted|recommend|recommended)(?: (?:not|n't))?\s*$/i;
 
@@ -76,11 +104,11 @@ export function writingHints(text, max = 5) {
   const found = [];
   for (const [re, better, why] of RULES) {
     const m = re.exec(s);
-    if (!m) continue;
+    if (!m || (typeof better === 'function' && !better(m))) continue;
     // «Does she like», «I saw him go», «Although he have»: a helping word in front makes the base form right.
-    if (/^(he|she) /i.test(m[0]) && SKIP_BEFORE.test(s.slice(0, m.index))) continue;
+    if (/^(he|she|it) /i.test(m[0]) && SKIP_BEFORE.test(s.slice(0, m.index))) continue;
     if (found.some((f) => m.index < f.at + f.text.length && f.at < m.index + m[0].length)) continue;
-    found.push({ at: m.index, text: m[0].trim(), better: better && better.replace(/\$(\d)/g, (_, n) => m[n] ?? '').replace(/\s+/g, ' ').trim(), why });
+    found.push({ at: m.index, text: m[0].trim(), better: typeof better === 'function' ? better(m) : better && better.replace(/\$(\d)/g, (_, n) => m[n] ?? '').replace(/\s+/g, ' ').trim(), why });
   }
   return found.sort((a, b) => a.at - b.at).slice(0, max);
 }

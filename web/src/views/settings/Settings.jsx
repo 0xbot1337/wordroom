@@ -19,6 +19,7 @@ import { BackupDialog } from '../library/BackupDialog.jsx';
 import { WhatsNewDialog } from '../focus/WhatsNew.jsx';
 import { RETENTION_MIN, RETENTION_MAX, RETENTION_STEP, RESET_WORD, clampRetention, percent, retentionText, confirmMatches } from './prefs.js';
 import { resetProgress } from './reset.js';
+import { MODES as IMMERSION } from '../../lib/immersion.js';
 import './settings.css';
 
 const rateLabel = (r) => (r === 1 ? 'Обычная' : `${String(r).replace('.', ',')}×`);
@@ -244,6 +245,12 @@ export default function Settings() {
       </Section>
 
       {!german && <Section title="Взрослая лексика" feature="adult"><AdultSwitch /></Section>}
+      <Section title="Язык подписей" feature="immersion">
+        <div role="radiogroup" aria-label="Язык подписей" class="immersion-list">
+          {IMMERSION.map((m) => <label key={m.id}><input type="radio" name="immersion" checked={(s.immersion ?? 'ru') === m.id} onChange={() => updateSettings({ immersion: m.id })} /><span><strong>{m.label}</strong><br /><span class="muted">{m.text}</span></span></label>)}
+        </div>
+        <p class="muted">Русский вариант всегда рядом: наведи курсор на кнопку или нажми «RU» в меню.</p>
+      </Section>
       <Section title="Переводы и подсказки" feature="translations">
         <Toggle
           checked={s.showTranslations === true}

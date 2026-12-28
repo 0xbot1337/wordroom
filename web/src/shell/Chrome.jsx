@@ -8,6 +8,8 @@ import { route, href, inSession } from '../lib/router.js';
 import { focusSheetOpen, findOpen, pageTitle } from '../lib/ui.js';
 import { preloadRoute } from '../routes.js';
 import { Logo, IconButton, Sheet, cx } from '../components/index.js';
+import { Label } from '../components/Label.jsx';
+import { immersed, peekRussian } from '../lib/immersion.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { CourseSwitch } from './CourseSwitch.jsx';
 import { lookOf } from '../lib/looks.js';
@@ -41,7 +43,7 @@ function HubLink({ hub, path, class: className, labelClass }) {
       onFocus={preload(hub)}
     >
       <span class={`${className}-icon`}><HubIcon hub={hub} /></span>
-      <span class={labelClass}>{hub.label}</span>
+      <span class={labelClass}><Label>{hub.label}</Label></span>
     </a>
   );
 }
@@ -57,9 +59,15 @@ const SectionLink = ({ item, path, class: className, onClick }) => (
     onFocus={preload(item)}
   >
     <item.icon aria-hidden="true" />
-    <span>{item.label}</span>
+    <span><Label>{item.label}</Label></span>
   </a>
 );
+
+/** With labels in another language: everything back to Russian while it is on. */
+function RussianButton() {
+  if (!immersed()) return null;
+  return <button type="button" class="lang-switch lang-peek" aria-pressed={peekRussian.value} aria-label="Показать подписи по-русски" title="Подписи по-русски" onClick={() => { peekRussian.value = !peekRussian.value; }}>RU</button>;
+}
 
 function FindButton({ class: className }) {
   return (
@@ -86,6 +94,7 @@ function Tools({ focusColumn }) {
   return (
     <>
       <StatusBadge compact />
+      <RussianButton />
       <FindButton />
       <FocusButton column={focusColumn} />
       <FocusModeButton />
@@ -105,7 +114,7 @@ export function Rail({ focusColumn = false }) {
         <nav class="rail__nav" aria-label="Основная навигация">
           {longMenuOn() ? longMenu(currentHubs()).map((g) => (
             <div key={g.id} class="rail__group rail__group--long" data-nav={g.id} role="group" aria-label={g.label}>
-              <p class="rail__heading" aria-hidden="true">{g.label}</p>
+              <p class="rail__heading" aria-hidden="true"><Label>{g.label}</Label></p>
               {g.items.map((item) => <SectionLink key={item.path} item={item} path={path} class="rail__item" />)}
             </div>
           )) : currentHubs().map((hub) => {
@@ -192,7 +201,7 @@ function LongTabBar({ hubs, path }) {
       <nav class="tabbar tabbar--5" aria-label="Основная навигация">
         {tabs.map((t) => (
           <a key={t.path} class="tabbar__item" href={href(t.path)} aria-current={itemActive(t, path) ? 'page' : undefined} data-nav={t.name.replace(/^de-/, '')}>
-            <span class="tabbar__item-icon"><t.icon aria-hidden="true" /></span><span class="tabbar__label">{t.label}</span>
+            <span class="tabbar__item-icon"><t.icon aria-hidden="true" /></span><span class="tabbar__label"><Label>{t.label}</Label></span>
           </a>
         ))}
         <button type="button" class="tabbar__item" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>

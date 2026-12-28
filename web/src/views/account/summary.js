@@ -75,6 +75,25 @@ export const lessonsRead = (theory) => values(theory?.grammar).filter((g) => g?.
 export const examSets = (theory) =>
   values(theory?.exams).reduce((n, exam) => n + values(exam?.sets).reduce((m, topic) => m + values(topic).length, 0), 0);
 
+/**
+ * Numbers of real skills: sentences written, minutes of speech, texts understood, words kept, lessons by theme,
+ * own books read to the end, percent won on a full exam test against the first attempt.
+ */
+export function skillNumbers(theory, items) {
+  const sum = (skill, i) => values(theory?.days).reduce((n, d) => n + (Number(d?.[skill]?.[i]) || 0), 0);
+  let gain = 0;
+  for (const exam of values(theory?.exams)) for (const t of values(exam?.tests)) {
+    const log = (Array.isArray(t?.log) ? t.log : []).filter((l) => Array.isArray(l) && l[2] > 0).sort((a, b) => a[0] - b[0]);
+    if (log.length > 1 && t.best?.[1] > 0) gain = Math.max(gain, Math.round((t.best[0] / t.best[1] - log[0][1] / log[0][2]) * 100));
+  }
+  return {
+    writing: sum('writing', 0), speech: Math.round(sum('speaking', 1) / 60_000), ear: Math.round(sum('listening', 1) / 60_000),
+    texts: values(theory?.reading).filter((r) => Array.isArray(r) && r[1] > 0 && r[0] / r[1] >= 0.7).length,
+    books: values(theory?.books).filter((b) => b?.n > 1 && b.p >= b.n - 1).length,
+    kept: [...items.values()].filter((it) => it?.skill?.later).length, gain,
+  };
+}
+
 /** Steps of the achievements. A step is earned when the number itself reaches it; nothing is stored. */
 export const ACHIEVEMENTS = [
   { id: 'words', title: 'Слова: знаю и учу', forms: ['слово', 'слова', 'слов'], steps: [10, 50, 100, 250, 500, 1000, 2500, 5000] },
@@ -82,6 +101,13 @@ export const ACHIEVEMENTS = [
   { id: 'reviews', title: 'Повторения', forms: ['повторение', 'повторения', 'повторений'], steps: [50, 250, 1000, 2500, 5000, 10_000, 25_000] },
   { id: 'days', title: 'Дни занятий', forms: ['день', 'дня', 'дней'], steps: [5, 20, 50, 100, 200, 365] },
   { id: 'grammar', title: 'Уроки грамматики', forms: ['урок', 'урока', 'уроков'], steps: [1, 5, 15, 30, 50] },
+  { id: 'kept', title: 'Слова закреплены', forms: ['слово', 'слова', 'слов'], steps: [10, 50, 100, 250, 500, 1000, 2500] },
+  { id: 'writing', title: 'Написано по-английски', forms: ['предложение', 'предложения', 'предложений'], steps: [10, 50, 100, 300, 1000] },
+  { id: 'speech', title: 'Время речи', forms: ['минута', 'минуты', 'минут'], steps: [5, 30, 60, 180, 600] },
+  { id: 'ear', title: 'На слух', forms: ['минута', 'минуты', 'минут'], steps: [5, 30, 120, 300, 900] },
+  { id: 'texts', title: 'Понятые тексты', forms: ['текст', 'текста', 'текстов'], steps: [1, 5, 20, 50, 100] },
+  { id: 'books', title: 'Прочитанные книги', forms: ['книга', 'книги', 'книг'], steps: [1, 3, 5, 10, 20] },
+  { id: 'gain', title: 'Рост на пробном тесте', forms: ['процент', 'процента', 'процентов'], steps: [5, 10, 20, 30] },
   { id: 'exams', title: 'Наборы к экзаменам', forms: ['набор', 'набора', 'наборов'], steps: [1, 5, 15, 40, 80] },
 ];
 

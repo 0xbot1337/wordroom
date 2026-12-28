@@ -154,7 +154,7 @@ export function mistakes(theory, exam, topic) {
 }
 
 /** A corrected mistake is asked once more after this many days: right at once does not mean remembered. */
-export const AGAIN_DAYS = 3;
+export const AGAIN_DAYS = 7;
 
 /** Item ids corrected at least AGAIN_DAYS ago and not checked again yet, the oldest first. */
 export function rechecks(theory, exam, topic, now = Date.now()) {
