@@ -1,12 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { dayKey } from '../lib/date.js';
+import { dayKey, addDays, parseDay } from '../lib/date.js';
 import { createStorage } from '../lib/storage.js';
 import * as store from '../lib/store.js';
 import { draftForToday } from '../study/checkpoint.js';
 import { PreviewHeader } from './Header.jsx';
-import Lesson, { materialTitle } from './Lesson.jsx';
+import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
 vi.mock('../views/learn/plan.js', async (original) => ({
   ...await original(),
@@ -33,6 +33,25 @@ const click = (label, parent = document) => act(() => {
 });
 
 describe('Say by Day preview', () => {
+  it('counts known dictionary and personal words separately from phrases and other states', () => {
+    expect(learnedWords(new Map())).toBe(0);
+    expect(learnedWords([
+      {c:'words',status:'known'}, {c:'custom',status:'known'}, {c:'colloc',status:'known'},
+      {c:'words',status:'learning'}, {c:'words',status:'paused'}, {c:'phrasal',status:'known'},
+    ])).toBe(2);
+  });
+
+  it('shows the current streak, distinguishes partial days and marks today in the four-week chart', async () => {
+    store.daily.value = { date: today, lastActiveDate: addDays(today,-1), streak: 3 };
+    store.reviews.value = [{ t: parseDay(today).getTime(), mode: 'card' }];
+    await show(<Lesson today={today}/>);
+    expect(root.querySelector('.sb-metrics').textContent).toContain('3 дня');
+    expect(root.querySelectorAll('.sb-dot')).toHaveLength(28);
+    expect(root.querySelectorAll('.sb-dot.goal')).toHaveLength(3);
+    expect(root.querySelector('.sb-dot.active.current')).toBeTruthy();
+    expect(root.querySelector('.sb-activity').getAttribute('href')).toBe('#/stats');
+  });
+
   it('keeps three primary destinations and finds secondary pages by name', async () => {
     await show(<PreviewHeader />);
     expect([...root.querySelectorAll('nav a')].map(a => a.textContent)).toEqual(['Сегодня','Практика','Словарь']);

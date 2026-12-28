@@ -1,17 +1,17 @@
-import { useState } from 'preact/hooks';
-import { ArrowRight, CalendarDays, ChevronDown, Clock3, Layers, Signal, SlidersHorizontal } from 'lucide-preact';
+import { useMemo, useState } from 'preact/hooks';
+import { ArrowRight, BookOpen, BookUser, Check, ChevronDown, Clock3, Flame, Image, Layers, Link2, MessageSquare, Signal, SlidersHorizontal } from 'lucide-preact';
+import { Icon, Numeral } from './Dials.jsx';
 import { Button, Dialog, Field, Select, Toggle } from '../components/index.js';
-import { CustomMinutes } from '../components/CustomMinutes.jsx';
 import { DAILY_NEW_CHOICES, REVIEW_CAP_CHOICES, withCurrent } from '../views/settings/prefs.js';
 import { settings, daily, theory, progress, reviews, saveLesson, updateSettings } from '../lib/store.js';
-import { loadCandidates, todayPlan, goalOf } from '../views/learn/plan.js';
+import { loadCandidates, todayPlan, goalOf, reviewsByDay, streakDays, visibleStreak } from '../views/learn/plan.js';
 import { schedule, duration } from '../views/path/plan.js';
 import { useAsync } from '../lib/hooks.js';
 import { wordProgress } from '../lib/session.js';
 import { draftForToday } from '../study/checkpoint.js';
-import { LEVELS, LEVEL_NAMES, countLabel, REVIEW_FORMS } from '../lib/labels.js';
+import { LEVELS, LEVEL_NAMES, countLabel, DAY_FORMS, formatNumber, WORD_FORMS, plural, MINUTE_FORMS } from '../lib/labels.js';
 import { parseDay } from '../lib/date.js';
-import { BASE_CONTENT, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, minutesOf, DURATIONS, freshBreakdown } from '../lib/daily-plan.js';
+import { BASE_CONTENT, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, minutesOf, DURATIONS } from '../lib/daily-plan.js';
 
 export function materialTitle(list) {
   const {all,set} = resolveContent(list);
@@ -20,12 +20,14 @@ export function materialTitle(list) {
   return set.size + ' категории';
 }
 
-function Picker({label, value, choices, icon:Icon, format=String, describe=format, onChange}) {
-  return <label class="sd-choice">
-    <Icon size={18} aria-hidden="true"/><span>{format(value)}</span><ChevronDown size={16} aria-hidden="true"/>
-    <select aria-label={label} value={value} onChange={e=>onChange(e.currentTarget.value)}>
-      {choices.map(v=><option key={v} value={v}>{describe(v)}</option>)}
-    </select>
+const icons={words:BookOpen, phrasal:MessageSquare, colloc:Link2, custom:BookUser, images:Image};
+
+function Tile({ label, icon:Glyph, value, selected=value, children, caption, ...props }) {
+  return <label class="sb-tile">
+    <span><Glyph size={17} aria-hidden="true"/>{label}</span>
+    <span class="sb-setting-number"><Numeral value={value}/><ChevronDown size={16}/></span>
+    <small>{caption}</small>
+    <select aria-label={label} value={selected} {...props}>{children}</select>
   </label>;
 }
 
@@ -34,37 +36,64 @@ function NumberField({label, value, choices, change, suffix=''}) {
     options={withCurrent(choices,value).map(n=>({value:String(n),label:n+suffix}))}/></Field>;
 }
 
-function EditLesson({close, draft, advanced}) {
+function EditLesson({close, draft}) {
   const [s,change] = useState(()=>settings.peek());
+  const [custom,showInput] = useState(false);
+  const [input,write] = useState('');
+  const valid = !custom || (Number.isInteger(+input) && +input>=1 && +input<=240);
+  const minutes = minutesOf(s.dailyMinutes);
   const [confirm,ask] = useState(false);
   const patch = obj=>change(old=>({...old,...obj}));
   const {all,set} = resolveContent(s.dailyContent);
   const save = () => {
+    if (!valid) return;
     if (draft && draftForToday() && !confirm) { ask(true); return; }
     const {level,dailyMinutes,dailyNew,dailyReviewMax,dailyContent,autoplay,usePath} = s;
-    updateSettings({level,dailyMinutes,dailyNew,dailyReviewMax,dailyContent,autoplay,usePath});
+    updateSettings({level,dailyMinutes:custom?+input:dailyMinutes,dailyNew,dailyReviewMax,dailyContent,autoplay,usePath});
     if (draft && confirm && draft===draftForToday()) saveLesson(null);
     close();
   };
-  return <Dialog open onClose={close} title={confirm?'Собрать занятие заново?':'Настроить занятие'}
+  return <Dialog open onClose={close} class="sb-settings" title={confirm?'Собрать занятие заново?':'Настроить занятие'}
     footer={<><Button variant="secondary" onClick={close}>Отмена</Button>
-      <Button onClick={save}>{confirm?'Собрать заново':draft?'Изменить план':'Применить'}</Button></>}>
+      <Button onClick={save} disabled={!valid} iconRight={ArrowRight}>{confirm?'Собрать заново':draft?'Изменить план':'Применить'}</Button></>}>
     {confirm ? <p>Пройденные слова и ответы останутся в истории. Незаконченные задания заменим новым планом.</p> :
       <div class="sd-editor">
-        <div class="sd-pair">
-          <Field label="Уровень"><Select value={s.level} onChange={level=>patch({level})}
-            options={LEVELS.map(l=>({value:l,label:l+' · '+LEVEL_NAMES[l]}))}/></Field>
-          <NumberField label="Время в день" value={minutesOf(s.dailyMinutes)} choices={DURATIONS} suffix=" мин" change={dailyMinutes=>patch({dailyMinutes})}/>
+        <div class="sb-tiles">
+          <Tile label="Уровень" icon={Signal} value={s.level || 'A1'} caption={LEVEL_NAMES[s.level || 'A1']}
+            onChange={e=>patch({level:e.currentTarget.value})}>
+            {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
+          </Tile>
+          <Tile label="Время" icon={Clock3} value={custom && valid?+input:minutes} selected={custom?'custom':minutes}
+            caption={plural(custom && valid?+input:minutes, MINUTE_FORMS)+' в день'}
+            onChange={e=>{
+              const v=e.currentTarget.value;
+              showInput(v==='custom');
+              if (v==='custom') write(String(minutes));
+              else patch({dailyMinutes:Number(v)});
+            }}>
+            {withCurrent(DURATIONS,minutes).map(n=><option key={n} value={n}>{n} мин</option>)}
+            <option value="custom">Своё время…</option>
+          </Tile>
         </div>
-        <CustomMinutes choices={DURATIONS} value={minutesOf(s.dailyMinutes)} onChange={dailyMinutes=>patch({dailyMinutes})}/>
+        {custom && <label class="sb-custom">Своё время, мин
+          <input type="number" min="1" max="240" inputMode="numeric" aria-invalid={!valid}
+            value={input} onInput={e=>write(e.currentTarget.value)}/>
+          {!valid && <small role="alert">Введи целое число от 1 до 240.</small>}
+        </label>}
         <fieldset class="sd-material"><legend>Что учить</legend>
-          <button aria-pressed={all} onClick={()=>patch({dailyContent:[...BASE_CONTENT]})}>Всё вместе</button>
-          {CONTENT_KEYS.map(c=><button key={c} aria-pressed={!all && set.has(c)}
-            onClick={()=>patch({dailyContent:toggleContent(s.dailyContent,c)})}>{CONTENT_LABELS[c]}</button>)}
+          <button aria-pressed={all} onClick={()=>patch({dailyContent:[...BASE_CONTENT]})}>
+            {all?<Check size={16}/>:<Layers size={16}/>}Всё вместе
+          </button>
+          {CONTENT_KEYS.map(c=>{
+            const selected=!all && set.has(c);
+            const Glyph=selected?Check:icons[c];
+            return <button key={c} aria-pressed={selected} onClick={()=>patch({dailyContent:toggleContent(s.dailyContent,c)})}>
+              <Glyph size={16}/>{CONTENT_LABELS[c]}
+            </button>;
+          })}
         </fieldset>
-        <p class="muted">Можно выбрать несколько категорий. Уже знакомые слова вернутся по расписанию.</p>
-        <details class="sd-fold" open={advanced}>
-          <summary>Количество слов и другие настройки</summary>
+        <details class="sd-fold">
+          <summary><SlidersHorizontal size={18}/>Лимиты и озвучка</summary>
           <div class="sd-editor">
             <div class="sd-pair">
               <NumberField label="Новых слов в день" value={s.dailyNew??10} choices={DAILY_NEW_CHOICES} change={dailyNew=>patch({dailyNew})}/>
@@ -79,18 +108,36 @@ function EditLesson({close, draft, advanced}) {
   </Dialog>;
 }
 
-// A single ribbon of fine lines, drawn at the card's native resolution.
-const ribbon = <svg class="sd-ribbon" viewBox="0 0 480 480" fill="none" aria-hidden="true">
-  <defs><linearGradient id="sd-silk" x1="0" y1="0" x2="1" y2="1">
-    <stop stop-color="white"/><stop offset=".24" stop-color="var(--sd-ice)"/>
-    <stop offset=".62" stop-color="var(--sd-electric)"/><stop offset="1" stop-color="white"/>
-  </linearGradient></defs>
-  {Array.from({length:92},(_,i)=>{
-    const t=i/91, a=t*Math.PI*2;
-    return <ellipse key={i} cx={240+34*Math.cos(a)} cy={240+35*Math.sin(a)} rx={174+26*Math.sin(a*2)}
-      ry={102+28*Math.cos(a)} transform={'rotate('+(195*t-48)+' 240 240)'} stroke="url(#sd-silk)" strokeWidth="1.1" opacity={.28+.35*Math.sin(Math.PI*t)}/>;
-  })}
-</svg>;
+export function learnedWords(items) {
+  let n=0;
+  for(const item of items.values()) {
+    if(item.status==='known' && (item.c==='words' || item.c==='custom')) n++;
+  }
+  return n;
+}
+
+function Activity({today, d, log, items}) {
+  const learned=useMemo(()=>learnedWords(items),[items]);
+  const {streak,history}=useMemo(()=>{
+    const byDay=reviewsByDay(log);
+    return {streak:visibleStreak(d,byDay,{today}), history:streakDays(d,byDay,{today,days:28})};
+  },[today,d,log]);
+  const stateLabel={goal:'цель выполнена',active:'есть занятия',none:'нет занятий'};
+  return <a class="sb-activity" href="#/stats" aria-label={'Мой прогресс · '+countLabel(streak,DAY_FORMS)+' подряд · Выучено '+countLabel(learned,WORD_FORMS)}>
+    <div class="sb-metrics">
+      <div><small><Flame size={16}/>Серия</small><strong>{countLabel(streak,DAY_FORMS)}</strong></div>
+      <div><small><BookOpen size={16}/>Выучено слов</small><strong>{formatNumber(learned)}</strong></div>
+    </div>
+    <div class="sb-activity-grid">
+      {history.slice(0,7).map(day=><span key={day.key}>{parseDay(day.key).toLocaleDateString('ru-RU',{weekday:'short'})}</span>)}
+      {history.map(day=>{
+        const label=parseDay(day.key).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' · '+stateLabel[day.state];
+        return <span key={'dot-'+day.key} title={label} role="img" aria-label={label} class={'sb-dot '+day.state+(day.today?' current':'')}><i/></span>;
+      })}
+    </div>
+    <span class="sb-history-link">Последние 28 дней <ArrowRight size={15}/></span>
+  </a>;
+}
 
 export default function Lesson({today}) {
   const s=settings.value, items=progress.value, d=daily.value, log=reviews.value;
@@ -108,34 +155,50 @@ export default function Lesson({today}) {
   const loading=!draft && !complete && state.loading;
   const error=!draft && !complete && (state.error || !!state.data?.errors?.length);
   const empty=!draft && !loading && !complete && !due && !fresh;
-  const desc = draft ? (draft.session.queue.length ? 'Пройдено '+goal.done+' из '+goal.total+' · '+(s.level||'A1') : 'Осталось закрепить материал')
-    : complete ? 'План выполнен. Можно позаниматься ещё 5 минут.'
-    : loading ? 'Подбираем слова…' : error && empty ? 'Не удалось загрузить материалы.'
-    : empty ? (s.dailyContent?.length===1 && s.dailyContent[0]==='custom' ? 'Добавь свои слова в словарь или выбери другую категорию.' : 'В этой подборке на сегодня всё. Попробуй другую категорию.')
-    : [fresh && freshBreakdown(plan.estimate), due && countLabel(due,REVIEW_FORMS)].filter(Boolean).join(' · ');
-  return <section class="sd-lesson">
-    {ribbon}
-    <div class="sd-date"><CalendarDays size={17}/><span>{parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}</span></div>
-    <div class="sd-title">
-      <h1>{complete?'На сегодня всё':draft?'Продолжим занятие?':'Занятие на сегодня'}</h1>
-      <p aria-live="polite">{desc}</p>
-    </div>
-    {draft ? <progress aria-label="Прогресс занятия" max="1" value={goal.ratio}/> :
-      <div class="sd-pickers">
-        <Picker label="Уровень английского" value={s.level||'A1'} icon={Signal} choices={LEVELS}
-          describe={v=>v+' · '+LEVEL_NAMES[v]} onChange={level=>updateSettings({level})}/>
-        <Picker label="Время занятия" value={minutes} icon={Clock3} choices={withCurrent(DURATIONS,minutes)}
-          format={v=>v+' мин'} onChange={v=>updateSettings({dailyMinutes:Number(v)})}/>
-        <button class="sd-choice" onClick={()=>edit('content')} aria-label={'Что учить · '+materialTitle(s.dailyContent)}>
-          <Layers size={18}/>{materialTitle(s.dailyContent)}<ChevronDown size={16}/>
-        </button>
-      </div>}
-    <div class="sd-launch">
-      {error && empty ? <button class="sd-start" onClick={state.reload}>Загрузить заново</button>
-        : empty ? <button class="sd-start" onClick={()=>edit('content')}>Выбрать материал<ArrowRight/></button>
-        : <a href={complete?'#/learn?more=5':'#/learn'} class="sd-start">{draft?'Продолжить':complete?'Ещё 5 минут':'Начать занятие'}<ArrowRight/></a>}
-      <button class="sd-config" onClick={()=>edit('more')}><SlidersHorizontal size={19}/>{draft?'Изменить план':'Настроить'}</button>
-    </div>
-    {editor && <EditLesson close={()=>edit('')} advanced={editor==='more'} draft={draft}/>}
-  </section>;
+  const ratio=complete ? 1 : Math.min(1,goal.ratio||0);
+  const planned=draft ? Object.values(draft.session.words) : null;
+  const settled=d?.date===today?d:{};
+  const newCount=planned?planned.filter(w=>w.kind==='new').length:(settled.newDone||0)+(complete?0:fresh);
+  const reviewCount=planned?planned.length-newCount:(settled.reviewsDone||0)+(complete?0:due);
+  const label=draft?'Изменить план':'Настроить';
+  const message=loading?'Подбираем слова…':error&&empty?'Материалы не загрузились':
+    empty?'Выбери другую подборку':complete?'План выполнен':draft && goal.done===goal.total?'Закрепляем слова':'слов и фраз';
+  return <>
+    <section class="sb-panel sb-plan">
+      <div class="sb-head">
+        <h2>План на сегодня</h2>
+        <button class="sb-icon sb-white" aria-label={draft?label:'Настроить занятие'} title={label}
+          onClick={()=>edit('setup')}><SlidersHorizontal size={21}/><span class="visually-hidden">{label}</span></button>
+      </div>
+      {draft ? <div class="sb-presets">
+        <span class="visually-hidden">Пройдено {goal.done} из {goal.total}</span>
+        {parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
+      </div> :
+        <div class="sb-presets">
+          <label>{s.level||'A1'}<ChevronDown size={13}/>
+            <select aria-label="Уровень английского" value={s.level||'A1'} onChange={e=>updateSettings({level:e.currentTarget.value})}>
+              {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
+            </select>
+          </label>
+          <label>{minutes} мин<ChevronDown size={13}/>
+            <select aria-label="Время занятия" value={minutes} onChange={e=>updateSettings({dailyMinutes:Number(e.currentTarget.value)})}>
+              {withCurrent(DURATIONS,minutes).map(n=><option key={n} value={n}>{n} мин</option>)}
+            </select>
+          </label>
+          <button aria-label={'Что учить · '+materialTitle(s.dailyContent)} onClick={()=>edit('setup')}><span>{materialTitle(s.dailyContent)}</span><ChevronDown size={13}/></button>
+        </div>}
+      <div class="sb-count" aria-live="polite">
+        <div><Numeral value={goal.done}/><span>из {goal.total}<small>{message}</small></span></div>
+        <div class="sb-counts"><span>Новые · {newCount}</span><span>Повтор · {reviewCount}</span></div>
+      </div>
+      <Activity today={today} d={d} log={log} items={items}/>
+      <div class="sb-tail">
+        <div><Numeral value={Math.round(ratio*100)}/>%</div>
+        {error&&empty ? <button class="sb-dark" onClick={state.reload}>Загрузить заново</button>
+          : empty ? <button class="sb-dark" onClick={()=>edit('setup')}>Что учить</button>
+          : <a class="sb-dark sd-start" href={complete?'#/learn?more=5':'#/learn'}>{draft?'Продолжить':complete?'Ещё 5 минут':'Начать занятие'}</a>}
+      </div>
+    </section>
+    {editor && <EditLesson close={()=>edit('')} draft={draft}/>}
+  </>;
 }

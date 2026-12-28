@@ -1,6 +1,7 @@
 import { settings, updateSettings } from '../lib/store.js';
 import './tokens.css';
 import './dashboard.css';
+import './glass.css';
 
 export function installPreview(routes) {
   const home = routes.find(r => r.path === '/');
