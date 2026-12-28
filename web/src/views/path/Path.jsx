@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import { Button, Card, Select } from '../../components/index.js';
-import { theory, settings, updateSettings, updateTheory } from '../../lib/store.js';
+import { reviews, theory, settings, updateSettings, updateTheory } from '../../lib/store.js';
 import { dayKey } from '../../lib/date.js';
 import { levels, scenes } from './reading.js';
 import { scripts } from './dialogues.js';
-import { names, goals, drills, schedule, duration } from './plan.js';
+import { names, goals, drills, schedule, duration, activeDates } from './plan.js';
+import { workByDay } from '../../lib/journal.js';
 import { Activities } from './Practice.jsx';
 
 const months=['Вспоминать слова в контексте','Различать формы и звуки','Отвечать в реальных ситуациях'];
@@ -19,6 +20,7 @@ export default function Path({query={}}){
   const titles=library==='read'?scenes.filter(s=>s[1]===theme).map(s=>s[0]):scripts.filter(s=>s[0]===theme).map(s=>s[1]);
   const plan=schedule(data,config);
   const cycle=plan.week>=12;
+  const studied=workByDay(reviews.value,theory.value.days,activeDates(data)).size;
   const [goal,setGoal]=useState(data.goal||'life');
   const [level,setLevel]=useState(config.level);
   const [active,setActive]=useState(config.usePath!==false);
@@ -49,7 +51,7 @@ export default function Path({query={}}){
     </Card>
     <Card class="path-stack">
       <h2>{cycle?'84 дня практики позади':'Неделя практики '+(plan.week+1)+' из 12'}</h2>
-      <p>Дней с выполненными заданиями — {plan.activeDays}. Семь таких дней составляют неделю маршрута.</p>
+      <p>Дней с практикой маршрута: {plan.activeDays}. Семь таких дней составляют неделю. Всего дней с занятиями: {studied}, это число есть и в статистике.</p>
       {plan.resume && <div class="path-stack">
         <p>После перерыва можно вернуться к последнему навыку.</p>
         <Button variant="secondary" onClick={()=>setTasks([plan.resume])}>Продолжить · {names[plan.resume]}</Button>

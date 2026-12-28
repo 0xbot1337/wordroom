@@ -21,10 +21,10 @@ import {
   LEVEL_NAMES, countLabel, plural, formatNumber, REVIEW_FORMS, DAY_FORMS, WORD_FORMS,
 } from '../../lib/labels.js';
 import {
-  NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, describePlan, BASE_CONTENT,
+  LESSON_MINUTES, sizeFor, NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, describePlan, BASE_CONTENT,
 } from '../../lib/daily-plan.js';
 import {
-  Button, Card, Chip, ProgressRing, LevelChip, Dialog, Skeleton, LevelPicker, Toggle,
+  Button, Card, Chip, Segmented, ProgressRing, LevelChip, Dialog, Skeleton, LevelPicker, Toggle,
 } from '../../components/index.js';
 import {
   loadCandidates, todayPlan, goalOf, isFirstRun, reviewsByDay, streakDays, visibleStreak, dueForecast, levelStats, EXTRA_NEW,
@@ -146,8 +146,10 @@ const capitalize = (t) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 export function LessonPickers({ settings: s }) {
   const { all, set } = resolveContent(s.dailyContent);
   const { fresh, reviews } = limitsOf(s);
+  const length = LESSON_MINUTES.find((m) => { const p = sizeFor(m); return p.dailyNew === fresh && p.dailyReviews === reviews; }) ?? null;
   return (
     <div class="today-pick" data-feature="lesson-size">
+      <Segmented label="Сколько времени на слова" value={length} onChange={(m) => updateSettings(sizeFor(m))} options={LESSON_MINUTES.map((m) => ({ value: m, label: `${m} мин` }))} />
       <div class="counts">
         <CountStepper label="Новых слов" value={fresh} steps={NEW_STEPS} max={500} onChange={(dailyNew) => updateSettings({ dailyNew })} />
         <CountStepper label="Повторений" value={reviews} steps={REVIEW_STEPS} all={ALL_REVIEWS} onChange={(dailyReviews) => updateSettings({ dailyReviews })} />

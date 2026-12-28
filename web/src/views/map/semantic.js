@@ -1,6 +1,7 @@
 // Semantic map (ego network) — pure logic: relation kinds, the ego graph from rel.json (or the
 // fallback built from graph.json edges + word details) and a short force layout.
 // rel.json contract (spec/v3-plan.md §1.4): { types: [...], adj: { id: [[typeIndex, id, weight 0..1], …] } }.
+import { allSynonyms } from '../../study/senses.js';
 
 export const REL_TYPES = ['hyper', 'hypo', 'part', 'whole', 'assoc', 'syn', 'ant', 'colloc', 'family'];
 
@@ -72,7 +73,7 @@ export function fallbackEdges(g, id, { details = null, lemmaToId = () => null } 
     }
   };
   if (details) {
-    add(details.synonyms, 'syn', 0.7);
+    add(allSynonyms(details), 'syn', 0.7);
     add(details.antonyms, 'ant', 0.7);
     add(details.family, 'family', 0.5);
     const colls = Array.isArray(details.coll) && details.coll.length ? details.coll : (details.collocations || []).map((en) => ({ en }));

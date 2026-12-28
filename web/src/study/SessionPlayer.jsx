@@ -19,6 +19,9 @@ import { loadDetails, prefetchDetails, useDetails } from './details.js';
 import { toSession, advance, stepView, sessionStats, nextDueCounts, queueKeys, ACTIVE_MS_CAP } from './engine.js';
 import { persistEvents, persistTime } from './persist.js';
 import { hasSentence } from './cloze.js';
+import { SenseExercise } from './SenseExercise.jsx';
+import { OwnSentence } from './OwnSentence.jsx';
+import { nextSense, practicableSenses } from './senses.js';
 import { IntroCard } from './IntroCard.jsx';
 import { FlashCard } from './FlashCard.jsx';
 import { ChoiceExercise } from './ChoiceExercise.jsx';
@@ -284,12 +287,15 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
     : null;
 
   // ------------------------------------------------------------ render
-  const lessonPool=useMemo(()=>{
-    if(!resumeDaily||!session)return run.pool;
-    const seen=new Set(session.log.map(r=>r.key));
-    const known=progress.peek();
-    return run.pool.filter(it=>seen.has(it.key)||['known','learning','review'].includes(known.get(it.key)?.status)).map(it=>({...it,familiar:true}));
-  },[run,resumeDaily]);
+  // The other words of this lesson are the last choice for a wrong option: they return in every task and are guessed by elimination.
+  const lessonKeys = useMemo(() => new Set(session ? Object.keys(session.words) : []), [run]);
+  // One sentence of the learner's own in a lesson, for a word that has held for two weeks.
+  const own = useRef(null);
+  const special = useMemo(() => (entry && mode !== 'practice' ? specialTask(entry, progress.peek().get(entry.key), dayKey(nowFn())) : null), [entry?.uid]);
+  if (special === 'own' && own.current == null) own.current = entry.uid;
+  const task = special === 'own' && own.current !== entry?.uid ? null : special;
+  const word = entry && session.words[entry.key];
+  const returns = Boolean(entry) && (entry.kind === 'new' ? !word.failures : !entry.relearn);
   const wordCount=mode==='daily'||mode==='learn';
   const prog = session ? (wordCount?wordProgress(session):progressOf(session)) : { done: 0, total: 0 };
   const pathTasks=activities.filter(k=>byEar?k!=='sound'||!quiet:k!=='sound'&&k!=='listen');
@@ -341,7 +347,10 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             entry={entry}
             item={item}
             view={view}
-            pool={lessonPool}
+            pool={run.pool}
+            avoid={lessonKeys}
+            task={task}
+            returns={returns}
             allowSkip={mode === 'practice'}
             progressItem={progress.value.get(entry.key)}
             onAnswer={onAnswer}
@@ -352,7 +361,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             now={nowFn()}
           />
         )}
-        {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en} context={()=>document.querySelector('.study-stage .ex-sentence')?.innerText.replace(/\s+/g,' ').trim()}/>}
+        {phase==='ready' && item && item.collection!=='custom' && <Report key={`report-${entry.uid}`} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en} context={()=>document.querySelector('.study-stage .ex-sentence')?.innerText.replace(/\s+/g,' ').trim()}/>}
         {practice && <Activities resumeId={resumeDaily?resumeId.current:undefined} tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
         {phase === 'done' && !practice && (
           <SessionSummary
@@ -385,9 +394,24 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   );
 }
 
+/**
+ * A task in place of the usual one for a word that already holds: 'sense' (which meaning is meant in this sentence)
+ * from a week of memory, 'own' (a sentence of one's own) from two weeks. The day and the word decide, so a repaint or
+ * a resumed lesson shows the same task.
+ */
+export function specialTask(entry, progressItem, day) {
+  const days = Number(progressItem?.card?.stability) || 0;
+  if (entry.kind !== 'review' || entry.relearn || entry.c !== 'words' || days < 7) return null;
+  const n = [...(entry.key + day)].reduce((h, ch) => (h * 31 + ch.codePointAt(0)) >>> 0, 7) % 4;
+  if (n === 0) return 'sense';
+  return n === 1 && days >= 14 && entry.step === 'recall' ? 'own' : null;
+}
+
 /** One step: waits briefly for the item's details, then renders the right exercise. */
-function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNext, onDetails, rng, autoplay, now }) {
+function Step({ entry, item, view, pool, avoid, task, returns, progressItem, allowSkip, onAnswer, onNext, onDetails, rng, autoplay, now }) {
   const { details, ready } = useDetails(item, { timeout: DETAILS_WAIT });
+  const [plain, skipOwn] = useState(false);
+  const sense = useMemo(() => (ready && task === 'sense' ? nextSense(practicableSenses(item, details), progressItem) : null), [ready, task]);
   if (!ready) {
     return (
       <div class="study-stage__wait" aria-busy="true">
@@ -395,18 +419,20 @@ function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNe
       </div>
     );
   }
-  const common = { item, details, onAnswer, onNext, onDetails, autoplay };
+  const common = { item, details, onAnswer, onNext, onDetails, autoplay, returns };
   // Close neighbours confuse while a word is still new; for a known one they are the best check.
   const seen = entry.kind !== 'new' && Boolean(progressItem?.card);
+  if (sense) return <SenseExercise {...common} sense={sense} rng={rng} />;
+  if (task === 'own' && !plain) return <OwnSentence {...common} onSkip={() => skipOwn(true)} />;
   switch (view.kind) {
     case 'intro':
       return <IntroCard {...common} />;
     case 'card':
       return <FlashCard {...common} allowSkip={allowSkip} direction={view.direction} card={progressItem?.card ?? null} now={now} />;
     case 'choice':
-      return <ChoiceExercise {...common} direction={view.direction} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} seen={seen} rng={rng} />;
+      return <ChoiceExercise {...common} direction={view.direction} pool={pool} avoid={avoid} synonyms={progressItem?.lists?.synonyms ?? []} seen={seen} rng={rng} />;
     case 'listen':
-      return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} seen={seen} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
+      return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} avoid={avoid} seen={seen} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
     case 'sentence':
       return <SentenceExercise {...common} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
     default:

@@ -30,7 +30,9 @@ it('assigns a signed-out legacy log only to the last synced account',async()=>{
  await store.switchProfile({user:{id:4}});expect(store.progress.value.size).toBe(0);
  await store.switchProfile({user:{id:3}});expect(store.progress.value.size).toBe(1);
 });
-it('prefers familiar distractors even with additional unseen candidates',()=>{
+it('takes the other words of the lesson as wrong options only when nothing else fits',()=>{
  const pool=['one','two','three','four','five','six'].map((en,i)=>({key:en,en,ru:en+'!',familiar:i<4}));
- expect(buildOptions(pool[0],pool).every(x=>x.item.familiar)).toBe(true);
+ const lesson=new Set(['one','two','three']);
+ expect(buildOptions(pool[0],pool,{avoid:lesson}).filter(x=>!x.correct).some(x=>lesson.has(x.key))).toBe(false);
+ expect(buildOptions(pool[0],pool.slice(0,4),{avoid:lesson})).toHaveLength(4);
 });

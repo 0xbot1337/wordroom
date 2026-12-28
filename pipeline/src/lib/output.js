@@ -5,6 +5,9 @@ import { DATA_DIR, OUT_DIR } from '../sources.js';
 import { LEVELS, LEVEL_NAMES, CHUNK_SIZE, sha } from './util.js';
 import { FINE_LEVELS } from './fine.js';
 
+import { LEXFILE_RU } from './oewn.js';
+
+const TOPICS = [...new Set(Object.values(LEXFILE_RU))];
 const HASHED = /\.[0-9a-f]{10}\.json$/;
 
 export function orderLevel(list) {
@@ -18,6 +21,8 @@ export function levelRow(e) {
   const r = { id: e.id, en: e.en, pos: e.pos, ru: e.ru, ipa: e.ipa || '', rank: e.rank ?? null, lsrc: e.lsrc };
   if (e.fine) { r.fine = e.fine; r.d = e.d; }
   if (e.topic) r.topic = e.topic;
+  const cl = TOPICS.indexOf(e.cluster);
+  if (cl >= 0) r.cl = cl; // topic: the wrong options of a task come from the same one
   if (e.audio) r.audio = e.audio;
   if (e.ex) r.ex = e.ex;
   if (e.exRu) r.exRu = e.exRu;

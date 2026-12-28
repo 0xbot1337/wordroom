@@ -11,7 +11,7 @@ import {DURATIONS,normalizeDuration} from '../src/views/focus/focus-logic.js';
 afterEach(()=>{render(null,document.body);vi.unstubAllGlobals()});
 it('keeps senses distinct, includes extra meanings and filters ambiguous answers',()=>{
  const a={key:'a',en:'bank',ru:'банк; берег'};
- expect(translations(a,{senses:[{ru:'Банк'},{ru:'отмель'}]})).toEqual(['банк','берег','отмель']);
+ expect(translations(a,{senses:[{ru:'Банк'},{ru:'отмель'}]},Infinity)).toEqual(['банк','берег','отмель']);
  const opts=buildOptions(a,[{key:'b',en:'shore',ru:'побережье; берег'},{key:'c',en:'chair',ru:'стул; кресло'}]);
  expect(opts.map(o=>o.text).sort()).toEqual(['банк; берег','стул; кресло']);
 });

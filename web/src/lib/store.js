@@ -9,6 +9,7 @@ import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
 import { mergeExams, sameExams } from '../views/exams/progress.js';
+import { mergeDays } from './journal.js';
 import { upgradeSettings } from './limits.js';
 import { mergeReading } from '../views/reading/results.js';
 
@@ -71,7 +72,7 @@ export const defaultFocus = () => ({
 });
 
 /** Grammar and speaking progress (spec/v3-plan.md F7); exams: views/exams/progress.js. */
-export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, updatedAt: 0 });
+export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, days: {}, updatedAt: 0 });
 
 // reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
 // server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
@@ -580,8 +581,8 @@ function localStamp(key) {
   return valueOf(key)?.updatedAt ?? 0;
 }
 
-/** What two devices did apart: exam results and texts read. */
-const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading) });
+/** What two devices did apart: exam results, texts read and the journal of days. */
+const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading), days: mergeDays(a.days, b.days) });
 
 /**
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.

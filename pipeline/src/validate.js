@@ -6,6 +6,9 @@ import { gzipSync, gunzipSync } from 'node:zlib';
 import { DATA_DIR, OUT_DIR, LICENSES_DIR, CACHE_DIR } from './sources.js';
 import { LEVELS, POS_CODES, CHUNK_SIZE, sha } from './lib/util.js';
 import { loadLegacy, effectiveLegacyWord } from './lib/legacy.js';
+import { loadSenses } from './lib/learner-senses.js';
+
+const senses = loadSenses(); // headlines written by hand (pipeline/senses.txt)
 
 const errors = [];
 const warnings = [];
@@ -159,7 +162,7 @@ function main() {
     if (!ok(!!e, `legacy id missing: ${w.id}`)) continue;
     const eff = effectiveLegacyWord(w, L.lexicon);
     ok(e.level === w.level, `${w.id}: level ${e.level} != legacy ${w.level}`);
-    if (!overrides[e.en]?.legacy) ok(e.ru === eff.ru, `${w.id}: ru "${e.ru}" != legacy "${eff.ru}"`);
+    if (!overrides[e.en]?.legacy && !senses.has(w.id)) ok(e.ru === eff.ru, `${w.id}: ru "${e.ru}" != legacy "${eff.ru}"`);
     ok(e.lsrc === 'wordroom', `${w.id}: lsrc must be wordroom`);
     ok(e.en === eff.en, `${w.id}: en "${e.en}" != legacy "${eff.en}"`);
   }

@@ -11,6 +11,8 @@ import { Kbd, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
 import { glosses, hintPattern, letterCount, mainRu, translations } from './text.js';
 import { definitionOf } from './IntroCard.jsx';
+import { Mistake } from './Mistake.jsx';
+import { allSynonyms } from './senses.js';
 import { formsPattern, sentenceForms } from './cloze.js';
 
 /** True when a wrong answer is close enough (a typo) to deserve one more try. */
@@ -46,7 +48,7 @@ const CONTENT_POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'adj', 'adv'
  */
 export function closeInMeaning(item, details, pool = [], extra = []) {
   const own = new Set(glosses(item.ru).map(normalize));
-  const synonyms = CONTENT_POS.has(item.pos) ? new Set([...(details?.synonyms ?? []), ...extra].map(normalize)) : new Set();
+  const synonyms = CONTENT_POS.has(item.pos) ? new Set([...allSynonyms(details), ...extra].map(normalize)) : new Set();
   const expected = normalize(item.en);
   return (value) => {
     const v = normalize(value);
@@ -288,7 +290,8 @@ export function maskedDefinition(item, details) {
  *   onAnswer({ correct, hinted, retried, ms, value }) · onNext() · onDetails?()
  * Keys: Enter checks / continues; Space replays audio when focus is outside the input.
  */
-export function TypeExercise({ item, details, pool = [], synonyms = [], prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails, autoplay = true }) {
+export function TypeExercise({ item, details, pool = [], synonyms = [], prompt = 'ru', allowHint = true, onAnswer, onNext, onDetails, autoplay = true, returns = false }) {
+  const [missed, miss] = useState(false);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
@@ -338,7 +341,7 @@ export function TypeExercise({ item, details, pool = [], synonyms = [], prompt =
         speak={() => say()}
         accept={checkEnglish(item)}
         fits={prompt === 'ru' ? closeInMeaning({ ...item, ru: variants.join('; ') || item.ru }, details, pool, synonyms) : null}
-        onResult={onAnswer}
+        onResult={(r) => { miss(!r.correct); onAnswer?.(r); }}
         onNext={onNext}
         onDetails={onDetails}
         label={label}
@@ -346,7 +349,7 @@ export function TypeExercise({ item, details, pool = [], synonyms = [], prompt =
         allowHint={allowHint}
         hintText={template ? 'Напиши английский шаблон; на месте переменных частей оставь многоточие (...).' : null}
         elapsed={elapsed}
-        after={<p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {variants.join("; ")}</p>}
+        after={<><p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {variants.join("; ")}</p>{missed && <Mistake item={item} details={details} returns={returns} />}</>}
       />
       {audio && <p class="ex__task ex__task--keys"><Kbd>Пробел</Kbd> повторить, когда курсор не в поле ввода</p>}
     </ExerciseFrame>

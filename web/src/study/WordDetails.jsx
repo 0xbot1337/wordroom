@@ -3,6 +3,9 @@
 // (views/word) and by WordSheet («Подробнее» in exercises).
 import {guides,contextClues,compareSenses} from './context-guides.js';
 import './context-guides.css';
+import { examplesOf, practicableSenses, senseKey, senseState } from './senses.js';
+import { SenseDrill } from './SenseExercise.jsx';
+import { abilities } from '../lib/mastery.js';
 import { PrepUses } from '../views/prepositions/PrepUses.jsx';
 import { usesOf } from '../views/prepositions/model.js';
 import {useTips,Tips} from '../community/Tips.jsx';
@@ -263,6 +266,11 @@ async function dictionaryItem(collection, id) {
   return resolveItem(keyOf(collection, id));
 }
 
+/** Every meaning with its own examples (at most three) and collocations. */
+const withOwn = (d) => ({ ...d, senses: (d.senses ?? []).map((s, i, list) => ({ ...s, key: senseKey(s), ...(list.length > 1 ? { ex: examplesOf(d, i).slice(0, 3), coll: (d.coll ?? []).filter((x) => x.s === i).slice(0, 4) } : {}) })) });
+
+const SENSE_STATE = { known: 'значение знакомо', shaky: 'повтори значение' };
+
 function PhraseLink({ item, level, onOpenItem }) {
   const phrase = phrases.get(item.id);
   if (!phrase?.other) return null;
@@ -313,6 +321,18 @@ function Culture({ word, level }) {
   return data ? <Section title="Как это звучит" level={level}><p>{data}</p></Section> : null;
 }
 
+/** What the learner can do with the word: recognise, hear, write, use. */
+function Abilities({ item, level }) {
+  if (!item.skill) return null;
+  return (
+    <Section title="Насколько ты знаешь слово" level={level}>
+      <dl class="wd-dl wd-dl--grid">
+        {abilities(item).map((a) => <div key={a.id}><dt>{a.label}</dt><dd>{a.pct == null ? 'Пока нет ответов' : `${a.pct}%`}</dd></div>)}
+      </dl>
+    </Section>
+  );
+}
+
 /** «Fun fact»: where the word comes from; the list loads apart from the card. */
 function Origin({ word, level }) {
   const { data } = useAsync(() => import('../views/history/origins.js').then((m) => m.originOf(word)).catch(() => null), [word]);
@@ -338,8 +358,11 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
   const lists = p.lists ?? {};
   const isPhrase = c === 'colloc' || c === 'phrasal';
   const contrast = isPhrase && phraseContrasts.get(item.id);
-  const senses = compareSenses(d,contrast);
-  const examples = d.examples?.length ? d.examples : item.examples ?? (item.ex ? [{ en: item.ex, ru: item.exRu }] : []);
+  const senses = compareSenses(withOwn(d),contrast);
+  // Sentences tied to a meaning stand with that meaning; the rest are listed apart.
+  const shown = new Set(senses.flatMap((s) => s.ex.map((x) => x.en)));
+  const all = d.examples?.length ? d.examples : item.examples ?? (item.ex ? [{ en: item.ex, ru: item.exRu }] : []);
+  const examples = senses.length > 1 ? all.filter((e) => !shown.has(e.en)) : all;
   const relations = [
     ['Синонимы', mergeLists(lists.synonyms, d.synonyms)],
     ['Антонимы', mergeLists(lists.antonyms, d.antonyms)],
@@ -392,6 +415,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         )}
       </header>
 
+      <Abilities item={p} level={lvl} />
       {(c === 'words' || c === 'phrasal') && <Culture word={item.en} level={lvl} />}
       {c === 'words' && <Origin word={item.en} level={lvl} />}
       {d.studyNote && (
@@ -582,6 +606,9 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
 
 export function SenseCards({senses,item,details,level,curated,onOpenWord}){
   const [all,expand]=useState(false);
+  const [drill,setDrill]=useState(false);
+  const learnt=item.key?progress.value.get(item.key):null;
+  const canDrill=item.key&&item.collection==='words'&&practicableSenses(item,details).length>1;
   const multi=senses.length>1;
   const title=multi&&!curated?'Как меняется смысл':'Значения';
   const [pair,choose]=useState([0,1]);
@@ -602,11 +629,13 @@ export function SenseCards({senses,item,details,level,curated,onOpenWord}){
     </div>}
     <div class={multi?'sense-guide':'wd-senses'}>
       {visible.map((s,i)=><div class={multi?'sense-guide__item wd-sense':'wd-sense'} key={senses.indexOf(s)}>
-        {multi&&<div class="sense-guide__row"><strong>{senses.indexOf(s)+1} / {senses.length}</strong>{s.pos&&<small>{posLabel(s.pos)}</small>}</div>}
+        {multi&&<div class="sense-guide__row"><strong>{senses.indexOf(s)+1} / {senses.length}</strong><small>{[s.lv,posLabel(s.pos),SENSE_STATE[senseState(learnt,s.key).state]].filter(Boolean).join(' · ')}</small></div>}
         {s.def&&<GlossText as="p" class="wd-sense__def" lang="en" text={s.def} focusable/>}
         {s.ru&&<p class="wd-sense__ru"><Translation text={s.ru}/></p>}
         {s.ex.map((x,j)=><p key={j} class="wd-sense__ex example" lang="en"><GlossText text={x.en}/>
           {x.ru&&<> <Translation class="wd-sense__ex-ru" text={x.ru}/></>}</p>)}
+        {s.syn?.length>0&&<p class="wd-sense__more">Синонимы: {s.syn.slice(0,5).map((w,j)=><span key={w}>{j?', ':''}<LemmaLink lemma={w} ru={details.relRu?.[w]} onOpenWord={onOpenWord}/></span>)}</p>}
+        {s.coll?.length>0&&<p class="wd-sense__more">Сочетания: {s.coll.map((x,j)=><span key={x.en}>{j?'; ':''}<span class="word" lang="en">{x.en}</span>{x.ru&&<> <Translation text={x.ru}/></>}</span>)}</p>}
         {contextClues(s,details,item.en).map(({en,ru,kind,phrase})=>
           <div class="sense-guide__clue" key={kind+en}><small>{kind}</small>
             {phrase&&<span lang="en">{phrase}</span>}{phrase&&ru&&<Translation text={ru}/>}
@@ -614,6 +643,7 @@ export function SenseCards({senses,item,details,level,curated,onOpenWord}){
           </div>)}
       </div>)}
     </div>
+    {canDrill&&(drill?<SenseDrill item={item} details={details} onClose={()=>setDrill(false)}/>:<Button variant="secondary" onClick={()=>setDrill(true)}>Потренировать значения</Button>)}
     {senses.length>2&&<Button variant="ghost" aria-expanded={all} onClick={()=>expand(!all)}>
       {all?'Вернуться к сравнению':'Все значения · '+senses.length}
     </Button>}

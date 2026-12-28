@@ -27,9 +27,12 @@ export function otherRu(ru) {
     .filter(Boolean);
 }
 
-/** Keep the primary gloss visible, vary other meanings only between presentations. */
+/**
+ * Keep the primary gloss visible, vary other meanings only between presentations. A card shows the translations of the
+ * first meaning only; `limit` Infinity gives those of all meanings (to keep them out of the wrong options).
+ */
 export function translations(item, details, limit=4, rng) {
-  const values=[item?.ru,...(details?.senses||[]).map(s=>s.ru)];
+  const values=[item?.ru,...(details?.senses||[]).filter((s,i)=>limit===Infinity||(!i&&(!s.pos||!item?.pos||s.pos===item.pos))).map(s=>s.ru)];
   const seen=new Set(),out=[];
   for(const entry of values)for(const raw of String(entry||'').split(';')){
     const value=raw.trim(),key=normalize(value);

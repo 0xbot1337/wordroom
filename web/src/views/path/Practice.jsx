@@ -5,9 +5,8 @@ import { useHotkeys } from '../../lib/hotkeys.js';
 import { dayKey } from '../../lib/date.js';
 import { getSearch } from '../../lib/data.js';
 import { useAsync } from '../../lib/hooks.js';
-import { setStatus } from '../../lib/study.js';
 import { stop } from '../../lib/speech.js';
-import { persistTime } from '../../study/persist.js';
+import { recordActivity, setStatus } from '../../lib/study.js';
 import { shuffle } from '../../study/text.js';
 import { story, scenes } from './reading.js';
 import { conversation, scripts } from './dialogues.js';
@@ -129,7 +128,11 @@ function Practice({kind,finish,quiet,topic,picked,block,patch}){
     if(!last){patch({step:step+1,reply:{},rubrics:records});return;}
     locked.current=true;
     const result=complete(kind,doc,answers,records,audio);
-    persistTime(Math.min(Date.now()-base.started,duration[kind]*60000));
+    const spent=Math.min(Date.now()-base.started,(duration[kind]+3)*60000);
+    const spoken=records.flat().some(a=>a?.mode==='spoken'),written=records.flat().filter(a=>a?.mode==='written').length;
+    const [skill,amount]=kind==='read'?['reading',doc.text?.split(/\s+/).length??0]:kind==='fix'?['grammar',doc.questions.length]
+      :kind==='listen'?[audio.before?'listening':'reading',0]:kind==='sound'?['listening',0]:spoken?['speaking',0]:['writing',written];
+    recordActivity(spent,{skill,amount});
     finish(result);
   };
   useHotkeys({

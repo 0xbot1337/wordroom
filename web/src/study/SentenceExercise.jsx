@@ -9,6 +9,7 @@ import { getSearch } from '../lib/data.js';
 import { TypedAnswer, closeInMeaning } from './TypeExercise.jsx';
 import { buildCloze, fallbackCloze, filledSegments, sentenceForms } from './cloze.js';
 import { mainRu } from './text.js';
+import { Mistake } from './Mistake.jsx';
 
 /** The sentence with gaps (before answering) or with the answer filled in. */
 export function ClozeSentence({ cloze, filled = false, hidden = false, class: className }) {
@@ -44,7 +45,8 @@ export function ClozeSentence({ cloze, filled = false, hidden = false, class: cl
  *   allowHint, onAnswer({ correct, hinted, retried, ms, value }), onNext(), onDetails?()
  * The exact form from the sentence is the answer (old app rule); checking uses normalize().
  */
-export function SentenceExercise({ autoplay = true, item, details, pool = [], synonyms = [], rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails }) {
+export function SentenceExercise({ autoplay = true, item, details, pool = [], synonyms = [], rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails, returns }) {
+  const [missed, miss] = useState(false);
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
@@ -83,7 +85,7 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
         accept={(v) => matchAnswer(v, [cloze.answer])}
         fits={split ? null : fits}
         forms={split ? [] : [item.en, ...sentenceForms(item, details)]}
-        onResult={onAnswer}
+        onResult={(r) => { miss(!r.correct); onAnswer?.(r); }}
         onNext={onNext}
         onDetails={onDetails}
         label={split ? 'Впиши пропущенные части' : 'Впиши пропущенное слово'}
@@ -99,6 +101,7 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
             </div>
             {sample.ru && <p class="ex-examples__ru">{sample.ru}</p>}
             <p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {hint}</p>
+            {missed && <Mistake item={item} details={details} example={false} returns={returns} />}
           </div>
         }
       />

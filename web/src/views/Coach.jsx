@@ -8,6 +8,7 @@ import { Button, Card, GlossText, Translation, ErrorState, Skeleton } from '../c
 import { resolveItems, adaptWord } from '../study/adapters.js';
 import { SessionPlayer } from '../study/SessionPlayer.jsx';
 import Recorder from './speaking/Recorder.jsx';
+import { logWork } from '../lib/study.js';
 
 function Sentence({ item, next }) {
   const [text,setText]=useState('');
@@ -16,6 +17,7 @@ function Sentence({ item, next }) {
   const save=()=>{
     updateItem(item.collection,item.id,p=>({notes:{...p.notes,personalExample:text.trim()}}));
     setSaved(true);
+    logWork('writing', 1);
   };
   return <div class="coach-stack">
     <h3 lang="en" class="word coach-prompt">{item.en}</h3>

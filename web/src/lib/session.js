@@ -101,7 +101,8 @@ export function buildDailyQueue({ items, levelWords = [], settings = {}, now = n
 
 /**
  * Exercise for a review card by stability (§4):
- *   < 3 d → recognition | listening;  3–21 d → recall | sentence;  > 21 d → any incl. dictation.
+ *   < 3 d → recognition | listening;  from 3 d on → recall | sentence, > 21 d also dictation.
+ * A word is never kept in long memory by choosing among four options: a guess is not knowledge.
  * Avoids repeating `prev` when another option exists.
  */
 export function chooseExercise({ card, hasSentence = false, hasAudio = true, prev = null, rng = Math.random } = {}) {
@@ -109,7 +110,7 @@ export function chooseExercise({ card, hasSentence = false, hasAudio = true, pre
   let options;
   if (s < 3) options = ['recognition', 'listening'];
   else if (s <= 21) options = ['recall', 'sentence'];
-  else options = ['recognition', 'listening', 'recall', 'sentence', 'dictation'];
+  else options = ['recall', 'sentence', 'dictation'];
   if (!hasSentence) options = options.filter((o) => o !== 'sentence');
   if (!hasAudio) options = options.filter((o) => o !== 'listening' && o !== 'dictation');
   if (!options.length) options = ['recall'];
@@ -144,6 +145,8 @@ export function spaceOut(queue, lastKey = null) {
 
 /** Steps where the answer is written from memory; only they can be rated «Easy». */
 const TYPED_STEPS = new Set(['recall', 'sentence', 'dictation']);
+/** Steps with options: a right answer may be a guess, so it does not push a scheduled word as far as writing it does. */
+const GUESSED_STEPS = new Set(['recognition', 'listening', 'listen-sentence']);
 
 const stepsAfter = (entry) => (entry.kind === 'new' ? NEW_STEPS.length - 1 - NEW_STEPS.indexOf(entry.step) : 0);
 
@@ -233,7 +236,10 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
   let spare = session.spare;
   const events = [];
   const ms = Math.max(0, Math.round(result.ms ?? 0));
-  const correct = Boolean(result.correct) || (result.rating != null && Number(result.rating) > 1);
+  // `skill`: the exercise shown was another one than the step (a meaning in a sentence, a sentence of one's own).
+  const { sense } = result, step = result.skill ?? entry.step;
+  const clean = !result.hinted && !result.retried;
+  const correct = result.sense ? Boolean(result.correct) : Boolean(result.correct) || (result.rating != null && Number(result.rating) > 1);
   const logRow = { uid: entry.uid, key: entry.key, step: entry.step, kind: entry.kind, correct, ms, ...(result.hinted ? {hinted:true} : {}), ...(result.retried ? {retried:true} : {}) };
 
   if (entry.kind === 'new') {
@@ -258,7 +264,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
         rest = insertAt(rest, { ...entry, uid: ++seq, step: 'recognition' }, randInt(rng, STEP_GAP));
       }
     } else {
-      events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct });
+      events.push({ type: 'step', c: entry.c, id: entry.id, step, correct, clean, sense, fresh: true, mode: MODE_OF[entry.step], ms });
       if (correct) {
         const idx = NEW_STEPS.indexOf(entry.step);
         if (idx >= NEW_STEPS.length - 1) {
@@ -279,7 +285,7 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
       }
     }
   } else if (entry.relearn) {
-    events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct });
+    events.push({ type: 'step', c: entry.c, id: entry.id, step, correct, clean: false, sense });
     if (!correct && (w.relearns ?? 0) < MAX_RELEARN) {
       w.relearns = (w.relearns ?? 0) + 1;
       rest = insertAt(rest, { ...entry, uid: ++seq }, randInt(rng, REQUEUE_GAP));
@@ -287,10 +293,11 @@ export function answer(session, result = {}, { rng = Math.random } = {}) {
       w.done = true;
     }
   } else {
-    const rating = result.rating != null
+    const checked = result.rating != null
       ? Number(result.rating)
       : mapAnswer({ correct, hinted: result.hinted, retried: result.retried, ms, card: w.card, typed: TYPED_STEPS.has(entry.step) });
-    events.push({ type: 'step', c: entry.c, id: entry.id, step: entry.step, correct: rating > 1 });
+    const rating = checked > 2 && result.rating == null && GUESSED_STEPS.has(entry.step) && Number(w.card?.stability) >= 3 ? 2 : checked;
+    events.push({ type: 'step', c: entry.c, id: entry.id, step, correct: result.sense ? correct : rating > 1, clean, sense });
     events.push({ type: 'review', c: entry.c, id: entry.id, rating, mode: MODE_OF[entry.step] ?? 'card', ms });
     w.rated = true;
     logRow.rating = rating;

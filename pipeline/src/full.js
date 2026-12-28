@@ -28,7 +28,8 @@ import { buildV3 } from './lib/v3.js';
 import { reviewLevels } from './lib/level-review.js';
 import { applyEnrich } from './lib/enrich.js';
 import { markSoundalikes } from './lib/sound-alikes.js';
-import { sortExamplesByPos } from './lib/example-pos.js';
+import { formsOf, sortExamplesByPos } from './lib/example-pos.js';
+import { applyHeadlines, finishSenses } from './lib/learner-senses.js';
 import { sweepExamples, unsuitable } from './lib/suitable.js';
 import { tidyEntries } from './lib/tidy.js';
 import { forms as pilotForms } from '../../spec/calibration-en-material.mjs';
@@ -1354,6 +1355,7 @@ export async function fullBuild({ log, args }) {
 
   // ---------- v3: phrasal verbs, collocations, relations, forms, gloss, LLM work lists ----------
   step('v3 data');
+  log(`  headlines after the learner's senses: ${applyHeadlines(entries)} changed`);
   const ipaFor = (text) => {
     const t = text.toLowerCase().split(/\s+/);
     for (const dict of [cmu, brit]) { const parts = t.map((x) => dict.get(x)); if (parts.every(Boolean)) return parts.join(' '); }
@@ -1401,6 +1403,7 @@ export async function fullBuild({ log, args }) {
   sweepExamples(entries, v3.colloc, log);
   const suspects = sortExamplesByPos(entries, log);
   markSoundalikes(entries, log);
+  finishSenses(entries, { formsOf, ruOf: (w) => inDict(w)?.ru, levelOf: (w) => [w, w.replace(/s$/, ''), w.replace(/(es|ed|ing)$/, ''), w.replace(/(ed|ing)$/, 'e'), w.replace(/ies$|ied$/, 'y'), w.replace(/(.)\1(ed|ing)$/, '$1')].map((x) => inDict(x)?.level).filter(Boolean).sort()[0] ?? null, log });
   const review = entries.filter((e) => e.lsrc === 'cefrj' || e.lsrc === 'octanove').filter((e) => e.A.ruPath !== 'scored')
     .map((e) => [e.level, e.en, e.pos, e.A.ruPath, e.ru].join('\t'));
   mkdirSync(OUT_DIR, { recursive: true });

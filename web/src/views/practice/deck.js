@@ -13,6 +13,7 @@
 //   dir    en-ru | ru-en | mixed (cards and choice quiz)
 //   type   choice | typed (quiz only)
 //   order  shuffle | order
+import { readyToWrite } from '../../lib/mastery.js';
 import { LEVELS } from '../../lib/labels.js';
 import { hasSentence } from '../../study/cloze.js';
 import { loadCollection, makeCollection, resolveItems, parseKey } from '../../study/adapters.js';
@@ -43,6 +44,7 @@ export const LIST_OPTIONS = [
   { value: 'review', label: 'Пул повтора' },
   { value: 'favorites', label: 'Избранное' },
   { value: 'difficult', label: 'Трудные' },
+  { value: 'ready', label: 'Узнаю, но не пишу' },
 ];
 
 export const POOL_OPTIONS = [
@@ -278,6 +280,7 @@ export function inList(list, p, stat) {
   if (list === 'review') return p?.status === 'learning' || p?.status === 'review';
   if (list === 'favorites') return Boolean(p?.fav);
   if (list === 'difficult') return isDifficult(p, stat);
+  if (list === 'ready') return readyToWrite(p);
   return true;
 }
 
@@ -460,6 +463,7 @@ export function mistakesSince(reviewLog, since, keys) {
 export function emptyText(o) {
   if (o.c === 'custom' && o.list === 'all') return 'Своих слов пока нет. Добавь слово в словаре, и его можно будет тренировать здесь.';
   if (o.list === 'favorites') return 'В избранном нет слов для этой подборки. Нажми звёздочку в карточке слова, чтобы сохранить его сюда.';
+  if (o.list === 'ready') return 'Таких слов сейчас нет. Сюда попадают слова, которые ты узнаёшь, но ещё не пишешь по памяти.';
   if (o.list === 'difficult') return 'Трудных слов пока нет. Сюда попадут слова, в которых ты ошибся, и слова с пометкой «Трудное».';
   if (o.list === 'review') return 'В пуле повтора пока нет слов из этой подборки. Слова попадают сюда, когда ты начинаешь их учить.';
   if (o.pool === 'studied') return 'Из этой подборки ты ещё не встречал ни одного слова. Выбери «Все слова» или начни занятие.';

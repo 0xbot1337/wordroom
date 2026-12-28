@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { Mic, Square, Trash2 } from 'lucide-preact';
 import { Button } from '../../components/index.js';
 import './recorder.css';
+import { recordActivity } from '../../lib/study.js';
 import { cue, frame } from '../path/voice.js';
 
 function dispose(job) {
@@ -72,6 +73,8 @@ export default function Recorder({ prompt, target }) {
           (target.stress?'По громкости и длине сильнее '+(result?'второй':'первый')+' слог.':'Начальный шум ближе к '+target.labels[result]+'.')+
           (result===target.index?' Похоже на образец.':' Сравни с образцом ещё раз.');
         setClip({url:job.url,duration,tip:feedback}); setPhase('done');
+        // Silence into the microphone is not practice.
+        if (duration >= 2 && !(samples && loud / samples < 0.08)) recordActivity(duration * 1000, { goal: false, skill: 'speaking' });
       };
       rec.start();
       const begin=performance.now();

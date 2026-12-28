@@ -1,8 +1,11 @@
 // Store-writing helpers shared by study views (learn, practice, listening, library, word).
 // Keeps status/card/review-log/daily-counter updates consistent everywhere.
-import { getItem, updateItem, addReview, recordDaily, settings } from './store.js';
+import { getItem, updateItem, addReview, recordDaily, settings, updateTheory } from './store.js';
+import { withWork } from './journal.js';
 import { applyRating, newCard } from './srs.js';
 import { dayKey } from './date.js';
+import { abilityPatch } from './mastery.js';
+import { senseResult } from '../study/senses.js';
 
 /** "Уже знаю": status known, no scheduling (the card, if any, is kept for history). */
 export function markKnown(c, id) {
@@ -30,12 +33,25 @@ export function recordReview(c, id, rating, { mode = 'card', ms = 0, now = new D
   return item;
 }
 
+/** What an answered step says about the word: abilities (lib/mastery.js) and the meaning asked. Never enrols a new word. */
+export function recordStep(e, now = new Date()) {
+  const item = getItem(e.c, e.id);
+  if (!item || item.status === 'new') return;
+  if (e.sense) updateItem(e.c, e.id, senseResult(e.sense, e.correct, now));
+  if (e.correct && e.clean) updateItem(e.c, e.id, abilityPatch(e.step, now));
+  if (e.step === 'own') logWork('writing', 1);
+}
+
 /** Persists the events returned by session.answer() (lib/session.js). */
 export function applySessionEvents(events = [], { now = new Date() } = {}) {
   for (const e of events) {
     if (e.type === 'known') markKnown(e.c, e.id);
     else if (e.type === 'introduced') markIntroduced(e.c, e.id, now);
-    else if (e.type === 'learned') {
+    else if (e.type === 'step') {
+      recordStep(e, now);
+      // A mistake while a word is being learnt has no FSRS review yet, but it belongs to «Мои ошибки» at once.
+      if (e.fresh && !e.correct) addReview({ k: `${e.c}:${e.id}`, r: 1, t: new Date(now).getTime(), mode: e.mode, ms: e.ms });
+    } else if (e.type === 'learned') {
       recordReview(e.c, e.id, e.rating ?? 3, { mode: e.mode, ms: e.ms, now });
       recordDaily({ newDone: 1 });
     } else if (e.type === 'review') {
@@ -53,8 +69,15 @@ export function finishDailySession({ minutes = 0 } = {}) {
 /** Longest time one finished step, set or test may add to the day: a page left open is not study. */
 const ACTIVITY_CAP = 180;
 
-/** Study outside the word lesson: a grammar step, an exam set, a test. The day counts for the streak. kind: 'grammar' | 'exam'. */
-export function recordActivity(ms, { goal = true, kind = null } = {}) {
+/** One finished piece of work for the journal of skills (lib/journal.js). */
+export const logWork = (skill, amount, ms = 0) => updateTheory((t) => ({ days: withWork(t.days, skill, amount, Math.min(ACTIVITY_CAP * 60_000, Math.max(0, Number(ms) || 0))) }));
+
+/**
+ * Study outside the word lesson: a grammar step, an exam set, a text, a talk. With `goal` the day counts for the streak.
+ * kind: 'grammar' | 'exam' (steps of the day) · skill, amount: a row of the journal.
+ */
+export function recordActivity(ms, { goal = true, kind = null, skill = null, amount = 0 } = {}) {
+  if (skill) logWork(skill, amount, ms);
   const minutes = Math.min(ACTIVITY_CAP, Math.max(0, Math.round((Number(ms) || 0) / 6000) / 10));
   return recordDaily({ minutes, goalMet: goal, kind });
 }

@@ -86,6 +86,7 @@ export function normalizeExample(e) {
     src: e.src ?? (sid ? 'tatoeba' : null),
     sid,
     author: e.author ?? null,
+    ...(Number.isInteger(e.s) ? { s: e.s } : {}),
     ruSid: e.ruSid ?? e.ruId ?? null,
     ruAuthor: e.ruAuthor ?? e.authorRu ?? null,
   };
@@ -102,6 +103,8 @@ function normalizeSenses(senses) {
       def: s.def ?? '',
       ru: s.ru ?? '',
       ex: (s.ex || []).filter((x) => x?.en).map((x) => ({ en: x.en, ru: x.ru ?? '' })),
+      ...(s.lv ? { lv: s.lv } : {}),
+      ...(s.syn?.length ? { syn: list(s.syn) } : {}),
     }));
 }
 
@@ -158,6 +161,7 @@ export function adaptWord(row, { level } = {}) {
     exRu: row.exRu ?? '',
     variants: Array.isArray(row.variants) ? row.variants : [],
     topic: row.topic ?? null,
+    cl: row.cl ?? null,
     rank: row.rank ?? null,
   };
   item.details = () =>

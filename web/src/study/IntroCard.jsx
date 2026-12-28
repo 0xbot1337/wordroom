@@ -1,5 +1,5 @@
 // First look at a new word (ARCHITECTURE §4: introduce → «Уже знаю» or learn).
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { settings } from '../lib/store.js';
 import { play } from '../lib/speech.js';
@@ -23,8 +23,13 @@ export function examplesFor(item, details, n = 2) {
     seen.add(en);
     out.push({ en, ru: ru ?? '' });
   };
-  push(item?.ex, item?.exRu);
-  for (const e of details?.examples ?? item?.examples ?? []) push(e.en, e.ru);
+  const list = details?.examples ?? item?.examples ?? [];
+  // Sentences for another meaning than the definition on the card would teach the wrong link.
+  const other = new Set(list.filter((e) => e.s > 0).map((e) => e.en));
+  if (!other.has(item?.ex)) push(item?.ex, item?.exRu);
+  for (const e of list) if (!other.has(e.en)) push(e.en, e.ru);
+  for (const e of details?.senses?.[0]?.ex ?? []) push(e.en, e.ru);
+  if (!out.length) push(item?.ex, item?.exRu);
   return out;
 }
 
@@ -61,6 +66,8 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
   const def = definitionOf(item, details);
   const examples = examplesFor(item, details, 2);
   const synonyms = (details?.synonyms ?? []).slice(0, 4);
+  const [reading, read] = useState(false);
+  const hardDef = details?.senses?.[0]?.hard && !reading;
   const others = otherRu(item.ru).slice(0, 3);
   const titleId = `intro-${item.key.replace(/[^\w-]/g, '_')}`;
 
@@ -95,7 +102,8 @@ export function IntroCard({ item, details, onAnswer, onNext, onDetails, autoplay
             {others.length > 0 && <p class="ex-card__more">{others.join('; ')}</p>}
           </Translation>
         )}
-        {def && <GlossText as="p" class="ex-card__def" lang="en" text={def} />}
+        {def && hardDef && <button type="button" class="ex-link" onClick={() => read(true)}>Определение на английском, сложнее твоего уровня</button>}
+        {def && !hardDef && <GlossText as="p" class="ex-card__def" lang="en" text={def} />}
         {examples.length > 0 && (
           <ul class="ex-examples" role="list">
             {examples.map((e) => (

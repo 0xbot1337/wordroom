@@ -117,7 +117,7 @@ function Player({ session, onAgain }) {
     saved.current = true;
     const result = { ok: answers.filter(Boolean).length, total: answers.length };
     saveStep(step.id, result);
-    recordActivity(Math.min(Date.now() - started.current, 20 * 60_000), { kind: 'grammar' });
+    recordActivity(Math.min(Date.now() - started.current, 20 * 60_000), { kind: 'grammar', skill: 'grammar', amount: answers.length });
     setEnd({ ...result, record: theory.peek().route.steps[step.id] });
   };
   const answer = (right) => {

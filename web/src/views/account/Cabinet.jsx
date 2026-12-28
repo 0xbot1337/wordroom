@@ -9,12 +9,14 @@ import { navigate } from '../../lib/router.js';
 import { Avatar } from '../../components/Avatar.jsx';
 import { DAY_FORMS, LEVELS, countLabel } from '../../lib/labels.js';
 import { formatDate } from '../../lib/plus.js';
-import { daily, reviews, settings, user } from '../../lib/store.js';
+import { daily, reviews, settings, theory, user } from '../../lib/store.js';
 import { AvatarDialog } from './AvatarDialog.jsx';
 import { MyWords } from './MyWords.jsx';
 import { Overview } from './Overview.jsx';
 import { Profile, ReviewQueue } from './Profile.jsx';
 import { activity } from './summary.js';
+import { timeOf, workByDay } from '../../lib/journal.js';
+import { activeDates } from '../path/plan.js';
 import './cabinet.css';
 
 export const tabOf = (query) => (query?.tab === 'words' || query?.tab === 'settings' ? query.tab : 'overview');
@@ -58,7 +60,10 @@ export function Cabinet({ query = {}, now: nowProp }) {
   const log = reviews.value;
   const day = daily.value;
   const now = nowProp ?? new Date();
-  const act = useMemo(() => activity(log, day, now), [log, day, now.toDateString()]);
+  const act = useMemo(() => {
+    const work = workByDay(log, theory.value.days, activeDates(theory.value.path ?? {}));
+    return { ...activity(log, day, now), days: work.size, ms: timeOf(work, [...work.keys()]) };
+  }, [log, day, theory.value, now.toDateString()]);
   // The subscription has its own page; old links still come here.
   useEffect(() => { if (query.tab === 'plus') navigate('/plus', { replace: true }); }, [query.tab]);
   if (!u) return null;

@@ -37,3 +37,7 @@ export function upgradeSettings(settings) {
     dailyReviews: old && old !== 150 ? Math.min(old, reviews) : reviews,
   };
 }
+
+/** «Сколько времени»: the size of a lesson for the minutes chosen: 60 % for new words (45 s each), the rest for reviews (10 s each). */
+export const LESSON_MINUTES = [5, 10, 15, 20, 30];
+export const sizeFor = (minutes) => ({ dailyNew: Math.round((minutes * 60 * 0.6) / 45), dailyReviews: Math.round((minutes * 60 * 0.4) / 10) });

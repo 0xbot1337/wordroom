@@ -1,7 +1,7 @@
 // Store writes for a running session. Daily / learn / review sessions use lib/study.js
 // (applySessionEvents); practice runs follow engine.practiceWrites (no schedule inflation).
 import { getItem, recordDaily, addReview } from '../lib/store.js';
-import { applySessionEvents, recordReview, finishDailySession } from '../lib/study.js';
+import { applySessionEvents, recordReview, recordStep, finishDailySession } from '../lib/study.js';
 import { practiceWrites } from './engine.js';
 import { toMinutes } from './text.js';
 
@@ -12,6 +12,7 @@ export function persistEvents(events, { mode = 'daily', now = new Date() } = {})
     applySessionEvents(events, { now });
     return;
   }
+  for (const e of events) if (e.type === 'step') recordStep(e, now);
   for (const w of practiceWrites(events, getItem, now)) {
     if (w.write === 'review') {
       recordReview(w.c, w.id, w.rating, { mode: w.mode, ms: w.ms, now });

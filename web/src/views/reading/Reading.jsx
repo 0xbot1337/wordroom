@@ -14,6 +14,7 @@ import {playSentence,stop} from '../../lib/speech.js';
 import {contentReady} from '../../lib/content.js';
 import {getShelf,getText} from './library.js';
 import {withResult} from './results.js';
+import {recordActivity} from '../../lib/study.js';
 import {Shelf} from './Shelf.jsx';
 import {TextWords} from './TextWords.jsx';
 import {pages,readFile} from './import.js';
@@ -86,6 +87,29 @@ function Leaf({page,n}){
     {page.map((p,i)=>near?<GlossText key={i} as="p" text={p} lang="en" focusable/>:<p lang="en" key={i}>{p}</p>)}
   </section>;
 }
+/**
+ * Words read for the journal: a page or a text counts once, after half of the time a fast reader needs for it.
+ * With the text hidden it is listening. Time with the tab in the background is not study.
+ */
+const logged=new Set();
+function useReadingLog(item,index,hidden){
+  useEffect(()=>{
+    const words=(item.pages?.[index]||item.paragraphs||[]).join(' ').split(/\s+/).filter(Boolean).length;
+    const key=(item.id||item.title)+'|'+index+'|'+hidden;
+    let ms=0,last=Date.now();
+    const tick=()=>{const now=Date.now();if(!document.hidden)ms+=Math.min(now-last,2000);last=now};
+    const timer=setInterval(tick,1000);
+    const save=()=>{
+      tick();
+      const spent=Math.min(ms,words*1200);
+      if(spent<Math.max(5000,words*120)||logged.has(key))return;
+      logged.add(key);
+      if(hidden)recordActivity(spent,{goal:false,skill:'listening'});
+      else recordActivity(spent,{goal:false,skill:'reading',amount:words});
+    };
+    return ()=>{clearInterval(timer);save()};
+  },[item,index,hidden]);
+}
 function Reader({item,listen,close,onDone}){
   const init=useRef(position()).current;
   const [continuous,all]=useState(!!init?.continuous);
@@ -112,6 +136,7 @@ function Reader({item,listen,close,onDone}){
   const [index,go]=useState(Math.min(init?.page||0,(item.pages?.length||1)-1)),[hidden,hide]=useState(init?.hidden??listen),[playing,show]=useState(-1),[error,fail]=useState(''),[rate,speed]=useState(settings.value.rate||1);
   const voice=useRef(0),head=useRef(null);
   const paragraphs=item.pages?.[index]||item.paragraphs;
+  useReadingLog(item,index,hidden);
   const full=book&&continuous&&!hidden&&!!item.pages;
   const restored=useRef(false);
   function jump(n){
@@ -266,7 +291,7 @@ function Library({query}){
   },[active]);
   if(!loaded)return <p role="status">Открываем библиотеку…</p>;
   if(active)return <>{err&&<p role="alert">{err}</p>}<Reader key={active.id} item={active} listen={mode==='audio'} close={()=>{position(null);open(null);if(active.id)navigate('/reading')}}
-    onDone={active.id?(right,total)=>updateTheory(t=>withResult(t,active.id,right,total)):null}/></>;
+    onDone={active.id?(right,total)=>{updateTheory(t=>withResult(t,active.id,right,total));recordActivity(0)}:null}/></>;
   return <section class="page desk">
     <h1>Чтение</h1>
     <div class="desk-row reader-modes">{['Читать','Слушать','Свой текст'].map((l,i)=>{

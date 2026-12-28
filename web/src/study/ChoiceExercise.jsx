@@ -6,8 +6,10 @@ import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
 import { OptionButton, Kbd } from '../components/index.js';
 import { FitText, ExerciseFrame, Feedback, Headword, Instruction, Ipa, ItemMeta, NextBar, WordAudio, useStepClock, useStepFocus, feedbackHaptic } from './parts.jsx';
-import { buildOptions, confusable } from './distractors.js';
-import { mainRu, translations } from './text.js';
+import { buildOptions, confusable, opposites } from './distractors.js';
+import { allSynonyms } from './senses.js';
+import { Mistake } from './Mistake.jsx';
+import { mainRu, shuffle, translations } from './text.js';
 import { TypeExercise } from './TypeExercise.jsx';
 
 /**
@@ -69,26 +71,29 @@ const fieldOf = (direction) => (direction === 'en-ru' ? 'ru' : 'en');
  * Falls back to TypeExercise when the pool gives fewer than 2 options.
  * Keys: 1–4 choose, Enter continues, Space replays the word (en→ru, audio→en).
  */
-export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], seen = false, autoplay = true }) {
+export function ChoiceExercise({ item, details, direction = 'en-ru', options: given, pool = [], onAnswer, onNext, onDetails, rng = Math.random, synonyms: extraSyn = [], seen = false, autoplay = true, avoid = null, returns }) {
   const field = fieldOf(direction);
   const audio = direction === 'audio-en';
   // The prompt shows meanings from the details too: a word with one of them would be a second right answer.
   const options = useMemo(
     () => given ?? buildOptions(item, pool, {
-      field, rng, synonyms: [...(details?.synonyms ?? []), ...extraSyn],
-      near: seen ? confusable(details, { audio }) : [], meanings: audio ? [] : translations(item, details, Infinity),
+      field, rng, avoid, synonyms: [...allSynonyms(details), ...extraSyn],
+      near: audio ? (seen ? confusable(details, { audio }) : []) : [...(seen ? confusable(details).slice(0, 1) : []), ...opposites(details).slice(0, 1)], meanings: audio ? [] : translations(item, details, Infinity),
     }),
     [item?.key, direction, given],
   );
-  if (options.length < 2 || (options.length < 4 && pool.some(it=>it.familiar))) {
+  if (options.length < 2) {
     return <TypeExercise item={item} details={details} prompt={direction === 'audio-en' ? 'audio' : 'ru'} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
   }
-  return <ChoiceInner item={item} details={details} direction={direction} options={options} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} />;
+  return <ChoiceInner item={item} details={details} direction={direction} options={options} autoplay={autoplay} onAnswer={onAnswer} onNext={onNext} onDetails={onDetails} returns={returns} />;
 }
 
-function ChoiceInner({ item, details, direction, options, autoplay = true, onAnswer, onNext, onDetails }) {
+function ChoiceInner({ item, details, direction, options: first, returns, autoplay = true, onAnswer, onNext, onDetails }) {
   const variants = translations(item,details);
   const [picked, setPicked] = useState(null);
+  // «Попробовать ещё раз»: the same task in another order; the answer already counted stays as it was.
+  const [again, retry] = useState(null);
+  const options = again ?? first;
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
@@ -111,7 +116,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
     setPicked(i);
     const correct = Boolean(options[i].correct);
     feedbackHaptic(correct);
-    onAnswer?.({ correct, ms: elapsed(), value: options[i].text });
+    if (!again) onAnswer?.({ correct, ms: elapsed(), value: options[i].text });
     if (autoplay && direction !== 'en-ru' && settings.peek().autoplay) say();
   };
   useHotkeys({
@@ -173,6 +178,8 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
         answerLang={direction === 'en-ru' ? 'ru' : 'en'}
         note={!answered ? null : `${item.en} — ${variants.join('; ')}${near ? `. Не путай: ${near.en} — ${near.ru}` : ''}`}
       />
+      {answered && !result.correct && <Mistake item={item} details={details} chosen={near ? null : options[picked].item} returns={returns}
+        onRetry={() => { retry(shuffle(options)); setPicked(null); }} />}
     </ExerciseFrame>
   );
 }

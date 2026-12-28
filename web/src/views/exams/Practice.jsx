@@ -188,7 +188,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   // The result of a set counts only when every question has been answered; one answer is not yet «сделано сегодня».
   const finish = () => {
     const whole = answered >= 5 || answered === questions.length;
-    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5, kind: whole ? 'exam' : null });
+    if (answered) recordActivity(Math.min(Date.now() - started.current, answered * 90_000), { goal: answered >= 5, kind: whole ? 'exam' : null, skill: 'exam', amount: answered });
     if (run.startsWith('set:') && answered === questions.length) {
       const ok = Object.values(marks).filter(Boolean).length;
       updateTheory((t) => saveSet(t, exam.id, topic.id, run.slice(4), ok, questions.length));

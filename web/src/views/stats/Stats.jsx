@@ -8,6 +8,9 @@ import { getLessonsIndex, getManifest } from '../../lib/data.js';
 import { isDue } from '../../lib/srs.js';
 import { advice, grammarNeeds, learningPlan } from '../../lib/training.js';
 import { useAsync } from '../../lib/hooks.js';
+import { skillTable, timeOf, workByDay } from '../../lib/journal.js';
+import { vocabulary } from '../../lib/mastery.js';
+import { activeDates } from '../path/plan.js';
 import { dayKey, addDays, parseDay, formatDay, dayStart } from '../../lib/date.js';
 import {
   LEVELS, LEVEL_NAMES, MODES, COLLECTIONS, countLabel, formatNumber, REVIEW_FORMS, DAY_FORMS, WORD_FORMS,
@@ -76,6 +79,48 @@ function Forecast({ items, now }) {
   );
 }
 
+/** Three different things that are easy to mix up: studied today, met the goal of the day, really learned. */
+function TodayState({ work, today, vocab }) {
+  const ms = timeOf(work, [today]);
+  const d = daily.value.date === today ? daily.value : {};
+  return (
+    <div class="stats__tiles" aria-label="Сегодня и память">
+      <Tile label="Занятия сегодня" value={work.has(today) ? formatDuration(ms) : 'Не было'} hint="Любой раздел: слова, грамматика, чтение, речь" />
+      <Tile label="Цель дня" value={d.lessonDone ? 'Выполнена' : d.goalMet ? 'День засчитан' : 'Не выполнена'} hint="Выполнена, когда занятие дня пройдено до конца" />
+      <Tile label="Усвоено" value={countLabel(vocab.kept, WORD_FORMS)} hint="Вспомнил без вариантов через три дня и позже" />
+      <Tile label="Активный запас" value={countLabel(vocab.active, WORD_FORMS)} hint={`Пишешь по памяти. Узнаёшь, но пока не пишешь: ${formatNumber(vocab.passive)}`} />
+      <Tile label="На слух" value={countLabel(vocab.hear, WORD_FORMS)} hint="Слова, которые ты узнаёшь в звучании" />
+      {vocab.ready.length > 0 && <Tile label="Пора в активную речь" value={countLabel(vocab.ready.length, WORD_FORMS)} hint={<a href="#/practice/spelling?c=all&list=ready&n=20">Написать по памяти</a>} />}
+    </div>
+  );
+}
+
+function SkillTable({ work, today }) {
+  const rows = skillTable(work, today);
+  const show = (r, n) => (r.time ? `${n} мин` : countLabel(n, r.unit));
+  return (
+    <section class="section" aria-labelledby="stats-skills">
+      <h2 id="stats-skills" class="section__title">По навыкам</h2>
+      <Card>
+        <div class="stats-skills__scroll">
+          <table class="stats-skills">
+            <thead><tr><th scope="col">Навык</th><th scope="col">Сегодня</th><th scope="col">За 7 дней</th><th scope="col">Изменение</th></tr></thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id} data-skill={r.id}>
+                  <th scope="row">{r.label}</th><td>{show(r, r.today)}</td><td>{show(r, r.week)}</td>
+                  <td>{r.change == null ? (r.week ? 'Первая неделя' : '—') : `${r.change > 0 ? '+' : ''}${r.change}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">Изменение считается по сравнению с предыдущими семью днями. Чтение, речь и письмо записываются с этой версии сайта.</p>
+      </Card>
+    </section>
+  );
+}
+
 export default function Stats({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
   const today = dayKey(now);
@@ -96,7 +141,10 @@ export default function Stats({ now: nowProp } = {}) {
   const series = dailySeries(byDay, { today, days: period });
   const levels = levelStats(items, manifest.data?.counts ?? {});
 
-  if (!log.length && !Object.values(levels.levels).some((l) => l.known + l.learning)) {
+  const work = workByDay(log, theory.value.days, activeDates(theory.value.path ?? {}));
+  const vocab = vocabulary(items);
+
+  if (!log.length && !work.size && !Object.values(levels.levels).some((l) => l.known + l.learning)) {
     return (
       <div class="page stats">
         <Head />
@@ -135,9 +183,12 @@ export default function Stats({ now: nowProp } = {}) {
       <div class="stats__tiles">
         <Tile label="Серия" value={countLabel(streak, DAY_FORMS)} hint={`Лучшая: ${countLabel(longestRun(byDay), DAY_FORMS)} подряд`} />
         <Tile label="Точность" value={allTime.pct == null ? '—' : `${allTime.pct}%`} hint={allTime.answers ? `${formatNumber(allTime.correct)} из ${formatNumber(allTime.answers)} ответов верно` : 'Пока нет проверяемых ответов'} />
-        <Tile label="Всего повторений" value={formatNumber(allTime.n)} hint={`Дней с занятиями: ${formatNumber(allTime.days)}`} />
-        <Tile label="Время занятий" value={formatDuration(allTime.ms)} hint="Активное время, не больше 2 минут на карточку" />
+        <Tile label="Всего повторений" value={formatNumber(allTime.n)} hint={`Дней с занятиями: ${formatNumber(work.size)}`} />
+        <Tile label="Время занятий" value={formatDuration(timeOf(work, [...work.keys()]))} hint="Все разделы вместе, без времени в свёрнутой вкладке" />
       </div>
+
+      <TodayState work={work} today={today} vocab={vocab} />
+      <SkillTable work={work} today={today} />
 
       <Card class="stats-next" padding="l" aria-labelledby="stats-next">
         <h2 id="stats-next" class="section__title">Что сделать дальше</h2>
