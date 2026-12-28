@@ -255,6 +255,7 @@ export default function Library({ params = {}, query = {}, route }) {
             <Chip key={l} selected={on} onClick={() => update({ levels: on ? s.levels.filter((x) => x !== l) : [...s.levels, l] })} aria-label={`Уровень ${l}`}>{l}</Chip>
           );
         })}
+        {!list && <Chip selected={s.status === 'new'} onClick={() => update({ status: s.status === 'new' ? '' : 'new' })} title="Слова, которые ты ещё не начинал учить">Только новые</Chip>}
       </div>
 
       <div id="lib-filters" class="lib-filters" hidden={!filtersOpen}>

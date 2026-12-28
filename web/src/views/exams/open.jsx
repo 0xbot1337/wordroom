@@ -2,7 +2,7 @@
 // compares the answer with a model and marks a checklist). Value of the last two: { text?, shown, checks: [index] }.
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Clock, Eye, Mic, Square } from 'lucide-preact';
-import { Button, Segmented, Textarea, cx } from '../../components/index.js';
+import { Button, Segmented, Textarea, WritingHints, cx } from '../../components/index.js';
 import { canRecord, micErrorMessage, startRecorder } from '../speaking/recorder.js';
 import { countWords, formatTimer, orderPieces } from './model.js';
 import { CopyButton } from '../plus/CopyButton.jsx';
@@ -117,6 +117,7 @@ export function Essay({ item, value, onChange, checked }) {
       <Textarea value={text} rows={12} readOnly={locked} lang="en" spellcheck={false} aria-label="Твой текст" onInput={(e) => onChange({ ...value, text: e.currentTarget.value })} />
       <p class="muted" role="status">Слов: {n}. Нужно от {min}{n > max ? `, а больше ${max} уже отнимает время на проверку` : ''}.</p>
       {!locked && <Button icon={Eye} variant="secondary" disabled={n < 20} onClick={() => { clock.stop(); onChange({ ...value, shown: true, checks: [] }); }}>Сравнить с образцом</Button>}
+      {locked && <WritingHints text={text} delay={0} />}
       {locked && n > 0 && <CopyButton text={text} size="s">Скопировать мой текст</CopyButton>}
       {locked && <Compare item={item} value={value} onChange={onChange} checked={checked} />}
     </div>

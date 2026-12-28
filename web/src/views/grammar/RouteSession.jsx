@@ -1,7 +1,7 @@
 // «Шаг на сегодня»: a check of earlier steps, three questions before the rule, the rule, practice, an own sentence.
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowRight, X } from 'lucide-preact';
-import { Button, Card, ErrorState, ProgressBar, Skeleton, Textarea } from '../../components/index.js';
+import { Button, Card, ErrorState, ProgressBar, Skeleton, Textarea, WritingHints } from '../../components/index.js';
 import { progress, theory, updateTheory } from '../../lib/store.js';
 import { recordActivity } from '../../lib/study.js';
 import { getLessonFile, getLessonsIndex, getSearch, rowObject } from '../../lib/data.js';
@@ -90,6 +90,7 @@ function OwnSentence({ step, word, onNext }) {
       <h2>Теперь своё предложение</h2>
       <p>Тема: «{step.title}».{word && <> Возьми слово, которое сейчас учишь: <b lang="en">{word.en}</b>{word.ru && ` (${word.ru})`}.</>}</p>
       <Textarea value={text} onInput={(e) => setText(e.currentTarget.value)} rows={2} maxLength={300} lang="en" aria-label="Твоё предложение" />
+      <WritingHints text={text} />
       {missing && <p class="muted">Слова «{word.en}» пока нет в предложении.</p>}
       <p class="muted">Сайт не проверяет такие предложения. Они сохранятся на странице маршрута, их удобно показать преподавателю.</p>
       <div class="row"><Button disabled={clean.split(/\s+/).length < 3} onClick={done}>Сохранить</Button><Button variant="ghost" onClick={onNext}>Пропустить</Button></div>

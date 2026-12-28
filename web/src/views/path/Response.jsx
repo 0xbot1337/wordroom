@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { Button } from '../../components/index.js';
+import { Button, WritingHints } from '../../components/index.js';
 import Recorder from '../speaking/Recorder.jsx';
 
 const criteria=[
@@ -27,7 +27,7 @@ export function Response({quiet,reply,patch,model,phrase}) {
       </label>
       <Button disabled={!/[a-z]/i.test(text)} onClick={()=>submit('written')}>Ответ готов</Button>
     </>}
-    {reply.mode==='written' && text && <p class="path-reply" lang="en">{text}</p>}
+    {reply.mode==='written' && text && <><p class="path-reply" lang="en">{text}</p><WritingHints text={text} delay={0}/></>}
     {!quiet && reply.mode!=='written' && <Recorder key={previous.length} prompt="Можно обойтись без записи. Если запишешь ответ, прослушай его перед самооценкой."/>}
     {!quiet && !reply.mode && <Button variant="secondary" onClick={()=>submit('spoken')}>Я ответил вслух</Button>}
     {reply.mode && model && <>

@@ -307,6 +307,12 @@ export function WordDetails({ collection = 'words', id, item: given = null, vari
   return <WordDetailsView item={data.item} details={data.details} variant={variant} onOpenWord={onOpenWord} onOpenItem={onOpenItem} pageLink={pageLink}>{children}</WordDetailsView>;
 }
 
+/** «Как это звучит»: who says it and where, humour and history (culture.js). */
+function Culture({ word, level }) {
+  const { data } = useAsync(() => import('./culture.js').then((m) => m.cultureOf(word)).catch(() => null), [word]);
+  return data ? <Section title="Как это звучит" level={level}><p>{data}</p></Section> : null;
+}
+
 /** «Fun fact»: where the word comes from; the list loads apart from the card. */
 function Origin({ word, level }) {
   const { data } = useAsync(() => import('../views/history/origins.js').then((m) => m.originOf(word)).catch(() => null), [word]);
@@ -386,6 +392,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         )}
       </header>
 
+      {(c === 'words' || c === 'phrasal') && <Culture word={item.en} level={lvl} />}
       {c === 'words' && <Origin word={item.en} level={lvl} />}
       {d.studyNote && (
         <Section title="Как употреблять" level={lvl}>

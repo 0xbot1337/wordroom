@@ -100,10 +100,14 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
     if ((audio && autoplay) || (autoplay && direction === 'en-ru' && settings.peek().autoplay)) say();
   }, [item?.key]);
 
+  // «Сначала вспомнить»: the options wait until the learner has tried to recall the answer.
+  const [opened, open] = useState(null);
+  const waiting = settings.value.recallFirst === true && picked == null && opened !== item.key;
+
   const answered = picked != null;
   const result = answered ? { correct: Boolean(options[picked]?.correct) } : null;
   const pick = (i) => {
-    if (answered || !options[i]) return;
+    if (answered || waiting || !options[i]) return;
     setPicked(i);
     const correct = Boolean(options[i].correct);
     feedbackHaptic(correct);
@@ -112,7 +116,7 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
   };
   useHotkeys({
     Space: () => { if (audio || direction === 'en-ru' || answered) say(); },
-    Enter: () => { if (answered) onNext?.(); else return false; },
+    Enter: () => { if (answered) onNext?.(); else if (waiting) open(item.key); else return false; },
   });
 
   const right = options.find((o) => o.correct);
@@ -155,14 +159,14 @@ function ChoiceInner({ item, details, direction, options, autoplay = true, onAns
           </>
         )}
       </div>
-      <Instruction>{task}</Instruction>
-      <OptionList
+      <Instruction>{waiting ? 'Сначала вспомни ответ' : task}</Instruction>
+      {waiting ? <button type="button" class="btn btn--primary btn--l btn--block" onClick={() => open(item.key)}><span class="btn__label">Показать варианты</span></button> : <OptionList
         options={options}
         picked={picked}
         onPick={pick}
         lang={direction === 'en-ru' ? undefined : 'en'}
         serif={direction !== 'en-ru'}
-      />
+      />}
       <Feedback
         result={result}
         answer={right?.text}

@@ -293,6 +293,7 @@ export function TypeExercise({ item, details, pool = [], synonyms = [], prompt =
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
   const audio = prompt === 'audio';
+  const [told, tell] = useState(null);
   const say = (rate) => play({ id: item.collection === 'custom' ? null : item.id, text: item.en, clip: item.audio, rate });
   useEffect(() => { if (audio && autoplay) say(); }, [item?.key]);
   useHotkeys({ Space: () => { if (audio) say(); else return false; } });
@@ -309,7 +310,9 @@ export function TypeExercise({ item, details, pool = [], synonyms = [], prompt =
           <>
             <FitText as="h2" class="ex-card__prompt-ru" text={variants[0] || mainRu(item.ru)} />
             {variants.length > 1 && <p class="ex-card__more">{variants.slice(1).join('; ')}</p>}
-            {def && <p class="ex-card__def" lang="en">{def}</p>}
+            {def && (settings.value.recallFirst && told !== item.key
+              ? <button type="button" class="ex-link" onClick={() => tell(item.key)}>Показать определение</button>
+              : <p class="ex-card__def" lang="en">{def}</p>)}
           </>
         )}
         {prompt === 'def' && <h2 class="ex-card__prompt-def" lang="en">{def || mainRu(item.ru)}</h2>}

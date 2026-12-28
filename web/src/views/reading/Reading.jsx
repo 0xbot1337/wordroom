@@ -3,7 +3,7 @@ import {reportText,sharingWords} from '../../lib/word-reports.js';
 import {saveBook,savedBook,dropBook,position,owner} from './reader-state.js';
 import './book.css';
 import {useEffect,useRef,useState} from 'preact/hooks';
-import {GlossText} from '../../components/index.js';
+import {GlossText,TextSize,sizeStyle} from '../../components/index.js';
 import {LEVELS} from '../../lib/labels.js';
 import {settings,updateTheory} from '../../lib/store.js';
 import {useAsync} from '../../lib/hooks.js';
@@ -161,7 +161,7 @@ function Reader({item,listen,close,onDone}){
     }
     show(-1);
   }
-  return <article ref={root} class={"page desk "+(book?"reader-book":"")}>
+  return <article ref={root} class={"page desk sized "+(book?"reader-book":"")} style={sizeStyle(settings.value.reader)}>
     <div class="desk-row"><button onClick={close}>← К текстам</button>
       {item.level&&<strong>{item.level}</strong>}
     <button class="reader-look" aria-pressed={book} onClick={()=>toggle(!book)}>{book?'К обычному виду':'Книжный вид'}</button></div>
@@ -179,6 +179,7 @@ function Reader({item,listen,close,onDone}){
         {[0.7,0.85,1,1.15,1.3].map(r=><option value={r}>{r}×</option>)}
       </select>
       <button onClick={()=>hide(!hidden)}>{hidden?'Показать текст':'Скрыть текст'}</button>
+    {!hidden&&<TextSize/>}
     <details class="reader-voice"><summary>{choice?'Голос':'Нет голоса'}</summary>
       <p>{choice?choice.name+', '+(choice.localService?'на устройстве':'сетевой'):'В браузере нет английского голоса. Попробуй другой браузер или разреши сетевые голоса.'}</p>
       <label><input type="checkbox" checked={local} onChange={()=>{cancel();only(!local);select('')}}/> Только голоса устройства</label>

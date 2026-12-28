@@ -11,6 +11,10 @@ import {
   currentBackup, parseBackup, previewImport, applyBackup, buildCsv, downloadText, backupFileName, csvFileName, BackupError,
 } from './backup.js';
 import { loadEntries, collectionsFor } from './entries.js';
+import { ankiPackage, ankiRows, ankiText } from './anki.js';
+import { getLevel } from '../../lib/data.js';
+import { LEVELS } from '../../lib/labels.js';
+import { loadCollection } from '../../study/adapters.js';
 
 const REVIEW_LOG_FORMS = ['запись', 'записи', 'записей'];
 
@@ -21,6 +25,20 @@ async function csvLookup() {
   const loaded = await Promise.allSettled(cols.map((c) => loadEntries(c)));
   for (const r of loaded) if (r.status === 'fulfilled') for (const e of r.value) map.set(e.key, e);
   return (key) => map.get(key) ?? null;
+}
+
+/** Rows for Anki: with transcription and an example, so whole level files are read instead of the search list. */
+async function loadAnkiRows() {
+  const items = [...store.progress.value.values()];
+  const map = new Map();
+  const cols = collectionsFor(store.progress.value, (p) => p.c !== 'custom');
+  for (const c of cols) {
+    if (c === 'words') {
+      const files = await Promise.all(LEVELS.map((l) => getLevel(l, { dictionary: true })));
+      for (const f of files) for (const w of f.words ?? f) map.set(`words:${w.id}`, w);
+    } else for (const it of (await loadCollection(c)).items) map.set(`${c}:${it.id}`, it);
+  }
+  return ankiRows(items, (key) => map.get(key) ?? null);
 }
 
 export function BackupDialog({ open, onClose }) {
@@ -48,6 +66,22 @@ export function BackupDialog({ open, onClose }) {
     } finally {
       setCsvBusy(false);
     }
+  };
+
+  const [ankiBusy, setAnkiBusy] = useState(false);
+  const anki = async (how) => {
+    setAnkiBusy(true);
+    try {
+      const rows = await loadAnkiRows();
+      if (!rows.length) { toastError('Пока нечего выгружать: начни учить слова или добавь их в избранное.'); return; }
+      if (how === 'copy') {
+        await navigator.clipboard.writeText(ankiText(rows));
+        toastSuccess(`Скопировано: ${countLabel(rows.length, WORD_FORMS)}`);
+      } else {
+        downloadText(await ankiPackage(rows), 'wordroom.apkg', 'application/octet-stream');
+        toastSuccess(`Колода сохранена: ${countLabel(rows.length, WORD_FORMS)}`);
+      }
+    } catch { toastError('Не получилось собрать колоду. Проверь соединение и попробуй ещё раз.'); } finally { setAnkiBusy(false); }
   };
 
   const pick = () => { setError(''); fileRef.current?.click(); };
@@ -112,6 +146,13 @@ export function BackupDialog({ open, onClose }) {
               <p class="bk-item__desc">Слова, которые ты учишь, знаешь, отметил или добавил сам, — файл CSV для Excel или Google Таблиц. Восстановить из него прогресс нельзя.</p>
             </div>
             <Button variant="secondary" icon={FileSpreadsheet} loading={csvBusy} onClick={exportCsv}>Скачать CSV</Button>
+          </section>
+          <section class="bk-item" aria-labelledby="bk-anki">
+            <div class="bk-item__text">
+              <h3 id="bk-anki" class="bk-item__title">Колода Anki</h3>
+              <p class="bk-item__desc">Те же слова с транскрипцией и примером, по две карточки на слово. Прогресс не переносится: в Anki слова начнутся как новые. Скопированный текст сохрани в файл .txt и открой через «Импорт».</p>
+            </div>
+            <div class="row"><Button variant="secondary" icon={Download} loading={ankiBusy} onClick={() => anki('file')}>Скачать .apkg</Button><Button variant="ghost" disabled={ankiBusy} onClick={() => anki('copy')}>Скопировать для Anki</Button></div>
           </section>
         </div>
       )}

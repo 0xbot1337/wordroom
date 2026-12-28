@@ -56,7 +56,7 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
   const shown = sense && sense.pos !== item.pos ? { ...item, pos: sense.pos, posLabel: null } : item;
   const fits = useMemo(() => closeInMeaning({ ...item, ru: hint, pos: shown.pos }, details, pool, synonyms), [item?.key, hint, details, pool]);
   // «Скрывать предложение»: first recall the whole phrase from its translation, then the sentence can be opened.
-  const [opened, open] = useState(null);
+  const [opened, open] = useState(null), [told, tell] = useState(null);
   const hidden = settings.value.hideSentence === true && opened !== item.key;
   const split = cloze.parts.length > 2;
   const sample = cloze.sample ?? {};
@@ -73,7 +73,9 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
             <Button variant="secondary" icon={Eye} onClick={() => open(item.key)}>Показать предложение</Button>
           </>
         )}
-        <p class="ex-card__clue"><span class="muted">Значение:</span> {hint}</p>
+        {settings.value.recallFirst && told !== item.key
+          ? <button type="button" class="ex-link" onClick={() => tell(item.key)}>Показать значение</button>
+          : <p class="ex-card__clue"><span class="muted">Значение:</span> {hint}</p>}
       </div>
       <TypedAnswer autoplay={autoplay}
         resetKey={item.key}

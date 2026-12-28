@@ -22,4 +22,6 @@ export { Logo } from './Logo.jsx';
 export { SessionBar, OptionButton, TextAnswer, StudyCard, LevelPicker } from './Study.jsx';
 export { LegalLinks, PRIVACY_URL, TERMS_URL } from './LegalLinks.jsx';
 export { Translation } from './Translation.jsx';
+export { TextSize, sizeStyle } from './TextSize.jsx';
+export { WritingHints } from './WritingHints.jsx';
 export { GlossText } from './GlossText.jsx';

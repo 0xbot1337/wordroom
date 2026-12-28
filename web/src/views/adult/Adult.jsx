@@ -26,9 +26,9 @@ export function AdultSwitch() {
 
 export default function Adult() {
   useDocumentTitle('Раздел 18+');
-  if (!settings.value.adult) return <div class="stack"><h1>Раздел 18+</h1><Card><AdultSwitch /></Card></div>;
+  if (!settings.value.adult) return <div class="page stack"><h1>Раздел 18+</h1><Card><AdultSwitch /></Card></div>;
   return (
-    <div class="stack hist">
+    <div class="page stack hist">
       <header><h1>Раздел 18+</h1>
         <p class="muted">Эти слова звучат в фильмах, песнях и на улице, поэтому их полезно понимать. Говорить их самому рискованно: на чужом языке трудно почувствовать, где они уместны.</p></header>
       <Card><p>Здесь нет слов, которые унижают людей за расу, национальность, веру, здоровье или ориентацию. Если услышишь такое слово, не повторяй его: безобидного употребления у него нет.</p></Card>

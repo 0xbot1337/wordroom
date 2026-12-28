@@ -2,7 +2,7 @@
 // origins of interesting words. #/history and #/history/:chapter.
 import { useState } from 'preact/hooks';
 import { ArrowLeft, ArrowRight } from 'lucide-preact';
-import { AudioButton, Button, Card, GlossText, SearchField, Translation } from '../../components/index.js';
+import { AudioButton, Button, Card, GlossText, SearchField, TextSize, Translation, sizeStyle } from '../../components/index.js';
 import { useDocumentTitle } from '../../lib/hooks.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { href, navigate } from '../../lib/router.js';
@@ -38,9 +38,10 @@ function Chapter({ index }) {
     navigate(next ? `/history/${next.id}` : '/history');
   };
   return (
-    <article class="stack hist">
+    <article class="page stack hist sized" style={sizeStyle(settings.value.reader)}>
       <a class="hist-back" href={href('/history')}><ArrowLeft aria-hidden="true" /> История языка</a>
       <header><p class="muted">{c.years}</p><h1 lang="en">{c.title}</h1><p class="muted">{c.ru}</p></header>
+      <TextSize />
       {c.p.map(([en, ru]) => (
         <section key={en} class="hist-p">
           <GlossText as="p" text={en} lang="en" focusable />
@@ -82,7 +83,7 @@ export default function History({ params = {} }) {
   if (index >= 0) return <Chapter key={params.chapter} index={index} />;
   const done = settings.value.historyDone ?? [];
   return (
-    <div class="stack hist">
+    <div class="page stack hist">
       <header><h1>История английского языка</h1><p class="muted">Восемь коротких глав на английском. Перевод открывается под каждым абзацем, а любое слово можно нажать.</p></header>
       <ol class="hist-chapters">
         {CHAPTERS.map((c) => (
