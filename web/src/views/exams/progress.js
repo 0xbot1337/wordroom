@@ -6,12 +6,12 @@
 //                                                           again days later; a question of a full test: test:<test>:<item>
 //   tests: { <test>: { best: [points, max, scaled|null, at], log: [[at, points, max, scaled|null, minutes]] } },
 // } }
-// Times are minutes since 2026. The whole `theory` value must fit into 64 KB (lib/sync.js) together with
+// Times are minutes since 2026. The whole `theory` value must fit into 256 KB (lib/sync.js) together with
 // grammar, speaking and «Мой маршрут», so records are short arrays and only the newest ones keep a place
-// (LIMITS: about 30 KB at worst). Keeping «the newest N» also makes the merge give the same answer in
+// (LIMITS: about 60 KB at worst; `sets` is more than all exams have). Keeping «the newest N» also makes the merge give the same answer in
 // any order, so two devices always end up with equal values and stop sending them to each other.
 
-export const LIMITS = { sets: 450, wrong: 300, fixed: 120, closed: 60, tests: 40, log: 8, logAll: 60 };
+export const LIMITS = { sets: 1000, wrong: 300, fixed: 120, closed: 60, tests: 40, log: 8, logAll: 60 };
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const stamp = (ms) => Math.max(1, Math.floor((ms - EPOCH) / 60_000));

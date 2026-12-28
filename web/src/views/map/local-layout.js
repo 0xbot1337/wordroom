@@ -15,6 +15,8 @@ export function anchorFor(angle) {
   return 'middle';
 }
 
+const LETTER = 8; // about the width of a letter of a label
+
 /**
  * Lays out the neighbourhood of node i in a w × h box (CSS pixels of the SVG, so labels keep their size).
  * Returns { nodes: [{ i, id, en, ring, x, y, r, angle, anchor, lx, ly }], edges: [{ a, b, type, x1, y1, x2, y2 }],
@@ -36,11 +38,19 @@ export function layoutLocal(g, i, { depth = 1, w = VIEW.w, h = VIEW.h, maxFirst,
   const place = (j, ring, angle, rx, ry, radius) => {
     const x = cx + Math.cos(angle) * rx;
     const y = cy + Math.sin(angle) * ry;
-    const anchor = ring === 0 ? 'middle' : anchorFor(angle);
+    let anchor = ring === 0 ? 'middle' : anchorFor(angle);
     const off = radius + 5;
-    const lx = ring === 0 ? x : x + (anchor === 'start' ? off : anchor === 'end' ? -off : 0);
-    const ly = ring === 0 ? y + radius + 18 : y + (anchor === 'middle' ? (Math.sin(angle) > 0 ? off + 10 : -off) : 4);
-    const node = { i: j, id: g.ids[j], en: headwordOf(g.ids[j]), ring, x, y, r: radius, angle, anchor, lx, ly };
+    const en = headwordOf(g.ids[j]);
+    let lx = ring === 0 ? x : x + (anchor === 'start' ? off : anchor === 'end' ? -off : 0);
+    let ly = ring === 0 ? y + radius + 18 : y + (anchor === 'middle' ? (Math.sin(angle) > 0 ? off + 10 : -off) : 4);
+    // A long phrase that would run out of the picture goes under its dot.
+    const width = en.length * LETTER;
+    if ((anchor === 'start' && lx + width > w - 4) || (anchor === 'end' && lx - width < 4)) {
+      anchor = 'middle';
+      lx = Math.min(Math.max(x, width / 2 + 4), w - width / 2 - 4);
+      ly = y + off + 12;
+    }
+    const node = { i: j, id: g.ids[j], en, ring, x, y, r: radius, angle, anchor, lx, ly };
     pos.set(j, node);
     nodes.push(node);
   };

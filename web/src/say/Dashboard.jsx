@@ -8,12 +8,10 @@ import { useAsync } from '../lib/hooks.js';
 import { addDays, parseDay, dayKey, formatClock } from '../lib/date.js';
 import { navigate } from '../lib/router.js';
 import { isDue } from '../lib/srs.js';
-import { resolvedTheme } from '../lib/theme.js';
 import { toastError } from '../lib/toast.js';
 import { play, playingKey, stop } from '../lib/speech.js';
 import { LEVELS } from '../lib/labels.js';
 import { COUNTS } from '../views/practice/deck.js';
-import { withCurrent } from '../views/settings/prefs.js';
 import { toggleTimer, timer, resetTimer, setDuration, syncIdleDuration } from '../views/focus/timer.js';
 import { sessionsOn, DURATIONS } from '../views/focus/focus-logic.js';
 import * as music from '../views/focus/music.js';
@@ -82,7 +80,7 @@ function Focus({today}){
   return <section class="sb-panel sb-focus">
     <div class="sb-head"><h2>Режим фокуса</h2><Icon extra="sb-white" icon={RotateCcw} label="Сбросить таймер" onClick={()=>resetTimer()}/></div>
     <div class="sb-count"><label class="sb-time"><Numeral value={formatClock(clock.remaining)}/><small>Таймер <ChevronDown size={16}/></small>
-      <select aria-label="Длительность таймера" value={clock.total/60} onChange={e=>setDuration(Number(e.currentTarget.value))}>{withCurrent(DURATIONS,clock.total/60).map(m=><option key={m} value={m}>{m} мин</option>)}</select>
+      <select aria-label="Длительность таймера" value={clock.total/60} onChange={e=>setDuration(Number(e.currentTarget.value))}>{[...new Set([...DURATIONS,clock.total/60])].sort((a,b)=>a-b).map(m=><option key={m} value={m}>{m} мин</option>)}</select>
     </label><div class="sb-round"><Numeral value={String(round).padStart(2,'0')}/><small>Сессия</small></div></div>
     <div class="sb-clock"><Headphones size={24}/><div><Icon extra="sb-white" icon={clock.running?Pause:Play} label={clock.running?'Пауза таймера':'Запустить таймер'} onClick={toggleTimer}/></div></div>
     <div class="sb-tail"><div class="sb-song"><small>Музыка</small>{track.title}</div>
@@ -133,16 +131,16 @@ function Calendar({today}){
 export default function Dashboard(){
   const [today,setToday]=useState(()=>dayKey());
   useEffect(()=>{const id=setInterval(()=>setToday(dayKey()),30000);return ()=>{clearInterval(id);stop();};},[]);
-  const dark=resolvedTheme(settings.value.theme)==='dark';
+
   const day=Math.floor(Date.parse(today)/86400000);
-  return <div class={'sb-page'+(dark?'':' sb-light')}>
+  return <div class="sb-page">
     <div class="sb-wrap">
       <h1 class="sb-hidden">Сегодня · Say by Day</h1>
       <div class="sb-panels">
         <Lesson today={today}/><Phrase day={day}/><Practice day={day}/><Focus today={today}/>
       </div>
       <Calendar today={today}/>
-      <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/sources">Источники</a></footer>
+      <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/path">Мой маршрут</a><a href="#/sources">Источники</a></footer>
     </div>
   </div>;
 }

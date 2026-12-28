@@ -60,7 +60,7 @@ export function NextSteps({ practice }) {
         {step && <Row icon={GraduationCap} {...step} title={stripMarkup(step.title)} text={`${exam.short ?? exam.title}. ${step.text}`} done={d.exam > 0} />}
         {practice && <Row icon={MessagesSquare} title="Практика по цели" text={practice.text} to="/path" action="Открыть" done={practice.done} />}
       </ul>
-      <p class="muted">Ошибки, слабые слова и память: <a href="#/coach">мои тренировки</a>.</p>
+      <p class="muted">Ошибки, слабые слова и память: <a href="#/coach">раздел «Мои ошибки»</a>.</p>
     </Card>
   );
 }

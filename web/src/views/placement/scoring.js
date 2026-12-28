@@ -470,10 +470,10 @@ export function buildResult({ yn, mc = null, extra = null, listening = null, cou
 
 /** Daily-settings advice from the fine level index. */
 export function recommendDaily(band) {
-  if (band <= 1) return { minutes: 10, content: ['words'], text: 'Начни с самых частых слов: по 10 минут в день хватит, чтобы закрепить основу.' };
-  if (band <= 3) return { minutes: 15, content: ['words', 'phrasal'], text: 'По 15 минут в день: новые слова и первые фразовые глаголы, которые встречаются в живой речи.' };
-  if (band <= 7) return { minutes: 15, content: ['words', 'phrasal', 'colloc'], text: 'По 15 минут в день и «Всё вместе»: слова, фразовые глаголы и коллокации делают речь естественнее.' };
-  return { minutes: 20, content: ['words', 'phrasal', 'colloc'], text: 'По 20 минут в день: редкие слова лучше запоминаются в связке с коллокациями и фразовыми глаголами.' };
+  if (band <= 1) return { fresh: 10, content: ['words'], text: 'Начни с самых частых слов: десяти новых в день хватит, чтобы закрепить основу.' };
+  if (band <= 3) return { fresh: 10, content: ['words', 'phrasal'], text: 'По десять новых слов в день: к словам добавятся первые фразовые глаголы, которые встречаются в живой речи.' };
+  if (band <= 7) return { fresh: 15, content: ['words', 'phrasal', 'colloc'], text: 'По 15 новых в день и «Всё вместе»: слова, фразовые глаголы и коллокации делают речь естественнее.' };
+  return { fresh: 15, content: ['words', 'phrasal', 'colloc'], text: 'По 15 новых в день: редкие слова лучше запоминаются в связке с коллокациями и фразовыми глаголами.' };
 }
 
 /** settings.placement value: details plus the legacy keys (level, vocab, date) used by Today and Settings. */

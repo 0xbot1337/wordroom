@@ -10,13 +10,13 @@ import {createStorage} from '../../lib/storage.js';
 import * as store from '../../lib/store.js';
 import {addDays} from '../../lib/date.js';
 
-it('fits daily budgets for an entire cycle and respects silence',()=>{
+it('fits its few minutes for an entire cycle and respects silence',()=>{
   const start='2026-03-01';
-  for(let i=0;i<84;i++)for(const dailyMinutes of [5,10,15,20,30,45]){
-    const {tasks,budget}=schedule({start},{dailyMinutes},addDays(start,i),true);
+  for(let i=0;i<84;i++){
+    const {tasks,budget}=schedule({start},{},addDays(start,i),true);
     expect(tasks).not.toContain('sound');
     expect(tasks.reduce((n,k)=>n+duration[k],0)).toBeLessThanOrEqual(budget);
-    expect(budget).toBeLessThan(dailyMinutes);
+    expect(tasks.length).toBeGreaterThan(0);
   }
   expect(schedule({history:[{date:start,kind:'read',score:1}]},{},start).tasks).not.toContain('read');
 });

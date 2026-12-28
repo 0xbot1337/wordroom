@@ -2,8 +2,6 @@
 // a 12-week activity strip and time spent. Everything is computed from local progress and the
 // review log, so it works offline and without an account.
 import { useMemo, useState } from 'preact/hooks';
-import { simple, Options } from '../../say/Options.jsx';
-import { ReviewWeek } from '../../say/ReviewWeek.jsx';
 import { ChartColumn, Table } from 'lucide-preact';
 import { progress, reviews, daily, theory } from '../../lib/store.js';
 import { getLessonsIndex, getManifest } from '../../lib/data.js';
@@ -16,7 +14,7 @@ import {
 } from '../../lib/labels.js';
 import { Card, Segmented, EmptyState, Button, LevelChip } from '../../components/index.js';
 import {
-  reviewsByDay, reviewTotals, dailySeries, levelStats, longestRun, formatDuration, visibleStreak,
+  dueForecast, reviewsByDay, reviewTotals, dailySeries, levelStats, longestRun, formatDuration, visibleStreak,
 } from '../learn/plan.js';
 import { Courses } from '../account/Courses.jsx';
 import { BarChart } from './BarChart.jsx';
@@ -27,6 +25,7 @@ const PERIODS = [
   { value: 90, label: '90 дней' },
 ];
 const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const WEEKDAY = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'];
 const WEEKDAY_ROWS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
 export const HEAT_WEEKS = 12;
 
@@ -59,6 +58,23 @@ export function heatGrid(byDay, { today = dayKey(), weeks = HEAT_WEEKS } = {}) {
   return cols;
 }
 
+/** How many words come back in the next seven days. */
+function Forecast({ items, now }) {
+  const days = dueForecast(items, { now, days: 7 });
+  const total = days.reduce((n, d) => n + d.n, 0);
+  const data = days.map((d, i) => ({ key: d.key, n: d.n, label: i ? WEEKDAY[parseDay(d.key).getDay()] : 'сег.', title: formatDay(d.key), current: i === 0 }));
+  return (
+    <section class="section" aria-labelledby="stats-forecast" data-feature="forecast">
+      <h2 id="stats-forecast" class="section__title">Повторения на неделю</h2>
+      <Card>
+        {total
+          ? <><p class="stats__lead">Впереди {countLabel(total, REVIEW_FORMS)}.</p><BarChart data={data} caption="Сколько слов придёт на повторение в ближайшие 7 дней" valueHead="Повторений" showValues height={110} /></>
+          : <p class="muted">На этой неделе повторений нет. Они появятся, когда ты выучишь новые слова.</p>}
+      </Card>
+    </section>
+  );
+}
+
 export default function Stats({ now: nowProp } = {}) {
   const now = nowProp ? new Date(nowProp) : new Date();
   const today = dayKey(now);
@@ -89,7 +105,6 @@ export default function Stats({ now: nowProp } = {}) {
           text="Здесь будут повторения по дням, точность ответов, изученные слова по уровням и время занятий."
           action={<Button href="#/learn">Начать занятие</Button>}
         />
-        {simple && <ReviewWeek today={today}/>}
         <Courses started />
       </div>
     );
@@ -135,10 +150,8 @@ export default function Stats({ now: nowProp } = {}) {
         ) : (
           <div class="stats-next__row"><p>Ошибок и просроченных повторений нет. Можно взять новые слова.</p><Button href="#/learn">Начать занятие</Button></div>
         )}
-        <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в <a href="#/coach">тренировках</a>.</p>
+        <p class="muted">Что осталось в памяти через 7, 30 и 90 дней, смотри в разделе <a href="#/coach">«Мои ошибки»</a>.</p>
       </Card>
-      {simple && <ReviewWeek today={today}/>}
-      <Options title="Повторения по дням">
       <section class="section" aria-labelledby="stats-days">
         <div class="stats__head">
           <h2 id="stats-days" class="section__title">Повторения по дням</h2>
@@ -163,8 +176,8 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
-      </Options>
-      <Options title="Точность и активность">
+      <Forecast items={progress.value} now={now} />
+
       <div class="stats__two">
         <section class="section" aria-labelledby="stats-accuracy">
           <h2 id="stats-accuracy" class="section__title">Оценки памяти</h2>
@@ -183,8 +196,6 @@ export default function Stats({ now: nowProp } = {}) {
         </section>
       </div>
 
-      </Options>
-      <Options title="Слова по уровням">
       <section class="section" aria-labelledby="stats-levels">
         <h2 id="stats-levels" class="section__title">Слова по уровням</h2>
         <Card>
@@ -193,7 +204,6 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
-      </Options>
       <Courses started />
     </div>
   );
@@ -204,7 +214,7 @@ function Head() {
     <header class="page-head">
       <div class="page-head__text">
         <h1>Статистика</h1>
-        {!simple && <p class="page-head__lead">Считается по прогрессу на этом устройстве. После входа в аккаунт сюда добавляются занятия с других устройств.</p>}
+        <p class="page-head__lead">Считается по прогрессу на этом устройстве. После входа в аккаунт сюда добавляются занятия с других устройств.</p>
       </div>
     </header>
   );

@@ -344,7 +344,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             now={nowFn()}
           />
         )}
-        {phase==='ready' && item && item.collection!=='custom' && <Report key={'report-'+entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en}/>}
+        {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en}/>}
         {practice && <Activities resumeId={resumeDaily?resumeId.current:undefined} tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
         {phase === 'done' && !practice && (
           <SessionSummary

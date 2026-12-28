@@ -4,10 +4,12 @@ import '@fontsource-variable/literata';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/layout.css';
+import './styles/nav.css';
 import './styles/components.css';
 import './styles/controls.css';
 import './styles/shell.css';
 import './styles/finish.css';
+import './styles/looks.css';
 console.info('%c W  /  WORDROOM %c  ✦  serendipity  ·  finding something wonderful by chance',
   'padding:8px 12px;background:#5636c5;color:#fff;border-radius:8px;font-weight:bold',
   'color:#089b88;font:italic 15px Georgia');

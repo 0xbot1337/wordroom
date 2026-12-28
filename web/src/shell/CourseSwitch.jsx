@@ -9,7 +9,7 @@ export function CourseSwitch({small=false}){
  const [open,show]=useState(false);
  const current=activeCourses.find(c=>c.id===(isGerman(route.value,settings.value)?'de':'en'));
  return <>
- <button class="lang-switch" aria-label={'Язык курса · '+current.title} onClick={()=>show(true)}>
+ <button type="button" class="lang-switch" data-nav="course" aria-label={'Язык курса · '+current.title} onClick={()=>show(true)}>
  <Languages size={18}/>{small?current.id.toUpperCase():current.title}{!small&&<ChevronDown size={16}/>}</button>
  {open&&<Dialog open title="Язык обучения" onClose={()=>show(false)} size="s">
  <p>У каждого курса свой уровень, словарь и график повторений.</p>

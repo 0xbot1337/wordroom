@@ -3,7 +3,6 @@ import {zipSync,strToU8} from 'fflate';
 import {passages} from './passages.js';
 import {readFile,pages} from './import.js';
 import {setContent,applyContent,material} from '../../lib/content.js';
-import {applyTheme,resolvedTheme} from '../../lib/theme.js';
 import {LEVELS} from '../../lib/labels.js';
 afterEach(()=>setContent([]));
 it('has two original texts per level, distinct options, stable keys and feedback',()=>{
@@ -41,12 +40,4 @@ it('limits corrections to the chosen item, preserves identifiers and updates bot
   applyContent('search.123.json',index);
   expect(index.rows[0]).toEqual(['w','word','b','a']);
   expect(material('reading:p1',{id:'a',paragraphs:['a']})).toEqual({id:'a',paragraphs:['c']});
-});
-it('persists vivid themes without leaking their palette to system mode',()=>{
-  applyTheme('dark-pop');
-  expect(document.documentElement.dataset.palette).toBe('dark-pop');
-  expect(resolvedTheme('dark-pop')).toBe('dark');
-  expect(localStorage.getItem('wr-theme')).toBe('dark-pop');
-  applyTheme('system');
-  expect(document.documentElement.dataset.palette).toBeUndefined();
 });

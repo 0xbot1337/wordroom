@@ -26,6 +26,17 @@ const ids = (res) => res.results.map((e) => e.id);
 describe('search ranking', () => {
   const entries = entriesFromSearch(SEARCH);
 
+  it('finds the headword of an inflection or another spelling', () => {
+    const forms = { went: 'A1:go', goo: 'A1:go', good: 'A1:go' };
+    const went = runSearch(entries, { query: 'Went', forms });
+    expect(ids(went)).toEqual(['A1:go']);
+    expect(went.form.en).toBe('go');
+    expect(ids(runSearch(entries, { query: 'goo', forms }))).toEqual(['A1:go', 'A1:good']);
+    expect(runSearch(entries, { query: 'good', forms }).form).toBe(null); // a headword of its own
+    expect(runSearch(entries, { query: 'constructor', forms }).total).toBe(0);
+    expect(runSearch(entries, { query: 'went', forms, filters: { levels: ['C2'] } }).total).toBe(0);
+  });
+
   it('ranks exact > prefix > substring on English', () => {
     expect(ids(runSearch(entries, { query: 'go' }))).toEqual(['A1:go', 'A1:good', 'B2:goal', 'C2:gourd', 'B1:ago']);
   });

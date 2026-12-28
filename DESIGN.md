@@ -30,7 +30,7 @@ Light (`:root`, `[data-theme="light"]`):
 | `--surface` | `#FFFFFF` | cards, sheets, inputs |
 | `--surface-2` | `#EAEFF5` | wells, chips, hover |
 | `--line` | `#D5DCE6` | borders, dividers (≥3:1 for control boundaries uses `--line-strong`) |
-| `--line-strong` | `#8A97AB` | input borders, focusable boundaries |
+| `--line-strong` | `#8592A7` | input borders, focusable boundaries |
 | `--ink` | `#14213B` | primary text |
 | `--ink-2` | `#475670` | secondary text (≥4.5:1 on bg and surface) |
 | `--accent` | `#2251CC` | primary actions, links, focus ring |
@@ -44,7 +44,9 @@ Light (`:root`, `[data-theme="light"]`):
 | `--bad-soft` | `#FBE3E1` |  |
 | `--night` | `#0D1830` | word-map canvas, hero panels |
 
-Dark (`[data-theme="dark"]`, and `prefers-color-scheme: dark` when theme = system):
+These are the values of the default look «Кабинет, синий»; the learner can choose another one (§2a).
+
+Dark (`[data-theme="dark"]`; «Авто» is resolved to light or dark in `lib/theme.js` and `public/theme-boot.js`):
 `--bg #0C1322`, `--surface #131C2E`, `--surface-2 #1B2740`, `--line #26334D`, `--line-strong #5B6B88`,
 `--ink #E8EDF6`, `--ink-2 #A9B5CB`, `--accent #7EA0FF`, `--accent-ink #0C1322`, `--accent-soft #1C2B52`,
 `--good #4CC38A`, `--warn #F0B941`, `--bad #FF7A70`, soft variants at ~15% opacity, `--night #070D1B`.
@@ -56,6 +58,20 @@ A1 `#1F9E8F`, A2 `#2C86C9`, B1 `#2251CC`, B2 `#1B3A8C`, C1 `#B5562B`, C2 `#7C3A1
 Telegram: when inside the Mini App, `--bg`, `--surface`, `--ink`, `--ink-2`, `--accent`,
 `--accent-ink` are overridden from `Telegram.WebApp.themeParams` (bg_color, secondary_bg_color,
 text_color, hint_color, button_color, button_text_color).
+
+## 2a. Looks (`/settings/look`)
+
+`settings.look = { style, color, layout, size, width, motion }`, the mode is `settings.theme`. The lists are in
+`lib/looks.js`, the values in `styles/looks.css`; every value is an attribute on `<html>` (`data-style`,
+`data-color`, …). A look only sets tokens; the few rules that tokens cannot express are at the end of `looks.css`.
+The same attributes on any element make a live preview (`LookPreview.jsx`).
+
+- Styles: Кабинет, Премиум, Графит, Бумага, Тетрадь, Плакат, Стекло, Мягкий. Nine accent colours. Ready-made
+  combinations: `PRESETS`. «Графит» uses the neutral colours, radii and spacing of OpenUI (thesysdev/openui, MIT).
+- Shape tokens for components: `--font-head`, `--r-ctl`, `--bw`, `--card-bg`, `--card-line`, `--card-shadow`,
+  `--btn-shadow`, `--press-scale`, `--rail-bg`, `--bar-bg`, `--bar-filter`.
+- A new style or colour must pass `web/test/looks.test.js`: text 4.5:1 and control borders 3:1 in every
+  style × colour × mode.
 
 ## 3. Type
 
@@ -92,10 +108,14 @@ Desktop ≥ 1024                          Phone < 768
 └────────┴──────────────────────┴─────┘  │ Tab bar (5 items)    │
                                           └──────────────────────┘
 ```
-- Rail items: Сегодня, Учить, Упражнения, Словарь, Карта слов, Фразовые глаголы, С картинок,
-  Тест уровня, then bottom: Профиль, Настройки. Tablet 768–1023: icon-only rail.
-- Phone tab bar: Сегодня, Учить, Словарь, Карта, Ещё (sheet with the rest). Respect
-  `env(safe-area-inset-bottom)`.
+- Five hubs, the same on every screen: Сегодня, Учиться, Словарь, Экзамены, Профиль (`shell/nav.js`). The German
+  course has four, without Экзамены. The sections of the open hub are listed under it in the side menu, or as a
+  bar on top of the page. «Профиль» holds the statistics, settings, look, test, subscription, guide and sources.
+- Menu layouts (`data-layout`): `side`, `slim` (icons with labels), `top` (one row), `dock` (floating bar). Below
+  768 px every layout is a tab bar of the five hubs at the bottom (`dock`: floating). Respect
+  `env(safe-area-inset-bottom)`; sticky things at the bottom use `--sticky-bottom` (height of the bar or the dock).
+- Nothing new gets its own menu item: add a section to a hub, describe it in `lib/features.js` (the guide and the
+  search print this list, and «Показать путь» walks the menu to it; `test/guide-tour.test.js` checks the targets).
 - **Session mode** (any study/exercise/test run): full-screen route, no rail/tab bar/music; a thin
   top bar with Close (X), progress bar and counter; the card centred; answer controls in the thumb
   zone at the bottom on phones. Keyboard: Space = flip/replay audio, 1–4 = options/ratings,

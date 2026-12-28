@@ -5,7 +5,7 @@
 // downloaded files are served offline. Downloads bypass the service worker routes (?dl=1) so
 // files are not stored twice. Each level records the data version and the files it saved, so an
 // update of the dictionary shows «Есть обновление» and the old files are removed.
-import { getLevel, getManifest, levelFiles, dataUrl } from './data.js';
+import { getLevel, getManifest, levelFiles, dataUrl, optionalFile } from './data.js';
 import { settings, offlineMeta, updateOfflineMeta } from './store.js';
 import { NEURAL_VOICES } from './speech.js';
 import { formatNumber } from './labels.js';
@@ -15,7 +15,7 @@ export const CACHE_AUDIO = 'wr-offline-audio';
 /** Runtime caches filled while browsing (service worker), cleared by «Удалить скачанное». */
 export const RUNTIME_CACHES = ['wr-data', 'wr-audio'];
 /** Files every offline level needs besides its own: word lookup and the clip index. */
-export const SHARED_FILES = ['search', 'audio', 'colloc', 'phrasal', 'forms', 'gloss', 'lessons', 'extra', 'exams', 'prepositions'];
+export const SHARED_FILES = ['search', 'audio', 'colloc', 'phrasal', 'forms', 'gloss', 'lessons', 'extra', 'exams', 'reading', 'prepositions'];
 
 export const offlineSupported = () => typeof caches !== 'undefined' && typeof fetch !== 'undefined';
 
@@ -34,7 +34,8 @@ export async function sharedPlan() {
 export async function levelPlan(level, voice = settings.value.voice) {
   const m = await getManifest();
   const files = await levelFiles(level);
-  const data = files.map((f) => dataUrl(f));
+  const texts = (await optionalFile('reading').catch(() => null))?.files?.[level];
+  const data = [...files, ...(texts ? [texts] : [])].map((f) => dataUrl(f));
   const audio = [];
   if (NEURAL_VOICES.includes(voice)) {
     const lvl = await getLevel(level);

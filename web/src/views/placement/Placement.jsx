@@ -564,7 +564,7 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
     navigate(fromOnboarding || !settings.value.onboardingDone ? '/onboarding?step=3' : '/learn');
   };
   const applyRec = () => {
-    updateSettings({ dailyMinutes: rec.minutes, dailyContent: rec.content });
+    updateSettings({ dailyNew: rec.fresh, dailyContent: rec.content });
     setApplied(true);
     toastSuccess('Настройки занятия дня обновлены');
   };
@@ -656,7 +656,7 @@ function ResultView({ result, manifest, fromOnboarding, onRetry }) {
         <Card padding="l" class="pl-rec">
           <p>{rec.text}</p>
           <Button variant="secondary" icon={applied ? Check : undefined} disabled={applied} onClick={applyRec}>
-            {applied ? 'Настройки применены' : `Выбрать ${rec.minutes} мин в день`}
+            {applied ? 'Настройки применены' : `Выбрать ${rec.fresh} новых слов в день`}
           </Button>
         </Card>
       </section>

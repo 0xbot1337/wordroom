@@ -149,8 +149,9 @@ describe('placement view', { timeout: 30000 }, () => {
     expect(text()).toMatch(/Коллокации и фразовые глаголы — верно \d+ из \d+/);
     const first = store.settings.value.placement;
     expect(first.variant).toBe('full');
-    button('мин в день').click();
-    expect(store.settings.value.dailyMinutes).toBeGreaterThanOrEqual(15);
+    const perDay = Number(button('новых слов в день').textContent.match(/\d+/)[0]);
+    button('новых слов в день').click();
+    expect(store.settings.value.dailyNew).toBe(perDay);
     const words = store.itemsOf('words').length;
     button('Отметить слова ниже уровня как знакомые').click();
     await until(() => text().includes('Отмечено:'));
@@ -192,14 +193,14 @@ describe('placement view', { timeout: 30000 }, () => {
   });
 
   it('all no keeps the existing plan, progress and last result intact', async () => {
-    store.updateSettings({ onboardingDone: true, level: 'B2', dailyMinutes: 20, placement: { level: 'B1', vocab: 4200 } });
+    store.updateSettings({ onboardingDone: true, level: 'B2', dailyNew: 20, placement: { level: 'B1', vocab: 4200 } });
     const before = store.settings.value;
     render(<Placement rng={rngFrom(4)} />, root);
     await play('Начать быстрый тест', { knows: () => false });
     await until(() => !inSession.value);
     expect(text()).toContain('Недостаточно данных');
     expect(text()).toContain('Перевод слов — верно 0 из');
-    expect(text()).not.toMatch(/рекомендуем|Расчётный диапазон|мин в день|Отметить слова|Выбрать уровень/);
+    expect(text()).not.toMatch(/рекомендуем|Расчётный диапазон|новых слов в день|Отметить слова|Выбрать уровень/);
     expect(root.querySelector('.pl-bars')).toBeNull();
     expect(button('Продолжить по своему плану').getAttribute('href')).toBe('#/learn');
     expect(store.settings.value).toBe(before);

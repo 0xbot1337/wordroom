@@ -78,8 +78,8 @@ describe('app shell', () => {
 
   it('opens parameterised and unknown routes', async () => {
     navigate('/word/A1%3Ayou');
-    await until(() => root.querySelector('.word-page .word-toolbar'));
-    expect(root.querySelector('.rail__item[aria-current="page"]').textContent).toContain('Словарь');
+    await until(() => root.querySelector('.word-page .word-back'));
+    expect(root.querySelector('.rail__item[aria-current]').textContent).toContain('Словарь');
 
     navigate('/no/such/page');
     await until(() => root.textContent.includes('Такой страницы нет'));

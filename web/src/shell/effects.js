@@ -1,11 +1,12 @@
 // Side effects that follow global state (started once by main.jsx after the store is loaded):
-// theme, document title, focus after navigation, Telegram Back button, first-visit guard.
+// look, document title, focus after navigation, Telegram Back button, first-visit guard.
 import { effect } from '@preact/signals';
 import { route, navigate } from '../lib/router.js';
 import { settings, progress, onChange } from '../lib/store.js';
-import { applyTheme, watchSystemTheme, setTokenOverrides } from '../lib/theme.js';
+import { applyLook, watchSystemTheme, setTokenOverrides } from '../lib/theme.js';
+import { isDefaultLook, lookOf, modeOf } from '../lib/looks.js';
 import { isTelegram, setTelegramBack, applyTelegramTheme, telegramTokens } from '../lib/telegram.js';
-import { moreSheetOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
+import { findOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
 import guard from '../views/onboarding/guard.js';
 
 let disposers = [];
@@ -15,9 +16,9 @@ let disposers = [];
  * main.jsx awaits it once before the first render so a first visit never flashes the home page.
  */
 export async function runGuard(r = route.peek(), firstRun = false) {
-  if (import.meta.env.MODE === 'redesign' && settings.peek().course !== 'de') return false;
   try {
     const to = await guard({ route: r, settings: settings.peek(), progress: progress.peek(), firstRun });
+    if (import.meta.env.MODE === 'redesign' && to === '/onboarding') return false;
     if (typeof to !== 'string' || !to) return false;
     const target = to.replace(/^#/, '');
     if (target === r.path || route.peek().path !== r.path) return false;
@@ -29,16 +30,20 @@ export async function runGuard(r = route.peek(), firstRun = false) {
   }
 }
 
+const preview = import.meta.env.MODE === 'redesign';
+const previewTitle = title => title + ' — Say by Day · Тестовая версия';
+const titleOf = (r) => preview ? previewTitle(r.def.title) : (r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`);
+
 export function startShellEffects() {
   stopShellEffects();
   watchSystemTheme();
 
-  // Theme (Telegram supplies its own colours).
+  // The look. Telegram supplies its own colours until the learner chooses a look or a mode.
   disposers.push(effect(() => {
-    const theme = settings.value.theme;
-    if (isTelegram.value) setTokenOverrides(Object.fromEntries(Object.keys(telegramTokens({})).map(k=>[k,null])));
-    applyTheme(theme);
-    if (isTelegram.value && theme==='system') applyTelegramTheme();
+    const s = settings.value;
+    if (isTelegram.value) setTokenOverrides(Object.fromEntries(Object.keys(telegramTokens({})).map((k) => [k, null])));
+    applyLook(s);
+    if (isTelegram.value && modeOf(s) === 'system' && isDefaultLook(lookOf(s))) applyTelegramTheme();
   }));
 
   // Route changes: title, overlays, focus, Telegram Back, guard.
@@ -51,10 +56,9 @@ export function startShellEffects() {
     lastPath = r.path;
     if (!pathChanged) return;
 
-    document.title = r.name === 'today' ? 'Wordroom — английские слова' : `${r.def.title} — Wordroom`;
-    if (import.meta.env.MODE === 'redesign') document.title = r.def.title + ' — Say by Day · Тестовая версия';
+    document.title = titleOf(r);
     pageTitle.value = null;
-    moreSheetOpen.value = false;
+    findOpen.value = false;
     focusSheetOpen.value = false;
     setTelegramBack(r.path !== '/' && !r.meta?.hideBack);
 
@@ -73,7 +77,8 @@ export function startShellEffects() {
   // A view may name the page more precisely (the word page uses the headword).
   disposers.push(effect(() => {
     const t = pageTitle.value;
-    if (t) document.title = `${t} — Wordroom`;
+    if (t) document.title = preview ? previewTitle(t) : `${t} — Wordroom`;
+    else if (route.peek().def) document.title = titleOf(route.peek()); // back from a text to the list
   }));
 }
 

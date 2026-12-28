@@ -3,7 +3,7 @@ import { LEVELS } from '../../lib/labels.js';
 
 export const GOALS = [5, 10, 15, 20];
 
-export { goalMinutes, lessonMinutes } from '../../lib/daily-plan.js';
+export { goalMinutes } from '../../lib/daily-plan.js';
 
 /**
  * Three example words per level from data/placement.json (precached, small): common words

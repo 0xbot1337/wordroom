@@ -1,7 +1,6 @@
 // UI pieces shared by «Фразовые глаголы» and «С картинок»: status chip, progress summary,
 // study action bar, status filter + search, item rows, template text with gaps.
 import './collection.css';
-import { Options } from '../../say/Options.jsx';
 import { BookOpen, GraduationCap, Layers, ListChecks, PenLine, RotateCcw, ChevronLeft } from 'lucide-preact';
 import { Button, Chip, ProgressBar, Segmented, SearchField, AudioButton, cx } from '../../components/index.js';
 import { countLabel, formatNumber } from '../../lib/labels.js';
@@ -67,14 +66,12 @@ export function StudyActions({ links, stats, extra = null, sentences = true, lab
           </Button>
         )}
       </div>
-      <Options title="Выбрать упражнение" expanded={nothingNew && !stats.due}>
-        <div class="coll-actions__more">
-          <Button variant="soft" href={links.cards} icon={Layers}>Карточки</Button>
-          <Button variant="soft" href={links.quiz} icon={ListChecks}>Тест</Button>
-          {sentences && <Button variant="soft" href={links.sentences} icon={PenLine}>Предложения</Button>}
-          {extra}
-        </div>
-      </Options>
+      <div class="coll-actions__more">
+        <Button variant="soft" href={links.cards} icon={Layers}>Карточки</Button>
+        <Button variant="soft" href={links.quiz} icon={ListChecks}>Тест</Button>
+        {sentences && <Button variant="soft" href={links.sentences} icon={PenLine}>Предложения</Button>}
+        {extra}
+      </div>
     </div>
   );
 }

@@ -5,7 +5,8 @@ import { dayKey, addDays, parseDay } from '../lib/date.js';
 import { createStorage } from '../lib/storage.js';
 import * as store from '../lib/store.js';
 import { draftForToday } from '../study/checkpoint.js';
-import { PreviewHeader } from './Header.jsx';
+import { Rail } from '../shell/Chrome.jsx';
+import { findOpen } from '../lib/ui.js';
 import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
 vi.mock('../views/learn/plan.js', async (original) => ({
@@ -52,35 +53,42 @@ describe('Say by Day preview', () => {
     expect(root.querySelector('.sb-activity').getAttribute('href')).toBe('#/stats');
   });
 
-  it('keeps three primary destinations and finds secondary pages by name', async () => {
-    await show(<PreviewHeader />);
-    expect([...root.querySelectorAll('nav a')].map(a => a.textContent)).toEqual(['Сегодня','Практика','Словарь']);
-    await click('Ещё');
-    const field = document.querySelector('input[type="search"]');
-    act(() => {
-      field.value = 'грамм';
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    expect(document.querySelector('.sd-found a').getAttribute('href')).toBe('#/grammar');
+  it('keeps all five upstream hubs and the feature finder', async () => {
+    await show(<Rail />);
+    expect([...root.querySelectorAll('.rail__item')].map(a => a.textContent)).toEqual(['Сегодня','Учиться','Словарь','Экзамены','Профиль']);
+    act(()=>root.querySelector('[data-nav="find"]').click());
+    expect(findOpen.value).toBe(true);
+    findOpen.value=false;
   });
 
-  it('updates the time in place but discards unconfirmed changes to the lesson', async () => {
-    store.updateSettings({ dailyMinutes: 15, dailyContent: ['words'] });
+  it('applies both counts and the material selection only after confirmation', async () => {
+    store.updateSettings({ dailyNew:10, dailyReviews:20, dailyContent:['words'] });
     await show(<Lesson today={today} />);
-    const picker = root.querySelector('select[aria-label="Время занятия"]');
-    await act(() => {
-      picker.value = '10';
-      picker.dispatchEvent(new Event('change', { bubbles: true }));
-    });
-    expect(store.settings.value.dailyMinutes).toBe(10);
     await click('Настроить');
+    const adjust = () => act(()=>{
+      document.querySelector('[aria-label="Новых слов: больше"]').click();
+      document.querySelector('[aria-label="Повторений: меньше"]').click();
+    });
+    await adjust();
     await click('Фразовые глаголы');
     await click('Отмена');
-    expect(store.settings.value.dailyContent).toEqual(['words']);
+    expect(store.settings.value).toMatchObject({dailyNew:10,dailyReviews:20,dailyContent:['words']});
     await click('Настроить');
+    await adjust();
     await click('Фразовые глаголы');
     await click('Применить');
+    expect(store.settings.value).toMatchObject({dailyNew:15,dailyReviews:10});
+    expect(store.settings.value).not.toHaveProperty('dailyMinutes');
     expect(materialTitle(store.settings.value.dailyContent)).toBe('2 категории');
+  });
+
+  it('keeps unlimited reviews and custom lesson sizes from the new planner', async () => {
+    store.updateSettings({dailyReviews:1000,dailyNew:37});
+    await show(<Lesson today={today}/>);
+    await click('Настроить');
+    expect([...document.querySelectorAll('.count__input')].map(el=>el.value)).toEqual(['37','Все']);
+    await click('Применить');
+    expect(store.settings.value).toMatchObject({dailyNew:37,dailyReviews:1000});
   });
 
   it('resumes a saved lesson and requires confirmation to replace its unfinished queue', async () => {

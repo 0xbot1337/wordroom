@@ -6,21 +6,6 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 768px) {
-  .today__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .today-plan {
-    grid-column: 1 / -1;
-  }
-
-  .today-level:nth-child(2),
-  .today-level:last-child:nth-child(4) {
-    grid-column: 1 / -1;
-  }
-}
-
 /* ------------------------------------------------ plan card */
 .today-plan {
   display: flex;
@@ -67,9 +52,20 @@
   }
 }
 
+/* Phones: the ring stands beside the title, everything else takes the full width. */
+@media (max-width: 599px) {
+  .today-plan:has(.today-plan__ring) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-3); }
+  .today-plan:has(.today-plan__ring) .today-plan__body { display: contents; }
+  .today-plan__body > * { grid-column: 1 / -1; }
+  .today-plan__body > .today-plan__title { grid-column: 1; }
+  .today-plan:has(.today-plan__ring) .today-plan__title, .today-plan__ring { grid-row: 1; }
+  .today-plan__ring { grid-column: 2; }
+}
+
 .today-next.card { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
 .today > .guest-note { margin-top: var(--s-4); }
 .today-next h2 { font-size: var(--fs-5); }
+.today-plan__then { font-size: var(--fs-2); }
 .today-next ul { display: grid; margin: 0; padding: 0; list-style: none; }
 .today-next__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--line); }
 .today-next__icon { flex: none; display: grid; place-items: center; color: var(--accent); }
@@ -134,31 +130,17 @@
   font-size: var(--fs-4);
 }
 
-.today-card__lead {
-  color: var(--ink-2);
-  font-size: var(--fs-2);
-}
-
 .today-card__hint {
   color: var(--ink-2);
   font-size: var(--fs-2);
   line-height: var(--lh-label);
 }
 
-.today-card__empty {
-  display: flex;
-  gap: var(--s-3);
-  align-items: flex-start;
-  color: var(--ink-2);
-  font-size: var(--fs-2);
-}
-
-.today-card__empty svg {
-  flex: none;
-  width: var(--icon-m);
-  height: var(--icon-m);
-  stroke-width: var(--icon-stroke);
-}
+.today-streak { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-5); }
+.today-streak .today-card__hint { grid-column: 1 / -1; }
+.today-streak .today-card__title { grid-column: 1 / -1; }
+.today-streak .today-week { gap: var(--s-2); }
+@media (max-width: 479px) { .today-streak { grid-template-columns: minmax(0, 1fr); } }
 
 /* streak */
 .today-streak__value {
@@ -238,101 +220,20 @@
   font-weight: var(--fw-strong);
 }
 
-/* level */
-.today-level__value {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  font-size: var(--fs-4);
-  font-weight: var(--fw-label);
-}
-
-.today-level__progress {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.today-level__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
+/* level in the page head */
+.today-level { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--touch); padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-full); background: var(--card-bg); font-size: var(--fs-2); font-weight: var(--fw-label); }
+.today-level:hover { border-color: var(--line-strong); }
+.today-level > svg { width: var(--icon-s); height: var(--icon-s); color: var(--ink-2); }
 
 .today__dialog-note {
   margin-top: var(--s-4);
   font-size: var(--fs-2);
 }
 
-/* ------------------------------------------------ quick links */
-.today__links {
-  display: grid;
-  gap: var(--s-3);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
-}
-
-.today-link {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: 72px;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.today-link__icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-m);
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-
-.today-link__icon svg {
-  width: var(--icon-m);
-  height: var(--icon-m);
-  stroke-width: var(--icon-stroke);
-}
-
-.today-link__text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.today-link__title {
-  font-weight: var(--fw-strong);
-}
-
-.today-link__hint {
-  font-size: var(--fs-2);
-  color: var(--ink-2);
-  line-height: var(--lh-label);
-}
-
 /* ------------------------------------------------ lesson pickers (length, content) */
-.today-pick {
-  display: grid;
-  gap: var(--s-3);
-  max-width: var(--measure);
-}
-
-.today-pick__row {
-  display: grid;
-  gap: var(--s-2);
-}
-
-.today-pick__label {
-  font-size: var(--fs-2);
-  font-weight: var(--fw-label);
-  color: var(--ink-2);
-}
-
-.today-pick__minutes {
-  max-width: 26rem;
-}
+.today-pick { display: grid; gap: var(--s-2); max-width: 640px; }
+.today-pick__what > summary { min-height: var(--touch); padding: var(--s-2) 0; color: var(--ink-2); font-size: var(--fs-2); cursor: pointer; }
+.today-pick__what > summary:hover { color: var(--ink); }
 
 .today-pick__chips {
   display: flex;

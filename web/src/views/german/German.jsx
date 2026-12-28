@@ -1,5 +1,5 @@
-import {DURATIONS} from '../../lib/daily-plan.js';
-import {CustomMinutes} from '../../components/CustomMinutes.jsx';
+import {CountStepper} from '../../components/CountStepper.jsx';
+import {germanCount,GERMAN_STEPS} from './count.js';
 import {useEffect,useState,useMemo} from 'preact/hooks';
 import {settings,updateSettings,german} from '../../lib/store.js';
 import {navigate} from '../../lib/router.js';
@@ -9,8 +9,9 @@ import {Session,Entry,hasSavedGermanSession} from './Session.jsx';
 import {Texts} from './Texts.jsx';
 import './german.css';
 
-function Dictionary({words,phrases=false}){
- const [query,search]=useState(''),[only,toggle]=useState(false),[size,limit]=useState(15);
+function Dictionary({words,phrases=false,find=''}){
+ const [query,search]=useState(find),[only,toggle]=useState(false),[size,limit]=useState(15);
+ useEffect(()=>{if(find){search(find);limit(15)}},[find]);
  const map=german.value;
  const results=useMemo(()=>{
   const q=norm(query);
@@ -34,9 +35,9 @@ import {News} from '../guide/News.jsx';
 const modes={translate:'DE → RU',reverse:'RU → DE',spell:'Письмо',listen:'На слух',article:'der · die · das',plural:'Множественное число',context:'Слово в контексте',phrases:'Выражения'};
 export default function German({route,query={}}){
  const tab=route.path.split('/')[2]||(query.tab==='dictionary'?'dictionary':'home');
- return <Course key={tab} tab={tab}/>;
+ return <Course key={tab} tab={tab} find={query.q||''}/>;
 }
-function Course({tab}){
+function Course({tab,find}){
  const [mode,start]=useState(null),[words,load]=useState(null),[error,fail]=useState(false);
  const s=settings.value,level=levels.includes(s.deLevel)?s.deLevel:'A1';
  useEffect(()=>{
@@ -60,16 +61,14 @@ function Course({tab}){
 
  {error?<section>Не удалось открыть словарь. <button onClick={()=>location.reload()}>Повторить</button></section>:!words?<p role="status">Открываем немецкий словарь…</p>:
  mode?<><button onClick={finish}>← Закончить</button><Session words={words} mode={mode} finish={finish}/></>:
- tab==='dictionary'?<Dictionary words={words}/>:tab==='test'?<section><h2>Словарный тест</h2><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
+ tab==='dictionary'?<Dictionary words={words} find={find}/>:tab==='test'?<section><h2>Словарный тест</h2><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
  <>
  <div class="de-row"><b>Уровень</b>{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{window.speechSynthesis?.cancel();updateSettings({deLevel:l})}}>{l}</button>)}</div>
  {daily&&<section class="de-hero"><h2>{seen?'Weiter geht’s!':'Guten Tag!'}</h2>
  {!s.deLevel&&<p>Выбери уровень выше или <a href="#/de/test">пройди тест</a>.</p>}
  <button class="de-main" onClick={()=>start('daily')}>{hasSavedGermanSession()?'Продолжить занятие':'Начать занятие'} →</button>
- <p>План · {s.deCount?s.deCount+' слов':(s.deMinutes||5)+' мин'} · к повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
- <div class="de-row">{DURATIONS.map(m=><button key={m} aria-pressed={!s.deCount&&m===(s.deMinutes||5)} onClick={()=>updateSettings({deMinutes:m,deCount:0})}>{m} мин</button>)}</div>
- <CustomMinutes choices={DURATIONS} active={!s.deCount} value={s.deMinutes||5} onChange={deMinutes=>updateSettings({deMinutes,deCount:0})}/>
- <div class="de-row"><small>Или по числу слов</small>{[10,20,30,50].map(n=><button key={n} aria-pressed={s.deCount===n} onClick={()=>updateSettings({deCount:n})}>{n}</button>)}</div>
+ <p>К повторению — {due}. Сначала повторим знакомые слова, затем добавим новые.</p>
+ <CountStepper label="Слов в занятии" value={germanCount(s)} steps={GERMAN_STEPS} max={200} onChange={deCount=>updateSettings({deCount})}/>
  </section>}
  {home&&seen>0&&<News/>}
  {home&&<div class="de-grid">{[['read','Чтение'],['dialog','Диалоги'],['listen','Аудирование'],['grammar','Грамматика']].map(([k,t])=><a class="panel" key={k} href={'#'+germanPath(k)}><strong>{t}</strong><span>Открыть →</span></a>)}</div>}

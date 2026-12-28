@@ -9,6 +9,8 @@ import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
 import { mergeExams, sameExams } from '../views/exams/progress.js';
+import { upgradeSettings } from './limits.js';
+import { mergeReading } from '../views/reading/results.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 export const SYNCED_KEYS = ['settings', 'daily', 'focus', 'theory'];
@@ -17,10 +19,11 @@ export const FLUSH_DELAY = 300;
 
 export const DEFAULT_SETTINGS = Object.freeze({
   name: '',
-  theme: 'system',
+  theme: 'system', // light | dark | system
+  look: null, // style, colour, layout… (lib/looks.js); null: the default look
   level: 'A1',
-  dailyNew: 10,
-  dailyReviewMax: 150,
+  dailyNew: 10, // new words and reviews of a daily lesson (lib/daily-plan.js limitsOf)
+  dailyReviews: null, // null: the default, or `dailyReviewMax` of an older profile
   retention: 0.9,
   direction: 'en-ru',
   voice: 'heart',
@@ -30,11 +33,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   onboardingDone: false,
   placement: null,
   exam: null, // { id, date: 'YYYY-MM-DD' | null }: the exam the learner prepares for
-  // v3 (spec/v3-plan.md): daily lesson length and content, hidden translations, focus panel, guide tour.
-  dailyMinutes: 15,
+  // v3 (spec/v3-plan.md): content of the daily lesson, hidden translations, focus panel, guide tour.
   dailyContent: ['words', 'phrasal', 'colloc'],
   showTranslations: false,
-  focusCollapsed: false,
+  focusPanel: false, // the panel «Фокус» stays beside the page on wide screens
   tour: {},
   // Words missing from the dictionary are sent without a link to the learner (lib/word-reports.js).
   shareWords: true,
@@ -64,7 +66,7 @@ export const defaultFocus = () => ({
 });
 
 /** Grammar and speaking progress (spec/v3-plan.md F7); exams: views/exams/progress.js. */
-export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, updatedAt: 0 });
+export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, updatedAt: 0 });
 
 // reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
 // server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
@@ -289,7 +291,7 @@ export async function load(account = undefined) {
     lessonDraft.value = found.lessonDraft ?? null;
     progress.value = map;
     german.value = de;
-    settings.value = { ...DEFAULT_SETTINGS, ...(found.settings || {}) };
+    settings.value = { ...DEFAULT_SETTINGS, ...upgradeSettings(found.settings || {}) };
     daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
     theory.value = { ...defaultTheory(), ...(found.theory || {}) };
@@ -402,7 +404,7 @@ function setSynced(key, sig, patch) {
   const next = { ...prev, ...p, updatedAt: stamp(prev.updatedAt) };
   sig.value = next;
   touch(key, { pending: true });
-  if(key==='settings' && ['course','trilingual','deLevel','deMinutes'].some(k=>k in p)) void flush();
+  if(key==='settings' && ['course','trilingual','deLevel','deCount'].some(k=>k in p)) void flush();
   emit({ key, value: next, deleted: false, source: 'local' });
   return next;
 }
@@ -434,7 +436,7 @@ export async function adoptGuest() {
     if (v != null) guest[k.slice(from.length)] = v;
   }
   const words = Object.keys(guest).filter((k) => k.startsWith('p:') && parseItemKey(k));
-  const started = words.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
+  const started = words.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
   // The learner may have signed out or answered something while the storage was read.
   if (!started || prefix !== scope || !auth.value?.user || !blank()) return 0;
   batch(() => {
@@ -455,7 +457,7 @@ export async function adoptGuest() {
       touch('reviews');
       touch('sync');
     }
-    if (guest.settings) updateSettings({ ...guest.settings, name: settings.value.name || guest.settings.name || '' });
+    if (guest.settings) updateSettings({ ...upgradeSettings(guest.settings), name: settings.value.name || guest.settings.name || '' });
     if (guest.theory) updateTheory({ ...guest.theory });
     if (guest.focus) updateFocus({ ...guest.focus });
     if (guest.daily) updateDaily(rollDaily({ ...defaultDaily(), ...guest.daily }, dayKey()));
@@ -573,6 +575,9 @@ function localStamp(key) {
   return valueOf(key)?.updatedAt ?? 0;
 }
 
+/** What two devices did apart: exam results and texts read. */
+const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading) });
+
 /**
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.
  * Does not mark the key as pending, so nothing is echoed back. Returns true if applied.
@@ -582,14 +587,14 @@ export function applyRemote(entry, { force = false } = {}) {
   let value = entry?.value;
   const updatedAt = Number(entry?.updatedAt) || 0;
   if (typeof key !== 'string' || !isSyncedKey(key)) return false;
-  // Exam results are joined, never replaced: a device that comes back after a week must not erase them.
-  const exams = key === 'theory' && !deleted && value ? mergeExams(theory.value.exams, value.exams) : null;
+  // Exam and reading results are joined, never replaced: a device that comes back after a week must not erase them.
+  const joined = key === 'theory' && !deleted && value ? joinResults(theory.value, value) : null;
   // A route begun before signing in stays when the account has none yet.
   const route = key === 'theory' && !deleted && value && !value.route ? theory.value.route : null;
   // Ties go to the server (it keeps the first value it accepted), so every device converges.
   // force: the first sync of an account keeps the server's settings/daily/focus (see sync.js).
   if (!force && updatedAt < localStamp(key)) {
-    if (exams && !sameExams(exams, theory.value.exams ?? {})) updateTheory({ exams });
+    if (joined && !sameExams(joined, joinResults(theory.value, {}))) updateTheory(joined);
     return false;
   }
   if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
@@ -618,14 +623,14 @@ export function applyRemote(entry, { force = false } = {}) {
   } else if (!deleted && value) {
     const sig = key === 'settings' ? settings : key === 'daily' ? daily : key === 'theory' ? theory : focus;
     const base = key === 'settings' ? DEFAULT_SETTINGS : key === 'daily' ? defaultDaily() : key === 'theory' ? defaultTheory() : defaultFocus();
-    sig.value = { ...base, ...value, updatedAt };
+    sig.value = { ...base, ...(key === 'settings' ? upgradeSettings(value) : value), updatedAt };
     if (key === 'daily') daily.value = rollDaily(daily.value, dayKey());
   }
   touch(key);
   emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
   // This device has exam results the server does not: send the joined value. Compared with the trimmed
   // remote value, so that two app versions with different limits never answer each other for ever.
-  if (exams && !sameExams(exams, mergeExams({}, value.exams))) updateTheory({ exams });
+  if (joined && !sameExams(joined, joinResults({}, value))) updateTheory(joined);
   if (route) updateTheory({ route });
   return true;
 }

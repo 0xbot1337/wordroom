@@ -39,7 +39,7 @@ describe('students', { skip: db.skip }, () => {
       ('A2:trip','trip','поездка','A2','noun','trɪp','A long trip.',NULL)`);
     const now = Date.now();
     await sync(anna, {
-      settings: { level: 'B1', dailyMinutes: 30, dailyNew: 12, name: 'Анна', placement: { level: 'B1', vocab: 3200 } },
+      settings: { level: 'B1', dailyNew: 12, dailyReviews: 60, name: 'Анна', placement: { level: 'B1', vocab: 3200 } },
       daily: { date: isoDay(), newDone: 3, reviewsDone: 8, minutes: 12, goalMet: true, streak: 6, lastActiveDate: isoDay() },
       focus: { quickNote: 'SECRET focus note' },
       theory: {
@@ -108,7 +108,7 @@ describe('students', { skip: db.skip }, () => {
   test('overview: goal, activity, levels, results and weak words without private texts', async () => {
     const o = await call('GET', `admin/students/${anna.user.id}?tz=0`);
     assert.equal(o.level, 'B1');
-    assert.deepEqual(o.goal, { id: 'work', minutes: 30, dailyNew: 12 });
+    assert.deepEqual(o.goal, { id: 'work', dailyNew: 12, dailyReviews: 60 });
     assert.deepEqual(o.placement, { level: 'B1', vocab: 3200 });
     assert.equal(o.streak, 6);
     assert.equal(o.today.goalMet, true);

@@ -196,7 +196,7 @@ In-memory signals mirror it; writes are debounced (300 ms) and flushed on `visib
 Custom words (`p:custom:<uuid>`) additionally carry `{ en, ru, pos, example, kind: 'word'|'phrasal' }`.
 
 ### 3.2 Other keys
-- `settings` — `{ name, theme:'system'|'light'|'dark', level:'A1'.., dailyNew:10, dailyReviewMax:150,
+- `settings` — `{ name, theme:'system'|'light'|'dark', look?:{style,color,layout,size,width,motion}, level:'A1'.., dailyNew:10, dailyReviews:50, deCount?,
   retention:0.9, direction:'en-ru'|'ru-en'|'mixed', voice:'heart'|'bella'|'device:<name>', rate:1,
   autoplay:true, music:{track,volume}, onboardingDone:false, placement:null|{level,vocab,date,scores},
   exam:null|{id,date:'YYYY-MM-DD'|null}, guestNote?:true,
@@ -222,7 +222,7 @@ Sets `migratedFromV1: true` in settings.
 
 - Scheduler: **FSRS** via `ts-fsrs`, desired retention from settings (default 0.90), maximum interval 365 days, fuzz on.
 - Ratings: 1 Снова, 2 Трудно, 3 Хорошо, 4 Легко. Exercises map automatically: wrong → 1; right with a hint or after a retry → 2; right → 3; right and fast on a mature card (stability > 21 d, answer < 4 s) → 4. Flashcards let the learner pick 1–4 themselves.
-- A **daily session** = due reviews (most overdue / lowest retrievability first, capped by `dailyReviewMax`) + new words up to `dailyNew` (from the learner's level, in level order, skipping known).
+- A **daily session** = due reviews (most overdue / lowest retrievability first, up to `dailyReviews`, 1000 = no limit) + new words up to `dailyNew`. There is no time setting: the minutes on the page are an estimate from the learner's own pace, they never change the numbers (`limitsOf`, `planDay` in `lib/daily-plan.js`; old profiles: `dailyReviewMax`). New words come from the learner's level, in level order, skipping known.
 - New word flow (in-session): introduce (card with audio, translation, example, definition) → "Уже знаю" (status known, no scheduling) or learn → recognition (choose translation, 4 options) → listening (hear, choose word) → recall (type the English word from Russian). A failed step re-queues the word 3–5 cards later. When all steps pass, first FSRS review = Good.
 - Review exercise choice by card stability: < 3 d recognition or listening; 3–21 d recall typing or sentence gap; > 21 d mixed incl. listening dictation.
 - Leeches: lapses ≥ 6 → auto-flag `hard` (+ `hardAuto`), shown in "Трудные"; the automatic flag goes away at stability > 21 d. A mistake leaves "Трудные" after two confident answers in a row (`openMistakes`, web/src/lib/training.js).
@@ -322,6 +322,13 @@ Keys synced: `p:*`, `settings`, `daily`, `focus`. Reviews are append-only (dedup
   hint/button colours are used only when they keep 4.5:1 (text) / 3:1 (controls) contrast.
 - Graph (§2.7): layout is two-level — Louvain communities laid out as islands, islands placed by
   ForceAtlas2 on the community graph, isolated words on an outer ring by topic (`pipeline/src/lib/graph.js`).
+- Reading library: `content/reading/README.md`, `node pipeline/src/reading.js check | blind | compare` (without arguments
+  it publishes `reading/<level>.json` + an index, manifest key `reading`). The page keeps the last result of a text in
+  `theory.reading` (`views/reading/results.js`), joined between devices like the exam results.
+- Exam tasks: `content/exams/README.md`. The CT bank is written in parts (`pipeline/agent-data/ct-bank`), checked and
+  solved blind (`pipeline/src/exam-bank.js check | blind | compare`); `build` makes the full variants 4–11 out of
+  parts 5–6 and puts only the unused tasks into the training. IELTS diagrams are data (`chart`), drawn by
+  `views/exams/ExamChart.jsx`; `node pipeline/src/exams.js check` validates them.
 - Open follow-ups: `search.json` lacks `rank`/`ipa`; levels over ~2 000 words (C2) could be split into parts
   to keep a C2 session under the 400 KB budget; a "merge or start clean" prompt when a different account
   signs in on a device that holds another account's data.

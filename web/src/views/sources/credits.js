@@ -62,6 +62,7 @@ export const SOFTWARE = [
   { name: 'Preact и @preact/signals', url: 'https://preactjs.com/', license: 'MIT' },
   { name: 'ts-fsrs (алгоритм интервальных повторений FSRS)', url: 'https://github.com/open-spaced-repetition/ts-fsrs', license: 'MIT' },
   { name: 'Sigma.js и Graphology (карта слов)', url: 'https://www.sigmajs.org/', license: 'MIT' },
+  { name: 'OpenUI от Thesys Inc. (цвета, скругления и отступы стиля «Графит»)', url: 'https://github.com/thesysdev/openui', license: 'MIT' },
   { name: 'idb-keyval', url: 'https://github.com/jakearchibald/idb-keyval', license: 'Apache-2.0' },
   { name: 'Vite и Workbox', url: 'https://vite.dev/', license: 'MIT' },
 ];

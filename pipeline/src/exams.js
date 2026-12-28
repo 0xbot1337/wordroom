@@ -48,6 +48,14 @@ function checkItem(it, passages, e, ids) {
   } else if (it.type === 'essay' || it.type === 'speak') {
     if (!isStr(it.q)) e('q missing');
     if (!isStr(it.model)) e('model answer missing');
+    if (it.models != null) {
+      if (!Array.isArray(it.models) || it.models.length < 2 || it.models.length > 4) e('models: 2–4 answers of different levels');
+      else {
+        it.models.forEach((m, k) => { if (!isStr(m.band) || !isStr(m.text) || !isStr(m.note)) e(`models[${k}]: band, text, note`); });
+        if (!it.models.some((m) => m.text === it.model)) e('model must be one of the models');
+      }
+    }
+    if (it.useful != null && (!Array.isArray(it.useful) || !it.useful.every((u) => isStr(u.en) && isStr(u.ru)))) e('useful: list of {en, ru}');
     if (!Array.isArray(it.checks) || it.checks.length < 3 || it.checks.length > 7 || !it.checks.every(isStr)) e('checks: 3–7 strings');
     if (it.type === 'essay') {
       if (!(Number.isInteger(it.minutes) && it.minutes > 0)) e('minutes missing');
@@ -58,10 +66,42 @@ function checkItem(it, passages, e, ids) {
   if (it.say != null && !isStr(it.say)) e('say must be a string');
 }
 
+const SHAPES = ['building', 'road', 'path', 'water', 'green', 'area'];
+export function checkChart(c, e) {
+  const num = (v) => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+  if (['line', 'bar', 'stacked'].includes(c.kind)) {
+    if (!Array.isArray(c.x) || c.x.length < 2) e('x: at least two labels');
+    if (!Array.isArray(c.series) || !c.series.length || c.series.length > 8) e('series: 1–8');
+    for (const s of c.series ?? []) if (!isStr(s.name) || !Array.isArray(s.values) || s.values.length !== c.x?.length || !s.values.every(num)) e(`series ${s.name}: one number ≥ 0 per label`);
+    if (!isStr(c.unit)) e('unit missing');
+    if (c.kind !== 'line' && c.x?.length * (c.kind === 'bar' ? c.series?.length : 1) > 24) e('too many bars: at most 24');
+  } else if (c.kind === 'pie') {
+    if (!Array.isArray(c.pies) || !c.pies.length || c.pies.length > 4) e('pies: 1–4');
+    for (const p of c.pies ?? []) {
+      if (!isStr(p.title) || !Array.isArray(p.slices) || p.slices.length < 2 || p.slices.length > 8 || !p.slices.every((s) => isStr(s.name) && num(s.value))) e('pie: title and 2–8 slices {name, value}');
+      else if (c.unit === '%' && Math.abs(p.slices.reduce((n, s) => n + s.value, 0) - 100) > 1) e(`pie «${p.title}» does not add up to 100%`);
+    }
+  } else if (c.kind === 'process') {
+    if (!Array.isArray(c.steps) || c.steps.length < 4 || c.steps.length > 12 || !c.steps.every((s) => isStr(s.name))) e('steps: 4–12 {name, text?}');
+  } else if (c.kind === 'map') {
+    if (!Array.isArray(c.plans) || !c.plans.length || c.plans.length > 3) e('plans: 1–3');
+    for (const p of c.plans ?? []) {
+      if (!isStr(p.title) || !num(p.w) || !num(p.h) || !Array.isArray(p.shapes) || !p.shapes.length) { e('plan: title, w, h, shapes'); continue; }
+      for (const s of p.shapes) {
+        if (!SHAPES.includes(s.kind) || ![s.x, s.y, s.w, s.h].every(num)) e(`shape ${s.name ?? ''}: kind ${SHAPES.join('|')} and x, y, w, h`);
+        else if (s.x + s.w > p.w + 0.01 || s.y + s.h > p.h + 0.01) e(`shape ${s.name ?? s.kind} leaves the plan ${p.w}×${p.h}`);
+      }
+    }
+  } else e(`unknown kind ${c.kind}`);
+}
+
 function checkGroup(g, e, ids) {
   if (!isStr(g.title)) e('title missing');
   for (const [k, p] of Object.entries(g.passages || {})) {
-    if (!isStr(p.text) && !p.table && !p.audio) e(`passage ${k}: text, table or audio needed`);
+    if (!isStr(p.text) && !p.table && !p.audio && !p.chart) e(`passage ${k}: text, table, chart or audio needed`);
+    [].concat(p.chart ?? []).forEach((c) => checkChart(c, (m) => e(`passage ${k}: chart ${m}`)));
+    if (p.source && !(isStr(p.source.title) && /^https:\/\//.test(p.source.url ?? ''))) e(`passage ${k}: source needs title and an https url`);
+    if (p.source?.more && !(Array.isArray(p.source.more) && p.source.more.every((l) => isStr(l.title) && /^https:\/\//.test(l.url ?? '')))) e(`passage ${k}: source.more is a list of {title, url}`);
     if (p.audio && (!Array.isArray(p.audio) || !p.audio.length || !p.audio.every((l) => isStr(l.text) && ['f', 'm'].includes(l.voice)))) e(`passage ${k}: audio is a list of {who, voice: f|m, text}`);
     if (p.table && (!Array.isArray(p.table.rows) || !p.table.rows.length)) e(`passage ${k}: empty table`);
   }
@@ -148,10 +188,19 @@ export function buildExams(put, log = console.log) {
       return r;
     };
     // The bank holds sets that look exactly like the exam; the page of a topic gets them after its own sets.
-    const withBank = ({ json: t, items }) => {
-      const bank = existsSync(join(dirname(file), 'bank', `${t.id}.json`)) ? load('bank', t.id) : null;
-      return bank ? { json: { ...t, sets: [...t.sets, ...bank.json.sets] }, items: items + bank.items } : { json: t, items };
-    };
+    // «a5.json» or, when several authors write one topic, «a5--1.json», «a5--2.json»…
+    const banks = existsSync(join(dirname(file), 'bank')) ? readdirSync(join(dirname(file), 'bank')).filter((f) => f.endsWith('.json')).map((f) => basename(f, '.json')).sort() : [];
+    const withBank = ({ json: t, items }) => banks.filter((id) => id === t.id || id.startsWith(`${t.id}--`)).map((id) => load('bank', id)).filter(Boolean)
+      .reduce((all, b) => {
+        const have = new Set(all.json.sets.map((s) => s.id));
+        const twice = b.json.sets.find((s) => have.has(s.id));
+        if (twice) { log(`  exams: skipped ${j.id}/bank/${b.json.id}: the set ${twice.id} exists already`); return all; }
+        // Answers and mistakes are kept by the id of the task, so it is unique in the whole topic.
+        const items = new Set(all.json.sets.flatMap((x) => x.items.map((i) => i.id)));
+        const again = b.json.sets.flatMap((x) => x.items).find((i) => items.has(i.id));
+        if (again) throw new Error(`exams: ${j.id}/bank/${b.json.id}: the task id ${again.id} is used in another file of the topic`);
+        return { json: { ...all.json, sets: [...all.json.sets, ...b.json.sets] }, items: all.items + b.items };
+      }, { json: t, items });
     const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(({ json: t, items }) => ({
       id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
       sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length, ...(s.exam ? { exam: true } : {}) })), items, file: put(`exams/${j.id}-${t.id}.json`, t),
@@ -184,7 +233,41 @@ export function runExamsStandalone(log = console.log) {
   for (const f of readdirSync(dir)) if (!written.has(`exams/${f}`)) unlinkSync(join(dir, f));
 }
 
+const groupsOf = (j) => j.sections ?? j.sets ?? [];
+/** The questions of a file without the key, for an independent solver. */
+export function blind(file) {
+  const out = [];
+  for (const [gi, g] of groupsOf(read(file)).entries()) {
+    out.push(`\n# ${gi + 1}. ${g.title}`, g.instruction ?? '', g.bank ? `Words: ${g.bank.join(', ')}` : '');
+    for (const [k, p] of Object.entries(g.passages ?? {})) {
+      out.push(`\n[${k}] ${p.title ?? ''}`, p.text ?? '', p.table ? JSON.stringify(p.table) : '', p.chart ? JSON.stringify(p.chart) : '', ...(p.audio ?? []).map((l) => `${l.who ?? l.voice}: ${l.text}`));
+    }
+    for (const it of g.items) {
+      out.push(`${it.id}${it.passage ? ` [${it.passage}]` : ''} ${it.q ?? ''}${it.say ? ` | says: ${it.say}` : ''}${it.base ? ` (${it.base})` : ''}`);
+      (it.options ?? []).forEach((o, i) => out.push(`   ${'ABCDE'[i]}) ${o}`));
+      if (it.type === 'error') out.push(`   ${it.parts.map((x, i) => `[${i + 1}] ${x}`).join(' ')}`);
+    }
+  }
+  return out.filter((x) => x !== '').join('\n');
+}
+/** `solved`: { answers: { "<id>": "B" | "2" | ["word"] } } against the key. */
+export function compare(file, solvedFile) {
+  const said = read(solvedFile).answers ?? {}; const out = []; let same = 0; let total = 0;
+  const flat = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/[.]$/, '');
+  for (const it of groupsOf(read(file)).flatMap((g) => g.items)) {
+    if (!['choice', 'write', 'error'].includes(it.type)) continue;
+    total += 1;
+    const key = it.type === 'choice' ? ['ABCDE'[it.answer]] : it.type === 'error' ? [String(it.answer + 1)] : it.answers;
+    const got = [].concat(said[it.id] ?? []).map(flat);
+    if (got.length && got.every((x) => key.some((k) => flat(k) === x))) same += 1; else out.push(`${it.id} solver: ${JSON.stringify(said[it.id] ?? null)} · key: ${JSON.stringify(key)} · ${it.why}`);
+  }
+  return `${same} of ${total} agree\n${out.join('\n')}`;
+}
+
 if (process.argv[1]?.endsWith('exams.js')) {
+  if (process.argv[2] === 'blind') console.log(blind(process.argv[3]));
+  else if (process.argv[2] === 'compare') console.log(compare(process.argv[3], process.argv[4]));
+  else
   if (process.argv[2] === 'check') {
     let bad = 0;
     for (const f of process.argv.length > 3 ? process.argv.slice(3) : allFiles()) {

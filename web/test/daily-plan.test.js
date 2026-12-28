@@ -1,8 +1,8 @@
 // Unit tests for the daily lesson planner (lib/daily-plan.js) and the batch interleave of lib/session.js.
 import { describe, it, expect } from 'vitest';
 import {
-  planDay, allocate, interleave, timeModel, recentAccuracy, resolveContent, toggleContent, mixWeights, minutesOf,
-  describePlan, freshBreakdown, FALLBACK_REVIEW_MS, FALLBACK_NEW_MS, MIX_BY_LEVEL, NEW_BATCH, lessonMinutes, newCap } from '../src/lib/daily-plan.js';
+  planDay, allocate, interleave, timeModel, recentAccuracy, resolveContent, toggleContent, mixWeights, limitsOf, upgradeSettings, DEFAULT_REVIEWS,
+  describePlan, freshBreakdown, FALLBACK_REVIEW_MS, FALLBACK_NEW_MS, MIX_BY_LEVEL, NEW_BATCH, EXTRA_NEW, EXTRA_REVIEWS } from '../src/lib/daily-plan.js';
 import { mixBatches, createSession } from '../src/lib/session.js';
 import { rate, Rating } from '../src/lib/srs.js';
 
@@ -16,7 +16,7 @@ function due(c, id, { overdue = 1, status = 'review' } = {}) {
 }
 const cands = (c, n, extra = {}) => Array.from({ length: n }, (_, i) => ({ c, id: `${c}${i}`, ...extra }));
 const all = (n = 60) => ({ words: cands('w', n), colloc: cands('c', n), phrasal: cands('p', n) });
-const base = { dailyNew: 10, dailyMinutes: 15, level: 'B1', dailyContent: ['words', 'phrasal', 'colloc'] };
+const base = { dailyNew: 10, dailyReviews: 50, level: 'B1', dailyContent: ['words', 'phrasal', 'colloc'] };
 const log = (n, { ok = true, ms = 8000, t0 = NOW.getTime() - DAY, keys = null } = {}) =>
   Array.from({ length: n }, (_, i) => ({ k: keys ? keys[i % keys.length] : `words:k${i}`, r: ok ? 3 : 1, t: t0 + i * 1000, mode: 'choice', ms }));
 const count = (plan, c) => plan.fresh.filter((f) => f.c === c).length;
@@ -69,11 +69,13 @@ describe('settings helpers', () => {
     expect(toggleContent(['words'], 'words')).toEqual(['words', 'phrasal', 'colloc']);
   });
 
-  it('accepts only the offered durations', () => {
-    expect(minutesOf(20)).toBe(20);
-    for(const n of [1,7,60,90,137,240]) expect(minutesOf(n)).toBe(n);
-    for(const n of [0,241,1.5]) expect(minutesOf(n)).toBe(15);
-    expect(minutesOf(undefined)).toBe(15);
+  it('reads two numbers, zero included; an old profile keeps its limit of reviews', () => {
+    expect(limitsOf({ dailyNew: 20, dailyReviews: 75 })).toEqual({ fresh: 20, reviews: 75 });
+    expect(limitsOf({ dailyNew: 0, dailyReviews: 0 })).toEqual({ fresh: 0, reviews: 0 });
+    expect(limitsOf({})).toEqual({ fresh: 10, reviews: 50 });
+    expect(limitsOf({ dailyNew: 'x', dailyReviews: -3 })).toEqual({ fresh: 10, reviews: 50 });
+    expect(limitsOf({ dailyReviewMax: 80 }).reviews).toBe(80);
+    expect(limitsOf({ dailyReviewMax: 150 }).reviews).toBe(50); // the old default nobody chose
   });
 });
 
@@ -122,38 +124,36 @@ describe('planDay', () => {
     expect([count(p, 'words'), count(p, 'colloc'), count(p, 'phrasal')]).toEqual([8, 2, 0]);
   });
 
-  it('a longer lesson raises the cap (dailyNew scales with the minutes) and is limited by the time', () => {
-    expect(plan({ settings: { ...base, dailyMinutes: 30 } }).fresh).toHaveLength(20);
-    expect(plan({ settings: { ...base, dailyMinutes: 45 } }).fresh).toHaveLength(30);
-    expect(plan({ settings: { ...base, dailyMinutes: 5 } }).fresh).toHaveLength(6); // 300 s / 45 s
+  it('gives exactly the chosen number of new words, whatever the pace of the learner', () => {
+    for (const n of [0, 5, 20, 35, 60]) {
+      expect(plan({ settings: { ...base, dailyNew: n } }).fresh).toHaveLength(n);
+      expect(plan({ settings: { ...base, dailyNew: n }, reviewLog: log(60, { ms: 90_000 }) }).fresh).toHaveLength(n);
+    }
   });
 
-  it('puts due reviews first, the most forgotten first, and keeps them within 70 % of the time', () => {
-    const items = [
-      ...Array.from({ length: 200 }, (_, i) => due('words', `d${i}`, { overdue: 1 + (i % 30) })),
-    ];
-    const p = plan({ items, settings: { ...base, dailyMinutes: 10 } });
-    expect(p.reviews).toHaveLength(42); // 0.7 × 600 s / 10 s
+  it('puts due reviews first, the most forgotten first, up to the chosen number', () => {
+    const items = Array.from({ length: 200 }, (_, i) => due('words', `d${i}`, { overdue: 1 + (i % 30) }));
+    const p = plan({ items, settings: { ...base, dailyReviews: 40 } });
+    expect(p.reviews).toHaveLength(40);
     for (let i = 1; i < p.reviews.length; i++) expect(p.reviews[i - 1].r).toBeLessThanOrEqual(p.reviews[i].r);
     expect(p.estimate.due).toBe(200);
-    expect(p.estimate.minutes).toBeLessThanOrEqual(10);
     expect(p.notes).toContain('backlog');
-    expect(p.fresh.length).toBeLessThan(plan({ settings: { ...base, dailyMinutes: 10 } }).fresh.length);
+    expect(p.fresh).toHaveLength(10); // a backlog never takes the new words away
+    expect(p.minutes).toBe(Math.round((40 * 10 + 10 * 45) / 60));
   });
 
-  it('uses the whole time for reviews when there is nothing new', () => {
-    const items = Array.from({ length: 200 }, (_, i) => due('words', `d${i}`));
-    const p = planDay({ items, candidates: {}, settings: { ...base, dailyMinutes: 10 }, now: NOW });
+  it('gives reviews alone when there is nothing new', () => {
+    const items = Array.from({ length: 80 }, (_, i) => due('words', `d${i}`));
+    const p = planDay({ items, candidates: {}, settings: { ...base, dailyReviews: 60 }, now: NOW });
     expect(p.reviews).toHaveLength(60);
     expect(p.fresh).toHaveLength(0);
   });
 
-  it('fewer new items when accuracy over the last 7 days is under 80 %', () => {
+  it('tells about many mistakes but keeps the chosen number', () => {
     const good = plan({ reviewLog: log(40, { ok: true }) });
     const bad = plan({ reviewLog: [...log(15, { ok: true }), ...log(25, { ok: false })] });
-    expect(good.fresh).toHaveLength(10);
-    expect(bad.fresh.length).toBeLessThan(10);
-    expect(bad.fresh.length).toBeGreaterThan(0);
+    expect([good.fresh.length, bad.fresh.length]).toEqual([10, 10]);
+    expect(good.notes).not.toContain('accuracy');
     expect(bad.notes).toContain('accuracy');
   });
 
@@ -177,12 +177,6 @@ describe('planDay', () => {
     expect(only.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
     const every = plan({ items });
     expect(every.reviews.map((r) => r.c).sort()).toEqual(['colloc', 'custom', 'words']);
-  });
-
-  it('keeps the promise of the goal: the length chosen for it adds no words, a longer lesson does', () => {
-    for (const n of [5, 10, 15, 20]) expect(newCap(n, lessonMinutes(n))).toBe(n);
-    expect(newCap(10, 30)).toBe(20);
-    expect(newCap(20, 50)).toBe(40);
   });
 
   it('brings back a word whose first lesson was not finished, before the queue', () => {
@@ -222,31 +216,27 @@ describe('planDay', () => {
     expect(p.fresh.map((f) => f.id)).toEqual(['w1', 'w3', 'w4']);
   });
 
-  it('today’s work already done shortens the lesson; a finished day is empty; «Ещё N минут» ignores both', () => {
-    const half = plan({ done: { newDone: 4, reviewsDone: 0 } });
-    expect(half.fresh).toHaveLength(6); // dailyNew cap 10 − 4
+  it('today’s work already done shortens the lesson; a finished day is empty; «Ещё 5 слов» ignores both', () => {
+    expect(plan({ done: { newDone: 4, reviewsDone: 0 } }).fresh).toHaveLength(6);
     expect(plan({ done: { lessonDone: true, goalMet: true, newDone: 10 } }).fresh).toEqual([]);
     expect(plan({ done: { goalMet: true, reviewsDone: 10 } }).fresh.length).toBeGreaterThan(0); // the streak alone does not end the lesson
-    const more = plan({ done: { lessonDone: true, goalMet: true, newDone: 10 }, minutes: 5, extra: true });
-    expect(more.fresh).toHaveLength(6);
-    expect(more.estimate.minutes).toBeLessThanOrEqual(5);
-  });
-
-  it('caps the reviews at dailyReviewMax', () => {
     const items = Array.from({ length: 30 }, (_, i) => due('words', `d${i}`));
-    expect(plan({ items, settings: { ...base, dailyReviewMax: 5 } }).reviews).toHaveLength(5);
+    expect(plan({ items, settings: { ...base, dailyReviews: 20 }, done: { reviewsDone: 15 } }).reviews).toHaveLength(5);
+    const more = plan({ items, done: { lessonDone: true, goalMet: true, newDone: 10 }, extra: true });
+    expect([more.fresh.length, more.reviews.length]).toEqual([EXTRA_NEW, EXTRA_REVIEWS]);
   });
 });
 
 describe('copy', () => {
-  it('«15 мин · 12 повторений · 8 новых: 5 слов, 2 коллокации, 1 фразовый глагол»', () => {
+  it('«8 новых: 5 слов, 2 коллокации, 1 фразовый глагол · 12 повторений · около 8 мин»', () => {
     const estimate = {
-      minutes: 15, reviews: 12, fresh: 8,
+      minutes: 8, reviews: 12, fresh: 8,
       byCollection: { words: { reviews: 12, fresh: 5 }, colloc: { reviews: 0, fresh: 2 }, phrasal: { reviews: 0, fresh: 1 } },
     };
-    expect(describePlan(estimate)).toBe('15 мин · 12 повторений · 8 новых: 5 слов, 2 коллокации, 1 фразовый глагол');
+    expect(describePlan(estimate)).toBe('8 новых: 5 слов, 2 коллокации, 1 фразовый глагол · 12 повторений · около 8 мин');
     expect(freshBreakdown(estimate)).toBe('5 слов, 2 коллокации, 1 фразовый глагол');
-    expect(describePlan({ minutes: 1, reviews: 3, fresh: 0, byCollection: {} })).toBe('1 мин · 3 повторения');
+    expect(describePlan({ minutes: 1, reviews: 3, fresh: 0, byCollection: {} })).toBe('3 повторения · около 1 мин');
+    expect(describePlan({ minutes: 1, reviews: 0, fresh: 1, byCollection: { words: { reviews: 0, fresh: 1 } } })).toBe('1 новое: 1 слово · около 1 мин');
   });
 });
 
@@ -273,5 +263,22 @@ describe('session batches', () => {
     expect(kinds.indexOf('n')).toBeLessThan(6);
     expect(kinds.lastIndexOf('r')).toBeGreaterThan(kinds.indexOf('n'));
     expect(mixed.queue).toHaveLength(10);
+  });
+});
+
+describe('profiles from the time of «minutes a day»', () => {
+  it('a chosen time becomes two numbers of about the same length, the default says nothing', () => {
+    const { dailyMinutes, ...rest } = upgradeSettings({ dailyMinutes: 5, dailyNew: 10, dailyReviewMax: 150, name: 'A' });
+    expect(dailyMinutes).toBeUndefined();
+    expect(rest).toEqual({ dailyNew: 3, dailyReviewMax: 150, dailyReviews: 20, name: 'A' });
+    expect(limitsOf({ dailyMinutes: 60, dailyNew: 10 })).toEqual({ fresh: 20, reviews: 220 });
+    expect(limitsOf({ dailyMinutes: 60, dailyNew: 40, dailyReviewMax: 100 })).toEqual({ fresh: 40, reviews: 100 });
+    expect(limitsOf({ dailyMinutes: 15, dailyNew: 12 })).toEqual({ fresh: 12, reviews: DEFAULT_REVIEWS });
+  });
+  it('numbers chosen since then and odd values are left alone', () => {
+    expect(upgradeSettings({ dailyMinutes: 5, dailyNew: 25, dailyReviews: 0 })).toEqual({ dailyNew: 25, dailyReviews: 0 });
+    expect(upgradeSettings({ dailyMinutes: 'x', dailyNew: 7 })).toEqual({ dailyNew: 7 });
+    expect(upgradeSettings({ dailyMinutes: 30, dailyNew: 0 })).toEqual({ dailyNew: 0 });
+    expect(upgradeSettings(null)).toBe(null);
   });
 });

@@ -11,4 +11,3 @@ export function checkpoint(session, {quiet=false,activities=[],id}){
   if (!session) return;
   saveLesson({v:1,date:dayKey(),owner:user.peek()?.id??null,id,session,quiet,activities});
 }
-export const planHelp='Число слов — ориентир. Учитываем время, повторы и твой темп. Каждое слово считаем один раз, затем закрепляем в заданиях.';

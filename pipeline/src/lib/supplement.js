@@ -5,14 +5,26 @@ import { buildGloss } from './forms.js';
 import { extraWords } from './expansion.js';
 import { supplement } from './supplement-data.js';
 
+/** Other spellings of a row: its own list, else what the source pairs with it (neighbor: neighbour). */
+function variantsOf({ en, variants }, spellings) {
+  const key = en.toLowerCase();
+  const found = spellings.filter(([alt, l]) => l.toLowerCase() === key && alt !== key && /^[a-z-]+$/.test(alt) && Math.abs(alt.length - key.length) <= 2 && alt[0] === key[0]).map(([alt]) => alt);
+  return variants ?? (found.length ? [...new Set(found)].slice(0, 4) : undefined);
+}
+
 // Run only after v3 selection. Extend its indexes without rerunning candidate selection,
 // changing existing difficulty votes, or introducing new placement list words.
-export function addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors, ipaFor }) {
+export function addSupplement({ entries, byLemma, lock, usedIds, v3, freq, anchors, ipaFor, spellings = [], lemmaForms = new Map() }) {
   const added = [];
+  const rows = [...supplement, ...extraWords()];
+  // a word with a card of its own is not a spelling of another one (sleek and slick)
+  const heads = new Set([...byLemma.keys(), ...rows.map((r) => r.en.toLowerCase())]);
+  spellings = spellings.filter(([alt]) => !heads.has(alt));
   const difficulty = frequencyMap(anchors);
   const assoc = v3.rel.types.indexOf('assoc');
-  for (const row of [...supplement, ...extraWords()]) {
-    const { en, pos, ru, def, level, topic, examples, forms, variants, senses = [] } = row;
+  for (const row of rows) {
+    const { en, pos, ru, def, level, topic, examples, forms, senses = [] } = row;
+    const variants = variantsOf(row, spellings);
     const key = en.toLowerCase();
     if (byLemma.has(key)) continue;
     const id = Object.hasOwn(lock, en) ? lock[en] : `${level}:${en}`;
@@ -40,7 +52,10 @@ export function addSupplement({ entries, byLemma, lock, usedIds, v3, freq, ancho
   for (const { entry, row } of added) {
     const { en, id, details } = entry;
     delete v3.forms[en.toLowerCase()];
-    for (const form of [...Object.values(row.forms || {}), ...(row.variants || [])]) {
+    const spelt = variantsOf(row, spellings) || [];
+    // the source also lists forms of look-alikes (sleeker under slick): keep those that share the first letters
+    const inflected = [en.toLowerCase(), ...spelt].flatMap((w) => [...(lemmaForms.get(w) || [])].filter((f) => f.slice(0, 3) === w.slice(0, 3) && (freq.get(f) ?? 0) >= 2));
+    for (const form of [...Object.values(row.forms || {}), ...spelt, ...inflected]) {
       const key = form.toLowerCase();
       if (!byLemma.has(key) && !Object.hasOwn(v3.forms, key)) v3.forms[key] = id;
     }

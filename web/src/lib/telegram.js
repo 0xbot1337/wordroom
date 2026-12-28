@@ -3,7 +3,8 @@
 // main.jsx awaits initTelegram() before starting the router, because the SDK reads its launch
 // parameters from location.hash.
 import { signal } from '@preact/signals';
-import { setTokenOverrides } from './theme.js';
+import { setThemeAround, setTokenOverrides } from './theme.js';
+import { isDefaultLook, lookOf, modeOf } from './looks.js';
 import { loginTelegram, signInSync } from './auth.js';
 import { isSignedIn, settings } from './store.js';
 
@@ -98,8 +99,9 @@ export function telegramTokens(p = {}) {
 
 /** Maps Telegram themeParams onto our colour tokens (DESIGN.md §2). */
 export function applyTelegramTheme(wa = webApp()) {
-  if (!wa || (settings.value.theme && settings.value.theme !== 'system')) return;
-  document.documentElement.dataset.theme = wa.colorScheme === 'dark' ? 'dark' : 'light';
+  if (!wa) return;
+  setThemeAround(wa.colorScheme === 'dark' ? 'dark' : 'light'); // «Авто» of every look
+  if (modeOf(settings.value) !== 'system' || !isDefaultLook(lookOf(settings.value))) return;
   setTokenOverrides(telegramTokens(wa.themeParams || {}));
 }
 

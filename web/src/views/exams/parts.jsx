@@ -9,6 +9,7 @@ import { href } from '../../lib/router.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { itemLayout } from '../grammar/model.js';
 import { GAP_JOIN, address, answerText, fixedParts, gapNumber, hasAddress, isAnswered, isOpen, langOf, letter } from './model.js';
+import { ExamChart } from './ExamChart.jsx';
 import { Listen } from './listen.jsx';
 import { Txt } from './text.jsx';
 import { Essay, Order, Say, Speak } from './open.jsx';
@@ -58,11 +59,14 @@ function PassageText({ text, gloss, current }) {
   });
 }
 
+const kindOf = (p) => (p.audio && !p.text ? 'запись' : p.chart && !p.text ? 'диаграмму' : 'текст');
+const NAME = { текст: 'Текст', запись: 'Запись', диаграмму: 'Диаграмма' };
+
 /** Text or table of a question. On wide screens it stands beside the question, on narrow ones it folds. */
 export function Passage({ passage, gloss = true, current = null, open = true, onToggle, reveal = false }) {
   const id = useId();
-  const what = passage.audio && !passage.text ? 'запись' : 'текст';
-  const label = `${what === 'текст' ? 'Текст' : 'Запись'}${passage.title ? `: ${passage.title}` : ' к заданию'}`;
+  const what = kindOf(passage);
+  const label = `${NAME[what]}${passage.title ? `: ${passage.title}` : ' к заданию'}`;
   return (
     <div class={cx('exm-passage', !open && 'is-closed')}>
       {onToggle && (
@@ -74,6 +78,7 @@ export function Passage({ passage, gloss = true, current = null, open = true, on
         {passage.title && <Txt as="p" class="exm-passage__title" text={passage.title} gloss={gloss} />}
         {passage.audio && <Listen lines={passage.audio} reveal={reveal} hint />}
         {passage.text && <PassageText text={passage.text} gloss={gloss} current={current} />}
+        {[].concat(passage.chart ?? []).map((c, i) => <ExamChart key={i} chart={c} gloss={gloss} heading={passage.title} />)}
         {passage.table && (
           <div class="lx-table-wrap">
             <table class="lx-table exm-passage__table">
@@ -81,6 +86,9 @@ export function Passage({ passage, gloss = true, current = null, open = true, on
               <tbody>{(passage.table.rows ?? []).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Txt text={String(c)} gloss={gloss} /></td>)}</tr>)}</tbody>
             </table>
           </div>
+        )}
+        {passage.source && (
+          <p class="exm-source">Источник: <a href={passage.source.url} target="_blank" rel="noopener noreferrer">{passage.source.title}</a>{(passage.source.more ?? []).map((l) => <span key={l.url}>, <a href={l.url} target="_blank" rel="noopener noreferrer">{l.title}</a></span>)}{passage.source.licence ? `, ${passage.source.licence}` : ''}</p>
         )}
       </div>
     </div>
@@ -311,7 +319,7 @@ export function ReviewList({ questions, answers, marks, source, label = (q) => `
           first && (
             <li key={`p:${q.passageKey}`} class="exm-reviews__passage">
               <details>
-                <summary><span>{q.passage.title ? <>Текст: <Txt text={q.passage.title} gloss={false} /></> : 'Текст к заданиям'}</span></summary>
+                <summary><span>{q.passage.title ? <>{NAME[kindOf(q.passage)]}: <Txt text={q.passage.title} gloss={false} /></> : `${NAME[kindOf(q.passage)]} к заданиям`}</span></summary>
                 <Passage passage={q.passage} reveal />
               </details>
             </li>

@@ -257,23 +257,23 @@ describe('loaders', () => {
     expect(deck.queue.fresh.map((f) => f.id)).toEqual(['image:a']);
   });
 
-  it('«Ещё 5 минут» plans another portion past today caps: 5 minutes, new items unstudied', async () => {
+  it('«Ещё 5 слов» plans another portion past the numbers of the day, new items unstudied', async () => {
     const items = toMap([
       ...words('A1', 12).slice(0, 4).map((w) => item('words', w.id, 'review', { card: card(addDays(TODAY, 3)) })),
       item('words', 'A1:w9', 'review', { card: card(TODAY) }),
     ]);
-    const settings = { level: 'A1', dailyNew: 10, dailyContent: ['words'], dailyMinutes: 15 };
+    const settings = { level: 'A1', dailyNew: 10, dailyContent: ['words'] };
     const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({ more: '5' }), items, settings, daily: { date: TODAY, newDone: 10, goalMet: true, lessonDone: true }, now: NOW });
     expect(plan.queue.reviews.map((r) => r.id)).toEqual(['A1:w9']); // still due: not done today
     expect(plan.queue.fresh[0].id).toBe('A1:w4');
     expect(plan.queue.fresh.map((f) => f.id)).not.toContain('A1:w9');
-    expect(plan.queue.fresh).toHaveLength(6); // (300 s − 10 s) / 45 s
+    expect(plan.queue.fresh).toHaveLength(5);
     expect(plan.sessionMode).toBe('learn');
     expect(plan.goal).toBe(false);
   });
 
   it('the plain lesson of a finished day is empty; the daily lesson mixes the chosen collections', async () => {
-    const settings = { level: 'B1', dailyNew: 10, dailyContent: ['words', 'phrasal'], dailyMinutes: 15 };
+    const settings = { level: 'B1', dailyNew: 10, dailyContent: ['words', 'phrasal'] };
     const none = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, daily: { date: TODAY, goalMet: true, lessonDone: true, newDone: 9 }, now: NOW });
     expect(none.empty).toBe(true);
     const plan = await buildLearnPlan({ mode: 'learn', query: parseLearnQuery({}), items: new Map(), settings, now: NOW });

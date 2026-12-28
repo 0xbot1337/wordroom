@@ -42,8 +42,6 @@ export function LessonCard({ lesson, th, compact = false }) {
   );
 }
 
-import { Options, simple } from '../../say/Options.jsx';
-
 function StartHere({ stages, th, next }) {
   return (
     <section class="gr-start" aria-labelledby="gr-start-title">
@@ -55,8 +53,7 @@ function StartHere({ stages, th, next }) {
           </Button>
         )}
       </div>
-      <Options title="Рекомендуемый порядок тем">
-      {!simple && <p class="muted gr-start__lead">Порядок тем от основ к тонкостям. Это рекомендация, а не закон: можно идти и по своим трудностям.</p>}
+      <p class="muted gr-start__lead">Порядок тем от основ к тонкостям. Это рекомендация, а не закон: можно идти и по своим трудностям.</p>
       <div class="gr-stages">
         {stages.map((s, si) => (
           <details class="gr-stage" key={s.title} open={si === 0}>
@@ -84,7 +81,6 @@ function StartHere({ stages, th, next }) {
           </details>
         ))}
       </div>
-      </Options>
     </section>
   );
 }
@@ -119,7 +115,6 @@ export default function Grammar() {
       {lessons.length > 0 && (
         <>
           <RouteCard />
-          <Options title="Мой прогресс по грамматике">
           <Card class="gr-overview" padding="l">
             <div class="gr-overview__row">
               <div>
@@ -135,7 +130,6 @@ export default function Grammar() {
             </div>
           </Card>
 
-          </Options>
           {stages.length > 0 && !level && <StartHere stages={stages} th={th} next={next} />}
 
           <div class="gr-filter" role="group" aria-label="Уровень">
@@ -145,14 +139,12 @@ export default function Grammar() {
 
           {!groups.length && <EmptyState icon={BookText} size="s" title="На этом уровне тем нет" text="Выбери другой уровень или сбрось фильтр." action={<Button variant="secondary" onClick={() => setLevel('')}>Все уровни</Button>} />}
           {groups.map((g) => (
-            <Options key={g.title} title={g.title+' · '+g.items.length} group="grammar-topic" expanded={groups.length===1}>
-            <section class="section gr-group" aria-label={g.title}>
-              {!simple && <h2 id={`gr-g-${g.title}`} class="section__title">{g.title}</h2>}
+            <section class="section gr-group" key={g.title} aria-labelledby={`gr-g-${g.title}`}>
+              <h2 id={`gr-g-${g.title}`} class="section__title">{g.title}</h2>
               <div class="gr-grid">
                 {g.items.map((l) => <LessonCard key={l.id} lesson={l} th={th} />)}
               </div>
             </section>
-            </Options>
           ))}
         </>
       )}

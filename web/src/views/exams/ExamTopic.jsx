@@ -130,7 +130,7 @@ export default function ExamTopic({ params = {}, query = {} }) {
     [failed.map((t) => t.id).sort().join()],
   );
   const [round, setRound] = useState(0);
-  const title = entry && `${entry.tasks}: ${stripMarkup(entry.title)}`;
+  const title = entry && `${idx.exam.short ?? idx.exam.title}: ${entry.tasks}`;
 
   useEffect(() => {
     if (!title) return undefined;

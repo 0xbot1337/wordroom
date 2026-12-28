@@ -7,6 +7,7 @@
 import Graph from 'graphology';
 import Sigma from 'sigma';
 import { coreNodes, runChunked, makeVisibility, defaultFilters, neighbours, headwordOf, levelCode, labelOf } from './graph-data.js';
+import { reducedMotion } from '../../lib/motion.js';
 
 // ---------------------------------------------------------------- graphology (cached)
 let built = new WeakMap(); // parsed graph → graphology graph
@@ -58,7 +59,6 @@ export function __resetBuilt() { built = new WeakMap(); }
 
 export { webglAvailable } from './webgl.js';
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const duration = (ms) => (reducedMotion() ? 0 : ms);
 
 const HOVER_IN_MS = 40; // hover intent: ignore a cursor that only passes over a node

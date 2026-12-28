@@ -16,8 +16,8 @@ it('offers a new scenario at D7, keeps overdue checks and respects progress rese
     ['words:A1:have',{status:'known'}],
     ['words:A1:help',{status:'known',firstSeen:addDays(today,-6)}],
   ]);
-  const plan=schedule({}, {dailyMinutes:5},today,false,items);
-  expect(plan.tasks).toEqual(['transfer']);
+  const plan=schedule({}, {},today,false,items);
+  expect(plan.tasks).toEqual(['transfer','read']);
   expect(plan.transfer).toEqual({id:'A1:ticket',firstSeen});
   const data={transfers:{'A1:ticket':{firstSeen}}};
   expect(nextTransfer(data,items,today).id).toBe('A1:time');
@@ -44,8 +44,8 @@ it('counts days once, recovers legacy history and offers the last skill after a 
   ];
   const data={start:'2026-01-01',history};
   expect(activeDates(data)).toEqual([firstSeen]);
-  const plan=schedule(data,{dailyMinutes:5},today);
-  expect(plan).toMatchObject({week:0,activeDays:1,resume:'talk',tasks:['talk'],accuracy:.5,assessed:2});
+  const plan=schedule(data,{},today);
+  expect(plan).toMatchObject({week:0,activeDays:1,resume:'talk',tasks:['talk','read'],accuracy:.5,assessed:2});
   expect(schedule(data,{},addDays(firstSeen,1)).resume).toBeNull();
   expect(schedule({...data,activeDates:[]},{},today)).toMatchObject({week:0,activeDays:0,resume:null});
   const activeDates84=Array.from({length:84},(_,i)=>addDays(today,-2*i));
@@ -54,10 +54,10 @@ it('counts days once, recovers legacy history and offers the last skill after a 
 });
 
 it('does not silently substitute an audio test or repeat a completed block',()=>{
-  const plan=schedule({activeDates:[firstSeen],history:[{date:firstSeen,kind:'sound'}]},{dailyMinutes:30},today,true);
+  const plan=schedule({activeDates:[firstSeen],history:[{date:firstSeen,kind:'sound'}]},{},today,true);
   expect(plan.tasks).not.toContain('sound');
   expect(plan.tasks).not.toContain('listen');
   const data={history:[{date:today,kind:'read',task:'listen',score:null}],activeDates:[today]};
-  expect(schedule(data,{dailyMinutes:30},today).tasks).not.toContain('listen');
+  expect(schedule(data,{},today).tasks).not.toContain('listen');
   expect(schedule(data,{},today).accuracy).toBeNull();
 });

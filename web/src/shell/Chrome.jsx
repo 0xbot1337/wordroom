@@ -1,99 +1,143 @@
-// Shell chrome: rail (tablet/desktop), top bar + tab bar + «Ещё» sheet (phone).
-import {CourseSwitch as SwitchCourse} from './CourseSwitch.jsx';
-import {germanSections,germanPath,isGerman} from '../lib/courses.js';
-import { settings, user } from '../lib/store.js';
-import { Headphones } from 'lucide-preact';
-import { route, href } from '../lib/router.js';
-import { focusSheetOpen, moreSheetOpen, pageTitle } from '../lib/ui.js';
+// Shell chrome: the main menu (side rail or top menu on wide screens, tab bar or dock on phones) and the bar of
+// sections of the open hub. Which of them shows is decided in CSS by data-layout on <html> (styles/looks.css).
+import { useEffect, useRef } from 'preact/hooks';
+import { Headphones, Search } from 'lucide-preact';
+import { isGerman } from '../lib/courses.js';
+import { settings, updateSettings, user } from '../lib/store.js';
+import { route, href, inSession } from '../lib/router.js';
+import { focusSheetOpen, findOpen, pageTitle } from '../lib/ui.js';
 import { preloadRoute } from '../routes.js';
-import { Logo, Sheet, IconButton, cx } from '../components/index.js';
+import { Logo, IconButton, cx } from '../components/index.js';
 import { Avatar } from '../components/Avatar.jsx';
-import { RAIL_NAV, BOTTOM_NAV, TAB_NAV, MORE_NAV, MORE_ICON, itemActive, groupBySection, OTHER_SECTION_LABEL } from './nav.js';
+import { CourseSwitch } from './CourseSwitch.jsx';
+import { HUBS, GERMAN_HUBS, itemActive, hubActive, hubOf } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
+import { PreviewBrand, ThemeSwitch } from '../say/Header.jsx';
 import { StatusBadge } from './Status.jsx';
 
+const preview = import.meta.env.MODE === 'redesign';
+const brand = preview ? 'Say by Day' : 'Wordroom';
 const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
+export const currentHubs = () => (isGerman(route.value, settings.value) ? GERMAN_HUBS : HUBS);
 
-/** The icon of a navigation item; the profile shows the learner's avatar once they are signed in. */
-function NavIcon({ item }) {
-  if (item.name === 'account' && user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
-  return <item.icon aria-hidden="true" />;
+/** The icon of a hub; the profile shows the learner's avatar once they are signed in. */
+function HubIcon({ hub }) {
+  if (hub.id === 'profile' && user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
+  return <hub.icon aria-hidden="true" />;
 }
 
-function NavLink({ item, path, class: className, labelClass, onClick }) {
-  const active = itemActive(item, path);
+function HubLink({ hub, path, class: className, labelClass }) {
   return (
     <a
       class={className}
-      href={href(item.path)}
-      aria-current={active ? 'page' : undefined}
-      title={item.label}
-      data-tour={item.name}
-      onMouseEnter={preload(item)}
-      onFocus={preload(item)}
-      onClick={onClick}
+      href={href(hub.path)}
+      aria-current={hubActive(hub, path) ? 'page' : undefined}
+      title={hub.label}
+      data-nav={hub.id}
+      onMouseEnter={preload(hub)}
+      onFocus={preload(hub)}
     >
-      <NavIcon item={item} />
-      <span class={labelClass}>{item.label}</span>
+      <span class={`${className}-icon`}><HubIcon hub={hub} /></span>
+      <span class={labelClass}>{hub.label}</span>
     </a>
   );
 }
 
-function FocusButton({ class: className }) {
+const SectionLink = ({ item, path, class: className }) => (
+  <a
+    class={className}
+    href={href(item.path)}
+    aria-current={itemActive(item, path) ? 'page' : undefined}
+    data-nav={item.name.replace(/^de-/, '')}
+    onMouseEnter={preload(item)}
+    onFocus={preload(item)}
+  >
+    <item.icon aria-hidden="true" />
+    <span>{item.label}</span>
+  </a>
+);
+
+function FindButton({ class: className }) {
+  return (
+    <IconButton class={className} icon={Search} label="Поиск по сайту" title="Поиск по сайту (Ctrl+K)" data-nav="find" aria-haspopup="dialog" aria-expanded={findOpen.value} onClick={() => { findOpen.value = true; }} />
+  );
+}
+
+/** Music, timer and notes: the panel beside the page on wide screens, a sheet elsewhere. */
+function FocusButton({ column }) {
+  const shown = column ? settings.value.focusPanel === true : focusSheetOpen.value;
   return (
     <IconButton
-      class={cx('focus-open', className)}
       icon={Headphones}
       label="Фокус: музыка, таймер, заметки"
-      aria-haspopup="dialog"
-      aria-expanded={focusSheetOpen.value}
-      onClick={() => { focusSheetOpen.value = true; }}
+      data-nav="focus"
+      aria-expanded={shown}
+      onClick={() => { if (column) updateSettings({ focusPanel: !shown }); else focusSheetOpen.value = true; }}
     />
   );
 }
 
-const deNav=germanSections.map(([id,label,base])=>{
- const source=[...RAIL_NAV,...BOTTOM_NAV].find(i=>i.name===base);
- const path=germanPath(id);
- return {...source,path,label,match:id==='home'?[]:[path],name:id==='home'?'german':'de-'+id};
-});
-deNav.splice(6,0,{...RAIL_NAV.find(i=>i.name==='folders'),path:'/folders?course=de',match:['/folders']});
-const deTabs=['german','de-learn','de-dictionary','de-grammar'].map(name=>deNav.find(i=>i.name===name));
-const deBottom=[deNav.at(-1),...BOTTOM_NAV.slice(1)];
-const deMore=[...deNav.slice(0,-1).filter(i=>!deTabs.includes(i)),...deBottom];
-const inDe=()=>isGerman(route.value,settings.value);
-export function Rail() {
+/** Tools of the shell: search, focus panel, language, sync state. */
+function Tools({ focusColumn }) {
+  return (
+    <>
+      <StatusBadge compact />
+      <FindButton />
+      <FocusButton column={focusColumn} />
+      {preview && <ThemeSwitch />}
+      <FocusModeButton />
+    </>
+  );
+}
+
+export function Rail({ focusColumn = false }) {
   const path = route.value.path;
   return (
-    <nav class="rail" aria-label="Основная навигация">
+    <div class="rail">
       <div class="rail__inner">
-        <div class="rail__top">
-          <a class="rail__brand" href={href('/')} aria-label="Wordroom — на главную">
-            <Logo size={32} />
-            <span class="rail__brand-text">Wordroom</span>
-          </a>
-          <FocusModeButton class="rail__zen" />
+        <a class="rail__brand" href={href('/')} aria-label={brand + ' — на главную'}>
+          {preview ? <PreviewBrand /> : <><Logo size={32} /><span class="rail__brand-text">Wordroom</span></>}
+        </a>
+        <nav class="rail__nav" aria-label="Основная навигация">
+          {currentHubs().map((hub) => {
+            const open = hub.items.length > 0 && hubActive(hub, path);
+            return (
+              <div key={hub.id} class="rail__group">
+                <HubLink hub={hub} path={path} class="rail__item" labelClass="rail__label" />
+                {open && (
+                  <div class="rail__sub">
+                    {hub.items.map((item) => <SectionLink key={item.name} item={item} path={path} class="rail__subitem" />)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </nav>
+        <div class="rail__tools">
+          <Tools focusColumn={focusColumn} />
+          <CourseSwitch small />
         </div>
-        <div class="rail__scroll">
-          <SwitchCourse/>
-          {groupBySection(inDe()?deNav.slice(0,-1):RAIL_NAV).map((g) => (
-            <div key={g.key} class="rail__nav" role="group" aria-label={g.label}>
-              <p class="rail__heading" aria-hidden="true">{g.label}</p>
-              {g.items.map((item) => (
-                <NavLink key={item.path} item={item} path={path} class="rail__item" labelClass="rail__label" />
-              ))}
-            </div>
-          ))}
-        </div>
-        <div class="rail__nav rail__nav--bottom">
-          <div class="rail__status">
-            <StatusBadge compact />
-            <FocusButton />
-          </div>
-          {(inDe()?deBottom:BOTTOM_NAV).map((item) => (
-            <NavLink key={item.path} item={item} path={path} class="rail__item" labelClass="rail__label" />
-          ))}
-        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Sections of the open hub, on top of its pages. */
+export function SectionNav() {
+  const path = route.value.path;
+  const hub = hubOf(path, currentHubs());
+  const ref = useRef(null);
+  useEffect(() => {
+    // Only the row moves: scrollIntoView would also move the page and undo the place restored on «Назад».
+    const row = ref.current?.firstElementChild;
+    const item = row?.querySelector('[aria-current="page"]');
+    if (item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
+  }, [path]);
+  if (!hub?.items.length || path === '/study' || path === '/account' || path === '/onboarding' || inSession.value) return null;
+  return (
+    <nav class="sections" aria-label={`Разделы: ${hub.label}`} ref={ref}>
+      <div class="sections__row">
+        {hub.items.map((item) => <SectionLink key={item.name} item={item} path={path} class="sections__item" />)}
       </div>
     </nav>
   );
@@ -101,89 +145,25 @@ export function Rail() {
 
 export function TopBar() {
   const r = route.value;
-  const title = pageTitle.value ?? (r.name === 'today' ? 'Wordroom' : r.def?.title ?? 'Wordroom');
+  const title = pageTitle.value ?? (r.name === 'today' ? brand : r.def?.title ?? brand);
   return (
     <header class="topbar">
-      <a class="topbar__logo" href={href('/')} aria-label="Wordroom — на главную">
-        <Logo size={28} />
+      <a class="topbar__logo" href={href('/')} aria-label={brand + ' — на главную'}>
+        {preview ? <PreviewBrand compact /> : <Logo size={28} />}
       </a>
       <p class="topbar__title">{title}</p>
-      <SwitchCourse small/>
-      <StatusBadge compact />
-      <FocusModeButton />
-      <FocusButton />
+      <CourseSwitch small />
+      <Tools />
     </header>
   );
 }
 
 export function TabBar() {
   const path = route.value.path;
-  const tabs=inDe()?deTabs:TAB_NAV;
-  const moreActive = !tabs.some((item) => itemActive(item, path));
+  const hubs = currentHubs();
   return (
-    <nav class="tabbar" aria-label="Основная навигация">
-      {tabs.map((item) => {
-        const Icon = item.icon;
-        return (
-          <a
-            key={item.path}
-            class="tabbar__item"
-            data-tour={item.name}
-            href={href(item.path)}
-            aria-current={itemActive(item, path) ? 'page' : undefined}
-            onClick={() => { moreSheetOpen.value = false; }}
-          >
-            <span class="tabbar__icon"><Icon aria-hidden="true" /></span>
-            <span>{item.name==='de-learn'?'Занятие':item.label}</span>
-          </a>
-        );
-      })}
-      <button
-        type="button"
-        class={cx('tabbar__item', moreActive && 'is-active')}
-        data-tour="more"
-        aria-haspopup="dialog"
-        aria-expanded={moreSheetOpen.value}
-        onClick={() => { moreSheetOpen.value = true; }}
-      >
-        <span class="tabbar__icon"><MORE_ICON aria-hidden="true" /></span>
-        <span>Ещё</span>
-      </button>
+    <nav class={cx('tabbar', `tabbar--${hubs.length}`)} aria-label="Основная навигация">
+      {hubs.map((hub) => <HubLink key={hub.id} hub={hub} path={path} class="tabbar__item" labelClass="tabbar__label" />)}
     </nav>
-  );
-}
-
-export function MoreSheet() {
-  const path = route.value.path;
-  const close = () => { moreSheetOpen.value = false; };
-  return (
-    <Sheet open={moreSheetOpen.value} onClose={close} title="Ещё" side="bottom">
-      {groupBySection(inDe()?deMore:MORE_NAV, OTHER_SECTION_LABEL).map((g, gi, all) => (
-        <section key={g.key} class="menu-group" aria-label={g.label}>
-          <h3 class="menu-group__title">{g.label}</h3>
-          <ul class="menu-list">
-            {g.items.map((item) => {
-              const active = itemActive(item, path);
-              return (
-                <li key={item.path}>
-                  <a class="menu-list__item" href={href(item.path)} aria-current={active ? 'page' : undefined} onClick={close}>
-                    <NavIcon item={item} />
-                    <span>{item.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-            {gi === all.length - 1 && (
-              <li>
-                <button type="button" class="menu-list__item" onClick={() => { close(); focusSheetOpen.value = true; }}>
-                  <Headphones aria-hidden="true" />
-                  <span>Фокус: музыка, таймер, заметки</span>
-                </button>
-              </li>
-            )}
-          </ul>
-        </section>
-      ))}
-    </Sheet>
   );
 }

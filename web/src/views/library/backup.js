@@ -4,6 +4,7 @@
 // are never exported.
 import * as store from '../../lib/store.js';
 import { dayKey } from '../../lib/date.js';
+import { upgradeSettings } from '../../lib/limits.js';
 import { STATUS, posLabel, COLLECTIONS, levelText } from '../../lib/labels.js';
 
 export const BACKUP_APP = 'wordroom';
@@ -151,7 +152,7 @@ export function applyBackup(backup) {
     res.theory=true;
   }
   if (newer(backup.settings, store.settings.value)) {
-    store.updateSettings(() => ({ ...store.DEFAULT_SETTINGS, ...strip(backup.settings) }));
+    store.updateSettings(() => ({ ...store.DEFAULT_SETTINGS, ...strip(upgradeSettings(backup.settings)) }));
     res.settings = true;
   }
   if (newer(backup.focus, store.focus.value)) {

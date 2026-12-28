@@ -65,7 +65,7 @@ export function SentenceExercise({ autoplay = true, item, details, notes = null,
         onNext={onNext}
         onDetails={onDetails}
         label={split ? 'Впиши пропущенные части' : 'Впиши пропущенное слово'}
-        placeholder={split ? 'Обе части через пробел' : 'Слово из предложения'}
+        placeholder={split ? 'Обе части' : 'Слово'}
         allowHint={allowHint}
         hintText={split ? 'Введи пропущенные части по порядку через пробел.' : null}
         elapsed={elapsed}

@@ -5,7 +5,8 @@ import { prompts } from './transfer.js';
 
 export const goals={life:'Общение',travel:'Путешествия',work:'Работа',study:'Учёба и экзамены'};
 export const names={read:'Чтение',talk:'Диалог',listen:'Ответ на слух',sound:'Звуки и ударение',fix:'Разбор ошибок',transfer:'Слово в новой ситуации'};
-export const minutes = value => value>=30?6:value>=15?4:2;
+/** Minutes of practice added to a daily lesson: two short tasks. */
+export const minutes = 4;
 export const duration = {read:2,talk:2,listen:2,sound:2,fix:1,transfer:2};
 
 // Keep days independently of the 100 most recent blocks. Older profiles only have history.
@@ -49,7 +50,7 @@ export function schedule(data={},settings={},date=dayKey(),quiet=false,items=pro
   const order=['read','talk','listen','fix','sound'];
   const priority={life:'talk',study:'fix',travel:'talk',work:'read'}[data.goal]||'read';
   const rotation=[...order,priority,age>=56?'talk':age>=28?'sound':'read'];
-  const budget=minutes(settings.dailyMinutes??15);
+  const budget=minutes;
   const done=dates.includes(date)?history.filter(h=>h.date===date).map(h=>h.task||h.kind):[];
   const transfer=nextTransfer(data,items,date);
   const last=dates[age-1];

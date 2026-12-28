@@ -1,6 +1,7 @@
 // Onboarding: guard rule, sample words, and the three steps rendered in jsdom.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render } from 'preact';
+import { GERMAN_HUBS } from '../../shell/nav.js';
 import guard from './guard.js';
 import { sampleWords, goalMinutes, GOALS } from './samples.js';
 import Onboarding from './Onboarding.jsx';
@@ -54,6 +55,10 @@ describe('onboarding guard', () => {
   });
   it('never redirects after onboarding or with existing progress', () => {
     expect(guard({ route: route('/'), settings: { onboardingDone: true }, progress: new Map() })).toBeNull();
+    // the German course has no onboarding of its own: its menu must lead everywhere
+    for (const { path } of GERMAN_HUBS.flatMap((h) => [h, ...h.items])) {
+      expect([path, guard({ route: route(path.split('?')[0]), settings: { course: 'de' }, progress: new Map() })]).toEqual([path, null]);
+    }
     const p = new Map([['words:A1:you', { c: 'words', id: 'A1:you', status: 'known' }]]);
     expect(guard({ route: route('/'), settings: { onboardingDone: false, migratedFromV1: true }, progress: p })).toBeNull();
     expect(guard({})).toBeNull();

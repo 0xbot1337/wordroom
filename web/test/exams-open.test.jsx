@@ -58,6 +58,21 @@ describe('answers', () => {
   });
 });
 
+describe('answers of different levels', () => {
+  it('switch between the bands and give the words of the topic', async () => {
+    const text = (band) => ({ band, text: `This answer is for band ${band}.`, note: `Чем хорош балл ${band}` });
+    const item = { ...SPEAK, model: text('6').text, models: [text('5'), text('6'), text('7')], useful: [{ en: 'keep fit', ru: 'быть в форме' }] };
+    await show(topic([item]));
+    await press('Сравнить с образцом');
+    const models = () => root.querySelector('.exm-models').textContent;
+    expect(models()).toContain('for band 6');
+    await press('Балл 7');
+    expect(models()).toContain('for band 7');
+    expect(models()).not.toContain('for band 6');
+    expect(models()).toContain('keep fit — быть в форме');
+  });
+});
+
 describe('recordings', () => {
   it('split into sentences and voices', () => {
     expect(sentences('Hi there. Is it 9.30 already? Yes!')).toEqual(['Hi there.', 'Is it 9.30 already?', 'Yes!']);

@@ -9,7 +9,7 @@ import { TeacherWords } from '../../components/TeacherWords.jsx';
 import { api } from '../../lib/api.js';
 import { dayKey } from '../../lib/date.js';
 import { useAsync } from '../../lib/hooks.js';
-import { DAY_FORMS, MINUTE_FORMS, REVIEW_FORMS, countLabel, formatNumber } from '../../lib/labels.js';
+import { DAY_FORMS, REVIEW_FORMS, countLabel, formatNumber } from '../../lib/labels.js';
 import { daily, german, progress, reviews, settings, theory, user } from '../../lib/store.js';
 import { learningPlan } from '../../lib/training.js';
 import { formatDuration } from '../learn/plan.js';
@@ -38,14 +38,14 @@ function Today({ due, fresh, now }) {
   const title = t.met ? 'Занятие дня выполнено' : t.started ? 'Сегодня занятие уже началось' : fresh ? 'Начни первое занятие' : 'Сегодня занятия ещё не было';
   return (
     <Card padding="l" class="cab-today">
-      <ProgressRing size={88} stroke={8} value={t.met ? 1 : t.minutes} max={t.met ? 1 : t.goal} tone={t.met ? 'good' : 'accent'}
-        label="Время занятий сегодня" valueText={`${countLabel(t.minutes, MINUTE_FORMS)}, цель ${t.goal}`}>
-        <span class="cab-today__ring tabular"><strong>{t.minutes}</strong><span>из {t.goal} мин</span></span>
+      <ProgressRing size={88} stroke={8} value={t.met || !t.goal ? Number(t.met) : t.newDone} max={t.met || !t.goal ? 1 : t.goal} tone={t.met ? 'good' : 'accent'}
+        label="Новые слова сегодня" valueText={`${t.newDone} из ${t.goal}`}>
+        <span class="cab-today__ring tabular"><strong>{t.newDone}</strong><span>из {t.goal}</span></span>
       </ProgressRing>
       <div class="cab-today__text">
         <h2 class="cab-card__title">{title}</h2>
         {t.started && <p>Сегодня: {countLabel(t.newDone, NEW_FORMS)}, {countLabel(t.reviewsDone, REVIEW_FORMS)}.</p>}
-        <p class="muted">{due ? `К повторению сегодня: ${countLabel(due, CARD_FORMS)}.` : 'Повторять сегодня нечего.'} Цель: {countLabel(t.goal, MINUTE_FORMS)} в день.</p>
+        <p class="muted">{due ? `К повторению сегодня: ${countLabel(due, CARD_FORMS)}.` : 'Повторять сегодня нечего.'} {t.goal > 0 && `Цель: ${countLabel(t.goal, NEW_FORMS)} в день.`}</p>
         <div class="row">
           {!t.met && <Button href="#/learn" icon={Play}>{t.started ? 'Продолжить занятие' : 'Начать занятие'}</Button>}
           {due > 0 && <Button href="#/review" variant="secondary">Повторить</Button>}
@@ -130,7 +130,7 @@ export function Overview({ act, now }) {
             <Card padding="l" class="cab-card">
               <h2 class="cab-card__title">Последние 12 недель</h2>
               <HeatStrip byDay={act.byDay} today={today} now={now} />
-              <div class="row cab-card__foot"><Button variant="secondary" href="#/stats" iconRight={ArrowRight}>Вся статистика</Button></div>
+              <div class="row cab-card__foot"><Button variant="secondary" href="#/stats" iconRight={ArrowRight}>Вся статистика</Button><Button variant="ghost" href="#/account?tab=words">Мои слова</Button></div>
             </Card>
             <Card padding="l" class="cab-card">
               <h2 class="cab-card__title">Слабые слова</h2>

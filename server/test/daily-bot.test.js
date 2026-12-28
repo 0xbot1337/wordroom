@@ -228,16 +228,19 @@ describe('daily message: database', { skip: db.skip }, () => {
     };
     const today = { date: '2026-12-24', newDone: 0, reviewsDone: 0, goalMet: false, streak: 3, lastActiveDate: '2026-12-23' };
     const cases = [
-      [{ kv: { settings: { level: 'B2', dailyMinutes: 30 }, daily: today, ...due } }, /· B2\n[\s\S]*впереди\. К повторению 2 слова\. Это около 30 минут\. Серия: 3 дня/],
+      [{ kv: { settings: { level: 'B2', dailyNew: 30, dailyReviews: 1 }, daily: today, ...due } }, /· B2\n[\s\S]*впереди\. К повторению 2 слова\. Это около 23 минут\. Серия: 3 дня/],
       [{ kv: { daily: { ...today, newDone: 4, reviewsDone: 1 } } }, /уже начато: 4 новых слова, 1 повторение\./],
       [{ kv: { daily: { ...today, goalMet: true, streak: 4, lastActiveDate: '2026-12-24' } } }, /сделано, отличная работа\. Серия: 4 дня\./],
       [{ kv: { daily: { ...today, date: '2026-12-23', goalMet: true } } }, /ещё впереди\..*Серия: 3 дня/], // yesterday's object
-      [{ kv: { daily: { ...today, date: '2026-12-20', lastActiveDate: '2026-12-20' } } }, /ещё впереди\. Это около 15 минут\.\n/], // a broken streak is not mentioned
+      [{ kv: { daily: { ...today, date: '2026-12-20', lastActiveDate: '2026-12-20' } } }, /ещё впереди\. Это около 8 минут\.\n/], // a broken streak is not mentioned
       [{ reviews: Array.from({ length: 10 }, (_, i) => minsk('2026-12-24', '08:00') + i) }, /сделано, отличная работа/], // another device, counters not synced yet
       [{ reviews: Array.from({ length: 10 }, (_, i) => minsk('2026-12-23', '23:00') + i) }, /ещё впереди/],
       [{ kv: { settings: { course: 'de', level: 'B2' }, 'de:x': card('2026-12-30T00:00:00.000Z', '2026-12-24T07:00:00.000Z') } }, /^Английское слово дня[\s\S]*уже начато: 1 повторение/],
+      [{ kv: { settings: { level: 'B1', dailyMinutes: 5, dailyNew: 10, dailyReviewMax: 150 } } }, /Это около 2 минут\./], // an old profile, web/src/lib/limits.js
+      [{ kv: { settings: { course: 'de', deMinutes: 30 } } }, /Это около 30 минут\./],
+      [{ kv: { settings: { dailyNew: 0 } } }, /ещё впереди\.\n/], // nothing due, no new words: no length
       [{ kv: { settings: 'junk', daily: [1], 'p:words:A1:z': { status: 'review', card: { due: { a: 1 } } } } }, /· A1\n[\s\S]*ещё впереди/],
-      [{ kv: { settings: { level: '<b>', dailyMinutes: '1e9' }, daily: { ...today, streak: 'many', newDone: '<i>' } } }, /· A1\n[\s\S]*Это около 15 минут\.\n/],
+      [{ kv: { settings: { level: '<b>', dailyNew: 1, dailyReviews: -5 }, daily: { ...today, streak: 'many', newDone: '<i>' } } }, /· A1\n[\s\S]*Это около 1 минуты\.\n/],
     ];
     for (const [data] of cases) await learner(data);
     const tg = telegram();

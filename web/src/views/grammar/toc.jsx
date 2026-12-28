@@ -3,6 +3,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { ListTree } from 'lucide-preact';
 import { cx } from '../../components/index.js';
 import { sectionDomId, stripMarkup } from './model.js';
+import { reducedMotion } from '../../lib/motion.js';
 
 /** Section list; highlights the one in view. */
 export function Toc({ sections, active, onPick, class: className }) {
@@ -49,7 +50,6 @@ export function useActiveSection(count, deps = []) {
 export function scrollToSection(i) {
   const el = document.getElementById(sectionDomId(i));
   if (!el) return;
-  const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
   el.focus?.({ preventScroll: true });
 }

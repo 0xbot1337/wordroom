@@ -5,6 +5,8 @@
 // progress (migrated from the old site or synced from the account) are never redirected.
 // The level test, the sources page, the subscription, the page for tutors, sign-in and the links from mail (reset, verify) stay reachable before onboarding.
 
+import { SHARED_PATHS } from '../../lib/courses.js';
+
 export const OPEN_PATHS = ['/onboarding', '/placement', '/sources', '/account', '/reset', '/verify', '/partner', '/plus'];
 
 const isOpen = (path) => OPEN_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
@@ -17,7 +19,7 @@ export function hasProgress(progress) {
 
 export default function guard({ route, settings, progress } = {}) {
   if (!route || route.path==='/de'||route.path?.startsWith('/de/')||route.path==='/folders') return null;
-  if(settings?.course==='de' && ['/guide','/settings','/admin'].includes(route.path))return null;
+  if (settings?.course==='de' && SHARED_PATHS.includes(route.path)) return null;
   if (route.path==='/' && settings?.course==='de') return '/de';
   if (settings?.onboardingDone) return null;
   if (hasProgress(progress)) return null;

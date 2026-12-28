@@ -196,8 +196,10 @@ function compareBy(sort, ctx) {
  *   filters — see passesFilters
  *   sort    — 'freq' | 'az' | 'level' | 'recent'
  *   ctx     — { statusOf, progressOf, lastStudied(key) → ms }
+ *   forms   — forms.json when it is loaded: «went» and «neighbour» lead to the headwords go and neighbor
+ * `form` in the result is the headword found this way.
  */
-export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ctx = {} } = {}) {
+export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ctx = {}, forms = null } = {}) {
   const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const q = normalize(query);
   const c = { statusOf: () => 'new', progressOf: () => null, ...ctx };
@@ -207,6 +209,7 @@ export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ct
   const presorted = STATIC_SORTS.has(sort || 'freq');
   const list = presorted ? ordered(entries, sort || 'freq') : entries;
   let results;
+  let form = null;
   if (!q) {
     results = needsFilter ? list.filter((e) => passesFilters(e, filters, c)) : list.slice();
     if (!presorted) results.sort(cmp);
@@ -231,11 +234,16 @@ export function runSearch(entries, { query = '', filters = {}, sort = 'freq', ct
     }
     if (!presorted) for (const t of tiers) t.sort(cmp);
     results = tiers[0].concat(tiers[1], tiers[2]);
+    const formId = forms && Object.hasOwn(forms, q) ? forms[q] : null;
+    if (formId && !tiers[0].length) {
+      form = entries.find((e) => e.c === 'words' && e.id === formId && (!needsFilter || passesFilters(e, filters, c))) ?? null;
+      if (form) results = [form, ...results.filter((e) => e !== form)];
+    }
     // matched keeps the scan order (the sort order when presorted), so narrowing stays sorted.
     last = { entries, sig, ctx, q, single, matched };
   }
   const t1 = typeof performance !== 'undefined' ? performance.now() : Date.now();
-  return { results, total: results.length, ms: t1 - t0 };
+  return { results, total: results.length, form, ms: t1 - t0 };
 }
 
 /** Map key → last review time (ms) from the reviews log ({k, t}). */

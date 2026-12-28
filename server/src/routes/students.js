@@ -355,8 +355,9 @@ export default async function studentRoutes(app) {
       level: LEVELS.includes(settings.level) ? settings.level : null,
       goal: {
         id: typeof goal === 'string' ? goal.slice(0, 20) : null,
-        minutes: number(settings.dailyMinutes, 1440) || null,
-        dailyNew: number(settings.dailyNew, 1000) || null,
+        // 0 is a choice, null: never changed
+        dailyNew: typeof settings.dailyNew === 'number' ? number(settings.dailyNew, 1000) : null,
+        dailyReviews: typeof settings.dailyReviews === 'number' ? number(settings.dailyReviews, 1000) : null,
       },
       placement: LEVELS.includes(placement.level) ? { level: placement.level, vocab: number(placement.vocab) || null } : null,
       streak: current ? number(daily.streak, 99_999) : 0,

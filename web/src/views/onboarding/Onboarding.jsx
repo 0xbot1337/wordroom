@@ -11,8 +11,7 @@ import { navigate, href, useBareMode } from '../../lib/router.js';
 import { settings, progress, updateSettings } from '../../lib/store.js';
 import { LEVELS, LEVEL_NAMES, countLabel, plural, MINUTE_FORMS, WORD_FORMS } from '../../lib/labels.js';
 import { cx } from '../../components/cx.js';
-import {planHelp} from '../../study/checkpoint.js';
-import { sampleWords, GOALS, goalMinutes, lessonMinutes } from './samples.js';
+import { sampleWords, GOALS, goalMinutes } from './samples.js';
 import './onboarding.css';
 
 const TOTAL = 3;
@@ -62,7 +61,7 @@ export default function Onboarding({ query = {} }) {
         <Button variant="ghost" class="ob__skip" onClick={skip}>Пропустить</Button>
       </div>
 
-      {step===1 && <div class="palette-pick" role="group" aria-label="Язык курса">
+      {step===1 && <div class="ob__course" role="group" aria-label="Язык курса">
         <strong>Какой язык хочешь учить?</strong>
         {activeCourses.map(c=><button key={c.id} type="button" aria-pressed={course===c.id} onClick={()=>choose(c.id)}>{c.title}</button>)}
       </div>}
@@ -82,7 +81,8 @@ export default function Onboarding({ query = {} }) {
 // ---------------------------------------------------------------- step 1
 import { material,welcome } from '../../lib/content.js';
 import {activeCourses} from '../../lib/courses.js';
-import { THEMES } from '../../lib/labels.js';
+import { PRESETS } from '../../lib/looks.js';
+import { PresetPicker } from '../settings/LookPreview.jsx';
 import { release } from '../guide/News.jsx';
 function StepIntro({ headRef, manifest, slow, onNext, course }) {
   const intro=material('lesson:welcome',welcome);
@@ -122,12 +122,10 @@ function StepIntro({ headRef, manifest, slow, onNext, course }) {
       </>}
       <p><a href={course==='de'?'/courses/german.html':'/courses/english.html'}>Посмотреть пробный урок</a></p>
       </details>
-      <div class="palette-pick" role="group" aria-label="Тема оформления">
-        <strong>Выбери тему</strong>
-        {Object.entries(THEMES).map(([id,label]) => <button key={id} type="button" data-choice={id}
-          aria-pressed={(settings.value.theme || 'system') === id}
-          onClick={() => updateSettings({theme:id})}>{label}</button>)}
-      </div>
+      <details class="ob-more"><summary>Выбрать оформление</summary>
+        <PresetPicker presets={PRESETS.slice(0, 8)} />
+        <p class="muted">Потом всё можно поменять: «Профиль», «Оформление».</p>
+      </details>
       <div class="ob-actions">
         <Button size="l" onClick={onNext}>Дальше</Button>
       </div>
@@ -239,7 +237,7 @@ function StepGoal({ headRef, onBack }) {
   const groupRef = useRef(null);
 
   const finish = () => {
-    updateSettings({ onboardingDone: true, readNews: release, level, dailyNew: goal, dailyMinutes: Math.min(45,Math.max(5,lessonMinutes(goal))) });
+    updateSettings({ onboardingDone: true, readNews: release, level, dailyNew: goal });
     navigate('/', { replace: true });
   };
   const onKeyDown = (e) => {
@@ -279,7 +277,6 @@ function StepGoal({ headRef, onBack }) {
           );
         })}
       </div>
-      <p class="ob-goal-note muted">{planHelp}</p>
       <p class="ob-goal-note muted">
         {goal} {plural(goal, ['новое слово', 'новых слова', 'новых слов'])} в день — около {countLabel(goalMinutes(goal), MINUTE_FORMS)} вместе с повторениями.
         {goal >= 20 ? ' Это много: повторений через неделю станет заметно больше.' : ''}

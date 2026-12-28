@@ -1,8 +1,11 @@
-// The learner's cabinet (/account when signed in): who I am, then «Обзор», «Мои слова», «Подписка» and
-// «Настройки аккаунта» as tabs with their own addresses (#/account?tab=…).
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { Flame, Pencil, ShieldCheck } from 'lucide-preact';
-import { Button, Card, Chip, LevelChip, TabPanel, Tabs } from '../../components/index.js';
+// The learner's cabinet (/account when signed in): who I am, the sections of the profile and the overview.
+// «Мои слова» and «Вход и пароль» are pages of their own: #/account?tab=words, #/account?tab=settings.
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import { ArrowLeft, Flame, Pencil, ShieldCheck } from 'lucide-preact';
+import { Button, Card, Chip, LevelChip } from '../../components/index.js';
+import { HubCards } from '../../components/HubCards.jsx';
+import { currentHubs } from '../../shell/Chrome.jsx';
+import { navigate } from '../../lib/router.js';
 import { Avatar } from '../../components/Avatar.jsx';
 import { DAY_FORMS, LEVELS, countLabel } from '../../lib/labels.js';
 import { formatDate } from '../../lib/plus.js';
@@ -10,18 +13,17 @@ import { daily, reviews, settings, user } from '../../lib/store.js';
 import { AvatarDialog } from './AvatarDialog.jsx';
 import { MyWords } from './MyWords.jsx';
 import { Overview } from './Overview.jsx';
-import { PlusPanel } from './PlusPanel.jsx';
 import { Profile, ReviewQueue } from './Profile.jsx';
 import { activity } from './summary.js';
 import './cabinet.css';
 
-const TABS = [
-  { id: 'overview', label: 'Обзор', href: '#/account' },
-  { id: 'words', label: 'Мои слова', href: '#/account?tab=words' },
-  { id: 'plus', label: 'Подписка', href: '#/account?tab=plus' },
-  { id: 'settings', label: 'Настройки аккаунта', href: '#/account?tab=settings' },
-];
-export const tabOf = (query) => (TABS.some((t) => t.id === query?.tab) ? query.tab : 'overview');
+export const tabOf = (query) => (query?.tab === 'words' || query?.tab === 'settings' ? query.tab : 'overview');
+
+/** The other sections of the profile, right under the name: nothing is hidden behind a scroll on a phone. */
+export function ProfileSections() {
+  const items = currentHubs().find((h) => h.id === 'profile').items.filter((i) => i.name !== 'account');
+  return <HubCards compact items={items} label="Разделы профиля" />;
+}
 
 function Head({ u, streak, onAvatar }) {
   const s = settings.value;
@@ -47,33 +49,34 @@ function Head({ u, streak, onAvatar }) {
   );
 }
 
+const TITLES = { words: 'Мои слова', settings: 'Вход и пароль' };
+
 export function Cabinet({ query = {}, now: nowProp }) {
   const u = user.value;
   const tab = tabOf(query);
   const [picking, setPicking] = useState(false);
-  const ref = useRef(null);
   const log = reviews.value;
   const day = daily.value;
   const now = nowProp ?? new Date();
   const act = useMemo(() => activity(log, day, now), [log, day, now.toDateString()]);
-  // The tabs scroll sideways on a phone: keep the open one in sight.
-  useEffect(() => {
-    ref.current?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-  }, [tab]);
+  // The subscription has its own page; old links still come here.
+  useEffect(() => { if (query.tab === 'plus') navigate('/plus', { replace: true }); }, [query.tab]);
   if (!u) return null;
   const openPicker = () => setPicking(true);
   return (
-    <div class="cab" ref={ref}>
-      <Head u={u} streak={act.streak} onAvatar={openPicker} />
+    <div class="cab">
+      {tab === 'overview' ? <Head u={u} streak={act.streak} onAvatar={openPicker} /> : (
+        <div class="cab-back">
+          <a href="#/account"><ArrowLeft aria-hidden="true" />Профиль</a>
+          <h2>{TITLES[tab]}</h2>
+        </div>
+      )}
+      {tab === 'overview' && <ProfileSections />}
       <ReviewQueue key={u.id} />
-      <Tabs id="cab" label="Разделы профиля" tabs={TABS} value={tab} />
-      <TabPanel tabsId="cab" id="overview" active={tab === 'overview'}><Overview act={act} now={now} /></TabPanel>
-      <TabPanel tabsId="cab" id="words" active={tab === 'words'}><MyWords /></TabPanel>
-      <TabPanel tabsId="cab" id="plus" active={tab === 'plus'}><PlusPanel /></TabPanel>
-      {/* Like TabPanel, but mounted all the time: see Profile. */}
-      <div role="tabpanel" id="cab-panel-settings" aria-labelledby="cab-tab-settings" hidden={tab !== 'settings'} tabIndex={0} class="tabs__panel">
-        <Profile active={tab === 'settings'} onAvatar={openPicker} />
-      </div>
+      {tab === 'overview' && <Overview act={act} now={now} />}
+      {tab === 'words' && <MyWords />}
+      {/* Mounted all the time: see Profile. */}
+      <div hidden={tab !== 'settings'}><Profile active={tab === 'settings'} onAvatar={openPicker} /></div>
       <AvatarDialog open={picking} onClose={() => setPicking(false)} u={u} />
     </div>
   );

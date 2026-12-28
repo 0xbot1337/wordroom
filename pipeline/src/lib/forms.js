@@ -1,4 +1,6 @@
 // forms.json (inflections and spelling variants → headword id) and gloss.json (short English definitions), spec §1.5.
+import { senseOk } from './sources-load.js';
+
 const LOWER = /^[a-z][a-z'-]*$/;
 
 function regularForms(e) {
@@ -45,6 +47,15 @@ export function buildForms({ entries, en, lemmaForms, freq, inDict, corpus, log 
   for (const [alt, ls] of en.altOf) {
     if (/\s/.test(alt) || alt !== alt.toLowerCase()) continue;
     for (const l of ls) { const e = inDict(l); if (e) put(alt, e); }
+  }
+  // forms of the other spelling (neighbours, apologised), where nothing better claims them. Only for true
+  // spelling pairs: broach has senses of its own, so «broached» is not a brooch
+  const onlySpelling = (w) => !(en.byWord.get(w) || []).some((r) => r.s.some((s) => senseOk(s) && !/\bspelling of\b/i.test(s.g || '')));
+  for (const e of entries) {
+    for (const v of e.variants || []) {
+      if (v.length < 4 || !(onlySpelling(v) || onlySpelling(e.en.toLowerCase()))) continue;
+      for (const f of lemmaForms.get(v.toLowerCase()) || []) if (!best.has(f) && (freq.get(f) ?? 0) >= 2.3) put(f, e);
+    }
   }
   const out = {};
   for (const f of [...best.keys()].sort()) out[f] = best.get(f).id;

@@ -4,14 +4,15 @@
 // view is deep-linkable and Back works.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Intensity } from '../../study/Intensity.jsx';
-import { Star, Plus, SlidersHorizontal, ArrowDownUp, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine, Shuffle } from 'lucide-preact';
+import { Star, Plus, SlidersHorizontal, Pencil, Flag, BookOpen, ArchiveRestore, SearchX, PenLine, Shuffle } from 'lucide-preact';
 import {
   AudioButton, Button, Chip, EmptyState, ErrorState, IconButton, LevelChip, SearchField, Segmented, Select, Skeleton, Translation, cx,
 } from '../../components/index.js';
+import { getForms } from '../../lib/data.js';
 import { progress, reviews, settings, offlineMeta } from '../../lib/store.js';
 import { toggleFavorite } from '../../lib/study.js';
 import { navigate, href, buildPath } from '../../lib/router.js';
-import { useDebouncedValue, useMediaQuery } from '../../lib/hooks.js';
+import { useDebouncedValue } from '../../lib/hooks.js';
 import {
   LEVELS, FINE_LEVELS, POS, posLabel, statusLabel, countLabel, formatNumber, WORD_FORMS, COLLECTIONS,
 } from '../../lib/labels.js';
@@ -24,7 +25,6 @@ import { RandomCards, Feed } from './RandomMode.jsx';
 import { CustomWordDialog } from './CustomWordDialog.jsx';
 import { BackupDialog } from './BackupDialog.jsx';
 import './library.css';
-import { simple } from '../../say/Options.jsx';
 
 const LISTS = {
   '': { title: 'Словарь', lead: 'Все слова A1–C2: ищи по-английски или по-русски.' },
@@ -50,7 +50,7 @@ const SORT_OPTIONS = [
 
 const VIEW_OPTIONS = [
   { value: '', label: 'Список' },
-  { value: 'random', label: 'Случайные слова' },
+  { value: 'random', label: 'Случайные' },
   { value: 'feed', label: 'Лента' },
 ];
 
@@ -108,9 +108,7 @@ export default function Library({ params = {}, query = {}, route }) {
   });
   const reverse = language === 'ru';
   const [limit, setLimit] = useState(PAGE_SIZE);
-  const desktop = useMediaQuery('(min-width: 1024px)');
-  const wide = desktop && !simple;
-  const [filtersOpen, setFiltersOpen] = useState(() => activeFilterCount(s) > 0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [sheetKey, setSheetKey] = useState(null);
   // ?add=1 (e.g. from Today when every level is done) opens «Добавить слово» right away.
   const [edit, setEdit] = useState(() => ({ open: query.add === '1', item: null }));
@@ -152,6 +150,16 @@ export default function Library({ params = {}, query = {}, route }) {
     seed: s.seed,
   }), [items, lastMap, s.seed]);
 
+  // Inflections and British spellings (went, neighbour) are looked up once somebody types an English word.
+  const [forms, setForms] = useState(null);
+  const wantForms = !forms && /[a-z]{3}/i.test(debounced);
+  useEffect(() => {
+    if (!wantForms) return undefined;
+    let alive = true;
+    getForms().then((f) => { if (alive && f) setForms(f); }, () => {});
+    return () => { alive = false; };
+  }, [wantForms]);
+
   const search = useMemo(() => {
     if (!entries) return null;
     return runSearch(entries, {
@@ -159,8 +167,9 @@ export default function Library({ params = {}, query = {}, route }) {
       filters: { levels: s.levels, fine: s.fine, pos: s.pos, status: s.status, lsrc: s.lsrc, list: list === 'favorites' || list === 'difficult' ? list : '' },
       sort: s.mode ? 'shuffle' : s.sort,
       ctx,
+      forms,
     });
-  }, [entries, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
+  }, [entries, forms, debounced, s.levels.join(), s.fine.join(), s.pos, s.status, s.lsrc, s.sort, s.mode, list, ctx]);
 
   const ordered = useMemo(() => {
     if (!search || s.mode) return [];
@@ -190,29 +199,21 @@ export default function Library({ params = {}, query = {}, route }) {
   const hasFine = Boolean(entries) && searchHasFine();
 
   const filterCount = activeFilterCount(s);
-  const showFilters = wide || filtersOpen;
+  const optionCount = filterCount - (s.levels.length ? 1 : 0) + (s.mode ? 1 : 0) + (!list && s.c !== 'words' ? 1 : 0);
   const total = search?.total ?? 0;
   const isEmptyList = entries && entries.length === 0;
   const sheet = sheetKey ? { c: sheetKey.slice(0, sheetKey.indexOf(':')), id: sheetKey.slice(sheetKey.indexOf(':') + 1) } : null;
 
-  const displayOptions = <>
-    <Segmented label="Как смотреть слова" value={s.mode} onChange={v=>update({mode:v})} options={VIEW_OPTIONS} class="lib-views"/>
-    {!s.mode && <Segmented class="lib-direction" label="Направление словаря" value={language} onChange={v=>{
-      setLanguage(v);
-      try { sessionStorage.setItem('wr-lib-lang',v) } catch { /* private browsing */ }
-    }} options={[{value:'en',label:'EN → RU'},{value:'ru',label:'RU → EN'}]} />}
-  </>;
-  const backup = <Button icon={ArchiveRestore} aria-label="Экспорт и импорт" title="Экспорт и импорт" variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>;
   return (
     <div class="page lib">
       <header class="page-head">
         <div class="page-head__text">
           <h1>{meta.title}</h1>
-          {(!simple || list) && <p class="page-head__lead">{meta.lead}</p>}
+          <p class="page-head__lead">{meta.lead}</p>
         </div>
         <div class="page-head__actions">
           <Button icon={Plus} aria-label="Добавить слово" title="Добавить слово" variant={list === 'mine' ? 'primary' : 'secondary'} onClick={() => setEdit({ open: true, item: null })}>Добавить слово</Button>
-          {!simple && backup}
+          <Button icon={ArchiveRestore} aria-label="Экспорт и импорт" title="Экспорт и импорт" variant="ghost" onClick={() => setBackupOpen(true)}>Экспорт и импорт</Button>
         </div>
       </header>
 
@@ -225,50 +226,57 @@ export default function Library({ params = {}, query = {}, route }) {
         ))}
       </nav>
 
-      {!simple && displayOptions}
       <div class="lib-tools">
         <SearchField
           value={text}
           onInput={setText}
           onSubmit={(v) => update({ q: v })}
           label="Поиск по словарю"
-          placeholder={list === 'mine' ? 'Найти в своих словах' : simple ? (reverse ? 'Перевод на русском' : 'Слово или перевод') : reverse ? 'Напиши по-русски, например «возможность»' : 'Например, opportunity или возможность'}
+          placeholder={list === 'mine' ? 'Найти в своих словах' : reverse ? 'Напиши по-русски' : 'Слово или перевод'}
           class="lib-search"
         />
         <div class="lib-tools__row">
-          {!wide && (
-            <Button variant="secondary" icon={SlidersHorizontal} aria-expanded={filtersOpen} aria-controls="lib-filters" onClick={() => setFiltersOpen((o) => !o)}>
-              {simple ? 'Вид и фильтры'+(filterCount?' · '+filterCount:'') : filterCount ? `Фильтры: ${filterCount}` : 'Фильтры'}
-            </Button>
-          )}
-          {!s.mode && (!simple || showFilters) && (
+          <Button variant="secondary" icon={SlidersHorizontal} aria-expanded={filtersOpen} aria-controls="lib-filters" onClick={() => setFiltersOpen((o) => !o)}>
+            {optionCount ? `Вид и фильтры: ${optionCount}` : 'Вид и фильтры'}
+          </Button>
+          {!s.mode && (
             <div class="lib-sort">
-              <ArrowDownUp aria-hidden="true" class="lib-sort__icon" />
               <Select value={s.sort} onChange={(v) => update({ sort: v })} options={SORT_OPTIONS} aria-label="Сортировка" />
             </div>
           )}
-          {(!simple || s.mode || showFilters) && <Button variant="secondary" icon={Shuffle} aria-label="Перемешать" title="Перемешать" onClick={reshuffle} class="lib-shuffle">Перемешать</Button>}
+          {(s.mode || s.sort === 'shuffle') && <Button variant="secondary" icon={Shuffle} onClick={reshuffle}>Перемешать</Button>}
         </div>
       </div>
 
-      {!list && (!simple || showFilters || s.c!=='words') && (
-        <Segmented label="Раздел" value={s.c} onChange={(v) => update({ c: v })} options={COLLECTION_OPTIONS} class="lib-collections" />
-      )}
+      <div class="lib-levels__chips" role="group" aria-label="Уровень">
+        {LEVELS.map((l) => {
+          const on = s.levels.includes(l);
+          return (
+            <Chip key={l} selected={on} onClick={() => update({ levels: on ? s.levels.filter((x) => x !== l) : [...s.levels, l] })} aria-label={`Уровень ${l}`}>{l}</Chip>
+          );
+        })}
+      </div>
 
-      {!s.mode && (!reverse || /[a-z]/i.test(debounced)) && <Intensity word={debounced} browse />}
-      <div id="lib-filters" class="lib-filters" hidden={!showFilters}>
-        {simple && <div class="sd-display">{displayOptions}{backup}</div>}
-        <fieldset class="lib-levels">
-          <legend class="lib-filters__label">Уровень</legend>
-          <div class="lib-levels__chips">
-            {LEVELS.map((l) => {
-              const on = s.levels.includes(l);
-              return (
-                <Chip key={l} selected={on} onClick={() => update({ levels: on ? s.levels.filter((x) => x !== l) : [...s.levels, l] })} aria-label={`Уровень ${l}`}>{l}</Chip>
-              );
-            })}
+      <div id="lib-filters" class="lib-filters" hidden={!filtersOpen}>
+        <div class="lib-filter">
+          <span class="lib-filters__label" aria-hidden="true">Как смотреть</span>
+          <Segmented block label="Как смотреть слова" value={s.mode} onChange={(v) => update({ mode: v })} options={VIEW_OPTIONS} />
+        </div>
+        {!s.mode && (
+          <div class="lib-filter">
+            <span class="lib-filters__label" aria-hidden="true">Что на первом месте</span>
+            <Segmented block label="Направление словаря" value={language} onChange={(v) => {
+              setLanguage(v);
+              try { sessionStorage.setItem('wr-lib-lang', v); } catch { /* private browsing */ }
+            }} options={[{ value: 'en', label: 'EN → RU' }, { value: 'ru', label: 'RU → EN' }]} />
           </div>
-        </fieldset>
+        )}
+        {!list && (
+          <label class="lib-filter">
+            <span class="lib-filters__label">Раздел</span>
+            <Select value={s.c} onChange={(v) => update({ c: v })} options={COLLECTION_OPTIONS} />
+          </label>
+        )}
         {hasFine && (
           <fieldset class="lib-levels lib-levels--fine">
             <legend class="lib-filters__label">Тонкий уровень</legend>
@@ -299,8 +307,11 @@ export default function Library({ params = {}, query = {}, route }) {
         )}
       </div>
 
+      {!s.mode && (!reverse || /[a-z]/i.test(debounced)) && <Intensity word={debounced} browse />}
+
       <p class="lib-count" role="status" aria-live="polite">
         {search ? resultText(total, debounced, list, s.c) : ''}
+        {search?.form && <> · «{debounced.trim()}» есть в словаре как <span lang="en">{search.form.en}</span></>}
       </p>
 
       {error && <ErrorState error={error} onRetry={retry} />}
