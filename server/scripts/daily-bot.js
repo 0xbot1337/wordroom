@@ -5,17 +5,23 @@
 import { loadConfig } from '../src/config.js';
 import { dailyEnabled, runDaily } from '../src/daily-bot.js';
 import { createPool } from '../src/db.js';
+import { createMailer } from '../src/mailer.js';
+import { runMonthly } from '../src/monthly.js';
 
 const say = (text) => console.log(`${new Date().toISOString()} ${text}`);
-const log = { warn: (data, message) => say(`${message}: ${data.err.message} (user ${data.user})`) };
+const log = { info: () => {}, warn: (data, message) => say(`${message}: ${data.err?.message ?? ''}${data.user ? ` (user ${data.user})` : ''}`) };
 
 let pool;
 try {
   const config = loadConfig();
+  if (dailyEnabled(config) || config.smtpUrl) {
+    pool = createPool(config, { max: 2, statementTimeoutMs: 30_000 });
+    const month = await runMonthly({ db: pool, config, mailer: createMailer({ config, log }), log });
+    if (month.sent || month.failed) say(`Итоги месяца: отправлено ${month.sent}, ошибок ${month.failed}.`);
+  }
   if (!dailyEnabled(config)) {
     if (process.stdout.isTTY) say('Бот не настроен: нужны TELEGRAM_BOT_TOKEN и PUBLIC_URL с https.');
   } else {
-    pool = createPool(config, { max: 2, statementTimeoutMs: 30_000 });
     const r = await runDaily({ db: pool, config, log });
     if (r.sent || r.blocked || r.failed || process.stdout.isTTY) {
       say(`Отправлено: ${r.sent}, бот заблокирован: ${r.blocked}, ошибок: ${r.failed}.`);

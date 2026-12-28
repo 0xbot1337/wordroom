@@ -1,4 +1,4 @@
-// Future languages only have metadata. No route, data fetch or progress until enabled.
+// Future languages have a menu, first words and «В разработке» pages (/c/<id>, views/languages). No progress until enabled.
 // Home routes are activated only after an independent course check.
 export const courseChecks=['dictionary','morphology','search','direction','voice','review'];
 export function readyForLaunch(c,results){
@@ -24,17 +24,28 @@ export const courses = [
  ['ar','Арабский','العربية','ar-SA'],
  ['tr','Турецкий','Türkçe','tr-TR']
 ].map(([id,title,native,locale,home])=>({id,title,native,locale,home,dir:['he','ar'].includes(id)?'rtl':'ltr'}))
-.map(c=>readyForLaunch(c,approved[c.id])?c:{...c,home:undefined});
+.map(c=>readyForLaunch(c,approved[c.id])?c:{...c,home:undefined,soon:true});
 export const activeCourses=courses.filter(c=>c.home);
+export const soonCourses=courses.filter(c=>c.soon);
+export const coursePath=(id,section)=>'/c/'+id+(section&&section!=='home'?'/'+section:'');
 export const germanSections=[
  ['home','Сегодня','today'],['learn','Занятие дня','learn'],['practice','Упражнения','practice'],
  ['read','Чтение','reading'],['listen','Аудирование','listening'],['dictionary','Словарь','library'],
  ['phrases','Выражения','collocations'],['grammar','Грамматика','grammar'],['dialog','Диалоги','speaking'],
+ ['coach','Мои ошибки','coach'],['prepositions','Предлоги','prepositions'],['verbs','Глаголы с приставками','phrasal'],
+ ['images','С картинок','images'],['map','Карта слов','map'],['exams','Экзамены','exams'],
  ['test','Тест уровня','placement'],['stats','Статистика','stats']
 ];
 export const germanPath=id=>id==='home'?'/de':'/de/'+id;
 /** Pages both courses use: they keep the menu of the course that is on. */
 export const SHARED_PATHS=['/study','/guide','/settings','/settings/look','/settings/offline','/account','/plus','/sources','/admin'];
+/** The course of the page: 'en', 'de' or a course that is being made. */
+export function courseOf(route,settings){
+ const own=/^\/c\/([a-z]{2})(?:\/|$)/.exec(route.path)?.[1];
+ if(own)return soonCourses.some(c=>c.id===own)?own:'en';
+ if(isGerman(route,settings))return 'de';
+ return SHARED_PATHS.includes(route.path)&&soonCourses.some(c=>c.id===settings.course)?settings.course:'en';
+}
 export function isGerman(route,settings){
  if(route.path==='/folders')return route.query?.course==='de';
  if(route.path==='/de'||route.path.startsWith('/de/'))return true;

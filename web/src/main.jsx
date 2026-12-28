@@ -23,6 +23,8 @@ import { startRouter, route, back, inSession } from './lib/router.js';
 import { requestSessionClose } from './lib/ui.js';
 import { startContent } from './lib/content.js';
 import { detectServer, api } from './lib/api.js';
+import { flushReports } from './lib/reports.js';
+import { reportVisit } from './lib/visits.js';
 import { startSync } from './lib/sync.js';
 import { refreshUser } from './lib/auth.js';
 import { initVoices } from './lib/speech.js';
@@ -126,6 +128,14 @@ async function boot() {
   } else {
     detectServer();
   }
+
+  // Remarks about the material that could not be sent earlier.
+  flushReports();
+  window.addEventListener('online', () => { flushReports(); });
+
+  // Visits for the learner's own statistics (signed in only).
+  effect(() => { if (store.isSignedIn.value) reportVisit(); });
+  document.addEventListener('visibilitychange', () => { reportVisit(); });
 
   // An invitation of a partner tutor waits for the first sign-in (also after registration without a reload).
   effect(() => {

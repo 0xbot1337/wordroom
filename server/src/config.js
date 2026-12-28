@@ -42,6 +42,12 @@ export function loadConfig(env = process.env, overrides = {}) {
     .map((s) => s.trim())
     .filter(Boolean)
     .map((s) => origin(s, 'ALLOWED_ORIGINS'));
+  // Copies of the site without a server: they may only post remarks about the material, without credentials.
+  const reportOrigins = (env.REPORT_ORIGINS ?? 'https://0xbot1337.github.io')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) => origin(s, 'REPORT_ORIGINS'));
   const webDist = env.WEB_DIST || '../web/dist';
   const trustProxyRaw = (env.TRUST_PROXY || '').trim();
   let trustProxy = false;
@@ -61,6 +67,7 @@ export function loadConfig(env = process.env, overrides = {}) {
     publicUrl,
     publicOrigin: origin(publicUrl, 'PUBLIC_URL'),
     allowedOrigins,
+    reportOrigins,
     cookieSecure: bool(env.COOKIE_SECURE, production),
     sessionDays: int(env.SESSION_DAYS, 60, { min: 1, max: 3650, name: 'SESSION_DAYS' }),
     telegramBotToken: (env.TELEGRAM_BOT_TOKEN || '').trim() || null,

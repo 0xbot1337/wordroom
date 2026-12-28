@@ -8,6 +8,7 @@ export const FEATURES = [
   // ---------------------------------------------------------------- Сегодня
   { id: 'lesson', hub: 'today', title: 'Занятие дня', target: '.today-plan', keys: 'урок план начать учить слова каждый день', text: 'Сначала повторение, потом новые слова. Занятие можно прервать и продолжить с того же места.' },
   { id: 'lesson-size', hub: 'today', title: 'Сколько слов в занятии', target: '[data-feature="lesson-size"]', fallback: '.today-plan', keys: 'время минуты количество новых повторений лимит больше меньше', text: 'Кнопки «−» и «+» задают, сколько новых слов и повторений будет в день. Число можно и напечатать.' },
+  { id: 'lesson-listening', hub: 'today', title: 'Убрать аудирование из занятия', target: '[data-feature="lesson-listening"]', fallback: '.today-plan', keys: 'задания на слух звук отключить выключить аудио диктант без наушников', text: 'Выключи «Задания на слух», и в занятии останутся выбор, ввод слова и предложения. Сами слова по-прежнему можно послушать.' },
   { id: 'lesson-content', hub: 'today', title: 'Что учить нового', target: '.today-pick__what', fallback: '.today-plan', keys: 'фразовые глаголы коллокации картинки свои слова состав занятия', text: 'Выбери, откуда брать новое: слова, фразовые глаголы, коллокации, свои слова или картинки.' },
   { id: 'review-only', hub: 'today', title: 'Только повторение', path: '/', target: '.today-plan__actions', keys: 'повторить без новых слов', text: 'Когда есть что повторить, рядом с кнопкой занятия появляется повторение без новых слов.' },
   { id: 'level', hub: 'today', title: 'Сменить уровень', target: '[data-feature="today-level"]', keys: 'a1 a2 b1 b2 c1 c2 сложнее легче', text: 'Новые слова берутся из выбранного уровня. Поменять его можно в любой момент, прогресс останется.' },
@@ -45,6 +46,9 @@ export const FEATURES = [
   { id: 'password', hub: 'profile', section: 'settings', title: 'Вход, пароль и удаление аккаунта', path: '/account?tab=settings', keys: 'сменить пароль почта выйти удалить', text: 'Имя, почта, пароль, Google, Telegram, выход и удаление аккаунта.' },
   { id: 'telegram', hub: 'profile', section: 'settings', title: 'Напоминания в Telegram', path: '/account?tab=settings', keys: 'бот слово дня уведомления', text: 'Бот присылает слово дня и напоминает о занятии. Включается в настройках аккаунта.' },
   { id: 'stats', hub: 'profile', section: 'stats', title: 'Статистика', keys: 'прогресс график точность сколько слов выучено', text: 'Повторения по дням, точность ответов, слова по уровням и последние 12 недель.' },
+  { id: 'month-results', hub: 'profile', section: 'stats', title: 'Итоги месяца', target: '[data-feature="month-results"]', keys: 'отчет за месяц сравнение прошлый', text: 'Повторения, новые слова, время и лучшие дни месяца. 1-го числа итоги приходят в Telegram или на почту.' },
+  { id: 'habits', hub: 'profile', section: 'stats', title: 'Когда ты занимаешься', target: '[data-feature="habits"]', keys: 'часы время дня день недели привычки', text: 'Графики по часам и дням недели, рекорд за день и среднее время на ответ.' },
+  { id: 'visits', hub: 'profile', section: 'stats', title: 'Устройства и посещения', target: '[data-feature="visits"]', keys: 'ip айпи устройство браузер вход история', text: 'С каких устройств и когда открывали твой аккаунт, с IP-адресами.' },
   { id: 'forecast', hub: 'profile', section: 'stats', title: 'Повторения на неделю вперёд', target: '[data-feature="forecast"]', keys: 'прогноз сколько завтра', text: 'Сколько слов вернётся на повторение в каждый из ближайших семи дней.' },
   { id: 'settings-lesson', hub: 'profile', section: 'settings', title: 'Слова и повторения в день', target: '[data-feature="new-words"]', keys: 'настройка количество лимит время минуты', text: 'Те же числа, что и на странице «Сегодня»: сколько нового и сколько повторений.' },
   { id: 'cards', hub: 'profile', section: 'settings', title: 'Карточки и запоминание', target: '[data-feature="cards"]', keys: 'направление русский английский надежность интервалы', text: 'В какую сторону показывать карточки и насколько крепко помнить слова.' },
@@ -52,10 +56,10 @@ export const FEATURES = [
   { id: 'translations', hub: 'profile', section: 'settings', title: 'Скрывать или показывать перевод', target: '[data-feature="translations"]', keys: 'размытый подсказки русский три языка немецкий', text: 'По умолчанию перевод скрыт, чтобы сначала вспомнить самому. Здесь это можно отключить.' },
   { id: 'offline', hub: 'profile', section: 'settings', title: 'Учить без интернета', path: '/settings/offline', keys: 'офлайн скачать загрузить уровни', text: 'Скачай уровни и озвучку, и занятие откроется без связи.' },
   { id: 'data', hub: 'profile', section: 'settings', title: 'Резервная копия и сброс', target: '[data-feature="data"]', keys: 'сохранить файл начать заново удалить прогресс', text: 'Сохрани прогресс в файл, верни его из файла или начни с нуля.' },
-  { id: 'look', hub: 'profile', section: 'look', title: 'Готовые варианты оформления', target: '[data-feature="look-presets"]', keys: 'дизайн тема премиум стиль внешний вид красиво', text: 'Десять готовых сочетаний стиля, цвета и меню.' },
+  { id: 'look', hub: 'profile', section: 'look', title: 'Готовые варианты оформления', target: '[data-feature="look-presets"]', keys: 'дизайн тема премиум стиль внешний вид красиво', text: 'Одиннадцать готовых сочетаний стиля, цвета и меню. Среди них «Старое оформление» с длинным меню.' },
   { id: 'look-theme', hub: 'profile', section: 'look', title: 'Тёмная и светлая тема', target: '[data-feature="look-theme"]', keys: 'ночь день черный белый', text: 'Светлая, тёмная или как в системе. Работает с любым стилем.' },
   { id: 'look-color', hub: 'profile', section: 'look', title: 'Цвет сайта', target: '[data-feature="look-color"]', keys: 'палитра синий зеленый розовый фиолетовый', text: 'Девять цветов, каждый подходит к любому стилю.' },
-  { id: 'look-layout', hub: 'profile', section: 'look', title: 'Где стоит меню', target: '[data-feature="look-layout"]', keys: 'раскладка расположение сбоку сверху снизу док', text: 'Сбоку, узкой полосой, сверху или плавающим доком снизу.' },
+  { id: 'look-layout', hub: 'profile', section: 'look', title: 'Где стоит меню', target: '[data-feature="look-layout"]', keys: 'раскладка старое оформление расположение сбоку сверху снизу док', text: 'Сбоку, узкой полосой, сверху, плавающим доком снизу или старым длинным списком.' },
   { id: 'look-size', hub: 'profile', section: 'look', title: 'Размер текста и анимация', target: '[data-feature="look-size"]', keys: 'шрифт крупнее мельче ширина движение', text: 'Крупнее или мельче, шире или уже, с движением или без.' },
   { id: 'placement', hub: 'profile', section: 'placement', title: 'Тест уровня', keys: 'проверить узнать уровень словарный запас', text: 'За несколько минут покажет уровень и примерный размер словаря.' },
   { id: 'plus', hub: 'profile', section: 'plus', title: 'Подписка и промокод', keys: 'оплата ерип цена код', text: 'Срок подписки, тарифы и поле для промокода. Все разделы открыты и без неё.' },
@@ -65,7 +69,7 @@ export const FEATURES = [
   // ---------------------------------------------------------------- в меню на любой странице
   { id: 'find', tool: 'find', title: 'Поиск по сайту', keys: 'найти функцию где находится ctrl k', text: 'Лупа в меню или Ctrl+K. Находит функцию и показывает, где она.' },
   { id: 'focus', tool: 'focus', title: 'Музыка, таймер и заметки', keys: 'фокус помодоро наушники звук фон', text: 'Кнопка с наушниками. На широком экране панель можно держать рядом со страницей.' },
-  { id: 'course', tool: 'course', title: 'Сменить язык курса', keys: 'немецкий английский deutsch german', text: 'Английский и немецкий учатся отдельно: у каждого свой уровень, словарь и повторения.' },
+  { id: 'course', tool: 'course', title: 'Сменить язык курса', keys: 'немецкий английский deutsch german французский испанский итальянский польский китайский японский корейский турецкий арабский иврит португальский', text: 'Английский и немецкий учатся отдельно: у каждого свой уровень, словарь и повторения. Остальные языки в разработке, там пока первые слова.' },
 ];
 
 export const GERMAN_FEATURES = [
@@ -78,9 +82,21 @@ export const GERMAN_FEATURES = [
   { id: 'search-word', hub: 'words', section: 'de-dictionary', title: 'Немецкий словарь', keys: 'поиск найти слово избранное заметки', text: 'Ищи по слову или переводу, сохраняй в избранное и пиши заметки.' },
   { id: 'phrases', hub: 'words', section: 'de-phrases', title: 'Выражения', keys: 'фразы', text: 'Готовые выражения с примерами и тренировкой.' },
   { id: 'folders', hub: 'words', section: 'folders', title: 'Подборки', keys: 'папки списки друзья', text: 'Собери список слов и поделись ссылкой.' },
+  { id: 'mistakes', hub: 'study', section: 'de-coach', title: 'Работа над ошибками', keys: 'слабые трудные слова', text: 'Слова с неверными ответами, самые слабые сверху.' },
+  { id: 'prepositions', hub: 'words', section: 'de-prepositions', title: 'Глаголы с предлогами', keys: 'управление падеж auf an', text: 'Глагол, его предлог и падеж с примером и переводом.' },
+  { id: 'verbs', hub: 'words', section: 'de-verbs', title: 'Глаголы с приставками', keys: 'отделяемые приставки фразовые', text: 'Глаголы, у которых приставка уходит в конец предложения.' },
+  { id: 'images', hub: 'words', section: 'de-images', title: 'Слова с картинок', keys: 'иллюстрации', text: 'Раздел в разработке: слова по картинкам без перевода.' },
+  { id: 'map', hub: 'words', section: 'de-map', title: 'Карта слов', keys: 'связи', text: 'Раздел в разработке: как слова связаны между собой.' },
+  { id: 'exams', hub: 'exams', title: 'Экзамены по немецкому', keys: 'цт цэ goethe testdaf', text: 'Раздел в разработке: ЦТ, Goethe-Zertifikat и другие.' },
   { id: 'stats', hub: 'profile', section: 'de-stats', title: 'Статистика немецкого', keys: 'прогресс', text: 'Верные ответы, пройденные материалы и слова в работе.' },
   { id: 'placement', hub: 'profile', section: 'de-test', title: 'Тест немецкого', keys: 'уровень проверить', text: '30 вопросов от A1 до C2 подскажут, с какого уровня начать.' },
-  ...FEATURES.filter((f) => f.tool || (f.hub === 'profile' && !['stats', 'forecast', 'placement', 'my-words', 'settings-lesson', 'cards'].includes(f.id))),
+  ...FEATURES.filter((f) => f.tool || (f.hub === 'profile' && !['stats', 'month-results', 'habits', 'visits', 'forecast', 'placement', 'my-words', 'settings-lesson', 'cards'].includes(f.id))),
+];
+
+/** A course that is being made: its sections and the tools of the menu. */
+export const soonFeatures = (hubs) => [
+  ...hubs.filter((h) => !['profile', 'today'].includes(h.id)).flatMap((h) => (h.items.length ? h.items.map((i) => ({ ...i, section: i.name })) : [h]).map((i) => ({ id: i.name, hub: h.id, section: i.section, title: i.label, keys: '', text: i.text ?? h.label }))),
+  ...FEATURES.filter((f) => f.tool || (f.hub === 'profile' && !['stats', 'month-results', 'habits', 'visits', 'forecast', 'placement', 'my-words', 'settings-lesson', 'cards'].includes(f.id))),
 ];
 
 const norm = (s) => String(s ?? '').toLowerCase().replaceAll('ё', 'е').replace(/[^a-zа-я0-9 ]+/g, ' ').trim();

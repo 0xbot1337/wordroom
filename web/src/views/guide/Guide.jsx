@@ -6,7 +6,8 @@ import { Button, Card, Kbd, SearchField } from '../../components/index.js';
 import { settings } from '../../lib/store.js';
 import { useDocumentTitle } from '../../lib/hooks.js';
 import { material } from '../../lib/content.js';
-import { FEATURES, GERMAN_FEATURES, openFeature, placeOf, searchFeatures, showFeature } from '../../lib/features.js';
+import { FEATURES, GERMAN_FEATURES, openFeature, placeOf, searchFeatures, showFeature, soonFeatures } from '../../lib/features.js';
+import { soonCourses } from '../../lib/courses.js';
 import { currentHubs } from '../../shell/Chrome.jsx';
 import { GERMAN_TOUR, TOUR_STEPS, startTour } from './tour.js';
 import { ROUTINE as baseRoutine, SHORTCUTS, REPETITION as baseRepetition, HINTS as baseHints } from './guide-data.js';
@@ -56,9 +57,10 @@ export default function Guide() {
   useDocumentTitle('Гайд');
   const [query, setQuery] = useState('');
   const { routine, paragraphs, items } = material('lesson:guide', { routine: baseRoutine, paragraphs: baseRepetition, items: baseHints });
-  const german = settings.value.course === 'de';
-  const all = german ? GERMAN_FEATURES : FEATURES;
   const hubs = currentHubs();
+  const german = settings.value.course === 'de';
+  const soon = soonCourses.some((c) => c.id === settings.value.course);
+  const all = german ? GERMAN_FEATURES : soon ? soonFeatures(hubs) : FEATURES;
   const found = query.trim() ? searchFeatures(query, all) : null;
   return (
     <div class="page guide">
@@ -68,7 +70,7 @@ export default function Guide() {
           <p class="page-head__lead">Все функции сайта. Кнопка «Показать» проведёт тебя к нужному месту шаг за шагом.</p>
         </div>
         <div class="page-head__actions">
-          <Button variant="secondary" icon={Play} onClick={() => startTour(german ? GERMAN_TOUR : TOUR_STEPS)}>Тур по сайту</Button>
+          {!soon && <Button variant="secondary" icon={Play} onClick={() => startTour(german ? GERMAN_TOUR : TOUR_STEPS)}>Тур по сайту</Button>}
         </div>
       </header>
 

@@ -210,10 +210,10 @@ describe('cloze (port of the old sentence logic)', () => {
     expect(buildCloze(dont).answer).toBe('don’t');
   });
 
-  it('uses the learner\'s own example first', () => {
+  it('never makes a task of the learner\'s own note: it may have mistakes', () => {
     const it = W('A1:cat', 'cat', 'кошка', 'noun', { ex: 'The cat sleeps.' });
     const c = buildCloze(it, { notes: { personalExample: 'My cat is grey.' } });
-    expect(c.sample.en).toBe('My cat is grey.');
+    expect(c.sample.en).toBe('The cat sleeps.');
   });
 
   it('uses phrasal sentenceParts on the original example', () => {

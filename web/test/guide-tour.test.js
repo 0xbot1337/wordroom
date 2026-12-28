@@ -17,9 +17,9 @@ const written = (selector) => [...selector.matchAll(/\.([a-z][\w-]*)|\[([a-z-]+)
   (cls ? new RegExp(`['"\`\\s]${cls}['"\`\\s]`).test(sources) : attr === 'data-nav' || new RegExp(`${attr === 'data-feature' ? '(data-)?feature' : attr}="${value}"`).test(sources)));
 
 describe('menu', () => {
-  it('has five hubs in English, four in German, and every address opens', () => {
+  it('has five hubs in English, the same five in German, and every address opens', () => {
     expect(HUBS.map((h) => h.label)).toEqual(['Сегодня', 'Учиться', 'Словарь', 'Экзамены', 'Профиль']);
-    expect(GERMAN_HUBS.map((h) => h.id)).toEqual(['today', 'study', 'words', 'profile']);
+    expect(GERMAN_HUBS.map((h) => h.id)).toEqual(['today', 'study', 'words', 'exams', 'profile']);
     const all = [...HUBS, ...GERMAN_HUBS].flatMap((h) => [h, ...h.items]);
     expect(all.filter((x) => !opens(x.path)).map((x) => x.path)).toEqual([]);
     for (const x of all) expect([x.label, Boolean(x.icon)]).toEqual([expect.any(String), true]);

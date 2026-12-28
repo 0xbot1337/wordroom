@@ -1,21 +1,27 @@
 // Shell chrome: the main menu (side rail or top menu on wide screens, tab bar or dock on phones) and the bar of
 // sections of the open hub. Which of them shows is decided in CSS by data-layout on <html> (styles/looks.css).
-import { useEffect, useRef } from 'preact/hooks';
-import { Headphones, Search } from 'lucide-preact';
-import { isGerman } from '../lib/courses.js';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { Ellipsis, Headphones, Search } from 'lucide-preact';
+import { courseOf } from '../lib/courses.js';
 import { settings, updateSettings, user } from '../lib/store.js';
 import { route, href, inSession } from '../lib/router.js';
 import { focusSheetOpen, findOpen, pageTitle } from '../lib/ui.js';
 import { preloadRoute } from '../routes.js';
-import { Logo, IconButton, cx } from '../components/index.js';
+import { Logo, IconButton, Sheet, cx } from '../components/index.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { CourseSwitch } from './CourseSwitch.jsx';
-import { HUBS, GERMAN_HUBS, itemActive, hubActive, hubOf } from './nav.js';
+import { lookOf } from '../lib/looks.js';
+import { HUBS, GERMAN_HUBS, soonHubs, longMenu, itemActive, hubActive, hubOf } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
 import { StatusBadge } from './Status.jsx';
 
 const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
-export const currentHubs = () => (isGerman(route.value, settings.value) ? GERMAN_HUBS : HUBS);
+export const currentHubs = () => {
+  const course = courseOf(route.value, settings.value);
+  return course === 'en' ? HUBS : course === 'de' ? GERMAN_HUBS : soonHubs(course);
+};
+/** «Старое оформление»: the long menu instead of the five hubs. */
+const longMenuOn = () => lookOf(settings.value).layout === 'old';
 
 /** The icon of a hub; the profile shows the learner's avatar once they are signed in. */
 function HubIcon({ hub }) {
@@ -40,9 +46,10 @@ function HubLink({ hub, path, class: className, labelClass }) {
   );
 }
 
-const SectionLink = ({ item, path, class: className }) => (
+const SectionLink = ({ item, path, class: className, onClick }) => (
   <a
     class={className}
+    onClick={onClick}
     href={href(item.path)}
     aria-current={itemActive(item, path) ? 'page' : undefined}
     data-nav={item.name.replace(/^de-/, '')}
@@ -96,7 +103,12 @@ export function Rail({ focusColumn = false }) {
           <span class="rail__brand-text">Wordroom</span>
         </a>
         <nav class="rail__nav" aria-label="Основная навигация">
-          {currentHubs().map((hub) => {
+          {longMenuOn() ? longMenu(currentHubs()).map((g) => (
+            <div key={g.id} class="rail__group rail__group--long" data-nav={g.id} role="group" aria-label={g.label}>
+              <p class="rail__heading" aria-hidden="true">{g.label}</p>
+              {g.items.map((item) => <SectionLink key={item.path} item={item} path={path} class="rail__item" />)}
+            </div>
+          )) : currentHubs().map((hub) => {
             const open = hub.items.length > 0 && hubActive(hub, path);
             return (
               <div key={hub.id} class="rail__group">
@@ -158,9 +170,43 @@ export function TopBar() {
 export function TabBar() {
   const path = route.value.path;
   const hubs = currentHubs();
+  if (longMenuOn()) return <LongTabBar hubs={hubs} path={path} />;
   return (
     <nav class={cx('tabbar', `tabbar--${hubs.length}`)} aria-label="Основная навигация">
       {hubs.map((hub) => <HubLink key={hub.id} hub={hub} path={path} class="tabbar__item" labelClass="tabbar__label" />)}
     </nav>
+  );
+}
+
+/** Phone menu of the earlier version: four links and «Ещё» with everything else. */
+function LongTabBar({ hubs, path }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const menu = longMenu(hubs);
+  const [today, learn, ...study] = menu[0].items;
+  const words = menu[1].items[0];
+  const grammar = study.find((i) => /grammar/.test(i.name));
+  const tabs = [today, { ...learn, label: 'Занятие' }, { ...words, label: 'Словарь' }, grammar];
+  return (
+    <>
+      <nav class="tabbar tabbar--5" aria-label="Основная навигация">
+        {tabs.map((t) => (
+          <a key={t.path} class="tabbar__item" href={href(t.path)} aria-current={itemActive(t, path) ? 'page' : undefined} data-nav={t.name.replace(/^de-/, '')}>
+            <span class="tabbar__item-icon"><t.icon aria-hidden="true" /></span><span class="tabbar__label">{t.label}</span>
+          </a>
+        ))}
+        <button type="button" class="tabbar__item" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+          <span class="tabbar__item-icon"><Ellipsis aria-hidden="true" /></span><span class="tabbar__label">Ещё</span>
+        </button>
+      </nav>
+      <Sheet open={open} onClose={close} title="Ещё" side="bottom">
+        {menu.map((g) => (
+          <section key={g.id} class="long-menu" aria-label={g.label}>
+            <h3 class="rail__heading">{g.label}</h3>
+            {g.items.filter((i) => !tabs.some((t) => t.path === i.path)).map((item) => <SectionLink key={item.path} item={item} path={path} class="rail__subitem" onClick={close} />)}
+          </section>
+        ))}
+      </Sheet>
+    </>
   );
 }

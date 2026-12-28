@@ -31,6 +31,7 @@ function Dictionary({words,phrases=false,find=''}){
  {results.length>size&&<button onClick={()=>limit(size+15)}>Показать ещё</button>}</section>
 }
 import {germanSections,germanPath} from '../../lib/courses.js';
+import {Extra,EXTRA} from './Extra.jsx';
 import {News} from '../guide/News.jsx';
 const modes={translate:'DE → RU',reverse:'RU → DE',spell:'Письмо',listen:'На слух',article:'der · die · das',plural:'Множественное число',context:'Слово в контексте',phrases:'Выражения'};
 export default function German({route,query={}}){
@@ -61,6 +62,7 @@ function Course({tab,find}){
 
  {error?<section>Не удалось открыть словарь. <button onClick={()=>location.reload()}>Повторить</button></section>:!words?<p role="status">Открываем немецкий словарь…</p>:
  mode?<><button onClick={finish}>← Закончить</button><Session words={words} mode={mode} finish={finish}/></>:
+ EXTRA.includes(tab)?<Extra tab={tab} words={words} onPractice={()=>start('translate')}/>:
  tab==='dictionary'?<Dictionary words={words} find={find}/>:tab==='test'?<section><h2>Словарный тест</h2><p>30 вопросов от A1 до C2. Результат поможет выбрать уровень немецкой лексики и не изменит твои повторения.</p><button class="de-main" onClick={()=>start('test')}>Начать тест</button></section>:
  <>
  <div class="de-row"><b>Уровень</b>{levels.map(l=><button key={l} aria-pressed={level===l} onClick={()=>{window.speechSynthesis?.cancel();updateSettings({deLevel:l})}}>{l}</button>)}</div>

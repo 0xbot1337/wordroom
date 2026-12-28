@@ -76,7 +76,7 @@ describe('Stats', () => {
     expect(text()).toContain('2 дня'); // best run: yesterday + today
     expect(text()).toContain('Время занятий2 мин'); // 4 + 9 + 60 + 30 s = 103 s
     // 30-day chart: 30 bars and a hidden table with 30 rows
-    expect(root.querySelectorAll('.bars__svg rect')).toHaveLength(30);
+    expect(root.querySelectorAll('section[aria-labelledby="stats-days"] .bars__svg rect')).toHaveLength(30);
     expect(root.querySelectorAll('#stats-days ~ * .bars__table tbody tr, section[aria-labelledby="stats-days"] .bars__table tbody tr')).toHaveLength(30);
     expect(text()).toContain('3 повторения за 30 дней');
     // 90 days

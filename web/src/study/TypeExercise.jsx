@@ -4,6 +4,7 @@ import { Lightbulb, Check, X, Volume2, Snail } from 'lucide-preact';
 import { useHotkeys } from '../lib/hotkeys.js';
 import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
+import { getSearch, peekLemma } from '../lib/data.js';
 import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
 import { Kbd, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
@@ -35,7 +36,8 @@ const CONTENT_POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'adj', 'adv'
 /**
  * RU→EN: is `value` another good translation of the prompt? The learner who writes «large» for «большой» knows
  * the meaning, so it is not a mistake: they are asked for the word of this card. A synonym from the dictionary
- * (content words only: lists of prepositions are too loose) or a pool word with the same main translation.
+ * (content words only: lists of prepositions are too loose), or a pool or dictionary word with the same translation:
+ * «fate» for destiny, «судьба».
  */
 export function closeInMeaning(item, details, pool = [], extra = []) {
   const own = new Set(glosses(item.ru).map(normalize));
@@ -45,6 +47,8 @@ export function closeInMeaning(item, details, pool = [], extra = []) {
     const v = normalize(value);
     if (!v || v === expected) return false;
     if (synonyms.has(v)) return true;
+    const row = CONTENT_POS.has(item.pos) ? peekLemma(v) : null;
+    if (row && normalize(row.en) !== expected && row.pos === item.pos && glosses(row.ru).some((g) => own.has(normalize(g)))) return true;
     return pool.some((it) => normalize(it.en) === v && it.pos === item.pos && own.has(normalize(mainRu(it.ru))));
   };
 }
@@ -317,7 +321,7 @@ export function TypeExercise({ item, details, pool = [], synonyms = [], prompt =
         autoplay={autoplay}
         speak={() => say()}
         accept={checkEnglish(item)}
-        fits={prompt === 'ru' ? closeInMeaning(item, details, pool, synonyms) : null}
+        fits={prompt === 'ru' ? closeInMeaning({ ...item, ru: variants.join('; ') || item.ru }, details, pool, synonyms) : null}
         onResult={onAnswer}
         onNext={onNext}
         onDetails={onDetails}

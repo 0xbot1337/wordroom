@@ -3,7 +3,7 @@
 // review log, so it works offline and without an account.
 import { useMemo, useState } from 'preact/hooks';
 import { ChartColumn, Table } from 'lucide-preact';
-import { progress, reviews, daily, theory } from '../../lib/store.js';
+import { progress, reviews, daily, theory, german } from '../../lib/store.js';
 import { getLessonsIndex, getManifest } from '../../lib/data.js';
 import { isDue } from '../../lib/srs.js';
 import { advice, grammarNeeds, learningPlan } from '../../lib/training.js';
@@ -18,6 +18,7 @@ import {
 } from '../learn/plan.js';
 import { Courses } from '../account/Courses.jsx';
 import { BarChart } from './BarChart.jsx';
+import { Extras, HabitCharts, MonthResults, Visits } from './Habits.jsx';
 import './stats.css';
 
 const PERIODS = [
@@ -105,6 +106,8 @@ export default function Stats({ now: nowProp } = {}) {
           text="Здесь будут повторения по дням, точность ответов, изученные слова по уровням и время занятий."
           action={<Button href="#/learn">Начать занятие</Button>}
         />
+        <Extras german={german.value} theory={theory.value} />
+        <Visits />
         <Courses started />
       </div>
     );
@@ -176,6 +179,8 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
+      <MonthResults log={log} now={now} />
+      <HabitCharts log={log} now={now} />
       <Forecast items={progress.value} now={now} />
 
       <div class="stats__two">
@@ -204,6 +209,8 @@ export default function Stats({ now: nowProp } = {}) {
         </Card>
       </section>
 
+      <Extras german={german.value} theory={theory.value} />
+      <Visits />
       <Courses started />
     </div>
   );

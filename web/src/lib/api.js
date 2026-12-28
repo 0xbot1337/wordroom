@@ -54,7 +54,7 @@ function codeForStatus(status) {
  * Sends cookies (credentials: include) and a Bearer token when one is stored.
  * Throws ApiError with a Russian message.
  */
-export async function request(method, path, body, { timeout = 15000, signal: outer, headers = {}, anonymous = false } = {}) {
+export async function request(method, path, body, { timeout = 15000, signal: outer, headers = {}, anonymous = false, base = null } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), timeout);
   if (outer) outer.addEventListener('abort', () => ctrl.abort(outer.reason), { once: true });
@@ -65,7 +65,7 @@ export async function request(method, path, body, { timeout = 15000, signal: out
   if (!anonymous && token) h.Authorization = `Bearer ${token}`;
   let res;
   try {
-    res = await fetch(apiUrl(path), {
+    res = await fetch(base == null ? apiUrl(path) : `${base}${path}`, {
       method,
       headers: h,
       body: body === undefined ? undefined : JSON.stringify(body),

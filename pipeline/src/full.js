@@ -28,6 +28,7 @@ import { buildV3 } from './lib/v3.js';
 import { reviewLevels } from './lib/level-review.js';
 import { applyEnrich } from './lib/enrich.js';
 import { markSoundalikes } from './lib/sound-alikes.js';
+import { sortExamplesByPos } from './lib/example-pos.js';
 import { sweepExamples, unsuitable } from './lib/suitable.js';
 import { tidyEntries } from './lib/tidy.js';
 import { forms as pilotForms } from '../../spec/calibration-en-material.mjs';
@@ -1398,10 +1399,12 @@ export async function fullBuild({ log, args }) {
   step('write');
   tidyEntries(entries, v3.colloc, log);
   sweepExamples(entries, v3.colloc, log);
+  const suspects = sortExamplesByPos(entries, log);
   markSoundalikes(entries, log);
   const review = entries.filter((e) => e.lsrc === 'cefrj' || e.lsrc === 'octanove').filter((e) => e.A.ruPath !== 'scored')
     .map((e) => [e.level, e.en, e.pos, e.A.ruPath, e.ru].join('\t'));
   mkdirSync(OUT_DIR, { recursive: true });
+  writeFileSync(join(OUT_DIR, 'review-pos.tsv'), suspects.map((r) => r.join('\t')).join('\n') + '\n');
   writeFileSync(join(OUT_DIR, 'review-list.tsv'), review.join('\n') + '\n');
   for (const e of entries) { delete e.A; delete e.F; }
   const extras = legacyExtras(L);

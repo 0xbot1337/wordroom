@@ -5,8 +5,8 @@ import { ArrowRight, BookOpen, Route as RouteIcon, Search } from 'lucide-preact'
 import { Button, Dialog, cx } from '../../components/index.js';
 import { navigate, route } from '../../lib/router.js';
 import { settings } from '../../lib/store.js';
-import { isGerman } from '../../lib/courses.js';
-import { FEATURES, GERMAN_FEATURES, openFeature, placeOf, searchFeatures, showFeature } from '../../lib/features.js';
+import { courseOf } from '../../lib/courses.js';
+import { FEATURES, GERMAN_FEATURES, openFeature, placeOf, searchFeatures, showFeature, soonFeatures } from '../../lib/features.js';
 import { currentHubs } from '../../shell/Chrome.jsx';
 import './find.css';
 
@@ -19,11 +19,12 @@ export default function Find({ open, onClose }) {
   const list = useRef(null);
   useEffect(() => { if (open) { setQuery(''); setAt(0); } }, [open]);
   const hubs = currentHubs();
-  const german = isGerman(route.value, settings.value);
-  const features = german ? GERMAN_FEATURES : FEATURES;
+  const course = courseOf(route.value, settings.value);
+  const german = course === 'de';
+  const features = useMemo(() => (german ? GERMAN_FEATURES : course === 'en' ? FEATURES : soonFeatures(hubs)), [course]);
   const q = query.trim();
   const found = useMemo(() => (q ? searchFeatures(q, features).slice(0, 12) : START.map((id) => features.find((f) => f.id === id)).filter(Boolean)), [q, features]);
-  const word = /^[a-zäöüß][a-zäöüß' -]{1,40}$/i.test(q) ? q : null;
+  const word = /^[a-zäöüß][a-zäöüß' -]{1,40}$/i.test(q) && (german || course === 'en') ? q : null;
   const count = found.length + (word ? 1 : 0);
   const active = Math.min(at, count - 1);
 

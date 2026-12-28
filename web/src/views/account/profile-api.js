@@ -3,7 +3,9 @@ import { api } from '../../lib/api.js';
 import { auth, setAuth, user } from '../../lib/store.js';
 import { showPhoto } from '../../components/Avatar.jsx';
 
-export const loadProfile = () => api.get('/api/profile');
+let loading = null;
+/** Two cards of the settings ask at once: one request answers both. */
+export const loadProfile = () => (loading ??= api.get('/api/profile').finally(() => { loading = null; }));
 
 /** Applies the server's answer unless another account signed in meanwhile. */
 function keep(account, patch) {
@@ -32,6 +34,9 @@ export async function uploadAvatar(blob) {
   showPhoto(res.user, blob);
   keep(account, { avatar: res.user.avatar });
 }
+
+/** Results of the month on the 1st: → { on, by }. */
+export const saveMonthly = async (on) => (await api.patch('/api/profile', { monthly: on })).monthly;
 
 /** { on?, hour?, tz? } → the saved settings of the daily Telegram message. */
 export async function saveDaily(daily) {

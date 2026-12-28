@@ -81,6 +81,8 @@ async function poolFor(items, collection) {
 export function SessionPlayer({ resumeDaily=false, restored=null, activities = [], queue, collection = null, title = 'Занятие', mode = 'daily', exercise = null, direction = null, autoplay = true, goal, onExit, onMore, moreLabel, homeLabel, emptyTitle, emptyText, rng = Math.random, now: nowProp }) {
   const [practiced,setPracticed]=useState(false);
   const [quiet, setQuiet] = useState(restored?.quiet??false);
+  // «Задания на слух» off (settings.listening): their steps become a choice or typing. Listening practice opened on purpose stays.
+  const byEar = mode === 'practice' || settings.value.listening !== false;
   const initialOwner=useRef(user.peek()?.id??null);
   const sameOwner=()=>initialOwner.current===(user.peek()?.id??null);
   const resumeId=useRef(restored?.id || String(user.peek()?.id??'guest')+'-'+Date.now());
@@ -136,7 +138,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
         cardOf: (c, id) => getItem(c, id)?.card ?? null,
         info: (c, id) => {
           const it = items.get(`${c}:${id}`);
-          return { hasSentence: it ? hasSentence(it, { notes: getItem(c, id)?.notes }) : false, hasAudio: hasAudio(`${c}:${id}`) };
+          return { hasSentence: it ? hasSentence(it) : false, hasAudio: hasAudio(`${c}:${id}`) };
         },
       });
       const first = current(session);
@@ -182,8 +184,8 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
 
   // ------------------------------------------------------------ answering
   const view = useMemo(
-    () => (entry ? stepView(entry, { direction: direction ?? settings.peek().direction, hasAudio: !quiet && audioFor(entry), rng, allowHint: exercise !== 'spelling' }) : null),
-    [entry?.uid, quiet],
+    () => (entry ? stepView(entry, { direction: direction ?? settings.peek().direction, hasAudio: byEar && !quiet && audioFor(entry), rng, allowHint: exercise !== 'spelling' }) : null),
+    [entry?.uid, quiet, byEar],
   );
 
   const onAnswer = (result) => {
@@ -290,7 +292,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
   },[run,resumeDaily]);
   const wordCount=mode==='daily'||mode==='learn';
   const prog = session ? (wordCount?wordProgress(session):progressOf(session)) : { done: 0, total: 0 };
-  const pathTasks=activities.filter(k=>k!=='sound'||!quiet);
+  const pathTasks=activities.filter(k=>byEar?k!=='sound'||!quiet:k!=='sound'&&k!=='listen');
   const practice=phase==='done' && !practiced && pathTasks.length>0;
   useLayoutEffect(()=>{
     if(resumeDaily && phase==='done' && !practice) saveLesson(null);
@@ -303,14 +305,20 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
         <h1 class="visually-hidden">{title}</h1>
         {wordCount && phase==='ready' && prog.total===prog.done && <small class="muted" role="status">Все слова показаны · закрепляем ещё {new Set(session.queue.map(e=>e.key)).size}</small>}
         {wordCount && phase==='ready' && answered===entry?.uid && committed.current?.log.at(-1)?.deferred && <p role="status">Дадим слову паузу. Открой разбор или перейди дальше. Вернёмся к нему позже.</p>}
-        {phase === 'ready' && view?.kind === 'listen' && answered !== entry.uid && (
+        {phase === 'ready' && view?.kind === 'listen' && answered !== entry.uid && (<div class="study-ear">
           <button type="button" class="ex-link" onClick={() => {
             if (pending.current || committed.current) return;
             stopSpeech();
             setQuiet(true);
             if(resumeDaily)checkpoint(session,{quiet:true,activities,id:resumeId.current});
           }}>Без звука до конца занятия</button>
-        )}
+          {mode !== 'practice' && <button type="button" class="ex-link" onClick={() => {
+            if (pending.current || committed.current) return;
+            stopSpeech();
+            updateSettings({ listening: false });
+            toast('Заданий на слух в занятиях больше не будет. Вернуть их можно на странице «Сегодня».', { tone: 'success' });
+          }}>Убрать задания на слух</button>}
+        </div>)}
         {phase === 'loading' && (
           <div class="study-stage__wait" aria-busy="true">
             <Skeleton variant="card" height={320} label="Готовим занятие…" />
@@ -344,7 +352,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
             now={nowFn()}
           />
         )}
-        {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en}/>}
+        {phase==='ready' && item && item.collection!=='custom' && <Report key={entry.uid} target={'Задание · '+entry.step+' · '+item.id+' · '+item.en} context={()=>document.querySelector('.study-stage .ex-sentence')?.innerText.replace(/\s+/g,' ').trim()}/>}
         {practice && <Activities resumeId={resumeDaily?resumeId.current:undefined} tasks={pathTasks} quiet={quiet} onDone={()=>setPracticed(true)}/>}
         {phase === 'done' && !practice && (
           <SessionSummary
@@ -400,7 +408,7 @@ function Step({ entry, item, view, pool, progressItem, allowSkip, onAnswer, onNe
     case 'listen':
       return <ListenExercise {...common} mode={view.listen} task={view.task ?? 'auto'} pool={pool} seen={seen} rng={rng} allowHint={view.allowHint !== false} autoplay={autoplay} />;
     case 'sentence':
-      return <SentenceExercise {...common} notes={progressItem?.notes ?? null} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
+      return <SentenceExercise {...common} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} rotate={entry.kind === 'review' ? dayKey(now) : null} allowHint={view.allowHint !== false} />;
     default:
       return <TypeExercise {...common} pool={pool} synonyms={progressItem?.lists?.synonyms ?? []} prompt={view.prompt ?? 'ru'} allowHint={view.allowHint !== false} />;
   }

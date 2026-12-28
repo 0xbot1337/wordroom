@@ -50,10 +50,12 @@ export async function mergeAccounts(db, fromId, intoId) {
   await db.query(`INSERT INTO user_photos (user_id,type,bytes) SELECT $2,p.type,p.bytes FROM user_photos p
     WHERE p.user_id=$1 AND EXISTS (SELECT 1 FROM users u WHERE u.id=$2 AND u.avatar IS NULL) ON CONFLICT DO NOTHING`,pair);
   await db.query('UPDATE users SET avatar=(SELECT avatar FROM users WHERE id=$1) WHERE id=$2 AND avatar IS NULL',pair);
-  await db.query(`INSERT INTO bot_prefs (user_id,daily,hour,tz,blocked_tg)
-    SELECT $2,p.daily,p.hour,p.tz,p.blocked_tg FROM bot_prefs p JOIN users u ON u.id=p.user_id
+  await db.query(`INSERT INTO bot_prefs (user_id,daily,monthly,hour,tz,blocked_tg)
+    SELECT $2,p.daily,p.monthly,p.hour,p.tz,p.blocked_tg FROM bot_prefs p JOIN users u ON u.id=p.user_id
      WHERE p.user_id=$1 AND u.telegram_id IS NOT NULL
-    ON CONFLICT (user_id) DO UPDATE SET daily=EXCLUDED.daily,hour=EXCLUDED.hour,tz=EXCLUDED.tz,blocked_tg=EXCLUDED.blocked_tg`,pair);
+    ON CONFLICT (user_id) DO UPDATE SET daily=EXCLUDED.daily,monthly=EXCLUDED.monthly,hour=EXCLUDED.hour,tz=EXCLUDED.tz,blocked_tg=EXCLUDED.blocked_tg`,pair);
+  await db.query('UPDATE visits SET user_id=$2 WHERE user_id=$1',pair);
+  await db.query('INSERT INTO monthly_reports (user_id,month,state,created_at) SELECT $2,month,state,created_at FROM monthly_reports WHERE user_id=$1 ON CONFLICT DO NOTHING',pair);
   await db.query('INSERT INTO bot_daily (user_id,day,state,created_at) SELECT $2,day,state,created_at FROM bot_daily WHERE user_id=$1 ON CONFLICT DO NOTHING',pair);
   await mergePlus(db, fromId, intoId); // subscription periods and orders
   await mergePartners(db, fromId, intoId); // invitations and what they earned

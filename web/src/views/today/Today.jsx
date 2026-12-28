@@ -24,7 +24,7 @@ import {
   NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, CONTENT_KEYS, CONTENT_LABELS, resolveContent, toggleContent, describePlan, BASE_CONTENT,
 } from '../../lib/daily-plan.js';
 import {
-  Button, Card, Chip, ProgressRing, LevelChip, Dialog, Skeleton, LevelPicker,
+  Button, Card, Chip, ProgressRing, LevelChip, Dialog, Skeleton, LevelPicker, Toggle,
 } from '../../components/index.js';
 import {
   loadCandidates, todayPlan, goalOf, isFirstRun, reviewsByDay, streakDays, visibleStreak, dueForecast, levelStats, EXTRA_NEW,
@@ -151,6 +151,9 @@ export function LessonPickers({ settings: s }) {
       <div class="counts">
         <CountStepper label="Новых слов" value={fresh} steps={NEW_STEPS} max={500} onChange={(dailyNew) => updateSettings({ dailyNew })} />
         <CountStepper label="Повторений" value={reviews} steps={REVIEW_STEPS} all={ALL_REVIEWS} onChange={(dailyReviews) => updateSettings({ dailyReviews })} />
+      </div>
+      <div data-feature="lesson-listening">
+        <Toggle checked={s.listening !== false} onChange={(listening) => updateSettings({ listening })} label="Задания на слух" />
       </div>
       <details class="today-pick__what">
         <summary>Что учить нового: {all ? 'всё вместе' : CONTENT_KEYS.filter((c) => set.has(c)).map((c) => CONTENT_LABELS[c].toLowerCase()).join(', ')}</summary>

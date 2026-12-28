@@ -417,8 +417,8 @@ export function startDailyTimer({ firstMs = 20_000, everyMs = 5 * 60_000, log, .
 
 const setDaily = (db, telegramId, on) =>
   db.query(
-    `INSERT INTO bot_prefs AS p (user_id, daily) SELECT id, $2 FROM users WHERE telegram_id = $1
-     ON CONFLICT (user_id) DO UPDATE SET daily = EXCLUDED.daily, blocked_tg = CASE WHEN EXCLUDED.daily THEN NULL ELSE p.blocked_tg END
+    `INSERT INTO bot_prefs AS p (user_id, daily, monthly) SELECT id, $2, $2 FROM users WHERE telegram_id = $1
+     ON CONFLICT (user_id) DO UPDATE SET daily = EXCLUDED.daily, monthly = EXCLUDED.monthly, blocked_tg = CASE WHEN EXCLUDED.daily THEN NULL ELSE p.blocked_tg END
      RETURNING hour, tz`,
     [telegramId, on],
   );
@@ -451,7 +451,7 @@ export function dailyCommands({ db, publicUrl, now = Date.now }) {
     if (command === '/stop') {
       const { rowCount } = await setDaily(db, from, false);
       return answer(rowCount
-        ? 'Слово дня и напоминания больше не придут. Включить снова: /start. Слово по запросу: /word.'
+        ? 'Слово дня, напоминания и итоги месяца больше не придут. Включить снова: /start. Слово по запросу: /word.'
         : 'Ежедневные сообщения и так не подключены. Слово дня по запросу: /word.');
     }
     if (command === '/word') {

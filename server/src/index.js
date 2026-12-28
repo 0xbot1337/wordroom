@@ -4,6 +4,8 @@ import { cleanupExpired } from './auth/session.js';
 import { setupWebhook, startBot } from './bot.js';
 import { loadConfig } from './config.js';
 import { dailyEnabled, startDailyTimer } from './daily-bot.js';
+import { runMonthly } from './monthly.js';
+import { cleanupVisits } from './routes/visits.js';
 import { trigramsSeeCyrillic } from './db.js';
 
 const config = loadConfig();
@@ -58,8 +60,19 @@ if (config.telegramBotToken && config.telegramBot) {
 // The daily Telegram message, while this process lives; cron runs scripts/daily-bot.js for the rest of the time.
 const daily = dailyEnabled(config) ? startDailyTimer({ db: app.pg, config, log: app.log }) : null;
 
+// Results of the month on the 1st: to Telegram or by mail.
+let monthlyRun = null;
+const monthly = setInterval(() => {
+  monthlyRun ??= runMonthly({ db: app.pg, config, mailer: app.mailer, log: app.log })
+    .then((r) => (r.sent || r.failed) && app.log.info(r, 'monthly results'))
+    .catch((err) => app.log.warn({ err: { message: err.message } }, 'monthly results: run failed'))
+    .finally(() => { monthlyRun = null; });
+}, 10 * 60_000);
+monthly.unref();
+
 // Hourly cleanup of expired sessions and reset tokens.
 const cleanup = setInterval(() => {
+  cleanupVisits(app.pg).catch((err) => app.log.warn({ err: { message: err.message } }, 'cleanup of visits failed'));
   cleanupExpired(app.pg)
     .then((n) => (n.sessions || n.resets) && app.log.info(n, 'expired sessions and reset tokens removed'))
     .catch((err) => app.log.warn({ err: { message: err.message } }, 'cleanup failed'));

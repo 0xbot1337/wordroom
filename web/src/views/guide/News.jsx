@@ -4,7 +4,7 @@ import { IconButton } from '../../components/index.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { GERMAN_TOUR, TOUR_STEPS, startTour } from './tour.js';
 
-export const release = 'look-2026-12-27';
+export const release = 'stats-2026-12-28';
 
 export function News() {
   if (settings.value.readNews === release) return null;
@@ -12,8 +12,8 @@ export function News() {
   return (
     <aside class="wr-news" aria-label="Что нового">
       <div>
-        <strong>Сайт стал проще</strong>
-        <p>В меню всего несколько разделов, а статистика, настройки и гайд теперь в «Профиле». Ещё можно <a href="#/settings/look" onClick={read}>выбрать оформление</a> под себя.</p>
+        <strong>Статистика стала подробнее</strong>
+        <p>После входа в аккаунт сайт запоминает время, устройство и IP-адрес посещений, их видно в <a href="#/stats" onClick={read}>статистике</a>. 1-го числа придут итоги месяца. Обновлена <a href="./privacy.html">политика конфиденциальности</a>. Ещё появились <a href="#/settings/look" onClick={read}>старое оформление</a> и новые языки.</p>
         <button type="button" class="wr-news__tour" onClick={() => { read(); startTour(settings.peek().course === 'de' ? GERMAN_TOUR : TOUR_STEPS); }}>Показать, что где</button>
       </div>
       <IconButton icon={X} label="Закрыть новости" onClick={read} />

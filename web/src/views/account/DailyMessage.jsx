@@ -4,7 +4,7 @@ import { Button, Card, Field, Select, Toggle } from '../../components/index.js';
 import { useAsync } from '../../lib/hooks.js';
 import { user } from '../../lib/store.js';
 import { toastError } from '../../lib/toast.js';
-import { loadProfile, saveDaily } from './profile-api.js';
+import { loadProfile, saveDaily, saveMonthly } from './profile-api.js';
 
 const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: `${String(h).padStart(2, '0')}:00` }));
 const deviceZone = () => {
@@ -81,6 +81,26 @@ export function DailyMessage({ linked, offered, active }) {
     <Card padding="l" class="acc-card">
       <h2 class="acc-card__title">Сообщение в Telegram</h2>
       {body}
+    </Card>
+  );
+}
+
+/** «Итоги месяца»: on the 1st, to Telegram or to the confirmed address (server/src/monthly.js). */
+export function MonthlyMessage({ active }) {
+  const loaded = useAsync(() => (active ? loadProfile().catch(() => null) : null), [active, user.value?.id]);
+  const [own, setOwn] = useState(null);
+  const monthly = own ?? loaded.data?.monthly;
+  if (!monthly) return null;
+  const save = async (on) => {
+    setOwn({ ...monthly, on });
+    try { setOwn(await saveMonthly(on)); } catch (e) { setOwn(monthly); toastError(e?.message || 'Не получилось сохранить. Попробуй ещё раз.'); }
+  };
+  const where = { telegram: 'Придут в Telegram', email: 'Придут на почту' }[monthly.by];
+  return (
+    <Card padding="l" class="acc-card">
+      <h2 class="acc-card__title">Итоги месяца</h2>
+      <Toggle checked={monthly.on} onChange={save} label="Присылать 1-го числа"
+        hint={where ? `${where}: слова, время, лучшие дни и сравнение с прошлым месяцем.` : 'Привяжи Telegram или подтверди почту, чтобы получать итоги. На сайте они всегда есть в статистике.'} />
     </Card>
   );
 }

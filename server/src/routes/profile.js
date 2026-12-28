@@ -30,6 +30,7 @@ const profileResponse = {
   type: 'object',
   properties: {
     avatar: { type: ['string', 'null'] },
+    monthly: { type: 'object', properties: { on: { type: 'boolean' }, by: { type: ['string', 'null'] } } }, // by: 'telegram' | 'email'
     daily: {
       type: 'object',
       properties: {
@@ -53,13 +54,17 @@ export default async function profileRoutes(app) {
 
   async function profile(userId) {
     const { rows: [row] } = await app.pg.query(
-      `SELECT u.avatar, u.telegram_id, p.daily, p.hour, p.tz, p.blocked_tg
+      `SELECT u.avatar, u.telegram_id, u.email_verified_at, p.monthly, p.daily, p.hour, p.tz, p.blocked_tg
          FROM users u LEFT JOIN bot_prefs p ON p.user_id = u.id WHERE u.id = $1`,
       [userId],
     );
     if (!row) throw errors.unauthorized(); // deleted meanwhile
     return {
       avatar: row.avatar,
+      monthly: {
+        on: row.monthly ?? true,
+        by: dailyEnabled(config) && row.telegram_id && row.blocked_tg !== row.telegram_id ? 'telegram' : config.smtpUrl && row.email_verified_at ? 'email' : null,
+      },
       daily: {
         available: dailyEnabled(config),
         linked: Boolean(row.telegram_id),
@@ -86,6 +91,7 @@ export default async function profileRoutes(app) {
           minProperties: 1,
           properties: {
             avatar: { type: ['string', 'null'], pattern: SET_AVATAR },
+            monthly: { type: 'boolean' },
             daily: {
               type: 'object',
               additionalProperties: false,
@@ -102,7 +108,7 @@ export default async function profileRoutes(app) {
       },
     },
     async (request) => {
-      const { avatar, daily } = request.body;
+      const { avatar, daily, monthly } = request.body;
       const { id } = request.user;
       if (daily?.tz !== undefined && !validTimeZone(daily.tz)) throw errors.invalid('Неизвестный часовой пояс.');
       await withTransaction(app.pg, async (db) => {
@@ -110,6 +116,7 @@ export default async function profileRoutes(app) {
           await db.query('UPDATE users SET avatar = $2, updated_at = now() WHERE id = $1', [id, avatar]);
           await db.query('DELETE FROM user_photos WHERE user_id = $1', [id]);
         }
+        if (monthly !== undefined) await db.query('INSERT INTO bot_prefs (user_id, monthly) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET monthly = EXCLUDED.monthly', [id, monthly]);
         if (daily) {
           // Switching the message on also tries a chat again that refused it before.
           await db.query(

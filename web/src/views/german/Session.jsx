@@ -137,7 +137,7 @@ function startRun(mode, index, level, selection) {
   const fresh = mode === 'daily' ? ids.filter(id => !progress.get(id)?.card) : [];
   return prepare({
     ids, fresh, preview: 0, known: 0, omitted: 0, results: [], followUp: false,
-    silent: !window.speechSynthesis,
+    silent: !window.speechSynthesis || (mode === 'daily' && settings.peek().listening === false),
   }, mode, index);
 }
 

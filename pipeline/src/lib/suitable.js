@@ -15,7 +15,7 @@ const rejected = (x) => (written(x) ? DROP.has(x.en) || OBSCENE.test(x.en) : uns
 const words = (s) => s.split(/\s+/).length;
 const stems = (s) => (s.toLowerCase().replace(/ё/g, 'е').match(/[а-я]{3,}/g) ?? []).map((w) => w.slice(0, Math.max(3, Math.min(5, w.length - 2))));
 /** The Russian sentence holds a word of the translation, in any form. */
-const agrees = (ru, sentence) => { const have = ' ' + sentence.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я]+/g, ' '); return stems(ru).some((s) => have.includes(' ' + s)); };
+export const agrees = (ru, sentence) => { const have = ' ' + sentence.toLowerCase().replace(/ё/g, 'е').replace(/[^а-я]+/g, ' '); return stems(ru).some((s) => have.includes(' ' + s)); };
 
 /** Cleans the finished entries and the rows of collocations; picks a new card example where the old one is gone. */
 export function sweepExamples(entries, colloc = null, log = () => {}) {

@@ -90,6 +90,15 @@ function RetentionField() {
   );
 }
 
+const ListeningToggle = ({ s }) => (
+  <Toggle
+    checked={s.listening !== false}
+    onChange={(listening) => updateSettings({ listening })}
+    label="Задания на слух"
+    hint="Выключи, если аудирование в занятиях не нужно. Послушать само слово можно всегда."
+  />
+);
+
 function VoiceSection() {
   useEffect(() => { initVoices(); }, []);
   const s = settings.value;
@@ -206,6 +215,7 @@ export default function Settings() {
         <Section title="Занятие немецкого">
           <LevelPicker label="Уровень" value={s.deLevel || 'A1'} levels={LEVELS} names={LEVEL_NAMES} onChange={(deLevel) => updateSettings({ deLevel })} />
           <CountStepper label="Слов в занятии" value={germanCount(s)} steps={GERMAN_STEPS} max={200} onChange={(deCount) => updateSettings({ deCount })} />
+          <ListeningToggle s={s} />
         </Section>
       ) : (
         <Section title="Занятие дня" lead={minutes ? `Получится около ${countLabel(minutes, ['минуты', 'минут', 'минут'])} в день.` : undefined}>
@@ -215,6 +225,7 @@ export default function Settings() {
           </div>
           <CountStepper feature="new-words" label="Новых слов в день" value={fresh} steps={NEW_STEPS} max={500} onChange={(dailyNew) => updateSettings({ dailyNew })} />
           <CountStepper feature="reviews" label="Повторений в день" hint="Если слов к повторению больше, остальные перейдут на следующий день." value={reviews} steps={REVIEW_STEPS} all={ALL_REVIEWS} onChange={(dailyReviews) => updateSettings({ dailyReviews })} />
+          <ListeningToggle s={s} />
           <details class="set-more" data-feature="cards">
             <summary>Карточки и запоминание</summary>
             <div class="stack">

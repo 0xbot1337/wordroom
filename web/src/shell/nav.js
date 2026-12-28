@@ -2,7 +2,7 @@
 // the side rail under it, or as a bar on top of the page (SectionNav). The German course has the same hubs.
 import {
   House, Dumbbell, BookOpen, BookOpenText, Waypoints, Blocks, Image, Gauge, CircleUser, Settings, ChartColumn, ScrollText, Ear,
-  Combine, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
+  CalendarCheck, Combine, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
 } from 'lucide-preact';
 
 /** Every section: path, icon and one line about it for the hub pages and the guide. `match`: other addresses of the section. */
@@ -51,28 +51,61 @@ export const GERMAN_HUBS = [
   { ...HUBS[0], path: '/de', name: 'german', match: ['/de/learn'] },
   {
     ...HUBS[1],
-    items: [de('practice', 'practice'), de('grammar', 'grammar', null, 'Артикли, множественное число и правила'), de('reading', 'read'), de('listening', 'listen'), de('speaking', 'dialog', 'Диалоги', 'Реплики по ролям с проверкой')],
+    items: [de('practice', 'practice'), de('grammar', 'grammar', null, 'Артикли, множественное число и правила'), de('reading', 'read'), de('listening', 'listen'), de('speaking', 'dialog', 'Диалоги', 'Реплики по ролям с проверкой'), de('coach', 'coach', null, 'Слова, в которых были неверные ответы')],
   },
   {
     ...HUBS[2],
     path: '/de/dictionary',
     name: 'de-dictionary',
-    items: [de('library', 'dictionary'), de('collocations', 'phrases', 'Выражения', 'Готовые фразы с примерами'), { ...SECTION.folders, path: '/folders?course=de', match: ['/folders'] }],
+    items: [de('library', 'dictionary'), de('collocations', 'phrases', 'Выражения', 'Готовые фразы с примерами'), { ...SECTION.folders, path: '/folders?course=de', match: ['/folders'] },
+      de('prepositions', 'prepositions', null, 'Глаголы со своим предлогом и падежом'), de('phrasal', 'verbs', 'С приставками', 'Глаголы, у которых приставка отделяется'), de('images', 'images'), de('map', 'map')],
   },
+  { ...HUBS[3], path: '/de/exams', name: 'de-exams' },
   { ...HUBS[4], items: profileItems(de('stats', 'stats'), de('placement', 'test')) },
 ];
+
+/** The menu of a course that is being made: the sections of the English one, on its own pages. */
+const soonMenus = new Map();
+export function soonHubs(lang) {
+  if (!soonMenus.has(lang)) {
+    const own = (item, id, name = item.name) => ({ ...item, path: `/c/${lang}/${id}`, match: undefined, name });
+    const all = (hub) => ({ ...hub, path: `/c/${lang}/${hub.items[0].name}`, items: hub.items.map((i) => own(i, i.name)) });
+    const [today, study, words, exams, profile] = HUBS;
+    soonMenus.set(lang, [
+      { ...today, path: `/c/${lang}`, name: 'language', match: [`/c/${lang}/learn`] },
+      { ...all(study), path: '/study' },
+      all(words),
+      { ...exams, path: `/c/${lang}/exams` },
+      { ...profile, items: profileItems(own(SECTION.stats, 'stats'), own(SECTION.placement, 'test')) },
+    ]);
+  }
+  return soonMenus.get(lang);
+}
+
+/** The long menu of the earlier version: every section in three groups, always open. */
+const LESSON = { label: 'Занятие дня', icon: CalendarCheck };
+export function longMenu(hubs) {
+  const hub = (id) => hubs.find((h) => h.id === id);
+  const today = hub('today');
+  const learn = today.path === '/' ? '/learn' : `${today.path}/learn`;
+  return [
+    { id: 'study', label: 'Учёба', items: [{ ...today, match: ['/path'] }, { ...LESSON, name: 'learn', path: learn, match: learn === '/learn' ? ['/learn', '/review'] : [learn] }, ...hub('study').items, hub('exams')] },
+    { id: 'words', label: 'Материалы', items: hub('words').items },
+    { id: 'profile', label: 'Приложение', items: hub('profile').items },
+  ];
+}
 
 const under = (path, prefix) => path === prefix || path.startsWith(`${prefix}/`);
 
 /** Is a section open at this path? */
 export function itemActive(item, path) {
-  const prefixes = item.match ?? [item.path];
-  return prefixes.some((p) => (item.exact ? path === p : under(path, p)));
+  const prefixes = item.items ? [item.path, ...(item.match ?? [])] : item.match ?? [item.path];
+  return prefixes.some((p) => (item.exact || p === '/' || p === '/de' || /^\/c\/[a-z]+$/.test(p) ? path === p : under(path, p)));
 }
 
 /** Is a hub open: its own page, one of its sections, or another page that belongs to it. */
 export function hubActive(hub, path) {
-  return path === hub.path || (hub.path !== '/' && hub.path !== '/de' && under(path, hub.path))
+  return path === hub.path || (hub.id !== 'today' && under(path, hub.path))
     || (hub.match ?? []).some((p) => under(path, p)) || hub.items.some((i) => itemActive(i, path));
 }
 

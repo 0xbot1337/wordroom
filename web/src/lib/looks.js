@@ -29,6 +29,7 @@ export const LAYOUTS = {
   side: { label: 'Меню сбоку', text: 'Разделы открыты списком' },
   slim: { label: 'Узкое меню', text: 'Значки с подписями' },
   top: { label: 'Меню сверху', text: 'Одна строка над страницей' },
+  old: { label: 'Старое меню', text: 'Все разделы одним длинным списком' },
   dock: { label: 'Док снизу', text: 'Плавающая панель, как на телефоне' },
 };
 
@@ -42,6 +43,7 @@ const CHOICES = { style: STYLES, color: COLORS, layout: LAYOUTS, size: SIZES, wi
 /** Ready-made combinations. `theme` only where the look needs its mode. */
 export const PRESETS = [
   { id: 'cabinet', label: 'Кабинет', style: 'classic', color: 'blue', layout: 'side' },
+  { id: 'old', label: 'Старое оформление', style: 'classic', color: 'blue', layout: 'old' },
   { id: 'premium', label: 'Премиум', style: 'premium', color: 'sky', layout: 'top' },
   { id: 'graphite', label: 'Графит', style: 'graphite', color: 'mono', layout: 'slim' },
   { id: 'paper', label: 'Книжный', style: 'paper', color: 'sunset', layout: 'side' },

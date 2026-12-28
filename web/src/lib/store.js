@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   voice: 'heart',
   rate: 1,
   autoplay: true,
+  listening: true, // false: lessons and reviews have no tasks by ear (the words keep their sound)
   music: { track: 'quiet', volume: 0.45 },
   onboardingDone: false,
   placement: null,

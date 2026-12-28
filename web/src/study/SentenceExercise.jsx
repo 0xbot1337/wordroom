@@ -1,9 +1,10 @@
 // Gap-fill: an example sentence with the headword (any form) blanked; type the missing part.
-import { useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { matchAnswer } from '../lib/normalize.js';
 import { AudioButton } from '../components/index.js';
 import { ExerciseFrame, ItemMeta, useStepClock, useStepFocus } from './parts.jsx';
-import { TypedAnswer } from './TypeExercise.jsx';
+import { getSearch } from '../lib/data.js';
+import { TypedAnswer, closeInMeaning } from './TypeExercise.jsx';
 import { buildCloze, fallbackCloze, filledSegments } from './cloze.js';
 import { mainRu } from './text.js';
 
@@ -35,24 +36,29 @@ export function ClozeSentence({ cloze, filled = false, class: className }) {
 
 /**
  * Props:
- *   item, details, notes (the learner's notes: personalExample is the first candidate)
+ *   item, details · pool, synonyms (for «близко по смыслу», see closeInMeaning)
  *   rotate?: 'YYYY-MM-DD' — rotate the sample daily (review sessions)
  *   cloze?: ready exercise (otherwise built with buildCloze; a plain fallback sentence when none)
  *   allowHint, onAnswer({ correct, hinted, retried, ms, value }), onNext(), onDetails?()
  * The exact form from the sentence is the answer (old app rule); checking uses normalize().
  */
-export function SentenceExercise({ autoplay = true, item, details, notes = null, rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails }) {
+export function SentenceExercise({ autoplay = true, item, details, pool = [], synonyms = [], rotate = null, cloze: given, allowHint = true, onAnswer, onNext, onDetails }) {
   const frame = useRef(null);
   const elapsed = useStepClock(item?.key);
   useStepFocus(frame, item?.key);
-  const cloze = useMemo(() => given ?? buildCloze(item, { details, notes, rotate }) ?? fallbackCloze(item), [item?.key, given]);
-  const hint = item.sentenceHint || mainRu(item.ru);
+  const cloze = useMemo(() => given ?? buildCloze(item, { details, rotate }) ?? fallbackCloze(item), [item?.key, given]);
+  useEffect(() => { getSearch().catch(() => {}); }, []); // closeInMeaning looks synonyms up in it
+  // The clue names the meaning the sentence has: «внедрять», not «инструмент», for implement as a verb.
+  const sense = item.sentenceHint ? null : cloze.sense;
+  const hint = item.sentenceHint || sense?.ru || mainRu(item.ru);
+  const shown = sense && sense.pos !== item.pos ? { ...item, pos: sense.pos, posLabel: null } : item;
+  const fits = useMemo(() => closeInMeaning({ ...item, ru: hint, pos: shown.pos }, details, pool, synonyms), [item?.key, hint, details, pool]);
   const split = cloze.parts.length > 2;
   const sample = cloze.sample ?? {};
   return (
     <ExerciseFrame frameRef={frame} label="Вставь пропущенное слово" class="ex--sentence">
       <div class="ex-card ex-card--prompt ex-card--sentence">
-        <ItemMeta item={item} />
+        <ItemMeta item={shown} />
         <h2 class="visually-hidden">Предложение с пропуском</h2>
         <ClozeSentence cloze={cloze} />
         <p class="ex-card__clue"><span class="muted">Значение:</span> {hint}</p>
@@ -61,6 +67,7 @@ export function SentenceExercise({ autoplay = true, item, details, notes = null,
         resetKey={item.key}
         expected={cloze.answer}
         accept={(v) => matchAnswer(v, [cloze.answer])}
+        fits={split ? null : fits}
         onResult={onAnswer}
         onNext={onNext}
         onDetails={onDetails}
@@ -76,7 +83,7 @@ export function SentenceExercise({ autoplay = true, item, details, notes = null,
               <AudioButton kind="sentence" text={sample.en ?? ''} size="s" />
             </div>
             {sample.ru && <p class="ex-examples__ru">{sample.ru}</p>}
-            <p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {mainRu(item.ru)}</p>
+            <p class="ex-feedback__note"><span class="word" lang="en">{item.en}</span> — {hint}</p>
           </div>
         }
       />

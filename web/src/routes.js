@@ -41,6 +41,8 @@ export const LIBRARY_LISTS = ['favorites', 'difficult', 'mine'];
 /** Order matters: the first match wins; the catch-all stays last. */
 export const routes = [
   ...germanSections.map(([id,title])=>({path:germanPath(id),name:id==='home'?'german':'de-'+id,title,load:()=>import('./views/german/German.jsx')})),
+  { path:'/c/:lang', name:'language', title:'Новый язык', load:()=>import('./views/languages/Language.jsx') },
+  { path:'/c/:lang/:section', name:'language-section', title:'Новый язык', load:()=>import('./views/languages/Language.jsx') },
   { path:'/reading', name:'reading', title:'Чтение', load:()=>import('./views/reading/Reading.jsx') },
   { path:'/admin', name:'admin', title:'Управление', load:()=>import('./views/admin/Admin.jsx') },
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },

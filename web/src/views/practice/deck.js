@@ -330,7 +330,7 @@ export function filterItems(items, mode, o, { progress, stats }) {
     if (!inList(o.list, p, stats.get(it.key))) continue;
     if (o.pool === 'studied' && (p?.status ?? 'new') === 'new') continue;
     if (o.tag && !hasTag(it, p, o.tag)) continue;
-    if (mode === 'sentences' && !hasSentence(it, { notes: p?.notes })) continue;
+    if (mode === 'sentences' && !hasSentence(it)) continue;
     out.push(it);
   }
   if (o.list === 'difficult') out.sort((a, b) => difficultyCompare(a, b, (k) => stats.get(k)));

@@ -23,6 +23,7 @@ import googleRoutes from './routes/google.js';
 import administration from './routes/admin.js';
 import community from './routes/community.js';
 import reports from './routes/reports.js';
+import visitRoutes from './routes/visits.js';
 import syncRoutes from './routes/sync.js';
 import partnerRoutes from './routes/partners.js';
 import plusRoutes from './routes/plus.js';
@@ -150,12 +151,21 @@ export async function buildApp(options = {}) {
 
   const trustedOrigins = new Set([...config.allowedOrigins, config.publicOrigin].filter(Boolean));
   const devOriginOk = (origin) => !config.production && DEV_ORIGIN.test(origin);
+  // Copies of the site without a server post remarks here, always without credentials.
+  const reportOrigins = new Set(config.reportOrigins);
+  const reportFrom = (origin, request) => reportOrigins.has(origin) && request.url.split('?')[0] === '/api/reports';
   await app.register(cors, {
-    origin: (origin, cb) => cb(null, Boolean(origin) && (trustedOrigins.has(origin) || devOriginOk(origin))),
-    credentials: true,
-    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-    maxAge: 600,
+    delegator: (request, cb) => {
+      const { origin } = request.headers;
+      const trusted = Boolean(origin) && (trustedOrigins.has(origin) || devOriginOk(origin));
+      cb(null, {
+        origin: trusted || reportFrom(origin, request),
+        credentials: trusted || !reportFrom(origin, request),
+        methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+        maxAge: 600,
+      });
+    },
   });
 
   await app.register(cookie);
@@ -194,6 +204,7 @@ export async function buildApp(options = {}) {
     const origin = request.headers.origin;
     if (origin !== undefined) {
       if (originAllowed(origin, request)) return;
+      if (reportFrom(origin, request) && !readToken(request)) return;
       throw forbiddenOrigin();
     }
     if (readToken(request)?.source !== 'cookie') return;
@@ -223,6 +234,7 @@ export async function buildApp(options = {}) {
   await app.register(meRoutes);
   await app.register(syncRoutes);
   await app.register(reports);
+  await app.register(visitRoutes);
   await app.register(community);
   await app.register(administration);
   await app.register(plusRoutes);

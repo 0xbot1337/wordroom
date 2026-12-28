@@ -1,7 +1,8 @@
 // Gap-fill sentences (port of the old app.js `sentenceForms` / `cloze`, spec/legacy-app.md §7.4).
 //
-// Samples, in order: the learner's own example (notes.personalExample), the item's own example
-// (level row `ex` / phrasal `example` / image `example`), then the dictionary examples.
+// Samples, in order: the item's own example (level row `ex` / phrasal `example` / image `example`), then
+// the dictionary examples. The learner's own sentence (notes.personalExample) is not a sample: nobody has
+// checked it, and a gap in it would teach its mistakes.
 // The first sample that works wins:
 //   - the item's own example of a phrasal entry with `sentenceParts` → split exercise
 //     ("I'll ___ you ___ the setup process.", answer "walk through");
@@ -10,6 +11,7 @@
 //     ' and ’ interchangeable) is blanked.
 // Fix of old bug 2: samples are deduplicated by text, but an authored cloze on a duplicate is kept.
 import { normalize } from '../lib/normalize.js';
+import { glosses } from './text.js';
 
 const unique = (list) => [...new Set(list.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()))];
 
@@ -71,12 +73,11 @@ export function rotationSeed(id, date) {
 }
 
 /** Candidate sentences in order (deduplicated by text; an authored cloze on a duplicate is merged in). */
-export function clozeSamples(item, { details = null, notes = null } = {}) {
-  const own = notes?.personalExample ? [{ en: notes.personalExample, own: true }] : [];
+export function clozeSamples(item, { details = null } = {}) {
   const original = item.ex ? [{ en: item.ex, ru: item.exRu ?? '', original: true }] : [];
   const examples = (details?.examples?.length ? details.examples : item.examples) ?? [];
   const byText = new Map();
-  for (const s of [...own, ...original, ...examples]) {
+  for (const s of [...original, ...examples]) {
     if (!s?.en) continue;
     const prev = byText.get(s.en);
     if (!prev) byText.set(s.en, { ...s });
@@ -89,31 +90,58 @@ export function clozeSamples(item, { details = null, notes = null } = {}) {
   return [...byText.values()];
 }
 
+const ruWords = (text) => String(text ?? '').toLowerCase().replace(/ё/g, 'е').match(/[а-я]+/g) ?? [];
+/** «внедрять» → «внедр»: enough to know the word again in «внедрить», «внедрила». */
+const ruStem = (w) => w.slice(0, w.length <= 4 ? Math.max(3, w.length - 1) : w.length <= 6 ? w.length - 2 : w.length < 10 ? w.length - 3 : w.length - 4);
+const inRussian = (gloss, words) => {
+  const parts = ruWords(gloss.replace(/\([^)]*\)/g, '')).filter((w) => w.length > 2);
+  return parts.length > 0 && parts.every((p) => words.some((w) => w.startsWith(ruStem(p))));
+};
+
+/**
+ * Which translation of the word the sentence shows: { ru, pos, main }, or null when its Russian text does not
+ * tell. «Школа планирует внедрить изменения» → { ru: 'внедрять', pos: 'verb' }, not «инструмент».
+ */
+export function senseOfSample(item, details, sample) {
+  const words = ruWords(sample?.ru);
+  if (!words.length) return null;
+  for (const ru of glosses(item?.ru)) if (inRussian(ru, words)) return { ru, pos: item.pos, main: true };
+  for (const s of details?.senses ?? []) {
+    for (const ru of glosses(s.ru)) if (inRussian(ru, words)) return { ru, pos: s.pos || item.pos, main: false };
+  }
+  return null;
+}
+
 /**
  * Builds the gap-fill exercise or returns null.
- *   buildCloze(item, { details, notes, rotate: '2026-12-07' })
- * → { parts: ['She wants to ', ' smoking.'], answer: 'give up', sample: {en, ru, …}, split: false }
+ *   buildCloze(item, { details, rotate: '2026-12-07' })
+ * → { parts: ['She wants to ', ' smoking.'], answer: 'give up', sample: {en, ru, …}, split: false, sense }
+ * Sentences with the meaning on the card come first, then other known meanings (sense says which).
  * `parts.length - 1` gaps; for split exercises the answer parts are typed in order, separated by a space.
  */
-export function buildCloze(item, { details = null, notes = null, rotate = null } = {}) {
+export function buildCloze(item, { details = null, rotate = null } = {}) {
   if (!item) return null;
-  let samples = clozeSamples(item, { details, notes });
+  let samples = clozeSamples(item, { details });
+  const senses = new Map(samples.map((s) => [s, senseOfSample(item, details, s)]));
+  const rank = (s) => (senses.get(s)?.main ? 0 : senses.get(s) ? 1 : 2);
   if (rotate && samples.length > 1) {
     const offset = rotationSeed(item.id, rotate) % samples.length;
     samples = [...samples.slice(offset), ...samples.slice(0, offset)];
   }
+  // Only words with several meanings need the choice; the rotation order stays inside each group.
+  if ((details?.senses?.length ?? 0) > 1) samples = [0, 1, 2].flatMap((n) => samples.filter((s) => rank(s) === n));
   const re = formsPattern(sentenceForms(item, details));
   for (const sample of samples) {
     if (sample.original && item.sentenceParts?.length > 1 && item.sentenceAnswer) {
-      return { parts: item.sentenceParts, answer: item.sentenceAnswer, sample, split: true };
+      return { parts: item.sentenceParts, answer: item.sentenceAnswer, sample, split: true, sense: senses.get(sample) };
     }
     if (sample.cloze?.parts && sample.cloze.answer) {
-      return { parts: sample.cloze.parts, answer: sample.cloze.answer, sample, split: Boolean(sample.cloze.split) || sample.cloze.parts.length > 2 };
+      return { parts: sample.cloze.parts, answer: sample.cloze.answer, sample, split: Boolean(sample.cloze.split) || sample.cloze.parts.length > 2, sense: senses.get(sample) };
     }
     if (!re) continue;
     const m = re.exec(sample.en);
     if (!m) continue;
-    return { parts: [sample.en.slice(0, m.index), sample.en.slice(m.index + m[0].length)], answer: m[0], sample, split: false };
+    return { parts: [sample.en.slice(0, m.index), sample.en.slice(m.index + m[0].length)], answer: m[0], sample, split: false, sense: senses.get(sample) };
   }
   return null;
 }

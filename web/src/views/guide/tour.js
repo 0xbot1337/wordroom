@@ -19,14 +19,15 @@ export const TOUR_STEPS = [
   { id: 'find', path: '/', title: 'Не можешь что-то найти?', text: 'Нажми на лупу или Ctrl+K. Поиск найдёт функцию и покажет дорогу к ней.', selectors: ['[data-nav="find"]'] },
 ];
 
-/** The same walk through the German course: its own pages and four hubs. */
+/** The same walk through the German course: its own pages and hubs. */
 const only = (...ids) => ids.map((id) => TOUR_STEPS.find((s) => s.id === id));
-const [welcome, today, study, words, profile, look, find] = only('welcome', 'today', 'study', 'words', 'profile', 'look', 'find');
+const [welcome, today, study, words, exams, profile, look, find] = only('welcome', 'today', 'study', 'words', 'exams', 'profile', 'look', 'find');
 export const GERMAN_TOUR = [
-  { ...welcome, text: 'В меню четыре раздела. Покажу за минуту, что в каждом.' },
+  welcome,
   { ...today, path: '/de', text: 'Здесь занятие дня: сначала повторение, затем новые слова. Начинай с него, остальное по желанию.' },
-  { ...study, text: 'Упражнения, грамматика, чтение, аудирование и диалоги.' },
+  { ...study, text: 'Упражнения, грамматика, чтение, аудирование, диалоги и свои ошибки.' },
   { ...words, path: '/de/dictionary', text: 'Поиск по-немецки и по-русски, готовые выражения и подборки.' },
+  { ...exams, path: '/de/exams', text: 'Раздел в разработке. Здесь появятся ЦТ по немецкому и Goethe-Zertifikat.' },
   profile, look, { ...find, path: '/de' },
 ];
 

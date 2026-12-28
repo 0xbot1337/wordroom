@@ -37,7 +37,7 @@ export function nextTransfer(data,items,date) {
   return next;
 }
 
-export function schedule(data={},settings={},date=dayKey(),quiet=false,items=progress.value) {
+export function schedule(data={},settings={},date=dayKey(),quiet=settings.listening===false,items=progress.value) {
   const dates=activeDates(data).filter(d=>d<=date);
   const age=dates.filter(d=>d<date).length;
   const history=data.history??[];
