@@ -2,7 +2,7 @@
 // the side rail under it, or as a bar on top of the page (SectionNav). The German course has the same hubs.
 import {
   House, Dumbbell, BookOpen, BookOpenText, Waypoints, Blocks, Image, Gauge, CircleUser, Settings, ChartColumn, ScrollText, Ear,
-  CalendarCheck, Combine, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
+  CalendarCheck, Combine, Landmark, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
 } from 'lucide-preact';
 
 /** Every section: path, icon and one line about it for the hub pages and the guide. `match`: other addresses of the section. */
@@ -12,6 +12,7 @@ const SECTION = {
   reading: { path: '/reading', label: 'Чтение', icon: BookOpenText, text: 'Тексты с вопросами и твой собственный текст' },
   listening: { path: '/listening', label: 'Аудирование', icon: Ear, text: 'Слова и фразы на слух, диктант' },
   speaking: { path: '/speaking', label: 'Разговор', icon: MessagesSquare, text: 'Темы, вопросы, полезные фразы и диалоги' },
+  history: { path: '/history', label: 'История языка', icon: Landmark, text: 'Как появился английский и откуда взялись слова' },
   coach: { path: '/coach', label: 'Мои ошибки', icon: Target, text: 'Слабые слова и темы, в которых были ошибки' },
   library: { path: '/library', label: 'Слова', icon: BookOpen, match: ['/library', '/word'], text: 'Поиск, уровни, избранное и свои слова' },
   folders: { path: '/folders', label: 'Подборки', icon: FolderOpen, text: 'Списки слов по темам, свои и чужие' },
@@ -41,7 +42,7 @@ const PROFILE_PATHS = ['/partner', '/admin', '/reset', '/verify', '/onboarding']
 /** The five hubs. `path`: where the menu item leads. `match`: pages of the hub that are not in `items`. */
 export const HUBS = [
   { id: 'today', path: '/', label: 'Сегодня', icon: House, name: 'today', match: ['/learn', '/review', '/path'], items: [] },
-  { id: 'study', path: '/study', label: 'Учиться', icon: Shapes, name: 'study', items: pick('practice', 'grammar', 'reading', 'listening', 'speaking', 'coach') },
+  { id: 'study', path: '/study', label: 'Учиться', icon: Shapes, name: 'study', items: pick('practice', 'grammar', 'reading', 'listening', 'speaking', 'history', 'coach') },
   { id: 'words', path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', items: pick('library', 'folders', 'collocations', 'prepositions', 'phrasal', 'images', 'map') },
   { id: 'exams', path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', items: [] },
   { id: 'profile', path: '/account', label: 'Профиль', icon: CircleUser, name: 'account', match: PROFILE_PATHS, items: profileItems(SECTION.stats, SECTION.placement) },
@@ -51,7 +52,7 @@ export const GERMAN_HUBS = [
   { ...HUBS[0], path: '/de', name: 'german', match: ['/de/learn'] },
   {
     ...HUBS[1],
-    items: [de('practice', 'practice'), de('grammar', 'grammar', null, 'Артикли, множественное число и правила'), de('reading', 'read'), de('listening', 'listen'), de('speaking', 'dialog', 'Диалоги', 'Реплики по ролям с проверкой'), de('coach', 'coach', null, 'Слова, в которых были неверные ответы')],
+    items: [de('practice', 'practice'), de('grammar', 'grammar', null, 'Артикли, множественное число и правила'), de('reading', 'read'), de('listening', 'listen'), de('speaking', 'dialog', 'Диалоги', 'Реплики по ролям с проверкой'), de('history', 'history'), de('coach', 'coach', null, 'Слова, в которых были неверные ответы')],
   },
   {
     ...HUBS[2],

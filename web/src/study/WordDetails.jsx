@@ -307,6 +307,18 @@ export function WordDetails({ collection = 'words', id, item: given = null, vari
   return <WordDetailsView item={data.item} details={data.details} variant={variant} onOpenWord={onOpenWord} onOpenItem={onOpenItem} pageLink={pageLink}>{children}</WordDetailsView>;
 }
 
+/** «Fun fact»: where the word comes from; the list loads apart from the card. */
+function Origin({ word, level }) {
+  const { data } = useAsync(() => import('../views/history/origins.js').then((m) => m.originOf(word)).catch(() => null), [word]);
+  if (!data) return null;
+  return (
+    <Section title="Fun fact" level={level}>
+      <GlossText as="p" text={data[0]} lang="en" />
+      <Translation block text={data[1]} />
+    </Section>
+  );
+}
+
 /** Rendering part of WordDetails (item and details already loaded). */
 export function WordDetailsView({ item, details, variant = 'page', onOpenWord, onOpenItem, pageLink = true, children }) {
   const page = variant === 'page';
@@ -374,6 +386,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         )}
       </header>
 
+      {c === 'words' && <Origin word={item.en} level={lvl} />}
       {d.studyNote && (
         <Section title="Как употреблять" level={lvl}>
           <p>{d.studyNote}</p>

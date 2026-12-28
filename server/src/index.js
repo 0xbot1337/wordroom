@@ -5,6 +5,7 @@ import { setupWebhook, startBot } from './bot.js';
 import { loadConfig } from './config.js';
 import { dailyEnabled, startDailyTimer } from './daily-bot.js';
 import { runMonthly } from './monthly.js';
+import { runReminders } from './reminders.js';
 import { cleanupVisits } from './routes/visits.js';
 import { trigramsSeeCyrillic } from './db.js';
 
@@ -63,9 +64,10 @@ const daily = dailyEnabled(config) ? startDailyTimer({ db: app.pg, config, log: 
 // Results of the month on the 1st: to Telegram or by mail.
 let monthlyRun = null;
 const monthly = setInterval(() => {
-  monthlyRun ??= runMonthly({ db: app.pg, config, mailer: app.mailer, log: app.log })
-    .then((r) => (r.sent || r.failed) && app.log.info(r, 'monthly results'))
-    .catch((err) => app.log.warn({ err: { message: err.message } }, 'monthly results: run failed'))
+  const run = { db: app.pg, config, mailer: app.mailer, log: app.log };
+  monthlyRun ??= Promise.all([['monthly results', runMonthly], ['reminders', runReminders]].map(([name, job]) => job(run)
+    .then((r) => (r.sent || r.failed) && app.log.info(r, name))
+    .catch((err) => app.log.warn({ err: { message: err.message } }, `${name}: run failed`))))
     .finally(() => { monthlyRun = null; });
 }, 10 * 60_000);
 monthly.unref();

@@ -7,6 +7,7 @@ import { dailyEnabled, runDaily } from '../src/daily-bot.js';
 import { createPool } from '../src/db.js';
 import { createMailer } from '../src/mailer.js';
 import { runMonthly } from '../src/monthly.js';
+import { runReminders } from '../src/reminders.js';
 
 const say = (text) => console.log(`${new Date().toISOString()} ${text}`);
 const log = { info: () => {}, warn: (data, message) => say(`${message}: ${data.err?.message ?? ''}${data.user ? ` (user ${data.user})` : ''}`) };
@@ -16,7 +17,10 @@ try {
   const config = loadConfig();
   if (dailyEnabled(config) || config.smtpUrl) {
     pool = createPool(config, { max: 2, statementTimeoutMs: 30_000 });
-    const month = await runMonthly({ db: pool, config, mailer: createMailer({ config, log }), log });
+    const run = { db: pool, config, mailer: createMailer({ config, log }), log };
+    const month = await runMonthly(run);
+    const more = await runReminders(run);
+    if (more.sent || more.failed) say(`Напоминания: отправлено ${more.sent}, ошибок ${more.failed}.`);
     if (month.sent || month.failed) say(`Итоги месяца: отправлено ${month.sent}, ошибок ${month.failed}.`);
   }
   if (!dailyEnabled(config)) {

@@ -33,7 +33,7 @@ export const germanSections=[
  ['read','Чтение','reading'],['listen','Аудирование','listening'],['dictionary','Словарь','library'],
  ['phrases','Выражения','collocations'],['grammar','Грамматика','grammar'],['dialog','Диалоги','speaking'],
  ['coach','Мои ошибки','coach'],['prepositions','Предлоги','prepositions'],['verbs','Глаголы с приставками','phrasal'],
- ['images','С картинок','images'],['map','Карта слов','map'],['exams','Экзамены','exams'],
+ ['images','С картинок','images'],['map','Карта слов','map'],['exams','Экзамены','exams'],['history','История языка','history'],
  ['test','Тест уровня','placement'],['stats','Статистика','stats']
 ];
 export const germanPath=id=>id==='home'?'/de':'/de/'+id;

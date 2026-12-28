@@ -266,6 +266,7 @@ async function dueUsers(db, now, afterId) {
        JOIN unnest($1::text[], $2::date[], $3::int[]) AS z(tz, day, hour) ON z.tz = COALESCE(p.tz, $4)
       WHERE u.id > $5 AND ${WANTS}
         AND z.hour >= COALESCE(p.hour, $6::int) AND z.hour < COALESCE(p.hour, $6::int) + ${GRACE_HOURS}
+        AND (COALESCE(p.days, 127) >> (extract(isodow FROM z.day)::int - 1)) & 1 = 1
         AND NOT EXISTS (SELECT 1 FROM bot_daily d WHERE d.user_id = u.id AND d.day = z.day)
       ORDER BY u.id LIMIT ${BATCH}`,
     [days.map((d) => d.tz), days.map((d) => d.day), days.map((d) => d.hour), DEFAULT_TZ, afterId, DEFAULT_HOUR],

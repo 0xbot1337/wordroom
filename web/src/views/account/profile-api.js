@@ -38,6 +38,9 @@ export async function uploadAvatar(blob) {
 /** Results of the month on the 1st: → { on, by }. */
 export const saveMonthly = async (on) => (await api.patch('/api/profile', { monthly: on })).monthly;
 
+/** Presets of reminders: { daily?, remind? } → the whole profile. */
+export const saveProfile = (patch) => api.patch('/api/profile', patch);
+
 /** { on?, hour?, tz? } → the saved settings of the daily Telegram message. */
 export async function saveDaily(daily) {
   return (await api.patch('/api/profile', { daily })).daily;

@@ -12,7 +12,7 @@ import { online, syncMeta, settings, updateSettings } from '../../lib/store.js';
 import { isTelegram } from '../../lib/telegram.js';
 import { toast } from '../../lib/toast.js';
 import { useInterval } from '../../lib/hooks.js';
-import { DailyMessage, MonthlyMessage } from './DailyMessage.jsx';
+import { DailyMessage, MonthlyMessage, Reminders } from './DailyMessage.jsx';
 import { PasswordInput } from './PasswordInput.jsx';
 import { validate, apiFieldError, nameError, PASSWORD_MIN } from './validate.js';
 import { syncSummary } from './format.js';
@@ -325,6 +325,7 @@ export function Profile({ active = true, onAvatar }) {
       </Card>
 
       <DailyMessage linked={Boolean(u.telegram)} offered={offer.telegram} active={active} />
+      <Reminders active={active} />
       <MonthlyMessage active={active} />
       <SyncCard />
 

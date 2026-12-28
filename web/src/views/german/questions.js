@@ -1,4 +1,5 @@
 import { alternatives, normalize } from '../../lib/normalize.js';
+import { hasCyrillic, keyReadings } from '../../lib/keyboard.js';
 import { label, shuffle } from './lex.js';
 
 // These are sense constraints, not a list of words sharing a Russian gloss.
@@ -188,7 +189,7 @@ export function question(w, kind, index, familiar = new Set()) {
 
 export function answerError(q, value) {
   if (q.choices.length) return q.choices.includes(value) ? '' : 'Выбери один из вариантов.';
-  const input = normalize(value);
+  const input = normalize(readTyped(q, value));
   if (!input) return 'Введи ответ или выбери «Не знаю».';
   if (!/^[\p{Script=Latin} \-]+$/u.test(input)) return 'Введи один ответ латиницей.';
   if (q.answers.some(a => normalize(a) === input)) return '';
@@ -201,7 +202,14 @@ export function answerError(q, value) {
   return '';
 }
 
+/** A right answer typed with the Russian layout on, as the keys mean it (QWERTZ or QWERTY). Other Cyrillic stays. */
+export function readTyped(q, value) {
+  if (value == null || q.choices.length || !hasCyrillic(value)) return value;
+  return keyReadings(value).find(v => q.answers.some(a => normalize(a) === normalize(v))) ?? value;
+}
+
 export function evaluate(q, value) {
+  value = readTyped(q, value);
   // null is the explicit «Не знаю» action. Empty or malformed submissions never rate a card.
   if (value !== null && answerError(q, value)) return null;
   const matched = q.answers.find(a => normalize(a) === normalize(value));

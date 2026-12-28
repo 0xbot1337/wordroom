@@ -4,6 +4,7 @@ import { CourseSwitch } from '../../shell/CourseSwitch.jsx';
 import { useEffect, useId, useLayoutEffect, useState } from 'preact/hooks';
 import { Play, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, Palette, KeyRound } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Select, Segmented, Toggle, Dialog, LevelPicker } from '../../components/index.js';
+import { AdultSwitch } from '../adult/Adult.jsx';
 import { settings, updateSettings, isSignedIn, progress, reviews as reviewLog } from '../../lib/store.js';
 import { NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, timeModel } from '../../lib/daily-plan.js';
 import { isDue } from '../../lib/srs.js';
@@ -242,6 +243,7 @@ export default function Settings() {
         <VoiceSection />
       </Section>
 
+      {!german && <Section title="Взрослая лексика" feature="adult"><AdultSwitch /></Section>}
       <Section title="Переводы и подсказки" feature="translations">
         <Toggle
           checked={s.showTranslations === true}
@@ -249,6 +251,7 @@ export default function Settings() {
           label="Показывать переводы сразу"
           hint="По умолчанию переводы скрыты: сначала вспомни значение, потом нажми на размытое место."
         />
+        <Toggle checked={s.hideSentence === true} onChange={(v) => updateSettings({ hideSentence: v })} label="Скрывать текст предложения" hint="В заданиях с пропуском сначала видны только перевод и пропуск. Вспоминаешь всю фразу, потом открываешь её и вписываешь слово." />
         <Toggle checked={!!s.trilingual} onChange={(v) => updateSettings({ trilingual: v })} label="Три языка в словаре" hint="Рядом с русским переводом появится немецкий." />
         <Toggle
           checked={s.shareWords !== false}

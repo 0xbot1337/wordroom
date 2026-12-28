@@ -2,6 +2,8 @@
 // normalize(): NFC, lowercase, ё→е, curly quotes → straight, «…» → "...",
 // collapse spaces, trim, strip trailing punctuation.
 
+import { hasCyrillic, keyReadings } from './keyboard.js';
+
 const CURLY_SINGLE = /[‘’‚‛′ʼ`´]/g;
 const CURLY_DOUBLE = /[“”„‟«»″]/g;
 const DASHES = /[‐-―−]/g;
@@ -54,8 +56,14 @@ export function alternatives(expected) {
 /**
  * True when `input` matches the expected list string (any `;`/`,` alternative),
  * the whole expected string, or one of `variants` (e.g. British/American spellings).
+ * An English answer typed with the Russian layout on counts too: «руддщ» for «hello».
  */
 export function matchAnswer(input, expected, variants = []) {
+  if (matches(input, expected, variants)) return true;
+  return hasCyrillic(input) && ![expected, variants].flat().some(hasCyrillic) && keyReadings(input).some((v) => matches(v, expected, variants));
+}
+
+function matches(input, expected, variants) {
   const given = normalize(input);
   if (!given) return false;
   const accepted = new Set(alternatives(expected));

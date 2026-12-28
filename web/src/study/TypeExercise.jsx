@@ -6,6 +6,7 @@ import { play } from '../lib/speech.js';
 import { settings } from '../lib/store.js';
 import { getSearch, peekLemma } from '../lib/data.js';
 import { matchAnswer, diffChars, normalize } from '../lib/normalize.js';
+import { fromRussianKeys, hasCyrillic, typoHint, withoutFront } from '../lib/keyboard.js';
 import { Kbd, cx } from '../components/index.js';
 import { FitText, ExerciseFrame, ItemMeta, NextBar, useStepClock, useStepFocus, feedbackHaptic, raf } from './parts.jsx';
 import { glosses, hintPattern, letterCount, mainRu, translations } from './text.js';
@@ -29,7 +30,11 @@ export function maskedDiff(value, expected) {
 const firstLetter = (text) => [...String(text)].find((ch) => /[\p{L}\p{N}]/u.test(ch)) ?? '';
 
 /** Expected-answer checker for English: the headword (never split on commas) or a spelling variant. */
-export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], item.variants || []);
+export const checkEnglish = (item) => (value) => matchAnswer(value, [item.en], item.variants || [])
+  || (withoutFront(value, item.en) != null && matchAnswer(withoutFront(value, item.en), [item.en], item.variants || []));
+
+// A reading of Russian keys that can be a word; «судьба» gives «celm,f» and stays a Russian word.
+const LETTERS = /^[a-z][a-z' -]*$/i;
 
 const CONTENT_POS = new Set(['noun', 'verb', 'adjective', 'adverb', 'adj', 'adv']);
 
@@ -70,7 +75,7 @@ export function closeInMeaning(item, details, pool = [], extra = []) {
  */
 export function TypedAnswer({
   expected, accept, onResult, onNext, onDetails, label = 'Напиши по-английски', placeholder = 'Ответ',
-  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak, autoplay = true, fits = null,
+  lang = 'en', allowHint = true, hintText, resetKey, after, elapsed, autoFocus = true, speak, autoplay = true, fits = null, forms = [],
 }) {
   const inputId = `ta-${useId()}`;
   const [value, setValue] = useState('');
@@ -109,8 +114,11 @@ export function TypedAnswer({
   const submit = (e) => {
     e?.preventDefault();
     if (phase === 'done') { onNext?.(); return; }
-    const v = value.trim();
-    if (!v) return;
+    const raw = value.trim();
+    if (!raw) return;
+    // Typed with the Russian layout on: the keys are read as English letters.
+    const read = hasCyrillic(expected) ? null : fromRussianKeys(raw);
+    const v = read && LETTERS.test(read) ? read : raw;
     if (phase === 'reveal') {
       if (accept(v)) { setPhase('done'); setMismatch(false); }
       else { setMismatch(true); focusInput(); }
@@ -131,7 +139,8 @@ export function TypedAnswer({
     }
     setOther('');
     setAttempt(v);
-    if (phase === 'input' && isNearMiss(v, expected)) {
+    if (phase === 'input' && (isNearMiss(v, expected) || typoHint(v, expected, forms))) {
+      if (v !== raw) setValue(v);
       setPhase('retry');
       focusInput();
       return;
@@ -160,6 +169,8 @@ export function TypedAnswer({
   useHotkeys({ Enter: () => { if (phase === 'done') onNext?.(); else return false; } });
 
   const done = phase === 'done';
+  const keys = !done && !hasCyrillic(expected) ? fromRussianKeys(value.trim()) : null;
+  const tip = phase === 'retry' ? typoHint(attempt, expected, forms) : null;
   const labelText = phase === 'reveal' ? 'Напиши правильный ответ, чтобы запомнить' : phase === 'retry' ? 'Почти. Исправь ошибку и проверь ещё раз' : label;
   const pattern = hints > 0 ? hintPattern(expected, hints) : '';
 
@@ -195,6 +206,7 @@ export function TypedAnswer({
             </button>
           )}
         </div>
+        {keys && LETTERS.test(keys) && <p class="typed__note" role="status">Включена русская раскладка. Ответ прочитается так: <span class="word" lang={lang}>{keys}</span></p>}
         {!done && (
           <div class="typed__tools">
             {allowHint && (phase === 'input' || phase === 'retry') && (
@@ -228,6 +240,7 @@ export function TypedAnswer({
             <p class="typed__diff" lang={lang} aria-label={`Ты написал: ${attempt}. Есть ошибка.`}>
               {maskedDiff(attempt, expected).map((p, i) => <span key={i} class={`diff diff--${p.type}`}>{p.text}</span>)}
             </p>
+            {tip && <p class="ex-feedback__note typed__tip">{tip.text}</p>}
             <p class="ex-feedback__note">Зачёркнутые буквы лишние, «_» — пропущенные.</p>
           </div>
         )}

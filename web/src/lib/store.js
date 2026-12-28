@@ -30,6 +30,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   rate: 1,
   autoplay: true,
   listening: true, // false: lessons and reviews have no tasks by ear (the words keep their sound)
+  hideSentence: false, // true: a sentence with a gap is hidden until the learner opens it
+  adult: null, // the day the learner confirmed being 18: opens the section of strong language
   music: { track: 'quiet', volume: 0.45 },
   onboardingDone: false,
   placement: null,

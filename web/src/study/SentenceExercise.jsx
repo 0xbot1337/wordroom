@@ -1,15 +1,17 @@
 // Gap-fill: an example sentence with the headword (any form) blanked; type the missing part.
-import { useEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { matchAnswer } from '../lib/normalize.js';
-import { AudioButton } from '../components/index.js';
+import { Eye } from 'lucide-preact';
+import { settings } from '../lib/store.js';
+import { AudioButton, Button } from '../components/index.js';
 import { ExerciseFrame, ItemMeta, useStepClock, useStepFocus } from './parts.jsx';
 import { getSearch } from '../lib/data.js';
 import { TypedAnswer, closeInMeaning } from './TypeExercise.jsx';
-import { buildCloze, fallbackCloze, filledSegments } from './cloze.js';
+import { buildCloze, fallbackCloze, filledSegments, sentenceForms } from './cloze.js';
 import { mainRu } from './text.js';
 
 /** The sentence with gaps (before answering) or with the answer filled in. */
-export function ClozeSentence({ cloze, filled = false, class: className }) {
+export function ClozeSentence({ cloze, filled = false, hidden = false, class: className }) {
   if (!cloze) return null;
   if (filled) {
     return (
@@ -24,7 +26,7 @@ export function ClozeSentence({ cloze, filled = false, class: className }) {
     <p class={`example ex-sentence ${className ?? ''}`} lang="en">
       {cloze.parts.map((p, i) => (
         <span key={i}>
-          {p}
+          {!hidden && p}
           {i < gaps && (
             <span class="ex-gap" style={{ '--gap-ch': width }} role="img" aria-label={gaps > 1 ? `пропуск ${i + 1}` : 'пропуск'} />
           )}
@@ -53,6 +55,9 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
   const hint = item.sentenceHint || sense?.ru || mainRu(item.ru);
   const shown = sense && sense.pos !== item.pos ? { ...item, pos: sense.pos, posLabel: null } : item;
   const fits = useMemo(() => closeInMeaning({ ...item, ru: hint, pos: shown.pos }, details, pool, synonyms), [item?.key, hint, details, pool]);
+  // «Скрывать предложение»: first recall the whole phrase from its translation, then the sentence can be opened.
+  const [opened, open] = useState(null);
+  const hidden = settings.value.hideSentence === true && opened !== item.key;
   const split = cloze.parts.length > 2;
   const sample = cloze.sample ?? {};
   return (
@@ -60,7 +65,14 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
       <div class="ex-card ex-card--prompt ex-card--sentence">
         <ItemMeta item={shown} />
         <h2 class="visually-hidden">Предложение с пропуском</h2>
-        <ClozeSentence cloze={cloze} />
+        <ClozeSentence cloze={cloze} hidden={hidden} />
+        {hidden && (
+          <>
+            {sample.ru && <p class="ex-examples__ru">{sample.ru}</p>}
+            <p class="ex__task">Вспомни всю фразу по-английски, потом впиши пропущенное.</p>
+            <Button variant="secondary" icon={Eye} onClick={() => open(item.key)}>Показать предложение</Button>
+          </>
+        )}
         <p class="ex-card__clue"><span class="muted">Значение:</span> {hint}</p>
       </div>
       <TypedAnswer autoplay={autoplay}
@@ -68,6 +80,7 @@ export function SentenceExercise({ autoplay = true, item, details, pool = [], sy
         expected={cloze.answer}
         accept={(v) => matchAnswer(v, [cloze.answer])}
         fits={split ? null : fits}
+        forms={split ? [] : [item.en, ...sentenceForms(item, details)]}
         onResult={onAnswer}
         onNext={onNext}
         onDetails={onDetails}

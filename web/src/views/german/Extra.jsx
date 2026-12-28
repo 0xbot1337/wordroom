@@ -38,7 +38,7 @@ function Mistakes({ words, onPractice }) {
   return <><div class="row"><Button onClick={onPractice}>Повторить слова</Button></div>{weak.map(({ w }) => <Entry key={w.id} w={w} />)}</>;
 }
 
-export const EXTRA = ['coach', 'prepositions', 'verbs', 'images', 'map', 'exams'];
+export const EXTRA = ['coach', 'prepositions', 'verbs', 'images', 'map', 'exams', 'history'];
 
 export function Extra({ tab, words, onPractice }) {
   if (tab === 'coach') return <Mistakes words={words} onPractice={onPractice} />;

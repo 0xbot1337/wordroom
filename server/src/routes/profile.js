@@ -12,6 +12,7 @@ import { isOwner, publicUser, requireAuth } from '../auth/session.js';
 import { DEFAULT_HOUR, DEFAULT_TZ, dailyEnabled, validTimeZone } from '../daily-bot.js';
 import { withTransaction } from '../db.js';
 import { ApiError, errors } from '../errors.js';
+import { bitsOf, daysOf } from '../reminders.js';
 import { ownerGate } from './admin.js';
 import { userResponse } from './schemas.js';
 
@@ -31,6 +32,8 @@ const profileResponse = {
   properties: {
     avatar: { type: ['string', 'null'] },
     monthly: { type: 'object', properties: { on: { type: 'boolean' }, by: { type: ['string', 'null'] } } }, // by: 'telegram' | 'email'
+    // days of the week with messages (1 is Monday), a second reminder in the evening, letters
+    remind: { type: 'object', properties: { days: { type: 'array', items: { type: 'integer' } }, again: { type: 'boolean' }, mail: { type: 'boolean' }, canMail: { type: 'boolean' } } },
     daily: {
       type: 'object',
       properties: {
@@ -54,7 +57,7 @@ export default async function profileRoutes(app) {
 
   async function profile(userId) {
     const { rows: [row] } = await app.pg.query(
-      `SELECT u.avatar, u.telegram_id, u.email_verified_at, p.monthly, p.daily, p.hour, p.tz, p.blocked_tg
+      `SELECT u.avatar, u.telegram_id, u.email_verified_at, p.monthly, p.days, p.again, p.mail, p.daily, p.hour, p.tz, p.blocked_tg
          FROM users u LEFT JOIN bot_prefs p ON p.user_id = u.id WHERE u.id = $1`,
       [userId],
     );
@@ -65,6 +68,7 @@ export default async function profileRoutes(app) {
         on: row.monthly ?? true,
         by: dailyEnabled(config) && row.telegram_id && row.blocked_tg !== row.telegram_id ? 'telegram' : config.smtpUrl && row.email_verified_at ? 'email' : null,
       },
+      remind: { days: daysOf(row.days ?? 127), again: row.again ?? false, mail: row.mail ?? false, canMail: Boolean(config.smtpUrl && row.email_verified_at) },
       daily: {
         available: dailyEnabled(config),
         linked: Boolean(row.telegram_id),
@@ -92,6 +96,10 @@ export default async function profileRoutes(app) {
           properties: {
             avatar: { type: ['string', 'null'], pattern: SET_AVATAR },
             monthly: { type: 'boolean' },
+            remind: {
+              type: 'object', additionalProperties: false, minProperties: 1,
+              properties: { days: { type: 'array', maxItems: 7, uniqueItems: true, items: { type: 'integer', minimum: 1, maximum: 7 } }, again: { type: 'boolean' }, mail: { type: 'boolean' } },
+            },
             daily: {
               type: 'object',
               additionalProperties: false,
@@ -108,7 +116,7 @@ export default async function profileRoutes(app) {
       },
     },
     async (request) => {
-      const { avatar, daily, monthly } = request.body;
+      const { avatar, daily, monthly, remind } = request.body;
       const { id } = request.user;
       if (daily?.tz !== undefined && !validTimeZone(daily.tz)) throw errors.invalid('Неизвестный часовой пояс.');
       await withTransaction(app.pg, async (db) => {
@@ -117,6 +125,13 @@ export default async function profileRoutes(app) {
           await db.query('DELETE FROM user_photos WHERE user_id = $1', [id]);
         }
         if (monthly !== undefined) await db.query('INSERT INTO bot_prefs (user_id, monthly) VALUES ($1, $2) ON CONFLICT (user_id) DO UPDATE SET monthly = EXCLUDED.monthly', [id, monthly]);
+        if (remind) {
+          await db.query(
+            `INSERT INTO bot_prefs AS p (user_id, days, again, mail) VALUES ($1, COALESCE($2, 127), COALESCE($3, false), COALESCE($4, false))
+             ON CONFLICT (user_id) DO UPDATE SET days = COALESCE($2, p.days), again = COALESCE($3, p.again), mail = COALESCE($4, p.mail)`,
+            [id, remind.days ? bitsOf(remind.days) : null, remind.again ?? null, remind.mail ?? null],
+          );
+        }
         if (daily) {
           // Switching the message on also tries a chat again that refused it before.
           await db.query(
