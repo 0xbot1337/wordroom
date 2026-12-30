@@ -1,13 +1,12 @@
-import { useState, useEffect, useMemo } from 'preact/hooks';
-import { AudioLines, BookOpen, ChevronDown, ChevronLeft, ChevronRight, Headphones, Image, Layers, ListChecks, MessageSquare, Pause, PencilLine, Play, Plus, RotateCcw, Search, SkipBack, SkipForward, SlidersHorizontal, Star, Sun, Volume2 } from 'lucide-preact';
-import { settings, focus, progress, getItem } from '../lib/store.js';
+import { useState, useEffect } from 'preact/hooks';
+import { AudioLines, ChevronDown, Headphones, Layers, ListChecks, MessageSquare, Pause, PencilLine, Play, Plus, RotateCcw, Search, SkipBack, SkipForward, SlidersHorizontal, Star, Volume2 } from 'lucide-preact';
+import { settings, focus, getItem } from '../lib/store.js';
 import { toggleFavorite } from '../lib/study.js';
 import { getColloc, getLevel } from '../lib/data.js';
 import { collocRows } from '../study/adapters.js';
 import { useAsync } from '../lib/hooks.js';
-import { addDays, parseDay, dayKey, formatClock } from '../lib/date.js';
+import { dayKey, formatClock } from '../lib/date.js';
 import { navigate } from '../lib/router.js';
-import { isDue } from '../lib/srs.js';
 import { toastError } from '../lib/toast.js';
 import { play, playingKey, stop } from '../lib/speech.js';
 import { LEVELS } from '../lib/labels.js';
@@ -92,42 +91,23 @@ function Focus({today}){
     {player.error&&<small role="alert">{player.error}</small>}
   </section>;
 }
-const groups=[['Слова',BookOpen,'words','сл.'],['Фразы',MessageSquare,'phrasal','фр.'],['С картинок',Image,'images','карт.']];
-const fmt=(key,opts)=>parseDay(key).toLocaleDateString('ru-RU',opts);
-function Calendar({today}){
-  const [offset,move]=useState(0);
-  const [q,search]=useState('');
-  const items=progress.value;
-  const [days,counts]=useMemo(()=>{
-    const days=Array.from({length:7},(_,i)=>addDays(today,offset+i));
-    const counts=groups.map(()=>days.map(()=>0));
-    const end=parseDay(days[6]);
-    for (const item of items.values()){
-      if(!isDue(item,end))continue;
-      const date=dayKey(new Date(item.card.due)), i=days.indexOf(date<today?today:date);
-      if(i>=0)counts[item.c==='images'?2:['colloc','phrasal'].includes(item.c)?1:0][i]++;
-    }
-    return [days,counts];
-  },[offset,today,items]);
-  const dt=k=>fmt(k,{day:'numeric',month:'short'});
-  const empty=!counts.some(row=>row.some(Boolean));
-  return <>
-    <div class="sb-tools">
-      <a href="#/stats"><SlidersHorizontal size={17}/>График повторений</a>
-      <a href="#/library/mine?add=1"><Plus size={18}/>Добавить слово</a>
-      <div class="sb-week"><Icon icon={ChevronLeft} label="Предыдущая неделя" disabled={!offset} onClick={()=>move(offset-7)}/><button title="Сегодня" onClick={()=>move(0)}>{dt(days[0])} – {dt(days[6])}</button><Icon icon={ChevronRight} label="Следующая неделя" onClick={()=>move(offset+7)}/></div>
-      <form role="search" onSubmit={e=>{e.preventDefault();navigate('/library?q='+encodeURIComponent(q.trim()));}}><input value={q} onInput={e=>search(e.currentTarget.value)} placeholder="Найти слово или фразу" aria-label="Найти слово или фразу"/><Icon type="submit" icon={Search} label="Искать"/></form>
-    </div>
-    <section class="sb-schedule" aria-label="Ближайшие повторения">
-      <div class="sb-days"><span>Подборки</span>{days.map(k=><span key={k} class={k===today?'current':''}>{fmt(k,{weekday:'short'})} {parseDay(k).getDate()}</span>)}</div>
-      {groups.map(([name,Glyph,c,suffix],i)=><div class="sb-row" key={c}>
-        <a href={['#/library','#/phrasal','#/images'][i]}><Glyph size={18}/>{name}<b>{counts[i].reduce((s,n)=>s+n,0)}</b></a>
-        {counts[i].map((n,j)=><span key={j} title={dt(days[j])+', '+name.toLowerCase()+' — '+n}>{n?days[j]===today?<a href="#/review" title="Начать повторение">{n}<em>{suffix}</em></a>:<b>{n}<em>{suffix}</em></b>:<i/>}</span>)}
-      </div>)}
-      {empty&&<p>{offset?'На эту неделю повторений пока нет.':'После занятия здесь появятся даты повторений.'}</p>}
-    </section>
-  </>;
+function DashboardTools() {
+  const [query, setQuery] = useState('');
+  function search(event) {
+    event.preventDefault();
+    navigate('/library?q=' + encodeURIComponent(query.trim()));
+  }
+  return <div class="sb-tools">
+    <a href="#/stats"><SlidersHorizontal size={17} aria-hidden="true"/>График повторений</a>
+    <form role="search" onSubmit={search}>
+      <input value={query} onInput={e=>setQuery(e.currentTarget.value)}
+        placeholder="Найти слово или фразу" aria-label="Найти слово или фразу"/>
+      <Icon type="submit" icon={Search} label="Искать"/>
+    </form>
+    <a href="#/library/mine?add=1"><Plus size={18} aria-hidden="true"/>Добавить слово</a>
+  </div>;
 }
+
 export default function Dashboard(){
   const [today,setToday]=useState(()=>dayKey());
   useEffect(()=>{const id=setInterval(()=>setToday(dayKey()),30000);return ()=>{clearInterval(id);stop();};},[]);
@@ -139,7 +119,7 @@ export default function Dashboard(){
       <div class="sb-panels">
         <Lesson today={today}/><Phrase day={day}/><Practice day={day}/><Focus today={today}/>
       </div>
-      <Calendar today={today}/>
+      <DashboardTools/>
       <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/path">Мой маршрут</a><a href="#/sources">Источники</a></footer>
     </div>
   </div>;

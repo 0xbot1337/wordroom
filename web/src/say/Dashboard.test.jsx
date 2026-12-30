@@ -5,8 +5,9 @@ import { dayKey, addDays, parseDay } from '../lib/date.js';
 import { createStorage } from '../lib/storage.js';
 import * as store from '../lib/store.js';
 import { draftForToday } from '../study/checkpoint.js';
-import { Rail } from '../shell/Chrome.jsx';
+import { Rail, TabBar } from '../shell/Chrome.jsx';
 import { findOpen } from '../lib/ui.js';
+import Dashboard from './Dashboard.jsx';
 import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
 vi.mock('../views/learn/plan.js', async (original) => ({
@@ -59,6 +60,38 @@ describe('Say by Day preview', () => {
     act(()=>root.querySelector('[data-nav="find"]').click());
     expect(findOpen.value).toBe(true);
     findOpen.value=false;
+  });
+
+  it('opens the profile from both menus and keeps the learner’s own avatar', async () => {
+    await show(<><Rail/><TabBar/></>);
+    const profiles = root.querySelectorAll('a[data-nav="profile"]');
+    expect(profiles).toHaveLength(2);
+    for (const link of profiles) {
+      expect(link.getAttribute('href')).toBe('#/account');
+      expect(link.textContent).toBe('Профиль');
+      if (import.meta.env.MODE === 'redesign') expect(link.querySelector('.sd-guest')).toBeTruthy();
+    }
+    await act(()=>{ store.auth.value={ user:{ name:'Анна', avatar:'set:book' } }; });
+    for (const link of profiles) {
+      expect(link.querySelector('.avatar__art')).toBeTruthy();
+      expect(link.querySelector('.sd-guest')).toBeNull();
+    }
+  });
+
+  it('keeps the activity history and dictionary search without the weekly collection table', async () => {
+    await show(<Dashboard/>);
+    expect(root.querySelectorAll('.sb-dot')).toHaveLength(28);
+    expect(root.querySelector('[aria-label="Ближайшие повторения"]')).toBeNull();
+    expect(root.querySelector('[aria-label="Следующая неделя"]')).toBeNull();
+    expect(root.querySelector('.sb-tools a[href="#/stats"]').textContent).toBe('График повторений');
+    expect(root.querySelector('.sb-tools a[href="#/library/mine?add=1"]')).toBeTruthy();
+    const form = root.querySelector('form[role="search"]');
+    const input = form.querySelector('input');
+    input.value = '  pick up  ';
+    await act(()=>input.dispatchEvent(new Event('input', {bubbles:true})));
+    await act(()=>form.requestSubmit());
+    expect(window.location.hash).toBe('#/library?q=pick%20up');
+    window.history.replaceState(null, '', '/');
   });
 
   it('applies both counts and the material selection only after confirmation', async () => {

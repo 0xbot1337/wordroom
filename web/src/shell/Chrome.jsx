@@ -20,9 +20,12 @@ const brand = preview ? 'Say by Day' : 'Wordroom';
 const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
 export const currentHubs = () => (isGerman(route.value, settings.value) ? GERMAN_HUBS : HUBS);
 
-/** The icon of a hub; the profile shows the learner's avatar once they are signed in. */
+/** The preview also gives local learners a recognisable profile picture. */
 function HubIcon({ hub }) {
-  if (hub.id === 'profile' && user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
+  if (hub.id === 'profile') {
+    if (user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
+    if (preview) return <span class="avatar avatar--s avatar--nav sd-guest" aria-hidden="true" />;
+  }
   return <hub.icon aria-hidden="true" />;
 }
 
