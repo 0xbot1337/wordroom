@@ -4,6 +4,7 @@ import {
   House, Dumbbell, BookOpen, BookOpenText, Waypoints, Blocks, Image, Gauge, CircleUser, Settings, ChartColumn, ScrollText, Ear,
   Combine, BookText, MessagesSquare, Compass, FolderOpen, GraduationCap, Ticket, Link2, Target, Palette, Shapes,
 } from 'lucide-preact';
+import { STUDY_TITLE } from '../lib/labels.js';
 
 /** Every section: path, icon and one line about it for the hub pages and the guide. `match`: other addresses of the section. */
 const SECTION = {
@@ -41,7 +42,7 @@ const PROFILE_PATHS = ['/partner', '/admin', '/reset', '/verify', '/onboarding']
 /** The five hubs. `path`: where the menu item leads. `match`: pages of the hub that are not in `items`. */
 export const HUBS = [
   { id: 'today', path: '/', label: 'Сегодня', icon: House, name: 'today', match: ['/learn', '/review', '/path'], items: [] },
-  { id: 'study', path: '/study', label: 'Учиться', icon: Shapes, name: 'study', items: pick('practice', 'grammar', 'reading', 'listening', 'speaking', 'coach') },
+  { id: 'study', path: '/study', label: STUDY_TITLE, icon: Shapes, name: 'study', items: pick('practice', 'grammar', 'reading', 'listening', 'speaking', 'coach') },
   { id: 'words', path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', items: pick('library', 'folders', 'collocations', 'prepositions', 'phrasal', 'images', 'map') },
   { id: 'exams', path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', items: [] },
   { id: 'profile', path: '/account', label: 'Профиль', icon: CircleUser, name: 'account', match: PROFILE_PATHS, items: profileItems(SECTION.stats, SECTION.placement) },

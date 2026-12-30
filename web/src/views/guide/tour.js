@@ -1,6 +1,7 @@
 // Coach marks: a list of steps, each lights up one element. The guide has its own tour of the site; the search and
 // the guide also start a walk to a single feature (lib/features.js). Seen state of the tour: settings.tour.main.
 import { signal } from '@preact/signals';
+import { STUDY_TITLE } from '../../lib/labels.js';
 import { settings, updateSettings } from '../../lib/store.js';
 
 /**
@@ -11,7 +12,7 @@ export const TOUR_STEPS = [
   { id: 'welcome', title: 'Добро пожаловать в Wordroom', text: 'В меню пять разделов. Покажу за минуту, что в каждом.' },
   { id: 'today', path: '/', title: 'Сегодня', text: 'Здесь занятие дня: повторение и новые слова. Начинай с него, остальное по желанию.', selectors: ['[data-nav="today"]'] },
   { id: 'size', path: '/', title: 'Сколько слов', text: 'Задай, сколько новых слов и повторений будет в день. Занятие получится ровно таким.', selectors: ['[data-feature="lesson-size"]'], fallback: ['.today-plan'] },
-  { id: 'study', path: '/study', title: 'Учиться', text: 'Упражнения, грамматика, чтение, аудирование и разговор. Здесь же работа над ошибками.', selectors: ['[data-nav="study"]'] },
+  { id: 'study', path: '/study', title: STUDY_TITLE, text: 'Упражнения, грамматика, чтение, аудирование и разговор. Здесь же работа над ошибками.', selectors: ['[data-nav="study"]'] },
   { id: 'words', path: '/library', title: 'Словарь', text: 'Поиск любого слова, подборки, коллокации, предлоги и фразовые глаголы. Перевод скрыт: сначала вспомни сам.', selectors: ['[data-nav="words"]'] },
   { id: 'exams', path: '/exams', title: 'Экзамены', text: 'ЦТ, IELTS и другие: разбор заданий, полные варианты и свои ошибки.', selectors: ['[data-nav="exams"]'] },
   { id: 'profile', path: '/account', title: 'Профиль', text: 'Статистика, настройки, оформление, подписка и гайд лежат здесь.', selectors: ['[data-nav="profile"]'] },

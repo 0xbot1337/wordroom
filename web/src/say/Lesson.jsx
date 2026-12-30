@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { BookOpen, BookUser, Check, ChevronDown, Flame, Image, Layers, Link2, MessageSquare, SlidersHorizontal, ArrowRight } from 'lucide-preact';
 import { Numeral } from './Dials.jsx';
-import { Button, Dialog, Toggle } from '../components/index.js';
+import { Button, Dialog, Select, Toggle } from '../components/index.js';
 import { CountStepper } from '../components/CountStepper.jsx';
 import { settings, daily, theory, progress, reviews, saveLesson, updateSettings } from '../lib/store.js';
 import { loadCandidates, todayPlan, goalOf, reviewsByDay, streakDays, visibleStreak } from '../views/learn/plan.js';
@@ -21,6 +21,17 @@ export function materialTitle(list) {
 }
 
 const icons={words:BookOpen, phrasal:MessageSquare, colloc:Link2, custom:BookUser, images:Image};
+
+const levels = LEVELS.map(value=>({value, label:value+' · '+LEVEL_NAMES[value]}));
+const levelRow = ({value}) => <><Numeral value={value}/>{LEVEL_NAMES[value]}</>;
+
+function LevelMenu({level, onChange, compact=false}) {
+  return <Select class={compact?'sb-quick-level':'sd-level'} popupClass="sb-menu sb-level-menu"
+    data-feature={compact?'today-level':undefined} minPopupWidth={288}
+    aria-label={compact?'Уровень английского':'Уровень'} value={level || 'A1'} onChange={onChange}
+    options={levels} renderOption={levelRow}
+    renderValue={row=>compact ? row.value : <><span>Уровень</span>{levelRow(row)}</>}/>;
+}
 
 function EditLesson({close, draft}) {
   const [s,change] = useState(()=>settings.peek());
@@ -45,12 +56,7 @@ function EditLesson({close, draft}) {
           <CountStepper label="Повторений" steps={REVIEW_STEPS} all={ALL_REVIEWS} value={reviews} onChange={dailyReviews=>patch({dailyReviews})}/>
         </div>
         {fresh===0 && reviews===0 && <p role="status">Оба лимита равны нулю. Чтобы заниматься, добавь новые слова или повторения.</p>}
-        <label class="sd-level">Уровень
-          <span><Numeral value={s.level || 'A1'}/>{LEVEL_NAMES[s.level || 'A1']} <ChevronDown size={17}/></span>
-          <select aria-label="Уровень" value={s.level || 'A1'} onChange={e=>patch({level:e.currentTarget.value})}>
-            {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
-          </select>
-        </label>
+        <LevelMenu level={s.level} onChange={level=>patch({level})}/>
         <fieldset class="sd-material"><legend>Что учить</legend>
           <button aria-pressed={all} onClick={()=>patch({dailyContent:[...BASE_CONTENT]})}>
             {all?<Check size={16}/>:<Layers size={16}/>}Всё вместе
@@ -139,11 +145,7 @@ export default function Lesson({today}) {
           {parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
         </div> :
           <div class="sb-presets">
-            <label data-feature="today-level">{s.level||'A1'}<ChevronDown size={14}/>
-              <select aria-label="Уровень английского" value={s.level||'A1'} onChange={e=>updateSettings({level:e.currentTarget.value})}>
-                {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
-              </select>
-            </label>
+            <LevelMenu compact level={s.level} onChange={level=>updateSettings({level})}/>
             <button aria-label={'Что учить · '+materialTitle(s.dailyContent)} onClick={()=>edit('setup')}><span>{materialTitle(s.dailyContent)}</span><ChevronDown size={14}/></button>
             {!loading && !empty && !complete && <span>≈ {minutes} мин</span>}
           </div>}

@@ -1,5 +1,6 @@
 // Russian labels for codes used in data and state. UI copy only — no logic.
 
+export const STUDY_TITLE = import.meta.env?.MODE === 'redesign' ? 'Практика' : 'Учиться';
 export const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
 export const LEVEL_NAMES = {

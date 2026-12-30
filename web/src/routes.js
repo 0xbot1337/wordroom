@@ -8,6 +8,8 @@
 // meta.wide    — the page wants the full width (map); the shell drops the 960 px limit.
 // meta.hideBack — no Telegram Back button on this route.
 
+import { STUDY_TITLE } from './lib/labels.js';
+
 const Today = () => import('./views/today/Today.jsx');
 const Learn = () => import('./views/learn/Learn.jsx');
 const Practice = () => import('./views/practice/Practice.jsx');
@@ -46,7 +48,7 @@ export const routes = [
   { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },
   { path: '/learn', name: 'learn', title: 'Занятие дня', load: Learn, meta: { session: true } },
   { path: '/review', name: 'review', title: 'Повторение', load: Learn, meta: { session: true } },
-  { path: '/study', name: 'study', title: 'Учиться', load: () => import('./views/study/Study.jsx') },
+  { path: '/study', name: 'study', title: STUDY_TITLE, load: () => import('./views/study/Study.jsx') },
   { path: '/practice', name: 'practice', title: 'Упражнения', load: Practice },
   {
     path: `/practice/:mode(${PRACTICE_MODES.join('|')})`,

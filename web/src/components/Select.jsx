@@ -68,7 +68,10 @@ export function typeaheadIndex(rows, prefix, from) {
  * string value. Extra props (id, aria-*, title) go to the button, so <Field> labels work.
  * Keys: ↑ ↓ Home End, Enter/Space choose, Esc close, letters jump (typeahead).
  */
-export function Select({ options, value, onChange, children, class: className, size = 'm', disabled = false, placeholder = '', ...rest }) {
+export function Select({
+  options, value, onChange, children, class: className, size = 'm', disabled = false, placeholder = '',
+  renderValue, renderOption, popupClass, minPopupWidth = 180, ...rest
+}) {
   const uid = useId();
   const listId = `sel-${uid}`;
   const rows = useMemo(() => buildRows(options, children), [options, children]);
@@ -110,14 +113,14 @@ export function Select({ options, value, onChange, children, class: className, s
     const below = vh - rect.bottom - 12;
     const above = rect.top - 12;
     const up = below < 200 && above > below;
-    const width = Math.max(rect.width, 180);
+    const width = Math.min(window.innerWidth - 16, Math.max(rect.width, minPopupWidth));
     setPos({
       left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
       width,
       maxHeight: Math.max(120, Math.min(320, up ? above : below)),
       ...(up ? { bottom: vh - rect.top + 4 } : { top: rect.bottom + 4 }),
     });
-  }, [open]);
+  }, [open, minPopupWidth]);
 
   // Dismiss on outside press, resize, or scrolling of the page behind.
   useEffect(() => {
@@ -180,7 +183,7 @@ export function Select({ options, value, onChange, children, class: className, s
             role="listbox"
             aria-label={ariaLabel}
             aria-labelledby={labelledBy}
-            class={cx('select-pop', pos.sheet && 'select-pop--sheet')}
+            class={cx('select-pop', pos.sheet && 'select-pop--sheet', popupClass)}
             style={pos.sheet ? undefined : {
               left: `${pos.left}px`,
               width: `${pos.width}px`,
@@ -197,6 +200,7 @@ export function Select({ options, value, onChange, children, class: className, s
                 key={`o${i}`}
                 id={`${listId}-${i}`}
                 role="option"
+                aria-label={renderOption ? r.label : undefined}
                 data-i={i}
                 data-value={r.value}
                 aria-selected={i === selIndex}
@@ -205,7 +209,7 @@ export function Select({ options, value, onChange, children, class: className, s
                 onMouseMove={() => { if (!r.disabled && active !== i) setActive(i); }}
                 onClick={() => choose(i)}
               >
-                <span class="select-pop__label">{r.label}</span>
+                <span class="select-pop__label">{renderOption ? renderOption(r) : r.label}</span>
                 {i === selIndex && <Check class="select-pop__check" aria-hidden="true" />}
               </div>
             )))}
@@ -234,7 +238,9 @@ export function Select({ options, value, onChange, children, class: className, s
         onKeyDown={onKeyDown}
         {...btnRest}
       >
-        <span class={cx('select__value', !selected && 'select__value--empty')}>{selected ? selected.label : (placeholder || ' ')}</span>
+        <span class={cx('select__value', !selected && 'select__value--empty')}>
+          {selected ? (renderValue ? renderValue(selected) : selected.label) : (placeholder || ' ')}
+        </span>
       </button>
       <ChevronDown class="select__chevron" aria-hidden="true" />
       {popover}

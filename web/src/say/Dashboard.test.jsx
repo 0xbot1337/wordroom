@@ -16,6 +16,7 @@ vi.mock('../views/learn/plan.js', async (original) => ({
 }));
 
 const today = dayKey();
+const studyTitle = import.meta.env.MODE === 'redesign' ? 'Практика' : 'Учиться';
 let root;
 beforeEach(async () => {
   store.__resetStore({ storage: createStorage({ memory: true }) });
@@ -56,7 +57,7 @@ describe('Say by Day preview', () => {
 
   it('keeps all five upstream hubs and the feature finder', async () => {
     await show(<Rail />);
-    expect([...root.querySelectorAll('.rail__item')].map(a => a.textContent)).toEqual(['Сегодня','Учиться','Словарь','Экзамены','Профиль']);
+    expect([...root.querySelectorAll('.rail__item')].map(a => a.textContent)).toEqual(['Сегодня',studyTitle,'Словарь','Экзамены','Профиль']);
     act(()=>root.querySelector('[data-nav="find"]').click());
     expect(findOpen.value).toBe(true);
     findOpen.value=false;
@@ -89,14 +90,52 @@ describe('Say by Day preview', () => {
     expect([...row.querySelectorAll('a.sb-section')].map(link => [
       link.getAttribute('href'), link.querySelector('h2').textContent, Boolean(link.querySelector('img[src]')),
     ])).toEqual([
-      ['#/study', 'Учиться', true],
+      ['#/study', studyTitle, true],
       ['#/library', 'Словарь', true],
       ['#/exams', 'Экзамены', true],
     ]);
     expect(row.lastElementChild.querySelector('[aria-label="Запустить таймер"]')).toBeTruthy();
     expect(row.lastElementChild.querySelector('[aria-label="Включить музыку"]')).toBeTruthy();
     expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
-    expect(root.querySelector('.sb-wrap').lastElementChild).toBe(root.querySelector('.sb-tools'));
+    expect(row.nextElementSibling).toBe(root.querySelector('.sb-tools'));
+    expect(root.querySelector('.sb-wrap').lastElementChild.tagName).toBe('FOOTER');
+    expect(root.querySelector('select')).toBeNull();
+  });
+
+  it('uses the same level list for quick changes and staged lesson settings', async () => {
+    store.updateSettings({level:'A1'});
+    await show(<Dashboard/>);
+    const choose = async (button, level) => {
+      await act(()=>button.click());
+      const list=document.getElementById(button.getAttribute('aria-controls'));
+      expect(list.classList.contains('sb-menu')).toBe(true);
+      expect(list.querySelectorAll('[role="option"]')).toHaveLength(6);
+      expect(list.querySelector('[aria-selected="true"]').dataset.value).toBe(button.dataset.value);
+      await act(()=>list.querySelector('[data-value="'+level+'"]').click());
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+    };
+    const quick=root.querySelector('.sb-quick-level [role="combobox"]');
+    await choose(quick,'B1');
+    expect(store.settings.value.level).toBe('B1');
+    for (const action of ['Отмена','Применить']) {
+      await click('Настроить');
+      const dialogLevel=document.querySelector('.sb-settings [role="combobox"]');
+      await choose(dialogLevel,'C2');
+      expect(dialogLevel.textContent).toContain('Профессиональный');
+      expect(store.settings.value.level).toBe('B1');
+      await click(action);
+      expect(quick.dataset.value).toBe(action==='Отмена'?'B1':'C2');
+    }
+  });
+
+  it('opens the timer menu and lets Escape dismiss it without choosing', async () => {
+    await show(<Dashboard/>);
+    const trigger=root.querySelector('.sb-time [role="combobox"]');
+    await act(()=>trigger.click());
+    expect(document.querySelector('.sb-menu [data-value="25"]').textContent).toBe('25 мин');
+    await act(()=>trigger.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
+    expect(document.querySelector('.sb-menu')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
   });
 
   it('keeps the activity history and dictionary search without the weekly collection table', async () => {

@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { ArrowUpRight, ChevronDown, Headphones, Pause, Play, Plus, RotateCcw, Search, SkipBack, SkipForward, SlidersHorizontal } from 'lucide-preact';
 import { focus } from '../lib/store.js';
+import { Select } from '../components/Select.jsx';
 import { dayKey, formatClock } from '../lib/date.js';
 import { href, navigate } from '../lib/router.js';
 import { HUBS } from '../shell/nav.js';
@@ -9,13 +10,13 @@ import { sessionsOn, DURATIONS } from '../views/focus/focus-logic.js';
 import * as music from '../views/focus/music.js';
 import { Icon, Numeral } from './Dials.jsx';
 import Lesson from './Lesson.jsx';
-import listening from './listening.webp';
+import practiceCover from './listening.webp';
 import dictionary from './dictionary.webp';
 import exams from './exams.webp';
 import './home.css';
 
 const covers = {
-  study: { image: listening, caption: 'Упражнения и уроки' },
+  study: { image: practiceCover, caption: 'Упражнения и уроки' },
   words: { image: dictionary, caption: 'Слова и выражения' },
   exams: { image: exams, caption: 'Подготовка и тесты' },
 };
@@ -41,9 +42,14 @@ function Focus({today}){
   const round=sessionsOn(focus.value.days,today)+1;
   return <section class="sb-panel sb-focus">
     <div class="sb-head"><h2>Режим фокуса</h2><Icon extra="sb-white" icon={RotateCcw} label="Сбросить таймер" onClick={()=>resetTimer()}/></div>
-    <div class="sb-count"><label class="sb-time"><Numeral value={formatClock(clock.remaining)}/><small>Таймер <ChevronDown size={16}/></small>
-      <select aria-label="Длительность таймера" value={clock.total/60} onChange={e=>setDuration(Number(e.currentTarget.value))}>{[...new Set([...DURATIONS,clock.total/60])].sort((a,b)=>a-b).map(m=><option key={m} value={m}>{m} мин</option>)}</select>
-    </label><div class="sb-round"><Numeral value={String(round).padStart(2,'0')}/><small>Сессия</small></div></div>
+    <div class="sb-count">
+      <Select class="sb-time" popupClass="sb-menu" aria-label="Длительность таймера"
+        value={clock.total/60} onChange={minutes=>setDuration(Number(minutes))}
+        renderValue={()=><><Numeral value={formatClock(clock.remaining)}/><small>Таймер <ChevronDown size={16}/></small></>}>
+        {[...new Set([...DURATIONS,clock.total/60])].sort((a,b)=>a-b).map(m=><option key={m} value={m}>{m} мин</option>)}
+      </Select>
+      <div class="sb-round"><Numeral value={String(round).padStart(2,'0')}/><small>Сессия</small></div>
+    </div>
     <div class="sb-clock"><Headphones size={24}/><div><Icon extra="sb-white" icon={clock.running?Pause:Play} label={clock.running?'Пауза таймера':'Запустить таймер'} onClick={toggleTimer}/></div></div>
     <div class="sb-tail"><div class="sb-song"><small>Музыка</small>{track.title}</div>
       <div class="sb-transport">
@@ -83,8 +89,8 @@ export default function Dashboard(){
         {sections.map(hub=><SectionCard key={hub.id} hub={hub}/>)}
         <Focus today={today}/>
       </div>
-      <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/path">Мой маршрут</a><a href="#/sources">Источники</a></footer>
       <DashboardTools/>
+      <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/path">Мой маршрут</a><a href="#/sources">Источники</a></footer>
     </div>
   </div>;
 }
