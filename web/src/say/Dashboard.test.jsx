@@ -5,7 +5,8 @@ import { dayKey, addDays, parseDay } from '../lib/date.js';
 import { createStorage } from '../lib/storage.js';
 import * as store from '../lib/store.js';
 import { draftForToday } from '../study/checkpoint.js';
-import { Rail, TabBar } from '../shell/Chrome.jsx';
+import { Rail, TabBar, TopBar } from '../shell/Chrome.jsx';
+import { route } from '../lib/router.js';
 import { findOpen } from '../lib/ui.js';
 import Dashboard from './Dashboard.jsx';
 import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
@@ -55,7 +56,8 @@ describe('Say by Day preview', () => {
     expect(root.querySelector('.sb-activity').getAttribute('href')).toBe('#/stats');
   });
 
-  it('keeps all five upstream hubs and the feature finder', async () => {
+  it('keeps the five hubs and the feature finder in the side rail', async () => {
+    store.updateSettings({look:{layout:'side'}});
     await show(<Rail />);
     expect([...root.querySelectorAll('.rail__item')].map(a => a.textContent)).toEqual(['Сегодня',studyTitle,'Словарь','Экзамены','Профиль']);
     act(()=>root.querySelector('[data-nav="find"]').click());
@@ -63,7 +65,37 @@ describe('Say by Day preview', () => {
     findOpen.value=false;
   });
 
+  it('puts the profile sections above the cards and the avatar after the language on the preview home only', async () => {
+    store.updateSettings({look:{layout:'top'}});
+    const original=route.peek();
+    try {
+      route.value={...original,path:'/',name:'today'};
+      await show(<><Rail/><TopBar/></>);
+      const shortcuts=()=>[...root.querySelectorAll('.sd-shortcut')].map(a=>[a.textContent,a.getAttribute('href')]);
+      if (import.meta.env.MODE === 'redesign') {
+        expect(shortcuts()).toEqual([
+          ['Статистика','#/stats'], ['Настройки','#/settings'], ['Оформление','#/settings/look'],
+          ['Тест уровня','#/placement'], ['Подписка','#/plus'], ['Гайд','#/guide'], ['Источники','#/sources'],
+        ]);
+        expect(root.querySelector('.rail__nav')).toBeNull();
+        const avatar=root.querySelector('[data-nav="course"] + [data-nav="profile"]');
+        expect(avatar.getAttribute('href')).toBe('#/account');
+        expect(avatar.getAttribute('aria-label')).toBe('Профиль');
+        expect(avatar.textContent).toBe('');
+        expect(avatar.querySelector('.sd-guest')).toBeTruthy();
+        await act(()=>{ store.auth.value={ user:{ name:'Анна', avatar:'set:book' } }; });
+        expect(avatar.querySelector('.avatar__art')).toBeTruthy();
+        await act(()=>{route.value={...original,path:'/study',name:'study'};});
+      }
+      expect(shortcuts()).toHaveLength(0);
+      expect(root.querySelectorAll('.rail__item')).toHaveLength(5);
+    } finally {
+      await act(()=>{route.value=original;});
+    }
+  });
+
   it('opens the profile from both menus and keeps the learner’s own avatar', async () => {
+    store.updateSettings({look:{layout:'side'}});
     await show(<><Rail/><TabBar/></>);
     const profiles = root.querySelectorAll('a[data-nav="profile"]');
     expect(profiles).toHaveLength(2);

@@ -93,8 +93,38 @@ function Tools({ focusColumn }) {
   );
 }
 
+/** The dashboard cards already link to the study, dictionary and exam hubs. */
+function HomeHeader({ focusColumn = false, bar }) {
+  const profile = currentHubs().find(hub => hub.id === 'profile');
+  return (
+    <header class={cx(bar, 'sd-home-header')}>
+      <div class="sd-home-inner">
+        <a class="sd-home-brand" href={href('/')} data-nav="today" aria-label={brand + ' — на главную'}>
+          <PreviewBrand />
+        </a>
+        <nav class="sd-shortcuts" aria-label="Разделы профиля">
+          {profile.items.filter(item => item.name !== 'account').map(item => (
+            <SectionLink key={item.name} item={item} path="/" class="sd-shortcut" />
+          ))}
+        </nav>
+        <div class="sd-home-tools">
+          <Tools focusColumn={focusColumn} />
+          <CourseSwitch small />
+          <a class="sd-profile" href={href(profile.path)} data-nav="profile" aria-label={profile.label}
+            title={profile.label} onMouseEnter={preload(profile)} onFocus={preload(profile)}>
+            <HubIcon hub={profile} />
+          </a>
+        </div>
+      </div>
+    </header>
+  );
+}
+
 export function Rail({ focusColumn = false }) {
   const path = route.value.path;
+  if (preview && path === '/' && settings.value.look?.layout === 'top') {
+    return <HomeHeader bar="rail" focusColumn={focusColumn} />;
+  }
   return (
     <div class="rail">
       <div class="rail__inner">
@@ -148,6 +178,9 @@ export function SectionNav() {
 
 export function TopBar() {
   const r = route.value;
+  if (preview && r.path === '/') {
+    return settings.value.look?.layout === 'top' ? null : <HomeHeader bar="topbar" />;
+  }
   const title = pageTitle.value ?? (r.name === 'today' ? brand : r.def?.title ?? brand);
   return (
     <header class="topbar">

@@ -25,7 +25,7 @@ const sections = HUBS.filter(hub => covers[hub.id]);
 function SectionCard({ hub }) {
   const { image, caption } = covers[hub.id];
   const Glyph = hub.icon;
-  return <a class="sb-panel sb-section" href={href(hub.path)} aria-label={hub.label}>
+  return <a class="sb-panel sb-section" href={href(hub.path)} aria-label={hub.label} data-nav={hub.id}>
     <img class="sb-cover" src={image} alt="" width="1024" height="1536"/>
     <div class="sb-caption">
       <span class="sb-tile"><Glyph size={24} strokeWidth={1.7} aria-hidden="true"/></span>
