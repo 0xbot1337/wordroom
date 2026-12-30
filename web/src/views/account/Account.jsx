@@ -15,6 +15,7 @@ import { Cabinet, ProfileSections } from './Cabinet.jsx';
 import { LocalOnly } from './LocalOnly.jsx';
 import { TelegramSignIn } from './TelegramSignIn.jsx';
 import { VerifyEmail } from './VerifyEmail.jsx';
+import { PreviewProfile } from '../../say/PreviewProfile.jsx';
 import './account.css';
 
 export function resetTokenOf(route, query = {}) {
@@ -58,6 +59,7 @@ export default function Account({ route, query = {} }) {
   const verifyToken = route?.path === '/verify' && query.token ? String(query.token) : null;
   const signedIn = isSignedIn.value;
   const server = serverAvailable.value;
+  const showPreview = import.meta.env.MODE === 'redesign' && server === false && !signedIn && !verifyToken && !token;
   const [retrying, setRetrying] = useState(false);
   useDocumentTitle(verifyToken ? 'Подтверждение почты' : 'Профиль');
   useEffect(() => { if (!signedIn) detectServer(); }, [signedIn]);
@@ -97,9 +99,10 @@ export default function Account({ route, query = {} }) {
       <header class="page-head">
         <div class="page-head__text">
           <h1>{verifyToken ? 'Почта' : token && !signedIn ? 'Новый пароль' : 'Профиль'}</h1>
-          {lead && <p class="page-head__lead">{lead}</p>}
+          {lead && !showPreview && <p class="page-head__lead">{lead}</p>}
         </div>
       </header>
+      {showPreview && <PreviewProfile />}
       {!signedIn && !verifyToken && !token && <ProfileSections />}
       {body}
     </div>

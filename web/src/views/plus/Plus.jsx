@@ -293,6 +293,20 @@ function Content({ data, signedIn }) {
 export default function Plus() {
   const { data, error, slow, reload } = useAsync(loadPlans, []);
   const account = user.value?.id;
+  if (import.meta.env.MODE === 'redesign' && error?.code === 'no_server') {
+    return (
+      <div class="page plus-page">
+        <header class="page-head"><h1>Подписка</h1></header>
+        <section class="sd-demo" aria-labelledby="sd-plus-heading">
+          <div>
+            <h2 id="sd-plus-heading">Все занятия доступны без подписки</h2>
+            <p>В тестовой версии оформление и оплата подписки отключены.</p>
+          </div>
+          <a class="sd-login" href="#/">К занятиям</a>
+        </section>
+      </div>
+    );
+  }
   return (
     <div class="page plus-page">
       <header class="page-head">

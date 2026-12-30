@@ -9,6 +9,7 @@ import { Rail, TabBar, TopBar } from '../shell/Chrome.jsx';
 import { route } from '../lib/router.js';
 import { findOpen } from '../lib/ui.js';
 import Dashboard from './Dashboard.jsx';
+import { PreviewProfile, previewProfile } from './PreviewProfile.jsx';
 import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
 vi.mock('../views/learn/plan.js', async (original) => ({
@@ -65,7 +66,7 @@ describe('Say by Day preview', () => {
     findOpen.value=false;
   });
 
-  it('puts the profile sections above the cards and the avatar after the language on the preview home only', async () => {
+  it('puts Plus last and swaps the login link for a profile avatar on the preview home only', async () => {
     store.updateSettings({look:{layout:'top'}});
     const original=route.peek();
     try {
@@ -75,23 +76,47 @@ describe('Say by Day preview', () => {
       if (import.meta.env.MODE === 'redesign') {
         expect(shortcuts()).toEqual([
           ['Статистика','#/stats'], ['Настройки','#/settings'], ['Оформление','#/settings/look'],
-          ['Тест уровня','#/placement'], ['Подписка','#/plus'], ['Гайд','#/guide'], ['Источники','#/sources'],
+          ['Тест уровня','#/placement'], ['Гайд','#/guide'], ['Источники','#/sources'], ['Подписка','#/plus'],
         ]);
         expect(root.querySelector('.sd-shortcut svg')).toBeNull();
         expect(root.querySelector('.rail__nav')).toBeNull();
-        const avatar=root.querySelector('[data-nav="course"] + [data-nav="profile"]');
-        expect(avatar.getAttribute('href')).toBe('#/account');
-        expect(avatar.getAttribute('aria-label')).toBe('Профиль');
-        expect(avatar.textContent).toBe('');
-        expect(avatar.querySelector('.sd-guest')).toBeTruthy();
+        const account=()=>root.querySelector('[data-nav="course"] + [data-nav="profile"]');
+        expect(root.querySelector('.sd-shortcuts > :last-child').dataset.nav).toBe('plus');
+        expect(account().getAttribute('href')).toBe('#/account');
+        expect(account().textContent).toBe('Войти');
+        expect(account().querySelector('.avatar')).toBeNull();
         await act(()=>{ store.auth.value={ user:{ name:'Анна', avatar:'set:book' } }; });
-        expect(avatar.querySelector('.avatar__art')).toBeTruthy();
+        expect(account().getAttribute('aria-label')).toBe('Профиль');
+        expect(account().getAttribute('href')).toBe('#/account');
+        expect(account().textContent).toBe('');
+        expect(account().querySelector('.avatar__art')).toBeTruthy();
+        await act(()=>{ store.auth.value=null; });
+        expect(account().textContent).toBe('Войти');
+        expect(account().getAttribute('aria-label')).toBeNull();
         await act(()=>{route.value={...original,path:'/study',name:'study'};});
       }
       expect(shortcuts()).toHaveLength(0);
       expect(root.querySelectorAll('.rail__item')).toHaveLength(5);
     } finally {
       await act(()=>{route.value=original;});
+    }
+  });
+
+  it.runIf(import.meta.env.MODE === 'redesign')('previews the avatar without signing in or changing progress', async () => {
+    const saved = route.peek();
+    const progress = store.progress.peek();
+    try {
+      await show(<PreviewProfile/>);
+      await click('Войти в демопрофиль');
+      expect(previewProfile.value).toBe(true);
+      expect(store.isSignedIn.value).toBe(false);
+      expect(store.progress.peek()).toBe(progress);
+      await click('Выйти из демопрофиля');
+      expect(previewProfile.value).toBe(false);
+      expect(store.auth.value).toBeNull();
+    } finally {
+      previewProfile.value = false;
+      route.value = saved;
     }
   });
 

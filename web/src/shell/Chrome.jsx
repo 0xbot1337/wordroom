@@ -13,6 +13,7 @@ import { CourseSwitch } from './CourseSwitch.jsx';
 import { HUBS, GERMAN_HUBS, itemActive, hubActive, hubOf } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
 import { PreviewBrand, ThemeSwitch } from '../say/Header.jsx';
+import { previewProfile } from '../say/PreviewProfile.jsx';
 import { StatusBadge } from './Status.jsx';
 
 const preview = import.meta.env.MODE === 'redesign';
@@ -96,6 +97,9 @@ function Tools({ focusColumn }) {
 /** The dashboard cards already link to the study, dictionary and exam hubs. */
 function HomeHeader({ focusColumn = false, bar }) {
   const profile = currentHubs().find(hub => hub.id === 'profile');
+  const showAvatar = Boolean(user.value) || previewProfile.value;
+  const shortcuts = profile.items.filter(item => item.name !== 'account')
+    .sort((a, b) => Number(a.name === 'plus') - Number(b.name === 'plus'));
   return (
     <header class={cx(bar, 'sd-home-header')}>
       <div class="sd-home-inner">
@@ -103,16 +107,18 @@ function HomeHeader({ focusColumn = false, bar }) {
           <PreviewBrand />
         </a>
         <nav class="sd-shortcuts" aria-label="Разделы профиля">
-          {profile.items.filter(item => item.name !== 'account').map(item => (
+          {shortcuts.map(item => (
             <SectionLink key={item.name} item={item} path="/" class="sd-shortcut" textOnly />
           ))}
         </nav>
         <div class="sd-home-tools">
           <Tools focusColumn={focusColumn} />
           <CourseSwitch small />
-          <a class="sd-profile" href={href(profile.path)} data-nav="profile" aria-label={profile.label}
-            title={profile.label} onMouseEnter={preload(profile)} onFocus={preload(profile)}>
-            <HubIcon hub={profile} />
+          <a class={showAvatar ? 'sd-profile' : 'sd-login'} href={href(profile.path)} data-nav="profile"
+            aria-label={showAvatar ? profile.label : undefined}
+            title={showAvatar ? (user.value ? profile.label : 'Демопрофиль') : undefined}
+            onMouseEnter={preload(profile)} onFocus={preload(profile)}>
+            {showAvatar ? <HubIcon hub={profile} /> : 'Войти'}
           </a>
         </div>
       </div>
