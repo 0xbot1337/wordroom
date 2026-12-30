@@ -78,6 +78,27 @@ describe('Say by Day preview', () => {
     }
   });
 
+  it('puts the daily plan before three illustrated hub links and the working focus controls', async () => {
+    await show(<Dashboard/>);
+    const plan = root.querySelector('.sb-plan');
+    expect(plan.querySelector('img')).toBeNull();
+    expect(plan.querySelector('progress')).toBeTruthy();
+    const row = root.querySelector('.sb-panels');
+    expect(plan.nextElementSibling).toBe(row);
+    expect(row.children).toHaveLength(4);
+    expect([...row.querySelectorAll('a.sb-section')].map(link => [
+      link.getAttribute('href'), link.querySelector('h2').textContent, Boolean(link.querySelector('img[src]')),
+    ])).toEqual([
+      ['#/study', 'Учиться', true],
+      ['#/library', 'Словарь', true],
+      ['#/exams', 'Экзамены', true],
+    ]);
+    expect(row.lastElementChild.querySelector('[aria-label="Запустить таймер"]')).toBeTruthy();
+    expect(row.lastElementChild.querySelector('[aria-label="Включить музыку"]')).toBeTruthy();
+    expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
+    expect(root.querySelector('.sb-wrap').lastElementChild).toBe(root.querySelector('.sb-tools'));
+  });
+
   it('keeps the activity history and dictionary search without the weekly collection table', async () => {
     await show(<Dashboard/>);
     expect(root.querySelectorAll('.sb-dot')).toHaveLength(28);

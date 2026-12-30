@@ -129,39 +129,43 @@ export default function Lesson({today}) {
   const label=draft?'Изменить план':'Настроить';
   const message=loading?'Подбираем слова…':error&&empty?'Материалы не загрузились':
     empty?(dailyNew?'Смени подборку':'Нет заданий'):complete?'План выполнен':draft && goal.done===goal.total?'Закрепляем слова':'слов и фраз';
+  const percent = Math.round(ratio*100);
   return <>
-    <section class="sb-panel sb-plan">
-      <div class="sb-head">
-        <h2>План на сегодня</h2>
-        <button class="sb-icon sb-white" data-feature="lesson-size" aria-haspopup="dialog" aria-label={draft?label:'Настроить занятие'} title={label}
-          onClick={()=>edit('setup')}><SlidersHorizontal size={21}/><span class="visually-hidden">{label}</span></button>
+    <section class="sb-plan" aria-labelledby="sb-plan-title">
+      <div class="sb-setup">
+        <h2 id="sb-plan-title">План на сегодня</h2>
+        {draft ? <div class="sb-presets">
+          <span class="visually-hidden">Пройдено {goal.done} из {goal.total}</span>
+          {parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
+        </div> :
+          <div class="sb-presets">
+            <label data-feature="today-level">{s.level||'A1'}<ChevronDown size={14}/>
+              <select aria-label="Уровень английского" value={s.level||'A1'} onChange={e=>updateSettings({level:e.currentTarget.value})}>
+                {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
+              </select>
+            </label>
+            <button aria-label={'Что учить · '+materialTitle(s.dailyContent)} onClick={()=>edit('setup')}><span>{materialTitle(s.dailyContent)}</span><ChevronDown size={14}/></button>
+            {!loading && !empty && !complete && <span>≈ {minutes} мин</span>}
+          </div>}
+        <div class="sb-actions">
+          {error&&empty ? <button class="sb-dark" onClick={state.reload}>Загрузить заново</button>
+            : empty ? <button class="sb-dark" onClick={()=>edit('setup')}>Что учить</button>
+            : <a class="sb-dark sd-start" href={complete?'#/learn?more='+EXTRA_NEW:'#/learn'}>{complete?'Ещё '+EXTRA_NEW+' слов':draft||goal.started?'Продолжить':'Начать занятие'}</a>}
+          <button class="sb-icon sb-white" data-feature="lesson-size" aria-haspopup="dialog" aria-label={draft?label:'Настроить занятие'} title={label}
+            onClick={()=>edit('setup')}><SlidersHorizontal size={21}/><span class="visually-hidden">{label}</span></button>
+        </div>
       </div>
-      {draft ? <div class="sb-presets">
-        <span class="visually-hidden">Пройдено {goal.done} из {goal.total}</span>
-        {parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
-      </div> :
-        <div class="sb-presets">
-          <label data-feature="today-level">{s.level||'A1'}<ChevronDown size={13}/>
-            <select aria-label="Уровень английского" value={s.level||'A1'} onChange={e=>updateSettings({level:e.currentTarget.value})}>
-              {LEVELS.map(l=><option key={l} value={l}>{l} · {LEVEL_NAMES[l]}</option>)}
-            </select>
-          </label>
-          {!loading && !empty && !complete && <span>≈ {minutes} мин</span>}
-          <button aria-label={'Что учить · '+materialTitle(s.dailyContent)} onClick={()=>edit('setup')}><span>{materialTitle(s.dailyContent)}</span><ChevronDown size={13}/></button>
-        </div>}
-      <div class="sb-count" aria-live="polite">
-        <div><Numeral value={goal.done}/><span>из {goal.total}<small>{message}</small></span></div>
+      <div class="sb-goal" aria-live="polite">
+        <div class="sb-count">
+          <Numeral value={goal.done}/><span>из {goal.total}<small>{message}</small></span>
+          <strong>{percent}%</strong>
+        </div>
+        <progress aria-label="Выполнено за сегодня" value={ratio} max="1">{percent}%</progress>
         <div class="sb-counts"><span>Новые · {newCount}</span><span>{!draft && !complete && due>0 ?
           <a class="sd-review" href={'#/review?n='+due} aria-label="Только повторение">Повтор · {reviewCount}</a> :
           <>Повтор · {reviewCount}</>}</span></div>
       </div>
       <Activity today={today} d={d} log={log} items={items}/>
-      <div class="sb-tail">
-        <div><Numeral value={Math.round(ratio*100)}/>%</div>
-        {error&&empty ? <button class="sb-dark" onClick={state.reload}>Загрузить заново</button>
-          : empty ? <button class="sb-dark" onClick={()=>edit('setup')}>Что учить</button>
-          : <a class="sb-dark sd-start" href={complete?'#/learn?more='+EXTRA_NEW:'#/learn'}>{complete?'Ещё '+EXTRA_NEW+' слов':draft||goal.started?'Продолжить':'Начать занятие'}</a>}
-      </div>
     </section>
     {editor && <EditLesson close={()=>edit('')} draft={draft}/>}
   </>;

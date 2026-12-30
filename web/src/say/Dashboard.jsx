@@ -1,76 +1,39 @@
 import { useState, useEffect } from 'preact/hooks';
-import { AudioLines, ChevronDown, Headphones, Layers, ListChecks, MessageSquare, Pause, PencilLine, Play, Plus, RotateCcw, Search, SkipBack, SkipForward, SlidersHorizontal, Star, Volume2 } from 'lucide-preact';
-import { settings, focus, getItem } from '../lib/store.js';
-import { toggleFavorite } from '../lib/study.js';
-import { getColloc, getLevel } from '../lib/data.js';
-import { collocRows } from '../study/adapters.js';
-import { useAsync } from '../lib/hooks.js';
+import { ArrowUpRight, ChevronDown, Headphones, Pause, Play, Plus, RotateCcw, Search, SkipBack, SkipForward, SlidersHorizontal } from 'lucide-preact';
+import { focus } from '../lib/store.js';
 import { dayKey, formatClock } from '../lib/date.js';
-import { navigate } from '../lib/router.js';
-import { toastError } from '../lib/toast.js';
-import { play, playingKey, stop } from '../lib/speech.js';
-import { LEVELS } from '../lib/labels.js';
-import { COUNTS } from '../views/practice/deck.js';
+import { href, navigate } from '../lib/router.js';
+import { HUBS } from '../shell/nav.js';
 import { toggleTimer, timer, resetTimer, setDuration, syncIdleDuration } from '../views/focus/timer.js';
 import { sessionsOn, DURATIONS } from '../views/focus/focus-logic.js';
 import * as music from '../views/focus/music.js';
 import { Icon, Numeral } from './Dials.jsx';
 import Lesson from './Lesson.jsx';
-import portrait from './listening.webp';
+import listening from './listening.webp';
+import dictionary from './dictionary.webp';
+import exams from './exams.webp';
 import './home.css';
 
-const modes = [
-  ['Карточки','cards',Layers],['Тест','quiz',ListChecks],
-  ['Правописание','spelling',PencilLine],['Предложения','sentences',MessageSquare],
-];
-function sound(id,text){
-  if(playingKey.value===id) return stop();
-  play({id,text,onError:()=>toastError('Не удалось воспроизвести. Проверь голос в настройках.')});
-}
-const fallback={id:'c:take-your-time',en:'take your time',ru:'не торопись',ex:'Take your time. I can wait.',exRu:'Не спеши. Я подожду.'};
-function Phrase({day}){
-  const state=useAsync(async()=>collocRows(await getColloc()).rows.filter(p=>p.en.length<=18&&p.ru?.length<=30&&p.ex?.length<=41&&p.exRu?.length<=43),[]);
-  const rows=state.data||[];
-  const p=rows[day%rows.length]||fallback;
-  const saved=getItem('colloc',p.id)?.fav;
-  const active=playingKey.value===p.id;
-  return <section class="sb-panel sb-phrase">
-    <img class="sb-cover" src={portrait} alt="" fetchpriority="high"/>
-    <button class="sb-audio" onClick={()=>sound(p.id,p.en)} aria-label={active?'Остановить озвучку':'Прослушать фразу'}>
-      <span class="sb-wave"><AudioLines/></span><span>Фраза дня<small>{active?'Слушаем…':'Прослушать'}</small></span>
-      <span class="sb-icon sb-white">{active?<Pause/>:<Play fill="currentColor"/>}</span>
-    </button>
-    <div class="sb-example"><div><h2 lang="en">{p.en}</h2>
-      <Icon icon={Star} label={saved?'Убрать из избранного':'В избранное'} aria-pressed={!!saved} onClick={()=>toggleFavorite('colloc',p.id)}/></div>
-      <p>{p.ru}</p><hr/><p lang="en">{p.ex}</p><p>{p.exRu}</p>
+const covers = {
+  study: { image: listening, caption: 'Упражнения и уроки' },
+  words: { image: dictionary, caption: 'Слова и выражения' },
+  exams: { image: exams, caption: 'Подготовка и тесты' },
+};
+const sections = HUBS.filter(hub => covers[hub.id]);
+
+function SectionCard({ hub }) {
+  const { image, caption } = covers[hub.id];
+  const Glyph = hub.icon;
+  return <a class="sb-panel sb-section" href={href(hub.path)} aria-label={hub.label}>
+    <img class="sb-cover" src={image} alt="" width="1024" height="1536"/>
+    <div class="sb-caption">
+      <span class="sb-tile"><Glyph size={24} strokeWidth={1.7} aria-hidden="true"/></span>
+      <div><h2>{hub.label}</h2><small>{caption}</small></div>
+      <span class="sb-icon sb-white"><ArrowUpRight size={21} aria-hidden="true"/></span>
     </div>
-  </section>;
+  </a>;
 }
-function Practice({day}){
-  const [mode,set]=useState(0);
-  const [override,pick]=useState(null);
-  const level=override||settings.value.level||'A1';
-  const [size,setSize]=useState(10);
-  const state=useAsync(async()=> (await getLevel(level)).words.filter(w=>w.en?.length>=3&&w.en.length<10),[level]);
-  const pool=state.data||[];
-  const word=pool[day%pool.length];
-  const [name,type,Glyph]=modes[mode];
-  return <section class="sb-panel sb-practice">
-    <div class="sb-head"><h2>Практика</h2><label class="sb-select">{level}<ChevronDown size={17}/><select aria-label="Уровень практики" value={level} onChange={e=>pick(e.currentTarget.value)}>{LEVELS.map(l=><option key={l}>{l}</option>)}</select></label></div>
-    <div class="sb-count"><div><Numeral value={mode+1}/><span>из 4<small>Режим практики</small></span></div></div>
-    <div class="sb-orbit">
-      {modes.map(([caption,key,ic],i)=><Icon key={key} icon={ic} label={caption} aria-pressed={mode===i} onClick={()=>set(i)}/>)}
-      {word?<button class="sb-word" aria-label={'Прослушать '+word.en} onClick={()=>sound(word.id,word.en)}><span lang="en">{word.en}</span><Volume2 size={19}/></button>:<button class="sb-word" onClick={state.reload}>{state.error?'Повторить':'…'}</button>}
-    </div>
-    <label class="sb-mode"><span>{name}<small>{level} · {size} слов</small></span><ChevronDown size={17}/>
-      <select aria-label="Слов в быстрой практике" value={size} onChange={e=>setSize(Number(e.currentTarget.value))}>
-        {COUNTS.map(n=><option key={n} value={n}>{n} слов</option>)}
-      </select>
-    </label>
-    <div class="sb-tail"><div class="sb-indicators"><Glyph size={18}/>{modes.map((m,i)=><i key={m[1]} class={mode===i?'on':''}/>)}</div>
-      <a class="sb-dark" href={'#/practice/'+type+'?c=words&scope='+level+'&n='+size+'&list=all&pool=all&tag=&type=choice&order=shuffle'}>Открыть</a></div>
-  </section>;
-}
+
 function Focus({today}){
   useEffect(()=>{syncIdleDuration();},[]);
   const clock=timer.value, track=music.currentTrack(), player=music.player.value;
@@ -110,17 +73,18 @@ function DashboardTools() {
 
 export default function Dashboard(){
   const [today,setToday]=useState(()=>dayKey());
-  useEffect(()=>{const id=setInterval(()=>setToday(dayKey()),30000);return ()=>{clearInterval(id);stop();};},[]);
+  useEffect(()=>{const id=setInterval(()=>setToday(dayKey()),30000);return ()=>clearInterval(id);},[]);
 
-  const day=Math.floor(Date.parse(today)/86400000);
   return <div class="sb-page">
     <div class="sb-wrap">
       <h1 class="sb-hidden">Сегодня · Say by Day</h1>
+      <Lesson today={today}/>
       <div class="sb-panels">
-        <Lesson today={today}/><Phrase day={day}/><Practice day={day}/><Focus today={today}/>
+        {sections.map(hub=><SectionCard key={hub.id} hub={hub}/>)}
+        <Focus today={today}/>
       </div>
-      <DashboardTools/>
       <footer><span>Say by Day · Тестовая версия</span><a href="#/plan">Подробный план</a><a href="#/path">Мой маршрут</a><a href="#/sources">Источники</a></footer>
+      <DashboardTools/>
     </div>
   </div>;
 }
