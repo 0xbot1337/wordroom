@@ -77,6 +77,7 @@ describe('Say by Day preview', () => {
           ['Статистика','#/stats'], ['Настройки','#/settings'], ['Оформление','#/settings/look'],
           ['Тест уровня','#/placement'], ['Подписка','#/plus'], ['Гайд','#/guide'], ['Источники','#/sources'],
         ]);
+        expect(root.querySelector('.sd-shortcut svg')).toBeNull();
         expect(root.querySelector('.rail__nav')).toBeNull();
         const avatar=root.querySelector('[data-nav="course"] + [data-nav="profile"]');
         expect(avatar.getAttribute('href')).toBe('#/account');

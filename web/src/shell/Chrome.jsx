@@ -46,7 +46,7 @@ function HubLink({ hub, path, class: className, labelClass }) {
   );
 }
 
-const SectionLink = ({ item, path, class: className }) => (
+const SectionLink = ({ item, path, class: className, textOnly = false }) => (
   <a
     class={className}
     href={href(item.path)}
@@ -55,7 +55,7 @@ const SectionLink = ({ item, path, class: className }) => (
     onMouseEnter={preload(item)}
     onFocus={preload(item)}
   >
-    <item.icon aria-hidden="true" />
+    {!textOnly && <item.icon aria-hidden="true" />}
     <span>{item.label}</span>
   </a>
 );
@@ -104,7 +104,7 @@ function HomeHeader({ focusColumn = false, bar }) {
         </a>
         <nav class="sd-shortcuts" aria-label="Разделы профиля">
           {profile.items.filter(item => item.name !== 'account').map(item => (
-            <SectionLink key={item.name} item={item} path="/" class="sd-shortcut" />
+            <SectionLink key={item.name} item={item} path="/" class="sd-shortcut" textOnly />
           ))}
         </nav>
         <div class="sd-home-tools">
