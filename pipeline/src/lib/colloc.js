@@ -345,11 +345,12 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
   // Append editorial phrases after the corpus cap to preserve previously learned ids.
   const lemmas = new Map(entries.map(e => [e.en.toLowerCase(), e]));
   const included = new Set(rows.map(r => r.en.toLowerCase()));
+  const unknown = [];
   for (const [level, en, ru, ex, exRu, pattern, head] of [...readRows('pairs', 7), ...readRows('idioms', 7)]) {
     const k = en.toLowerCase();
     if (included.has(k)) continue;
     const word = lemmas.get(head.toLowerCase());
-    if (!word) throw new Error('Unknown phrase head ' + head + ' for ' + en);
+    if (!word) { unknown.push(`${head} (${en})`); continue; }
     let id = lockSec[k];
     if (!id) {
       id = 'c:' + slug(k);
@@ -364,6 +365,7 @@ export async function buildColloc({ entries, en, corpus, lemmaForms, lemmatizati
       parts: [...new Set([word.id, ...parts])], d, src: ['wordroom'], def: '' });
     included.add(k);
   }
+  if (unknown.length) throw new Error('Unknown phrase heads: ' + unknown.join(', '));
   rows.sort((x, y) => x.d - y.d || y.n - x.n || (x.en < y.en ? -1 : 1));
   // ---------- requests ----------
   const ranked = noRu.map((c) => ({ c, pr: c.head.d + (c.src.includes('tatoeba') ? 0 : 2) - score(c) * 0.05 })).sort((x, y) => x.pr - y.pr);

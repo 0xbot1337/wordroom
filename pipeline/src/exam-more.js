@@ -2,7 +2,7 @@
 // Only changes that are certainly wrong (or certainly the only right form) are used; every rule names its reason.
 //   node pipeline/src/exam-more.js     writes content/exams/ct/bank/{a6,a7-a8,b1-b3,b9-b18}--more.json
 // Run it after the dictionary build, then build again: exams.js adds these files to their topics.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOPICS } from './exam-bank.js';
@@ -212,14 +212,16 @@ export function build(log = console.log) {
   const TITLES = { a6: 'Формы глагола', 'a7-a8': 'Предлоги и формы глагола', 'b1-b3': 'Слова со своим предлогом', 'b9-b18': 'Лишнее слово в предложении' };
   for (const [topic, items] of Object.entries(pool)) {
     const bank = read(join(BANK, `${topic}.json`));
-    const seen = new Set(bank.sets.flatMap((s) => s.items.map((it) => (it.parts?.join(' ') ?? it.q).toLowerCase())));
+    // Sets made earlier stay as they are: results and mistakes of learners are kept by the ids of their tasks.
+    const old = existsSync(join(BANK, `${topic}--more.json`)) ? read(join(BANK, `${topic}--more.json`)).sets : [];
+    const seen = new Set([...bank.sets, ...old].flatMap((s) => s.items.map((it) => (it.parts?.join(' ') ?? it.q).toLowerCase())));
     const have = bank.sets.reduce((n, s) => n + s.items.length, 0);
-    const need = Math.ceil((have * (TIMES - 1)) / PER_SET) * PER_SET;
+    const need = Math.max(0, Math.ceil((have * (TIMES - 1)) / PER_SET) * PER_SET - old.length * PER_SET);
     const fresh = items.filter((it) => { const k = (it.parts?.join(' ') || it.q).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
     const picked = balanced(fresh, need);
-    const number = bank.sets.length, sets = [];
+    const number = bank.sets.length, sets = old.map((x, i) => ({ ...x, title: `Как на ЦТ ${number + i + 1} · ${TITLES[topic]}` }));
     for (let k = 0; k + PER_SET <= picked.length; k += PER_SET) {
-      const n = k / PER_SET + 1, id = `exam-more-${n}`;
+      const n = old.length + k / PER_SET + 1, id = `exam-more-${n}`;
       sets.push({
         id, title: `Как на ЦТ ${number + n} · ${TITLES[topic]}`, exam: true, instruction: TOPICS[topic].instruction,
         items: picked.slice(k, k + PER_SET).map(({ kind, right, wrong, type, q, ...it }, i) => {
