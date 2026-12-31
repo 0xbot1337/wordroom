@@ -175,6 +175,8 @@ describe('Say by Day preview', () => {
       ['#/library', 'Словарь', true],
       ['#/exams', 'Экзамены', true],
     ]);
+    expect(row.querySelector('.sb-caption .sb-tile')).toBeNull();
+    expect(row.querySelectorAll('.sb-caption .sb-white svg')).toHaveLength(3);
     expect(row.lastElementChild.querySelector('[aria-label="Запустить таймер"]')).toBeTruthy();
     expect(row.lastElementChild.querySelector('[aria-label="Включить музыку"]')).toBeTruthy();
     expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
