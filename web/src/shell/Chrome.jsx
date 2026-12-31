@@ -13,7 +13,7 @@ import { Avatar } from '../components/Avatar.jsx';
 import { CourseSwitch } from './CourseSwitch.jsx';
 import { HUBS, GERMAN_HUBS, itemActive, hubActive, hubOf } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
-import { PreviewBrand, ThemeSwitch } from '../say/Header.jsx';
+import { HeaderFocus, PreviewBrand, ThemeSwitch } from '../say/Header.jsx';
 import { previewProfile } from '../say/PreviewProfile.jsx';
 import { StatusBadge } from './Status.jsx';
 
@@ -84,13 +84,13 @@ function FocusButton({ column }) {
 
 /** Tools of the shell: search, focus panel, language, sync state. */
 function Tools({ focusColumn }) {
+  const panel = <FocusButton column={focusColumn} />;
   return (
     <>
       <StatusBadge compact />
+      {preview && <HeaderFocus>{panel}</HeaderFocus>}
       <FindButton />
-      <FocusButton column={focusColumn} />
-      {preview && <ThemeSwitch />}
-      {!preview && <FocusModeButton />}
+      {preview ? <ThemeSwitch /> : <>{panel}<FocusModeButton /></>}
     </>
   );
 }

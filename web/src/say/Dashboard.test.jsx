@@ -10,6 +10,8 @@ import { Rail, TabBar } from '../shell/Chrome.jsx';
 import { route } from '../lib/router.js';
 import { findOpen } from '../lib/ui.js';
 import Dashboard from './Dashboard.jsx';
+import { HeaderFocus } from './Header.jsx';
+import { timer, __resetTimer, tick } from '../views/focus/timer.js';
 import { PreviewProfile, previewProfile } from './PreviewProfile.jsx';
 import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
@@ -160,7 +162,7 @@ describe('Say by Day preview', () => {
     }
   });
 
-  it('puts the daily plan before three illustrated hub links and the working focus controls', async () => {
+  it('puts search and add above the daily plan and four illustrated links below it', async () => {
     await show(<Dashboard/>);
     const plan = root.querySelector('.sb-plan');
     expect(plan.querySelector('img')).toBeNull();
@@ -174,13 +176,13 @@ describe('Say by Day preview', () => {
       ['#/study', studyTitle, true],
       ['#/library', 'Словарь', true],
       ['#/exams', 'Экзамены', true],
+      ['#/placement', 'Тест уровня', true],
     ]);
     expect(row.querySelector('.sb-caption .sb-tile')).toBeNull();
-    expect(row.querySelectorAll('.sb-caption .sb-white svg')).toHaveLength(3);
-    expect(row.lastElementChild.querySelector('[aria-label="Запустить таймер"]')).toBeTruthy();
-    expect(row.lastElementChild.querySelector('[aria-label="Включить музыку"]')).toBeTruthy();
+    expect(row.querySelectorAll('.sb-caption .sb-white svg')).toHaveLength(4);
+    expect(row.querySelectorAll('button')).toHaveLength(0);
     expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
-    expect(row.nextElementSibling).toBe(root.querySelector('.sb-tools'));
+    expect(plan.previousElementSibling).toBe(root.querySelector('.sb-tools'));
     expect(root.querySelector('.sb-wrap').lastElementChild.tagName).toBe('FOOTER');
     expect(root.querySelector('footer a[href="#/sources"]').textContent).toBe('Источники');
     expect(root.querySelector('select')).toBeNull();
@@ -213,8 +215,8 @@ describe('Say by Day preview', () => {
   });
 
   it('opens the timer menu and lets Escape dismiss it without choosing', async () => {
-    await show(<Dashboard/>);
-    const trigger=root.querySelector('.sb-time [role="combobox"]');
+    await show(<HeaderFocus/>);
+    const trigger=root.querySelector('.sd-duration [role="combobox"]');
     await act(()=>trigger.click());
     expect(document.querySelector('.sb-menu [data-value="25"]').textContent).toBe('25 мин');
     await act(()=>trigger.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
@@ -222,12 +224,39 @@ describe('Say by Day preview', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it.runIf(import.meta.env.MODE === 'redesign')('keeps the focus timer immediately before search while switching pages', async () => {
+    const original = route.peek();
+    try {
+      route.value = { ...original, path:'/', def:null };
+      await show(<App/>);
+      const group = root.querySelector('.sd-focus');
+      expect(group.nextElementSibling.dataset.nav).toBe('find');
+      expect(group.querySelector('[data-nav="focus"]')).toBeTruthy();
+      await act(() => group.querySelector('[role="combobox"]').click());
+      await act(() => document.querySelector('.sb-menu [data-value="45"]').click());
+      expect(store.focus.value.duration).toBe(45);
+      await act(() => group.querySelector('[aria-label="Запустить таймер"]').click());
+      const deadline = timer.value.deadline;
+      await act(() => { route.value = { ...original, path:'/library', def:null }; });
+      expect(root.querySelector('.sd-focus')).toBe(group);
+      expect(timer.value.deadline).toBe(deadline);
+      await act(() => tick(deadline - 2698000));
+      expect(group.querySelector('[role="timer"]').textContent).toBe('44:58');
+      await act(() => group.querySelector('[aria-label="Пауза таймера"]').click());
+      expect(timer.value.running).toBe(false);
+      await act(() => group.querySelector('[aria-label="Сбросить таймер"]').click());
+      expect(group.querySelector('[role="timer"]').textContent).toBe('45:00');
+    } finally {
+      await act(() => { __resetTimer(); route.value = original; });
+    }
+  });
+
   it('keeps the activity history and dictionary search without the weekly collection table', async () => {
     await show(<Dashboard/>);
     expect(root.querySelectorAll('.sb-dot')).toHaveLength(28);
     expect(root.querySelector('[aria-label="Ближайшие повторения"]')).toBeNull();
     expect(root.querySelector('[aria-label="Следующая неделя"]')).toBeNull();
-    expect(root.querySelector('.sb-tools a[href="#/stats"]').textContent).toBe('График повторений');
+    expect(root.querySelector('.sb-tools a[href="#/stats"]')).toBeNull();
     expect(root.querySelector('.sb-tools a[href="#/library/mine?add=1"]')).toBeTruthy();
     const form = root.querySelector('form[role="search"]');
     const input = form.querySelector('input');
