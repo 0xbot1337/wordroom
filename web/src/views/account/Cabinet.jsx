@@ -21,6 +21,7 @@ export const tabOf = (query) => (query?.tab === 'words' || query?.tab === 'setti
 
 /** The other sections of the profile, right under the name: nothing is hidden behind a scroll on a phone. */
 export function ProfileSections() {
+  if (import.meta.env.MODE === 'redesign') return null; // Already in the shared header.
   const items = currentHubs().find((h) => h.id === 'profile').items.filter((i) => i.name !== 'account');
   return <HubCards compact items={items} label="Разделы профиля" />;
 }

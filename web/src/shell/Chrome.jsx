@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { Headphones, Search } from 'lucide-preact';
 import { isGerman } from '../lib/courses.js';
+import { lookOf } from '../lib/looks.js';
 import { settings, updateSettings, user } from '../lib/store.js';
 import { route, href, inSession } from '../lib/router.js';
 import { focusSheetOpen, findOpen, pageTitle } from '../lib/ui.js';
@@ -89,26 +90,31 @@ function Tools({ focusColumn }) {
       <FindButton />
       <FocusButton column={focusColumn} />
       {preview && <ThemeSwitch />}
-      <FocusModeButton />
+      {!preview && <FocusModeButton />}
     </>
   );
 }
 
-/** The dashboard cards already link to the study, dictionary and exam hubs. */
-function HomeHeader({ focusColumn = false, bar }) {
-  const profile = currentHubs().find(hub => hub.id === 'profile');
+/** One persistent preview header. Only the destinations depend on the active course. */
+export function SayHeader({ focusColumn = false }) {
+  const hubs = currentHubs();
+  const home = hubs.find(hub => hub.id === 'today');
+  const profile = hubs.find(hub => hub.id === 'profile');
   const showAvatar = Boolean(user.value) || previewProfile.value;
-  const shortcuts = profile.items.filter(item => item.name !== 'account')
-    .sort((a, b) => Number(a.name === 'plus') - Number(b.name === 'plus'));
+  const shortcuts = [
+    { name: home.name, label: 'Главная', path: home.path, exact: true },
+    ...profile.items.filter(item => item.name !== 'account')
+      .sort((a, b) => Number(a.name === 'plus') - Number(b.name === 'plus')),
+  ];
   return (
-    <header class={cx(bar, 'sd-home-header')}>
+    <header class="sd-home-header">
       <div class="sd-home-inner">
-        <a class="sd-home-brand" href={href('/')} data-nav="today" aria-label={brand + ' — на главную'}>
+        <a class="sd-home-brand" href={href(home.path)} aria-label={brand + ' — на главную'}>
           <PreviewBrand />
         </a>
-        <nav class="sd-shortcuts" aria-label="Разделы профиля">
+        <nav class="sd-shortcuts" aria-label="Разделы сайта">
           {shortcuts.map(item => (
-            <SectionLink key={item.name} item={item} path="/" class="sd-shortcut" textOnly />
+            <SectionLink key={item.name} item={item} path={route.value.path} class="sd-shortcut" textOnly />
           ))}
         </nav>
         <div class="sd-home-tools">
@@ -128,18 +134,19 @@ function HomeHeader({ focusColumn = false, bar }) {
 
 export function Rail({ focusColumn = false }) {
   const path = route.value.path;
-  if (preview && path === '/' && settings.value.look?.layout === 'top') {
-    return <HomeHeader bar="rail" focusColumn={focusColumn} />;
-  }
+  // The optional side layouts keep their course links below the shared header.
+  if (preview && !['side', 'slim'].includes(lookOf(settings.value).layout)) return null;
   return (
     <div class="rail">
       <div class="rail__inner">
-        <a class="rail__brand" href={href('/')} aria-label={brand + ' — на главную'}>
-          {preview ? <PreviewBrand /> : <><Logo size={32} /><span class="rail__brand-text">Wordroom</span></>}
-        </a>
+        {!preview && (
+          <a class="rail__brand" href={href('/')} aria-label={brand + ' — на главную'}>
+            <Logo size={32} /><span class="rail__brand-text">Wordroom</span>
+          </a>
+        )}
         <nav class="rail__nav" aria-label="Основная навигация">
           {currentHubs().map((hub) => {
-            const open = hub.items.length > 0 && hubActive(hub, path);
+            const open = !(preview && hub.id === 'profile') && hub.items.length > 0 && hubActive(hub, path);
             return (
               <div key={hub.id} class="rail__group">
                 <HubLink hub={hub} path={path} class="rail__item" labelClass="rail__label" />
@@ -152,10 +159,12 @@ export function Rail({ focusColumn = false }) {
             );
           })}
         </nav>
-        <div class="rail__tools">
-          <Tools focusColumn={focusColumn} />
-          <CourseSwitch small />
-        </div>
+        {!preview && (
+          <div class="rail__tools">
+            <Tools focusColumn={focusColumn} />
+            <CourseSwitch small />
+          </div>
+        )}
       </div>
     </div>
   );
@@ -172,7 +181,7 @@ export function SectionNav() {
     const item = row?.querySelector('[aria-current="page"]');
     if (item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
   }, [path]);
-  if (!hub?.items.length || path === '/study' || path === '/account' || path === '/onboarding' || inSession.value) return null;
+  if (!hub?.items.length || (preview && hub.id === 'profile') || path === '/study' || path === '/account' || path === '/onboarding' || inSession.value) return null;
   return (
     <nav class="sections" aria-label={`Разделы: ${hub.label}`} ref={ref}>
       <div class="sections__row">
@@ -184,14 +193,11 @@ export function SectionNav() {
 
 export function TopBar() {
   const r = route.value;
-  if (preview && r.path === '/') {
-    return settings.value.look?.layout === 'top' ? null : <HomeHeader bar="topbar" />;
-  }
   const title = pageTitle.value ?? (r.name === 'today' ? brand : r.def?.title ?? brand);
   return (
     <header class="topbar">
       <a class="topbar__logo" href={href('/')} aria-label={brand + ' — на главную'}>
-        {preview ? <PreviewBrand compact /> : <Logo size={28} />}
+        <Logo size={28} />
       </a>
       <p class="topbar__title">{title}</p>
       <CourseSwitch small />

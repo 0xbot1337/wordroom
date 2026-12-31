@@ -7,6 +7,8 @@ import { Play, Pause, SkipBack, SkipForward, Volume2, VolumeX, RotateCcw, Plus, 
 import { Button, IconButton, Segmented, ProgressBar, Select } from '../../components/index.js';
 import { focus, updateFocus, updateSettings, isSignedIn } from '../../lib/store.js';
 import { toast } from '../../lib/toast.js';
+import { inSession } from '../../lib/router.js';
+import { focusMode } from '../../lib/ui.js';
 import { countLabel } from '../../lib/labels.js';
 import { dayKey, formatClock } from '../../lib/date.js';
 import { player, mutedFrom, music, currentTrack, toggle, next, prev, selectTrack, previewVolume, setVolume, toggleMute } from './music.js';
@@ -199,6 +201,9 @@ export default function FocusPanel({ variant = 'column' }) {
             onClick={() => updateSettings({ focusPanel: false })}
           />
         </div>
+      )}
+      {import.meta.env.MODE === 'redesign' && inSession.value && (
+        <Button onClick={() => { focusMode.value = true; }}>Скрыть меню на время занятия</Button>
       )}
       <MusicPlayer />
       <FocusTimer />

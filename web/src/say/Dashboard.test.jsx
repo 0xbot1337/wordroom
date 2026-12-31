@@ -5,7 +5,8 @@ import { dayKey, addDays, parseDay } from '../lib/date.js';
 import { createStorage } from '../lib/storage.js';
 import * as store from '../lib/store.js';
 import { draftForToday } from '../study/checkpoint.js';
-import { Rail, TabBar, TopBar } from '../shell/Chrome.jsx';
+import { App } from '../app.jsx';
+import { Rail, TabBar } from '../shell/Chrome.jsx';
 import { route } from '../lib/router.js';
 import { findOpen } from '../lib/ui.js';
 import Dashboard from './Dashboard.jsx';
@@ -59,28 +60,40 @@ describe('Say by Day preview', () => {
 
   it('keeps the five hubs and the feature finder in the side rail', async () => {
     store.updateSettings({look:{layout:'side'}});
-    await show(<Rail />);
+    await show(<App />);
     expect([...root.querySelectorAll('.rail__item')].map(a => a.textContent)).toEqual(['Сегодня',studyTitle,'Словарь','Экзамены','Профиль']);
     act(()=>root.querySelector('[data-nav="find"]').click());
     expect(findOpen.value).toBe(true);
     findOpen.value=false;
   });
 
-  it('puts Plus last and swaps the login link for a profile avatar on the preview home only', async () => {
+  it('keeps one header across the preview, with Home first, Plus last and a login link or avatar', async () => {
     store.updateSettings({look:{layout:'top'}});
     const original=route.peek();
     try {
-      route.value={...original,path:'/',name:'today'};
-      await show(<><Rail/><TopBar/></>);
+      route.value={...original,def:null,path:'/',name:'today'};
+      await show(<App/>);
       const shortcuts=()=>[...root.querySelectorAll('.sd-shortcut')].map(a=>[a.textContent,a.getAttribute('href')]);
       if (import.meta.env.MODE === 'redesign') {
-        expect(shortcuts()).toEqual([
+        const expected = [
+          ['Главная','#/'],
           ['Статистика','#/stats'], ['Настройки','#/settings'], ['Оформление','#/settings/look'],
           ['Тест уровня','#/placement'], ['Гайд','#/guide'], ['Источники','#/sources'], ['Подписка','#/plus'],
-        ]);
+        ];
+        const header=root.querySelector('.sd-home-header');
+        const tools=header.querySelector('.sd-home-tools').innerHTML;
+        for (const path of [...expected.map(([,href])=>href.slice(1)), '/account','/study','/exams','/library','/learn','/plan','/onboarding']) {
+          await act(()=>{route.value={...original,def:null,path,meta:{session:path==='/learn',bare:path==='/onboarding'}};});
+          expect(root.querySelector('.sd-home-header')).toBe(header);
+          expect(root.querySelectorAll('header')).toHaveLength(1);
+          expect(shortcuts()).toEqual(expected);
+          expect(header.querySelector('.sd-home-tools').innerHTML).toBe(tools);
+          expect(root.querySelector('.sd-shortcut[aria-current]')?.getAttribute('href')).toBe(expected.find(([,href])=>href==='#'+path)?.[1]);
+          expect(Boolean(root.querySelector('.sections'))).toBe(path==='/library');
+        }
         expect(root.querySelector('.sd-shortcut svg')).toBeNull();
         expect(root.querySelector('.rail__nav')).toBeNull();
-        const account=()=>root.querySelector('[data-nav="course"] + [data-nav="profile"]');
+        const account=()=>header.querySelector('[data-nav="course"] + [data-nav="profile"]');
         expect(root.querySelector('.sd-shortcuts > :last-child').dataset.nav).toBe('plus');
         expect(account().getAttribute('href')).toBe('#/account');
         expect(account().textContent).toBe('Войти');
@@ -93,10 +106,19 @@ describe('Say by Day preview', () => {
         await act(()=>{ store.auth.value=null; });
         expect(account().textContent).toBe('Войти');
         expect(account().getAttribute('aria-label')).toBeNull();
-        await act(()=>{route.value={...original,path:'/study',name:'study'};});
+        await act(()=>{route.value={...original,def:null,path:'/de/stats'};});
+        expect(shortcuts()[0]).toEqual(['Главная','#/de']);
+        expect(shortcuts()[1]).toEqual(['Статистика','#/de/stats']);
+        expect(shortcuts()[4]).toEqual(['Тест уровня','#/de/test']);
+        for (const layout of ['side','slim','dock','top']) {
+          await act(()=>store.updateSettings({look:{layout}}));
+          expect(root.querySelectorAll('.sd-home-header')).toHaveLength(1);
+          expect(root.querySelector('.topbar,.rail__tools,.rail__sub')).toBeNull();
+        }
+      } else {
+        expect(shortcuts()).toHaveLength(0);
+        expect(root.querySelectorAll('.rail__item')).toHaveLength(5);
       }
-      expect(shortcuts()).toHaveLength(0);
-      expect(root.querySelectorAll('.rail__item')).toHaveLength(5);
     } finally {
       await act(()=>{route.value=original;});
     }

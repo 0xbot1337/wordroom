@@ -17,9 +17,9 @@ export function installPreview(routes) {
     if (item.hub === 'today' && (!item.path || item.path === '/')) item.path = '/plan';
   }
   Object.assign(home, { title:'Сегодня', load: () => import('./Dashboard.jsx'), meta: { hideBack:true } });
-  // Keep the profile's Plus link, but give the preview its own standalone screen.
+  // Subscription uses the shared shell, just like every other preview route.
   const plus = routes.find(r => r.path === '/plus');
-  if (plus) Object.assign(plus, { load: () => import('./Subscription.jsx'), meta: { bare:true } });
+  if (plus) plus.load = () => import('./Subscription.jsx');
   document.documentElement.classList.add('say-preview');
   PRESETS.unshift(style);
   const s = settings.peek();

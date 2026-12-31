@@ -20,18 +20,16 @@ afterEach(() => {
   root.remove();
 });
 
-it('opens the standalone subscription page without the profile menus, including on direct visits', async () => {
+it('uses the common shell on direct visits to subscription without adding a second header', async () => {
   const routes = [{path:'/'}, {path:'/plus'}, {path:'/account'}];
   installPreview(routes);
   const subscription = routes.find(r => r.path === '/plus');
-  expect(subscription.meta.bare).toBe(true);
+  expect(subscription.meta?.bare).not.toBe(true);
   expect((await subscription.load()).default).toBe(Subscription);
   expect(routes.find(r => r.path === '/account').meta).toBeUndefined();
   await act(() => { render(<Subscription/>,root); });
   expect(root.querySelector('h1').textContent).toBe('Подписка');
-  expect(root.querySelector('.sp-back').getAttribute('href')).toBe('#/');
-  expect(root.querySelector('nav,.sections,.rail,.tabbar')).toBeNull();
-  expect(root.querySelector('.sd-theme')).toBeTruthy();
+  expect(root.querySelector('header,nav,.sections,.rail,.tabbar,.sd-theme')).toBeNull();
 });
 
 it('updates the pass and total for every published term without starting checkout', async () => {

@@ -8,11 +8,13 @@ import { settings, user } from './lib/store.js';
 import { useMediaQuery } from './lib/hooks.js';
 import { ToastHost, cx } from './components/index.js';
 import { GlossHost } from './components/GlossHost.jsx';
-import { Rail, SectionNav, TopBar, TabBar } from './shell/Chrome.jsx';
+import { SayHeader, Rail, SectionNav, TopBar, TabBar } from './shell/Chrome.jsx';
 import { FindHost, FocusColumn, FocusSheet, WordSheetHost } from './shell/Hosts.jsx';
 import { FocusModeExit } from './shell/FocusMode.jsx';
 import { RouteView } from './shell/RouteView.jsx';
 import { TourHost } from './views/guide/TourHost.jsx';
+
+const preview = import.meta.env.MODE === 'redesign';
 
 function skipToMain(e) {
   // A plain href="#main" would be taken by the hash router.
@@ -24,7 +26,7 @@ function skipToMain(e) {
 
 export function App() {
   const r = route.value;
-  const bare = inBare.value;
+  const bare = !preview && inBare.value;
   const session = inSession.value;
   const zen = session && focusMode.value;
   const chrome = !bare && !zen;
@@ -38,9 +40,10 @@ export function App() {
   return (
     <div class={cx('app', !chrome && 'app--session', session && 'app--in-session', column && 'app--focus', r.meta?.wide && 'app--wide')}>
       <a class="skip-link" href="#main" onClick={skipToMain}>Перейти к содержимому</a>
+      {chrome && preview && <SayHeader focusColumn={wide} />}
       {chrome && <Rail focusColumn={wide} />}
       <div class="app__body">
-        {chrome && <TopBar />}
+        {chrome && !preview && <TopBar />}
         {chrome && <SectionNav />}
         <main id="main" class="main" tabIndex={-1}>
           <RouteView key={user.value?.id ?? 'guest'} />

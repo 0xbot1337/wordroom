@@ -1,10 +1,9 @@
 import { useState } from 'preact/hooks';
-import { ArrowLeft, Check, ChevronDown, Info } from 'lucide-preact';
+import { Check, ChevronDown, Info } from 'lucide-preact';
 // This static preview has no billing server. Use the project's public plan definitions
 // at build time, without a separate price list, an account request or a checkout.
 import { CURRENCY, PLANS } from '../../../server/src/plans.js';
 import { formatMoney, perMonth } from '../lib/plus.js';
-import { PreviewBrand, ThemeSwitch } from './Header.jsx';
 import { Numeral } from './Dials.jsx';
 import brand from './say-by-day-dark.svg';
 import './home.css';
@@ -59,12 +58,6 @@ export default function Subscription() {
   return (
     <div class="sb-page sp-page">
       <div class="sp-wrap">
-        <header class="sp-header">
-          <a class="sd-home-brand" href="#/" aria-label="Say by Day — на главную"><PreviewBrand/></a>
-          <ThemeSwitch/>
-          <a href="#/" class="sp-back"><ArrowLeft size={18} aria-hidden="true"/>На главную</a>
-        </header>
-
         <section class="sp-hero" aria-labelledby="sp-title">
           <div class="sp-intro">
             <h1 id="sp-title">Подписка</h1>

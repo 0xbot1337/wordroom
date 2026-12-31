@@ -1,24 +1,29 @@
 /* Keep the original collapsible rail, dock, tab bar and search on every course. */
 .sd-brand{display:block;width:9.6rem;height:2rem;flex:none;background:url(./say-by-day.svg) left center / auto 100% no-repeat}
 [data-theme=dark] .sd-brand{background-image:url(./say-by-day-dark.svg)}
-.sd-brand.sd-mark,[data-layout=slim] .rail .sd-brand{width:2rem}
-.say-preview[data-style=glass] .rail__tools button,
-.say-preview[data-style=glass] .topbar button{border-radius:var(--r-full);background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
 .say-preview[data-style=glass] :is(.rail__item,.tabbar__item,.sections__item)[aria-current]{
   background:var(--ink);color:var(--bg);border-radius:var(--r-full)
 }
 .say-preview[data-style=glass] .tabbar__item[aria-current]{border-radius:var(--r-l)}
 .say-preview[data-style=glass] .tabbar__item[aria-current] .tabbar__item-icon{background:none}
 .say-preview[data-style=glass] .tabbar{background:color-mix(in srgb,var(--surface) 92%,transparent)}
-.say-preview[data-style=glass] :is(.rail,.topbar) button:hover{outline:1px solid var(--accent)}
-/* A single background behind the header and cards. Scroll the transparent
-   header away with the page so it never sits over a lesson or its controls. */
-.say-preview .app:has(.sb-page) .topbar,
-.say-preview[data-layout=top] .app:has(.sb-page) .rail{
-  position:relative;background:transparent;border:0;box-shadow:none;
-  -webkit-backdrop-filter:none;backdrop-filter:none
+/* One continuous backdrop, including direct visits to inner pages. */
+.say-preview[data-style=glass][data-color=sky] body{
+  --sd-shade:none;
+  background:radial-gradient(#ffffff11 .72px,transparent .95px) 0 0 / 7px 7px,
+    var(--sd-shade),
+    radial-gradient(ellipse 54% 26rem at 72% 13rem,#1555a842,transparent),
+    var(--sb-page);
 }
-.say-preview[data-layout=top] .app:has(.sb-page) .rail__item:not([aria-current]){color:var(--ink)}
+.say-preview[data-style=glass][data-color=sky][data-theme=light] body{
+  background:radial-gradient(#064e9a0e .7px,transparent .9px) 0 0 / 7px 7px,
+    var(--sd-shade),
+    radial-gradient(ellipse 62% 30rem at 60% 16rem,#8bcbff,transparent),var(--sb-frost);
+}
+/* Soften the glow below the header where text sits directly on the backdrop. */
+.say-preview[data-style=glass][data-color=sky] body:not(:has(.sb-page)){
+  --sd-shade:linear-gradient(transparent 4rem,color-mix(in srgb,var(--bg) 67%,transparent) 10rem,transparent 40rem)
+}
 .say-preview .sd-guest{
   position:relative;outline:0;
   background:linear-gradient(145deg,var(--sb-sky),var(--sb-blue));
@@ -29,33 +34,14 @@
 }
 .sd-guest::before{width:36%;aspect-ratio:1;top:17%}
 .sd-guest::after{width:76%;height:63%;top:60%}
+/* The header spans the content, optional navigation and focus columns.
+   Scroll it with the page so sticky lesson controls can reach the top. */
+html.say-preview[data-layout]{--sticky-top:0px;--topnav-h:5rem}
 @media(min-width:768px){
-  .say-preview[data-layout=top] .rail__inner{max-width:100rem;width:93%;padding-inline:0;margin:auto;gap:var(--s-2)}
-  .say-preview[data-layout=top] .rail__nav{align-items:center;gap:var(--s-1)}
-  .say-preview[data-layout=top] .rail__item{padding-inline:clamp(.68rem,1.35vw,1.55rem);font-size:clamp(.875rem,1.17vw,1rem);min-height:46px}
-  .say-preview[data-layout=top] .rail__item:not([data-nav=profile]) .rail__item-icon{display:none}
-  .say-preview[data-layout=top] [data-nav=profile] .rail__item-icon{display:grid}
-  .say-preview[data-layout=top] [data-nav=profile] .avatar{--avatar-size:var(--s-6);margin:0}
-  .say-preview[data-layout=top] .rail__item[data-nav=profile]{padding-block:var(--s-1)}
-  .say-preview[data-style=glass][data-layout=top]{--topnav-h:5rem}
-  .say-preview[data-layout=top] .rail__tools{flex:none}
-  .say-preview[data-layout=top] .rail__brand{padding:0;flex:none}
-  .say-preview[data-layout=top] .rail__nav{justify-content:center}
+  .say-preview .app:not(.app--session){grid-template-rows:auto minmax(0,1fr)}
 }
-@media(max-width:1023px){.rail .sd-brand{width:2rem}}
-@media(min-width:768px) and (max-width:920px){
-  .say-preview[data-layout=top] .rail__inner{width:98%;gap:2px}
-  .say-preview[data-layout=top] .rail__item{padding-inline:.5rem;font-size:.865rem}
-  .say-preview[data-layout=top] [data-nav=profile] .avatar{--avatar-size:var(--icon-l)}
-}
-@media(max-width:365px){.topbar .sd-theme{display:none}}
-
-/* Text links on Today share destinations with the profile. */
-.say-preview .rail.sd-home-header{display:block}
-.say-preview .sd-home-header{
-  position:relative;background:transparent;padding:var(--safe-top) 0 0;
-  border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none
-}
+.sd-home-header{grid-column:1/-1;padding-top:var(--safe-top);container:site-header / inline-size}
+@media print{.sd-home-header{display:none}}
 .sd-home-inner{
   width:93%;max-width:93rem;margin-inline:auto;min-height:var(--topnav-h);
   display:flex;align-items:center;gap:var(--s-3)
@@ -73,7 +59,7 @@
 }
 .sd-shortcut{
   text-decoration:none;display:flex;align-items:center;justify-content:center;white-space:nowrap;
-  min-height:var(--touch);padding-inline:clamp(var(--s-1),3cqw - 1rem,var(--s-4));
+  min-height:var(--touch);padding-inline:clamp(var(--s-1),3cqw - 1.15rem,var(--s-4));
   font-size:clamp(var(--fs-2),1.8cqw,var(--fs-3));font-weight:500;letter-spacing:-.02em;line-height:1.2;
   color:var(--ink);text-underline-offset:.3em
 }
@@ -119,41 +105,40 @@
   outline:1px solid color-mix(in srgb,var(--ink) 72%,transparent);outline-offset:2px
 }
 .say-preview .sd-home-inner :is(a,button):focus-visible{outline:2px solid var(--accent)}
-@media(max-width:80rem){
+@container site-header (max-width:81rem){
   .sd-home-brand .sd-brand{width:7.2rem;background-size:contain}
   .sd-home-tools .sd-login{padding-inline:var(--s-4)}
 }
-@media(max-width:75rem){
+@container site-header (max-width:76rem){
   .sd-home-brand .sd-brand{width:2rem;background-size:auto 100%}
 }
-@media(max-width:69rem){
+@container site-header (max-width:71rem){
   .sd-home-inner{flex-wrap:wrap;row-gap:var(--s-2);padding-block:var(--s-2)}
-  .sd-home-brand .sd-brand,.rail .sd-home-brand .sd-brand{width:9.6rem;background-size:contain}
+  .sd-home-brand .sd-brand{width:9.6rem;background-size:contain}
   .sd-shortcuts{order:1;flex:0 0 100%}
   .sd-shortcut{flex:1}
   .sd-shortcut[data-nav=plus]{margin-inline-start:0;padding-inline:var(--s-2)}
 }
-@media(max-width:44rem){
+@container site-header (max-width:46rem){
   .sd-home-inner{width:calc(100% - 1.5rem);column-gap:var(--s-2);padding-bottom:0}
-  .sd-shortcuts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr))}
-  .sd-shortcut{grid-column:span 3;padding-inline:0;font-size:clamp(.69rem,3.5cqw,var(--fs-2));letter-spacing:-.03em}
-  .sd-shortcut:nth-child(n+5){grid-column:span 4}
+  .sd-shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+  .sd-shortcut{padding-inline:0;font-size:clamp(.69rem,3.5cqw,var(--fs-2));letter-spacing:-.03em}
   .sd-home-tools button.lang-switch{font-size:var(--fs-2);gap:var(--s-1);padding-inline:var(--s-2)}
 }
-@media(max-width:28rem){
+@container site-header (max-width:28rem){
   .sd-home-brand{flex:1;min-width:2rem}
-  .sd-home-brand .sd-brand,.rail .sd-home-brand .sd-brand{width:100%;max-width:9rem;background-size:contain}
+  .sd-home-brand .sd-brand{width:100%;max-width:9rem;background-size:contain}
   .sd-home-tools{gap:.15rem}
   .sd-home-tools .lang-switch svg{display:none}
   .sd-home-tools button.lang-switch{min-width:var(--touch)}
   .sd-home-tools .sd-login{font-size:var(--fs-2);margin-inline-start:var(--s-1);padding-inline:var(--s-3)}
   .sd-home-brand .sd-brand{min-width:2rem}
 }
-@media(max-width:24rem){
-  .sd-home-brand .sd-brand,.rail .sd-home-brand .sd-brand{width:2rem;background-size:auto 100%}
+@container site-header (max-width:24rem){
+  .sd-home-brand .sd-brand{width:2rem;background-size:auto 100%}
   .sd-home-tools:has(.status-pill) .sd-theme{display:none}
 }
-@media(max-width:21rem){
+@container site-header (max-width:21rem){
   .sd-home-tools{gap:0}
   .sd-home-tools .sd-login{padding-inline:var(--s-2)}
 }
