@@ -129,6 +129,19 @@ describe('settings view', () => {
     document.body.innerHTML = '';
   });
 
+  it.runIf(import.meta.env.MODE === 'redesign')('changes the appearance inside settings and keeps a single link to advanced options', async () => {
+    render(<Settings />, root);
+    const picker = root.querySelector('.sd-appearance');
+    expect(picker.open).toBe(false);
+    picker.querySelector('summary').click();
+    expect(picker.open).toBe(true);
+    byText(picker, '.look-preset', 'Премиум').click();
+    await until(() => store.settings.value.look?.style === 'premium');
+    await until(() => picker.querySelector('summary').textContent.includes('Премиум'));
+    expect(picker.querySelector('[aria-pressed="true"]').textContent).toContain('Премиум');
+    expect(root.querySelectorAll('a[href="#/settings/look"]')).toHaveLength(1);
+  });
+
   it('saves every preference at once', async () => {
     render(<Settings />, root);
     await until(() => root.querySelector('h1'));

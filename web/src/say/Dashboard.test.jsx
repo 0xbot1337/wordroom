@@ -77,18 +77,19 @@ describe('Say by Day preview', () => {
       if (import.meta.env.MODE === 'redesign') {
         const expected = [
           ['Главная','#/'],
-          ['Статистика','#/stats'], ['Настройки','#/settings'], ['Оформление','#/settings/look'],
-          ['Тест уровня','#/placement'], ['Гайд','#/guide'], ['Источники','#/sources'], ['Подписка','#/plus'],
+          ['Статистика','#/stats'], ['Настройки','#/settings'],
+          ['Тест уровня','#/placement'], ['Гайд','#/guide'], ['Подписка','#/plus'],
         ];
         const header=root.querySelector('.sd-home-header');
         const tools=header.querySelector('.sd-home-tools').innerHTML;
-        for (const path of [...expected.map(([,href])=>href.slice(1)), '/account','/study','/exams','/library','/learn','/plan','/onboarding']) {
+        for (const path of [...expected.map(([,href])=>href.slice(1)), '/settings/look','/sources','/account','/study','/exams','/library','/learn','/plan','/onboarding']) {
           await act(()=>{route.value={...original,def:null,path,meta:{session:path==='/learn',bare:path==='/onboarding'}};});
           expect(root.querySelector('.sd-home-header')).toBe(header);
           expect(root.querySelectorAll('header')).toHaveLength(1);
           expect(shortcuts()).toEqual(expected);
           expect(header.querySelector('.sd-home-tools').innerHTML).toBe(tools);
-          expect(root.querySelector('.sd-shortcut[aria-current]')?.getAttribute('href')).toBe(expected.find(([,href])=>href==='#'+path)?.[1]);
+          const selected = path === '/settings/look' ? '#/settings' : expected.find(([,href])=>href==='#'+path)?.[1];
+          expect(root.querySelector('.sd-shortcut[aria-current]')?.getAttribute('href')).toBe(selected);
           expect(Boolean(root.querySelector('.sections'))).toBe(path==='/library');
         }
         expect(root.querySelector('.sd-shortcut svg')).toBeNull();
@@ -109,7 +110,7 @@ describe('Say by Day preview', () => {
         await act(()=>{route.value={...original,def:null,path:'/de/stats'};});
         expect(shortcuts()[0]).toEqual(['Главная','#/de']);
         expect(shortcuts()[1]).toEqual(['Статистика','#/de/stats']);
-        expect(shortcuts()[4]).toEqual(['Тест уровня','#/de/test']);
+        expect(shortcuts()[3]).toEqual(['Тест уровня','#/de/test']);
         for (const layout of ['side','slim','dock','top']) {
           await act(()=>store.updateSettings({look:{layout}}));
           expect(root.querySelectorAll('.sd-home-header')).toHaveLength(1);
@@ -179,6 +180,7 @@ describe('Say by Day preview', () => {
     expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
     expect(row.nextElementSibling).toBe(root.querySelector('.sb-tools'));
     expect(root.querySelector('.sb-wrap').lastElementChild.tagName).toBe('FOOTER');
+    expect(root.querySelector('footer a[href="#/sources"]').textContent).toBe('Источники');
     expect(root.querySelector('select')).toBeNull();
   });
 

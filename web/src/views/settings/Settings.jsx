@@ -8,7 +8,8 @@ import { settings, updateSettings, isSignedIn, progress, reviews as reviewLog } 
 import { NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, timeModel } from '../../lib/daily-plan.js';
 import { isDue } from '../../lib/srs.js';
 import { LEVELS, LEVEL_NAMES, VOICES, DIRECTIONS, countLabel, WORD_FORMS } from '../../lib/labels.js';
-import { lookOf, lookName } from '../../lib/looks.js';
+import { PRESETS, lookOf, lookName, presetOn } from '../../lib/looks.js';
+import { PresetPicker } from './LookPreview.jsx';
 import { CountStepper } from '../../components/CountStepper.jsx';
 import { germanCount, GERMAN_STEPS } from '../german/count.js';
 import { deviceVoices, initVoices, playSample, RATES, isPlaying, playingKey, stop, speechAvailable } from '../../lib/speech.js';
@@ -178,6 +179,27 @@ function LinkRow({ href, onClick, icon: Icon, title, text }) {
     : <button type="button" class="set-link" onClick={onClick}>{inner}</button>;
 }
 
+const preview = import.meta.env.MODE === 'redesign';
+
+function Appearance() {
+  const look = lookOf(settings.value);
+  const active = PRESETS.find(preset => presetOn(preset, look));
+  return (
+    <Card as="details" padding="l" class="sd-appearance">
+      <summary class="set-link">
+        <Palette class="set-link__icon" aria-hidden="true" />
+        <span class="set-link__text">
+          <span class="set-link__title">Оформление</span>
+          <span class="muted">{active?.label ?? lookName(look)}</span>
+        </span>
+        <ChevronRight class="set-link__chevron" aria-hidden="true" />
+      </summary>
+      <PresetPicker />
+      <LinkRow href="#/settings/look" icon={Palette} title="Все параметры оформления" text={lookName(look)} />
+    </Card>
+  );
+}
+
 export default function Settings() {
   const s = settings.value;
   const german = s.course === 'de';
@@ -201,6 +223,8 @@ export default function Settings() {
           <p class="page-head__lead">Всё сохраняется сразу{isSignedIn.value ? ' и синхронизируется с аккаунтом' : ' на этом устройстве'}.</p>
         </div>
       </header>
+
+      {preview && <Appearance />}
 
       {german ? (
         <Section title="Занятие немецкого">
@@ -253,7 +277,7 @@ export default function Settings() {
           <span class="field__label">Язык курса</span>
           <div class="row"><CourseSwitch /></div>
         </div>
-        <LinkRow href="#/settings/look" icon={Palette} title="Оформление" text={lookName(lookOf(s))} />
+        {!preview && <LinkRow href="#/settings/look" icon={Palette} title="Оформление" text={lookName(lookOf(s))} />}
         {isSignedIn.value && <LinkRow href="#/account?tab=settings" icon={KeyRound} title="Вход и пароль" text="Почта, пароль, Google, Telegram и удаление аккаунта." />}
         <LinkRow href={german ? '#/de/test' : '#/placement'} icon={ClipboardCheck} title="Тест уровня" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Займёт около трёх минут.'} />
         <LinkRow onClick={restartOnboarding} icon={Compass} title="Пройти знакомство заново" text="Снова выбрать уровень и цель на день. Прогресс не пропадёт." />

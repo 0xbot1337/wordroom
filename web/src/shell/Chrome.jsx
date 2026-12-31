@@ -100,10 +100,11 @@ export function SayHeader({ focusColumn = false }) {
   const hubs = currentHubs();
   const home = hubs.find(hub => hub.id === 'today');
   const profile = hubs.find(hub => hub.id === 'profile');
+  const path = route.value.path === '/settings/look' ? '/settings' : route.value.path;
   const showAvatar = Boolean(user.value) || previewProfile.value;
   const shortcuts = [
     { name: home.name, label: 'Главная', path: home.path, exact: true },
-    ...profile.items.filter(item => item.name !== 'account')
+    ...profile.items.filter(item => !['account', 'look', 'sources'].includes(item.name))
       .sort((a, b) => Number(a.name === 'plus') - Number(b.name === 'plus')),
   ];
   return (
@@ -114,7 +115,7 @@ export function SayHeader({ focusColumn = false }) {
         </a>
         <nav class="sd-shortcuts" aria-label="Разделы сайта">
           {shortcuts.map(item => (
-            <SectionLink key={item.name} item={item} path={route.value.path} class="sd-shortcut" textOnly />
+            <SectionLink key={item.name} item={item} path={path} class="sd-shortcut" textOnly />
           ))}
         </nav>
         <div class="sd-home-tools">
