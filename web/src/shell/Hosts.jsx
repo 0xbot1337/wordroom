@@ -24,8 +24,9 @@ export function FocusColumn() {
 export function FocusSheet() {
   const open = focusSheetOpen.value;
   return (
-    <Sheet open={open} onClose={() => { focusSheetOpen.value = false; }} title="Фокус" side="auto">
-      <Lazy load={loadFocus} props={{ variant: 'sheet' }} />
+    <Sheet open={open} onClose={() => { focusSheetOpen.value = false; }}
+      title={import.meta.env.MODE === 'redesign' ? 'Таймер и музыка' : 'Фокус'} side="auto">
+      <Lazy load={loadFocus} props={{ variant: 'sheet', showNotes: import.meta.env.MODE !== 'redesign' }} />
     </Sheet>
   );
 }

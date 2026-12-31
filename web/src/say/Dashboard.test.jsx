@@ -17,7 +17,7 @@ import Lesson, { materialTitle, learnedWords } from './Lesson.jsx';
 
 vi.mock('../views/learn/plan.js', async (original) => ({
   ...await original(),
-  loadCandidates: async () => ({ candidates: {} }),
+  loadCandidates: async () => ({ candidates: {words:[{c:'words',id:'one'}]} }),
 }));
 
 const today = dayKey();
@@ -166,9 +166,10 @@ describe('Say by Day preview', () => {
     await show(<Dashboard/>);
     const plan = root.querySelector('.sb-plan');
     expect(plan.querySelector('img')).toBeNull();
-    expect(plan.querySelector('progress')).toBeTruthy();
+    expect(plan.querySelector('[role="progressbar"]')).toBeTruthy();
     const row = root.querySelector('.sb-panels');
-    expect(plan.nextElementSibling).toBe(row);
+    expect(plan.parentElement.nextElementSibling).toBe(row);
+    expect(plan.nextElementSibling.className).toBe('sb-notes');
     expect(row.children).toHaveLength(4);
     expect([...row.querySelectorAll('a.sb-section')].map(link => [
       link.getAttribute('href'), link.querySelector('h2').textContent, Boolean(link.querySelector('img[src]')),
@@ -182,36 +183,38 @@ describe('Say by Day preview', () => {
     expect(row.querySelectorAll('.sb-caption .sb-white svg')).toHaveLength(4);
     expect(row.querySelectorAll('button')).toHaveLength(0);
     expect(root.querySelector('.sb-phrase, .sb-practice')).toBeNull();
-    expect(plan.previousElementSibling).toBe(root.querySelector('.sb-tools'));
+    expect(plan.parentElement.previousElementSibling).toBe(root.querySelector('.sb-tools'));
     expect(root.querySelector('.sb-wrap').lastElementChild.tagName).toBe('FOOTER');
     expect(root.querySelector('footer a[href="#/sources"]').textContent).toBe('Источники');
     expect(root.querySelector('select')).toBeNull();
   });
 
-  it('uses the same level list for quick changes and staged lesson settings', async () => {
+  it('changes all six levels inside the plan without an overlay', async () => {
     store.updateSettings({level:'A1'});
     await show(<Dashboard/>);
-    const choose = async (button, level) => {
-      await act(()=>button.click());
-      const list=document.getElementById(button.getAttribute('aria-controls'));
-      expect(list.classList.contains('sb-menu')).toBe(true);
-      expect(list.querySelectorAll('[role="option"]')).toHaveLength(6);
-      expect(list.querySelector('[aria-selected="true"]').dataset.value).toBe(button.dataset.value);
-      await act(()=>list.querySelector('[data-value="'+level+'"]').click());
-      expect(button.getAttribute('aria-expanded')).toBe('false');
-    };
-    const quick=root.querySelector('.sb-quick-level [role="combobox"]');
-    await choose(quick,'B1');
-    expect(store.settings.value.level).toBe('B1');
-    for (const action of ['Отмена','Применить']) {
-      await click('Настроить');
-      const dialogLevel=document.querySelector('.sb-settings [role="combobox"]');
-      await choose(dialogLevel,'C2');
-      expect(dialogLevel.textContent).toContain('Профессиональный');
-      expect(store.settings.value.level).toBe('B1');
-      await click(action);
-      expect(quick.dataset.value).toBe(action==='Отмена'?'B1':'C2');
+    const quick=root.querySelector('.sb-quick-level');
+    for(const level of ['B1','C2']){
+      await act(()=>quick.click());
+      expect(root.querySelectorAll('.sb-plan .sb-levels button')).toHaveLength(6);
+      expect(document.querySelector('[role="dialog"]')).toBeNull();
+      await click(level,root.querySelector('.sb-levels'));
+      expect(store.settings.value.level).toBe(level);
+      expect(quick.getAttribute('aria-expanded')).toBe('false');
     }
+  });
+
+  it('shows saved notes and saves new entries in the same store', async () => {
+    store.updateFocus(()=>({notes:[{text:'existing note'}]}));
+    await show(<Dashboard/>);
+    const panel=root.querySelector('.sb-notes');
+    expect(panel.textContent).toContain('existing note');
+    const entry=panel.querySelector('textarea');
+    entry.value='Second note';
+    await act(()=>entry.dispatchEvent(new Event('input',{bubbles:true})));
+    await click('Добавить',panel);
+    expect(store.focus.value.notes.map(n=>n.text)).toEqual(['Second note','existing note']);
+    await act(()=>panel.querySelector('[aria-label="Удалить заметку"]').click());
+    expect(store.focus.value.notes.map(n=>n.text)).toEqual(['existing note']);
   });
 
   it('opens the timer menu and lets Escape dismiss it without choosing', async () => {
@@ -231,7 +234,8 @@ describe('Say by Day preview', () => {
       await show(<App/>);
       const group = root.querySelector('.sd-focus');
       expect(group.nextElementSibling.dataset.nav).toBe('find');
-      expect(group.querySelector('[data-nav="focus"]')).toBeTruthy();
+      expect(group.querySelector('[data-nav="focus"]')).toBeNull();
+      expect(group.querySelector('[data-nav="music"]').textContent).toBe('Музыка');
       await act(() => group.querySelector('[role="combobox"]').click());
       await act(() => document.querySelector('.sb-menu [data-value="45"]').click());
       expect(store.focus.value.duration).toBe(45);
@@ -267,33 +271,35 @@ describe('Say by Day preview', () => {
     window.history.replaceState(null, '', '/');
   });
 
-  it('applies both counts and the material selection only after confirmation', async () => {
-    store.updateSettings({ dailyNew:10, dailyReviews:20, dailyContent:['words'] });
-    await show(<Lesson today={today} />);
-    await click('Настроить');
-    const adjust = () => act(()=>{
-      document.querySelector('[aria-label="Новых слов: больше"]').click();
-      document.querySelector('[aria-label="Повторений: меньше"]').click();
-    });
-    await adjust();
+  it('saves both counts, the material selection, route and speech inline', async () => {
+    store.updateSettings({dailyNew:10,dailyReviews:20,dailyContent:['words'],autoplay:true,usePath:true});
+    await show(<Lesson today={today}/>);
+    await act(()=>root.querySelector('[aria-label="Новых слов: больше"]').click());
+    await act(()=>root.querySelector('[aria-label="Повторений: меньше"]').click());
+    await act(()=>root.querySelector('.sb-category').click());
     await click('Фразовые глаголы');
-    await click('Отмена');
-    expect(store.settings.value).toMatchObject({dailyNew:10,dailyReviews:20,dailyContent:['words']});
-    await click('Настроить');
-    await adjust();
-    await click('Фразовые глаголы');
-    await click('Применить');
-    expect(store.settings.value).toMatchObject({dailyNew:15,dailyReviews:10});
+    await click('Готово');
+    await click('Маршрут');
+    await click('Озвучка');
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(store.settings.value).toMatchObject({dailyNew:15,dailyReviews:10,usePath:false,autoplay:false});
     expect(store.settings.value).not.toHaveProperty('dailyMinutes');
     expect(materialTitle(store.settings.value.dailyContent)).toBe('2 категории');
+  });
+
+  it('offers new words without resetting the chosen collection when there are no reviews', async () => {
+    store.updateSettings({dailyNew:0,dailyReviews:10,dailyContent:['words']});
+    await show(<Lesson today={today}/>);
+    await vi.waitFor(()=>expect(root.textContent).toContain('Взять 5 новых слов'));
+    await click('Взять 5 новых слов');
+    expect(store.settings.value).toMatchObject({dailyNew:5,dailyContent:['words']});
+    await vi.waitFor(()=>expect(root.querySelector('.sd-start')).toBeTruthy());
   });
 
   it('keeps unlimited reviews and custom lesson sizes from the new planner', async () => {
     store.updateSettings({dailyReviews:1000,dailyNew:37});
     await show(<Lesson today={today}/>);
-    await click('Настроить');
     expect([...document.querySelectorAll('.count__input')].map(el=>el.value)).toEqual(['37','Все']);
-    await click('Применить');
     expect(store.settings.value).toMatchObject({dailyNew:37,dailyReviews:1000});
   });
 
@@ -304,14 +310,19 @@ describe('Say by Day preview', () => {
     await show(<Lesson today={today} />);
     expect(root.textContent).toContain('Пройдено 1 из 2');
     expect(root.querySelector('.sd-start').textContent).toBe('Продолжить');
-    await click('Изменить план');
-    await click('Изменить план', document.querySelector('[role="dialog"]'));
+    const adjust=()=>act(()=>root.querySelector('[aria-label="Новых слов: больше"]').click());
+    const initial=store.settings.value.dailyNew;
+    await adjust();
+    expect(store.settings.value.dailyNew).toBe(initial);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(draftForToday()).toBeTruthy();
     await click('Отмена');
     expect(draftForToday()).toBeTruthy();
-    await click('Изменить план');
-    await click('Изменить план', document.querySelector('[role="dialog"]'));
+    expect(store.settings.value.dailyNew).toBe(initial);
+    await adjust();
+    await vi.waitFor(()=>expect(root.querySelector('.sb-confirm button:last-child').disabled).toBe(false));
     await click('Собрать заново');
     expect(draftForToday()).toBeNull();
+    expect(store.settings.value.dailyNew).toBeGreaterThan(initial);
   });
 });

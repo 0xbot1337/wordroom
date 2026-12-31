@@ -1,7 +1,5 @@
 import { useMemo, useState } from 'preact/hooks';
-import { BookOpen, BookUser, Check, ChevronDown, Flame, Image, Layers, Link2, MessageSquare, SlidersHorizontal, ArrowRight } from 'lucide-preact';
-import { Numeral } from './Dials.jsx';
-import { Button, Dialog, Select, Toggle } from '../components/index.js';
+import { BookOpen, Check, ChevronDown, Flame, Clock3, ArrowUpRight } from 'lucide-preact';
 import { CountStepper } from '../components/CountStepper.jsx';
 import { settings, daily, theory, progress, reviews, saveLesson, updateSettings } from '../lib/store.js';
 import { loadCandidates, todayPlan, goalOf, reviewsByDay, streakDays, visibleStreak } from '../views/learn/plan.js';
@@ -20,64 +18,76 @@ export function materialTitle(list) {
   return set.size + ' категории';
 }
 
-const icons={words:BookOpen, phrasal:MessageSquare, colloc:Link2, custom:BookUser, images:Image};
-
-const levels = LEVELS.map(value=>({value, label:value+' · '+LEVEL_NAMES[value]}));
-const levelRow = ({value}) => <><Numeral value={value}/>{LEVEL_NAMES[value]}</>;
-
-function LevelMenu({level, onChange, compact=false}) {
-  return <Select class={compact?'sb-quick-level':'sd-level'} popupClass="sb-menu sb-level-menu"
-    data-feature={compact?'today-level':undefined} minPopupWidth={288}
-    aria-label={compact?'Уровень английского':'Уровень'} value={level || 'A1'} onChange={onChange}
-    options={levels} renderOption={levelRow}
-    renderValue={row=>compact ? row.value : <><span>Уровень</span>{levelRow(row)}</>}/>;
+function Presets({s, patch, minutes}) {
+  const [open, setOpen] = useState('');
+  const level = s.level || 'A1';
+  const {all,set} = resolveContent(s.dailyContent);
+  const toggle = name => setOpen(open === name ? '' : name);
+  const pick = key => patch({dailyContent:key ? toggleContent(s.dailyContent,key) : [...BASE_CONTENT]});
+  return <div class="sb-pickers" onKeyDown={e => {
+    if(e.key==='Escape' && open) {
+      e.currentTarget.querySelector('[aria-expanded=true]')?.focus();
+      setOpen('');
+    }
+  }}>
+    <div class="sb-presets">
+      <button class="sb-quick-level" data-feature="today-level" aria-label={'Уровень английского · '+level}
+        aria-expanded={open==='level'} onClick={()=>toggle('level')}>{level}<ChevronDown size={15}/></button>
+      <button class="sb-category" aria-label={'Что учить · '+materialTitle(s.dailyContent)}
+        aria-expanded={open==='material'} onClick={()=>toggle('material')}>
+        <span>{materialTitle(s.dailyContent)}</span><ChevronDown size={15}/>
+      </button>
+      {minutes>0 && <span class="sb-minutes"><Clock3 size={15}/>≈ {minutes} мин</span>}
+    </div>
+    {open==='level' && <div role="group" aria-label="Уровень английского" class="sb-options sb-levels">
+      {LEVELS.map(value=><button key={value} aria-pressed={value===level} title={LEVEL_NAMES[value]}
+        aria-label={value+' · '+LEVEL_NAMES[value]}
+        onClick={()=>{patch({level:value});setOpen('')}}>{value}</button>)}
+    </div>}
+    {open==='material' && <div role="group" aria-label="Что учить" class="sb-options">
+      <button aria-pressed={all} onClick={()=>pick(null)}>{all&&<Check size={14}/>}Всё вместе</button>
+      {CONTENT_KEYS.map(key=>{
+        const selected=!all && set.has(key);
+        return <button key={key} aria-pressed={selected} onClick={()=>pick(key)}>
+          {selected&&<Check size={14}/>}{CONTENT_LABELS[key]}
+        </button>;
+      })}
+      <button class="sb-picked" onClick={()=>setOpen('')}>Готово</button>
+    </div>}
+  </div>;
 }
 
-function EditLesson({close, draft}) {
-  const [s,change] = useState(()=>settings.peek());
-  const {fresh, reviews} = limitsOf(s);
-  const [confirm,ask] = useState(false);
-  const patch = obj=>change(old=>({...old,...obj}));
-  const {all,set} = resolveContent(s.dailyContent);
-  const save = () => {
-    if (draft && draftForToday() && !confirm) { ask(true); return; }
-    const {level,dailyContent,autoplay,usePath} = s;
-    updateSettings({level,dailyNew:fresh,dailyReviews:reviews,dailyContent,autoplay,usePath});
-    if (draft && confirm && draft===draftForToday()) saveLesson(null);
-    close();
-  };
-  return <Dialog open onClose={close} class="sb-settings" title={confirm?'Собрать занятие заново?':'Настроить занятие'}
-    footer={<><Button variant="secondary" onClick={close}>Отмена</Button>
-      <Button onClick={save}>{confirm?'Собрать заново':draft?'Изменить план':'Применить'}</Button></>}>
-    {confirm ? <p>Пройденные слова и ответы останутся в истории. Незаконченные задания заменим новым планом.</p> :
-      <div class="sd-editor">
-        <div class="sb-tiles">
-          <CountStepper label="Новых слов" steps={NEW_STEPS} max={500} value={fresh} onChange={dailyNew=>patch({dailyNew})}/>
-          <CountStepper label="Повторений" steps={REVIEW_STEPS} all={ALL_REVIEWS} value={reviews} onChange={dailyReviews=>patch({dailyReviews})}/>
-        </div>
-        {fresh===0 && reviews===0 && <p role="status">Оба лимита равны нулю. Чтобы заниматься, добавь новые слова или повторения.</p>}
-        <LevelMenu level={s.level} onChange={level=>patch({level})}/>
-        <fieldset class="sd-material"><legend>Что учить</legend>
-          <button aria-pressed={all} onClick={()=>patch({dailyContent:[...BASE_CONTENT]})}>
-            {all?<Check size={16}/>:<Layers size={16}/>}Всё вместе
-          </button>
-          {CONTENT_KEYS.map(c=>{
-            const selected=!all && set.has(c);
-            const Glyph=selected?Check:icons[c];
-            return <button key={c} aria-pressed={selected} onClick={()=>patch({dailyContent:toggleContent(s.dailyContent,c)})}>
-              <Glyph size={16}/>{CONTENT_LABELS[c]}
-            </button>;
-          })}
-        </fieldset>
-        <details class="sd-fold">
-          <summary><SlidersHorizontal size={18}/>Маршрут и озвучка</summary>
-          <div class="sd-editor">
-            <Toggle label="Включать задания из маршрута" checked={s.usePath!==false} onChange={usePath=>patch({usePath})}/>
-            <Toggle label="Озвучивать карточки автоматически" checked={s.autoplay!==false} onChange={autoplay=>patch({autoplay})}/>
-          </div>
-        </details>
-      </div>}
-  </Dialog>;
+function Switch({name, title, checked, onChange}) {
+  return <button role="switch" aria-checked={checked} aria-label={title} title={title} onClick={()=>onChange(!checked)}>
+    <span aria-hidden="true"/>{name}
+  </button>;
+}
+
+function LessonProgress({goal, message, ratio, newCount, reviewCount, due, canReview, s}) {
+  const percent=Math.round(ratio*100);
+  const segments=Math.min(24,Math.max(1,goal.total||10));
+  return <div class="sb-goal">
+    <div class="sb-results" aria-live="polite">
+      <h3>Слова и фразы</h3>
+      <div class="sb-count">
+        <span class="visually-hidden">Пройдено </span>
+        <b>{goal.done}</b> из {goal.total}<strong>{percent}%</strong>
+      </div>
+      <div class="sb-bars" role="progressbar" aria-label="Выполнено за сегодня"
+          aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100">
+        {Array.from({length:segments},(_,i)=><i key={i} style={{'--fill':Math.min(100, Math.max(0, (ratio*segments-i)*100))+'%'}}/>)}
+      </div>
+      {message ? <p class="sb-status">{message}</p> :
+        <div class="sb-counts"><span>Новые <b>{newCount}</b></span>
+          {canReview ? <a class="sd-review" href={'#/review?n='+due} aria-label="Только повторение">Повтор <b>{reviewCount}</b></a>
+            : <span>Повтор <b>{reviewCount}</b></span>}
+        </div>}
+    </div>
+    <div class="sb-switches">
+      <Switch name="Маршрут" title="Включать задания из маршрута" checked={s.usePath!==false} onChange={usePath=>updateSettings({usePath})}/>
+      <Switch name="Озвучка" title="Озвучивать карточки автоматически" checked={s.autoplay!==false} onChange={autoplay=>updateSettings({autoplay})}/>
+    </div>
+  </div>;
 }
 
 export function learnedWords(items) {
@@ -102,73 +112,81 @@ function Activity({today, d, log, items}) {
     </div>
     <div class="sb-activity-grid">
       {history.slice(0,7).map(day=><span key={day.key}>{parseDay(day.key).toLocaleDateString('ru-RU',{weekday:'short'})}</span>)}
-      {history.map(day=>{
+      {history.map((day,index)=>{
+        const chain=day.state==='goal' && index>=history.length-streak-(history.at(-1).state==='goal'?0:1);
         const label=parseDay(day.key).toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+' · '+stateLabel[day.state];
-        return <span key={'dot-'+day.key} title={label} role="img" aria-label={label} class={'sb-dot '+day.state+(day.today?' current':'')}><i/></span>;
+        return <span key={'dot-'+day.key} title={label} role="img" aria-label={label} class={'sb-dot '+day.state+(chain?' chain':'')+(day.today?' current':'')}><i/></span>;
       })}
     </div>
-    <span class="sb-history-link">Последние 28 дней <ArrowRight size={15}/></span>
+    <span class="sb-history-link">Последние 28 дней <ArrowUpRight size={15}/></span>
   </a>;
 }
 
 export default function Lesson({today}) {
-  const s=settings.value, items=progress.value, d=daily.value, log=reviews.value;
-  const [editor,edit]=useState('');
+  const saved=settings.value, items=progress.value, d=daily.value, log=reviews.value;
   const draft=draftForToday();
+  // A changed queue needs a deliberate choice. Keep it local until accepted.
+  const [pending, setPending]=useState(null);
+  const changes=draft && draft===pending?.draft ? pending.changes : null;
+  const s=changes ? {...saved,...changes} : saved;
+  const patch=values=>{
+    if (!draft) return updateSettings(values);
+    const next={...changes,...values};
+    const dirty=Object.keys(next).some(key=>String(saved[key])!==String(next[key]));
+    setPending(dirty ? {draft, changes:next} : null);
+  };
+  const rebuild=()=>{
+    if(!changes || draftForToday()!==draft) return;
+    updateSettings(changes);
+    saveLesson(null);
+    setPending(null);
+  };
+  const resume=!!draft && !changes;
   const tasks=s.usePath===false?[]:schedule(theory.value.path,s,today).tasks;
-  const {fresh: dailyNew}=limitsOf(s);
-  const state=useAsync(()=>draft?null:loadCandidates({items,settings:s}),
-    [today,s.level,dailyNew,String(s.dailyContent),!!draft]);
+  const {fresh:dailyNew, reviews:dailyReviews}=limitsOf(s);
+  const state=useAsync(()=>resume?null:loadCandidates({items,settings:s}),
+    [today,s.level,dailyNew,String(s.dailyContent),resume]);
   const plan=todayPlan({items,loaded:state.data,settings:s,daily:d,reviewLog:log});
-  const minutes=plan.minutes+tasks.reduce((n,k)=>n+duration[k],0);
-  const goal=draft?wordProgress(draft.session):goalOf(d,plan,today);
+  const goal=resume?wordProgress(draft.session):goalOf(d,plan,today);
   const {fresh, reviews:due}=plan.counts;
   const complete=!!goal.met;
-  const loading=!draft && !complete && state.loading;
-  const error=!draft && !complete && (state.error || !!state.data?.errors?.length);
-  const empty=!draft && !loading && !complete && !due && !fresh;
+  const loading=!resume && !complete && state.loading;
+  const error=!resume && !complete && (state.error || !!state.data?.errors?.length);
+  const empty=!resume && !loading && !complete && !due && !fresh;
   const ratio=complete ? 1 : Math.min(1,goal.ratio||0);
-  const planned=draft ? Object.values(draft.session.words) : null;
+  const planned=resume ? Object.values(draft.session.words) : null;
   const settled=d?.date===today?d:{};
   const newCount=planned?planned.filter(w=>w.kind==='new').length:(settled.newDone||0)+(complete?0:fresh);
   const reviewCount=planned?planned.length-newCount:(settled.reviewsDone||0)+(complete?0:due);
-  const label=draft?'Изменить план':'Настроить';
+  const {newMs,reviewMs}=plan.estimate.model;
+  const minutes=resume ? Math.max(1, Math.round((newCount*newMs+reviewCount*reviewMs)*(1-ratio)/60000)) :
+    plan.minutes+tasks.reduce((n,k)=>n+duration[k],0);
   const message=loading?'Подбираем слова…':error&&empty?'Материалы не загрузились':
-    empty?(dailyNew?'Смени подборку':'Нет заданий'):complete?'План выполнен':draft && goal.done===goal.total?'Закрепляем слова':'слов и фраз';
-  const percent = Math.round(ratio*100);
-  return <>
-    <section class="sb-plan" aria-labelledby="sb-plan-title">
-      <div class="sb-setup">
-        <h2 id="sb-plan-title">План на сегодня</h2>
-        {draft ? <div class="sb-presets">
-          <span class="visually-hidden">Пройдено {goal.done} из {goal.total}</span>
-          {parseDay(today).toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})}
-        </div> :
-          <div class="sb-presets">
-            <LevelMenu compact level={s.level} onChange={level=>updateSettings({level})}/>
-            <button aria-label={'Что учить · '+materialTitle(s.dailyContent)} onClick={()=>edit('setup')}><span>{materialTitle(s.dailyContent)}</span><ChevronDown size={14}/></button>
-            {!loading && !empty && !complete && <span>≈ {minutes} мин</span>}
-          </div>}
-        <div class="sb-actions">
-          {error&&empty ? <button class="sb-dark" onClick={state.reload}>Загрузить заново</button>
-            : empty ? <button class="sb-dark" onClick={()=>edit('setup')}>Что учить</button>
-            : <a class="sb-dark sd-start" href={complete?'#/learn?more='+EXTRA_NEW:'#/learn'}>{complete?'Ещё '+EXTRA_NEW+' слов':draft||goal.started?'Продолжить':'Начать занятие'}</a>}
-          <button class="sb-icon sb-white" data-feature="lesson-size" aria-haspopup="dialog" aria-label={draft?label:'Настроить занятие'} title={label}
-            onClick={()=>edit('setup')}><SlidersHorizontal size={21}/><span class="visually-hidden">{label}</span></button>
-        </div>
+    empty?(dailyNew?'В этой подборке нет новых слов':dailyReviews?'На сегодня нет повторений':'Добавь слова или повторения'):
+      complete?'План выполнен':resume && goal.done===goal.total?'Закрепляем слова':'';
+  return <section class="sb-plan" aria-labelledby="sb-plan-title">
+    <div class="sb-setup">
+      <h2 id="sb-plan-title">План на сегодня</h2>
+      <Presets s={s} patch={patch} minutes={loading||empty||complete?0:minutes}/>
+      <div class="sb-limits" data-feature="lesson-size">
+        <CountStepper label="Новых слов" steps={NEW_STEPS} max={500} value={dailyNew} onChange={dailyNew=>patch({dailyNew})}/>
+        <CountStepper label="Повторений" steps={REVIEW_STEPS} all={ALL_REVIEWS} value={dailyReviews} onChange={dailyReviews=>patch({dailyReviews})}/>
       </div>
-      <div class="sb-goal" aria-live="polite">
-        <div class="sb-count">
-          <Numeral value={goal.done}/><span>из {goal.total}<small>{message}</small></span>
-          <strong>{percent}%</strong>
-        </div>
-        <progress aria-label="Выполнено за сегодня" value={ratio} max="1">{percent}%</progress>
-        <div class="sb-counts"><span>Новые · {newCount}</span><span>{!draft && !complete && due>0 ?
-          <a class="sd-review" href={'#/review?n='+due} aria-label="Только повторение">Повтор · {reviewCount}</a> :
-          <>Повтор · {reviewCount}</>}</span></div>
-      </div>
-      <Activity today={today} d={d} log={log} items={items}/>
-    </section>
-    {editor && <EditLesson close={()=>edit('')} draft={draft}/>}
-  </>;
+      {changes ? <div class="sb-confirm">
+        <p>Заменить оставшиеся задания? Пройденные слова и ответы сохранятся.</p>
+        <button onClick={()=>setPending(null)}>Отмена</button>
+        {error&&empty ? <button onClick={state.reload}>Загрузить заново</button> :
+          <button disabled={loading||empty} onClick={rebuild}>Собрать заново</button>}
+      </div> : error&&empty ? <button class="sb-glass" onClick={state.reload}>Загрузить заново</button>
+        : empty && !dailyNew ? <button class="sb-glass" onClick={()=>patch({dailyNew:EXTRA_NEW})}>Взять {EXTRA_NEW} новых слов<ArrowUpRight/></button>
+        : empty && !plan.estimate.everything ? <button class="sb-glass" onClick={()=>patch({dailyContent:[...BASE_CONTENT]})}>Взять из всех подборок<ArrowUpRight/></button>
+        : empty ? <a class="sb-glass" href="#/library/mine?add=1">Добавить своё слово<ArrowUpRight/></a>
+        : <a class="sb-glass sd-start" href={complete?'#/learn?more='+EXTRA_NEW:'#/learn'}>
+            {complete?'Ещё '+EXTRA_NEW+' слов':resume||goal.started?'Продолжить':'Начать занятие'}<ArrowUpRight aria-hidden="true"/>
+          </a>}
+    </div>
+    <LessonProgress {...{goal,message,ratio,newCount,reviewCount,due,s}}
+      canReview={!draft && !complete && due>0}/>
+    <Activity today={today} d={d} log={log} items={items}/>
+  </section>;
 }

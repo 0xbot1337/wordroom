@@ -84,13 +84,12 @@ function FocusButton({ column }) {
 
 /** Tools of the shell: search, focus panel, language, sync state. */
 function Tools({ focusColumn }) {
-  const panel = <FocusButton column={focusColumn} />;
   return (
     <>
       <StatusBadge compact />
-      {preview && <HeaderFocus>{panel}</HeaderFocus>}
+      {preview && <HeaderFocus />}
       <FindButton />
-      {preview ? <ThemeSwitch /> : <>{panel}<FocusModeButton /></>}
+      {preview ? <ThemeSwitch /> : <><FocusButton column={focusColumn}/><FocusModeButton /></>}
     </>
   );
 }

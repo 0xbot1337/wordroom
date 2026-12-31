@@ -31,7 +31,7 @@ export function App() {
   const zen = session && focusMode.value;
   const chrome = !bare && !zen;
   const wide = useMediaQuery('(min-width: 1280px)');
-  const column = chrome && wide && settings.value.focusPanel === true;
+  const column = !preview && chrome && wide && settings.value.focusPanel === true;
 
   // Focus mode only lives as long as the session.
   useEffect(() => { if (!session) focusMode.value = false; }, [session]);

@@ -5,6 +5,7 @@ import { href, navigate } from '../lib/router.js';
 import { HUBS, SECTION } from '../shell/nav.js';
 import { Icon } from './Dials.jsx';
 import Lesson from './Lesson.jsx';
+import { Notes } from '../views/focus/FocusPanel.jsx';
 import practiceCover from './practice.webp';
 import placement from './placement.webp';
 import dictionary from './dictionary.webp';
@@ -42,7 +43,7 @@ function DashboardTools() {
         placeholder="Найти слово или фразу" aria-label="Найти слово или фразу"/>
       <Icon type="submit" icon={Search} label="Искать"/>
     </form>
-    <a href="#/library/mine?add=1" title="Добавить слово"><Plus size={18} aria-hidden="true"/><span>Добавить слово</span></a>
+    <a class="sb-glass" href="#/library/mine?add=1" title="Добавить слово"><span>Добавить слово</span><Plus aria-hidden="true"/></a>
   </div>;
 }
 
@@ -54,7 +55,10 @@ export default function Dashboard(){
     <div class="sb-wrap">
       <h1 class="sb-hidden">Сегодня · Say by Day</h1>
       <DashboardTools/>
-      <Lesson today={today}/>
+      <div class="sb-top">
+        <Lesson today={today}/>
+        <aside class="sb-notes" aria-label="Мои заметки"><Notes variant="dashboard"/></aside>
+      </div>
       <div class="sb-panels">
         {sections.map(hub=><SectionCard key={hub.id} hub={hub}/>)}
       </div>

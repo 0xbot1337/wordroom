@@ -1,5 +1,6 @@
 import { useEffect } from 'preact/hooks';
-import { Moon, Pause, Play, RotateCcw, Sun } from 'lucide-preact';
+import { AudioLines, Moon, Pause, Play, RotateCcw, Sun } from 'lucide-preact';
+import { focusSheetOpen } from '../lib/ui.js';
 import { focus, settings, updateSettings } from '../lib/store.js';
 import { dayKey } from '../lib/date.js';
 import { resolvedTheme } from '../lib/theme.js';
@@ -17,8 +18,8 @@ export function ThemeSwitch() {
     icon={dark ? Sun : Moon} onClick={() => updateSettings({ theme: dark ? 'light' : 'dark' })} />;
 }
 
-/** Share one timer with the music and notes panel, even away from the dashboard. */
-export function HeaderFocus({ children }) {
+/** Share the running timer with the player across page changes. */
+export function HeaderFocus() {
   const saved = focus.value;
   useEffect(() => { syncIdleDuration(); }, [saved.duration]);
   const { remaining, running, total } = timer.value;
@@ -27,15 +28,16 @@ export function HeaderFocus({ children }) {
   const session = sessionsOn(saved.days, dayKey()) + 1;
   const label = running ? 'Пауза таймера' : remaining > 0 && remaining < total ? 'Продолжить таймер' : 'Запустить таймер';
   return (
-    <div class="sd-focus" role="group" aria-label="Режим фокуса">
+    <div class="sd-focus" role="group" aria-label="Таймер и музыка">
       <IconButton class="sd-focus-play" label={label} icon={running ? Pause : Play} onClick={toggleTimer} />
       <Select class="sd-duration" popupClass="sb-menu" aria-label="Длительность таймера"
         title={`Сессия ${session} · Выбрать длительность`} value={minutes} onChange={value => setDuration(Number(value))}
-        renderValue={() => <><small>Фокус</small><span role="timer" aria-label={clockLabel(remaining)}>{clock(remaining)}</span></>}>
+        renderValue={() => <><small>Таймер</small><span role="timer" aria-label={clockLabel(remaining)}>{clock(remaining)}</span></>}>
         {choices.map(m => <option key={m} value={m}>{m} мин</option>)}
       </Select>
       <IconButton class="sd-focus-reset" label="Сбросить таймер" icon={RotateCcw} onClick={() => resetTimer()} />
-      {children}
+      <button type="button" data-nav="music" aria-expanded={focusSheetOpen.value} aria-haspopup="dialog"
+        onClick={()=>{focusSheetOpen.value=true}}><AudioLines size={18} aria-hidden="true"/>Музыка</button>
     </div>
   );
 }
