@@ -57,11 +57,10 @@ const ENOUGH = { grammar: 5, reading: 120, writing: 3, exam: 5 };
  * skills go by the largest debt against the goal in the seven days before today, so the plan does not move while the
  * learner studies. weak: skills with many mistakes, they get a third more.
  */
-export function planDay({ goal, minutes = 20, work = new Map(), today = dayKey(), weak = [], quiet = false, lessonDone = false, part = 1, examPart = 30 }) {
+export function planDay({ goal, minutes = 20, work = new Map(), today = dayKey(), weak = [], quiet = false, lessonDone = false, part = 1 }) {
   const total = Math.max(5, Math.round(minutes * part));
   const share = { ...goal.share };
-  // examPart: per cent of the day for the tasks of the exam, chosen in the plan of the exam (views/exams/prep).
-  if (goal.exam) { for (const k of Object.keys(share)) share[k] *= (100 - examPart) / 100; share.exam = examPart; }
+  if (goal.exam) { for (const k of Object.keys(share)) share[k] *= 0.7; share.exam = 30; }
   if (quiet) { share.reading += share.listening; share.listening = 0; }
   for (const k of weak) if (share[k]) share[k] *= 1.33;
   const all = Object.values(share).reduce((a, b) => a + b, 0) || 1;
