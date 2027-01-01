@@ -62,7 +62,7 @@ function Body({ exam }) {
   if (!list.length) return <EmptyState title="Вариантов пока нет" text="Реши полный вариант, и здесь появятся результат, время и слабые темы." action={<Button href={href(`/exams/${exam.id}`)}>Выбрать вариант</Button>} />;
   return (
     <div class="prep-stack">
-      {list.length > 1 && <Card class="prep-card" padding="l"><h2>Динамика</h2><LineChart label="Баллы от максимума" points={[...list].reverse().slice(-20).map((a) => ({ label: shortDay(a.at), value: a.percent, note: `${a.title}${a.fresh ? '' : ', задания знакомы'}` }))} /></Card>}
+      {list.length > 1 && <Card class="prep-card" padding="l"><h2>Динамика</h2><LineChart label="Баллы от максимума" points={[...list].reverse().slice(-20).map((a) => ({ label: shortDay(a.at), value: a.percent, note: `${a.title}${a.fresh ? '' : a.whole ? ', задания знакомы' : ', решён не до конца'}` }))} /></Card>}
       {list.length > 1 && <Compare list={list} />}
       <section aria-labelledby="tries-all"><h2 id="tries-all" class="section__title">Все попытки</h2>
         <ul class="prep-errors">{list.map((a) => { const s = statsOf(a); return <li key={a.id}><Card class="prep-card" padding="m">
