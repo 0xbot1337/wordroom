@@ -6,6 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { DATA_DIR } from './sources.js';
 import { sha } from './lib/util.js';
 import { checkBlocks } from './content-check.js';
+import { STATUS, loadReview, overlay } from './exam-overlay.js';
+import { skillsOf } from './exam-skills.js';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content');
 export const EXAMS_DIR = join(CONTENT, 'exams');
@@ -173,13 +175,30 @@ function allFiles() {
   return out;
 }
 
+/** Exams whose tasks are marked with skills (web/src/views/exams/prep). */
+const WITH_SKILLS = new Set(['ct']);
+/** Tasks hidden from learners, for the owner's queue (server/src/routes/exam-bank.js). Not a public file: it holds the keys. */
+const QUEUE = join(CONTENT, '..', 'server', 'src', 'data', 'exam-queue.json');
+
 // put(logicalName, json) -> relative hashed path. Returns the index path or null when nothing is published.
 export function buildExams(put, log = console.log) {
-  const index = [];
+  const index = [], queue = [];
   for (const file of allFiles().filter((f) => basename(f) === 'exam.json')) {
     const exam = checkExamFile(file);
     if (exam.errors.length) { log(`  exams: skipped ${relative(CONTENT, file)}: ${exam.errors[0]}`); continue; }
     const j = exam.json;
+    const review = loadReview(dirname(file)), quality = { auto: 0, model: 0, editor: 0, queue: 0, out: 0 };
+    /** The author's file with the decisions of the check; counts of skills go to the index. */
+    const edited = (r) => {
+      if (!WITH_SKILLS.has(j.id)) return r;
+      const { json, hidden } = overlay(r.json, review, skillsOf, log), sk = {};
+      for (const it of (json.sections ?? json.sets).flatMap((g) => g.items)) {
+        quality[Object.keys(STATUS).find((k) => STATUS[k] === it.st)]++;
+        sk[it.sk[0]] = (sk[it.sk[0]] ?? 0) + 1;
+      }
+      for (const h of hidden) { if (!json.sections) quality[h.st === STATUS.out ? 'out' : 'queue']++; queue.push({ exam: j.id, group: h.group, id: h.id, st: h.entry.st, note: h.entry.note ?? '', flags: h.entry.flags ?? [], solver: h.entry.solver ?? null, item: h.item, passage: h.passage?.text ?? null }); }
+      return { ...r, json, items: (json.sections ?? json.sets).reduce((n, g) => n + g.items.length, 0), sk };
+    };
     const load = (kind, id) => {
       const f = join(dirname(file), kind, `${id}.json`);
       if (!existsSync(f)) { log(`  exams: ${j.id}/${kind}/${id} is listed but missing`); return null; }
@@ -201,16 +220,18 @@ export function buildExams(put, log = console.log) {
         if (again) throw new Error(`exams: ${j.id}/bank/${b.json.id}: the task id ${again.id} is used in another file of the topic`);
         return { json: { ...all.json, sets: [...all.json.sets, ...b.json.sets] }, items: all.items + b.items };
       }, { json: t, items });
-    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(({ json: t, items }) => ({
+    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(edited).map(({ json: t, items, sk }) => ({
       id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
-      sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length, ...(s.exam ? { exam: true } : {}) })), items, file: put(`exams/${j.id}-${t.id}.json`, t),
+      sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length, ...(s.exam ? { exam: true } : {}) })), items, ...(sk ? { sk } : {}), file: put(`exams/${j.id}-${t.id}.json`, t),
     }));
-    const tests = j.tests.map((id) => load('tests', id)).filter(Boolean).map(({ json: t, items }) => ({
+    const tests = j.tests.map((id) => load('tests', id)).filter(Boolean).map(edited).map(({ json: t, items }) => ({
       id: t.id, title: t.title, summary: t.summary || '', minutes: t.minutes, items, file: put(`exams/${j.id}-${t.id}.json`, t),
     }));
-    index.push({ ...j, topics, tests });
+    index.push({ ...j, topics, tests, ...(WITH_SKILLS.has(j.id) ? { quality } : {}) });
   }
   if (!index.length) return null;
+  mkdirSync(dirname(QUEUE), { recursive: true });
+  writeFileSync(QUEUE, `${JSON.stringify(queue, null, 1)}\n`);
   log(`  exams: ${index.map((x) => `${x.id} ${x.topics.length} topics, ${x.tests.length} tests, ${[...x.topics, ...x.tests].reduce((n, t) => n + t.items, 0)} items`).join('; ')}`);
   return put('exams/index.json', { exams: index });
 }

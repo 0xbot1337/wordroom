@@ -132,6 +132,29 @@ export function updateGerman(id, patch) {
   void flush();
   return value;
 }
+/**
+ * Exam preparation: answers, attempts and the plan, «<exam>:log:<device>:<n>», «<exam>:try:<id>», «<exam>:plan»
+ * (views/exams/prep/log.js). Storage and sync keys carry «prep:» in front.
+ */
+export const prep = signal(new Map());
+/** Writes values and removes keys in one step: savePrep([[key, value]…], [keys to drop]). */
+export function savePrep(entries, drop = []) {
+  const next = new Map(prep.peek()), gone = drop.filter((k) => next.has(k));
+  for (const [key, value] of entries) next.set(key, { ...value, updatedAt: stamp(next.get(key)?.updatedAt) });
+  for (const key of gone) next.delete(key);
+  prep.value = next;
+  for (const [key] of entries) touch(`prep:${key}`, { pending: true });
+  if (gone.length) {
+    const meta = syncMeta.value, tombstones = { ...(meta.tombstones || {}) }, now = stamp();
+    for (const key of gone) tombstones[`prep:${key}`] = now;
+    syncMeta.value = { ...meta, tombstones, pending: [...new Set([...meta.pending, ...gone.map((k) => `prep:${k}`)])] };
+    for (const key of gone) touch(`prep:${key}`);
+    touch('sync');
+  }
+  for (const [key] of entries) emit({ key: `prep:${key}`, value: next.get(key), deleted: false, source: 'local' });
+  for (const key of gone) emit({ key: `prep:${key}`, value: null, deleted: true, source: 'local' });
+  void flush();
+}
 export const settings = signal({ ...DEFAULT_SETTINGS });
 export const daily = signal(defaultDaily());
 export const reviews = signal([]);
@@ -164,7 +187,7 @@ export function parseItemKey(key) {
   return i < 0 ? null : { c: k.slice(0, i), id: k.slice(i + 1) };
 }
 
-export const isSyncedKey = (key) => key.startsWith('de:') || key.startsWith('p:') || SYNCED_KEYS.includes(key);
+export const isSyncedKey = (key) => key.startsWith('de:') || key.startsWith('prep:') || key.startsWith('p:') || SYNCED_KEYS.includes(key);
 
 // ---------------------------------------------------------------- internals
 let storage = defaultStorage;
@@ -224,6 +247,7 @@ function valueOf(key) {
     default:
       if (key.startsWith('de:')) return german.value.get(key.slice(3));
       if (key.startsWith('p:')) return progress.value.get(key.slice(2));
+      if (key.startsWith('prep:')) return prep.value.get(key.slice(5));
       return undefined;
   }
 }
@@ -284,6 +308,7 @@ export async function load(account = undefined) {
   prefix=scope;
   const map = new Map();
   const de = new Map();
+  const pr = new Map();
   const found = {};
   for (const [rawKey, v] of all) {
     if(typeof rawKey!=='string'||rawKey==='profileOwner'||rawKey==='auth')continue;
@@ -291,6 +316,7 @@ export async function load(account = undefined) {
     const k=rawKey==='offline' ? rawKey : rawKey.slice(scope.length);
     if (typeof k !== 'string' || v == null) continue;
     if (k.startsWith('de:')) de.set(k.slice(3),v);
+    else if (k.startsWith('prep:')) pr.set(k.slice(5), v);
     else if (k.startsWith('p:')) {
       const parsed = parseItemKey(k);
       if (!parsed) continue;
@@ -304,6 +330,7 @@ export async function load(account = undefined) {
     lessonDraft.value = found.lessonDraft ?? null;
     progress.value = map;
     german.value = de;
+    prep.value = pr;
     settings.value = { ...DEFAULT_SETTINGS, ...upgradeSettings(found.settings || {}) };
     daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
     focus.value = { ...defaultFocus(), ...(found.focus || {}) };
@@ -449,7 +476,8 @@ export async function adoptGuest() {
     if (v != null) guest[k.slice(from.length)] = v;
   }
   const words = Object.keys(guest).filter((k) => k.startsWith('p:') && parseItemKey(k));
-  const started = words.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
+  const prepKeys = Object.keys(guest).filter((k) => k.startsWith('prep:') && !prep.value.has(k.slice(5)));
+  const started = words.length || prepKeys.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
   // The learner may have signed out or answered something while the storage was read.
   if (!started || prefix !== scope || !auth.value?.user || !blank()) return 0;
   batch(() => {
@@ -463,7 +491,8 @@ export async function adoptGuest() {
     const deKeys = Object.keys(guest).filter((k) => k.startsWith('de:') && !de.has(k.slice(3)));
     for (const k of deKeys) de.set(k.slice(3), guest[k]);
     german.value = de;
-    for (const k of [...words, ...deKeys]) touch(k, { pending: true });
+    if (prepKeys.length) prep.value = new Map([...prep.value, ...prepKeys.map((k) => [k.slice(5), guest[k]])]);
+    for (const k of [...words, ...deKeys, ...prepKeys]) touch(k, { pending: true });
     if (Array.isArray(guest.reviews)) {
       reviews.value = guest.reviews;
       syncMeta.value = { ...syncMeta.value, reviewQueue: guest.reviews.map(reviewId) };
@@ -585,6 +614,7 @@ function localStamp(key) {
     if (item) return item.updatedAt || 0;
     return syncMeta.value.tombstones?.[key] ?? 0;
   }
+  if (key.startsWith('prep:') && !prep.value.has(key.slice(5))) return syncMeta.value.tombstones?.[key] ?? 0;
   return valueOf(key)?.updatedAt ?? 0;
 }
 
@@ -621,6 +651,10 @@ export function applyRemote(entry, { force = false } = {}) {
     if(deleted || !value) next.delete(key.slice(3));
     else next.set(key.slice(3),{...value,updatedAt});
     german.value=next;
+  } else if (key.startsWith('prep:')) {
+    const next = new Map(prep.value);
+    if (deleted || !value) next.delete(key.slice(5)); else next.set(key.slice(5), { ...value, updatedAt });
+    prep.value = next;
   } else if (key.startsWith('p:')) {
     const parsed = parseItemKey(key);
     const map = new Map(progress.value);
