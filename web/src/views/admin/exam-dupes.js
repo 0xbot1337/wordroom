@@ -30,7 +30,7 @@ export function findDupes(rows, { near = 0.8, para = 0.75, template = 6 } = {}) 
     const text = plain(textOf(r.item)), words = new Set(text.split(' ').filter(Boolean));
     return { text, words, content: new Set([...words].filter((w) => !FUNC.has(w)).map(stem)), key: keyOf(r.item) };
   });
-  const out = { exact: [], near: [], paraphrase: [], templates: [], passages: [], options: [], inTest: [], leak: [] };
+  const out = { exact: [], near: [], paraphrase: [], templates: [], passages: [], options: [], inTest: [], stems: [], traps: [], leak: [] };
   // Questions to a text («Пропуск (2)…») say nothing without it: their texts are compared instead.
   const alone = rows.map((r, i) => r.passage == null && info[i].words.size >= 3);
   const by = (fn) => { const m = new Map(); rows.forEach((r, i) => { const k = fn(r, i); if (k == null) return; if (!m.has(k)) m.set(k, []); m.get(k).push(i); }); return m; };
@@ -59,8 +59,18 @@ export function findDupes(rows, { near = 0.8, para = 0.75, template = 6 } = {}) 
     const score = jaccard(info[i].content, info[j].content), sameRule = info[i].key === info[j].key && info[i].key.length > 2 && rows[i].item.sk?.[0] === rows[j].item.sk?.[0];
     if (score >= 0.5 || sameRule) out.inTest.push({ a: i, b: j, score: Math.round(score * 100) / 100 });
   }
+  // The same line with other answers is still the same task for the one who remembers it.
+  for (const [key, list] of by((r, i) => { const q = alone[i] && r.item.type === 'choice' ? plain(r.item.q) : ''; return q.split(' ').length >= 4 ? q : null; })) if (list.length > 1 && new Set(list.map((i) => info[i].text)).size > 1) out.stems.push({ key, rows: list });
+  // One trap of the extra word («discuss about») in several variants: the third time it is learnt by heart.
+  const base = (w) => stem(w).replace(/s+$/, ''); // discuss, discussed
+  const trap = (side) => (r, i) => {
+    if (!r.test || r.topic !== 'b9-b18' || r.item.type !== 'write') return null;
+    const w = plain(r.item.q).split(' '), at = w.indexOf(info[i].key), near1 = w[at + side];
+    return at < 0 || !near1 || (FUNC.has(near1) && side > 0) ? null : side < 0 ? `${base(near1)} [${info[i].key}]` : `[${info[i].key}] ${base(near1)}`;
+  };
+  for (const side of [-1, 1]) for (const [key, list] of by(trap(side))) if (list.length > 2) out.traps.push({ key, rows: list });
   const mixed = (i, j) => Boolean(rows[i].test) !== Boolean(rows[j].test);
-  for (const c of [...out.exact, ...out.passages]) if (new Set(c.rows.map((i) => Boolean(rows[i].test))).size > 1) out.leak.push({ key: c.key, rows: c.rows });
+  for (const c of [...out.exact, ...out.passages, ...out.stems]) if (new Set(c.rows.map((i) => Boolean(rows[i].test))).size > 1) out.leak.push({ key: c.key, rows: c.rows });
   for (const p of [...out.near, ...out.paraphrase]) if (mixed(p.a, p.b)) out.leak.push({ key: info[p.a].text, rows: [p.a, p.b] });
   for (const k of ['templates', 'options']) out[k].sort((a, b) => b.rows.length - a.rows.length);
   return out;
@@ -68,4 +78,4 @@ export function findDupes(rows, { near = 0.8, para = 0.75, template = 6 } = {}) 
 
 /** Rows of the published files of an exam (topics and tests). */
 export const rowsOf = (files) => files.flatMap((f) => (f.sections ?? f.sets ?? []).flatMap((g, n) => g.items.map((item) => ({ group: f.id, test: Boolean(f.sections), set: g.id ?? n, topic: f.sections ? g.topic : f.id, id: item.id, item, passage: item.passage != null ? g.passages?.[item.passage]?.text ?? null : null }))));
-export const KINDS = { leak: 'Есть и в вариантах, и в тренировке', exact: 'Одинаковые', near: 'Почти одинаковые', paraphrase: 'Похожие по смыслу', inTest: 'Похожие внутри варианта', passages: 'Один текст в разных местах', templates: 'Один шаблон', options: 'Один набор вариантов ответа' };
+export const KINDS = { leak: 'Есть и в вариантах, и в тренировке', exact: 'Одинаковые', near: 'Почти одинаковые', paraphrase: 'Похожие по смыслу', inTest: 'Похожие внутри варианта', stems: 'Одна реплика, разные ответы', traps: 'Одна ловушка в трёх и более вариантах', passages: 'Один текст в разных местах', templates: 'Один шаблон', options: 'Один набор вариантов ответа' };

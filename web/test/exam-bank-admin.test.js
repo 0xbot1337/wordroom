@@ -49,4 +49,14 @@ describe('queue of moderation', () => {
     const r = findDupes(rowsOf([{ id: 'b1', sets: [{ id: 's', items: [w('1', 'She is good ___ playing chess.', 'at'), w('2', 'She is good ___ playing chess!', 'at'), w('3', 'The river flows ___ two countries.', 'through')] }] }, { id: 'test-1', sections: [{ topic: 'b1', items: [w('B1', 'She is very good ___ playing chess.', 'at')] }] }]));
     expect(r.exact).toHaveLength(1); expect(r.near.length).toBeGreaterThan(0); expect(r.leak.length).toBeGreaterThan(0);
   });
+  it('finds the same line with other answers, and one trap used in many variants', () => {
+    const say = (id, a) => ({ id, type: 'choice', q: '— Shall I carry that box for you?\n— ___', options: [a, 'No, it is not a box.'], answer: 0 });
+    const extra = (q) => ({ id: 'b9', type: 'write', q, answers: ['about'] });
+    const test = (n, q) => ({ id: `test-${n}`, sections: [{ topic: 'b9-b18', items: [extra(q)] }] });
+    const r = findDupes(rowsOf([{ id: 'a13-a14', sets: [{ id: 's', items: [say('1', 'Thank you, how kind.')] }] }, { id: 'test-9', sections: [{ topic: 'a13-a14', items: [say('a13', 'I can manage, thanks.')] }] },
+      test(1, 'We discussed about the plan for an hour.'), test(2, 'Our form will discuss about the route tomorrow.'), test(3, 'They never discuss about money at dinner.'), test(4, 'Nobody mentioned about the lift.')]));
+    expect(r.stems).toHaveLength(1);
+    expect(r.leak).toHaveLength(1);
+    expect(r.traps.map((t) => t.rows.length)).toEqual([3]);
+  });
 });
