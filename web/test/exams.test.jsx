@@ -327,6 +327,20 @@ describe('exam pages', () => {
     await until(() => root.textContent.includes('Экзамены ещё не загружены'));
   });
 
+  it('a long list of variants is compact, and no result is lost', async () => {
+    const index = structuredClone(FILES['exams/index.json']), exam = index.exams.find((e) => e.id === 'demo');
+    exam.tests = Array.from({ length: 30 }, (_, i) => ({ ...exam.tests[0], id: `test-${i + 1}`, title: `Вариант ${i + 1}` }));
+    useFiles({ ...FILES, 'exams/index.json': index });
+    // Every variant of every exam: 30 of this one and 25 of the others.
+    for (let i = 0; i < 55; i++) store.updateTheory((t) => saveTest(t, i < 29 ? 'demo' : 'other', `test-${i < 29 ? i + 1 : i}`, { points: 3, max: 4, minutes: 20 }, NOW + i * MIN));
+    mount(Exam, { params: { exam: 'demo' } });
+    await until(() => $('.exm-tile'));
+    expect(root.querySelectorAll('.exm-tile')).toHaveLength(30);
+    expect(root.querySelectorAll('.exm-tile.is-done')).toHaveLength(29);
+    expect(root.textContent).toContain('Решено вариантов: 29 из 30');
+    expect($('.exm-test').textContent).toContain('Вариант 30');
+  });
+
   it('shows facts, structure, topics, tests, note and safe sources', async () => {
     store.updateTheory((t) => saveAnswer(t, 'demo', 'a1-a4', 's1-1', false, NOW));
     mount(Exam, { params: { exam: 'demo' } });

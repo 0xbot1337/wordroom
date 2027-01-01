@@ -15,7 +15,7 @@ const FIXED = ['ошибку', 'ошибки', 'ошибок'];
 const LEFT = ['Остался', 'Осталось', 'Осталось'];
 
 /** The full test to take next: the first one without a result, then a random variant, then the first again. */
-const nextTest = (exam) => (exam.tests ?? []).find((t) => !testResult(theory.value, exam.id, t.id).best)
+export const nextTest = (exam) => (exam.tests ?? []).find((t) => !testResult(theory.value, exam.id, t.id).best)
   ?? (hasVariant(exam) ? RANDOM : exam.tests?.[0]);
 
 /** Wording and address of the next step (progress.js examStep). */

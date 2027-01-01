@@ -8,7 +8,7 @@ import { theory } from '../../lib/store.js';
 import { pageTitle } from '../../lib/ui.js';
 import { CODE, RANDOM, hasVariant, scoreText, topicGroups } from './model.js';
 import { testResult, topicSummary } from './progress.js';
-import { ExamPlan } from './ExamPlan.jsx';
+import { ExamPlan, nextTest } from './ExamPlan.jsx';
 import { PrepCard } from './prep/PrepCard.jsx';
 import { hasPrep } from './prep/shared.jsx';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
@@ -92,6 +92,26 @@ function TestCard({ exam, test }) {
   );
 }
 
+/** A long list of variants: cards would take a screen each, so every variant is one link with its state. */
+const MANY = 12;
+function TestTiles({ exam, tests }) {
+  const rows = tests.map((t) => {
+    const { best } = testResult(theory.value, exam.id, t.id), run = readRun(runKey(exam.id, t.id)), active = runState(run) === 'active';
+    return { t, best, active, state: active ? (run.free ? 'Не закончен' : `Осталось ${Math.ceil(timeLeft(run) / 60_000)} мин`) : best ? scoreText(best) : 'Не решён' };
+  });
+  const done = rows.filter((r) => r.best).length;
+  return (
+    <>
+      <p class="muted">Решено вариантов: {done} из {rows.length}.</p>
+      <ul class="exm-tiles">
+        {rows.map(({ t, best, active, state }) => (
+          <li key={t.id}><a class={`exm-tile${active ? ' is-active' : best ? ' is-done' : ''}`} href={href(`/exams/${exam.id}/test/${t.id}`)}><strong>{t.title}</strong> <span>{state}</span></a></li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export default function Exam({ params = {} }) {
   const idx = useExam(params.exam);
   const { exam } = idx;
@@ -149,7 +169,12 @@ export default function Exam({ params = {} }) {
         <section class="section" aria-labelledby="exm-tests">
           <h2 id="exm-tests" class="section__title">Полные тесты</h2>
           <p class="muted">Все задания подряд и таймер, как на экзамене. Подсказки и переводы во время теста выключены, разбор откроется после сдачи.</p>
-          <div class="exm-grid">{tests.map((t) => <TestCard key={t.id} exam={exam} test={t} />)}</div>
+          {exam.tests.length > MANY ? (
+            <>
+              <div class="exm-grid">{tests.slice(0, tests.length - exam.tests.length).concat(nextTest(exam)).filter((t, i, all) => t && all.findIndex((x) => x.id === t.id) === i).map((t) => <TestCard key={t.id} exam={exam} test={t} />)}</div>
+              <TestTiles exam={exam} tests={exam.tests} />
+            </>
+          ) : <div class="exm-grid">{tests.map((t) => <TestCard key={t.id} exam={exam} test={t} />)}</div>}
         </section>
       )}
 

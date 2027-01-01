@@ -11,7 +11,7 @@
 // (LIMITS: about 60 KB at worst; `sets` is more than all exams have). Keeping «the newest N» also makes the merge give the same answer in
 // any order, so two devices always end up with equal values and stop sending them to each other.
 
-export const LIMITS = { sets: 1000, wrong: 300, fixed: 120, closed: 60, tests: 40, log: 8, logAll: 60 };
+export const LIMITS = { sets: 1000, wrong: 300, fixed: 120, closed: 60, tests: 90, log: 8, logAll: 60 };
 
 const EPOCH = Date.UTC(2026, 0, 1);
 const stamp = (ms) => Math.max(1, Math.floor((ms - EPOCH) / 60_000));
