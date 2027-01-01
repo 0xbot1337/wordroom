@@ -19,6 +19,10 @@ import { LATER_DAYS, PARTS, themesFor } from '../themes/themes.js';
 import { currentTheme } from '../themes/state.js';
 import { examStep } from '../exams/progress.js';
 import { stepView } from '../exams/ExamPlan.jsx';
+import { blockView } from '../exams/prep/blocks.js';
+import { minutesOn, todayPlan } from '../exams/prep/plan.js';
+import { attemptList, events, savedPlan } from '../exams/prep/state.js';
+import { wordsToday } from '../exams/prep/words.js';
 import { stripMarkup } from '../grammar/model.js';
 import { GoalForm, saveGoal } from '../onboarding/GoalForm.jsx';
 import { grammarStep } from './grammar-step.js';
@@ -27,14 +31,16 @@ import './route-card.css';
 const SECTION = { reading: '/reading', listening: '/listening', speaking: '/dialogs', writing: '/writing' };
 const SECTION_TEXT = { reading: 'Текст твоего уровня с вопросами', listening: 'Слова и фразы на слух', speaking: 'Диалог со свободными ответами', writing: 'Письменное задание твоего уровня' };
 
-/** Everything the page needs, in one place for the card and its tests. */
-export function routeToday({ settings: s, theory: th, log, items, daily: d, today }) {
+/** Everything the page needs, in one place for the card and its tests. `exam`: the saved plan of the exam, whose minutes of the day are then the minutes of the whole day. */
+export function routeToday({ settings: s, theory: th, log, items, daily: d, today, exam = null }) {
   const goal = goalOfProfile(s, th), dates = activeDates(th.path ?? {});
   const work = workByDay(log, th.days, dates);
   const weak = weakSkills(accuracyBySkill(log, th));
   const back = comeback(work, today);
-  const minutes = minutesOf(s);
-  const steps = planDay({ goal, minutes, work, today, weak, quiet: s.listening === false, lessonDone: d?.date === today && Boolean(d.lessonDone), part: back?.part ?? 1 });
+  const day = exam ? minutesOn(exam, today) : 0, mix = exam ? exam.mix ?? 50 : 0, minutes = day || minutesOf(s);
+  // One plan, not two: the exam takes its share of the day, the other skills are planned in what is left.
+  const own = exam ? Math.max(5, Math.round(minutes * (1 - (day ? mix : 0) / 100))) : minutes;
+  const steps = planDay({ goal: exam ? { ...goal, exam: false, ...(mix === 100 && day ? { share: { vocab: 1 } } : {}) } : goal, minutes: own, work, today, weak, quiet: s.listening === false, lessonDone: d?.date === today && Boolean(d.lessonDone), part: back?.part ?? 1 });
   const theme = currentTheme(th, themesFor(s.level), PARTS, LATER_DAYS, today);
   return { goal, work, weak, back, minutes, steps, theme, week: weekOf(s, [...work.keys()].sort()[0], today) };
 }
@@ -91,18 +97,24 @@ export function GoalDialog({ open, onClose }) {
 export function RouteCard({ today, vocabText = '', vocabMinutes = 0 }) {
   const s = settings.value, th = theory.value, items = progress.value, log = reviews.value;
   const [form, edit] = useState(false);
-  const r = useMemo(() => routeToday({ settings: s, theory: th, log, items, daily: daily.value, today }), [s, th, log, items, daily.value, today]);
+  const plan = s.exam?.id ? savedPlan(s.exam.id) : null;
+  const r = useMemo(() => routeToday({ settings: s, theory: th, log, items, daily: daily.value, today, exam: plan }), [s, th, log, items, daily.value, today, plan]);
   const memory = useMemo(() => learningPlan(log, items), [log, items]);
   const lessons = useAsync(() => getLessonsIndex().catch(() => null), []);
   const exams = useAsync(() => (s.exam?.id ? getExamsIndex().catch(() => null) : null), [s.exam?.id]);
   const mine = exams.data?.exams?.find((e) => e.id === s.exam?.id);
-  const doneExam = daily.value.exam > 0;
+  const answers = mine && plan ? events(mine.id) : null, words = wordsToday(today);
+  const day = useMemo(() => (answers ? todayPlan(mine, plan, answers, { date: s.exam.date, today, words }) : null), [mine, plan, answers, s.exam?.date, today, words]);
+  const doneExam = !plan && daily.value.exam > 0;
   const steps = r.steps.map((x) => (x.skill === 'exam' && doneExam ? { ...x, state: 'done' } : x));
   // Until the learner names a time, the lesson keeps its own size, so its real minutes are shown.
   if (!s.minutes && vocabMinutes && steps[0]?.state !== 'done') steps[0] = { ...steps[0], minutes: vocabMinutes };
   // An exam chosen without the goal «экзамен» still has its step.
-  if (mine && !steps.some((x) => x.skill === 'exam')) steps.push({ skill: 'exam', label: mine.short ?? mine.title, minutes: 5, state: r.work.get(today)?.exam || doneExam ? 'done' : 'todo' });
-  const about = { theme: r.theme, goal: r.goal, grammar: grammarStep(lessons.data, th.route, today), exam: mine ? stepView(mine, examStep(th, mine)) : null, vocabText };
+  // With a plan of the exam its own blocks say what to do; a day off or «только общий» leaves the step out.
+  const blocks = day?.blocks.filter((b) => b.kind !== 'words') ?? [], block = blocks.find((b) => b.state !== 'done') ?? blocks.at(-1);
+  if (block) steps.push({ skill: 'exam', label: mine.short ?? mine.title, minutes: blocks.reduce((n, b) => n + b.minutes, 0), state: blocks.every((b) => b.state === 'done') ? 'done' : blocks.some((b) => b.done) ? 'part' : 'todo' });
+  else if (mine && !plan && !steps.some((x) => x.skill === 'exam')) steps.push({ skill: 'exam', label: mine.short ?? mine.title, minutes: 5, state: r.work.get(today)?.exam || doneExam ? 'done' : 'todo' });
+  const about = { theme: r.theme, goal: r.goal, grammar: grammarStep(lessons.data, th.route, today), exam: block ? blockView(mine, block, attemptList(mine.id)) : mine ? stepView(mine, examStep(th, mine)) : null, vocabText };
   const next = steps.find((x) => x.state !== 'done'), begun = steps.some((x) => x.state !== 'todo');
   const total = steps.reduce((n, x) => n + x.minutes, 0);
   const slips = slipProfile(th.slips, log, today).filter((x) => x.n >= 2), ready = vocabulary(items).ready.length;

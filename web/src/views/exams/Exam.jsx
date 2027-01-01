@@ -9,6 +9,8 @@ import { pageTitle } from '../../lib/ui.js';
 import { CODE, RANDOM, hasVariant, scoreText, topicGroups } from './model.js';
 import { testResult, topicSummary } from './progress.js';
 import { ExamPlan } from './ExamPlan.jsx';
+import { PrepCard } from './prep/PrepCard.jsx';
+import { hasPrep } from './prep/shared.jsx';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
 import { MISTAKES, QUESTIONS } from './Practice.jsx';
 import { readRun, runKey, runState, timeLeft } from './run.js';
@@ -84,7 +86,7 @@ function TestCard({ exam, test }) {
       </p>
       <p>{best ? <>Лучший результат: <strong>{scoreText(best)}</strong></> : <span class="muted">Результата пока нет.</span>}</p>
       <Button variant={active ? 'primary' : 'secondary'} href={href(`/exams/${exam.id}/test/${test.id}`)}>
-        {active ? `Продолжить, осталось ${Math.ceil(timeLeft(run) / 60_000)} мин` : test.id === RANDOM.id ? 'Собрать вариант' : best ? 'Открыть ещё раз' : 'Открыть тест'}
+        {active ? (run.free ? 'Продолжить' : `Продолжить, осталось ${Math.ceil(timeLeft(run) / 60_000)} мин`) : test.id === RANDOM.id ? 'Собрать вариант' : best ? 'Открыть ещё раз' : 'Открыть тест'}
       </Button>
     </Card>
   );
@@ -118,8 +120,8 @@ export default function Exam({ params = {} }) {
         <Txt as="p" class="gl-head__summary" text={exam.summary} />
       </header>
 
-      {exam.topics.length > 0 && <ExamPlan exam={exam} />}
-      {exam.topics.length > 0 && <div class="row"><Button variant="secondary" icon={Target} href={href(`/exams/${exam.id}/notebook`)}>Диагностика и тетрадь ошибок</Button></div>}
+      {hasPrep(exam) ? <PrepCard exam={exam} /> : exam.topics.length > 0 && <ExamPlan exam={exam} />}
+      {!hasPrep(exam) && exam.topics.length > 0 && <div class="row"><Button variant="secondary" icon={Target} href={href(`/exams/${exam.id}/notebook`)}>Диагностика и тетрадь ошибок</Button></div>}
 
       {exam.facts?.length > 0 && (
         <dl class="exm-facts exm-facts--rows">

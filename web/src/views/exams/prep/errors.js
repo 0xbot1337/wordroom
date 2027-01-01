@@ -42,7 +42,7 @@ export const ERROR_VIEWS = {
   all: { title: 'Все', test: () => true },
   repeated: { title: 'Повторяющиеся', test: (e) => e.wrong > 1 && e.state !== 'fixed' },
   recent: { title: 'Недавние', test: (e, now) => now - e.last < 7 * DAY },
-  due: { title: 'Пора повторить', test: (e, now, due) => e.state !== 'fixed' && (e.state === 'open' || due.has(e.skills[0])) },
+  due: { title: 'Пора повторить', test: (e, now, due) => e.state !== 'fixed' && due.has(e.skills[0]) },
   fixed: { title: 'Исправленные', test: (e) => e.state === 'fixed' },
 };
 

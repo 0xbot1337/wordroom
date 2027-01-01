@@ -278,7 +278,8 @@ export function Feedback({ item, value, right }) {
   const answered = isAnswered(item, value);
   const Icon = right ? Check : answered ? X : CircleDashed;
   const text = answerText(item);
-  const others = right && item.type === 'write' && text.includes(' / ');
+  // The main answer first; the other accepted ones stand apart, four at most, so that the key stays readable.
+  const main = item.type === 'write' ? answerText({ ...item, answers: item.answers.slice(0, 1) }) : text, plain = (s) => s.toLowerCase().replace(/[;,/…\s]+/g, ' ').trim(), others = item.type === 'write' ? item.answers.slice(1).filter((a) => plain(a) !== plain(main)).slice(0, 4) : [];
   return (
     <div class={cx('exm-fb', right ? 'is-right' : answered ? 'is-wrong' : 'is-empty')}>
       <p class="exm-fb__head"><Icon aria-hidden="true" /> {!answered ? 'Без ответа' : isOpen(item) ? `Отмечено ${value.checks?.length ?? 0} из ${item.checks.length}` : right ? 'Верно' : 'Неверно'}</p>
@@ -287,28 +288,29 @@ export function Feedback({ item, value, right }) {
           <span key={i}>{i ? ' ' : ''}{p.fixed ? <strong><GlossText text={p.s} /></strong> : <GlossText text={p.s} />}</span>
         ))}</span></p>
       )}
-      {item.type !== 'error' && !isOpen(item) && !right && <p>Верный ответ: <Txt as="strong" text={text} /></p>}
-      {others && <p>Засчитываются ответы: <Txt as="strong" text={text} /></p>}
+      {item.type !== 'error' && !isOpen(item) && !right && <p>Верный ответ: <Txt as="strong" text={main} /></p>}
+      {answered && others.length > 0 && <p class="muted">{right ? 'Засчитываются' : 'Засчитываются и'}: {right ? <Txt as="span" text={`${main} / ${others.join(' / ')}`} /> : <Txt as="span" text={others.join(' / ')} />}</p>}
       <Txt as="p" class="exm-fb__why" text={item.why} />
     </div>
   );
 }
 
 /** A question with the given answer, the right one and the explanation: results of a set or a test. */
-function ReviewItem({ q, value, right, source, label }) {
+function ReviewItem({ q, value, right, source, label, more }) {
   const id = useId();
   return (
     <li class={cx('exm-review', right ? 'is-right' : 'is-wrong')} aria-labelledby={id}>
       <p class="exm-review__no" id={id}>{label}</p>
       <Question q={q} value={value} checked right={right} context={false} />
       <Feedback item={q.item} value={value} right={right} />
-      <Report target={`Экзамен · ${source} · ${q.id} · ${q.item.q || q.item.parts?.join(' ') || q.title}`} />
+      {more?.(q, value, right)}
+      <Report exam={q.item.sk ? { exam: source.split('/')[0], group: q.topic && !source.includes(q.topic) && !/test/.test(source) ? q.topic : source.split('/')[1], item: q.id, version: q.item.v } : null} target={`Экзамен · ${source} · ${q.id} · ${q.item.q || q.item.parts?.join(' ') || q.title}`} />
     </li>
   );
 }
 
 /** Review list: every passage comes once, folded, before its first question. */
-export function ReviewList({ questions, answers, marks, source, label = (q) => `Задание ${q.no}` }) {
+export function ReviewList({ questions, answers, marks, source, more, label = (q) => `Задание ${q.no}` }) {
   const shown = new Set();
   return (
     <ol class="exm-reviews">
@@ -324,7 +326,7 @@ export function ReviewList({ questions, answers, marks, source, label = (q) => `
               </details>
             </li>
           ),
-          <ReviewItem key={q.id} q={q} value={answers[q.id]} right={marks[q.id]} source={source} label={label(q)} />,
+          <ReviewItem key={q.key ?? q.id} q={q} value={answers[q.key ?? q.id]} right={marks[q.key ?? q.id]} source={source} more={more} label={label(q)} />,
         ];
       })}
     </ol>

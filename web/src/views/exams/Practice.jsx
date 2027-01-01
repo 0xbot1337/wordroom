@@ -13,6 +13,9 @@ import { registerCloseRequest } from '../../lib/ui.js';
 import { LEVELS, examSets, isAnswered, isOpen, isRight, MIX_SIZE, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
 import { mistakes, percent, rechecks, saveAnswer, saveSet, setResult } from './progress.js';
 import { AddressToggle, Beside, Feedback, Question, ReviewList, Txt } from './parts.jsx';
+import { Confidence, ConfidenceToggle, asksConfidence } from './prep/Confidence.jsx';
+import { Explain, SelfMark } from './prep/Explain.jsx';
+import { recordAnswer } from './prep/state.js';
 
 export const QUESTIONS = ['вопрос', 'вопроса', 'вопросов'];
 const TASKS = ['задание', 'задания', 'заданий'];
@@ -115,6 +118,7 @@ export function PracticeHome({ exam, topic }) {
         </Card>
       )}
       <AddressToggle texts={topic.sets.map((s) => s.instruction)} />
+      {topic.sk && <ConfidenceToggle />}
       <RealExam exam={exam} topic={topic} sets={real} />
 
       <div class="exm-modes">
@@ -151,12 +155,22 @@ function buildQuestions(exam, topic, run) {
   return questionsOf(topic.sets.find((s) => `set:${s.id}` === run));
 }
 
-/** `run` as returned by runOf(). Remount it (key) to start again. */
-export function PracticeRun({ exam, topic, run, onRestart }) {
+/** Mode of the log (prep/log.js) for a run of one topic. */
+const MODE = { mix: 'x', exam: 'x', mistakes: 'e', again: 'e' };
+const keyOf = (q) => q.key ?? q.id;
+
+/**
+ * `run` as returned by runOf(). Remount it (key) to start again.
+ * `drill`: a round put together from several topics (prep/Train.jsx): { questions, mode, title, home, Summary }; every
+ * question then carries its own `topic`, and `topic` here is only { id: 'train' }.
+ */
+export function PracticeRun({ exam, topic, run, onRestart, drill = null }) {
   const key = draftKey(exam.id, topic.id, run);
   const [st, setSt] = useState(() => (draft?.key === key ? draft
-    : { key, questions: buildQuestions(exam.id, topic, run), at: 0, value: undefined, answers: {}, marks: {}, done: false }));
+    : { key, questions: drill?.questions ?? buildQuestions(exam.id, topic, run), at: 0, value: undefined, answers: {}, marks: {}, done: false }));
   const [hint, setHint] = useState(false);
+  const [asking, setAsking] = useState(false); // «Насколько уверен?» before the key
+  const shown = useRef(Date.now());
   const [leaving, setLeaving] = useState(false);
   const [textOpen, setTextOpen] = useState(true);
   const started = useRef(Date.now());
@@ -168,23 +182,31 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
   const { questions, at, answers, marks } = st;
   const q = questions[at];
   const answered = Object.keys(marks).length;
-  const checked = Boolean(q) && q.id in marks;
+  const qk = q && keyOf(q), home_ = q?.topic ? exam.topics.find((t) => t.id === q.topic) : topic;
+  const checked = Boolean(q) && qk in marks;
   const last = at === questions.length - 1;
-  const home = practicePath(exam.id, topic.id);
+  const home = drill?.home ?? practicePath(exam.id, topic.id);
 
   useLayoutEffect(() => { draft = active && answered ? st : draft?.key === key ? null : draft; }, [st, active]);
 
-  const check = (value) => {
+  const check = (value, confidence = 0) => {
     if (!q || checked) return;
     const right = isRight(q.item, value);
-    setSt((s) => ({ ...s, answers: { ...s.answers, [q.id]: value }, marks: { ...s.marks, [q.id]: right } }));
-    updateTheory((t) => saveAnswer(t, exam.id, topic.id, q.id, right));
+    setAsking(false);
+    setSt((s) => ({ ...s, answers: { ...s.answers, [qk]: value }, marks: { ...s.marks, [qk]: right }, sure: { ...s.sure, [qk]: confidence } }));
+    updateTheory((t) => saveAnswer(t, exam.id, home_.id, q.id, right));
+    if (q.item.sk) recordAnswer(exam.id, { q, topic: home_.id, value, right, confidence, hint, seconds: (Date.now() - shown.current) / 1000, mode: drill?.mode ?? MODE[run] ?? 'p' });
   };
+  const asks = Boolean(q?.item.sk) && asksConfidence();
   const change = (value) => {
-    if (needsSubmit(q.item)) setSt((s) => ({ ...s, value }));
+    if (needsSubmit(q.item)) { setAsking(false); setSt((s) => ({ ...s, value })); }
+    else if (asks) { setAsking(true); setSt((s) => ({ ...s, value })); }
     else check(value);
   };
-  const submit = () => { if (isAnswered(q.item, st.value)) check(st.value); };
+  const submit = () => {
+    if (!isAnswered(q.item, st.value)) return;
+    if (asks && !asking) { setAsking(true); document.activeElement?.blur?.(); } else check(st.value);
+  };
   // The result of a set counts only when every question has been answered; one answer is not yet «сделано сегодня».
   const finish = () => {
     const whole = answered >= 5 || answered === questions.length;
@@ -199,6 +221,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     if (!checked) return;
     if (last) { finish(); return; }
     setHint(false);
+    setAsking(false);
     setSt((s) => ({ ...s, at: s.at + 1, value: undefined }));
   };
   const close = () => { if (answered) setLeaving(true); else navigate(home, { replace: true }); };
@@ -209,8 +232,12 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
 
   const keys = { Escape: close };
   if (checked) keys.Enter = { handler: next, allowInInput: true };
-  else if (q && !needsSubmit(q.item)) {
-    (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => check(i); });
+  else if (asking) {
+    // The digits now mean confidence; Enter shows the key without it.
+    for (let i = 1; i <= 5; i++) keys[String(i)] = () => check(st.value, i);
+    keys.Enter = { handler: () => check(st.value), allowInInput: false };
+  } else if (q && !needsSubmit(q.item)) {
+    (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => change(i); });
   }
   useHotkeys(keys, { enabled: active && !leaving });
 
@@ -222,6 +249,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
       root.current?.querySelector('.exm-fb')?.scrollIntoView?.({ block: 'nearest' });
       return;
     }
+    shown.current = Date.now();
     window.scrollTo?.(0, 0);
     const typing = q.item.type === 'write' && window.matchMedia?.('(hover: hover)').matches;
     (typing ? input.current : root.current?.querySelector('[data-question]'))?.focus({ preventScroll: true });
@@ -241,34 +269,41 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     );
   }
 
+  if (st.done && drill) return <drill.Summary st={st} keyOf={keyOf} onRestart={onRestart} />;
   if (st.done) return <Summary exam={exam} topic={topic} run={run} st={st} onRestart={onRestart} />;
 
   return (
     <div class="session exm-run" ref={root}>
       <SessionBar done={answered} total={questions.length} onClose={close} closeLabel="Закончить набор" label="Прогресс набора" />
-      <Beside q={q} gloss open={textOpen} onToggle={setTextOpen} reveal={questions.every((x) => x.passageKey !== q.passageKey || x.id in marks)}>
+      <Beside q={q} gloss open={textOpen} onToggle={setTextOpen} reveal={questions.every((x) => x.passageKey !== q.passageKey || keyOf(x) in marks)}>
         <div class="exm-head" tabIndex={-1} data-question="">
           <h1 class="exm-head__title">Вопрос {at + 1}<span class="visually-hidden"> из {questions.length}</span></h1>
+          {drill && <Chip size="s">{home_?.tasks}</Chip>}
           {LEVELS[q.item.level] && <Chip size="s"><span class="visually-hidden">Уровень: </span>{LEVELS[q.item.level]}</Chip>}
         </div>
         <Question
-          key={q.id}
+          key={qk}
           q={q}
-          value={checked ? answers[q.id] : st.value}
+          value={checked ? answers[qk] : st.value}
           onChange={change}
           onSubmit={submit}
           checked={checked}
-          right={marks[q.id]}
+          right={marks[qk]}
           inputRef={input}
         />
+        {asking && !checked && <Confidence onPick={(i) => check(st.value, i)} />}
         <div aria-live="polite">
           {hint && !checked && <p class="exm-hint"><Lightbulb aria-hidden="true" /> <Txt text={q.item.hint} /></p>}
-          {checked && <Feedback item={q.item} value={answers[q.id]} right={marks[q.id]} />}
+          {checked && <Feedback item={q.item} value={answers[qk]} right={marks[qk]} />}
         </div>
+        {checked && q.item.sk && <>
+          {marks[qk] && st.sure?.[qk] ? null : <SelfMark key={`m:${qk}`} exam={exam.id} topic={home_.id} id={q.id} right={marks[qk]} />}
+          <Explain key={`e:${qk}`} exam={exam} topic={home_} q={q} value={answers[qk]} right={marks[qk]} train={false} />
+        </>}
         {checked && (
           <div class="exm-links">
-            <a href={href(`/exams/${exam.id}/${topic.id}`)}>Теория к заданию</a>
-            <Report target={`Экзамен · ${exam.id}/${topic.id} · ${q.id} · ${q.item.q || q.item.parts?.join(' ')}`} />
+            <a href={href(`/exams/${exam.id}/${home_.id}`)}>Теория к заданию</a>
+            <Report exam={{ exam: exam.id, group: home_.id, item: q.id, version: q.item.v }} target={`Экзамен · ${exam.id}/${home_.id} · ${q.id} · ${q.item.q || q.item.parts?.join(' ')}`} />
           </div>
         )}
       </Beside>
@@ -277,7 +312,7 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
           ? <Button size="l" data-next="" iconRight={ArrowRight} onClick={next}>{last ? 'Показать итог' : 'Дальше'}</Button>
           : (
             <>
-              {needsSubmit(q.item) && <Button size="l" icon={Check} disabled={!isAnswered(q.item, st.value)} onClick={submit}>{isOpen(q.item) ? 'Готово' : 'Проверить'}</Button>}
+              {(needsSubmit(q.item) || asking) && <Button size="l" icon={Check} disabled={!isAnswered(q.item, st.value)} onClick={() => (asking ? check(st.value) : submit())}>{asking ? 'Без оценки' : isOpen(q.item) ? 'Готово' : 'Проверить'}</Button>}
               {q.item.hint && !hint && <Button variant="secondary" size="l" icon={Lightbulb} onClick={() => setHint(true)}>Подсказка</Button>}
               {needsSubmit(q.item) && <Button variant="ghost" size="l" onClick={() => check('')}>{isOpen(q.item) ? 'Пропустить' : 'Не знаю'}</Button>}
             </>
@@ -295,6 +330,12 @@ export function PracticeRun({ exam, topic, run, onRestart }) {
     </div>
   );
 }
+
+/** What stands under every answer of a review: the learner's mark and the long explanation. */
+export const moreOf = (exam, topicOf, idOf = (q) => q.id) => (q, value, right) => q.item.sk && <>
+  {isAnswered(q.item, value) && <SelfMark exam={exam.id} topic={topicOf(q)?.id ?? q.topic} id={idOf(q)} right={right} />}
+  <Explain exam={exam} topic={topicOf(q)} q={q} value={value} right={right} />
+</>;
 
 function Summary({ exam, topic, run, st, onRestart }) {
   const seen = useMemo(() => st.questions.filter((q) => q.id in st.marks), [st]);
@@ -327,7 +368,7 @@ function Summary({ exam, topic, run, st, onRestart }) {
       {wrong.length > 0 && (
         <section class="section" aria-labelledby="exm-wrong-h">
           <h2 id="exm-wrong-h" class="section__title">{countLabel(wrong.length, MISTAKES)}</h2>
-          <ReviewList questions={wrong} answers={st.answers} marks={st.marks} source={`${exam.id}/${topic.id}`} label={(q) => `Вопрос ${st.questions.indexOf(q) + 1}`} />
+          <ReviewList questions={wrong} answers={st.answers} marks={st.marks} source={`${exam.id}/${topic.id}`} more={moreOf(exam, () => topic)} label={(q) => `Вопрос ${st.questions.indexOf(q) + 1}`} />
         </section>
       )}
     </div>

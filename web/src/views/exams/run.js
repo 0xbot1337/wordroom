@@ -18,6 +18,8 @@ function parse(text) {
     ...r,
     flags: Array.isArray(r.flags) ? r.flags.filter((f) => typeof f === 'string') : [],
     at: Number.isInteger(r.at) && r.at >= 0 ? r.at : 0,
+    sure: isObj(r.sure) ? r.sure : {},
+    time: isObj(r.time) ? r.time : {},
   };
 }
 
@@ -49,12 +51,15 @@ export function clearRun(key) {
   try { localStorage.removeItem(key); } catch { /* storage blocked */ }
 }
 
-export function newRun(minutes, now = Date.now()) {
-  return { v: 1, startedAt: now, endsAt: now + minutes * 60_000, answers: {}, flags: [], at: 0 };
+/** `free`: no limit of time, the clock counts only the minutes the page is open. */
+export function newRun(minutes, now = Date.now(), { free = false } = {}) {
+  return { v: 1, startedAt: now, endsAt: now + minutes * 60_000, answers: {}, flags: [], at: 0, ...(free ? { free: true } : {}), sure: {}, time: {} };
 }
+/** Seconds spent on every question, in ms altogether. */
+export const spentOf = (run) => Object.values(run.time ?? {}).reduce((a, b) => a + b, 0) * 1000;
 
 /** Time left in ms. A device clock moved back cannot give more time than the test has. */
-export const timeLeft = (run, now = Date.now()) => Math.min(run.endsAt - run.startedAt, run.endsAt - now);
+export const timeLeft = (run, now = Date.now()) => (run.free ? Infinity : Math.min(run.endsAt - run.startedAt, run.endsAt - now));
 
 /** 'none' | 'active' | 'expired' (time ran out while the page was closed) | 'done'. */
 export function runState(run, now = Date.now()) {

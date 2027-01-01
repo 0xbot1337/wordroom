@@ -457,7 +457,7 @@ describe('exam practice', () => {
     await type('do not drink');
     await submitForm();
     expect($('.exm-fb').textContent).toContain('Неверно');
-    expect($('.exm-fb').textContent).toContain("doesn't drink / does not drink");
+    expect($('.exm-fb').textContent).toContain("Верный ответ: doesn't drinkЗасчитываются и: does not drink");
     expect(mistakes(store.theory.value, 'demo', 'a1-a4')).toEqual(['s1-2']);
     await press('button', 'Дальше');
 
@@ -649,7 +649,7 @@ describe('full exam test', () => {
   it('keeps answers, flags, the place and the timer over a reload', async () => {
     await start();
     await press('.exm-opt', 'misses');
-    await press('button', 'Отложить');
+    await press('button', 'Отметить');
     await press('button', 'Дальше');
     const before = readRun(key());
     expect(before).toMatchObject({ answers: { 't1-a1': 1 }, flags: ['t1-a1'], at: 1 });
@@ -681,11 +681,11 @@ describe('full exam test', () => {
   it('shows all questions with their state', async () => {
     await start();
     await press('.exm-opt', 'misses');
-    await press('button', 'Отложить');
-    $('[aria-label="Все вопросы"]').click();
+    await press('button', 'Отметить');
+    $('[aria-label="Бланк ответов"]').click();
     await tick(20);
     const list = [...root.querySelectorAll('.exm-nav__q')];
-    expect(list.map((b) => b.getAttribute('aria-label'))).toEqual(['A1: есть ответ, отложен', 'A2: без ответа', 'B1: без ответа']);
+    expect(list.map((b) => b.getAttribute('aria-label'))).toEqual(['A1: ответ B, отмечен', 'A2: без ответа', 'B1: без ответа']);
     expect(list[0].getAttribute('aria-current')).toBe('true');
     list[2].click();
     await tick(20);
@@ -785,14 +785,14 @@ describe('full exam test', () => {
     await start();
     await focused();
     scroll.mockClear();
-    $('[aria-label="Все вопросы"]').click();
+    $('[aria-label="Бланк ответов"]').click();
     await until(() => $('.exm-nav') && scroll.mock.calls.length);
     expect(scroll).toHaveBeenCalledWith(0, 0);
     root.querySelectorAll('.exm-nav__q')[1].click();
     await until(() => !$('.exm-nav'));
     expect($('.exm-head__title').textContent).toBe('Задание A2');
     await focused();
-    $('[aria-label="Все вопросы"]').click();
+    $('[aria-label="Бланк ответов"]').click();
     await until(() => $('.exm-nav'));
     root.querySelectorAll('.exm-nav__q')[1].focus();
     root.querySelectorAll('.exm-nav__q')[1].click(); // the same question: the focus must not get lost

@@ -11,8 +11,8 @@ export const PLAN_MODES = {
   intense: { title: 'Интенсивно', text: 'Больше слабых мест, вариант каждую неделю', test: 7, due: 0.3, weak: 0.4, fresh: 0.2, words: 0.1 },
   month: { title: 'Последний месяц', text: 'Слабые темы и вариант каждую неделю', test: 7, due: 0.35, weak: 0.4, fresh: 0.15, words: 0.1 },
   week: { title: 'Последняя неделя', text: 'Повторение ошибок, один вариант, отдых накануне', test: 0, due: 0.55, weak: 0.3, fresh: 0, words: 0.15 },
-  keep: { title: 'Поддержание формы', text: 'Коротко: повторение и немного нового', test: 30, due: 0.45, weak: 0.25, fresh: 0.15, words: 0.15 },
-  back: { title: 'После перерыва', text: 'Сначала короткие занятия, потом обычные', test: 0, due: 0.5, weak: 0.3, fresh: 0.1, words: 0.1 },
+  keep: { title: 'Поддержание формы', text: 'Повторение и немного нового', test: 30, due: 0.45, weak: 0.25, fresh: 0.15, words: 0.15 },
+  back: { title: 'После перерыва', text: 'Первые занятия короче обычных', test: 0, due: 0.5, weak: 0.3, fresh: 0.1, words: 0.1 },
 };
 export const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
 export const SESSION = [0, 15, 20, 30, 45, 60, 90, 120];
@@ -92,7 +92,8 @@ export function buildPlan(exam, plan, state, { date = null, today = dayKey(), le
   for (let i = 0; i < end; i++) {
     const day = addDays(today, i), daysLeft = left == null ? null : left - i;
     const mode = modeOf(plan, { daysLeft, gap: i < 3 ? gap : 0 }), m = PLAN_MODES[mode];
-    let minutes = minutesOn(plan, day);
+    // The minutes of a day are for all English; `mix` per cent of them belong to the exam, the rest to «Сегодня».
+    let minutes = Math.round((minutesOn(plan, day) * (plan.mix ?? 50)) / 500) * 5;
     if (daysLeft === 1 && !plan.days?.[day]) minutes = 0; // the eve of the exam
     if (mode === 'back') minutes = Math.round((minutes * (i === 0 ? 0.5 : i === 1 ? 0.7 : 0.85)) / 5) * 5;
     const row = { date: day, minutes, mode, rest: minutes === 0, test: false, blocks: [], changed: Boolean(plan.days?.[day]), eve: daysLeft === 1 };
@@ -109,7 +110,8 @@ export function buildPlan(exam, plan, state, { date = null, today = dayKey(), le
     // A full variant needs two hours, whatever the usual session is: it takes the longest day of the week.
     const own = plan.week[weekday(day)] ?? 0, longest = own === Math.max(...plan.week) && plan.week.lastIndexOf(own) === weekday(day);
     const need = mode === 'week' ? daysLeft >= 3 && daysLeft <= 5 && sinceTest > 6 : m.test && sinceTest >= m.test && longest;
-    if (need && exam.tests?.length) {
+    // A newcomer first gets to know the tasks: two hours of an unknown form say little and discourage.
+    if (need && exam.tests?.length && (state.answers.length >= 60 || i >= 7)) {
       add('test', TEST_MINUTES); row.blocks[0].n = (exam.structure ?? []).reduce((n, r) => n + r.count, 0);
       row.test = true; row.minutes = TEST_MINUTES; sinceTest = 0; out.push(row); continue;
     }

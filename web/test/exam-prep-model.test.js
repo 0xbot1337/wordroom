@@ -156,7 +156,7 @@ describe('forecast', () => {
 });
 
 describe('plan', () => {
-  const today = dayKey(new Date(NOW)), plan = { ...defaultPlan(), week: [30, 30, 30, 30, 30, 90, 0] };
+  const today = dayKey(new Date(NOW)), plan = { ...defaultPlan(), mix: 100, week: [30, 30, 30, 30, 30, 90, 0] };
   const make = (events, o = {}) => buildPlan(exam, { ...plan, ...o.plan }, planState(exam, events, NOW), { date: o.date ?? addDays(today, 90), today, length: 28 });
   it('starts with diagnostics, keeps days off and the promised minutes', () => {
     const days = make([]);

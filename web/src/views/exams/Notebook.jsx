@@ -1,13 +1,15 @@
 // «/exams/:exam/notebook»: diagnosis (weak topics, forecast, timetable), the notebook of mistakes, attempts at full tests.
+import { useEffect } from 'preact/hooks';
 import { Button, Card, Chip } from '../../components/index.js';
 import { dayKey, formatDay } from '../../lib/date.js';
 import { countLabel } from '../../lib/labels.js';
-import { href } from '../../lib/router.js';
+import { href, navigate } from '../../lib/router.js';
 import { settings, theory, updateSettings } from '../../lib/store.js';
 import { attempts, forecast, notebook, timetable, topicStates } from './diagnosis.js';
 import { scoreText } from './model.js';
 import { AGAIN_DAYS } from './progress.js';
 import { Back, Txt, pageState, useExam } from './parts.jsx';
+import { hasPrep } from './prep/shared.jsx';
 import '../../study/kit/kit.css';
 import '../stats/stats.css';
 
@@ -18,8 +20,12 @@ const day = (ms) => formatDay(dayKey(new Date(ms)));
 export default function Notebook({ params = {} }) {
   const idx = useExam(params.exam), { exam } = idx, th = theory.value;
   const back = <Back to={`/exams/${params.exam}`}>К экзамену</Back>;
+  // An exam with the whole preparation has its own pages; old links come to them.
+  const moved = hasPrep(exam);
+  useEffect(() => { if (moved) navigate(`/exams/${exam.id}/errors`, { replace: true }); }, [moved]);
   const state = pageState({ back, idx, found: exam, title: 'Такого экзамена нет', text: 'Выбери экзамен из списка.', to: '/exams', action: 'К экзаменам' });
   if (state) return state;
+  if (moved) return null;
   const today = dayKey(), mine = settings.value.exam?.id === exam.id ? settings.value.exam : null;
   const states = topicStates(th, exam), weak = states.filter((t) => t.state === 'weak'), tried = states.filter((t) => t.state !== 'new');
   const guess = forecast(th, exam), plan = timetable(th, exam, mine?.date, today), pages = notebook(th, exam), log = attempts(th, exam);

@@ -62,7 +62,14 @@ export function eventsOf(store, exam) {
       if (!seen.has(k)) { seen.add(k); out.push(e); }
     }
   }
-  return out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
+  // «Я угадал» pressed after the answer: the answer before the mark is a guess for every count.
+  const last = new Map();
+  for (const e of out) {
+    const k = `${e.topic}|${e.id}`;
+    if (e.kind === 'answer') last.set(k, e); else if (e.reason === 'guess' && last.has(k)) last.get(k).guess = true;
+  }
+  return out;
 }
 export const answersOf = (events) => events.filter((e) => e.kind === 'answer');
 

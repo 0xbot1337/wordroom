@@ -8,6 +8,7 @@ import { sha } from './lib/util.js';
 import { checkBlocks } from './content-check.js';
 import { STATUS, loadReview, overlay } from './exam-overlay.js';
 import { skillsOf } from './exam-skills.js';
+import { dictionary, examWords } from './exam-words.js';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content');
 export const EXAMS_DIR = join(CONTENT, 'exams');
@@ -220,14 +221,16 @@ export function buildExams(put, log = console.log) {
         if (again) throw new Error(`exams: ${j.id}/bank/${b.json.id}: the task id ${again.id} is used in another file of the topic`);
         return { json: { ...all.json, sets: [...all.json.sets, ...b.json.sets] }, items: all.items + b.items };
       }, { json: t, items });
-    const topics = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(edited).map(({ json: t, items, sk }) => ({
+    const loaded = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(edited);
+    const words = WITH_SKILLS.has(j.id) ? examWords(loaded.map((t) => t.json), dictionary(DATA_DIR)) : null;
+    const topics = loaded.map(({ json: t, items, sk }) => ({
       id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
       sets: t.sets.map((s) => ({ id: s.id, title: s.title, items: s.items.length, ...(s.exam ? { exam: true } : {}) })), items, ...(sk ? { sk } : {}), file: put(`exams/${j.id}-${t.id}.json`, t),
     }));
     const tests = j.tests.map((id) => load('tests', id)).filter(Boolean).map(edited).map(({ json: t, items }) => ({
       id: t.id, title: t.title, summary: t.summary || '', minutes: t.minutes, items, file: put(`exams/${j.id}-${t.id}.json`, t),
     }));
-    index.push({ ...j, topics, tests, ...(WITH_SKILLS.has(j.id) ? { quality } : {}) });
+    index.push({ ...j, topics, tests, ...(WITH_SKILLS.has(j.id) ? { quality } : {}), ...(words ? { words: put(`exams/${j.id}-words.json`, words) } : {}) });
   }
   if (!index.length) return null;
   mkdirSync(dirname(QUEUE), { recursive: true });
