@@ -26,6 +26,7 @@ export function sentenceOf(item, passage = null, topic = '') {
     if (!s) return null;
     text = s.replace(new RegExp(`\\(${no}\\)\\s*\\p{L}*_*`, 'u'), '___').replace(/\((\d{1,2})\)\s*\p{L}*_{2,}/gu, '($1) …');
   }
+  text = text.replace(/(_{2,})\s*\([A-Z][A-Z' -]+\)/g, '$1'); // the base of the word is no longer needed
   if (GAP.test(text)) {
     if (/^[—–-]/.test(text.trim()) && /\n|—.*—/s.test(text)) return null; // a dialogue is short enough as it is
     const gaps = text.split(GAP), fills = gaps.length > 2 ? answer.split(answer.includes(GAP_JOIN) ? GAP_JOIN : /\s*\/\s*/) : [answer];
@@ -67,7 +68,10 @@ export function wordParts(base, answer) {
   if (same < Math.min(2, from.length)) return null;
   let suffix = '', part = null;
   if (rest !== from) {
-    const s = SUFFIXES.find(([x]) => rest.endsWith(x) && rest.length - x.length >= same - 2 && rest.length - x.length >= 2);
+    const fits = SUFFIXES.filter(([x]) => rest.endsWith(x) && rest.length - x.length >= same - 2 && rest.length - x.length >= 2), stemOf = ([x]) => rest.slice(0, -x.length);
+    // «connections» is connect + ions, not connec + tions: the cut that leaves the base whole, or changed by a rule, wins.
+    const usual = (s) => [from.replace(/e$/, ''), from.replace(/y$/, 'i'), from + from.at(-1)].includes(stemOf(s));
+    const s = fits.find((x) => stemOf(x) === from) ?? fits.find(usual) ?? fits[0];
     if (s) [suffix, part] = s;
   }
   const stem = suffix ? rest.slice(0, -suffix.length) : rest, changes = [];

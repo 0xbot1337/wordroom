@@ -26,8 +26,9 @@ async function post(report) {
 }
 
 /** → 'sent' | 'saved' (kept on the device) | 'failed' (rejected, or the device keeps nothing) */
-export async function sendReport({ target, message }) {
-  const report = { target: target.slice(0, 400), message: message.trim().slice(0, 700) };
+/** `exam`: { exam, group, item, category, version } for a task of an exam (server/src/routes/reports.js). */
+export async function sendReport({ target, message, exam = null }) {
+  const report = { target: target.slice(0, 400), message: message.trim().slice(0, 700), ...(exam ? { exam } : {}) };
   try { await post(report); } catch (error) {
     if (error?.status === 400) return 'failed';
     return save([...load(), report]) ? 'saved' : 'failed';

@@ -32,6 +32,7 @@ import studentRoutes from './routes/students.js';
 import homeworkRoutes from './routes/homework.js';
 import groupRoutes from './routes/groups.js';
 import wordRoutes from './routes/words.js';
+import examBankRoutes from './routes/exam-bank.js';
 import { hasWebDist, inlineScriptHashes, registerStatic, wantsSpaFallback } from './static.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -245,6 +246,7 @@ export async function buildApp(options = {}) {
   await app.register(homeworkRoutes);
   await app.register(groupRoutes);
   await app.register(wordRoutes);
+  await app.register(examBankRoutes);
   await app.register(statsRoutes);
   await app.register(identityRoutes);
   await app.register(googleRoutes);

@@ -326,7 +326,8 @@ export const getExamsIndex = () => optionalFile('exams');
 export const getPrepositions = () => optionalFile('prepositions');
 export const getLessonsIndex = () => optionalFile('lessons');
 /** One lesson / practice / speaking file named in the lessons index (path relative to the data base). */
-export const getLessonFile = (path) => fetchData(path);
+/** Files of the exams come with the editor's decisions laid over them (lib/exam-edits.js). */
+export const getLessonFile = (path) => (/^exams\//.test(path) ? import('./exam-edits.js').then((m) => m.examFile(path)) : fetchData(path));
 
 /** Level ids present in the manifest (A1..C2). */
 export async function getLevels() {
