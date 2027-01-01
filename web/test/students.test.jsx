@@ -366,9 +366,12 @@ describe('<Homework/>', () => {
   const show = () => act(async () => { render(<Homework />, root); });
 
   it('words dates, progress and links', () => {
+    // the year is written only when it is not the current one, so the clock must stand still
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-25T12:00:00') });
     expect(dueOf({ due: '2026-12-25' }, '2026-12-25').text).toBe('Сдать сегодня');
     expect(dueOf({ due: '2026-12-24' }, '2026-12-25')).toEqual({ text: 'Срок был 24 декабря', late: true });
     expect(dueOf({ due: '2026-12-24', done_at: 'x' }, '2026-12-25').late).toBe(false);
+    vi.useRealTimers();
     expect(progressOf(work())).toBe('Сделано 1 из 2 наборов, верно 80%');
     expect(progressOf(work({ need: 1 }))).toBe('Верно 80%');
     expect(homeworkPath(work())).toBe('/exams/ct/a5?view=practice');

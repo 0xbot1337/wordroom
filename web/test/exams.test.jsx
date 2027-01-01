@@ -970,7 +970,9 @@ describe('exam content in the repository', () => {
         remount(ExamTopic, { params: { exam: exam.id, topic: t.id } });
         await until(() => $('.exm-section'));
         expect(root.querySelectorAll('.exm-section'), t.id).toHaveLength(t.theory);
-        for (const s of t.sets) {
+        // big topics have dozens of sets of one kind: twenty spread evenly are enough here, exams.js checks every item
+        const step = Math.max(1, t.sets.length / 20);
+        for (const s of t.sets.filter((_, k) => Math.floor(k / step) !== Math.floor((k - 1) / step))) {
           remount(ExamTopic, { params: { exam: exam.id, topic: t.id }, query: { view: 'practice', set: s.id } });
           await until(() => $('.exm-question'));
         }
