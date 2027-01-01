@@ -29,6 +29,8 @@ export function resetProgress({ keepCustom = true } = {}) {
   }
   store.removeItems(remove);
   if (reset.length) store.updateItems(reset);
+  // Answers and attempts of the exams go too; the plan (date, goal, days) is a setting and stays.
+  store.savePrep([], [...store.prep.peek().keys()].filter((k) => !k.endsWith(':plan')));
   // The review log is append-only on the server; locally it is cleared. Server reviews are not
   // re-downloaded because the sync cursor stays where it is.
   store.clearReviews();

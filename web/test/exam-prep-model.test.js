@@ -1,6 +1,6 @@
 // Simulated learners against the models of the exam preparation: the models must be careful, not clever.
 import { describe, expect, it } from 'vitest';
-import { answerRow, answersOf, appendRows, eventsOf, markRow, MAX_CHUNKS } from '../src/views/exams/prep/log.js';
+import { answerRow, answersOf, appendRows, eventsOf, isWhole, markRow, unfinishedRow, MAX_CHUNKS } from '../src/views/exams/prep/log.js';
 import { habits, skillStates, weakSkillsOf } from '../src/views/exams/prep/mastery.js';
 import { errorList, ruleCards, dueRules } from '../src/views/exams/prep/errors.js';
 import { distance, forecastOf, pointsFor } from '../src/views/exams/prep/forecast.js';
@@ -152,6 +152,23 @@ describe('forecast', () => {
     expect(pointsFor(exam.variant.scale, 70)).toBe(50);
     const l = learner('goal', () => 0.5), f = run(l, [l.variant(9), l.variant(4)]);
     expect(distance(exam, f, 95).gap).toBeGreaterThan(10); expect(distance(exam, f, null)).toBeNull();
+  });
+});
+
+describe('a variant that was given up', () => {
+  it('does not move the forecast and does not become new later', () => {
+    const l = learner(5, () => 0.8); l.practice(20, 120); const good = l.variant(10);
+    const before = forecastOf(exam, answersOf(read(l.rows)), [good], NOW);
+    const at = NOW - DAY, empty = [];
+    ROWS.forEach((row) => { for (let i = 0; i < row[1]; i++) empty.push(unfinishedRow(answerRow({ at, topic: row[0], id: `test:t9:${row[0]}-${i}`, right: false, blank: i > 0, skills: [row[4]], mode: 't', options: row[3], seconds: 1 }), true)); });
+    const after = forecastOf(exam, answersOf(read([...l.rows, ...empty])), [good, { test: 't9', at, points: 1, max: 62, fresh: false }], NOW);
+    expect([after.lo, after.hi]).toEqual([before.lo, before.hi]);
+  });
+  it('is told from a solved one by answers and time', () => {
+    expect(isWhole(Array.from({ length: 40 }, () => [1, 40]))).toBe(true);
+    expect(isWhole(Array.from({ length: 40 }, () => [1, 0]))).toBe(true); // time unknown
+    expect(isWhole(Array.from({ length: 40 }, () => [1, 2]))).toBe(false);
+    expect(isWhole(Array.from({ length: 40 }, (_, i) => [i < 20 ? 1 : -1, 40]))).toBe(false);
   });
 });
 

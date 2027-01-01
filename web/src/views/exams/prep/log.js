@@ -95,12 +95,24 @@ export function appendRows(store, exam, device, rows) {
 export function attemptValue({ test, title, seed = null, at, minutes, allowed, points, max, scaled, strict, auto, tasks, rows, seen, version = '' }) {
   return { v: 1, test, title, seed, at, minutes, allowed, points, max, scaled, strict: Boolean(strict), auto: Boolean(auto), tasks, rows, seen, version };
 }
-/** Attempts, the latest first: { id, …value, percent, fresh: no task was seen before }. */
+/** A row of a variant that was given up. `blind`: no answer or a click without reading. */
+export const unfinishedRow = (row, blind) => row.map((x, i) => (i === 9 ? 'u' : i === 3 && blind ? -1 : x));
+/**
+ * Was a variant really solved? `rows`: [[mark (-1 no answer), seconds], …]. Given up after a minute or clicked through,
+ * it says nothing about the result of an exam: at least 60 % answered, and half of the answers took five seconds or more.
+ */
+export const QUICK = 5;
+export function isWhole(rows) {
+  const done = rows.filter(([m]) => m >= 0), timed = done.filter(([, s]) => s > 0);
+  return done.length >= rows.length * 0.6 && timed.filter(([, s]) => s < QUICK).length <= done.length / 2;
+}
+/** Attempts, the latest first: { id, …value, percent, whole, fresh: really solved and no task was seen before }. */
 export function attemptsOf(store, exam) {
   const out = [];
   for (const [key, v] of store) {
     if (!key.startsWith(`${exam}:try:`) || !isObj(v) || !(v.max > 0) || !Number.isFinite(v.at)) continue;
-    out.push({ ...v, id: key.slice(`${exam}:try:`.length), percent: Math.round((v.points / v.max) * 100), fresh: (v.seen ?? 0) <= 2 });
+    const whole = !v.rows?.length || isWhole(v.rows.map((r) => [r[2], r[4]]));
+    out.push({ ...v, id: key.slice(`${exam}:try:`.length), percent: Math.round((v.points / v.max) * 100), whole, fresh: whole && (v.seen ?? 0) <= 2 });
   }
   return out.sort((a, b) => b.at - a.at);
 }

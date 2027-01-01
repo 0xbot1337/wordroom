@@ -66,7 +66,7 @@ export function patchOf(item, form) {
   if (item.type === 'choice') { put('options', lines(form.options)); put('answer', Number(form.answer) - 1); const w = form.whyNot.split('\n').map((t) => t.trim() || null); if (w.some(Boolean)) put('whyNot', Array.from({ length: lines(form.options).length }, (_, i) => w[i] ?? null)); }
   if (item.type === 'write') put('answers', lines(form.answers));
   if (item.type === 'error') { put('parts', lines(form.parts)); put('answer', Number(form.answer) - 1); put('fix', form.fix.trim()); }
-  put('why', form.why.trim()); put('level', form.level);
+  put('why', form.why.trim()); if (form.level !== (item.level ?? 'medium')) patch.level = form.level;
   return patch;
 }
 export const formOf = (item) => ({ q: item.q ?? '', options: (item.options ?? []).join('\n'), answers: (item.answers ?? []).join('\n'), parts: (item.parts ?? []).join('\n'), answer: String((item.answer ?? 0) + 1), fix: item.fix ?? '', why: item.why ?? '', whyNot: (item.whyNot ?? []).map((t) => t ?? '').join('\n'), level: item.level ?? 'medium' });

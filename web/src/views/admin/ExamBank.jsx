@@ -11,6 +11,7 @@ const PAGE = 20, EXAM = 'ct';
 const LEVELS = [['easy', 'Лёгкий'], ['medium', 'Средний'], ['hard', 'Сложный'], ['top', 'Очень сложный']];
 const ACTION = { edit: 'Правка', exclude: 'Исключено', restore: 'Возвращено', approve: 'Одобрено', recheck: 'На повторную проверку' };
 const when = (t) => new Date(t).toLocaleString('ru', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+const bare = (s) => String(s ?? '').replace(/\*\*/g, '');
 const answerOf = (it) => (it.type === 'choice' ? it.options[it.answer] : it.type === 'error' ? `${it.parts[it.answer]} → ${it.fix}` : it.answers.join(' / '));
 
 function Odd({ x }) {
@@ -38,13 +39,13 @@ function Task({ x, send }) {
       <strong>{x.group} · {x.id} · {STATUS[x.st]}</strong>
       {x.passage && <details><summary>Текст к заданию</summary><p>{x.passage}</p></details>}
       <p lang="en">{it.q ?? it.parts?.map((p, i) => `[${i + 1}] ${p}`).join(' ')}</p>
-      {it.options && <ol lang="en">{it.options.map((o, i) => <li key={i}>{o}{i === it.answer ? ' (верный)' : ''}{it.whyNot?.[i] && <small lang="ru"> {it.whyNot[i]}</small>}</li>)}</ol>}
+      {it.options && <ol lang="en">{it.options.map((o, i) => <li key={i}>{o}{i === it.answer ? ' (верный)' : ''}{it.whyNot?.[i] && <small lang="ru"> {bare(it.whyNot[i])}</small>}</li>)}</ol>}
       <p>Ключ: <strong lang="en">{answerOf(it)}</strong></p>
-      <p><small>{it.why}</small></p>
+      <p><small>{bare(it.why)}</small></p>
       {x.note && <p><small>Причина скрытия: {x.note}</small></p>}
       {x.conflict?.length > 0 && <p role="alert">После твоего решения задание изменилось в новой версии сайта ({x.conflict.join(', ')}). Решение к этим полям не применяется, сверь и сохрани заново.</p>}
       <Odd x={x} />
-      {x.reports.map((r) => <p key={r.id}>Жалоба от {when(r.created_at)}: <strong>{CATEGORY[r.category] ?? 'Другое'}</strong>. {r.message}{r.version && r.version !== x.published.v ? ' (о прежней версии)' : ''}</p>)}
+      {x.reports.map((r) => <p key={r.id}>Жалоба от {when(r.created_at)}: <strong>{r.message}</strong>{r.version && r.version !== x.published.v ? ' (о прежней версии)' : ''}</p>)}
       {edit && <>
         {it.q != null && <label>Предложение<textarea rows={2} value={form.q} onInput={set('q')} /></label>}
         {it.type === 'choice' && <><label>Варианты, каждый с новой строки<textarea rows={4} value={form.options} onInput={set('options')} /></label><label>Номер верного варианта<input type="number" min="1" max="6" value={form.answer} onInput={set('answer')} /></label><label>Почему не подходят: строка на каждый вариант, у верного пустая<textarea rows={4} value={form.whyNot} onInput={set('whyNot')} /></label></>}

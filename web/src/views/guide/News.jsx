@@ -4,7 +4,7 @@ import { IconButton } from '../../components/index.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { GERMAN_TOUR, TOUR_STEPS, startTour } from './tour.js';
 
-export const release = 'route-2026-12-28';
+export const release = 'ct-2027-01-01';
 
 export function News() {
   if (settings.value.readNews === release) return null;
@@ -12,8 +12,8 @@ export function News() {
   return (
     <aside class="wr-news" aria-label="Что нового">
       <div>
-        <strong>Один план на день вместо россыпи разделов</strong>
-        <p>Укажи цель и время, и «Сегодня» само разделит минуты между словами, грамматикой, чтением, слухом и речью. Появились <a href="#/themes" onClick={read}>занятия по темам</a>, <a href="#/dialogs" onClick={read}>свободные диалоги</a>, <a href="#/writing" onClick={read}>письмо</a>, <a href="#/confusing" onClick={read}>похожие слова</a>, полка для книг EPUB и PDF, тетрадь ошибок к экзамену и <a href="#/report" onClick={read}>отчёт за неделю</a>. Меню можно включить на английском в <a href="#/settings" onClick={read}>настройках</a>.</p>
+        <strong>Подготовка к ЦТ и ЦЭ стала цельной</strong>
+        <p>Назови дату экзамена, и появится <a href="#/exams/ct/plan" onClick={read}>план по дням</a>. <a href="#/exams/ct/map" onClick={read}>Карта готовности</a> покажет слабые места, <a href="#/exams/ct/errors" onClick={read}>ошибки</a> вернутся в новых предложениях, а полный вариант можно решить строго по времени или без спешки.</p>
         <button type="button" class="wr-news__tour" onClick={() => { read(); startTour(settings.peek().course === 'de' ? GERMAN_TOUR : TOUR_STEPS); }}>Показать, что где</button>
       </div>
       <IconButton icon={X} label="Закрыть новости" onClick={read} />

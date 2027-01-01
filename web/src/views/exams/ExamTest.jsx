@@ -20,6 +20,7 @@ import { QUESTIONS, moreOf } from './Practice.jsx';
 import { Confidence, ConfidenceToggle, asksConfidence } from './prep/Confidence.jsx';
 import { attemptList, events, record, recordAttempt, rowOf } from './prep/state.js';
 import { hasPrep } from './prep/shared.jsx';
+import { QUICK, isWhole, unfinishedRow } from './prep/log.js';
 import { clearRun, newRun, readRun, runKey, runState, spentOf, timeLeft, writeRun } from './run.js';
 
 const POINTS = ['балл', 'балла', 'баллов'];
@@ -316,6 +317,7 @@ function Result({ exam, test, run }) {
           <div><dt>Время</dt><dd>{minutes} мин{run.free ? ', без лимита' : ` из ${test.minutes}`}</dd></div>
         </dl>
         {g.scaled != null && <p class="muted">Балл пересчитан приблизительно. На настоящем экзамене шкала может отличаться.</p>}
+        {hasPrep(exam) && !isWhole(allQuestions(test.sections).map((q) => [isAnswered(q.item, run.answers[q.id]) ? 1 : -1, run.time?.[q.id] ?? 0])) && <p>Вариант решён не до конца, поэтому в прогноз он не войдёт. Ошибки всё равно останутся в повторении.</p>}
         {overSure > 0 && <p>Уверенных, но неверных ответов: {overSure}. Разбери их первыми.</p>}
         <div class="exm-buttons">
           {hasPrep(exam) ? <Button href={href(`/exams/${exam.id}/map`)}>Прогноз и карта</Button> : <Button href={href(`/exams/${exam.id}`)}>К экзамену</Button>}
@@ -385,15 +387,17 @@ function newSeed(exam, topics) {
 /** The attempt and every answer of it go to the log of the preparation (prep/log.js). */
 function keepAttempt(exam, test, run, g, { doneAt, minutes, auto, fixed }) {
   const mode = run.free ? 'f' : fixed ? 't' : 'r', known = new Set(events(exam.id).filter((e) => e.kind === 'answer').map((e) => `${e.topic}|${e.id}`));
-  const rows = [], saved = [];
+  const rows = [], saved = [], before = attemptList(exam.id).some((a) => a.test === test.id && (a.seed ?? null) === (run.seed ?? null));
   let seen = 0;
   for (const q of allQuestions(test.sections)) {
     const id = fixed ? testItem(test.id, q.id) : q.id.slice(q.topic.length + 1), value = run.answers[q.id], blank = !isAnswered(q.item, value), right = Boolean(g.marks[q.id]);
-    if (known.has(`${q.topic}|${id}`)) seen++;
+    if (before || known.has(`${q.topic}|${id}`)) seen++;
     rows.push(rowOf({ q, topic: q.topic, id, value, right, blank, confidence: blank ? 0 : run.sure?.[q.id] ?? 0, seconds: run.time?.[q.id] ?? 0, mode, at: doneAt }));
     saved.push([q.id, q.topic, blank ? -1 : right ? 1 : 0, blank ? null : typeof value === 'string' ? value.slice(0, 60) : value, Math.round(run.time?.[q.id] ?? 0), run.sure?.[q.id] ?? 0, q.item.sk?.[0] ?? '', q.item.level ?? '']);
   }
-  record(exam.id, rows);
+  // Given up: its real answers count as training, blind clicks and empty places only as tasks whose key was seen.
+  const whole = isWhole(saved.map((r) => [r[2], r[4]]));
+  record(exam.id, whole ? rows : rows.map((r, i) => unfinishedRow(r, saved[i][2] < 0 || (saved[i][4] > 0 && saved[i][4] < QUICK))));
   recordAttempt(exam.id, { test: test.id, title: test.title, seed: run.seed ?? null, at: doneAt, minutes, allowed: run.free ? null : test.minutes, points: g.points, max: g.max, scaled: g.scaled, strict: !run.free, auto, tasks: g.tasks.map((t) => ({ title: t.title, topic: t.topic, ok: t.ok, total: t.total, points: t.points, max: t.max })), rows: saved, seen });
 }
 
