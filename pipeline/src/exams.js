@@ -9,6 +9,7 @@ import { checkBlocks } from './content-check.js';
 import { STATUS, loadReview, overlay } from './exam-overlay.js';
 import { skillsOf } from './exam-skills.js';
 import { dictionary, examWords } from './exam-words.js';
+import { findDupes, rowsOf } from '../../web/src/views/admin/exam-dupes.js';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'content');
 export const EXAMS_DIR = join(CONTENT, 'exams');
@@ -176,6 +177,17 @@ function allFiles() {
   return out;
 }
 
+/** `tw`: tasks of the training with almost the same sentence get one number, so that a round does not hold both (prep/pick.js). */
+function markTwins(files) {
+  const rows = rowsOf(files), found = findDupes(rows), group = rows.map((_, i) => i);
+  const top = (i) => { while (group[i] !== i) i = group[i]; return i; };
+  const join2 = (a, b) => { group[top(b)] = top(a); };
+  for (const c of found.exact) c.rows.forEach((i) => join2(c.rows[0], i));
+  for (const p of [...found.near, ...found.paraphrase]) join2(p.a, p.b);
+  const size = new Map(); rows.forEach((_, i) => size.set(top(i), (size.get(top(i)) ?? 0) + 1));
+  rows.forEach((r, i) => { if (size.get(top(i)) > 1) r.item.tw = `${rows[top(i)].group}|${rows[top(i)].id}`; });
+}
+
 /** Exams whose tasks are marked with skills (web/src/views/exams/prep). */
 const WITH_SKILLS = new Set(['ct']);
 /** Tasks hidden from learners, for the owner's queue (server/src/routes/exam-bank.js). Not a public file: it holds the keys. */
@@ -222,6 +234,7 @@ export function buildExams(put, log = console.log) {
         return { json: { ...all.json, sets: [...all.json.sets, ...b.json.sets] }, items: all.items + b.items };
       }, { json: t, items });
     const loaded = j.topics.map((id) => load('topics', id)).filter(Boolean).map(withBank).map(edited);
+    if (WITH_SKILLS.has(j.id)) markTwins(loaded.map((t) => t.json));
     const words = WITH_SKILLS.has(j.id) ? examWords(loaded.map((t) => t.json), dictionary(DATA_DIR)) : null;
     const topics = loaded.map(({ json: t, items, sk }) => ({
       id: t.id, tasks: t.tasks, part: t.part, title: t.title, summary: t.summary, grammar: t.grammar || [], theory: t.theory.length,
