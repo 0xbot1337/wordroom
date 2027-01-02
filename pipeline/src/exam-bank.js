@@ -6,6 +6,7 @@
 //   node pipeline/src/exam-bank.js compare a5-1     the solver's answers (<part>.solved.json) against the key
 //   node pipeline/src/exam-bank.js build            all drafts -> content/exams/ct/bank and the full variants in tests
 // Parts 5–6 feed the full variants first (VARIANTS): a variant is made only of tasks that the training never shows.
+import review from './ct-review.json' with { type: 'json' };
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -249,6 +250,22 @@ export function pickVariants(drafts, structure, count = VARIANTS.count) {
 }
 
 /** A variant in the format of content/exams/ct/tests. */
+// Corrections refer to specific draft wording, not just a question number.
+export function applyCtReview(test) {
+  for (const [topic, edits] of Object.entries(review[test.id] ?? {})) {
+    const section = test.sections.find((s) => s.topic === topic);
+    for (const [id, key, from, to] of edits) {
+      const row = id ? section?.items.find((it) => it.id === id) : section;
+      if (row && JSON.stringify(row[key]) === JSON.stringify(to)) continue;
+      if (!row || JSON.stringify(row[key]) !== JSON.stringify(from)) {
+        throw new Error([test.id, topic, id, key, 'draft changed, revisit ct-review.json'].join(' '));
+      }
+      row[key] = structuredClone(to);
+    }
+  }
+  return test;
+}
+
 function testOf(variant, no, structure, scale) {
   let a = 0; let b = 0;
   const sections = structure.map(({ tasks, topic, points }) => {
@@ -281,7 +298,7 @@ function build(log = console.log) {
   const { scale } = read(join(CT, 'tests', 'test-1.json'));
   variants.forEach((v, i) => {
     const no = VARIANTS.first + i;
-    writeFileSync(join(CT, 'tests', `test-${no}.json`), `${JSON.stringify(testOf(v, no, exam.structure, scale), null, 1)}\n`);
+    writeFileSync(join(CT, 'tests', `test-${no}.json`), `${JSON.stringify(applyCtReview(testOf(v, no, exam.structure, scale)), null, 1)}\n`);
   });
   log(`✓ variants ${VARIANTS.first}–${VARIANTS.first + variants.length - 1}`);
   for (const [topic, spec] of Object.entries(TOPICS)) {

@@ -119,6 +119,24 @@ export function errorOfForm(sentence, x) {
   return errorTask(sentence, x.at, 1, [...wrong.slice(0, -1), wrong.at(-1) + tail], WHY[x.kind](x));
 }
 
+// The synthetic B9–B18 items contain one inserted token. Keep the original sentence visible in feedback.
+export function explainExtra(item) {
+  if (!item || item.why.includes('После исправления')) return item;
+  const [word] = item.answers;
+  const tokens = item.q.split(' ');
+  const at = tokens.indexOf(word);
+  if (at < 0 || tokens.lastIndexOf(word) !== at) throw new Error('Ambiguous insertion: ' + item.q);
+  const next = bare(tokens[at + 1] ?? '');
+  let why = item.why;
+  if (word === 'the') why = 'Чтобы сохранить принадлежность, оставь **' + next + '**. Перед притяжательным определителем здесь не нужен артикль **the**.';
+  if (word === 'much') why = 'Здесь естественное сочетание — **very ' + next + '**. Не путай его с **very much** в выражениях вроде *Thank you very much*.';
+  if (word === 'did') why = 'Форма **' + next + '** уже передаёт прошедшее время. После усилительного **did** понадобилась бы начальная форма глагола.';
+  if (word === 'in' || word === 'on') why = 'Здесь **' + next + (word === 'in' ? ' ' + bare(tokens[at+2]) : '') + '** само указывает время действия. Убери **' + word + '**.';
+  tokens.splice(at,1);
+  return {...item, why: why + ' После исправления — *' + tokens.join(' ') + '*'};
+}
+export const extraInstruction = 'В каждом предложении выпиши одно лишнее слово. Сохрани время действия и указание на то, кому что принадлежит.';
+
 /** A sentence with one word too many: { q, answers, why } or null. */
 export function extraWord(sentence, verbs) {
   const w = wordsOf(sentence);
@@ -144,7 +162,7 @@ export function extraWord(sentence, verbs) {
   // Rare words first, otherwise «to» is nearly always the answer.
   const rare = fine.filter((x) => x.word !== 'to');
   const { q, word, why } = (rare.length ? rare : fine)[hash(sentence) % (rare.length || fine.length)];
-  return { type: 'write', q, answers: [word], why, kind: word };
+  return explainExtra({ type: 'write', q, answers: [word], why, kind: word });
 }
 
 /** Sentences and verb forms of the dictionary: only examples written for the site, A1–B2. */
@@ -223,7 +241,7 @@ export function build(log = console.log) {
     for (let k = 0; k + PER_SET <= picked.length; k += PER_SET) {
       const n = old.length + k / PER_SET + 1, id = `exam-more-${n}`;
       sets.push({
-        id, title: `Как на ЦТ ${number + n} · ${TITLES[topic]}`, exam: true, instruction: TOPICS[topic].instruction,
+        id, title: `Как на ЦТ ${number + n} · ${TITLES[topic]}`, exam: true, instruction: topic === 'b9-b18' ? extraInstruction : TOPICS[topic].instruction,
         items: picked.slice(k, k + PER_SET).map(({ kind, right, wrong, type, q, ...it }, i) => {
           const own = `${id}-${i + 1}`;
           if (type !== 'choice') return { id: own, type, q, ...it };
