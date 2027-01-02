@@ -20,7 +20,7 @@
 | `scope` | words: `A1-A2`, `A1`…`C2`, `all`; phrasal: `all`, `p:UP`, `v:GET`…; images: `all`, `category:<название>`, `photo:<id>`; custom: `all`, `word`, `phrasal` |
 | `list` | `all`, `review` (пул повтора), `favorites`, `difficult` |
 | `tag` | тема слова или свой тег |
-| `pool` | `all`, `studied` (только уже встречавшиеся) |
+| `pool` | `all`, `studied` (только уже встречавшиеся); custom: ещё `new`, `learning`, `review`, `known`, `paused` |
 | `n` | `10`, `20`, `30`, `40`, `50`, `100` |
 | `dir` | `en-ru`, `ru-en`, `mixed` (карточки и тест с выбором) |
 | `type` | `choice`, `typed` (только тест) |

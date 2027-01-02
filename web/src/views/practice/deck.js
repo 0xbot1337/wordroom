@@ -8,13 +8,13 @@
 //          custom: all | word | phrasal
 //   list   all | review (пул повтора) | favorites | difficult
 //   tag    topic or own tag ('' = any)
-//   pool   all | studied (уже встречались: status ≠ new)
+//   pool   all | studied (уже встречались: status ≠ new); custom also one status: new | learning | review | known | paused
 //   n      10 | 20 | 30 | 40 | 50 | 100
 //   dir    en-ru | ru-en | mixed (cards and choice quiz)
 //   type   choice | typed (quiz only)
 //   order  shuffle | order
 import { readyToWrite } from '../../lib/mastery.js';
-import { LEVELS } from '../../lib/labels.js';
+import { LEVELS, STATUS, statusLabel } from '../../lib/labels.js';
 import { hasSentence } from '../../study/cloze.js';
 import { loadCollection, makeCollection, resolveItems, parseKey } from '../../study/adapters.js';
 import { getPhrasal, getImages, getColloc } from '../../lib/data.js';
@@ -51,6 +51,9 @@ export const POOL_OPTIONS = [
   { value: 'all', label: 'Все слова' },
   { value: 'studied', label: 'Уже встречались' },
 ];
+
+/** Own words can be picked by their status, also the ones other sets leave out («Знаю», «Отложено»). */
+export const poolOptions = (c) => (c === 'custom' ? [...POOL_OPTIONS, ...Object.entries(STATUS).map(([value, label]) => ({ value, label }))] : POOL_OPTIONS);
 
 export const COUNTS = [10, 20, 30, 40, 50, 100];
 
@@ -128,7 +131,7 @@ export function normalizeOptions(raw = {}, base = {}, { level = 'A1' } = {}) {
     scope,
     list,
     tag: typeof src.tag === 'string' ? src.tag.slice(0, 80) : '',
-    pool: pick(src.pool, ['all', 'studied'], 'all'),
+    pool: pick(src.pool, poolOptions(c).map((x) => x.value), 'all'),
     n: COUNTS.includes(n) ? n : DEFAULT_OPTIONS.n,
     dir: pick(src.dir, ['en-ru', 'ru-en', 'mixed'], 'en-ru'),
     type: pick(src.type, ['choice', 'typed'], 'choice'),
@@ -275,6 +278,13 @@ export function difficultyCompare(a, b, statOf) {
 /** Can the item be practised at all? Known and paused words are left out (old `active()`). */
 export const studyable = (p) => p?.status !== 'known' && p?.status !== 'paused';
 
+/** Does the option «pool» let a word in? A status takes exactly the words that have it. */
+export function inPool(pool, p) {
+  const status = p?.status ?? 'new';
+  if (Object.hasOwn(STATUS, pool)) return status === pool;
+  return studyable(p) && (pool !== 'studied' || status !== 'new');
+}
+
 /** Does a progress item belong to a progress list? */
 export function inList(list, p, stat) {
   if (list === 'review') return p?.status === 'learning' || p?.status === 'review';
@@ -285,13 +295,13 @@ export function inList(list, p, stat) {
 }
 
 /**
- * Keys of a progress list (review / favorites / difficult), studyable only, for collection
+ * Keys of a progress list (review / favorites / difficult), only words `pool` lets in, for collection
  * `c` ('all' = every collection). Works without loading any data.
  */
-export function listKeys(list, c, progressMap, stats) {
+export function listKeys(list, c, progressMap, stats, pool = 'all') {
   const keys = new Set();
   for (const p of progressMap.values()) {
-    if (!p || (c !== 'all' && p.c !== c) || !studyable(p)) continue;
+    if (!p || (c !== 'all' && p.c !== c) || !inPool(pool, p)) continue;
     const key = `${p.c}:${p.id}`;
     if (inList(list, p, stats.get(key))) keys.add(key);
   }
@@ -302,7 +312,7 @@ export function listKeys(list, c, progressMap, stats) {
       const { c: kc, id } = parseKey(key);
       if (c !== 'all' && kc !== c) continue;
       const p = progressMap.get(key);
-      if (p ? studyable(p) : true) keys.add(`${kc}:${id}`);
+      if (inPool(pool, p)) keys.add(`${kc}:${id}`);
     }
   }
   return [...keys];
@@ -328,10 +338,9 @@ export function filterItems(items, mode, o, { progress, stats }) {
   const out = [];
   for (const it of items) {
     const p = progress.get(it.key);
-    if (!studyable(p)) continue;
+    if (!inPool(o.pool, p)) continue;
     if (!matchesScope(it, o.c, o.scope)) continue;
     if (!inList(o.list, p, stats.get(it.key))) continue;
-    if (o.pool === 'studied' && (p?.status ?? 'new') === 'new') continue;
     if (o.tag && !hasTag(it, p, o.tag)) continue;
     if (mode === 'sentences' && !hasSentence(it)) continue;
     out.push(it);
@@ -403,7 +412,7 @@ export async function loadPool(o, { progress, stats }) {
     if (o.c === 'custom') return loadCollection('custom');
     return cached(o.c, () => loadCollection(o.c));
   }
-  const keys = listKeys(o.list, o.c, progress, stats);
+  const keys = listKeys(o.list, o.c, progress, stats, o.pool);
   if (!keys.length) return makeCollection([], { id: o.c });
   const byC = new Map();
   for (const k of keys) {
@@ -461,7 +470,8 @@ export function mistakesSince(reviewLog, since, keys) {
 
 /** Empty-set message for the options (DESIGN.md §8: say what to do next). */
 export function emptyText(o) {
-  if (o.c === 'custom' && o.list === 'all') return 'Своих слов пока нет. Добавь слово в словаре, и его можно будет тренировать здесь.';
+  if (Object.hasOwn(STATUS, o.pool)) return `Своих слов со статусом «${statusLabel(o.pool)}» по этим настройкам нет. Выбери другой статус или список.`;
+  if (o.c === 'custom' && o.list === 'all' && o.pool === 'all') return 'Своих слов пока нет, или ты их уже знаешь. Добавь слово в словаре или выбери другой статус.';
   if (o.list === 'favorites') return 'В избранном нет слов для этой подборки. Нажми звёздочку в карточке слова, чтобы сохранить его сюда.';
   if (o.list === 'ready') return 'Таких слов сейчас нет. Сюда попадают слова, которые ты узнаёшь, но ещё не пишешь по памяти.';
   if (o.list === 'difficult') return 'Трудных слов пока нет. Сюда попадут слова, в которых ты ошибся, и слова с пометкой «Трудное».';

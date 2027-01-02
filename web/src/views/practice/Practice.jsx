@@ -9,7 +9,7 @@ import { navigate, href } from '../../lib/router.js';
 import { useAsync } from '../../lib/hooks.js';
 import { countLabel, formatNumber, LEVEL_NAMES, WORD_FORMS } from '../../lib/labels.js';
 import {
-  PRACTICE_MODES, MODE_INFO, COLLECTION_OPTIONS, LIST_OPTIONS, POOL_OPTIONS, COUNTS, DIRECTION_OPTIONS,
+  PRACTICE_MODES, MODE_INFO, COLLECTION_OPTIONS, LIST_OPTIONS, poolOptions, COUNTS, DIRECTION_OPTIONS,
   QUIZ_TYPES, SCOPE_LABEL, normalizeOptions, scopeOptions, scopeData, loadPool, filterItems, tagOptions,
   mistakeStats, listKeys, toQuery, queryString, usesDirection, emptyText,
 } from './deck.js';
@@ -55,7 +55,7 @@ export default function Practice({ query = {} }) {
   };
 
   const groups = useAsync(() => scopeData(o.c), [o.c]);
-  const pool = useAsync(() => loadPool(o, { progress: progressMap, stats }), [o.c, o.scope, o.list]);
+  const pool = useAsync(() => loadPool(o, { progress: progressMap, stats }), [o.c, o.scope, o.list, o.list !== 'all' && o.pool]);
   const items = pool.data?.items ?? null;
 
   const available = useMemo(
@@ -117,8 +117,8 @@ export default function Practice({ query = {} }) {
           <Field label="Список">
             <Select value={o.list} onChange={(list) => set({ list })} options={LIST_OPTIONS} />
           </Field>
-          <Field label="Слова">
-            <Select value={o.pool} onChange={(p) => set({ pool: p })} options={POOL_OPTIONS} />
+          <Field label={o.c === 'custom' ? 'Статус' : 'Слова'} hint={o.c === 'custom' && (o.pool === 'all' || o.pool === 'studied') ? 'Без слов «Знаю» и «Отложено».' : undefined}>
+            <Select value={o.pool} onChange={(p) => set({ pool: p })} options={poolOptions(o.c)} />
           </Field>
           {tags.length > 0 && (
             <Field label="Тема или тег">

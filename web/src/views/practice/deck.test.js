@@ -200,6 +200,18 @@ describe('filterItems / buildDeck', () => {
     expect(filterItems(WORDS, 'cards', opts({ tag: 'Животные' }), c).map((x) => x.en)).toEqual(['cat', 'dog']);
     expect(filterItems(WORDS, 'cards', opts({ tag: 'Транспорт' }), c).map((x) => x.en)).toEqual(['car']);
   });
+  it('own words: one status, with «Знаю» and «Отложено»; other collections have no such choice', () => {
+    const own = ['new', 'learning', 'review', 'known', 'paused'], items = own.map((id) => ({ collection: 'custom', id, key: `custom:${id}`, en: id, pos: 'noun' }));
+    const c = ctx(own.map((id) => P('custom', id, { status: id, fav: id !== 'new' })));
+    const get = (patch) => filterItems(items, 'cards', opts({ c: 'custom', scope: 'all', ...patch }), c).map((x) => x.en);
+    expect(get({})).toEqual(['new', 'learning', 'review']);
+    expect(get({ pool: 'studied' })).toEqual(['learning', 'review']);
+    for (const s of own) expect(get({ pool: s })).toEqual([s]);
+    expect(get({ pool: 'known', list: 'favorites' })).toEqual(['known']);
+    expect(listKeys('favorites', 'custom', c.progress, c.stats, 'known')).toEqual(['custom:known']);
+    expect(opts({ pool: 'known' }).pool).toBe('all');
+    expect(emptyText(opts({ c: 'custom', pool: 'known' }))).toMatch(/«Знаю»/);
+  });
   it('sentences keep only words with a usable sentence', () => {
     expect(filterItems(WORDS, 'sentences', opts(), ctx()).map((x) => x.en)).toEqual(['cat', 'dog', 'car']);
   });
