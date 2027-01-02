@@ -22,7 +22,9 @@ function ExamCard({ exam }) {
       )}
       <p class="exm-card__test">
         <ClipboardCheck aria-hidden="true" />
-        {s.best ? <span>Лучший тест: {scoreText(s.best)}</span> : <span>Полных тестов: {exam.tests.length}</span>}
+        {s.best ? <span>Лучший тест: {scoreText(s.best)}</span> : exam.tests.length
+          ? <span>Полных тестов: {exam.tests.length}</span>
+          : <span>Тренировки по темам · Заданий: {exam.topics.reduce((n, t) => n + t.items, 0)}</span>}
       </p>
     </Card>
   );

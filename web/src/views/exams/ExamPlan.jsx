@@ -20,6 +20,15 @@ export const nextTest = (exam) => (exam.tests ?? []).find((t) => !testResult(the
 
 /** Wording and address of the next step (progress.js examStep). */
 export function stepView(exam, step) {
+  if (step.kind === 'test' && !nextTest(exam)) {
+    const topic = exam.topics.find(t => t.sets?.length);
+    return {
+      title: 'Повторение по темам',
+      text: 'Все наборы пройдены. Вернись к первой теме и проверь, что запомнилось.',
+      to: topic ? `/exams/${exam.id}/${topic.id}?view=practice` : `/exams/${exam.id}`,
+      action: 'Повторить',
+    };
+  }
   const practice = (run = '') => `/exams/${exam.id}/${step.topic?.id}?view=practice${run}`;
   const name = step.topic ? `${step.topic.tasks}: ${step.topic.title}` : '';
   return {
