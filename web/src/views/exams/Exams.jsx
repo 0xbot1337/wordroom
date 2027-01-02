@@ -1,4 +1,5 @@
 // «/exams»: exams to prepare for, with progress. Everything comes from the exams index of the data build.
+import { useState } from 'preact/hooks';
 import { ClipboardCheck, GraduationCap } from 'lucide-preact';
 import { Card, EmptyState, ErrorState, ProgressBar, Skeleton } from '../../components/index.js';
 import { href } from '../../lib/router.js';
@@ -31,7 +32,9 @@ function ExamCard({ exam }) {
 }
 
 export default function Exams() {
+  const [filter, choose] = useState('');
   const { exams, loading, slow, error, reload } = useExam(null);
+  const shown = (exams ?? []).filter(e=> !filter || (filter==='full' ? e.tests.length : !e.tests.length));
   return (
     <div class="page exm-page">
       <header class="page-head">
@@ -47,8 +50,13 @@ export default function Exams() {
       )}
       {exams.length > 0 && (
         <>
-          <div class="exm-cards">{exams.map((e) => <ExamCard key={e.id} exam={e} />)}</div>
-          <p class="muted exm-more">Позже здесь появятся и другие экзамены.</p>
+          <div class="row" role="group" aria-label="Формат подготовки">
+            {[['','Все'],['full','С пробниками'],['topics','Только темы']].map(([value,label])=>
+              <button type="button" class="exam-filter" key={value} aria-pressed={filter===value} onClick={()=>choose(value)}>{label}</button>)}
+          </div>
+          {filter && !shown.length && <p>Пока нет материалов этого формата.</p>}
+          <div class="exm-cards">{shown.map((e) => <ExamCard key={e.id} exam={e} />)}</div>
+          <p class="muted exm-more">Тематические задания помогают отработать отдельные навыки. Для тренировки на время выбери «С пробниками».</p>
         </>
       )}
     </div>

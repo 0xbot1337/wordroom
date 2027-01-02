@@ -1,4 +1,4 @@
-import { RouteCard } from './RouteCard.jsx';
+import { RouteCard, GoalDialog } from './RouteCard.jsx';
 import { GuestNote } from '../../components/GuestNote.jsx';
 import { CountStepper } from '../../components/CountStepper.jsx';
 // «Сегодня» — the learner's home (route '/'). One primary action: start (or continue) the daily
@@ -74,6 +74,7 @@ export default function Today({ now: nowProp } = {}) {
   const { known = 0, learning = 0, total = 0 } = levelStats(items, manifest.data?.counts ?? {}, (id) => rowLevels.get(id) ?? null).levels[level] ?? {};
   const studied = known + learning;
   // Before the first lesson the page has one thing to do, unless the learner came for the grammar route or an exam.
+  const [goalOpen, showGoal] = useState(false);
   const bare = firstRun && !s.exam && !theory.value.route?.level;
   const name = String(s.name ?? '').trim().split(/\s+/)[0].slice(0, 24);
   const introducedToday = [...items.values()].some((it) => it.firstSeen === today);
@@ -93,6 +94,8 @@ export default function Today({ now: nowProp } = {}) {
           <ChevronDown aria-hidden="true" />
         </button>
       </header>
+      {bare && <><button type="button" class="link-btn route-card__goal" onClick={()=>showGoal(true)}>Цель, время и повторение</button>
+        {goalOpen && <GoalDialog open onClose={()=>showGoal(false)}/>}</>}
       {!firstRun&&!draftForToday()&&<News/>}
       <Homework />
       <TeacherWords />

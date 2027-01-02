@@ -173,17 +173,21 @@ export function mixBatches(reviews, fresh, batch = 3) {
  * Creates a session from buildDailyQueue's output.
  * info(c, id) → { hasSentence, hasAudio } lets the exercise choice know what the word supports.
  */
-export function createSession({ activeShare, reviews = [], fresh = [], spare = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
+export function createSession({ activeShare, bridge, reviews = [], fresh = [], spare = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
   let seq = 0;
   const reviewQueue = [];
   const freshQueue = [];
   const words = {};
   let prev = null;
+  // Choose which due words need production, without reordering the FSRS queue.
+  const selected = Number.isFinite(activeShare) && bridge?.size
+    ? new Set(reviews.map(r=>r.c+':'+r.id).sort((a,b)=>Number(bridge.has(b))-Number(bridge.has(a)))
+        .slice(0,Math.round(reviews.length*activeShare/100))) : null;
   for (const r of reviews) {
     const key = `${r.c}:${r.id}`;
     const meta = info(r.c, r.id) || {};
     const i = reviewQueue.length;
-    const active = Number.isFinite(activeShare)
+    const active = selected ? selected.has(key) : Number.isFinite(activeShare)
       ? Math.round((i + 1) * activeShare / 100) > Math.round(i * activeShare / 100)
       : undefined;
     const step = chooseExercise({ active, card: r.item?.card, hasSentence: meta.hasSentence, hasAudio: meta.hasAudio !== false, prev, rng });

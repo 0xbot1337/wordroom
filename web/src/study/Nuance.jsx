@@ -9,6 +9,18 @@ const groups = [
   [['hungry','голодный'],['starving','очень голодный, разговорное преувеличение'],['peckish','слегка голодный, британский разговорный вариант']],
   [['hot','горячий'],['warm','тёплый'],['boiling','очень жаркий или кипящий']],
   [['interesting','интересный'],['fascinating','увлекательный'],['curious','любопытный, необычный']],
+  [['say','произнести слова'],['tell','сообщить кому-то'],['speak','говорить на языке'],['talk','беседовать']],
+  [['borrow','взять взаймы'],['lend','дать взаймы'],['owe','быть должным']],
+  [['trip','поездка'],['journey','путь из одного места в другое'],['travel','путешествия в целом']],
+  [['job','конкретная работа или должность'],['work','труд или деятельность'],['career','профессиональный путь']],
+  [['remember','помнить'],['remind','напоминать кому-то'],['recall','припоминать']],
+  [['raise','поднимать что-то'],['rise','подниматься'],['arise','возникать']],
+  [['quiet','тихий'],['quite','довольно или вполне'],['still','неподвижный или всё ещё']],
+  [['avoid','избегать'],['prevent','предотвращать'],['protect','защищать']],
+  [['miss','пропустить или скучать'],['lose','потерять'],['waste','потратить впустую']],
+  [['sensible','разумный'],['sensitive','чувствительный'],['emotional','эмоциональный']],
+  [['especially','особенно'],['specially','специально для цели'],['only','только']],
+  [['alone','без других людей'],['lonely','испытывающий одиночество'],['single','один или не состоящий в браке']],
 ];
 const drills = [
   ['Please don’t ___ at her like that. You’ve been looking at her for a full minute.', 'stare','Долгий неподвижный взгляд может смутить человека.'],
@@ -19,6 +31,18 @@ const drills = [
   ['I’m a bit ___, but one biscuit will be enough.', 'peckish','Одного печенья хватит, потому что голод слабый.'],
   ['The water is ___, with bubbles rising rapidly to the surface.', 'boiling','Здесь речь буквально о кипении.'],
   ['I’m ___ about how this clock works.', 'curious','Curious about — хочется узнать, как что-то устроено.'],
+  ['Please ___ me the truth.', 'tell','Tell somebody the truth — сказать кому-то правду. С say нужен предлог to перед адресатом.'],
+  ['May I ___ your umbrella until tomorrow?', 'borrow','Говорящий берёт вещь у собеседника и обещает вернуть.'],
+  ['She writes about business ___ in general, not a particular visit.', 'travel','Здесь нужна неисчисляемая категория поездок в целом.'],
+  ['I have two part-time positions, but I’m looking for a full-time ___.', 'job','Одна конкретная должность — a job. Work в таком значении неисчисляемое.'],
+  ['Could you ___ me to call the dentist?', 'remind','Remind someone to do something — напомнить о действии.'],
+  ['Please ___ your hand if you have a question.', 'raise','Прямое дополнение your hand требует переходного raise.'],
+  ['The puzzle was ___ difficult, but I solved it.', 'quite','Наречие quite уточняет степень сложности.'],
+  ['A locked gate can ___ visitors from entering.', 'prevent','Prevent someone from doing something — помешать действию.'],
+  ['Hurry up or we’ll ___ the bus!', 'miss','Miss the bus — не успеть на автобус.'],
+  ['My eyes are very ___ to bright light.', 'sensitive','Sensitive to описывает реакцию на раздражитель.'],
+  ['I enjoy all outdoor activities, ___ cycling.', 'especially','Одно занятие выделяется среди всех остальных.'],
+  ['He felt ___ even in a room full of friends.', 'lonely','Здесь важнее чувство нехватки общения. Можно быть среди людей и чувствовать одиночество.'],
 ];
 export default function Nuance({word}) {
   const [answer, choose] = useState('');

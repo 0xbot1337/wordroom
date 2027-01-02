@@ -23,3 +23,22 @@ it('detects missing fields and flags spelling duplicates for review',()=>{
   expect(gaps([word])).toHaveLength(0);
   expect(gaps([word,{...word,id:'b',en:'Sun',exRu:''}])[0].reasons).toEqual(['перевод примера','возможный повтор']);
 });
+
+it('reserves production for words recognised but not yet recalled without shifting due order',async()=>{
+  const {vocabularyProfile}=await import('../src/lib/balance.js');
+  const log=[{k:'words:b',t:1,mode:'choice',r:3},{k:'words:b',t:2,mode:'type',r:1},{k:'words:a',t:2,mode:'type',r:4}];
+  const {bridge}=vocabularyProfile(log);
+  expect([...bridge]).toEqual(['words:b']);
+  const reviews=['a','b'].map(id=>({id,c:'words'}));
+  const result=createSession({reviews,activeShare:50,bridge,info:()=>({hasAudio:false})});
+  expect(result.queue.map(q=>[q.id,q.step])).toEqual([['a','recognition'],['b','recall']]);
+});
+
+it('can omit common words from preparation without excluding them from coverage',async()=>{
+  const {bookPlan}=await import('../src/lib/book-plan.js');
+  const rows=[['a','A1',9],['b','A2',1]];
+  const history=new Map([['words:b',{status:'new'}]]);
+  const plan=bookPlan(rows,history,'A1',5,id=>id==='a'?'the':'forest');
+  expect(plan.words).toEqual([rows[1]]);
+  expect(plan.after).toBe(10);
+});

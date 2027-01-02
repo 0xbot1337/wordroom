@@ -317,7 +317,7 @@ describe('exam texts', () => {
 
 // ---------------------------------------------------------------- list, exam page, theory
 describe('exam pages', () => {
-  it('lists exams with progress and says that more will come', async () => {
+  it('lists exams with progress and offers filters by format', async () => {
     store.updateTheory((t) => saveSet(t, 'demo', 'a1-a4', 'set-1', 3, 3, NOW));
     store.updateTheory((t) => saveTest(t, 'demo', 'test-1', { points: 3, max: 4, scaled: 70, minutes: 20 }, NOW));
     mount(Exams);
@@ -325,7 +325,8 @@ describe('exam pages', () => {
     expect($('.exm-card').getAttribute('href')).toBe('#/exams/demo');
     expect(root.textContent).toContain('Наборы: 1 из 2');
     expect(root.textContent).toContain('3 из 4 баллов, примерно 70');
-    expect(root.textContent).toContain('другие экзамены');
+    expect(root.textContent).toContain('С пробниками');
+    expect(root.textContent).toContain('Только темы');
   });
 
   it('shows an empty state before exams are published', async () => {

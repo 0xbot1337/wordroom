@@ -11,6 +11,27 @@ export function evidence(rows) {
   }]));
 }
 
+// Prioritise words recognised but not yet recalled. Use the latest attempt per modality.
+export function vocabularyProfile(rows) {
+  const latest = new Map();
+  for (const {k, mode, r, t} of rows) {
+    if (!k || !['choice','type','sentence'].includes(mode) || !(r>=1 && r<=4) || !Number.isFinite(t)) continue;
+    const entry = latest.get(k) ?? {};
+    const kind = mode==='choice' ? 'choice' : 'active';
+    if (!entry[kind] || entry[kind].t<=t) entry[kind]={t, ok:r>=3};
+    latest.set(k,entry);
+  }
+  const recall = new Set(), recognition = new Set(), bridge = new Set();
+  for (const [k,v] of latest) {
+    if (v.active?.ok) recall.add(k);
+    if (v.choice?.ok) {
+      recognition.add(k);
+      if (!v.active?.ok) bridge.add(k);
+    }
+  }
+  return {recall, recognition, bridge};
+}
+
 export function balanceFor(settings, rows) {
   if (Number.isFinite(settings.activeShare)) return Math.max(0, Math.min(100, settings.activeShare));
   const recent = rows.slice(-100).filter(x => x.mode === 'choice' || x.mode === 'type' || x.mode === 'sentence');

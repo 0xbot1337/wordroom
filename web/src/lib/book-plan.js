@@ -5,19 +5,22 @@ import { LEVELS } from './labels.js';
  * rows: [[word id, level, times]] of the book, progress: Map of the learner's items.
  * → { unique, known, after, words: ids to learn first, unknown }. Shares are of running words, 0…100.
  */
-export function bookPlan(rows, progress, level, take = 50) {
+const functionWords = new Set('a an the and or but so to of for in on at as is am are was were be been being have has had do does did this that these those it its i me my you your he him his she her we us our they them their'.split(' '));
+export function bookPlan(rows, progress, level, take = 50, lemma = null) {
   const own = LEVELS.indexOf(level);
   let all = 0, known = 0;
   const rest = [];
   for (const row of rows) {
     const [id, l, n] = row, status = progress.get(`words:${id}`)?.status;
     all += n;
-    if (status && status !== 'new' ? true : LEVELS.indexOf(l) < own) known += n;
-    else if (!status) rest.push(row);
+    if (['learning','review','known'].includes(status) || (!status && LEVELS.indexOf(l) >= 0 && LEVELS.indexOf(l) < own)) known += n;
+    else if (!status || status === 'new') rest.push(row);
   }
-  rest.sort((a, b) => b[2] - a[2]);
-  const words = rest.slice(0, take), gain = words.reduce((s, r) => s + r[2], 0), pct = (x) => (all ? Math.round((x / all) * 100) : 0);
-  return { unique: rows.length, known: pct(known), after: pct(known + gain), words, unknown: rest.length };
+  // Always include every token in coverage. Offer meaningful words first for chapter preparation.
+  const offer = lemma ? rest.filter(([id])=>!functionWords.has(lemma(id)?.toLowerCase())) : rest;
+  offer.sort((a, b) => b[2] - a[2]);
+  const words = offer.slice(0, take), gain = words.reduce((s, r) => s + r[2], 0), pct = (x) => (all ? Math.round((x / all) * 100) : 0);
+  return { unique: rows.length, known: pct(known), after: pct(known + gain), words, unknown: offer.length };
 }
 /** Days to read the book at `speed` words a minute. */
 export const readingDays = (words, speed, minutes = 20) => Math.max(1, Math.ceil(words / (speed * minutes)));

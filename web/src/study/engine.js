@@ -94,7 +94,7 @@ export function createPracticeSession(items, { exercise = 'mixed', rng = Math.ra
  *   - buildDailyQueue output ({ reviews, fresh }) → daily session.
  * `keep(key)` drops cards whose items could not be resolved.
  */
-export function toSession(queue, { activeShare, exercise, rng = Math.random, info = () => ({}), cardOf, keep = () => true } = {}) {
+export function toSession(queue, { activeShare, bridge, exercise, rng = Math.random, info = () => ({}), cardOf, keep = () => true } = {}) {
   let s;
   if (isSession(queue)) s = queue;
   else if (Array.isArray(queue)) s = createPracticeSession(queue.filter((x) => keep(typeof x === 'string' ? x : x.key)), { exercise, rng, info, cardOf });
@@ -102,7 +102,7 @@ export function toSession(queue, { activeShare, exercise, rng = Math.random, inf
     const reviews = (queue?.reviews || []).filter((r) => keep(`${r.c}:${r.id}`));
     const fresh = (queue?.fresh || []).filter((f) => keep(`${f.c}:${f.id}`));
     const spare = (queue?.spare || []).filter((f) => keep(`${f.c}:${f.id}`));
-    s = createSession({ activeShare, reviews, fresh, spare, rng, info, batch: queue?.batch ?? 0 });
+    s = createSession({ activeShare, bridge, reviews, fresh, spare, rng, info, batch: queue?.batch ?? 0 });
     const fixed = practiceStep(exercise);
     if (fixed) s = { ...s, queue: s.queue.map((e) => (e.kind === 'review' ? { ...e, step: fixed } : e)), fixedStep: fixed };
   }

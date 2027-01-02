@@ -29,7 +29,7 @@ export function goalOfProfile(settings, theory) {
   const own = goalById(settings?.goal);
   if (own) return own;
   if (settings?.exam?.id) return GOALS.find((g) => g.exam === settings.exam.id) ?? goalById('general');
-  return goalById({ life: 'talk', travel: 'travel', work: 'work' }[theory?.path?.goal] ?? 'general');
+  return goalById({ life: 'talk', travel: 'travel', work: 'work' }[theory?.path?.goal] ?? 'auto');
 }
 export const minutesOf = (settings) => (MINUTES.includes(settings?.minutes) ? settings.minutes : 20);
 

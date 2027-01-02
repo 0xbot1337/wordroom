@@ -12,7 +12,7 @@ import { vocabulary } from '../../lib/mastery.js';
 import { href } from '../../lib/router.js';
 import { WEEKS, accuracyBySkill, comeback, goalOfProfile, minutesOf, planDay, weakSkills, weekOf } from '../../lib/route.js';
 import { slipProfile } from '../../lib/slips.js';
-import { daily, progress, reviews, settings, theory } from '../../lib/store.js';
+import { flush, daily, progress, reviews, settings, theory } from '../../lib/store.js';
 import { learningPlan } from '../../lib/training.js';
 import { activeDates } from '../path/plan.js';
 import { LATER_DAYS, PARTS, themesFor } from '../themes/themes.js';
@@ -89,7 +89,7 @@ export function GoalDialog({ open, onClose }) {
   const [goal, setGoal] = useState(goalOfProfile(s, theory.value).id), [minutes, setMinutes] = useState(minutesOf(s));
   return (
     <Dialog open={open} onClose={onClose} title="Цель и время" description="От цели зависит, сколько времени достанется каждому навыку. Число слов в занятии подстроится, его можно поменять отдельно."
-      footer={<Button onClick={() => { saveGoal(goal, minutes, { activeShare: share }); onClose(); }}>Сохранить</Button>}>
+      footer={<Button onClick={async () => { saveGoal(goal, minutes, { activeShare: share }); await flush(); onClose(); }}>Сохранить</Button>}>
       <GoalForm share={share} onShare={setShare} goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
     </Dialog>
   );
@@ -135,6 +135,12 @@ export function RouteCard({ today, vocabText = '', vocabMinutes = 0 }) {
       </div>
       {r.back?.first && <p class="route-card__back">Рады снова тебя видеть. Перерыв был {countLabel(r.back.days, DAY_FORMS)}, поэтому сегодня занятие короткое, а за несколько дней оно вернётся к обычной длине. Нагонять пропущенное не нужно.</p>}
       <h2 id="route-title">{next ? `Сегодня · ${countLabel(total, MINUTE_FORMS)}` : 'План на сегодня выполнен'}</h2>
+      <details>
+        <summary>Почему такой план?</summary>
+        <p>{r.goal.text}. Учитываем время за последние семь дней и чередуем навыки.</p>
+        {r.weak.length>0&&<p>Больше времени на навыки, где верно меньше 75% из как минимум 20 ответов.</p>}
+        <p>Сначала вернутся слова, которые легче забыть. Среди новых приоритет у твоей очереди. После серии уверенных ответов чаще появляются слова повышенной сложности в пределах уровня.</p>
+      </details>
       <ol class="route-steps">
         {steps.map((x) => {
           const l = stepLink(x, about);
