@@ -105,10 +105,11 @@ export function buildDailyQueue({ items, levelWords = [], settings = {}, now = n
  * A word is never kept in long memory by choosing among four options: a guess is not knowledge.
  * Avoids repeating `prev` when another option exists.
  */
-export function chooseExercise({ card, hasSentence = false, hasAudio = true, prev = null, rng = Math.random } = {}) {
+export function chooseExercise({ active, card, hasSentence = false, hasAudio = true, prev = null, rng = Math.random } = {}) {
   const s = Number(card?.stability) || 0;
   let options;
-  if (s < 3) options = ['recognition', 'listening'];
+  if (active === true) options = ['recall', 'sentence', 'dictation'];
+  else if (active === false || s < 3) options = ['recognition', 'listening'];
   else if (s <= 21) options = ['recall', 'sentence'];
   else options = ['recall', 'sentence', 'dictation'];
   if (!hasSentence) options = options.filter((o) => o !== 'sentence');
@@ -172,7 +173,7 @@ export function mixBatches(reviews, fresh, batch = 3) {
  * Creates a session from buildDailyQueue's output.
  * info(c, id) → { hasSentence, hasAudio } lets the exercise choice know what the word supports.
  */
-export function createSession({ reviews = [], fresh = [], spare = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
+export function createSession({ activeShare, reviews = [], fresh = [], spare = [], rng = Math.random, info = () => ({}), batch = 0 } = {}) {
   let seq = 0;
   const reviewQueue = [];
   const freshQueue = [];
@@ -181,7 +182,11 @@ export function createSession({ reviews = [], fresh = [], spare = [], rng = Math
   for (const r of reviews) {
     const key = `${r.c}:${r.id}`;
     const meta = info(r.c, r.id) || {};
-    const step = chooseExercise({ card: r.item?.card, hasSentence: meta.hasSentence, hasAudio: meta.hasAudio !== false, prev, rng });
+    const i = reviewQueue.length;
+    const active = Number.isFinite(activeShare)
+      ? Math.round((i + 1) * activeShare / 100) > Math.round(i * activeShare / 100)
+      : undefined;
+    const step = chooseExercise({ active, card: r.item?.card, hasSentence: meta.hasSentence, hasAudio: meta.hasAudio !== false, prev, rng });
     prev = step;
     words[key] = { c: r.c, id: r.id, kind: 'review', card: r.item?.card ?? null, failures: 0, rated: false, done: false };
     reviewQueue.push({ uid: ++seq, key, c: r.c, id: r.id, kind: 'review', step, relearn: false });

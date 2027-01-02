@@ -1,4 +1,5 @@
 // Sections of the German course that the English one has too: own verb lists, mistakes, and honest «В разработке» pages.
+import ExamReading from './ExamReading.jsx';
 import { useState } from 'preact/hooks';
 import { Button } from '../../components/index.js';
 import { german } from '../../lib/store.js';
@@ -41,6 +42,7 @@ function Mistakes({ words, onPractice }) {
 export const EXTRA = ['coach', 'prepositions', 'verbs', 'images', 'map', 'exams', 'history'];
 
 export function Extra({ tab, words, onPractice }) {
+  if (tab === 'exams') return <ExamReading />;
   if (tab === 'coach') return <Mistakes words={words} onPractice={onPractice} />;
   if (tab === 'prepositions') return <Prepositions />;
   if (tab === 'verbs') return <><p>Приставка отделяется и уходит в конец предложения. Вместе с ней меняется и смысл глагола.</p><Rows rows={SEPARABLE_VERBS} /><SoonBadge /></>;

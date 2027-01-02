@@ -235,20 +235,21 @@ function StepLevel({ headRef, manifest, placement, onBack, onNext }) {
 // ---------------------------------------------------------------- step 3
 function StepGoal({ headRef, onBack }) {
   const kept = settings.value;
-  const [goal, setGoal] = useState(kept.goal);
+  const [goal, setGoal] = useState(kept.goal ?? 'auto');
+  const [share, setShare] = useState(kept.activeShare ?? null);
   const [minutes, setMinutes] = useState(minutesOf(kept));
   const level = kept.level || 'A1';
   const plan = planDay({ goal: goalById(goal) ?? goalById('general'), minutes });
   const words = wordsFor(goal, minutes);
   const finish = () => {
-    saveGoal(goal ?? 'general', minutes, { onboardingDone: true, readNews: release, level });
+    saveGoal(goal ?? 'auto', minutes, { activeShare: share, onboardingDone: true, readNews: release, level });
     navigate('/', { replace: true });
   };
   return (
     <section class="ob-step" aria-labelledby="ob-h">
       <h1 id="ob-h" ref={headRef} tabIndex={-1} class="ob-step__title">Зачем тебе английский?</h1>
-      <p class="ob-step__lead">Начнём с уровня {level} ({LEVEL_NAMES[level]?.toLowerCase()}). По цели и времени сайт составит план на каждый день. Поменять их можно на странице «Сегодня».</p>
-      <GoalForm goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
+      <p class="ob-step__lead">Начнём с уровня {level} ({LEVEL_NAMES[level]?.toLowerCase()}). Можешь пропустить выбор цели. Wordroom подстроит план под твои ответы и доступное время. Поменять их можно на странице «Сегодня».</p>
+      <GoalForm share={share} onShare={setShare} goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
       <p class="ob-goal-note muted" role="status">
         В день: {plan.map((x) => `${x.label.toLowerCase()} ${x.minutes} мин`).join(', ')}. Новых слов: {words.dailyNew}. Состав дня меняется, чтобы за неделю дошла очередь до каждого навыка.
       </p>

@@ -1,5 +1,7 @@
 // Session runner (DESIGN.md §5 session mode): thin top bar (close, progress, counter), one card
 // at a time, answers persisted as they happen, summary at the end.
+import { balanceFor } from '../lib/balance.js';
+import { reviews as reviewHistory } from '../lib/store.js';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { CalendarCheck } from 'lucide-preact';
 import { useHotkeys } from '../lib/hotkeys.js';
@@ -135,6 +137,7 @@ export function SessionPlayer({ resumeDaily=false, restored=null, activities = [
       const hearable = new Set([...items].filter(([, it]) => canHear(it, audioIndex)).map(([k]) => k));
       const hasAudio = (key) => hearable.has(key);
       const session = toSession(source, {
+        activeShare: mode === 'practice' ? undefined : balanceFor(settings.peek(), reviewHistory.peek()),
         exercise,
         rng,
         keep: (k) => items.has(k),

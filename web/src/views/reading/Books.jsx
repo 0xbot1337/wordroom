@@ -53,18 +53,28 @@ export function BookShelf({ books, onOpen, onPrepare, onRemove }) {
 
 /** Volume, share of known words, what fifty words change, and a plan by days. */
 export function BookPrep({ id, onRead, onBack }) {
+  const [chapter, choose] = useState(-1);
   const level = settings.value.level || 'A1';
   const data = useAsync(async () => {
     const [book, search, forms] = await Promise.all([getBook(id), getSearch(), getForms().catch(() => null)]);
     if (!book) throw Error('Книги нет на этом устройстве.');
-    return { book, rows: wordsOf(book.pages.flat(), { search, forms }), name: (w) => { const r = search.byId.get(w); return r ? rowObject(r) : null; } };
+    return { book, search, forms, name: (w) => { const r = search.byId.get(w); return r ? rowObject(r) : null; } };
   }, [id]);
   const [done, finish] = useState(false);
-  const plan = useMemo(() => (data.data ? bookPlan(data.data.rows, progress.value, level) : null), [data.data, level]);
+  const selected = useMemo(() => {
+    if (!data.data) return null;
+    const {book, search, forms} = data.data;
+    const start = book.chapters[chapter]?.page;
+    const pages = start == null ? book.pages : book.pages.slice(start, book.chapters[chapter+1]?.page);
+    const text = pages.flat();
+    return {start, pages:pages.length, size:text.join(' ').trim().split(/\s+/).length, rows:wordsOf(text,{search,forms})};
+  }, [data.data,chapter]);
+  const history = progress.value;
+  const plan = useMemo(() => selected && bookPlan(selected.rows, history, level), [selected,history,level]);
   if (data.error) return <ErrorState error={data.error} onRetry={data.reload} />;
   if (!plan) return <Skeleton height={220} />;
   const { book, name } = data.data;
-  const speed = readingSpeed(theory.value.days, level), days = readingDays(book.words, speed);
+  const speed = readingSpeed(theory.value.days, level), days = readingDays(selected.size, speed);
   const words = plan.words.map(([w, , n]) => ({ ...name(w), n })).filter((w) => w.en);
   const learn = () => {
     plan.words.forEach(([w], i) => updateItem('words', w, (prev) => (prev.queued ? null : { queued: Date.now() + i })));
@@ -73,8 +83,14 @@ export function BookPrep({ id, onRead, onBack }) {
   return (
     <section class="book-prep"><Button variant="ghost" onClick={onBack}>← Мои книги</Button>
       <h2>Подготовка к книге «{book.title}»</h2>
+      {book.chapters.length > 0 && <label>Подготовиться к чтению
+        <select style={{maxWidth:'100%'}} value={chapter} onChange={e=>{ choose(Number(e.currentTarget.value)); finish(false); }}>
+          <option value="-1">Вся книга</option>
+          {book.chapters.map((c,i)=><option key={i} value={i}>{c.title || 'Глава '+(i+1)}</option>)}
+        </select>
+      </label>}
       <dl class="book-prep__facts">
-        <div><dt>Объём</dt><dd>{countLabel(book.words, WORD_FORMS)}, {countLabel(book.pages.length, ['страница', 'страницы', 'страниц'])}</dd></div>
+        <div><dt>Объём</dt><dd>{countLabel(selected.size, WORD_FORMS)}, {countLabel(selected.pages, ['страница', 'страницы', 'страниц'])}</dd></div>
         <div><dt>Разных слов</dt><dd>{plan.unique}</dd></div>
         <div><dt>Сейчас знакомо</dt><dd>{plan.known}% текста, {fitOf(plan.known)}</dd></div>
         {words.length > 0 && <div><dt>После {words.length} слов ниже</dt><dd>{plan.after}% текста, {fitOf(plan.after)}</dd></div>}
@@ -83,10 +99,10 @@ export function BookPrep({ id, onRead, onBack }) {
       <h3>План</h3>
       <ol>
         {words.length > 0 && <li>Выучи частые слова книги: по 10 в день это {countLabel(Math.ceil(words.length / 10), DAY_FORMS)}.</li>}
-        <li>Читай по 20 минут. При скорости около {speed} слов в минуту книга займёт {countLabel(days, DAY_FORMS)}.</li>
+        <li>Читай по 20 минут. При скорости около {speed} слов в минуту чтение займёт {countLabel(days, DAY_FORMS)}.</li>
         <li>{plan.known < 85 ? 'Начни с одной-двух страниц и открывай перевод без стеснения: первая глава всегда самая трудная.' : 'Незнакомое слово угадывай по смыслу и проверяй, только если без него непонятно.'}</li>
       </ol>
-      <div class="row">{words.length > 0 && <Button disabled={done} onClick={learn}>{done ? 'Слова добавлены' : `Учить ${countLabel(words.length, WORD_FORMS)}`}</Button>}<Button variant="secondary" onClick={onRead}>Открыть книгу</Button></div>
+      <div class="row">{words.length > 0 && <Button disabled={done} onClick={learn}>{done ? 'Слова добавлены' : `Учить ${countLabel(words.length, WORD_FORMS)}`}</Button>}<Button variant="secondary" onClick={()=>onRead(selected.start)}>{chapter < 0 ? 'Открыть книгу' : 'Открыть главу'}</Button></div>
       {words.length > 0 && <details open><summary>Частые незнакомые слова</summary><ul class="book-prep__words">{words.map((w) => <li key={w.en}><strong lang="en">{w.en}</strong> <span>{w.ru}</span> <span class="muted">×{w.n}</span></li>)}</ul></details>}
     </section>
   );

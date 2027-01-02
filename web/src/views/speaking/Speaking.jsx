@@ -1,4 +1,5 @@
 // «Разговор»: speaking topics grid (title, levels, done mark).
+import Scenario from './Scenario.jsx';
 import { useMemo, useState } from 'preact/hooks';
 import { MessagesSquare, CircleCheck } from 'lucide-preact';
 import { Button, Card, Chip, EmptyState, ErrorState, ProgressBar, Skeleton, cx } from '../../components/index.js';
@@ -29,6 +30,7 @@ export default function Speaking() {
         </div>
       </header>
 
+      <Scenario />
       <div class="kit-grid sp-ways">
         <Card href={href('/dialogs')}><strong>Свободный диалог</strong><br /><span class="muted">Собеседование, аэропорт, звонок: отвечай своими словами и сразу видь ошибки</span></Card>
         <Card href={href('/shadow')}><strong>Повтор за диктором</strong><br /><span class="muted">Говори вместе с образцом, запиши себя и сравни</span></Card>

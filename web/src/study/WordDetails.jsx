@@ -1,6 +1,7 @@
 // Full entry for any word, phrasal verb, image material or custom word: dictionary data plus
 // the learner's own notes, lists, registers, tags, status and FSRS info. Used by the word page
 // (views/word) and by WordSheet («Подробнее» in exercises).
+import Nuance from './Nuance.jsx';
 import {guides,contextClues,compareSenses} from './context-guides.js';
 import './context-guides.css';
 import { examplesOf, practicableSenses, senseKey, senseState } from './senses.js';
@@ -442,6 +443,7 @@ export function WordDetailsView({ item, details, variant = 'page', onOpenWord, o
         </Section>
       )}
 
+      {c === 'words' && <Nuance key={item.key} word={item.en}/>}
       {senses.length > 0 && <SenseCards key={item.key} senses={senses} item={item}
         details={d} level={lvl} curated={!!guide} onOpenWord={onOpenWord}/>}
 

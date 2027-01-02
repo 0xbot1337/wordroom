@@ -35,7 +35,7 @@ it('highlights all EGE gaps and accepts their keys', () => {
   expect(n).toBe(37);
 });
 
-it('opens both published starter courses and every topic without dangling mock links', async () => {
+it('opens published starter courses and every topic without dangling mock links', async () => {
   store.__resetStore({ storage: createStorage({ memory: true }) });
   await store.load();
   const base = 'http://test.local/data/';
@@ -50,7 +50,7 @@ it('opens both published starter courses and every topic without dangling mock l
   try {
     await show(<Exams/>,exam('ent').title);
     expect(root.textContent).toContain(exam('ege').title);
-    for(const id of ['ent','ege']) {
+    for(const id of ['ent','ege','oge','first','advanced','proficiency','det']) {
       const e = exam(id);
       await show(<Exam params={{exam:id}}/>, e.title);
       expect(root.textContent).not.toContain('Полные тесты');

@@ -6,6 +6,9 @@ import { SKILLS } from './journal.js';
 
 /** share: per cent of time by skill. path: the older goal of «Практика по цели». exam: tasks of the exam are added. */
 export const GOALS = [
+  { id: 'auto', label: 'Пока без цели', text: 'Подбирать занятия по моим ответам', path: 'life', share: { vocab: 30, grammar: 15, reading: 20, listening: 15, speaking: 10, writing: 10 } },
+  { id: 'ent', label: 'Подготовиться к ЕНТ', text: 'Грамматика, лексика и чтение', path: 'study', exam: 'ent', share: { vocab: 35, grammar: 35, reading: 30, listening: 0, speaking: 0, writing: 0 } },
+  { id: 'ege', label: 'Подготовиться к ЕГЭ', text: 'Чтение, грамматика, лексика и письмо', path: 'study', exam: 'ege', share: { vocab: 20, grammar: 25, reading: 20, listening: 10, speaking: 10, writing: 15 } },
   { id: 'talk', label: 'Свободно разговаривать', text: 'Больше диалогов и аудирования', path: 'life', share: { vocab: 25, grammar: 10, reading: 10, listening: 25, speaking: 30, writing: 0 } },
   { id: 'ct', label: 'Сдать ЦТ или ЦЭ', text: 'Грамматика, чтение и задания экзамена', path: 'study', exam: 'ct', share: { vocab: 25, grammar: 35, reading: 30, listening: 0, speaking: 0, writing: 10 } },
   { id: 'ielts', label: 'Подготовиться к IELTS', text: 'Все четыре части и академическая лексика', path: 'study', exam: 'ielts', share: { vocab: 20, grammar: 15, reading: 20, listening: 15, speaking: 15, writing: 15 } },

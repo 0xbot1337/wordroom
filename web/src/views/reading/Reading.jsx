@@ -329,7 +329,7 @@ function Library({query}){
       return <button key={m} aria-pressed={mode===m} onClick={()=>change(m)}>{l}</button>;
     })}</div>
     {err&&<p role="alert">{err}</p>}
-    {mode==='own'?(prep?<BookPrep id={prep} onBack={()=>prepare(null)} onRead={()=>{position(null);openOwn(prep)}}/>:<><BookShelf books={books} onOpen={id=>{position(null);openOwn(id)}} onPrepare={prepare} onRemove={id=>removeBook(id).then(refreshBooks)}/><Import openBook={openBook} open={item=>{saveBook(draft.current).catch(()=>warning('Места на устройстве недостаточно. Не закрывай вкладку, пока не закончишь чтение.'));open(item)}} draft={draft} erase={()=>{position(null);dropBook().catch(()=>warning('Не удалось удалить локальную копию'))}}/></>):<>
+    {mode==='own'?(prep?<BookPrep id={prep} onBack={()=>prepare(null)} onRead={page=>{position(page==null?null:{active:"own",bookId:prep,page,book:true});openOwn(prep)}}/>:<><BookShelf books={books} onOpen={id=>{position(null);openOwn(id)}} onPrepare={prepare} onRemove={id=>removeBook(id).then(refreshBooks)}/><Import openBook={openBook} open={item=>{saveBook(draft.current).catch(()=>warning('Места на устройстве недостаточно. Не закрывай вкладку, пока не закончишь чтение.'));open(item)}} draft={draft} erase={()=>{position(null);dropBook().catch(()=>warning('Не удалось удалить локальную копию'))}}/></>):<>
       <p>{mode==='audio'?'Послушай текст, не подглядывая. Расшифровку можно открыть в любой момент.':'Прочитай текст и ответь на вопросы. Любое слово открывается нажатием.'}</p>
       <Shelf shelf={shelf} level={filter} listen={mode==='audio'} onOpen={async id=>{if(await openText(id))navigate('/reading?text='+id)}} onLevel={l=>{choose(l);try{localStorage.setItem(LEVEL_KEY,l)}catch{}}}/>
     </>}

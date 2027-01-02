@@ -85,11 +85,12 @@ function Week({ work, items, plan, today }) {
 
 export function GoalDialog({ open, onClose }) {
   const s = settings.value;
+  const [share, setShare] = useState(s.activeShare ?? null);
   const [goal, setGoal] = useState(goalOfProfile(s, theory.value).id), [minutes, setMinutes] = useState(minutesOf(s));
   return (
     <Dialog open={open} onClose={onClose} title="Цель и время" description="От цели зависит, сколько времени достанется каждому навыку. Число слов в занятии подстроится, его можно поменять отдельно."
-      footer={<Button onClick={() => { saveGoal(goal, minutes); onClose(); }}>Сохранить</Button>}>
-      <GoalForm goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
+      footer={<Button onClick={() => { saveGoal(goal, minutes, { activeShare: share }); onClose(); }}>Сохранить</Button>}>
+      <GoalForm share={share} onShare={setShare} goal={goal} minutes={minutes} onGoal={setGoal} onMinutes={setMinutes} />
     </Dialog>
   );
 }
@@ -97,7 +98,7 @@ export function GoalDialog({ open, onClose }) {
 export function RouteCard({ today, vocabText = '', vocabMinutes = 0 }) {
   const s = settings.value, th = theory.value, items = progress.value, log = reviews.value;
   const [form, edit] = useState(false);
-  const plan = s.exam?.id ? savedPlan(s.exam.id) : null;
+  const plan = s.goal !== 'auto' && s.exam?.id ? savedPlan(s.exam.id) : null;
   const r = useMemo(() => routeToday({ settings: s, theory: th, log, items, daily: daily.value, today, exam: plan }), [s, th, log, items, daily.value, today, plan]);
   const memory = useMemo(() => learningPlan(log, items), [log, items]);
   const lessons = useAsync(() => getLessonsIndex().catch(() => null), []);

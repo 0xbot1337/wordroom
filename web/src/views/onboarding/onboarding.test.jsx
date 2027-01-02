@@ -1,4 +1,5 @@
 // Onboarding: guard rule, sample words, and the three steps rendered in jsdom.
+import { GOALS as ROUTE_GOALS } from '../../lib/route.js';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { render } from 'preact';
 import { GERMAN_HUBS } from '../../shell/nav.js';
@@ -129,10 +130,22 @@ describe('onboarding view', () => {
     expect(window.location.hash).toBe('#/placement?from=onboarding');
   });
 
+  it('accepts no personal goal and keeps a zero production share', async () => {
+    store.updateSettings({ level: 'A2', goal: null });
+    render(<Onboarding query={{ step: '3' }} />, root);
+    await until(() => root.querySelector('[data-target="auto"]'));
+    const slider = root.querySelector('input[type="range"]');
+    slider.value = '0';
+    slider.dispatchEvent(new Event('input',{bubbles:true}));
+    await until(() => text().includes('· 0%'));
+    button('Начать учиться').click();
+    expect(store.settings.value).toMatchObject({goal:'auto', activeShare:0, onboardingDone:true});
+  });
+
   it('step 3 saves the goal and finishes onboarding', async () => {
     store.updateSettings({ level: 'B2' });
     render(<Onboarding query={{ step: '3' }} />, root);
-    await until(() => root.querySelectorAll('[data-target]').length === 10);
+    await until(() => root.querySelectorAll('[data-target]').length === ROUTE_GOALS.length);
     expect(text()).toContain('Начнём с уровня B2');
     const goal = root.querySelector('[data-target="travel"]');
     goal.click();

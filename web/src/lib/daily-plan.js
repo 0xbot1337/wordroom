@@ -278,6 +278,21 @@ export function planDay({
       if (taken.has(key) || !isFreshItem(byKey.get(key))) continue;
       list.push(cand);
     }
+    // Reorder only a small window. Keep overdue reviews, personal queue and level order outside it intact.
+    if (c === 'words' && settings.goal && list.length > 1) {
+      const head = list.slice(0, 60);
+      const recent = reviewLog.slice(-40).filter(row => row.mode !== 'card' && row.r >= 1 && row.r <= 4);
+      const harder = recent.length >= 10 && recent.filter(row => row.r >= 3).length >= recent.length * 0.85;
+      const topic = { work:/работ|делов/i, travel:/путеше|транспорт|город/i,
+        talk:/общени|люди/i, books:/культур|искусств/i, films:/кино|эмоци/i,
+        ege:/учёб|образован/i, ent:/учёб|образован/i, ct:/учёб|образован/i }[settings.goal];
+      const score = x => 3 * Number(topic?.test(x.item?.topic ?? '') ?? false)
+        + Number(String(x.fine).endsWith('+') === harder);
+      // Retain every fourth original position so a lower-priority word cannot be deferred indefinitely.
+      const ranked = head.filter((_,i) => i % 4 !== 0).sort((a,b) => score(b)-score(a));
+      let next = 0;
+      for (let i=0; i<head.length; i++) if (i%4) list[i] = ranked[next++];
+    }
     if ((c === 'colloc' || c === 'phrasal') && known) list.sort((a, b) => Number(headKnown(b)) - Number(headKnown(a)));
     if (list.length) pool[c] = list;
   }

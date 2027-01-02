@@ -1,6 +1,7 @@
 import {useEffect,useState} from 'preact/hooks';
 import {user} from '../../lib/auth.js';
 import {api} from '../../lib/api.js';
+import Quality from './Quality.jsx';
 import Editor from './Editor.jsx';
 import ExamBank from './ExamBank.jsx';
 
@@ -70,7 +71,7 @@ function Dashboard({fail,close}) {
     <div class="desk-row"><strong>Онлайн {data?.online??'…'} · Всего {data?.total??'…'}</strong>
     <button onClick={close}>Заблокировать панель</button></div>
     <small>Онлайн учитывает открытые вкладки вошедших пользователей за две минуты. Обновление каждые 30 секунд.</small>
-    <div class="desk-row">{['Аккаунты','Материалы','Замечания','Предложения слов','Ученики','Подписки','Репетиторы','Задания ЦТ'].map((name,i)=><button aria-pressed={tab===i} onClick={()=>show(i)}>{name}</button>)}</div>
+    <div class="desk-row">{['Аккаунты','Материалы','Замечания','Предложения слов','Ученики','Подписки','Репетиторы','Задания ЦТ','Качество словаря'].map((name,i)=><button aria-pressed={tab===i} onClick={()=>show(i)}>{name}</button>)}</div>
     {tab===0&&<>
       <input type="search" placeholder="Имя, почта, Telegram или ID" value={q} onInput={e=>{search(e.currentTarget.value);go(0)}}/>
       {data?.accounts.map(a=><div key={a.id} class="panel">
@@ -85,6 +86,7 @@ function Dashboard({fail,close}) {
     {tab===4&&<Students fail={fail}/>}
     {tab===5&&<Plans fail={fail}/>}
     {tab===6&&<Partners fail={fail}/>}
+    {tab===8&&<Quality/>}
     {tab===7&&<ExamBank fail={fail}/>}
     {tab===1&&<Editor fail={fail}/>}
     {tab===2&&(!reports.length?<p>Нет открытых замечаний</p>:reports.map(r=><section class="panel" key={r.id}>
