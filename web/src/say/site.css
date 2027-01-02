@@ -1,0 +1,117 @@
+/* What the branch of the design does not have: the other eight colours, parts that are newer than it, touch sizes. */
+
+/* ---------------------------------------------------------------- colours: the same glass with the accent of the look */
+:root:is([data-style='v2'],[data-layout='v2']):not([data-color='sky']){
+  --sb-lit:color-mix(in srgb,var(--accent) 45%,white);
+  --sb-mid:color-mix(in srgb,var(--accent) 42%,#060a12);
+  --sb-deep:color-mix(in srgb,var(--accent) 14%,#060a12);
+  --sb-sky:var(--sb-lit);--sb-blue:var(--sb-mid);
+  --sb-plan:radial-gradient(ellipse 58% 42% at 74% 49%,color-mix(in srgb,var(--sb-deep) 65%,transparent),transparent),
+    radial-gradient(ellipse 45% 91% at 53% 37%,var(--sb-deep),transparent 72%),
+    linear-gradient(115deg,var(--sb-mid),var(--sb-deep) 43%,var(--sb-mid) 78%,var(--sb-lit));
+  --sb-blueglass:radial-gradient(ellipse 67% 47% at 48% 40%,var(--sb-deep) 31%,var(--sb-mid) 66%,transparent 98%),
+    linear-gradient(var(--sb-mid),var(--sb-deep) 52%,var(--sb-mid));
+}
+:root:not([data-color='sky']) .sd-focus{border-color:color-mix(in srgb,var(--sb-lit) 60%,transparent);background:var(--sb-blueglass)}
+:root:not([data-color='sky']) .sd-shortcut[data-nav=plus]{
+  background:linear-gradient(95deg,var(--sb-mid),var(--sb-deep) 28% 72%,var(--sb-mid)) padding-box,
+    linear-gradient(125deg,var(--sb-lit),var(--sb-mid) 32% 67%,var(--sb-lit)) border-box
+}
+:root:not([data-color='sky']) .sd-login{background:linear-gradient(145deg,white 25%,color-mix(in srgb,var(--sb-lit) 35%,white))}
+:root:not([data-color='sky']) .sb-plan{
+  background:linear-gradient(180deg,#02091408,#060b13b5 42%,#060b13d6 68%,#03081947),
+    linear-gradient(90deg,#040b14a6,#08102044 38%,transparent 86%),
+    repeating-linear-gradient(90deg,#02091d6b 0,#ffffff80 1px,#ffffff40 2px,#ffffff14 34%,transparent 57%,#0713284d 89%,#050a1a85 100%) 0 0 / clamp(1.1rem,1.58cqw,1.62rem) 100%,
+    radial-gradient(ellipse 63% 84% at 88% -12%,var(--sb-lit),color-mix(in srgb,var(--sb-mid) 60%,transparent) 55%,transparent),
+    linear-gradient(var(--sb-mid),#101622 43%,#060b13)
+}
+:root:not([data-color='sky']) :is(.sb-notes,.sb-exam){background:radial-gradient(ellipse 84% 60% at 100% -10%,color-mix(in srgb,var(--sb-lit) 40%,transparent),transparent),linear-gradient(135deg,#242a35,#0e1521 50%,#0a101a)}
+:root:not([data-color='sky']) .sb-bars i::before{background:linear-gradient(#fff,var(--sb-lit))}
+:root:not([data-color='sky']) .sb-switches [aria-checked=true] span{background:var(--sb-mid);box-shadow:inset 0 0 0 1px var(--sb-lit)}
+:root:not([data-color='sky']) .sb-dot.active i{background:linear-gradient(0deg,var(--sb-lit) 50%,transparent 50%);border-color:var(--sb-lit)}
+:root:not([data-color='sky']) .sb-dot.chain i{background:var(--sb-lit);box-shadow:none}
+:root:not([data-color='sky']) .sb-dot.current i{outline-color:var(--sb-lit);border-color:var(--sb-lit)}
+:root:not([data-color='sky']) .sb-metrics svg{color:var(--sb-lit)}
+:root:not([data-color='sky']) .sb-activity{background:linear-gradient(128deg,#1c222dee,#0d1420f5 66%,#171d28eb)}
+:root:not([data-color='sky']) .sb-menu{background:linear-gradient(145deg,var(--surface-2),var(--surface) 80%)}
+:root:not([data-color='sky']) .sb-menu .select-pop__option.is-selected{background:var(--sb-mid);box-shadow:inset 0 0 0 1px var(--sb-lit)}
+:root[data-style='v2']:not([data-color='sky']) :is(.dialog,.sheet){background:linear-gradient(148deg,var(--surface-2),var(--surface) 36%,var(--surface))}
+:root:not([data-color='sky']) .sp-pass{background:linear-gradient(130deg,var(--sb-mid),var(--sb-deep) 44%,var(--sb-mid) 78%,var(--sb-lit))}
+:root:not([data-color='sky']) .sp-art::before{background:linear-gradient(145deg,color-mix(in srgb,var(--sb-lit) 50%,white),var(--sb-mid) 52%,var(--sb-lit))}
+:root:not([data-color='sky']) .sp-waves{stroke:color-mix(in srgb,var(--sb-lit) 57%,transparent)}
+:root:not([data-color='sky']) .sp-choice:has(:checked){background:linear-gradient(140deg,var(--sb-mid),var(--sb-deep));box-shadow:var(--sb-panel-shadow),inset 0 0 0 1px var(--sb-lit)}
+
+:root:not([data-color='sky']) .sb-page .sb-limits .count__label{color:#e6edf5}
+
+/* ---------------------------------------------------------------- the exam of the day */
+.sb-exam{
+  display:grid;grid-template-columns:minmax(9rem,auto) minmax(0,1fr) auto;align-items:center;gap:var(--s-3) var(--s-5);
+  padding:clamp(1rem,1.4cqw,1.4rem) clamp(1rem,1.85cqw,2rem);border-radius:clamp(1.8rem,2.9cqw,2.75rem);color:#f8fbff;
+  --edge:inset 0 1px 0 #ffffff4a,inset 0 0 0 1px #cfeaff38;box-shadow:var(--edge),0 10px 24px #04091934;
+  background:radial-gradient(ellipse 60% 90% at 100% -10%,#b5d6fe5e,transparent),linear-gradient(135deg,#232c39,#0e1521 50%,#0a101a)
+}
+.sb-exam small{color:#c9d6e4}
+.sb-exam ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem;margin:0;padding:0;list-style:none}
+.sb-exam li a{
+  display:flex;align-items:center;gap:.6rem;height:100%;min-height:var(--touch);padding:.5rem .9rem;
+  border:1px solid #cfeaff36;border-radius:1.15rem;background:#c3e0ff0d;line-height:1.3
+}
+.sb-exam li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.sb-exam li b{font-weight:600}
+.sb-exam li i{flex:none;font-style:normal;font-size:var(--fs-2);color:#c9d6e4}
+.sb-exam li svg{flex:none;color:#9be7bd}
+@container dashboard (max-width:55rem){.sb-exam{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------------------------------------------------------------- the subscription: parts of the stock page */
+.sp-content{display:flex;flex-direction:column}
+.sp-content:not(:empty){margin-top:var(--s-5)}
+.sp-content>.section{margin-top:var(--s-5)}
+.sp-content .plus-note,.sp-content .plus-error{margin-bottom:var(--s-4)}
+.sp-amount b{font-size:clamp(1.3rem,1.9cqw,1.9rem);font-weight:650;letter-spacing:-.03em}
+.sp-summary{flex-wrap:wrap}
+.sp-partner a{display:inline-flex;align-items:center;min-height:var(--touch);border-radius:var(--r-s);text-decoration:underline;text-underline-offset:.25em}
+
+/* ---------------------------------------------------------------- touch sizes, a phone already has the hubs below */
+/* .sb-page in front: home.css comes later than this file */
+.sb-page :is(.sb-presets button,.sb-options button,.sb-confirm button,.sb-notes .fx-link,.sb-notes .fx-note button,.sd-review){min-height:var(--touch)}
+.sb-page :is(.sb-options button,.sb-notes .fx-note button){min-width:var(--touch)}
+.sb-page .sd-review{display:inline-flex;align-items:center}
+.sb-page .sb-limits :is(.count__input,.count__btn){height:var(--touch);min-width:var(--touch)}
+.sb-page .sb-limits .count__box{grid-template-columns:1fr var(--touch) 1fr}
+.sb-page footer a{display:inline-flex;align-items:center;min-height:var(--touch)}
+.sb-page .sb-tools .sb-icon{width:var(--touch)}
+.sd-home-brand{display:flex;align-items:center;min-height:var(--touch)}
+.sd-shortcut{min-width:var(--touch)}
+.sd-home-tools .lang-switch{min-height:var(--touch)}
+@media(max-width:767px){.sd-shortcuts--hubs{display:none}}
+@container site-header (max-width:46rem){.sd-shortcuts--hubs{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+/* ---------------------------------------------------------------- blocks of the site inside the pages of the design */
+:root .sb-page .btn--primary{color:var(--accent-ink)}
+:root .sb-page :is(.card,.wr-news,.guest-note,.plus-note) a:not(.btn){color:var(--accent);text-decoration:underline;border-radius:var(--r-s)}
+@container site-header (max-width:41rem){
+  /* one pixel to spare: with a fraction of a pixel too much the search went to a row of its own */
+  .sd-home-tools .sd-focus{flex-basis:calc(100% - var(--touch) - var(--s-2) - 1px);min-width:0}
+}
+@container dashboard (width > 44rem){.sp-plans .sp-choice{justify-content:flex-start}}
+.sp-section-head+p:not(.plus-note){margin-bottom:var(--sp-gap)}
+.sd-home-tools .focus-mode-btn{align-items:center;justify-content:center}
+/* Without the header the text of a page starts in the brightest part of the backdrop. */
+:root[data-style='v2'][data-color='sky']:not([data-layout='v2']) body:not(:has(.sb-page)),
+:root[data-style='v2'][data-color='sky'] body:has(.app--session):not(:has(.sb-page)){
+  --sd-shade:linear-gradient(color-mix(in srgb,var(--bg) 88%,transparent) 10rem,transparent 40rem)
+}
+
+/* ---------------------------------------------------------------- texts that were too pale on the lit glass */
+:root[data-style='v2'][data-color='sky'] .sections__item:not([aria-current]){color:var(--ink)}
+.sp-choice .sp-hint{opacity:1}
+.sp-choice .sp-hint .chip{background:#0a1a16;color:#9be7bd}
+.sp-summary p:last-child strong{color:var(--ink)}
+@container dashboard (max-width:44rem){.sb-page .sb-minutes{padding-inline:.4rem;border-radius:var(--r-s);background:#0a101ad9;color:#f2f7fc}}
+@container site-header (max-width:46rem){.sd-shortcuts{border-radius:var(--r-m);background:color-mix(in srgb,var(--bg) 32%,transparent)}}
+@container site-header (max-width:30rem){.sd-home-tools .sd-focus{gap:0}}
+/* six levels: two even rows */
+.sb-page .sb-options:has(>button:nth-of-type(6):last-of-type) button{flex:1 0 30%}
+
+/* ---------------------------------------------------------------- a lesson on a phone: the sections are in the bar below */
+@media (max-width:46rem){.app--in-session .sd-home-header .sd-shortcuts{display:none}}

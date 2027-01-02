@@ -44,7 +44,7 @@ const PROFILE_PATHS = ['/partner', '/groups', '/admin', '/reset', '/verify', '/o
 
 /** The five hubs. `path`: where the menu item leads. `match`: pages of the hub that are not in `items`. */
 export const HUBS = [
-  { id: 'today', path: '/', label: 'Сегодня', icon: House, name: 'today', match: ['/learn', '/review', '/path', '/quick'], items: [] },
+  { id: 'today', path: '/', label: 'Сегодня', icon: House, name: 'today', match: ['/learn', '/review', '/path', '/quick', '/plan'], items: [] },
   { id: 'study', path: '/study', label: 'Учиться', icon: Shapes, name: 'study', items: pick('themes', 'practice', 'grammar', 'reading', 'listening', 'speaking', 'writing', 'history', 'coach') },
   { id: 'words', path: '/library', label: 'Словарь', icon: BookOpen, name: 'library', items: pick('library', 'folders', 'confusing', 'collocations', 'prepositions', 'phrasal', 'images', 'map') },
   { id: 'exams', path: '/exams', label: 'Экзамены', icon: GraduationCap, name: 'exams', items: [] },
@@ -93,7 +93,7 @@ export function longMenu(hubs) {
   const today = hub('today');
   const learn = today.path === '/' ? '/learn' : `${today.path}/learn`;
   return [
-    { id: 'study', label: 'Учёба', items: [{ ...today, match: ['/path'] }, { ...LESSON, name: 'learn', path: learn, match: learn === '/learn' ? ['/learn', '/review'] : [learn] }, ...hub('study').items, hub('exams')] },
+    { id: 'study', label: 'Учёба', items: [{ ...today, match: ['/path', '/plan'] }, { ...LESSON, name: 'learn', path: learn, match: learn === '/learn' ? ['/learn', '/review'] : [learn] }, ...hub('study').items, hub('exams')] },
     { id: 'words', label: 'Материалы', items: hub('words').items },
     { id: 'profile', label: 'Приложение', items: hub('profile').items },
   ];

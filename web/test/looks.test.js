@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { COLORS, DEFAULT_LOOK, LAYOUTS, PRESETS, STYLES, isDefaultLook, lookName, lookOf, modeOf, ownMode, presetOn, withPreset } from '../src/lib/looks.js';
 import { applyLook, resolvedTheme, setThemeAround } from '../src/lib/theme.js';
+import { needsV2 } from '../src/say/state.js';
 
 const file = (path) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', path), 'utf8');
 const css = (name) => file(`src/styles/${name}`).replace(/\/\*[\s\S]*?\*\//g, '');
@@ -62,8 +63,8 @@ describe('contrast of every look', () => {
           const ratio = contrast(over(parse(t[ink], t), back), back);
           if (ratio < need) poor.push(`${color}/${theme}: ${ink} on ${bg} ${ratio.toFixed(2)} < ${need}`);
         }
-        // «Стекло»: text also stands on the haze, the page mixed with the accent
-        const hazes = t['--haze'] ? [[t['--accent'], '--haze'], ['#ff9ecb', '--haze-2'], ['#7fe3ff', '--haze-2']] : [];
+        // «Стекло», «Wordroom 2.0»: text also stands on the haze, the page mixed with the accent
+        const hazes = [[t['--accent'], '--haze'], ['#ff9ecb', '--haze-2'], ['#7fe3ff', '--haze-2']].filter(([, share]) => t[share]);
         for (const [tint, share] of hazes) for (const ink of ['--ink', '--ink-2', '--accent']) {
           const haze = over([...parse(tint, t).slice(0, 3), parseFloat(t[share]) / 100], parse(t['--bg'], t));
           const ratio = contrast(parse(t[ink], t), haze);
@@ -110,6 +111,24 @@ describe('choice of the look', () => {
     for (const p of PRESETS) {
       expect([STYLES[p.style], COLORS[p.color], LAYOUTS[p.layout]].every(Boolean)).toBe(true);
       expect(PRESETS.filter((x) => presetOn(p, x))).toHaveLength(1);
+    }
+  });
+
+  it('has «Wordroom 2.0» right after «Кабинет», in the mode of the learner', () => {
+    expect(PRESETS[1]).toEqual({ id: 'v2', label: 'Wordroom 2.0', style: 'v2', color: 'sky', layout: 'v2' });
+    const on = withPreset({ theme: 'dark', look: { size: 'l' } }, PRESETS[1]);
+    expect([on.theme, lookOf(on), isDefaultLook(lookOf(on))]).toEqual(['dark', { ...DEFAULT_LOOK, size: 'l', style: 'v2', color: 'sky', layout: 'v2' }, false]);
+    expect(lookOf({ look: { style: 'v3', layout: 'v22', color: 'rose' } })).toEqual({ ...DEFAULT_LOOK, color: 'rose' });
+    expect([needsV2(lookOf(on)), needsV2(DEFAULT_LOOK), needsV2({ ...DEFAULT_LOOK, layout: 'v2' }), needsV2({ ...DEFAULT_LOOK, style: 'v2' })]).toEqual([true, false, true, true]);
+  });
+
+  it('the styles of «Wordroom 2.0» touch nothing while another look is on', () => {
+    // They stay on the page after the learner switches away: every selector names the look or a class of its own.
+    for (const name of ['tokens', 'dashboard', 'glass', 'site', 'home', 'subscription']) {
+      const text = file(`src/say/${name}.css`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@font-face\{[^}]*\}/g, '');
+      const selectors = [...text.matchAll(/([^{};]+)\{/g)].map((m) => m[1].trim()).filter((s) => !s.startsWith('@'));
+      expect(selectors.length).toBeGreaterThan(0);
+      expect(selectors.filter((s) => !/data-(style|layout)=['"]?v2|\.s[bdp]-/.test(s))).toEqual([]);
     }
   });
 

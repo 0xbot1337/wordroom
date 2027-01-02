@@ -78,7 +78,7 @@ export default function Look() {
             </button>
           ))}
         </div>
-        <p class="muted look-part__note">На телефоне меню всегда внизу: обычной полосой или, с «Доком», плавающей панелью.</p>
+        <p class="muted look-part__note">На телефоне меню всегда внизу: обычной полосой или, с «Доком», плавающей панелью. «Шапка 2.0» остаётся над страницей и там.</p>
       </Part>
 
       <Part title="Размер и движение" feature="look-size">

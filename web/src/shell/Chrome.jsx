@@ -13,21 +13,25 @@ import { immersed, peekRussian } from '../lib/immersion.js';
 import { Avatar } from '../components/Avatar.jsx';
 import { CourseSwitch } from './CourseSwitch.jsx';
 import { lookOf } from '../lib/looks.js';
+import { headerV2, hubsAtHome, styleV2, v2 } from '../say/state.js';
 import { HUBS, GERMAN_HUBS, soonHubs, longMenu, itemActive, hubActive, hubOf } from './nav.js';
 import { FocusModeButton } from './FocusMode.jsx';
 import { StatusBadge } from './Status.jsx';
 
-const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
+export const preload = (item) => () => { if (item.name) preloadRoute(item.name); };
 export const currentHubs = () => {
   const course = courseOf(route.value, settings.value);
   return course === 'en' ? HUBS : course === 'de' ? GERMAN_HUBS : soonHubs(course);
 };
 /** «Старое оформление»: the long menu instead of the five hubs. */
 const longMenuOn = () => lookOf(settings.value).layout === 'old';
+/** «Wordroom 2.0»: the header lists the sections of the profile, its home page the other hubs. */
+export const profileInHeader = () => headerV2.value && hubsAtHome.value && currentHubs() === HUBS;
 
 /** The icon of a hub; the profile shows the learner's avatar once they are signed in. */
 function HubIcon({ hub }) {
   if (hub.id === 'profile' && user.value) return <Avatar user={user.value} size="s" class="avatar--nav" />;
+  if (hub.id === 'profile' && styleV2.value && v2.value) return <span class="avatar avatar--s avatar--nav sd-guest" />;
   return <hub.icon aria-hidden="true" />;
 }
 
@@ -64,12 +68,12 @@ const SectionLink = ({ item, path, class: className, onClick }) => (
 );
 
 /** With labels in another language: everything back to Russian while it is on. */
-function RussianButton() {
+export function RussianButton() {
   if (!immersed()) return null;
   return <button type="button" class="lang-switch lang-peek" aria-pressed={peekRussian.value} aria-label="Показать подписи по-русски" title="Подписи по-русски" onClick={() => { peekRussian.value = !peekRussian.value; }}>RU</button>;
 }
 
-function FindButton({ class: className }) {
+export function FindButton({ class: className }) {
   return (
     <IconButton class={className} icon={Search} label="Поиск по сайту" title="Поиск по сайту (Ctrl+K)" data-nav="find" aria-haspopup="dialog" aria-expanded={findOpen.value} onClick={() => { findOpen.value = true; }} />
   );
@@ -151,7 +155,7 @@ export function SectionNav() {
     const item = row?.querySelector('[aria-current="page"]');
     if (item) row.scrollLeft = item.offsetLeft - (row.clientWidth - item.offsetWidth) / 2;
   }, [path]);
-  if (!hub?.items.length || path === '/study' || path === '/account' || path === '/onboarding' || inSession.value) return null;
+  if (!hub?.items.length || (hub.id === 'profile' && profileInHeader()) || path === '/study' || path === '/account' || path === '/onboarding' || inSession.value) return null;
   return (
     <nav class="sections" aria-label={`Разделы: ${hub.label}`} ref={ref}>
       <div class="sections__row">

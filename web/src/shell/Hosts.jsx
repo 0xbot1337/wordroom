@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { route } from '../lib/router.js';
 import { findOpen, focusSheetOpen, wordSheet, closeWordSheet } from '../lib/ui.js';
 import { Sheet, Skeleton } from '../components/index.js';
+import { headerV2, hubsAtHome } from '../say/state.js';
 import { Lazy } from './Lazy.jsx';
 
 const loadFocus = () => import('../views/focus/FocusPanel.jsx');
@@ -23,9 +24,10 @@ export function FocusColumn() {
 /** Focus panel as a sheet below 1280 px. Never rendered in session mode. */
 export function FocusSheet() {
   const open = focusSheetOpen.value;
+  const showNotes = !(headerV2.value && hubsAtHome.value); // «Wordroom 2.0» has the notes on its home page
   return (
-    <Sheet open={open} onClose={() => { focusSheetOpen.value = false; }} title="Фокус" side="auto">
-      <Lazy load={loadFocus} props={{ variant: 'sheet' }} />
+    <Sheet open={open} onClose={() => { focusSheetOpen.value = false; }} title={showNotes ? 'Фокус' : 'Таймер и музыка'} side="auto">
+      <Lazy load={loadFocus} props={{ variant: 'sheet', showNotes }} />
     </Sheet>
   );
 }

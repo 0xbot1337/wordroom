@@ -133,6 +133,12 @@ export default defineConfig({
               options: { cacheName: 'wr-telegram', expiration: { maxEntries: 2 }, cacheableResponse: { statuses: [0, 200] } },
             },
             {
+              // «Wordroom 2.0»: its pictures and fonts are not in the first download, say/look.js keeps them once it is on.
+              urlPattern: /\/assets\/.+\.(ttf|webp)$/,
+              handler: 'CacheFirst',
+              options: { cacheName: 'wr-look', cacheableResponse: { statuses: [200] } },
+            },
+            {
               // Rare font subsets (Greek, Vietnamese …) when a word needs them.
               urlPattern: /\/assets\/.+\.woff2$/,
               handler: 'CacheFirst',

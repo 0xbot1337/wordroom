@@ -66,9 +66,10 @@ export function typeaheadIndex(rows, prefix, from) {
  * Accessible select: a button (combobox) that opens a listbox popover (a bottom sheet on phones).
  * options: [{ value, label, disabled }] or children <option>/<optgroup>. onChange receives the
  * string value. Extra props (id, aria-*, title) go to the button, so <Field> labels work.
+ * renderValue(row) draws the chosen value, popupClass goes to the list.
  * Keys: ↑ ↓ Home End, Enter/Space choose, Esc close, letters jump (typeahead).
  */
-export function Select({ options, value, onChange, children, class: className, size = 'm', disabled = false, placeholder = '', ...rest }) {
+export function Select({ options, value, onChange, children, class: className, size = 'm', disabled = false, placeholder = '', renderValue, popupClass, ...rest }) {
   const uid = useId();
   const listId = `sel-${uid}`;
   const rows = useMemo(() => buildRows(options, children), [options, children]);
@@ -180,7 +181,7 @@ export function Select({ options, value, onChange, children, class: className, s
             role="listbox"
             aria-label={ariaLabel}
             aria-labelledby={labelledBy}
-            class={cx('select-pop', pos.sheet && 'select-pop--sheet')}
+            class={cx('select-pop', pos.sheet && 'select-pop--sheet', popupClass)}
             style={pos.sheet ? undefined : {
               left: `${pos.left}px`,
               width: `${pos.width}px`,
@@ -234,7 +235,7 @@ export function Select({ options, value, onChange, children, class: className, s
         onKeyDown={onKeyDown}
         {...btnRest}
       >
-        <span class={cx('select__value', !selected && 'select__value--empty')}>{selected ? selected.label : (placeholder || ' ')}</span>
+        <span class={cx('select__value', !selected && 'select__value--empty')}>{selected ? (renderValue ? renderValue(selected) : selected.label) : (placeholder || ' ')}</span>
       </button>
       <ChevronDown class="select__chevron" aria-hidden="true" />
       {popover}

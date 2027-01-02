@@ -1,16 +1,21 @@
 // Renders the running walk (tour.js): a spotlight on the element of the step and a card beside it.
 // The lit element can be pressed itself: that is the next step too.
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { route, inBare, navigate } from '../../lib/router.js';
 import { useMediaQuery } from '../../lib/hooks.js';
 import { findOpen } from '../../lib/ui.js';
 import { focusables } from '../../components/modal.js';
 import { Button, cx } from '../../components/index.js';
+import { headerV2, hubsAtHome } from '../../say/state.js';
 import { nextStep, tour, finishTour } from './tour.js';
 
 const PAD = 6;
 const WAIT = 5000; // a page of the step may still be loading
 const SETTLE = 4000; // and grow above the element
+
+/** «Wordroom 2.0» shows the hubs on its home page: the tour of the site lights them up there. */
+const AT_HOME = ['[data-nav="study"]', '[data-nav="words"]', '[data-nav="exams"]'];
+const placed = (step) => (step.path && step.path !== '/' && headerV2.value && hubsAtHome.value && AT_HOME.includes(step.selectors?.[0]) ? { ...step, path: '/' } : step);
 
 function findTarget(selectors = []) {
   for (const sel of selectors) {
@@ -41,7 +46,7 @@ export function TourHost() {
 
 function Walk() {
   const { steps, i } = tour.value;
-  const step = steps[i];
+  const step = useMemo(() => placed(steps[i]), [steps, i]);
   const phone = !useMediaQuery('(min-width: 768px)');
   const [rect, setRect] = useState(null);
   const [ready, setReady] = useState(!step.selectors);

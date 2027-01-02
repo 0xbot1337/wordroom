@@ -15,7 +15,7 @@ export const peekRussian = signal(false);
 
 // Russian → [English, German]. tier 1 is the menu, tier 2 is buttons and headings.
 const MENU = {
-  Сегодня: ['Today', 'Heute'], Учиться: ['Learn', 'Lernen'], Словарь: ['Words', 'Wörter'], Экзамены: ['Exams', 'Prüfungen'], Профиль: ['Profile', 'Profil'],
+  Главная: ['Home', 'Startseite'], Сегодня: ['Today', 'Heute'], Учиться: ['Learn', 'Lernen'], Словарь: ['Words', 'Wörter'], Экзамены: ['Exams', 'Prüfungen'], Профиль: ['Profile', 'Profil'],
   Темы: ['Topics', 'Themen'], Упражнения: ['Exercises', 'Übungen'], Грамматика: ['Grammar', 'Grammatik'], Чтение: ['Reading', 'Lesen'], Аудирование: ['Listening', 'Hören'],
   Разговор: ['Speaking', 'Sprechen'], Диалоги: ['Dialogues', 'Dialoge'], Письмо: ['Writing', 'Schreiben'], 'История языка': ['History', 'Sprachgeschichte'], 'Мои ошибки': ['My mistakes', 'Meine Fehler'],
   Слова: ['Vocabulary', 'Wortschatz'], Подборки: ['Collections', 'Sammlungen'], Коллокации: ['Collocations', 'Kollokationen'], Выражения: ['Phrases', 'Ausdrücke'], Предлоги: ['Prepositions', 'Präpositionen'],

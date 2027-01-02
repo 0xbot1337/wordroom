@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { ArrowLeft, Flame, Pencil, ShieldCheck } from 'lucide-preact';
 import { Button, Card, Chip, LevelChip } from '../../components/index.js';
 import { HubCards } from '../../components/HubCards.jsx';
-import { currentHubs } from '../../shell/Chrome.jsx';
+import { currentHubs, profileInHeader } from '../../shell/Chrome.jsx';
 import { navigate } from '../../lib/router.js';
 import { Avatar } from '../../components/Avatar.jsx';
 import { DAY_FORMS, LEVELS, countLabel } from '../../lib/labels.js';
@@ -23,7 +23,8 @@ export const tabOf = (query) => (query?.tab === 'words' || query?.tab === 'setti
 
 /** The other sections of the profile, right under the name: nothing is hidden behind a scroll on a phone. */
 export function ProfileSections() {
-  const items = currentHubs().find((h) => h.id === 'profile').items.filter((i) => i.name !== 'account');
+  // The header of «Wordroom 2.0» has most of them already.
+  const items = currentHubs().find((h) => h.id === 'profile').items.filter((i) => (profileInHeader() ? ['look', 'sources'].includes(i.name) : i.name !== 'account'));
   return <HubCards compact items={items} label="Разделы профиля" />;
 }
 

@@ -110,13 +110,15 @@ function FocusTimer() {
   );
 }
 
-function Notes({ variant }) {
+/** variant 'dashboard': the block on the home page of «Wordroom 2.0» (say/Dashboard.jsx). */
+export function Notes({ variant }) {
   const uid = useId();
   const notes = Array.isArray(focus.value.notes) ? focus.value.notes : [];
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const [all, setAll] = useState(false);
   const inputRef = useRef(null);
+  const home = variant === 'dashboard';
   const limit = variant === 'column' ? 3 : 5;
   const shown = all ? notes : notes.slice(0, limit);
   const add = (e) => {
@@ -142,7 +144,7 @@ function Notes({ variant }) {
   return (
     <Block icon={NotebookPen} title="Заметки" labelId={`fx-notes-${uid}`}>
       <form class="fx-note-form" onSubmit={add} noValidate>
-        <label class="field__label" for={inputId}>Новая заметка</label>
+        <label class={home ? 'visually-hidden' : 'field__label'} for={inputId}>Новая заметка</label>
         <textarea
           class="input input--area"
           id={inputId}
@@ -157,9 +159,10 @@ function Notes({ variant }) {
           onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) add(e); }}
         />
         <p id={errId} class="field__error" aria-live="polite" hidden={!error}>{error}</p>
-        <Button type="submit" variant="secondary" icon={Plus}>Добавить</Button>
+        {home ? <button class="sb-glass" type="submit">Добавить<Plus aria-hidden="true" /></button>
+          : <Button type="submit" variant="secondary" icon={Plus}>Добавить</Button>}
       </form>
-      {notes.length === 0 ? (
+      {notes.length === 0 ? !home && (
         <p class="muted fx-small">Пока пусто. Здесь появится твоя первая заметка.</p>
       ) : (
         <ul class="fx-notes" aria-label="Мои заметки">
@@ -184,7 +187,7 @@ function Notes({ variant }) {
   );
 }
 
-export default function FocusPanel({ variant = 'column' }) {
+export default function FocusPanel({ variant = 'column', showNotes = true }) {
   const [newsOpen, setNewsOpen] = useState(false);
   return (
     <div class={`fx-panel fx-panel--${variant}`}>
@@ -202,7 +205,7 @@ export default function FocusPanel({ variant = 'column' }) {
       )}
       <MusicPlayer />
       <FocusTimer />
-      <Notes variant={variant} />
+      {showNotes && <Notes variant={variant} />}
       <button type="button" class="fx-link fx-news-link" onClick={() => setNewsOpen(true)}>
         <Sparkles aria-hidden="true" /> Что нового в Wordroom 2
       </button>

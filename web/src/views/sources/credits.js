@@ -2,6 +2,8 @@
 // Dictionary sources come from data/manifest.json; FALLBACK_SOURCES is shown only when the
 // manifest cannot be loaded (offline before the first visit), so attribution is never missing.
 
+import manropeLicense from '../../say/OFL.txt?url';
+
 export const DICTIONARY_LICENSE = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/deed.ru' };
 
 const LICENSE_URLS = [
@@ -45,6 +47,7 @@ export const FALLBACK_SOURCES = [
 export const FONTS = [
   { name: 'Onest', role: 'шрифт интерфейса', url: 'https://github.com/simpals/onest', license: 'SIL OFL 1.1', via: '@fontsource-variable/onest' },
   { name: 'Literata', role: 'шрифт слов и примеров', url: 'https://github.com/googlefonts/literata', license: 'SIL OFL 1.1', via: '@fontsource-variable/literata' },
+  { name: 'Manrope', role: 'шрифт оформления «Wordroom 2.0»', url: 'https://github.com/googlefonts/manrope', license: 'SIL OFL 1.1', file: manropeLicense },
 ];
 
 export const ICONS = { name: 'Lucide', url: 'https://lucide.dev/license', license: 'ISC' };

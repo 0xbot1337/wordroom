@@ -125,7 +125,7 @@ function StepIntro({ headRef, manifest, slow, onNext, course }) {
       <p><a href={course==='de'?'/courses/german.html':'/courses/english.html'}>Посмотреть пробный урок</a></p>
       </details>
       <details class="ob-more"><summary>Выбрать оформление</summary>
-        <PresetPicker presets={PRESETS.slice(0, 8)} />
+        <PresetPicker presets={PRESETS.slice(0, 9)} />
         <p class="muted">Потом всё можно поменять: «Профиль», «Оформление».</p>
       </details>
       <div class="ob-actions">

@@ -1,11 +1,12 @@
 // Renders the view of the current route. A view remounts when the path changes
 // (/word/a → /word/b); query changes (?q=…) only re-render it.
 import { route } from '../lib/router.js';
+import { loaderOf } from '../routes.js';
 import { Skeleton } from '../components/index.js';
 import { ErrorBoundary, LoadFailed, useModule } from './Lazy.jsx';
 
-function RouteContent({ current }) {
-  const { mod, error, retry } = useModule(current.def.load);
+function RouteContent({ current, load }) {
+  const { mod, error, retry } = useModule(load);
   if (error) return <LoadFailed onRetry={retry} />;
   if (!mod) {
     return (
@@ -23,9 +24,10 @@ function RouteContent({ current }) {
 export function RouteView() {
   const current = route.value;
   if (!current.def) return null;
+  const load = loaderOf(current.def);
   return (
     <ErrorBoundary resetKey={current.path}>
-      <RouteContent key={current.path} current={current} />
+      <RouteContent key={current.path + (load === current.def.v2 ? ' v2' : '')} current={current} load={load} />
     </ErrorBoundary>
   );
 }

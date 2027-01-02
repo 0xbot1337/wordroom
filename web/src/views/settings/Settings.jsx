@@ -1,7 +1,7 @@
 // «Настройки» (/settings): study plan, voice, translations, account and data. Every change is saved at once
 // through updateSettings. Colours and layout have their own page, /settings/look (Look.jsx).
 import { CourseSwitch } from '../../shell/CourseSwitch.jsx';
-import { useEffect, useId, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Play, CloudDownload, Download, RotateCcw, Compass, ClipboardCheck, Trash2, ChevronRight, Sparkles, Palette, KeyRound } from 'lucide-preact';
 import { Button, Card, Field, TextInput, Select, Segmented, Toggle, Dialog, LevelPicker } from '../../components/index.js';
 import { AdultSwitch } from '../adult/Adult.jsx';
@@ -9,7 +9,9 @@ import { settings, updateSettings, isSignedIn, progress, reviews as reviewLog } 
 import { NEW_STEPS, REVIEW_STEPS, ALL_REVIEWS, limitsOf, timeModel } from '../../lib/daily-plan.js';
 import { isDue } from '../../lib/srs.js';
 import { LEVELS, LEVEL_NAMES, VOICES, DIRECTIONS, countLabel, WORD_FORMS } from '../../lib/labels.js';
-import { lookOf, lookName } from '../../lib/looks.js';
+import { PRESETS, lookOf, lookName, presetOn } from '../../lib/looks.js';
+import { profileInHeader } from '../../shell/Chrome.jsx';
+import { PresetPicker } from './LookPreview.jsx';
 import { CountStepper } from '../../components/CountStepper.jsx';
 import { germanCount, GERMAN_STEPS } from '../german/count.js';
 import { deviceVoices, initVoices, playSample, RATES, isPlaying, playingKey, stop, speechAvailable } from '../../lib/speech.js';
@@ -146,11 +148,14 @@ function ResetDialog({ open, onClose }) {
   const [error, setError] = useState('');
   // Clear a prior confirmation before the user can type into the newly opened dialog.
   useLayoutEffect(() => { if (open) { setTyped(''); setError(''); setKeepCustom(true); } }, [open]);
-  const submit = (e) => {
+  const busy = useRef(false);
+  const submit = async (e) => {
     e.preventDefault();
+    if (busy.current) return;
     if (!confirmMatches(typed)) { setError(`Чтобы подтвердить, напечатай слово «${RESET_WORD}».`); return; }
-    const res = resetProgress({ keepCustom });
-    toast(res.items ? `Прогресс сброшен: ${countLabel(res.items, WORD_FORMS)} начнёшь учить заново.` : 'Прогресс сброшен.', { tone: 'success', duration: 6000 });
+    busy.current = true;
+    const res = await resetProgress({ keepCustom }).finally(() => { busy.current = false; });
+    if (res) toast(res.items ? `Прогресс сброшен: ${countLabel(res.items, WORD_FORMS)} начнёшь учить заново.` : 'Прогресс сброшен.', { tone: 'success', duration: 6000 });
     onClose();
   };
   return (
@@ -189,6 +194,26 @@ function LinkRow({ href, onClick, icon: Icon, title, text }) {
     : <button type="button" class="set-link" onClick={onClick}>{inner}</button>;
 }
 
+/** «Wordroom 2.0»: its header has no link to the looks, so they open here. */
+function Appearance() {
+  const look = lookOf(settings.value);
+  const active = PRESETS.find((preset) => presetOn(preset, look));
+  return (
+    <Card as="details" padding="l" class="sd-appearance">
+      <summary class="set-link">
+        <Palette class="set-link__icon" aria-hidden="true" />
+        <span class="set-link__text">
+          <span class="set-link__title">Оформление</span>
+          <span class="muted">{active?.label ?? lookName(look)}</span>
+        </span>
+        <ChevronRight class="set-link__chevron" aria-hidden="true" />
+      </summary>
+      <PresetPicker />
+      <LinkRow href="#/settings/look" icon={Palette} title="Все параметры оформления" text={lookName(look)} />
+    </Card>
+  );
+}
+
 export default function Settings() {
   const s = settings.value;
   const german = s.course === 'de';
@@ -212,6 +237,8 @@ export default function Settings() {
           <p class="page-head__lead">Всё сохраняется сразу{isSignedIn.value ? ' и синхронизируется с аккаунтом' : ' на этом устройстве'}.</p>
         </div>
       </header>
+
+      {profileInHeader() && <Appearance />}
 
       {german ? (
         <Section title="Занятие немецкого">
@@ -275,7 +302,7 @@ export default function Settings() {
           <span class="field__label">Язык курса</span>
           <div class="row"><CourseSwitch /></div>
         </div>
-        <LinkRow href="#/settings/look" icon={Palette} title="Оформление" text={lookName(lookOf(s))} />
+        {!profileInHeader() && <LinkRow href="#/settings/look" icon={Palette} title="Оформление" text={lookName(lookOf(s))} />}
         {isSignedIn.value && <LinkRow href="#/account?tab=settings" icon={KeyRound} title="Вход и пароль" text="Почта, пароль, Google, Telegram и удаление аккаунта." />}
         <LinkRow href={german ? '#/de/test' : '#/placement'} icon={ClipboardCheck} title="Тест уровня" text={s.placement?.level ? `Прошлый результат: ${s.placement.level}.` : 'Займёт около трёх минут.'} />
         <LinkRow onClick={restartOnboarding} icon={Compass} title="Пройти знакомство заново" text="Снова выбрать уровень и цель на день. Прогресс не пропадёт." />

@@ -2,6 +2,7 @@
 // walks the menu to it. `hub` and `section` are ids of shell/nav.js; `path` is the page when it is not the
 // section's own; `target` is a CSS selector of the thing itself on that page; `keys` are other words people search by.
 import { route, navigate } from './router.js';
+import { headerV2, hubsAtHome, styleV2 } from '../say/state.js';
 import { startTour } from '../views/guide/tour.js';
 
 export const FEATURES = [
@@ -84,10 +85,10 @@ export const FEATURES = [
   { id: 'reminders', hub: 'profile', section: 'settings', title: 'Режим погружения', path: '/account?tab=settings', keys: 'напоминания частота выходные тишина почта telegram уведомления', text: 'Как часто напоминать о занятиях, в какие дни и куда писать. Доступно после входа.' },
   { id: 'offline', hub: 'profile', section: 'settings', title: 'Учить без интернета', path: '/settings/offline', keys: 'офлайн скачать загрузить уровни', text: 'Скачай уровни и озвучку, и занятие откроется без связи.' },
   { id: 'data', hub: 'profile', section: 'settings', title: 'Резервная копия и сброс', target: '[data-feature="data"]', keys: 'сохранить файл начать заново удалить прогресс', text: 'Сохрани прогресс в файл, верни его из файла или начни с нуля.' },
-  { id: 'look', hub: 'profile', section: 'look', title: 'Готовые варианты оформления', target: '[data-feature="look-presets"]', keys: 'дизайн тема премиум стиль внешний вид красиво', text: 'Одиннадцать готовых сочетаний стиля, цвета и меню. Среди них «Старое оформление» с длинным меню.' },
+  { id: 'look', hub: 'profile', section: 'look', title: 'Готовые варианты оформления', target: '[data-feature="look-presets"]', keys: 'дизайн тема премиум стиль внешний вид красиво wordroom 2.0 новый', text: 'Двенадцать готовых сочетаний стиля, цвета и меню. Среди них «Wordroom 2.0» со своей главной страницей и «Старое оформление» с длинным меню.' },
   { id: 'look-theme', hub: 'profile', section: 'look', title: 'Тёмная и светлая тема', target: '[data-feature="look-theme"]', keys: 'ночь день черный белый', text: 'Светлая, тёмная или как в системе. Работает с любым стилем.' },
   { id: 'look-color', hub: 'profile', section: 'look', title: 'Цвет сайта', target: '[data-feature="look-color"]', keys: 'палитра синий зеленый розовый фиолетовый', text: 'Девять цветов, каждый подходит к любому стилю.' },
-  { id: 'look-layout', hub: 'profile', section: 'look', title: 'Где стоит меню', target: '[data-feature="look-layout"]', keys: 'раскладка старое оформление расположение сбоку сверху снизу док', text: 'Сбоку, узкой полосой, сверху, плавающим доком снизу или старым длинным списком.' },
+  { id: 'look-layout', hub: 'profile', section: 'look', title: 'Где стоит меню', target: '[data-feature="look-layout"]', keys: 'раскладка старое оформление расположение сбоку сверху снизу док', text: 'Сбоку, узкой полосой, сверху, плавающим доком снизу, старым длинным списком или шапкой с таймером и музыкой.' },
   { id: 'look-size', hub: 'profile', section: 'look', title: 'Размер текста и анимация', target: '[data-feature="look-size"]', keys: 'шрифт крупнее мельче ширина движение', text: 'Крупнее или мельче, шире или уже, с движением или без.' },
   { id: 'placement', hub: 'profile', section: 'placement', title: 'Тест уровня', keys: 'проверить узнать уровень словарный запас', text: 'За несколько минут покажет уровень и примерный размер словаря.' },
   { id: 'plus', hub: 'profile', section: 'plus', title: 'Подписка и промокод', keys: 'оплата ерип цена код', text: 'Срок подписки, тарифы и поле для промокода. Все разделы открыты и без неё.' },
@@ -97,7 +98,7 @@ export const FEATURES = [
   { id: 'sources', hub: 'profile', section: 'sources', title: 'Источники и лицензии', keys: 'откуда слова авторы', text: 'Откуда взяты слова, примеры, тексты, картинки и звук.' },
   // ---------------------------------------------------------------- в меню на любой странице
   { id: 'find', tool: 'find', title: 'Поиск по сайту', keys: 'найти функцию где находится ctrl k', text: 'Лупа в меню или Ctrl+K. Находит функцию и показывает, где она.' },
-  { id: 'focus', tool: 'focus', title: 'Музыка, таймер и заметки', keys: 'фокус помодоро наушники звук фон', text: 'Кнопка с наушниками. На широком экране панель можно держать рядом со страницей.' },
+  { id: 'focus', tool: 'focus', title: 'Музыка, таймер и заметки', keys: 'фокус помодоро наушники звук фон', text: 'Кнопка с наушниками. На широком экране панель можно держать рядом со страницей. В «Wordroom 2.0» это кнопка «Музыка», а заметки лежат на главной.' },
   { id: 'course', tool: 'course', title: 'Сменить язык курса', keys: 'немецкий английский deutsch german французский испанский итальянский польский китайский японский корейский турецкий арабский иврит португальский', text: 'Английский и немецкий учатся отдельно: у каждого свой уровень, словарь и повторения. Остальные языки в разработке, там пока первые слова.' },
 ];
 
@@ -163,18 +164,25 @@ export function placeOf(feature, hubs) {
   if (feature.tool) return { hub: null, section: null, path: null, crumbs: ['Меню'] };
   const hub = hubs.find((h) => h.id === feature.hub);
   const section = hub?.items.find((i) => i.name === feature.section) ?? null;
-  return { hub, section, path: feature.path ?? section?.path ?? hub?.path, crumbs: [hub?.label, section?.label].filter(Boolean) };
+  const path = feature.path ?? section?.path ?? hub?.path;
+  // The home page of «Wordroom 2.0» is its own: the parts of «Сегодня» that the walks show are on «Подробный план».
+  return { hub, section, path: path === '/' && styleV2.value ? '/plan' : path, crumbs: [hub?.label, section?.label].filter(Boolean) };
 }
 
 const navSelector = (name) => `[data-nav="${name.replace(/^de-/, '')}"]`;
 
 const PAGE = ['.main .page-head', '.main h1'];
 
+/** With «Wordroom 2.0» on, a wide screen has these three hubs only on the home page. */
+const AT_HOME = ['study', 'words', 'exams'];
+const onHomePage = (id) => headerV2.value && hubsAtHome.value && AT_HOME.includes(id);
+
 /** Steps of the walk to a feature: the hub in the menu, its section, the thing itself. */
 export function stepsTo(feature, hubs) {
   if (feature.tool) return [{ id: 'tool', title: feature.title, text: feature.text, selectors: [`[data-nav="${feature.tool}"]`] }];
   const { hub, section, path } = placeOf(feature, hubs);
-  const steps = [{ id: 'hub', title: `Открой «${hub.label}»`, text: 'Этот раздел всегда в меню.', selectors: [navSelector(hub.id)] }];
+  const home = hubs[0].path === '/' && onHomePage(hub.id);
+  const steps = [{ id: 'hub', title: `Открой «${hub.label}»`, text: home ? 'Этот раздел открывается с главной.' : 'Этот раздел всегда в меню.', selectors: [navSelector(hub.id)], ...(home && { path: '/' }) }];
   if (section && section.path !== hub.path) steps.push({ id: 'section', title: `Выбери «${section.label}»`, text: section.text ? `${section.text}.` : '', selectors: [navSelector(section.name)], path: hub.path });
   steps.push({ id: 'target', title: feature.title, text: feature.text, selectors: feature.target ? [feature.target] : PAGE, fallback: feature.fallback ? [feature.fallback, ...PAGE] : PAGE, path });
   return steps;

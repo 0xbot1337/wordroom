@@ -169,7 +169,8 @@ function OpenOrder({ order, title, focused, forever }) {
   );
 }
 
-function Content({ data, signedIn }) {
+/** `terms(props)` draws the plans and the order button; the style «Wordroom 2.0» has its own (say/Subscription.jsx). */
+export function Content({ data, signedIn, terms = (props) => <Terms {...props} /> }) {
   const { plans, currency, payments } = data;
   const state = plus.value;
   const [error, setError] = useState(null);
@@ -242,34 +243,7 @@ function Content({ data, signedIn }) {
 
       {!payments && promo}
 
-      <section class="section" aria-labelledby="plus-plans">
-        <h2 id="plus-plans" class="plus-title">Сроки и цены</h2>
-        {!payments && <p class="plus-note">Оплата откроется позже. Сейчас подписку можно включить промокодом.</p>}
-        {payments && !state?.forever && <p>Оплата через ЕРИП. После оформления здесь появятся номер заказа и шаги оплаты.</p>}
-        {orderError && <p class="plus-error" role="alert">{orderError}</p>}
-        <ul role="list" class="plus-plans">
-          {plans.map((plan) => (
-            <Plan
-              key={plan.id}
-              plan={plan}
-              currency={currency}
-              action={canOrder && (
-                <Button
-                  variant="secondary"
-                  block
-                  loading={choosing === plan.id}
-                  disabled={Boolean(choosing) && choosing !== plan.id}
-                  aria-label={`${verbFor(plan)}: ${plan.title}`}
-                  onClick={() => order(plan)}
-                >
-                  {verbFor(plan)}
-                </Button>
-              )}
-            />
-          ))}
-        </ul>
-        <p class="muted">Платёж разовый, автоматических списаний нет.</p>
-      </section>
+      {terms({ plans, currency, payments, forever: state?.forever, canOrder, choosing, orderError, order, verbFor })}
 
       {payments && promo}
 
@@ -288,6 +262,44 @@ function Content({ data, signedIn }) {
       )}
     </>
   );
+}
+
+function Terms({ plans, currency, payments, forever, canOrder, choosing, orderError, order, verbFor }) {
+  return (
+    <section class="section" aria-labelledby="plus-plans">
+      <h2 id="plus-plans" class="plus-title">Сроки и цены</h2>
+      <PaymentNote payments={payments} forever={forever} />
+      {orderError && <p class="plus-error" role="alert">{orderError}</p>}
+      <ul role="list" class="plus-plans">
+        {plans.map((plan) => (
+          <Plan
+            key={plan.id}
+            plan={plan}
+            currency={currency}
+            action={canOrder && (
+              <Button
+                variant="secondary"
+                block
+                loading={choosing === plan.id}
+                disabled={Boolean(choosing) && choosing !== plan.id}
+                aria-label={`${verbFor(plan)}: ${plan.title}`}
+                onClick={() => order(plan)}
+              >
+                {verbFor(plan)}
+              </Button>
+            )}
+          />
+        ))}
+      </ul>
+      <p class="muted">Платёж разовый, автоматических списаний нет.</p>
+    </section>
+  );
+}
+
+/** What the server says about payments. */
+export function PaymentNote({ payments, forever }) {
+  if (!payments) return <p class="plus-note">Оплата откроется позже. Сейчас подписку можно включить промокодом.</p>;
+  return forever ? null : <p>Оплата через ЕРИП. После оформления здесь появятся номер заказа и шаги оплаты.</p>;
 }
 
 export default function Plus() {

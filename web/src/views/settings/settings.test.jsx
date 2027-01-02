@@ -210,9 +210,9 @@ describe('settings view', () => {
     expect(store.daily.value.newDone).toBe(0);
   });
 
-  it('resetProgress can drop own words too', () => {
+  it('resetProgress can drop own words too', async () => {
     store.updateItem('custom', 'c1', { status: 'learning', en: 'gizmo', ru: 'штука' });
-    expect(resetProgress({ keepCustom: false }).items).toBe(1);
+    expect((await resetProgress({ keepCustom: false })).items).toBe(1);
     expect(store.getItem('custom', 'c1')).toBeFalsy();
   });
 });

@@ -19,7 +19,12 @@ export function hasOwnMaterial(it) {
   return filled(it.registers) || filled(it.tags);
 }
 
-export function resetProgress({ keepCustom = true } = {}) {
+/** Returns what was reset, or null when the account has changed meanwhile. */
+export async function resetProgress({ keepCustom = true } = {}) {
+  // What other tabs have stored is reset too.
+  const who = store.user.peek()?.id;
+  await store.refresh();
+  if (store.user.peek()?.id !== who) return null;
   const remove = [];
   const reset = [];
   for (const it of store.itemsOf()) {

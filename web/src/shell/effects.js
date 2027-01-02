@@ -3,10 +3,11 @@
 import { effect } from '@preact/signals';
 import { route, navigate } from '../lib/router.js';
 import { settings, progress, onChange } from '../lib/store.js';
-import { applyLook, watchSystemTheme, setTokenOverrides } from '../lib/theme.js';
+import { applyLook, watchSystemTheme, setTokenOverrides, updateThemeColor } from '../lib/theme.js';
 import { isDefaultLook, lookOf, modeOf } from '../lib/looks.js';
 import { isTelegram, setTelegramBack, applyTelegramTheme, telegramTokens } from '../lib/telegram.js';
 import { findOpen, focusSheetOpen, pageTitle } from '../lib/ui.js';
+import { loadV2, needsV2, styleV2 } from '../say/state.js';
 import guard from '../views/onboarding/guard.js';
 
 let disposers = [];
@@ -41,6 +42,7 @@ export function startShellEffects() {
     if (isTelegram.value) setTokenOverrides(Object.fromEntries(Object.keys(telegramTokens({})).map((k) => [k, null])));
     applyLook(s);
     if (isTelegram.value && modeOf(s) === 'system' && isDefaultLook(lookOf(s))) applyTelegramTheme();
+    if (needsV2(lookOf(s))) loadV2().then((mod) => { updateThemeColor(); if (styleV2.peek()) setTimeout(mod.keepOffline, 3000); }, () => null);
   }));
 
   // Route changes: title, overlays, focus, Telegram Back, guard.

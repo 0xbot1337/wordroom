@@ -33,6 +33,7 @@ import { toast, toastError } from './lib/toast.js';
 import { countLabel } from './lib/labels.js';
 import { routes } from './routes.js';
 import { runGuard, startShellEffects } from './shell/effects.js';
+import { loadV2, needsV2 } from './say/state.js';
 import { App } from './app.jsx';
 
 async function registerPwa() {
@@ -93,6 +94,8 @@ async function boot() {
     console.error('[wordroom] storage failed', err);
     toastError('Не получилось открыть сохранённый прогресс. Новые ответы сохранятся только до закрытия вкладки.');
   }
+  // «Wordroom 2.0» comes with its own styles: the first render waits for them, but not for a bad network.
+  const look = needsV2() ? Promise.race([loadV2().catch(() => null), new Promise((r) => setTimeout(r, 5000))]) : null;
 
   try {
     const res = await runMigrationV1();
@@ -116,6 +119,7 @@ async function boot() {
   await runGuard(route.peek(), true);
   startShellEffects();
   initVoices();
+  await look;
 
   root.textContent = '';
   render(<App />, root);

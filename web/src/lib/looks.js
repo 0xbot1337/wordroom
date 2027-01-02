@@ -1,9 +1,11 @@
 // Looks of the site: what the learner can choose on /settings/look. The values are attributes on <html>
 // (data-style, data-color, data-layout, data-size, data-width, data-motion); the CSS is in styles/looks.css.
+// The style and the layout 'v2' («Wordroom 2.0») have their code and CSS in src/say, loaded on demand (say/state.js).
 // settings.look = { style, color, layout, size, width, motion }; the light or dark mode is settings.theme.
 
 export const STYLES = {
   classic: { label: 'Кабинет', text: 'Ровные карточки и тонкие линии' },
+  v2: { label: 'Wordroom 2.0', text: 'Своя главная: стеклянные панели и фотографии разделов' },
   premium: { label: 'Премиум', text: 'Много воздуха, крупные заголовки, плавные движения' },
   graphite: { label: 'Графит', text: 'Строгий серый, плотная сетка, токены OpenUI' },
   paper: { label: 'Бумага', text: 'Тёплый лист и книжные заголовки' },
@@ -31,6 +33,7 @@ export const LAYOUTS = {
   top: { label: 'Меню сверху', text: 'Одна строка над страницей' },
   old: { label: 'Старое меню', text: 'Все разделы одним длинным списком' },
   dock: { label: 'Док снизу', text: 'Плавающая панель, как на телефоне' },
+  v2: { label: 'Шапка 2.0', text: 'Таймер, музыка и ссылки над страницей' },
 };
 
 export const SIZES = { s: { label: 'Мельче' }, m: { label: 'Обычный' }, l: { label: 'Крупнее' } };
@@ -43,6 +46,7 @@ const CHOICES = { style: STYLES, color: COLORS, layout: LAYOUTS, size: SIZES, wi
 /** Ready-made combinations. `theme` only where the look needs its mode. */
 export const PRESETS = [
   { id: 'cabinet', label: 'Кабинет', style: 'classic', color: 'blue', layout: 'side' },
+  { id: 'v2', label: 'Wordroom 2.0', style: 'v2', color: 'sky', layout: 'v2' },
   { id: 'old', label: 'Старое оформление', style: 'classic', color: 'blue', layout: 'old' },
   { id: 'premium', label: 'Премиум', style: 'premium', color: 'sky', layout: 'top' },
   { id: 'graphite', label: 'Графит', style: 'graphite', color: 'mono', layout: 'slim' },

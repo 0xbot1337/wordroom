@@ -182,7 +182,7 @@ export default function Sources() {
         <ul class="src-list" role="list">
           {FONTS.map((f) => (
             <li key={f.name}>
-              <Ext href={f.url}>{f.name}</Ext> — {f.role}. Лицензия <License name={f.license} />, подключается из пакета <code>{f.via}</code>.
+              <Ext href={f.url}>{f.name}</Ext> — {f.role}. Лицензия <License name={f.license} file={f.file} />{f.via && <>, подключается из пакета <code>{f.via}</code></>}.
             </li>
           ))}
           <li>

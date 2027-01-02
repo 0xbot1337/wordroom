@@ -2,7 +2,7 @@
 // Opening it sets focus.seenIntro (the old flag), so a «new» dot can be hidden by the shell.
 // The sync item is shown only where a server exists (no claims about missing features).
 import { useEffect } from 'preact/hooks';
-import { CalendarCheck, BookOpen, Orbit, CloudDownload, RefreshCw, ClipboardCheck, Headphones, History } from 'lucide-preact';
+import { CalendarCheck, BookOpen, Orbit, CloudDownload, RefreshCw, ClipboardCheck, Headphones, History, Palette } from 'lucide-preact';
 import { Button, Dialog } from '../../components/index.js';
 import { focus, updateFocus } from '../../lib/store.js';
 import { serverAvailable } from '../../lib/api.js';
@@ -15,6 +15,7 @@ export const WHATS_NEW = [
   { id: 'map', icon: Orbit, title: 'Карта слов', text: 'Слова, связанные по смыслу, собраны в созвездия: открой карту и иди от слова к слову.' },
   { id: 'placement', icon: ClipboardCheck, title: 'Тест уровня', text: 'За несколько минут покажет, с какого уровня начать.' },
   { id: 'offline', icon: CloudDownload, title: 'Работает без интернета', text: 'Сайт можно установить как приложение и скачать уровни с озвучкой в разделе «Офлайн-режим».' },
+  { id: 'v2', icon: Palette, title: 'Оформление «Wordroom 2.0»', text: 'Своя главная со стеклянными панелями и шапка с таймером и музыкой. Включается в разделе «Оформление», вернуть прежний вид можно там же.' },
   { id: 'sync', icon: RefreshCw, title: 'Вход и синхронизация', text: 'Войди по почте или через Telegram — прогресс будет на всех твоих устройствах. Без входа всё по-прежнему хранится на этом устройстве.', needsServer: true },
   { id: 'focus', icon: Headphones, title: 'Фокус рядом, но не мешает', text: 'Музыка, таймер и заметки живут в панели «Фокус». Во время занятия она скрыта, а музыка звучит тише, чтобы было слышно слова.' },
 ];

@@ -9,10 +9,18 @@ export function LookPreview({ look, theme }) {
   return (
     <span class={`look-pre look-pre--${look.layout}`} data-theme={theme} data-style={look.style} data-color={look.color} aria-hidden="true">
       <span class="look-pre__menu"><i /><i class="is-on" /><i /><i /></span>
-      <span class="look-pre__page">
-        <b class="look-pre__title">Aa</b>
-        <span class="look-pre__card"><i /><i class="is-short" /><em /></span>
-      </span>
+      {look.style === 'v2' ? (
+        // The home page of «Wordroom 2.0»: the plan, the notes and the pictures of the sections.
+        <span class="look-pre__page look-pre__page--v2">
+          <span class="look-pre__plan"><i /><em /></span><span class="look-pre__plan"><i /></span>
+          <b /><b /><b /><b />
+        </span>
+      ) : (
+        <span class="look-pre__page">
+          <b class="look-pre__title">Aa</b>
+          <span class="look-pre__card"><i /><i class="is-short" /><em /></span>
+        </span>
+      )}
     </span>
   );
 }

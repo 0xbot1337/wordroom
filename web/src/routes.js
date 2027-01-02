@@ -7,6 +7,9 @@
 // meta.bare    — no chrome at all (first-run onboarding calls useBareMode instead).
 // meta.wide    — the page wants the full width (map); the shell drops the 960 px limit.
 // meta.hideBack — no Telegram Back button on this route.
+// v2           — the page in the style «Wordroom 2.0» (say/), when it has one of its own; see loaderOf.
+
+import { loadV2, styleV2 } from './say/state.js';
 
 const Today = () => import('./views/today/Today.jsx');
 const Learn = () => import('./views/learn/Learn.jsx');
@@ -48,7 +51,8 @@ export const routes = [
   { path:'/adult', name:'adult', title:'Раздел 18+', load:()=>import('./views/adult/Adult.jsx') },
   { path:'/reading', name:'reading', title:'Чтение', load:()=>import('./views/reading/Reading.jsx') },
   { path:'/admin', name:'admin', title:'Управление', load:()=>import('./views/admin/Admin.jsx') },
-  { path: '/', name: 'today', title: 'Сегодня', load: Today, meta: { hideBack: true } },
+  { path: '/', name: 'today', title: 'Сегодня', load: Today, v2: () => loadV2().then(() => import('./say/Dashboard.jsx')), meta: { hideBack: true } },
+  { path: '/plan', name: 'plan', title: 'Подробный план', load: Today },
   { path: '/learn', name: 'learn', title: 'Занятие дня', load: Learn, meta: { session: true } },
   { path: '/review', name: 'review', title: 'Повторение', load: Learn, meta: { session: true } },
   { path: '/study', name: 'study', title: 'Учиться', load: () => import('./views/study/Study.jsx') },
@@ -104,7 +108,7 @@ export const routes = [
   { path: '/exams/:exam/:topic', name: 'exam-topic', title: 'Задание экзамена', load: () => import('./views/exams/ExamTopic.jsx') },
   { path: '/groups', name: 'groups', title: 'Группы', load: () => import('./views/groups/Groups.jsx') },
   { path: '/partner', name: 'partner', title: 'Репетиторам', load: () => import('./views/partner/Partner.jsx') },
-  { path: '/plus', name: 'plus', title: 'Подписка', load: () => import('./views/plus/Plus.jsx') },
+  { path: '/plus', name: 'plus', title: 'Подписка', load: () => import('./views/plus/Plus.jsx'), v2: () => loadV2().then(() => import('./say/Subscription.jsx')) },
   { path: '/path', name: 'path', title: 'Мой маршрут', load: () => import('./views/path/Path.jsx') },
   { path: '/coach', name: 'coach', title: 'Мои ошибки', load: () => import('./views/Coach.jsx') },
   { path: '/guide', name: 'guide', title: 'Гайд', load: Guide },
@@ -120,8 +124,11 @@ export const routes = [
   { path: '/:rest(.*)', name: 'not-found', title: 'Страница не найдена', load: NotFound },
 ];
 
+/** The module of a route in the look that is on now. */
+export const loaderOf = (def) => (def.v2 && styleV2.value ? def.v2 : def.load);
+
 /** Warms the code-split chunk of a route (e.g. on hover over a nav link). */
 export function preloadRoute(name) {
   const def = routes.find((r) => r.name === name);
-  return def?.load().catch(() => null);
+  return def && loaderOf(def)().catch(() => null);
 }

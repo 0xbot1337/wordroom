@@ -66,8 +66,11 @@ text_color, hint_color, button_color, button_text_color).
 `data-color`, …). A look only sets tokens; the few rules that tokens cannot express are at the end of `looks.css`.
 The same attributes on any element make a live preview (`LookPreview.jsx`).
 
-- Styles: Кабинет, Премиум, Графит, Бумага, Тетрадь, Плакат, Стекло, Мягкий. Nine accent colours. Ready-made
+- Styles: Кабинет, Wordroom 2.0, Премиум, Графит, Бумага, Тетрадь, Плакат, Стекло, Мягкий. Nine accent colours. Ready-made
   combinations: `PRESETS`. «Графит» uses the neutral colours, radii and spacing of OpenUI (thesysdev/openui, MIT).
+- «Wordroom 2.0» (`v2`) is more than tokens: the style has its own home page and its own look of `/plus`, the menu
+  layout «Шапка 2.0» its own header. The code is in `web/src/say/`, loads only when the look needs it, and is
+  explained in `docs/LOOK-V2.md`. Its css is scoped by `[data-style='v2']` / `[data-layout='v2']`.
 - Shape tokens for components: `--font-head`, `--r-ctl`, `--bw`, `--card-bg`, `--card-line`, `--card-shadow`,
   `--btn-shadow`, `--press-scale`, `--rail-bg`, `--bar-bg`, `--bar-filter`.
 - A new style or colour must pass `web/test/looks.test.js`: text 4.5:1 and control borders 3:1 in every
@@ -111,7 +114,8 @@ Desktop ≥ 1024                          Phone < 768
 - Five hubs, the same on every screen: Сегодня, Учиться, Словарь, Экзамены, Профиль (`shell/nav.js`). The German
   course has four, without Экзамены. The sections of the open hub are listed under it in the side menu, or as a
   bar on top of the page. «Профиль» holds the statistics, settings, look, test, subscription, guide and sources.
-- Menu layouts (`data-layout`): `side`, `slim` (icons with labels), `top` (one row), `dock` (floating bar). Below
+- Menu layouts (`data-layout`): `side`, `slim` (icons with labels), `top` (one row), `dock` (floating bar),
+  `old` (one long list), `v2` (header with the timer, the music and links; it stays above the page on phones). Below
   768 px every layout is a tab bar of the five hubs at the bottom (`dock`: floating). Respect
   `env(safe-area-inset-bottom)`; sticky things at the bottom use `--sticky-bottom` (height of the bar or the dock).
 - Nothing new gets its own menu item: add a section to a hub, describe it in `lib/features.js` (the guide and the

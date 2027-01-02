@@ -6,6 +6,7 @@ import { route, inSession, inBare } from './lib/router.js';
 import { focusSheetOpen, focusMode } from './lib/ui.js';
 import { settings, user } from './lib/store.js';
 import { useMediaQuery } from './lib/hooks.js';
+import { headerV2, v2 } from './say/state.js';
 import { ToastHost, cx } from './components/index.js';
 import { GlossHost } from './components/GlossHost.jsx';
 import { Rail, SectionNav, TopBar, TabBar } from './shell/Chrome.jsx';
@@ -29,7 +30,8 @@ export function App() {
   const zen = session && focusMode.value;
   const chrome = !bare && !zen;
   const wide = useMediaQuery('(min-width: 1280px)');
-  const column = chrome && wide && settings.value.focusPanel === true;
+  const Header = headerV2.value ? v2.value.SayHeader : null; // «Wordroom 2.0»: one header on every screen, with the timer and the music
+  const column = !Header && chrome && wide && settings.value.focusPanel === true;
 
   // Focus mode only lives as long as the session.
   useEffect(() => { if (!session) focusMode.value = false; }, [session]);
@@ -38,9 +40,9 @@ export function App() {
   return (
     <div class={cx('app', !chrome && 'app--session', session && 'app--in-session', column && 'app--focus', r.meta?.wide && 'app--wide')}>
       <a class="skip-link" href="#main" onClick={skipToMain}>Перейти к содержимому</a>
-      {chrome && <Rail focusColumn={wide} />}
+      {chrome && (Header ? <Header /> : <Rail focusColumn={wide} />)}
       <div class="app__body">
-        {chrome && <TopBar />}
+        {chrome && !Header && <TopBar />}
         {chrome && <SectionNav />}
         <main id="main" class="main" tabIndex={-1}>
           <RouteView key={user.value?.id ?? 'guest'} />
