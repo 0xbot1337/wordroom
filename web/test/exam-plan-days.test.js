@@ -5,7 +5,7 @@ import { seeded } from '../src/views/exams/model.js';
 import { dueAt, dueRules, errorList, ruleCards } from '../src/views/exams/prep/errors.js';
 import { answerRow, appendRows, eventsOf } from '../src/views/exams/prep/log.js';
 import { diagnosticSize, pickDue } from '../src/views/exams/prep/pick.js';
-import { buildPlan, defaultPlan, minutesOn, moveDay, planState, setDay, todayPlan } from '../src/views/exams/prep/plan.js';
+import { buildPlan, defaultPlan, lostVariants, minutesOn, moveDay, planState, resetDay, setDay, todayPlan } from '../src/views/exams/prep/plan.js';
 
 const KINDS = [['a1-a4', 4, 1], ['a5', 1, 1], ['a6', 1, 1], ['a7-a8', 2, 1], ['a9-a12', 4, 1], ['a13-a14', 2, 1], ['a15-a18', 4, 1], ['b1-b3', 3, 2], ['b4-b8', 5, 2], ['b9-b18', 10, 2], ['b19-b22', 4, 2]];
 const SKILLS = ['g.tense', 'g.article', 'g.comp', 'g.nonfin', 'v.syn', 's.react', 'r.detail', 'v.govern', 'g.link', 'g.pron', 'v.form.noun'];
@@ -136,6 +136,79 @@ describe('changed days', () => {
   it('work moved onto a long day never shortens it', () => {
     expect(minutesOn(moveDay(setDay(plan, '2027-01-13', 120), '2027-01-12', '2027-01-13'), '2027-01-13')).toBe(120);
     expect(minutesOn(moveDay(plan, '2027-01-12', '2027-01-13'), '2027-01-13')).toBe(60);
+  });
+  it('a variant moved into the next week stays in the plan', () => {
+    const usual = tests(own); expect(usual.slice(0, 3)).toEqual(['2027-01-16', '2027-01-23', '2027-01-30']);
+    // The next one is a week after the usual day; when it gets too close it gives way.
+    expect(tests(moveDay(own, '2027-01-16', '2027-01-18')).slice(0, 2)).toEqual(['2027-01-18', '2027-01-30']);
+    const sunday = { ...own, week: [30, 30, 30, 30, 30, 30, 90] };
+    expect(tests(sunday)[0]).toBe('2027-01-17');
+    expect(tests(moveDay(sunday, '2027-01-17', '2027-01-18'))).toEqual(['2027-01-18', ...tests(sunday).slice(1)]); // six days to the next one
+    expect(tests(setDay(moveDay(sunday, '2027-01-17', '2027-01-18'), '2027-01-18', 60))).not.toContain('2027-01-18'); // too short
+  });
+  it('in the calm mode a variant moved by some days does not skip a turn', () => {
+    const calm = { ...own, mode: 'long' }, far = (p) => calendar(rows, TODAY, '09:00', { date: '2027-06-20', length: 56, plan: p }).filter((d) => d.test).map((d) => d.date);
+    const usual = far(calm); expect(usual).toEqual(['2027-01-16', '2027-02-06', '2027-02-27']);
+    for (const to of ['2027-01-18', '2027-01-22', '2027-01-13']) expect(far(moveDay(calm, usual[0], to))).toEqual([to, ...usual.slice(1)]);
+  });
+  it('a move that costs a variant is known beforehand', () => {
+    const own = { ...plan, mode: 'intense', week: [30, 30, 30, 30, 30, 90, 0] };
+    const state = planState(exam, read(rows), at(TODAY, '09:00')), lost = (next, from = own) => lostVariants(exam, from, next, state, { today: TODAY });
+    for (const to of ['2027-01-15', '2027-01-17']) expect(lost(moveDay(own, '2027-01-16', to))).toEqual([]);
+    expect(lost(moveDay(own, '2027-01-12', '2027-01-13'))).toEqual([]);
+    expect(lost(moveDay(own, '2027-01-16', '2027-01-20'))).toEqual(['2027-01-23']); // too close to the next one
+    expect(lost(moveDay(own, '2027-01-30', '2027-02-06'))).toEqual(['2027-01-30']);
+    expect(lost(setDay(own, '2027-01-23', 15))).toEqual(['2027-01-23']);
+    const moved = moveDay(own, '2027-01-16', '2027-01-17');
+    expect(lost(resetDay(moved, '2027-01-17'), moved)).toEqual(['2027-01-17']);
+  });
+  it('a plan that only comes earlier loses no variant', () => {
+    const today = '2027-01-02', o = { date: '2027-03-10', today }, calm = { ...defaultPlan(), mode: 'long', week: [30, 0, 30, 90, 60, 30, 30] };
+    const state = planState(exam, read(fine('2027-01-01', 1, 80)), at(today, '12:00'));
+    const dates = (p) => buildPlan(exam, p, state, { ...o, length: 98 }).filter((d) => d.test).map((d) => d.date);
+    const short = setDay(calm, '2027-01-28', 45), back = resetDay(short, '2027-01-28');
+    expect([dates(short), dates(back)]).toEqual([['2027-01-07', '2027-02-04', '2027-02-25', '2027-03-05'], ['2027-01-07', '2027-01-28', '2027-02-18', '2027-03-05']]);
+    expect(lostVariants(exam, short, back, state, o)).toEqual([]);
+    // Two weeks earlier.
+    const shorter = setDay(short, '2027-02-04', 45), again = resetDay(shorter, '2027-01-28');
+    expect(dates(again).length).toBeGreaterThanOrEqual(dates(shorter).length);
+    expect(lostVariants(exam, shorter, again, state, o)).toEqual([]);
+  });
+  it('random changes never bring two variants close together, and none goes without a word', () => {
+    const rng = seeded('moves'), state = planState(exam, read(rows), at(TODAY, '09:00')), o = { date: null, today: TODAY };
+    const all = (p) => buildPlan(exam, p, state, { ...o, length: 56 }).filter((d) => d.test).map((d) => d.date);
+    for (let run = 0; run < 150; run++) {
+      let p = { ...own, mode: ['intense', 'long'][run % 2], week: Array.from({ length: 7 }, () => [0, 30, 60, 90][Math.floor(rng() * 4)]) };
+      for (let n = 0; n < 4; n++) {
+        const from = addDays(TODAY, Math.floor(rng() * 40)), next = rng() < 0.7 ? moveDay(p, from, addDays(from, Math.floor(rng() * 12) - 3)) : setDay(p, from, [0, 15, 90][Math.floor(rng() * 3)]);
+        const was = all(p), now = all(next);
+        for (let i = 1; i < now.length; i++) expect(daysBetween(now[i - 1], now[i])).toBeGreaterThanOrEqual(6);
+        if (now.length < was.length - 1) expect(lostVariants(exam, p, next, state, o)).not.toEqual([]);
+        p = next;
+      }
+    }
+  });
+  it('a variant lost later than eight weeks ahead is named too when the exam has a date', () => {
+    const today = '2027-01-02', o = { date: '2027-03-21', today }, calm = { ...defaultPlan(), mode: 'long', week: [45, 45, 120, 90, 45, 30, 90] };
+    const state = planState(exam, read(fine('2027-01-01', 1, 80)), at(today, '12:00'));
+    const dates = (p) => buildPlan(exam, p, state, { ...o, length: 98 }).filter((d) => d.test).map((d) => d.date);
+    const next = setDay(calm, '2027-02-17', 60);
+    expect([dates(calm), dates(next)]).toEqual([['2027-01-06', '2027-01-27', '2027-02-17', '2027-03-10', '2027-03-16'], ['2027-01-06', '2027-01-27', '2027-02-24', '2027-03-16']]);
+    expect(lostVariants(exam, calm, next, state, o)).toEqual(['2027-03-10']);
+  });
+  it('random changes up to a far exam: fewer variants are never passed over, and no more are named than lost', () => {
+    const today = '2027-01-02', rng = seeded('far'), state = planState(exam, read(fine('2027-01-01', 1, 80)), at(today, '12:00')), pick = (a) => a[Math.floor(rng() * a.length)];
+    for (let run = 0; run < 40; run++) {
+      const o = { date: addDays(today, 57 + Math.floor(rng() * 90)), today }, dates = (p) => buildPlan(exam, p, state, { ...o, length: 200 }).filter((d) => d.test).map((d) => d.date);
+      let p = { ...defaultPlan(), mode: pick(['auto', 'long', 'intense', 'keep']), week: Array.from({ length: 7 }, () => pick([30, 45, 60, 90, 120])) };
+      for (let n = 0; n < 3; n++) {
+        const was = dates(p), from = pick(was) ?? today, next = rng() < 0.6 ? moveDay(p, from, addDays(from, pick([1, 2, 4, 7, 10]))) : setDay(p, from, pick([0, 15, 60]));
+        const now = dates(next), lost = lostVariants(exam, p, next, state, o).length, at = `run ${run}.${n}`;
+        if (now.length < was.length) expect(lost, at).toBeGreaterThan(0);
+        expect(lost, at).toBeLessThanOrEqual(Math.max(0, was.length - now.length));
+        p = next;
+      }
+    }
   });
   it('two variants are never closer than six days', () => {
     const days = tests(moveDay(own, '2027-01-23', '2027-01-20'));

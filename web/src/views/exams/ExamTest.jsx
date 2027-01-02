@@ -13,7 +13,7 @@ import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory } from '../../lib/store.js';
 import { recordActivity } from '../../lib/study.js';
 import { pageTitle, registerCloseRequest } from '../../lib/ui.js';
-import { CODE, RANDOM, allQuestions, decimal, formatTimer, gradeTest, hasVariant, isAnswered, letter, needsSubmit, outOf, pointsOf, randomTest, scaleTop, scoreText } from './model.js';
+import { CODE, RANDOM, allQuestions, decimal, formatTimer, gradeTest, hasVariant, idsOf, isAnswered, letter, needsSubmit, outOf, pointsOf, randomTest, scaleTop, scoreText, testFromIds } from './model.js';
 import { saveAnswer, saveTest, testItem, testResult } from './progress.js';
 import { AddressToggle, Back, Beside, Question, ReviewList, Txt, pageState, useExam } from './parts.jsx';
 import { QUESTIONS, moreOf } from './Practice.jsx';
@@ -296,7 +296,7 @@ function Runner({ exam, test, run, kept, note, onChange, onSubmit, onDrop }) {
 // ---------------------------------------------------------------- result
 const FILTERS = { all: () => true, wrong: (x) => x.answered && !x.right, blank: (x) => !x.answered };
 
-function Result({ exam, test, run }) {
+function Result({ exam, test, run, note = null }) {
   const [filter, setFilter] = useState('all');
   const title = useRef(null);
   const g = useMemo(() => gradeTest(test, run.answers), [test, run]);
@@ -314,6 +314,7 @@ function Result({ exam, test, run }) {
     <>
       <Card class="exm-result" padding="l">
         <h1 class="exm-result__title" ref={title} tabIndex={-1}>{test.title}: {outOf(g.points, g.max)}</h1>
+        {note && <p role="note">{note}</p>}
         {run.auto && <p>Время вышло, и тест сдался сам. Засчитаны ответы, которые были к этому моменту.</p>}
         <dl class="exm-facts">
           {g.scaled != null && <div><dt>Примерный балл</dt><dd>{decimal(g.scaled)} из {top}</dd></div>}
@@ -403,15 +404,17 @@ function keepAttempt(exam, test, run, g, { doneAt, minutes, auto, fixed }) {
   // Given up: its real answers count as training, blind clicks and empty places only as tasks whose key was seen.
   const whole = isWhole(saved.map((r) => [r[2], r[4]]));
   record(exam.id, whole ? rows : rows.map((r, i) => unfinishedRow(r, saved[i][2] < 0 || (saved[i][4] > 0 && saved[i][4] < QUICK))));
-  recordAttempt(exam.id, { test: test.id, title: test.title, seed: run.seed ?? null, at: doneAt, minutes, allowed: run.free ? null : test.minutes, points: g.points, max: g.max, scaled: g.scaled, strict: !run.free, auto, tasks: g.tasks.map((t) => ({ title: t.title, topic: t.topic, ok: t.ok, total: t.total, points: t.points, max: t.max })), rows: saved, seen });
+  recordAttempt(exam.id, { test: test.id, title: test.title, seed: run.seed ?? null, ids: fixed ? null : idsOf(test.sections), at: doneAt, minutes, allowed: run.free ? null : test.minutes, points: g.points, max: g.max, scaled: g.scaled, strict: !run.free, auto, tasks: g.tasks.map((t) => ({ title: t.title, topic: t.topic, ok: t.ok, total: t.total, points: t.points, max: t.max })), rows: saved, seen });
 }
 
-/** An attempt from the history, if its tasks still exist in the same form. */
+/** An attempt from the history: a random variant from the ids of its tasks, an older one from its seed, if the bank is still the same. */
 function PastTry({ exam, fixed, topics, attempt: a }) {
-  const test = fixed ?? randomTest(exam, topics, a.seed), ids = new Set(allQuestions(test.sections).map((q) => q.id));
-  if (!a.rows?.length || a.rows.some((r) => !ids.has(r[0]))) return <Card class="exm-rules" padding="l"><h1 class="exm-rules__title">Разбор больше не собрать</h1><p>С тех пор база заданий изменилась, и этот вариант уже другой. Результат сохранён: {scoreText(a)}.</p><div class="exm-buttons"><Button href={href(`/exams/${exam.id}/tries`)}>К истории</Button></div></Card>;
+  const { test, missing } = useMemo(() => (!fixed && Array.isArray(a.ids) ? testFromIds(exam, topics, a.ids) : { test: fixed ?? randomTest(exam, topics, a.seed), missing: 0 }), [exam, fixed, topics, a]);
+  const ids = new Set(allQuestions(test.sections).map((q) => q.id)), byIds = !fixed && Array.isArray(a.ids);
+  if (!a.rows?.length || !ids.size || (!byIds && a.rows.some((r) => !ids.has(r[0])))) return <Card class="exm-rules" padding="l"><h1 class="exm-rules__title">Разбор больше не собрать</h1><p>С тех пор база заданий изменилась, и этот вариант уже другой. Результат сохранён: {scoreText(a)}.</p><div class="exm-buttons"><Button href={href(`/exams/${exam.id}/tries`)}>К истории</Button></div></Card>;
   const pick = (i, empty) => Object.fromEntries(a.rows.filter((r) => r[i] !== empty && r[i] != null).map((r) => [r[0], r[i]]));
-  return <Result exam={exam} test={test} run={{ answers: pick(3, null), sure: pick(5, 0), time: pick(4, 0), startedAt: a.at - a.minutes * 60_000, doneAt: a.at, minutes: a.minutes, auto: a.auto, free: !a.strict }} />;
+  const note = missing > 0 && `Заданий, которых больше нет в базе: ${missing}. В разборе их не видно, поэтому баллы ниже посчитаны без них. Тогда вышло: ${scoreText(a)}.`;
+  return <Result exam={exam} test={test} note={note} run={{ answers: pick(3, null), sure: pick(5, 0), time: pick(4, 0), startedAt: a.at - a.minutes * 60_000, doneAt: a.at, minutes: a.minutes, auto: a.auto, free: !a.strict }} />;
 }
 
 /** `test`: the file of a fixed test; `topics`: files of the topics a random variant is made of. */
@@ -448,7 +451,7 @@ function TestPage({ exam, test: fixed, topics, view, tryId, back }) {
     // Time cannot run out in a test that still has some: another tab has started it anew.
     if (!cur || cur.doneAt || (auto && runState(cur) === 'active')) { show(cur); setStale(false); return; }
     const test = testOf(cur);
-    const doneAt = cur.free ? Date.now() : Math.min(Date.now(), cur.endsAt);
+    const at = Date.now(), doneAt = cur.free ? at : Math.min(at, cur.endsAt), late = doneAt < at;
     const g = gradeTest(test, cur.answers);
     save({ ...cur, doneAt, auto });
     setStale(false);
@@ -462,7 +465,7 @@ function TestPage({ exam, test: fixed, topics, view, tryId, back }) {
       for (const q of allQuestions(test.sections)) {
         if (!isAnswered(q.item, cur.answers[q.id]) || !exam.topics.some((t) => t.id === q.topic)) continue;
         const id = fixed ? testItem(test.id, q.id) : q.id.slice(q.topic.length + 1);
-        updateTheory((t) => saveAnswer(t, exam.id, q.topic, id, g.marks[q.id], doneAt));
+        updateTheory((t) => saveAnswer(t, exam.id, q.topic, id, g.marks[q.id], doneAt, late));
       }
     }
     navigate(`${path}?view=result`, { replace: true });

@@ -3,7 +3,7 @@
 // For every row of the exam (A5, B1–B3…) the share of right answers is estimated from tasks met for the first time:
 // repeats never count, so solving the same variant again changes nothing. Full variants count fully, a random or a free
 // one and the check of a topic 0.8, tasks with the key shown at once 0.4; old answers fade with a half-life of 45 days.
-// Rounds of weak skills and of mistakes do not count: they are made of the learner's worst skills, not of an exam row.
+// Rounds of weak skills and of mistakes and checks of one skill do not count: they are made of the learner's worst skills, not of an exam row.
 // Rows with few answers lean on the learner's average. The range adds up three doubts: chance within one exam, unknown true shares, and the day itself.
 // Weights, half-life and the day effect are assumptions (docs/CT-MODEL.md), not results of a study. The conversion to
 // the 100-point scale is approximate, the official table is not public in a form the site could check.
@@ -27,7 +27,7 @@ const guessed = (e) => e.confidence === 1 || e.confidence === 2;
 
 /** { ready: false, answers, need, rows } or { ready, points, lo, hi, max, scaled: {lo, mid, hi}, reliability, variants, rows, why }. */
 export function forecastOf(exam, answers, attempts = [], now = Date.now()) {
-  const first = firstOnly(answers).filter((e) => e.at <= now && !e.hint && !CHOSEN.has(e.mode));
+  const first = firstOnly(answers).filter((e) => e.at <= now && !e.hint && !CHOSEN.has(e.mode) && !e.bySkill);
   const rowsIn = (exam.structure ?? []).filter((r) => r.points > 0 && r.count > 0);
   const max = rowsIn.reduce((n, r) => n + r.points * r.count, 0);
   const data = rowsIn.map((r) => {

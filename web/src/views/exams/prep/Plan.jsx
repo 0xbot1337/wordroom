@@ -8,7 +8,7 @@ import { href } from '../../../lib/router.js';
 import { settings, updateSettings } from '../../../lib/store.js';
 import { scaleTop } from '../model.js';
 import { SHORT, blockView } from './blocks.js';
-import { PLAN_MODES, SESSION, WEEKDAYS, buildPlan, defaultPlan, minutesOn, moveDay, planState, resetDay, setDay, todayPlan } from './plan.js';
+import { PLAN_MODES, SESSION, VARIANT_GAP, WEEKDAYS, buildPlan, defaultPlan, lostVariants, minutesOn, moveDay, planState, resetDay, setDay, todayPlan } from './plan.js';
 import { PrepPage } from './shared.jsx';
 import { attemptList, events, examDate, savePlan, savedPlan } from './state.js';
 import { wordsToday } from './words.js';
@@ -62,16 +62,25 @@ export function Blocks({ exam, blocks, tries }) {
   );
 }
 
-function DayDialog({ exam, plan, day, onClose }) {
-  const today = dayKey(), [to, setTo] = useState(addDays(day.date, 1)), now = minutesOn(plan, day.date);
-  const act = (patch) => { savePlan(exam.id, patch); onClose(); };
+function DayDialog({ exam, plan, day, state, date, onClose }) {
+  const today = dayKey(), [to, setTo] = useState(addDays(day.date, 1)), now = minutesOn(plan, day.date), canMove = Boolean(to) && to >= today && to !== day.date;
+  const [ask, setAsk] = useState(null); // a change that takes a variant away waits for a second button: { plan, minutes }
+  const next = ask?.plan ?? (now > 0 && canMove ? moveDay(plan, day.date, to) : null);
+  const lostBy = (changed) => lostVariants(exam, plan, changed, state, { date, today });
+  const lost = useMemo(() => (next ? lostBy(next) : []), [exam, plan, day.date, to, ask, state, date, today]);
+  const save = (changed) => { savePlan(exam.id, changed); onClose(); };
+  const act = (changed, minutes) => { if (lostBy(changed).length) setAsk({ plan: changed, minutes }); else save(changed); };
+  const warning = lost.length > 0 && <p role="alert">{lost.length === 1 ? 'Полный вариант' : 'Полные варианты'} {lost.map((d) => formatDay(d)).join(', ')} {lost.length === 1 ? 'выпадет' : 'выпадут'} из плана. Чтобы вариант остался, дай ему длинный день не дальше чем за {countLabel(VARIANT_GAP, DAY_FORMS)} от обычного и не ближе {VARIANT_GAP} дней к другому варианту.</p>;
   const choices = [...new Set([...SESSION, now])].sort((a, b) => a - b);
   return (
     <Dialog open onClose={onClose} title={formatDay(day.date)} size="s">
       <div class="prep-form">
-        <Field label="Сколько заниматься" hint="Вместе с общим английским"><Select value={now} onChange={(e) => act(setDay(plan, day.date, Number(e?.currentTarget?.value ?? e)))}>{choices.map((m) => <option key={m} value={m}>{m ? min(m) : 'выходной'}</option>)}</Select></Field>
-        {now > 0 && <><Field label="Перенести занятие на"><TextInput type="date" min={today} value={to} onInput={(e) => setTo(e.currentTarget.value)} /></Field><Button variant="secondary" disabled={!to || to < today || to === day.date} onClick={() => act(moveDay(plan, day.date, to))}>Перенести</Button></>}
-        {day.changed && <Button variant="ghost" onClick={() => act(resetDay(plan, day.date))}>Вернуть как было</Button>}
+        <Field label="Сколько заниматься" hint="Вместе с общим английским"><Select value={ask?.minutes ?? now} onChange={(e) => { const m = Number(e?.currentTarget?.value ?? e); if (m === now) setAsk(null); else act(setDay(plan, day.date, m), m); }}>{choices.map((m) => <option key={m} value={m}>{m ? min(m) : 'выходной'}</option>)}</Select></Field>
+        {ask && <>{warning}<Button variant="secondary" onClick={() => save(ask.plan)}>Всё равно изменить</Button><Button variant="ghost" onClick={() => setAsk(null)}>Оставить как есть</Button></>}
+        {!ask && now > 0 && <><Field label="Перенести занятие на"><TextInput type="date" min={today} value={to} onInput={(e) => setTo(e.currentTarget.value)} /></Field>
+          {warning}
+          <Button variant="secondary" disabled={!canMove} onClick={() => save(next)}>Перенести</Button></>}
+        {!ask && day.changed && <Button variant="ghost" onClick={() => act(resetDay(plan, day.date))}>Вернуть как было</Button>}
       </div>
     </Dialog>
   );
@@ -82,7 +91,8 @@ function Body({ exam }) {
   const [setup, openSetup] = useState(false), [day, openDay] = useState(null), [length, setLength] = useState(14);
   const words = wordsToday(today);
   const now = useMemo(() => todayPlan(exam, plan, list, { date, today, words }), [exam, plan, list, date, today, words]);
-  const days = useMemo(() => buildPlan(exam, plan, planState(exam, list), { date, today, length }).slice(1), [exam, plan, list, date, today, length]);
+  const state = useMemo(() => planState(exam, list), [exam, list, today]);
+  const days = useMemo(() => buildPlan(exam, plan, state, { date, today, length }).slice(1), [exam, plan, state, date, today, length]);
   const left = date ? daysBetween(today, date) : null, mode = now && PLAN_MODES[now.mode];
   const extra = now?.blocks.every((b) => b.state === 'done');
   return (
@@ -107,7 +117,7 @@ function Body({ exam }) {
         {length < 56 && (left == null || left > length) && <p><Button variant="secondary" iconRight={ArrowRight} onClick={() => setLength(length + 14)}>Ещё две недели</Button></p>}
       </section>}
       {setup && <Setup exam={exam} plan={plan} onClose={() => openSetup(false)} />}
-      {day && <DayDialog exam={exam} plan={plan} day={day} onClose={() => openDay(null)} />}
+      {day && <DayDialog exam={exam} plan={plan} day={day} state={state} date={date} onClose={() => openDay(null)} />}
     </div>
   );
 }

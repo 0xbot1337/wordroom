@@ -100,17 +100,24 @@ function sinceReturn(plan, active, today) {
   return Infinity;
 }
 
+/** Days between two full variants at least, and days a variant may move from its usual one. */
+export const VARIANT_GAP = 6;
 /**
- * The day for a full variant in the week of `day`, or null. A variant needs two hours, whatever the usual session is: it
+ * The usual day whose full variant falls on `day`, or null. A variant needs two hours, whatever the usual session is: it
  * takes the longest day of the usual week. When the learner has freed or shortened that day, the variant moves to the
- * nearest day changed by the learner that is as long. Changes of other days do not touch it.
+ * nearest day changed by the learner that is as long, also across the end of the week. Changes of other days do not touch it.
  */
 function variantDay(plan, day, today) {
-  const top = Math.max(...plan.week), monday = addDays(day, -weekday(day)), usual = addDays(monday, plan.week.lastIndexOf(top));
-  if (!top || minutesOn(plan, usual) >= top) return top ? usual : null;
-  const far = (d) => Math.abs(daysBetween(usual, d));
-  return [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i)).filter((d) => d >= today && plan.days?.[d] && minutesOn(plan, d) >= top)
-    .sort((a, b) => far(a) - far(b))[0] ?? null;
+  const top = Math.max(...plan.week);
+  if (!top) return null;
+  const sameWeek = addDays(day, plan.week.lastIndexOf(top) - weekday(day));
+  const takes = (usual) => {
+    if (minutesOn(plan, usual) >= top) return usual;
+    const far = (d) => Math.abs(daysBetween(usual, d));
+    return Array.from({ length: 2 * VARIANT_GAP + 1 }, (_, i) => addDays(usual, i - VARIANT_GAP)).filter((d) => d >= today && plan.days?.[d] && minutesOn(plan, d) >= top)
+      .sort((a, b) => far(a) - far(b))[0] ?? null;
+  };
+  return [sameWeek, addDays(sameWeek, -7), addDays(sameWeek, 7)].find((usual) => takes(usual) === day) ?? null;
 }
 
 /**
@@ -135,6 +142,7 @@ export function buildPlan(exam, plan, state, { date = null, today = dayKey(), le
   const tasksOf = (skill) => Math.min(PER_RULE, exam.topics.reduce((n, t) => n + (t.sk?.[skill] ?? 0), 0));
   const diag = diagnosticSize(exam, 'quick'), known = state.answers.length >= diag * ENOUGH;
   let lastTest = state.lastTest ? dayKey(new Date(state.lastTest)) : null, k = 0;
+  let lastTurn = lastTest && (variantDay(plan, lastTest, lastTest) ?? lastTest); // the usual day of that variant
   const end = left != null && left >= 0 ? Math.min(length, left) : length;
   for (let i = 0; i < end; i++) {
     const day = addDays(today, i), daysLeft = left == null ? null : left - i;
@@ -157,13 +165,15 @@ export function buildPlan(exam, plan, state, { date = null, today = dayKey(), le
       if (minutes > 25) add('topic', minutes - 20, { topic: pickTopic(day) });
       out.push(row); continue;
     }
-    const longest = variantDay(plan, day, today) === day;
-    const rested = (days) => !lastTest || daysBetween(lastTest, day) >= days - 1; // one day less: a moved variant keeps the next one
-    const need = mode === 'week' ? daysLeft >= 3 && daysLeft <= 5 && rested(7) : m.test && rested(m.test) && longest;
+    const usual = variantDay(plan, day, today);
+    const rested = !lastTest || daysBetween(lastTest, day) >= VARIANT_GAP;
+    // Turns are counted in weeks between the usual days: a moved variant neither skips a turn nor shifts the next ones.
+    const turn = () => !lastTurn || Math.round(daysBetween(lastTurn, usual) / 7) >= Math.ceil((m.test - 1) / 7);
+    const need = rested && (mode === 'week' ? daysLeft >= 3 && daysLeft <= 5 : m.test && usual && turn());
     // A newcomer first gets to know the tasks: two hours of an unknown form say little and discourage.
     if (need && exam.tests?.length && (state.answers.length >= 60 || i >= 7)) {
       add('test', TEST_MINUTES); row.blocks[0].n = (exam.structure ?? []).reduce((n, r) => n + r.count, 0);
-      row.test = true; row.minutes = TEST_MINUTES; lastTest = day; out.push(row); continue;
+      row.test = true; row.minutes = TEST_MINUTES; lastTest = day; lastTurn = usual ?? day; out.push(row); continue;
     }
     // A round of repetition has a few tasks for every rule: with few rules the time goes to the other blocks.
     const most = dueRules(state.cards, parseDay(day)).reduce((n, c) => n + tasksOf(c.skill), 0), enough = Math.max(5, Math.ceil((most * state.pace) / 300) * 5);
@@ -222,6 +232,22 @@ export function moveDay(plan, from, to) {
   if (from === to) return plan;
   const min = minutesOn(plan, from), there = minutesOn(plan, to), usual = Math.max(...plan.week, 30);
   return { ...plan, days: { ...plan.days, [from]: { off: true }, [to]: { min: Math.max(there, Math.min(there + min, usual * 2)) } } };
+}
+/**
+ * Dates of full variants that leave the calendar when `plan` becomes `next`. One that only comes earlier or later,
+ * between its old neighbours, is not lost: each new date stands for one old date. Counted up to the exam; without its date
+ * further than the days shown, so that the end of the calendar looks like no loss.
+ */
+export function lostVariants(exam, plan, next, state, { date = null, today = dayKey(), length = 56 } = {}) {
+  const left = date ? daysBetween(today, date) : -1, far = left >= 0 ? left : length;
+  const datesOf = (p) => buildPlan(exam, p, state, { date, today, length: far + 42 }).filter((d) => d.test).map((d) => d.date);
+  const before = datesOf(plan), after = datesOf(next), fresh = after.filter((d) => !before.includes(d));
+  return before.filter((d, i) => {
+    if (after.includes(d)) return false;
+    const n = fresh.findIndex((x) => Math.abs(daysBetween(d, x)) <= VARIANT_GAP || (x > (before[i - 1] ?? '') && x < (before[i + 1] ?? '9')));
+    if (n >= 0) fresh.splice(n, 1);
+    return n < 0 && daysBetween(today, d) < far;
+  });
 }
 export const setDay = (plan, date, minutes) => ({ ...plan, days: { ...plan.days, [date]: minutes ? { min: minutes } : { off: true } } });
 export const resetDay = (plan, date) => { const { [date]: _, ...days } = plan.days ?? {}; return { ...plan, days }; };

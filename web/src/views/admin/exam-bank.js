@@ -59,6 +59,8 @@ export function joinBank(rows, data, stats = []) {
       x.item = r.item ?? mergeEdit(x.published, now).item; x.conflict = r.conflict; x.st = now.a === 'exclude' ? 5 : 4;
     }
     if (last?.action === 'recheck' || x.conflict?.length) x.st = 3;
+    // «На повторную проверку» after «Исключить» changes the status, not the site: the task stays hidden until it is returned.
+    x.off = now?.a === 'exclude';
   }
   // Only the answers to the text that is shown now; rows without a version are about the published one.
   for (const s of stats) { const [g, i] = placeOf(s.grp, s.item), x = map.get(keyOf(g, i)); if (x && (s.version || x.published.v) === x.item.v && !(x.stat?.n >= s.n)) x.stat = s; }
@@ -71,7 +73,7 @@ export const FILTERS = {
   reports: ['С жалобами', (x) => x.reports.length > 0],
   odd: ['Подозрительные ответы', (x) => Boolean(x.odd)],
   edited: ['Мои решения', (x) => x.history.length > 0],
-  out: ['Исключённые', (x) => x.st === 5],
+  out: ['Исключённые', (x) => x.off || x.st === 5],
   auto: ['Только автоматическая проверка', (x) => x.st <= 1],
   all: ['Все', () => true],
 };

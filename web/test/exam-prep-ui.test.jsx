@@ -4,18 +4,20 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'preact';
 import { configureData, getExamsIndex, getLessonFile } from '../src/lib/data.js';
+import { addDays, formatDay } from '../src/lib/date.js';
 import { createStorage } from '../src/lib/storage.js';
 import * as store from '../src/lib/store.js';
 import { allQuestions, gradeTest } from '../src/views/exams/model.js';
 import ExamTest from '../src/views/exams/ExamTest.jsx';
 import Errors from '../src/views/exams/prep/Errors.jsx';
 import ExamMap from '../src/views/exams/prep/Map.jsx';
+import { buildPlan, defaultPlan, planState } from '../src/views/exams/prep/plan.js';
 import { PrepCard } from '../src/views/exams/prep/PrepCard.jsx';
 import { diagnosticSize } from '../src/views/exams/prep/pick.js';
 import Plan from '../src/views/exams/prep/Plan.jsx';
 import Train from '../src/views/exams/prep/Train.jsx';
 import Tries from '../src/views/exams/prep/Tries.jsx';
-import { attemptList, events, prepState, record, recordAttempt, rowOf } from '../src/views/exams/prep/state.js';
+import { attemptList, events, prepState, record, recordAttempt, rowOf, savePlan, savedPlan } from '../src/views/exams/prep/state.js';
 
 vi.mock('../src/lib/speech.js', async () => {
   const { signal } = await import('@preact/signals');
@@ -66,6 +68,51 @@ describe('exam preparation pages', () => {
     await press('Подробный разбор');
     await until(() => /Навык:/.test(root.textContent));
     expect(prepState(exam).errors).toHaveLength(1);
+  });
+
+  it('a check of one skill is marked in the log, a check of a kind of task is not', async () => {
+    for (const [query, by] of [[{ skill: 'v.form.noun' }, true], [{ topic: 'b19-b22' }, false]]) {
+      await show(Train, { query: { mode: 'check', ...query } }, 'Не знаю');
+      await press('Не знаю');
+      await until(() => events('ct').filter((e) => e.kind === 'answer').length === (by ? 1 : 2));
+      expect(events('ct').filter((e) => e.kind === 'answer').map((e) => [e.mode, e.bySkill])).toContainEqual(['c', by]);
+    }
+  });
+
+  describe('the dialog of a day', () => {
+    const plan = { ...defaultPlan(), mix: 100, mode: 'intense', week: [30, 30, 30, 30, 30, 90, 0] };
+    /** Opens the day of the second variant: the first one may be too near to move. */
+    const openDay = async () => {
+      savePlan('ct', plan);
+      await show(Plan, {}, 'Дальше'); await press('Ещё две недели');
+      const day = buildPlan(exam, savedPlan('ct'), planState(exam, events('ct')), { length: 28 }).filter((d) => d.test)[1].date;
+      root.querySelector(`[aria-label="Изменить ${formatDay(day)}"]`).click();
+      await until(() => document.querySelector('[role=dialog], dialog'));
+      return day;
+    };
+    const moveTo = async (date) => { const el = document.querySelector('input[type=date]'); el.value = date; el.dispatchEvent(new Event('input', { bubbles: true })); await tick(40); };
+    const alert = () => document.querySelector('.prep-form [role=alert]')?.textContent ?? '';
+
+    it('says before the move that a variant gets lost', async () => {
+      const day = await openDay();
+      await moveTo(addDays(day, 1)); expect(alert()).toBe('');
+      await moveTo(addDays(day, 4)); expect(alert()).toContain(`Полный вариант ${formatDay(addDays(day, 7))} выпадет из плана.`);
+      await moveTo(addDays(day, 8)); expect(alert()).toContain(`Полный вариант ${formatDay(day)} выпадет`);
+      expect(savedPlan('ct').days).toEqual({});
+      await press('Перенести');
+      expect(savedPlan('ct').days).toMatchObject({ [day]: { off: true } });
+    });
+    it('asks once more when a shorter day takes the variant away', async () => {
+      const day = await openDay(), field = () => document.querySelector('.prep-form [role=combobox]');
+      const choose = async (v) => { field().click(); await tick(40); [...document.querySelectorAll('[role=option]')].find((o) => o.textContent.trim() === v).click(); await tick(40); };
+      await choose('15 мин');
+      expect(alert()).toContain(`Полный вариант ${formatDay(day)} выпадет`); expect(savedPlan('ct').days).toEqual({});
+      await press('Оставить как есть');
+      expect(alert()).toBe(''); expect(field().textContent).toContain('90 мин');
+      await choose('15 мин'); await press('Всё равно изменить');
+      expect(savedPlan('ct').days).toEqual({ [day]: { min: 15 } });
+      expect(document.querySelector('.prep-form')).toBeNull();
+    });
   });
 
   it('keys of the training never come from the full variants', async () => {

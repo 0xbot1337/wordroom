@@ -184,6 +184,19 @@ describe('forecast', () => {
     l.rows.push(...bad.rows);
     expect(run(l, tries)).toMatchObject({ points: before.points, lo: before.lo, hi: before.hi });
   });
+  it('a check of one weak skill does not pull the estimate down, a check of a kind of task counts', () => {
+    const l = learner('checks', () => 0.7), tries = [l.variant(9), l.variant(6)], before = run(l, tries), bad = learner('bad', () => 0);
+    for (let i = 0; i < 40; i++) bad.say(ROWS[9], NOW - 2 * DAY + i * 1000, 'c', `c${i}`);
+    const withRows = (rows) => forecastOf(exam, answersOf(read([...l.rows, ...rows])), tries, NOW);
+    const marked = bad.rows.map((r) => { const x = [...r]; x[10] |= 4; return x; });
+    expect(withRows(marked)).toMatchObject({ points: before.points, lo: before.lo, hi: before.hi });
+    expect(withRows(bad.rows).points).toBeLessThan(before.points); // also every row written before the mark existed
+  });
+  it('the mark of such a check is written beside the others and read back', () => {
+    const row = (o) => answerRow({ at: NOW, topic: 'a5', id: 'x', right: true, skills: ['g.article'], mode: 'c', ...o }), back = (o) => answersOf(read([row(o)]))[0];
+    expect(back({ bySkill: true, hint: true })).toMatchObject({ bySkill: true, hint: true, guess: false });
+    expect(back({ hint: true })).toMatchObject({ bySkill: false, hint: true }); expect(row({})[10]).toBe(0);
+  });
   it('counts the way to the goal', () => {
     expect(pointsFor(exam.variant.scale, 70)).toBe(50);
     const l = learner('goal', () => 0.5), f = run(l, [l.variant(9), l.variant(4)]);

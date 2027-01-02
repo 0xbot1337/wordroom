@@ -252,14 +252,14 @@ export function saveSet(theory, exam, topic, set, ok, total, now = Date.now()) {
 
 /**
  * One practice answer: a mistake enters the list, a right answer takes it out; right again AGAIN_DAYS later closes it
- * for good. Null when nothing changes, also for an answer older than the saved mark (an expired test submitted days
- * later). A mark from the future comes from a fast clock and must not block anything.
+ * for good. Null when nothing changes, also for a `late` answer, one saved long after it was given (an expired test
+ * submitted later), when the item has a mark already from that time on. An answer given now always counts: the mark may
+ * stand ahead of the clock after several answers in one minute or because of a fast clock on another device.
  */
-export function saveAnswer(theory, exam, topic, item, right, now = Date.now()) {
+export function saveAnswer(theory, exam, topic, item, right, now = Date.now(), late = false) {
   const saved = obj(examOf(theory, exam).wrong[topic])[item];
   const old = num(saved) ? saved : 0;
-  // Several answers in one minute move the mark ahead of the clock: for an answer given now the two conditions never hold together.
-  if (stamp(now) + 1 < Math.floor(Math.abs(old)) && Math.abs(old) <= stamp(Date.now()) + 1) return null;
+  if (late && Math.floor(Math.abs(old)) >= stamp(now)) return null;
   const again = right && old < 0 && Number.isInteger(old) && stamp(now) + old >= AGAIN_DAYS * 1440;
   if (right && old <= 0 && !again) return null;
   const at = Math.max(stamp(now), Math.floor(Math.abs(old)) + 1);

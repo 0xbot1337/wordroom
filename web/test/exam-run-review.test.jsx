@@ -212,6 +212,46 @@ describe('past attempts while a variant is running', () => {
   });
 });
 
+describe('a past random variant after the bank has changed', () => {
+  /** A release without the exam sets that hold these tasks. */
+  const release = (ids) => { const gone = new Set(ids); configureData({ base: BASE, fetch: async (u) => {
+    const r = await diskFetch(u); if (!r.ok) return r;
+    const f = await r.json(); if (!f.sets) return { ...r, json: async () => f };
+    return { ...r, json: async () => ({ ...f, sets: f.sets.map((s) => ({ ...s, items: s.items.filter((i) => !gone.has(`${f.id}:${i.id}`)) })).filter((s) => s.items.length).reverse() }) };
+  } }); };
+  const solve = async () => {
+    const run = { ...newRun(120), seed: 'kept', sections: randomTest(exam, await topicFiles(), 'kept').sections }, qs = allQuestions(run.sections);
+    writeRun(key('random'), { ...run, answers: mapOf(qs, good), time: mapOf(qs, () => 60) });
+    await open('random', 'Задание'); await press('Сдать'); await press('Сдать тест');
+    localStorage.removeItem(key('random'));
+    return { qs, a: attemptList('ct')[0] };
+  };
+
+  it('is put together from the ids of its tasks', async () => {
+    const { qs, a } = await solve();
+    expect(a.ids.flatMap(([, topic, , list]) => list.map((id) => `${topic}:${id}`))).toEqual(qs.map((q) => q.id));
+    expect(JSON.stringify(a.ids).length).toBeLessThan(2000);
+    release([]); // the same tasks in another order: the seed gives another variant now
+    expect(allQuestions(randomTest(exam, await topicFiles(), 'kept').sections).map((q) => q.id)).not.toEqual(qs.map((q) => q.id));
+    await open('random', 'Разбор ответов', { try: a.id });
+    expect(root.querySelector('.exm-result__title').textContent).toContain('62 из 62');
+    expect(root.textContent).not.toContain('больше нет в базе');
+  });
+  it('leaves out only the tasks that are gone and says how many', async () => {
+    const { qs, a } = await solve(), gone = [qs[0], qs.at(-1)];
+    release(gone.map((q) => q.id));
+    await open('random', 'Разбор ответов', { try: a.id });
+    expect(root.textContent).toContain('Заданий, которых больше нет в базе: 2.'); expect(root.textContent).toContain('Тогда вышло: 62 из 62');
+    expect(root.textContent).toContain('38 из 38');
+  });
+  it('an attempt without ids is still made from its seed', async () => {
+    const id = await pastRandom('old');
+    await open('random', 'Разбор ответов', { try: id });
+    release([]);
+    await open('random', 'Разбор больше не собрать', { try: id });
+  });
+});
+
 describe('what is said after a variant', () => {
   it('an unfinished variant counts as training, and both pages say so (ui3, ui4)', async () => {
     await solved('test-3');
@@ -307,6 +347,29 @@ describe('an expired variant submitted days later', () => {
     await press('Показать результат');
     expect(readRun(key('test-2')).doneAt).toBeLessThan(now - 2 * DAY);
     expect(mistakes(store.theory.value, 'ct', q.topic)).toEqual([]);
+  });
+
+  it('does not win over answers given in the minute in which it is submitted', async () => {
+    const q = allQuestions((await fileOf('test-2')).sections)[0], id = `test:test-2:${q.id}`;
+    vi.spyOn(Date, 'now').mockReturnValue(Math.floor(Date.now() / MIN) * MIN + 1000); // one minute for everything
+    for (const right of [false, false, true]) store.updateTheory((t) => saveAnswer(t, 'ct', q.topic, id, right));
+    expect(mistakes(store.theory.value, 'ct', q.topic)).toEqual([]);
+    const run = { ...newRun(120, Date.now() - 125 * MIN), answers: { [q.id]: bad(q) } };
+    vi.restoreAllMocks();
+    writeRun(key('test-2'), run);
+    await open('test-2', 'Время теста вышло');
+    await press('Показать результат');
+    expect(readRun(key('test-2')).doneAt).toBeLessThan(Date.now());
+    expect(mistakes(store.theory.value, 'ct', q.topic)).toEqual([]);
+  });
+
+  it('a live answer always counts, a late one only when it is the newer one', () => {
+    const now = Date.now(), on = (t, right, ...o) => ({ ...t, ...saveAnswer(t, 'ct', 'a5', 'q', right, ...o) }), open = (t) => mistakes(t, 'ct', 'a5').length;
+    let t = {};
+    for (let i = 0; i < 9; i++) { t = on(t, i % 2 > 0, now); expect(open(t)).toBe(i % 2 ? 0 : 1); } // all in one minute
+    expect(saveAnswer(t, 'ct', 'a5', 'q', true, now - MIN, true)).toBeNull();
+    expect(saveAnswer(t, 'ct', 'a5', 'q', true, now, true)).toBeNull();
+    expect(open(on(t, true, now + 20 * MIN, true))).toBe(0);
   });
 
   it('a mark from a fast clock can still be corrected (ui6)', () => {

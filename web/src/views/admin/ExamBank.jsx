@@ -39,6 +39,7 @@ function Task({ x, send }) {
   return (
     <div class="panel desk">
       <strong>{x.group} · {x.id} · {STATUS[x.st]}</strong>
+      {(x.off || x.hidden) && <p>Сейчас скрыто на сайте</p>}
       {x.passage && <details><summary>Текст к заданию</summary><p>{x.passage}</p></details>}
       <p lang="en">{it.q ?? it.parts?.map((p, i) => `[${i + 1}] ${p}`).join(' ')}</p>
       {it.options && <ol lang="en">{it.options.map((o, i) => <li key={i}>{o}{i === it.answer ? ' (верный)' : ''}{it.whyNot?.[i] && <small lang="ru"> {bare(it.whyNot[i])}</small>}</li>)}</ol>}
@@ -63,7 +64,7 @@ function Task({ x, send }) {
         {edit ? <><button disabled={busy || !Object.keys(patch).length} onClick={() => act('edit', patch)}>Сохранить правку</button><button onClick={() => setEdit(false)}>Отмена</button></>
           : <button onClick={() => { setForm(formOf(it)); setSeen(last); setError(''); setEdit(true); }}>Изменить</button>}
         {!edit && <><button disabled={busy || x.st === 4} onClick={() => act('approve')}>Одобрить</button>
-          {x.st === 5 ? <button disabled={busy || x.hidden} onClick={() => act('restore')}>Вернуть</button> : <button disabled={busy} onClick={() => act('exclude')}>Исключить</button>}
+          {x.off || x.st === 5 ? <button disabled={busy || x.hidden} onClick={() => act('restore')}>Вернуть</button> : <button disabled={busy} onClick={() => act('exclude')}>Исключить</button>}
           <button disabled={busy || x.st === 3} onClick={() => act('recheck')}>На повторную проверку</button></>}
       </div>
       {x.test && <p><small>Это задание полного варианта. Если его исключить, в варианте станет на одно задание меньше, поэтому лучше исправить.</small></p>}

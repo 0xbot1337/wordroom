@@ -46,8 +46,8 @@ export function record(exam, rows) {
   savePrep(set, drop);
 }
 /** One answered question: `q` as the exam pages hold it, `topic` and `id` as in «Мои ошибки». */
-export const rowOf = ({ q, topic, id = q.id, value, right, blank = false, confidence = 0, guess = false, hint = false, seconds = 0, mode, at }) => answerRow({
-  at, topic, id, right, blank, skills: q.item.sk ?? [], level: q.item.level, confidence, guess, hint, seconds, mode,
+export const rowOf = ({ q, topic, id = q.id, value, right, blank = false, confidence = 0, guess = false, hint = false, bySkill = false, seconds = 0, mode, at }) => answerRow({
+  at, topic, id, right, blank, skills: q.item.sk ?? [], level: q.item.level, confidence, guess, hint, bySkill, seconds, mode,
   chosen: typeof value === 'string' || Number.isInteger(value) ? value : null, options: (q.item.options ?? q.item.parts)?.length ?? 0, version: q.item.v ?? '',
 });
 export const recordAnswer = (exam, answer) => record(exam, [rowOf(answer)]);

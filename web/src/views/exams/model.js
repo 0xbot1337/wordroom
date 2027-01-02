@@ -170,6 +170,8 @@ export function mixQuestions(sets, { size = MIX_SIZE, rng = Math.random } = {}) 
 export const examSets = (sets) => (sets ?? []).filter((s) => s.exam);
 export const ownSets = (sets) => (sets ?? []).filter((s) => !s.exam);
 
+/** Letter and first number of the tasks of a row: «A1–A4». */
+const CODE_OF = /^([A-ZА-Я])(\d+)/;
 /** Repeatable random numbers 0…1 from a text seed. */
 export function seeded(seed) {
   let h = 1779033703;
@@ -204,13 +206,30 @@ export function randomTest(exam, topics, seed) {
     } else {
       items = shuffle(sets, rng).slice(0, row.count).map((s) => s.items[Math.floor(rng() * s.items.length)]);
     }
-    const [, letterOf, first] = /^([A-ZА-Я])(\d+)/.exec(row.tasks) ?? [null, '', '1'];
+    const [, letterOf, first] = CODE_OF.exec(row.tasks) ?? [null, '', '1'];
     sections.push({
       title: row.tasks, topic: row.topic, instruction: from.instruction, passages: from.passages ?? {},
       items: items.map((item, i) => ({ ...item, id: `${row.topic}:${item.id}`, no: `${letterOf}${Number(first) + i}`, points: row.points })),
     });
   }
   return { ...RANDOM, minutes: exam.variant.minutes, scale: exam.variant.scale, sections };
+}
+/** The tasks of a random variant, to put it together again: [[title, topic, points, [ids in the bank]]…]. */
+export const idsOf = (sections) => sections.map((s) => [s.title, s.topic, s.items[0]?.points ?? 1, s.items.map((i) => i.id.slice(s.topic.length + 1))]);
+/** The same variant from today's bank: { test, missing }, `missing` counts the tasks the bank does not have any more. */
+export function testFromIds(exam, topics, ids) {
+  let missing = 0;
+  const sections = ids.map(([title, topic, points, list]) => {
+    const bank = new Map((topics.find((t) => t.id === topic)?.sets ?? []).flatMap((set) => set.items.map((item) => [item.id, { item, set }])));
+    const found = list.map((id, i) => ({ ...bank.get(id), i })).filter((x) => x.item);
+    missing += list.length - found.length;
+    const [, letterOf, first] = CODE_OF.exec(title) ?? [null, '', '1'];
+    return {
+      title, topic, instruction: found[0]?.set.instruction, passages: Object.assign({}, ...found.map((x) => x.set.passages)),
+      items: found.map(({ item, i }) => ({ ...item, id: `${topic}:${item.id}`, no: `${letterOf}${Number(first) + i}`, points })),
+    };
+  }).filter((s) => s.items.length);
+  return { test: { ...RANDOM, minutes: exam.variant.minutes, scale: exam.variant.scale, sections }, missing };
 }
 /** A random variant needs its settings and every task of the exam in the bank. */
 export const hasVariant = (exam) => Boolean(exam?.variant) && exam.structure.every((r) => exam.topics.find((t) => t.id === r.topic)?.sets?.some((s) => s.exam));

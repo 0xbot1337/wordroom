@@ -72,6 +72,17 @@ describe('owner\'s panel', () => {
     await wait(() => button('Исключить', card('X')).click());
     await wait(() => expect(edits.at(-1)).toMatchObject({ item: 'X', action: 'exclude' }));
   });
+  it('a task excluded and then sent to a second check says that it is hidden and can be returned', async () => {
+    store({ item: 'X', action: 'exclude' }); store({ item: 'X', action: 'recheck' });
+    await openAll();
+    expect(card('X').textContent).toContain('Требует редакторской проверки');
+    expect(card('X').textContent).toContain('Сейчас скрыто на сайте'); expect(card('Y').textContent).not.toContain('Сейчас скрыто');
+    expect(button('Исключённые').textContent).toBe('Исключённые: 1');
+    button('Вернуть', card('X')).click();
+    await wait(() => expect(edits.at(-1)).toMatchObject({ item: 'X', action: 'restore' }));
+    await wait(() => expect(card('X').textContent).not.toContain('Сейчас скрыто'));
+    expect(button('Исключить', card('X'))).toBeTruthy();
+  });
   it('a remark on the text before the edit is marked so', async () => {
     edits = [{ id: '7', grp: 'a5', item: 'X', action: 'edit', patch: { q: 'New X' }, base: { q: 'Q X' }, version: 'v1', created_at: '2027-01-01', undone_at: null, reason: '' }];
     reports = [['старая', 'v1'], ['новая', mergeEdit(item('X'), { p: { q: 'New X' }, b: { q: 'Q X' } }).item.v]].map(([message, version], id) => ({ id, grp: 'a5', item: 'X', category: 'key', message, version, created_at: '2027-01-01' }));

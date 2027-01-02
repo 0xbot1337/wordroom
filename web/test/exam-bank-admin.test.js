@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEdits, mergeEdit } from '../src/lib/exam-edits.js';
-import { formOf, inForce, joinBank, patchOf, seenOf, suspicion } from '../src/views/admin/exam-bank.js';
+import { FILTERS, formOf, inForce, joinBank, patchOf, seenOf, suspicion } from '../src/views/admin/exam-bank.js';
 import { findDupes, rowsOf } from '../src/views/admin/exam-dupes.js';
 
 const item = { id: 'x1', type: 'choice', q: 'I ___ tea.', options: ['likes', 'like', 'liking'], answer: 1, why: 'Форма без -s.', level: 'easy', v: 'v1', st: 2 };
@@ -81,6 +81,14 @@ describe('queue of moderation', () => {
     // A later edit of the explanation leaves the answers where they were.
     const why = row({ id: 9, action: 'edit', patch: { answer: 0, why: 'Мой текст.' }, base: { answer: 1, why: item.why } });
     expect(one([why, fix(7)], [stat('v1', 60, 5), stat(own, 20, 18)]).stat).toMatchObject({ n: 20 });
+  });
+  it('an excluded task sent to a second check is still hidden, and the panel knows it', () => {
+    const one = (edits) => joinBank(rows, { queue: [], reports: [], edits })[0], out = FILTERS.out[1];
+    const both = one([row({ id: 2, action: 'recheck' }), row({ id: 1, action: 'exclude' })]);
+    expect(both).toMatchObject({ st: 3, off: true }); expect(out(both)).toBe(true); expect(FILTERS.todo[1](both)).toBe(true);
+    for (const edits of [[], [row({ action: 'recheck' })], [row({ id: 3, action: 'restore' }), row({ id: 2, action: 'recheck' }), row({ id: 1, action: 'exclude' })], [row({ id: 2, action: 'recheck' }), row({ id: 1, action: 'exclude', undone_at: 'x' })]]) {
+      const x = one(edits); expect(x.off).toBe(false); expect(out(x)).toBe(false);
+    }
   });
   it('an undo changes what the editor has seen', () => {
     expect(seenOf([])).toBeNull();

@@ -59,7 +59,7 @@ function Round({ exam, want, again }) {
     return <div class="page"><EmptyState icon={Dumbbell} title={want.mode === 'due' ? 'Повторять пока нечего' : 'Подходящих заданий нет'} text={want.mode === 'due' ? 'Ошибки появятся здесь сами, как только ты их сделаешь.' : want.mode === 'weak' && !weak.length ? 'Слабые темы станут видны после диагностики.' : 'Убери ограничение по трудности или добавь виды заданий.'} action={<Button href={want.mode === 'weak' && !weak.length ? trainHref(exam, { mode: 'diag' }) : back}>{want.mode === 'weak' && !weak.length ? 'Пройти диагностику' : 'К плану'}</Button>} /></div>;
   }
   const run = JSON.stringify([want, questions.length]);
-  const drill = { questions, mode: LOG[want.mode], title: TITLE[want.mode], home: `/exams/${exam.id}/plan`, Summary: (p) => <Summary exam={exam} want={want} before={before} {...p} /> };
+  const drill = { questions, mode: LOG[want.mode], bySkill: want.mode === 'check' && want.skills.length > 0, title: TITLE[want.mode], home: `/exams/${exam.id}/plan`, Summary: (p) => <Summary exam={exam} want={want} before={before} {...p} /> };
   return <div class="page page--wide exm-page exm-page--run"><PracticeRun exam={exam} topic={{ id: 'train', sets: [] }} run={run} drill={drill} onRestart={again} /></div>;
 }
 

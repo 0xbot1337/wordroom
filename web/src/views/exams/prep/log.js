@@ -5,6 +5,7 @@
 // into it, so two devices never overwrite each other; the tabs of one browser tell each other every change (lib/store.js).
 // Rows:
 //   [s, topic, item, right 1|0|-1 (left blank), skills «a,b», level 0–4, confidence 0–5, seconds, chosen, mode, flags, options, version]
+//     flags: 1 a hint was open, 2 «Я угадал», 4 the tasks of the round were picked by a skill (older rows do not say it)
 //   ['m', s, topic, item, reason]     what the learner says about an own mistake
 // s: seconds since 2026. Items of full variants are «test:<test>:<item>» as in progress.js.
 const EPOCH = Date.UTC(2026, 0, 1);
@@ -23,15 +24,15 @@ export const CONFIDENCE = [null, 'Не знаю', 'Угадываю', 'Сомн�
 export const REASONS = {
   rule: 'Не знал правило', words: 'Перепутал слова', text: 'Не понял текст', care: 'По невнимательности', guess: 'Угадал', typo: 'Опечатка',
 };
-const HINT = 1, GUESS = 2;
+const HINT = 1, GUESS = 2, BY_SKILL = 4;
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const sec = (ms) => Math.max(1, Math.round((ms - EPOCH) / 1000));
 const ms = (s) => EPOCH + s * 1000;
 const clip = (v) => (typeof v === 'string' ? v.slice(0, 48) : Number.isInteger(v) ? v : null);
 
-export function answerRow({ at = Date.now(), topic, id, right, blank = false, skills = [], level, confidence = 0, seconds = 0, chosen = null, mode = 'p', hint = false, guess = false, options = 0, version = '' }) {
-  return [sec(at), topic, id, blank ? -1 : right ? 1 : 0, skills.slice(0, 3).join(','), LEVEL[level] ?? 0, confidence, Math.min(1800, Math.max(0, Math.round(seconds))), clip(chosen), mode, (hint ? HINT : 0) | (guess ? GUESS : 0), options, version];
+export function answerRow({ at = Date.now(), topic, id, right, blank = false, skills = [], level, confidence = 0, seconds = 0, chosen = null, mode = 'p', hint = false, guess = false, bySkill = false, options = 0, version = '' }) {
+  return [sec(at), topic, id, blank ? -1 : right ? 1 : 0, skills.slice(0, 3).join(','), LEVEL[level] ?? 0, confidence, Math.min(1800, Math.max(0, Math.round(seconds))), clip(chosen), mode, (hint ? HINT : 0) | (guess ? GUESS : 0) | (bySkill ? BY_SKILL : 0), options, version];
 }
 export const markRow = ({ at = Date.now(), topic, id, reason }) => ['m', sec(at), topic, id, reason];
 
@@ -43,7 +44,7 @@ function decode(r) {
   if (!isAnswer(r)) return null;
   return {
     kind: 'answer', at: ms(r[0]), topic: r[1], id: r[2], right: r[3] === 1, blank: r[3] === -1, skills: r[4] ? r[4].split(',') : [], level: r[5] || 2,
-    confidence: r[6] || 0, seconds: r[7] || 0, chosen: r[8] ?? null, mode: r[9], hint: Boolean(r[10] & HINT), guess: Boolean(r[10] & GUESS), options: r[11] || 0, version: r[12] ?? '',
+    confidence: r[6] || 0, seconds: r[7] || 0, chosen: r[8] ?? null, mode: r[9], hint: Boolean(r[10] & HINT), guess: Boolean(r[10] & GUESS), bySkill: Boolean(r[10] & BY_SKILL), options: r[11] || 0, version: r[12] ?? '',
   };
 }
 
@@ -98,9 +99,9 @@ export function joinRows(a, b) {
 }
 
 // ---------------------------------------------------------------- attempts at full variants
-/** «prep:<exam>:try:<id>»: one attempt with every answer, to look at it again and to compare. */
-export function attemptValue({ test, title, seed = null, at, minutes, allowed, points, max, scaled, strict, auto, tasks, rows, seen, version = '' }) {
-  return { v: 1, test, title, seed, at, minutes, allowed, points, max, scaled, strict: Boolean(strict), auto: Boolean(auto), tasks, rows, seen, version };
+/** «prep:<exam>:try:<id>»: one attempt with every answer, to look at it again and to compare. `ids`: the tasks of a random variant (model.js idsOf). */
+export function attemptValue({ test, title, seed = null, ids = null, at, minutes, allowed, points, max, scaled, strict, auto, tasks, rows, seen, version = '' }) {
+  return { v: 1, test, title, seed, ...(ids ? { ids } : {}), at, minutes, allowed, points, max, scaled, strict: Boolean(strict), auto: Boolean(auto), tasks, rows, seen, version };
 }
 /** A row of a variant that was given up. `blind`: no answer or a click without reading. */
 export const unfinishedRow = (row, blind) => row.map((x, i) => (i === 9 ? 'u' : i === 3 && blind ? -1 : x));

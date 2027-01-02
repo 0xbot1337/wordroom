@@ -195,7 +195,7 @@ export function PracticeRun({ exam, topic, run, onRestart, drill = null }) {
     setAsking(false);
     setSt((s) => ({ ...s, answers: { ...s.answers, [qk]: value }, marks: { ...s.marks, [qk]: right }, sure: { ...s.sure, [qk]: confidence } }));
     updateTheory((t) => saveAnswer(t, exam.id, home_.id, q.id, right));
-    if (q.item.sk) recordAnswer(exam.id, { q, topic: home_.id, value, right, confidence, hint, seconds: (Date.now() - shown.current) / 1000, mode: drill?.mode ?? MODE[run] ?? 'p' });
+    if (q.item.sk) recordAnswer(exam.id, { q, topic: home_.id, value, right, confidence, hint, seconds: (Date.now() - shown.current) / 1000, mode: drill?.mode ?? MODE[run] ?? 'p', bySkill: Boolean(drill?.bySkill) });
   };
   const asks = Boolean(q?.item.sk) && asksConfidence();
   const change = (value) => {
