@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { api } from '../../lib/api.js';
 import { fetchData, getExamsIndex } from '../../lib/data.js';
 import { forgetEdits } from '../../lib/exam-edits.js';
-import { CATEGORY, FILTERS, STATUS, formOf, joinBank, patchOf, share, textFor } from './exam-bank.js';
+import { CATEGORY, FILTERS, STATUS, formOf, joinBank, patchOf, seenOf, share, textFor } from './exam-bank.js';
 import { KINDS, findDupes, rowsOf } from './exam-dupes.js';
 
 const PAGE = 20, EXAM = 'ct';
@@ -25,11 +25,13 @@ function Odd({ x }) {
 }
 
 function Task({ x, send }) {
-  const [edit, setEdit] = useState(false), [form, setForm] = useState(null), [reason, setReason] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
+  // `seen`: the history at the moment the form was opened. The form holds the text of that moment, so a reload must not change it.
+  const [edit, setEdit] = useState(false), [seen, setSeen] = useState(null), [form, setForm] = useState(null), [reason, setReason] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('');
   const it = x.item, set = (k) => (e) => setForm({ ...form, [k]: e.currentTarget.value });
+  const last = seenOf(x.history);
   const act = async (action, patch = null) => {
     setBusy(true); setError('');
-    const bad = await send({ exam: EXAM, group: x.group, item: x.id, action, patch, source: action === 'edit' ? x.published : null, version: x.published.v ?? '', reason, expect: x.history[0] ? String(x.history[0].id) : null });
+    const bad = await send({ exam: EXAM, group: x.group, item: x.id, action, patch, source: action === 'edit' ? x.published : null, version: x.published.v ?? '', reason, expect: action === 'edit' ? seen : last });
     setBusy(false); setError(bad); if (!bad) { setEdit(false); setReason(''); }
   };
   // The patch is counted from the published text, so that an earlier edit stays in it.
@@ -45,7 +47,7 @@ function Task({ x, send }) {
       {x.note && <p><small>Причина скрытия: {x.note}</small></p>}
       {x.conflict?.length > 0 && <p role="alert">После твоего решения задание изменилось в новой версии сайта ({x.conflict.join(', ')}). Решение к этим полям не применяется, сверь и сохрани заново.</p>}
       <Odd x={x} />
-      {x.reports.map((r) => <p key={r.id}>Жалоба от {when(r.created_at)}: <strong>{r.message}</strong>{r.version && r.version !== x.published.v ? ' (о прежней версии)' : ''}</p>)}
+      {x.reports.map((r) => <p key={r.id}>Жалоба от {when(r.created_at)}: <strong>{r.message}</strong>{r.version && r.version !== it.v ? ' (о прежней версии)' : ''}</p>)}
       {edit && <>
         {it.q != null && <label>Предложение<textarea rows={2} value={form.q} onInput={set('q')} /></label>}
         {it.type === 'choice' && <><label>Варианты, каждый с новой строки<textarea rows={4} value={form.options} onInput={set('options')} /></label><label>Номер верного варианта<input type="number" min="1" max="6" value={form.answer} onInput={set('answer')} /></label><label>Почему не подходят: строка на каждый вариант, у верного пустая<textarea rows={4} value={form.whyNot} onInput={set('whyNot')} /></label></>}
@@ -59,7 +61,7 @@ function Task({ x, send }) {
       {error && <p role="alert">{error}</p>}
       <div class="desk-row">
         {edit ? <><button disabled={busy || !Object.keys(patch).length} onClick={() => act('edit', patch)}>Сохранить правку</button><button onClick={() => setEdit(false)}>Отмена</button></>
-          : <button onClick={() => { setForm(formOf(it)); setEdit(true); }}>Изменить</button>}
+          : <button onClick={() => { setForm(formOf(it)); setSeen(last); setError(''); setEdit(true); }}>Изменить</button>}
         {!edit && <><button disabled={busy || x.st === 4} onClick={() => act('approve')}>Одобрить</button>
           {x.st === 5 ? <button disabled={busy || x.hidden} onClick={() => act('restore')}>Вернуть</button> : <button disabled={busy} onClick={() => act('exclude')}>Исключить</button>}
           <button disabled={busy || x.st === 3} onClick={() => act('recheck')}>На повторную проверку</button></>}
@@ -69,7 +71,7 @@ function Task({ x, send }) {
         {x.history.map((e) => <div key={e.id}>
           <p>{ACTION[e.action]} · {when(e.created_at)}{e.undone_at ? ' · отменено' : ''}{e.reason ? `. ${e.reason}` : ''}</p>
           {e.patch && Object.entries(e.patch).map(([k, v]) => <p key={k}><small>{k}: <del>{JSON.stringify(e.base?.[k] ?? null)}</del> <ins>{JSON.stringify(v)}</ins></small></p>)}
-          {!e.undone_at && <button disabled={busy} onClick={async () => { setBusy(true); setError(await send({ undo: String(e.id) })); setBusy(false); }}>Отменить это решение</button>}
+          {!e.undone_at && !edit && <button disabled={busy} onClick={async () => { setBusy(true); setError(await send({ undo: String(e.id) })); setBusy(false); }}>Отменить это решение</button>}
         </div>)}
       </details>}
     </div>
@@ -105,7 +107,7 @@ export default function ExamBank({ fail }) {
   const bank = useMemo(() => (files && data ? joinBank(rows, data, stats) : null), [rows, files, data, stats]);
   const send = async (body) => {
     try { await api.post(`/api/admin/exam-bank/${body.undo ? 'undo' : 'edits'}`, body.undo ? { id: body.undo } : body); forgetEdits(); await load(); return ''; }
-    catch (err) { if ([401, 403].includes(err.status)) fail(err); if (err.status === 409) load(); return err.message; }
+    catch (err) { if ([401, 403].includes(err.status)) fail(err); if (err.status === 409) { load(); if (body.action === 'edit') return 'Задание уже изменили в другом окне. Нажми «Отмена» и открой правку заново.'; } return err.message; }
   };
   if (loadError) return <p role="alert">{loadError}</p>;
   if (!bank) return <p>Загрузка…</p>;

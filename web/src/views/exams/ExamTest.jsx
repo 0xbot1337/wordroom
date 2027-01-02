@@ -1,6 +1,6 @@
 // «/exams/:exam/test/:test»: a full test on time. Intro → run (kept on this device, see run.js) → result and
 // the review of every answer (?view=result). Gloss, hints and translations are off while the test runs.
-// «…/test/random» puts a new test together from the bank at every start; the run keeps its seed.
+// «…/test/random» puts a new test together from the bank at every start; the run keeps its tasks.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { ArrowLeft, ArrowRight, Flag, LayoutGrid, Play, RotateCcw, Timer as TimerIcon, TriangleAlert, X } from 'lucide-preact';
 import { Button, Card, ConfirmDialog, Dialog, IconButton, Segmented, cx } from '../../components/index.js';
@@ -104,11 +104,10 @@ function Expired({ test, run, onSubmit, onRestart }) {
 // ---------------------------------------------------------------- the running test
 const NEAR = [1, 5, 10]; // minutes left that a screen reader announces
 
-/** Only this small part redraws every second. */
-function Clock({ run, onEnd }) {
+/** Only this small part redraws every second. `since`: ref of <Runner>, when the time of the open question was last saved. */
+function Clock({ run, since, onEnd }) {
   const [now, setNow] = useState(() => Date.now());
   useInterval(() => setNow(Date.now()), 500);
-  const [opened] = useState(() => ({ at: Date.now(), spent: run.free ? spentOf(run) : 0 }));
   const left = timeLeft(run, now);
   const over = left <= 0;
   useEffect(() => { if (over) onEnd(); }, [over]);
@@ -117,7 +116,7 @@ function Clock({ run, onEnd }) {
   return (
     <span class={cx('exm-clock', left <= 5 * 60_000 && 'is-low')}>
       <TimerIcon aria-hidden="true" />
-      <span role="timer" aria-label={run.free ? 'Прошло времени' : 'Осталось времени'}>{formatTimer(run.free ? opened.spent + now - opened.at : left)}</span>
+      <span role="timer" aria-label={run.free ? 'Прошло времени' : 'Осталось времени'}>{formatTimer(run.free ? spentOf(run) + unsaved(since.current, now) : left)}</span>
       <span class="visually-hidden" role="status">{near && !over ? `Осталось меньше ${near === 1 ? 'минуты' : `${near} минут`}` : ''}</span>
     </span>
   );
@@ -164,9 +163,11 @@ function Navigator({ questions, run, at, onPick }) {
   );
 }
 
+/** Time of the open question since `from`, in ms; after a quarter of an hour nobody is reading it. */
+const unsaved = (from, now = Date.now()) => Math.min(900_000, Math.max(0, now - from));
 const listOf = (qs) => `${qs.slice(0, 12).map((q) => q.no).join(', ')}${qs.length > 12 ? ' и другие' : ''}`;
 
-function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
+function Runner({ exam, test, run, kept, note, onChange, onSubmit, onDrop }) {
   useSessionMode(true);
   const questions = useMemo(() => allQuestions(test.sections), [test]);
   const at = Math.min(run.at, questions.length - 1);
@@ -183,7 +184,7 @@ function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
   const flagged = questions.filter((x) => run.flags.includes(x.id));
   // Seconds of the open question; a hidden tab does not count.
   const since = useRef(Date.now());
-  const timed = (r) => { const s = document.hidden ? 0 : Math.min(900, (Date.now() - since.current) / 1000); since.current = Date.now(); return { ...r.time, [q.id]: Math.round(((r.time?.[q.id] ?? 0) + s) * 10) / 10 }; };
+  const timed = (r) => { const s = document.hidden ? 0 : unsaved(since.current) / 1000; since.current = Date.now(); return { ...r.time, [q.id]: Math.round(((r.time?.[q.id] ?? 0) + s) * 10) / 10 }; };
 
   const go = (i) => { if (i >= 0 && i < questions.length && i !== at) onChange((r) => ({ at: i, time: timed(r) })); };
   const next = () => { if (last) setAsking('submit'); else go(at + 1); };
@@ -197,12 +198,15 @@ function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
   const tick = useRef(null);
   tick.current = () => onChange((r) => ({ time: timed(r) }));
   useInterval(() => { if (!document.hidden && !asking) tick.current(); }, 20_000);
-  useEffect(() => { const hide = () => { if (document.hidden) { const s = since.current; onChange((r) => ({ time: { ...r.time, [q.id]: Math.round(((r.time?.[q.id] ?? 0) + Math.min(900, (Date.now() - s) / 1000)) * 10) / 10 } })); } since.current = Date.now(); }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide); }, [q.id]);
+  useEffect(() => { const hide = () => { if (document.hidden) { const s = since.current; onChange((r) => ({ time: { ...r.time, [q.id]: Math.round(((r.time?.[q.id] ?? 0) + unsaved(s) / 1000) * 10) / 10 } })); } since.current = Date.now(); }; document.addEventListener('visibilitychange', hide); return () => document.removeEventListener('visibilitychange', hide); }, [q.id]);
   const flag = () => onChange((r) => ({ flags: r.flags.includes(q.id) ? r.flags.filter((id) => id !== q.id) : [...r.flags, q.id] }));
 
   useEffect(() => registerCloseRequest(() => setAsking('leave')), []);
   const keys = { Escape: () => setAsking('leave'), Enter: next, ArrowLeft: () => go(at - 1), ArrowRight: () => go(at + 1) };
-  if (!needsSubmit(q.item)) (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => answer(i); });
+  // While «Насколько уверен?» is shown its digits work, not the ones of the options: the answer changes by a click.
+  const asks = hasPrep(exam) && asksConfidence() && isAnswered(q.item, value);
+  if (asks) for (let i = 1; i <= 5; i++) keys[String(i)] = () => sure(i);
+  else if (!needsSubmit(q.item)) (q.item.options ?? q.item.parts).forEach((_, i) => { keys[String(i + 1)] = () => answer(i); });
   useHotkeys(keys, { enabled: !asking });
 
   const showQuestion = () => {
@@ -223,13 +227,14 @@ function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
     <div class="session exm-run" ref={root}>
       <div class="session__bar exm-bar">
         <IconButton icon={X} label="Выйти из теста" onClick={() => setAsking('leave')} />
-        <Clock run={run} onEnd={() => onSubmit(true)} />
+        <Clock run={run} since={since} onEnd={() => onSubmit(true)} />
         <span class="exm-bar__count"><span class="exm-bar__word">Ответы: </span>{questions.length - blank.length}<span aria-hidden="true">/</span><span class="visually-hidden"> из </span>{questions.length}</span>
         <IconButton icon={LayoutGrid} label="Бланк ответов" variant={nav ? 'soft' : 'ghost'} aria-expanded={nav} aria-controls={nav ? 'exm-nav' : undefined} onClick={() => setNav(!nav)} />
         <Button variant={blank.length ? 'secondary' : 'primary'} onClick={() => setAsking('submit')}>Сдать</Button>
       </div>
       <div class="exm-run__top">
         {!kept && <p class="exm-warning" role="alert"><TriangleAlert aria-hidden="true" /> Браузер не даёт сохранить ответы. Не закрывай и не обновляй страницу до сдачи.</p>}
+        {note && <p class="exm-warning" role="status">{note}</p>}
         {nav && <Navigator questions={questions} run={run} at={at} onPick={pick} />}
         <Beside q={q} gloss={false} open={textOpen} onToggle={setTextOpen}>
           <div class="exm-head" tabIndex={-1} data-question="">
@@ -237,7 +242,7 @@ function Runner({ exam, test, run, kept, onChange, onSubmit, onDrop }) {
             <span class="muted">{pointsLabel(pointsOf(q.item))}</span>
           </div>
           <Question key={q.id} q={q} value={value} onChange={answer} onSubmit={next} gloss={false} inputRef={input} />
-          {hasPrep(exam) && asksConfidence() && isAnswered(q.item, value) && <Confidence value={run.sure?.[q.id] ?? 0} onPick={sure} label="Насколько уверен? Можно не отвечать" />}
+          {asks && <Confidence value={run.sure?.[q.id] ?? 0} onPick={sure} label="Насколько уверен? Можно не отвечать" digits={q.item.type !== 'write'} />}
         </Beside>
       </div>
       <div class="session__actions exm-actions exm-actions--test">
@@ -317,7 +322,7 @@ function Result({ exam, test, run }) {
           <div><dt>Время</dt><dd>{minutes} мин{run.free ? ', без лимита' : ` из ${test.minutes}`}</dd></div>
         </dl>
         {g.scaled != null && <p class="muted">Балл пересчитан приблизительно. На настоящем экзамене шкала может отличаться.</p>}
-        {hasPrep(exam) && !isWhole(allQuestions(test.sections).map((q) => [isAnswered(q.item, run.answers[q.id]) ? 1 : -1, run.time?.[q.id] ?? 0])) && <p>Вариант решён не до конца, поэтому в прогноз он не войдёт. Ошибки всё равно останутся в повторении.</p>}
+        {hasPrep(exam) && !isWhole(allQuestions(test.sections).map((q) => [isAnswered(q.item, run.answers[q.id]) ? 1 : -1, run.time?.[q.id] ?? 0])) && <p>Вариант решён не до конца или слишком быстро, поэтому полным он не считается. Ответы, на которые ушло хотя бы {QUICK} секунд, учтутся в прогнозе как тренировка, с меньшим весом, а ошибки в них останутся в повторении.</p>}
         {overSure > 0 && <p>Уверенных, но неверных ответов: {overSure}. Разбери их первыми.</p>}
         <div class="exm-buttons">
           {hasPrep(exam) ? <Button href={href(`/exams/${exam.id}/map`)}>Прогноз и карта</Button> : <Button href={href(`/exams/${exam.id}`)}>К экзамену</Button>}
@@ -416,7 +421,9 @@ function TestPage({ exam, test: fixed, topics, view, tryId, back }) {
   const path = `/exams/${exam.id}/test/${id}`;
   const [run, setRun] = useState(() => readRun(key));
   const [seed] = useState(oneSeed); // for the page before the start
-  const test = useMemo(() => fixed ?? randomTest(exam, topics, run?.seed ?? seed), [fixed, topics, run?.seed, seed]);
+  // The bank may change while a variant is being solved, so its tasks come from the run. Older runs have only the seed.
+  const testOf = (r) => fixed ?? { ...randomTest(exam, topics, r?.seed ?? seed), ...(r?.sections ? { sections: r.sections } : {}) };
+  const test = useMemo(() => testOf(run), [fixed, topics, run?.sections, run?.seed, seed]);
   const [kept, setKept] = useState(true);
   // Time that ran out while the page was closed is a question to the learner; in an open test it submits.
   const [stale, setStale] = useState(() => runState(run) === 'expired');
@@ -426,14 +433,21 @@ function TestPage({ exam, test: fixed, topics, view, tryId, back }) {
 
   // The same test in another tab: keep one version of the answers.
   useEffect(() => {
-    const sync = (e) => { if (e.key === key) show(readRun(key)); };
+    const sync = (e) => {
+      if (e.key !== key) return;
+      const next = readRun(key);
+      show(next);
+      setStale((s) => s && runState(next) === 'expired'); // «Начать заново» there ends the question here
+    };
     window.addEventListener('storage', sync);
     return () => window.removeEventListener('storage', sync);
   }, [key]);
 
   const submit = (auto) => {
     const cur = readRun(key) ?? latest.current;
-    if (!cur || cur.doneAt) { show(cur); return; }
+    // Time cannot run out in a test that still has some: another tab has started it anew.
+    if (!cur || cur.doneAt || (auto && runState(cur) === 'active')) { show(cur); setStale(false); return; }
+    const test = testOf(cur);
     const doneAt = cur.free ? Date.now() : Math.min(Date.now(), cur.endsAt);
     const g = gradeTest(test, cur.answers);
     save({ ...cur, doneAt, auto });
@@ -453,17 +467,23 @@ function TestPage({ exam, test: fixed, topics, view, tryId, back }) {
     }
     navigate(`${path}?view=result`, { replace: true });
   };
-  const start = (free = false) => { save({ ...newRun(test.minutes, Date.now(), { free: free === true }), ...(fixed ? {} : { seed: newSeed(exam, topics) }) }); setStale(false); if (view) navigate(path, { replace: true }); };
+  const start = (free = false) => {
+    const s = fixed ? null : newSeed(exam, topics);
+    save({ ...newRun(test.minutes, Date.now(), { free: free === true }), ...(fixed ? {} : { seed: s, sections: randomTest(exam, topics, s).sections }) });
+    setStale(false);
+    if (view) navigate(path, { replace: true });
+  };
   const drop = () => { clearRun(key); show(null); navigate(`/exams/${exam.id}`); };
 
-  if (run && !run.doneAt && !stale) {
+  const old = tryId && attemptList(exam.id).find((a) => a.id === tryId && a.test === id);
+  // The review of a fixed test has the keys of the running one; every random variant has tasks of its own.
+  if (run && !run.doneAt && !stale && !(old && !fixed)) {
     return (
       <div class="page page--wide exm-page exm-page--run">
-        <Runner exam={exam} test={test} run={run} kept={kept} onChange={(patch) => save({ ...latest.current, ...patch(latest.current) })} onSubmit={submit} onDrop={drop} />
+        <Runner exam={exam} test={test} run={run} kept={kept} note={old && 'Разбор прошлой попытки откроется, когда сдашь этот вариант.'} onChange={(patch) => save({ ...latest.current, ...patch(latest.current) })} onSubmit={submit} onDrop={drop} />
       </div>
     );
   }
-  const old = tryId && attemptList(exam.id).find((a) => a.id === tryId && a.test === id);
   if (old) return <div class="page exm-page">{back}<PastTry exam={exam} fixed={fixed} topics={topics} attempt={old} /></div>;
   return (
     <div class="page exm-page">

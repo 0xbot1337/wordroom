@@ -10,6 +10,8 @@ import { allQuestions, gradeTest } from '../src/views/exams/model.js';
 import ExamTest from '../src/views/exams/ExamTest.jsx';
 import Errors from '../src/views/exams/prep/Errors.jsx';
 import ExamMap from '../src/views/exams/prep/Map.jsx';
+import { PrepCard } from '../src/views/exams/prep/PrepCard.jsx';
+import { diagnosticSize } from '../src/views/exams/prep/pick.js';
 import Plan from '../src/views/exams/prep/Plan.jsx';
 import Train from '../src/views/exams/prep/Train.jsx';
 import Tries from '../src/views/exams/prep/Tries.jsx';
@@ -48,7 +50,10 @@ describe('exam preparation pages', () => {
     await show(ExamMap, {}, 'Карта готовности');
     await until(() => /данных мало|Пока/.test(root.textContent));
     expect(root.textContent).not.toMatch(/\d+–\d+ из 100/);
+    expect(root.textContent).toMatch(/Нужно ещё \d+ \S+ на новые задания в вариантах, диагностике или по видам заданий\./);
     await show(Plan, {}, 'Диагностика');
+    await show(PrepCard, { exam }, 'Двадцать два задания покажут, с чего начать.');
+    expect(diagnosticSize(exam, 'quick')).toBe(22);
     await show(Errors, {}, 'Мои ошибки');
     await show(Tries, {}, 'Мои варианты');
   });
@@ -95,6 +100,7 @@ describe('exam preparation pages', () => {
     }
     await show(Tries, {}, 'процентных пункт');
     await show(ExamMap, {}, 'из 100');
+    expect(root.textContent).toContain('Повторно решённые задания и раунды по слабым темам и ошибкам не учитываются.');
     expect(root.textContent).toMatch(/\d+–\d+ из 100/);
     expect(root.textContent).toContain('не обещание');
   });

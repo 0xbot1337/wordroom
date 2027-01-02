@@ -229,6 +229,16 @@ export function mistakeQuestions(sets, ids) {
 export const testSets = (tests, topic) => tests.flatMap((t) => (t.sections ?? []).map((s, i) => ({ s, i })).filter(({ s }) => s.topic === topic)
   .map(({ s, i }) => ({ ...s, id: `test:${t.id}:${i}`, items: s.items.map((item) => ({ ...item, id: `test:${t.id}:${item.id}` })) })));
 
+/**
+ * Where the bank keeps a question: { group, item }. «test:test-2:A5» from «Мои ошибки» belongs to the test, and
+ * «a5:exam-1-1-3» of a random variant carries its topic.
+ */
+export function bankPlace(group, id) {
+  const m = /^test:([^:]+):(.+)$/.exec(id);
+  if (m) return { group: m[1], item: m[2] };
+  return { group, item: id.startsWith(`${group}:`) ? id.slice(group.length + 1) : id };
+}
+
 /** Topics of writing and speaking: one task takes minutes, so a mixed round is short. */
 export const mixSize = (sets) => ((sets ?? []).some((s) => s.items.some(isOpen)) ? 4 : MIX_SIZE);
 

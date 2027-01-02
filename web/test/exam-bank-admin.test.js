@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEdits, mergeEdit } from '../src/lib/exam-edits.js';
-import { formOf, joinBank, patchOf, suspicion } from '../src/views/admin/exam-bank.js';
+import { formOf, inForce, joinBank, patchOf, seenOf, suspicion } from '../src/views/admin/exam-bank.js';
 import { findDupes, rowsOf } from '../src/views/admin/exam-dupes.js';
 
 const item = { id: 'x1', type: 'choice', q: 'I ___ tea.', options: ['likes', 'like', 'liking'], answer: 1, why: 'Форма без -s.', level: 'easy', v: 'v1', st: 2 };
@@ -21,6 +21,28 @@ describe("editor's decisions over a release", () => {
     expect(r.conflict).toEqual(['options']);
     expect(r.item.options).toEqual(changed.options); // the key of the edit does not land on foreign options
     expect(r.item.why).toBe('Мой текст.');
+    expect(r.item.st).toBe(2); // not «approved by an editor» while a part of the edit is left out
+  });
+  it('a key goes only onto the version it was made for', () => {
+    const release = { ...item, options: ['like', 'likes', 'liking'], v: 'v2' };
+    expect(mergeEdit(release, edit({ answer: 0 }))).toEqual({ item: release, conflict: ['answer'] });
+    expect(mergeEdit({ ...item, q: 'He ___ tea.', v: 'v2' }, edit({ answer: 0, why: 'Мой текст.' }))).toMatchObject({ conflict: ['answer'], item: { answer: 1, why: 'Мой текст.' } });
+    expect(mergeEdit({ ...item, answer: 0, v: 'v2' }, edit({ answer: 0 })).conflict).toEqual([]); // the release has the same correction
+    expect(mergeEdit({ ...release, v: undefined }, edit({ answer: 0 })).item.answer).toBe(0); // files without versions: by fields, as before
+  });
+  it('an approval keeps the text of the edit and speaks only about the version it was given to', () => {
+    const file = (it) => ({ id: 'a5', sets: [{ id: 's', items: [it] }] }), one = (it, e) => applyEdits(file(it), [e]).sets[0].items[0];
+    const ok = { ...edit({ answer: 0 }), a: 'approve', pv: 'v1', id: '7' };
+    expect(one(item, ok)).toMatchObject({ answer: 0, st: 4 });
+    expect(one({ ...item, v: 'v2' }, ok)).toMatchObject({ answer: 1, st: 2, v: 'v2' });
+    expect(one({ ...item, v: 'v2' }, { ...ok, v: 'v2' })).toMatchObject({ answer: 1, st: 4, v: 'v2' });
+  });
+  it('a changed question has a version of its own, a changed explanation has not', () => {
+    const v = (p, id) => mergeEdit(item, { ...edit(p), id }).item.v, key = v({ answer: 0 }, '5');
+    expect(key).toMatch(/^v1\.[0-9a-z]+$/);
+    expect(v({ answer: 0, why: 'Мой текст.' }, '7')).toBe(key); // the same question after one more edit
+    expect(v({ answer: 2 }, '7')).not.toBe(key); expect(v({ answer: 0, q: 'We ___ tea.' }, '7')).not.toBe(key);
+    expect(mergeEdit(item, { ...edit({ why: 'Мой текст.', level: 'hard' }), id: '7' }).item.v).toBe('v1');
   });
 });
 
@@ -33,6 +55,42 @@ describe('queue of moderation', () => {
     expect(one([row({ action: 'exclude', undone_at: 'x' })])).toMatchObject({ st: 2, history: [{ action: 'exclude' }] });
     expect(one([row({ action: 'approve', version: 'old' })])).toMatchObject({ st: 3, conflict: ['text'] });
     expect(one([row({ action: 'recheck' })]).st).toBe(3);
+  });
+  const fix = (id) => row({ id, action: 'edit', patch: { answer: 0 }, base: { answer: 1 } });
+  it('keeps an edit under a later approval or return', () => {
+    const one = (edits, now = item) => joinBank([{ ...rows[0], item: now }], { queue: [], reports: [], edits })[0];
+    expect(one([row({ id: 3, action: 'approve' }), row({ id: 2, action: 'recheck' }), fix(1)])).toMatchObject({ st: 4, item: { answer: 0 } });
+    expect(one([row({ id: 3, action: 'restore' }), row({ id: 2, action: 'exclude' }), fix(1)])).toMatchObject({ st: 4, item: { answer: 0 } });
+    expect(one([row({ id: 2, action: 'exclude' }), fix(1)])).toMatchObject({ st: 5, item: { answer: 0 } });
+    expect(one([row({ id: 2, action: 'restore' }), row({ id: 1, action: 'exclude' })])).toMatchObject({ st: 2, item: { answer: 1 } });
+    expect(inForce([row({ id: 2, action: 'restore', version: 'v2' }), fix(1)])).toEqual({ a: 'edit', v: 'v1', p: { answer: 0 }, b: { answer: 1 }, pv: 'v1', id: '1' });
+  });
+  it('returns an edit to the queue after a release, and an approval of that release settles it', () => {
+    const release = { ...item, options: ['like', 'likes', 'liking'], answer: 0, v: 'v2' }, one = (edits) => joinBank([{ ...rows[0], item: release }], { queue: [], reports: [], edits })[0];
+    const e = row({ id: 1, action: 'edit', patch: { answer: 2 }, base: { answer: 0 } });
+    expect(one([e])).toMatchObject({ st: 3, conflict: ['answer'], item: { answer: 0 } });
+    expect(one([row({ id: 2, action: 'approve' }), e]).st).toBe(3);
+    expect(one([row({ id: 2, action: 'approve', version: 'v2' }), e])).toMatchObject({ st: 4, conflict: [], item: { answer: 0 } });
+  });
+  it('does not mix answers to the old key with answers to the new one', () => {
+    const stat = (version, n, right_n) => ({ grp: 'a5', item: 'x1', version, n, right_n, chosen: { 0: 55, 1: 5 } });
+    const one = (edits, stats) => joinBank(rows, { queue: [], reports: [], edits }, stats)[0], own = mergeEdit(item, edit({ answer: 0 })).item.v;
+    expect(one([], [stat('v1', 60, 5)]).odd).toMatchObject({ hard: true, rival: 0 });
+    expect(one([fix(7)], [stat('v1', 60, 5), stat('', 90, 5)])).toMatchObject({ stat: null, odd: null, item: { v: own } });
+    expect(one([fix(7)], [stat('v1', 60, 5), stat(own, 20, 18)]).stat).toMatchObject({ n: 20 });
+    // A later edit of the explanation leaves the answers where they were.
+    const why = row({ id: 9, action: 'edit', patch: { answer: 0, why: 'Мой текст.' }, base: { answer: 1, why: item.why } });
+    expect(one([why, fix(7)], [stat('v1', 60, 5), stat(own, 20, 18)]).stat).toMatchObject({ n: 20 });
+  });
+  it('an undo changes what the editor has seen', () => {
+    expect(seenOf([])).toBeNull();
+    expect(seenOf([fix(7), fix(5)])).toBe('7');
+    expect(seenOf([{ ...fix(7), undone_at: 'x' }, fix(5)])).toBe('7:1');
+    expect(seenOf([fix(7), { ...fix(5), undone_at: 'x' }])).toBe('7:1');
+  });
+  it('finds the task of an old remark that names its variant', () => {
+    const x = joinBank([{ ...rows[0], group: 'test-3', id: 'A1', test: true }], { queue: [], edits: [], reports: [{ id: 1, grp: 'a5', item: 'test:test-3:A1', message: 'm' }] })[0];
+    expect(x.reports).toHaveLength(1);
   });
   it('counts only real changes of the form', () => {
     expect(patchOf(item, formOf(item))).toEqual({});

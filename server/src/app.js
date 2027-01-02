@@ -163,7 +163,7 @@ export async function buildApp(options = {}) {
       cb(null, {
         origin: trusted || reportFrom(origin, request),
         credentials: trusted || !reportFrom(origin, request),
-        methods: ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE'],
+        methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
         allowedHeaders: ['Content-Type', 'Authorization'],
         maxAge: 600,
       });

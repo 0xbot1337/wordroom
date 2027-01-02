@@ -1,10 +1,12 @@
 // The personal plan up to the exam. Pure: days are counted anew from the answers each time, so a missed day is never
-// a debt: what was not done is simply weighed again tomorrow. Only the wishes of the learner are stored,
-// «prep:<exam>:plan»: { v: 1, kind: 'ce'|'ct'|'both', target, now, week: [minutes Mon…Sun], formats: [topic]|null,
+// a debt: what was not done is simply weighed again tomorrow, and what was done goes to the back of the queue. Only the
+// wishes of the learner are stored, «prep:<exam>:plan»: { v: 1, kind: 'ce'|'ct'|'both', target, now, week: [minutes Mon…Sun], formats: [topic]|null,
 //   mode: 'auto'|MODES, mix: per cent of the daily time for the exam, days: { <date>: { off } | { min } | { extra } }, from }.
 import { addDays, dayKey, dayStart, daysBetween, parseDay } from '../../../lib/date.js';
 import { dueRules, errorList, ruleCards } from './errors.js';
 import { skillStates, topicMastery, weakSkillsOf } from './mastery.js';
+import { PER_RULE, diagnosticSize } from './pick.js';
+import { inSkill } from './skills.js';
 
 export const PLAN_MODES = {
   long: { title: 'Спокойный темп', text: 'Темы по порядку, повторение, вариант раз в три недели', test: 21, due: 0.25, weak: 0.3, fresh: 0.3, words: 0.15 },
@@ -25,10 +27,10 @@ export const TEST_MINUTES = 120;
 /** Seconds one task takes with its explanation, until the learner's own pace is known. */
 const PACE = 55;
 
-/** Mode of a day: chosen by the learner, or by the time left and the last break. */
-export function modeOf(plan, { daysLeft, gap }) {
+/** Mode of a day: chosen by the learner, or by the time left and the last break. `back`: one of the first days after it. */
+export function modeOf(plan, { daysLeft, back }) {
   if (daysLeft != null && daysLeft >= 0 && daysLeft <= 7) return 'week';
-  if (gap >= 4) return 'back';
+  if (back) return 'back';
   if (plan.mode && plan.mode !== 'auto' && PLAN_MODES[plan.mode]) return plan.mode;
   if (daysLeft == null || daysLeft < 0) return 'keep';
   return daysLeft <= 31 ? 'month' : 'long';
@@ -67,7 +69,49 @@ export function planState(exam, events, now = Date.now()) {
   };
 }
 
-const count = (minutes, pace) => Math.max(4, Math.round((minutes * 60) / pace / 2) * 2);
+const count = (minutes, pace) => Math.max(MIN_BLOCK, Math.round((minutes * 60) / pace / 2) * 2);
+/** The smallest block; fewer answers to a kind of task do not count as a day of work on it. */
+const MIN_BLOCK = 4;
+/** A block is done when this share of its tasks has an answer. */
+const ENOUGH = 0.8;
+/** Days in which work done moves a kind of task or a skill to the back of the queue. */
+const MEMORY = 14;
+/** The first days after a break, as shares of the usual time. */
+const RETURN = [0.5, 0.7, 0.85];
+
+/** What the answers of a day were spent on: kinds of tasks and the skills of the rounds «Слабые темы». */
+function spentOn(answers = []) {
+  const topics = new Map(), skills = new Set();
+  for (const e of answers) {
+    if (e.mode === 'w') skills.add(e.skills[0]); else if (e.mode === 'x' || e.mode === 'p') topics.set(e.topic, (topics.get(e.topic) ?? 0) + 1);
+  }
+  return { topics: [...topics].filter(([, n]) => n >= MIN_BLOCK).map(([id]) => id), skills: [...skills].filter(Boolean) };
+}
+
+/** Days since the learner came back after a break. A day off by the plan is not a missed one, but two empty weeks always are. */
+function sinceReturn(plan, active, today) {
+  for (let i = active.length; i > 0; i--) {
+    const day = active[i] ?? today, gap = daysBetween(active[i - 1], day) - 1;
+    if (gap < 4) continue;
+    let missed = gap >= 14 ? 4 : 0;
+    for (let k = 1; k <= gap && missed < 4; k++) if (minutesOn(plan, addDays(active[i - 1], k)) > 0) missed++;
+    if (missed >= 4) return daysBetween(day, today);
+  }
+  return Infinity;
+}
+
+/**
+ * The day for a full variant in the week of `day`, or null. A variant needs two hours, whatever the usual session is: it
+ * takes the longest day of the usual week. When the learner has freed or shortened that day, the variant moves to the
+ * nearest day changed by the learner that is as long. Changes of other days do not touch it.
+ */
+function variantDay(plan, day, today) {
+  const top = Math.max(...plan.week), monday = addDays(day, -weekday(day)), usual = addDays(monday, plan.week.lastIndexOf(top));
+  if (!top || minutesOn(plan, usual) >= top) return top ? usual : null;
+  const far = (d) => Math.abs(daysBetween(usual, d));
+  return [0, 1, 2, 3, 4, 5, 6].map((i) => addDays(monday, i)).filter((d) => d >= today && plan.days?.[d] && minutesOn(plan, d) >= top)
+    .sort((a, b) => far(a) - far(b))[0] ?? null;
+}
 
 /**
  * Days from today: [{ date, minutes, mode, rest, test, blocks: [{ id, kind, minutes, n, topic?, skills? }], changed }].
@@ -77,67 +121,81 @@ const count = (minutes, pace) => Math.max(4, Math.round((minutes * 60) / pace / 
 export function buildPlan(exam, plan, state, { date = null, today = dayKey(), length = 28 } = {}) {
   const out = [], left = date ? daysBetween(today, date) : null;
   const active = [...state.byDay.keys()].filter((d) => d < today).sort();
-  const gap = active.length ? daysBetween(active.at(-1), today) - 1 : 0;
+  const since = sinceReturn(plan, active, today);
   const formats = exam.topics.filter((t) => !plan.formats || plan.formats.includes(t.id));
   // Kinds of tasks by what they can still give: points of the row × the share not yet known, unknown ones first.
   const rows = (exam.structure ?? []).filter((r) => formats.some((t) => t.id === r.topic)).map((r) => {
     const s = state.topics.get(r.topic);
     return { topic: r.topic, gain: r.points * r.count * (1 - (s?.mean ?? 0.4)) * (s ? 1 : 1.3) };
   });
-  const turn = new Map(rows.map((r) => [r.topic, 0]));
-  const weak = state.weak.filter((s) => formats.some((t) => t.sk?.[s.id])).map((s) => s.id);
-  let sinceTest = state.lastTest ? daysBetween(dayKey(new Date(state.lastTest)), today) : 99, k = 0, weakAt = 0;
+  const weak = state.weak.filter((s) => formats.some((t) => t.sk?.[s.id]));
+  // Work of the past and of the days planned here: today's plan must go on where yesterday's ended.
+  const spent = new Map(active.filter((d) => d >= addDays(today, -MEMORY)).map((d) => [d, spentOn(state.byDay.get(d))]));
+  const times = (day, test) => { const from = addDays(day, -MEMORY); let n = 0; for (const [d, x] of spent) if (d >= from && d < day && test(x)) n++; return n; };
+  const tasksOf = (skill) => Math.min(PER_RULE, exam.topics.reduce((n, t) => n + (t.sk?.[skill] ?? 0), 0));
+  const diag = diagnosticSize(exam, 'quick'), known = state.answers.length >= diag * ENOUGH;
+  let lastTest = state.lastTest ? dayKey(new Date(state.lastTest)) : null, k = 0;
   const end = left != null && left >= 0 ? Math.min(length, left) : length;
-  // The days in which a variant fits best: the longest of each week, unless the learner changed the day.
   for (let i = 0; i < end; i++) {
     const day = addDays(today, i), daysLeft = left == null ? null : left - i;
-    const mode = modeOf(plan, { daysLeft, gap: i < 3 ? gap : 0 }), m = PLAN_MODES[mode];
+    if (i) {
+      // Today counts by its answers as soon as there are any, a day to come by its plan.
+      const real = i === 1 && state.byDay.get(today), blocks = out[i - 1].blocks;
+      spent.set(addDays(day, -1), real ? spentOn(real) : { topics: blocks.filter((b) => b.kind === 'topic').map((b) => b.topic), skills: blocks.flatMap((b) => b.skills ?? []) });
+    }
+    const mode = modeOf(plan, { daysLeft, back: since + i < RETURN.length }), m = PLAN_MODES[mode];
     // The minutes of a day are for all English; `mix` per cent of them belong to the exam, the rest to «Сегодня».
     let minutes = Math.round((minutesOn(plan, day) * (plan.mix ?? 50)) / 500) * 5;
     if (daysLeft === 1 && !plan.days?.[day]) minutes = 0; // the eve of the exam
-    if (mode === 'back') minutes = Math.round((minutes * (i === 0 ? 0.5 : i === 1 ? 0.7 : 0.85)) / 5) * 5;
+    if (mode === 'back') minutes = Math.round((minutes * RETURN[since + i]) / 5) * 5;
     const row = { date: day, minutes, mode, rest: minutes === 0, test: false, blocks: [], changed: Boolean(plan.days?.[day]), eve: daysLeft === 1 };
-    sinceTest++;
     if (row.rest) { out.push(row); continue; }
     const add = (kind, min, extra = {}) => row.blocks.push({ id: `${kind}${extra.topic ? `:${extra.topic}` : ''}`, kind, minutes: min, n: count(min, state.pace), ...extra });
-    const known = state.answers.length >= 30;
     if (!known && i === 0) {
       add('diag', Math.min(minutes, 20));
-      row.blocks[0].n = 20;
-      if (minutes > 25) add('topic', minutes - 20, { topic: pickTopic() });
+      row.blocks[0].n = diag;
+      if (minutes > 25) add('topic', minutes - 20, { topic: pickTopic(day) });
       out.push(row); continue;
     }
-    // A full variant needs two hours, whatever the usual session is: it takes the longest day of the week.
-    const own = plan.week[weekday(day)] ?? 0, longest = own === Math.max(...plan.week) && plan.week.lastIndexOf(own) === weekday(day);
-    const need = mode === 'week' ? daysLeft >= 3 && daysLeft <= 5 && sinceTest > 6 : m.test && sinceTest >= m.test && longest;
+    const longest = variantDay(plan, day, today) === day;
+    const rested = (days) => !lastTest || daysBetween(lastTest, day) >= days - 1; // one day less: a moved variant keeps the next one
+    const need = mode === 'week' ? daysLeft >= 3 && daysLeft <= 5 && rested(7) : m.test && rested(m.test) && longest;
     // A newcomer first gets to know the tasks: two hours of an unknown form say little and discourage.
     if (need && exam.tests?.length && (state.answers.length >= 60 || i >= 7)) {
       add('test', TEST_MINUTES); row.blocks[0].n = (exam.structure ?? []).reduce((n, r) => n + r.count, 0);
-      row.test = true; row.minutes = TEST_MINUTES; sinceTest = 0; out.push(row); continue;
+      row.test = true; row.minutes = TEST_MINUTES; lastTest = day; out.push(row); continue;
     }
-    const dueNow = dueRules(state.cards, new Date(dayStart(addDays(day, 1))).getTime() - 1).length + (i === 0 ? state.errors.filter((e) => e.state === 'open').length / 3 : 0);
-    const part = { due: dueNow >= 1 ? m.due : 0, weak: weak.length ? m.weak : 0, fresh: m.fresh, words: minutes >= 20 ? m.words : 0 };
-    if (!part.due && !part.weak && !part.fresh) part.fresh = 0.5;
-    const sum = part.due + part.weak + part.fresh + part.words;
-    const min = (x) => Math.max(5, Math.round((minutes * x) / sum / 5) * 5);
-    if (part.due) add('due', min(part.due), {});
-    if (part.weak) { const skills = Array.from({ length: Math.min(3, weak.length) }, (_, j) => weak[(weakAt + j) % weak.length]); weakAt += 2; add('weak', min(part.weak), { skills: [...new Set(skills)] }); }
-    if (part.fresh) add('topic', min(part.fresh), { topic: pickTopic() });
+    // A round of repetition has a few tasks for every rule: with few rules the time goes to the other blocks.
+    const most = dueRules(state.cards, parseDay(day)).reduce((n, c) => n + tasksOf(c.skill), 0), enough = Math.max(5, Math.ceil((most * state.pace) / 300) * 5);
+    const part = { due: most ? m.due : 0, weak: weak.length ? m.weak : 0, fresh: m.fresh, words: minutes >= 20 ? m.words : 0 };
+    if (!part.weak && !part.fresh && (!part.due || enough < minutes / 2)) part.fresh = part.due ? 0.3 : 0.5;
+    let time = minutes, sum = part.due + part.weak + part.fresh + part.words;
+    const min = (x) => Math.max(5, Math.round((time * x) / sum / 5) * 5);
+    if (part.due) {
+      const own = Math.min(enough, min(part.due));
+      add('due', own);
+      row.blocks[0].n = Math.min(row.blocks[0].n, most);
+      if (own === enough) { time -= own; sum -= part.due; }
+    }
+    if (part.weak) add('weak', min(part.weak), { skills: pickWeak(day) });
+    if (part.fresh) add('topic', min(part.fresh), { topic: pickTopic(day) });
     if (part.words) add('words', min(part.words));
     // Rounded parts must not make the day longer than promised.
     while (row.blocks.length > 1 && row.blocks.reduce((n, b) => n + b.minutes, 0) > minutes + 5) {
       const big = row.blocks.reduce((a, b) => (b.minutes > a.minutes ? b : a));
-      if (big.minutes > 5) { big.minutes -= 5; big.n = count(big.minutes, state.pace); } else row.blocks.pop();
+      if (big.minutes > 5) { big.minutes -= 5; big.n = big.kind === 'due' ? Math.min(most, count(big.minutes, state.pace)) : count(big.minutes, state.pace); } else row.blocks.pop();
     }
     out.push(row); k++;
   }
   return out;
 
-  function pickTopic() {
-    const best = rows.reduce((a, r) => { const s = r.gain / (1 + (turn.get(r.topic) ?? 0)); return !a || s > a.s ? { s, r } : a; }, null);
-    if (!best) return exam.topics[k % exam.topics.length].id;
-    turn.set(best.r.topic, turn.get(best.r.topic) + 1);
-    return best.r.topic;
+  // The gain is shared among the days of work: after each of them the next kind of task or skill gets nearer.
+  function pickTopic(day) {
+    const best = rows.reduce((a, r) => { const s = r.gain / (1 + times(day, (x) => x.topics.includes(r.topic))); return !a || s > a.s ? { s, r } : a; }, null);
+    return best ? best.r.topic : exam.topics[k % exam.topics.length].id;
+  }
+  function pickWeak(day) {
+    return weak.map((s) => ({ id: s.id, s: s.score / (1 + times(day, (x) => x.skills.some((id) => inSkill(id, s.id)))) })).sort((a, b) => b.s - a.s).slice(0, 3).map((s) => s.id);
   }
 }
 
@@ -146,7 +204,7 @@ const MODE_OF = { due: ['e'], weak: ['w'], diag: ['d'], test: ['t', 'r'] };
 export function progressOf(blocks, today, words = 0) {
   return blocks.map((b) => {
     const done = b.kind === 'words' ? words : today.filter((e) => (b.kind === 'topic' ? e.topic === b.topic && !['e', 'w', 't'].includes(e.mode) : MODE_OF[b.kind].includes(e.mode))).length;
-    return { ...b, done, state: done >= b.n * 0.8 ? 'done' : done ? 'part' : 'todo' };
+    return { ...b, done, state: done >= b.n * ENOUGH ? 'done' : done ? 'part' : 'todo' };
   });
 }
 
@@ -159,11 +217,11 @@ export function todayPlan(exam, plan, events, { date = null, today = dayKey(), w
   return day && { ...day, blocks: progressOf(day.blocks, done, words) };
 }
 
-/** Moves the work of one date to another: the first becomes free, the second longer, but never more than twice the usual. */
+/** Moves the work of one date to another: the first becomes free, the second longer, up to twice the usual or what it had. */
 export function moveDay(plan, from, to) {
   if (from === to) return plan;
   const min = minutesOn(plan, from), there = minutesOn(plan, to), usual = Math.max(...plan.week, 30);
-  return { ...plan, days: { ...plan.days, [from]: { off: true }, [to]: { min: Math.min(there + min, usual * 2) } } };
+  return { ...plan, days: { ...plan.days, [from]: { off: true }, [to]: { min: Math.max(there, Math.min(there + min, usual * 2)) } } };
 }
 export const setDay = (plan, date, minutes) => ({ ...plan, days: { ...plan.days, [date]: minutes ? { min: minutes } : { off: true } } });
 export const resetDay = (plan, date) => { const { [date]: _, ...days } = plan.days ?? {}; return { ...plan, days }; };

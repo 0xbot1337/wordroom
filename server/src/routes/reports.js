@@ -25,7 +25,8 @@ export default async function reports(app) {
     const user=session?.user.id??null;
     const ok=await withTransaction(app.pg,async db=>{
       await db.query('SELECT pg_advisory_xact_lock(hashtext($1))',['report:'+(user??'guest')]);
-      const {rows:[seen]}=await db.query(`SELECT count(*)::int AS n,coalesce(bool_or((target=$2 AND message=$3) OR ($1::bigint IS NOT NULL AND exam=$4 AND grp=$5 AND item=$6 AND category=$7)),false) AS same
+      // A remark on an exam task repeats another one only while that one is open: after a decision it is news.
+      const {rows:[seen]}=await db.query(`SELECT count(*)::int AS n,coalesce(bool_or((decision IS NULL OR exam IS NULL) AND ((target=$2 AND message=$3) OR ($1::bigint IS NOT NULL AND exam=$4 AND grp=$5 AND item=$6 AND category=$7))),false) AS same
         FROM material_reports WHERE user_id IS NOT DISTINCT FROM $1::bigint AND created_at>now()-interval '24 hours'`,[user,target,message,x.exam??null,x.group??null,x.item??null,x.category??null]);
       if(seen.same)return true;
       if(seen.n>=(user?20:GUESTS_PER_DAY))return false;

@@ -1,5 +1,5 @@
 // What the panel «Задания экзамена» shows, without the interface: joins the published tasks with decisions, remarks and statistics.
-import { mergeEdit } from '../../lib/exam-edits.js';
+import { decide, mergeEdit } from '../../lib/exam-edits.js';
 
 export const STATUS = { 0: 'Не проверено', 1: 'Автоматически проверено', 2: 'Проверено языковой моделью', 3: 'Требует редакторской проверки', 4: 'Одобрено редактором', 5: 'Исключено из публикации' };
 export const CATEGORY = { key: 'Неправильный ключ', several: 'Несколько правильных', unclear: 'Непонятное объяснение', grammar: 'Грамматика', translation: 'Перевод', typo: 'Опечатка', context: 'Не хватает контекста', technical: 'Техническая', other: 'Другое' };
@@ -26,25 +26,43 @@ export function suspicion(item, s) {
   return Object.keys(out).length ? out : null;
 }
 
+/**
+ * The decision in force in the form of the public list (published() in server/src/routes/exam-bank.js), or null. `history`:
+ * the newest first. The last edit stays under a later approval or return.
+ */
+export function inForce(history) {
+  const live = history.filter((e) => !e.undone_at), s = live.find((e) => e.action !== 'recheck'), d = live.find((e) => e.action === 'edit');
+  const text = d && { p: d.patch, b: d.base, pv: d.version, id: String(d.id) };
+  if (s?.action === 'restore') return d ? { a: 'edit', v: d.version, ...text } : null;
+  return s ? { a: s.action, v: s.version, ...text } : null;
+}
+
+/** What the editor has seen of a task, for `expect` of the server: the last decision and how many are undone, as an undo adds no row. */
+export function seenOf(history) {
+  const undone = history.filter((e) => e.undone_at).length;
+  return history.length ? `${history[0].id}${undone ? `:${undone}` : ''}` : null;
+}
+
 /** All tasks with everything known about them. `rows` comes from exam-dupes.js (rowsOf), `data` and `stats` from the server. */
 export function joinBank(rows, data, stats = []) {
   const map = new Map(rows.map((r) => [keyOf(r.group, r.id), { ...r, published: r.item, st: r.item.st ?? 0, reports: [], history: [], stat: null }]));
   // Hidden at publication: they are not in the files at all, the editor still has to see them.
   for (const h of data.queue) { const g = h.group.replace(/^test:/, ''), k = keyOf(g, h.id); if (!map.has(k)) map.set(k, { group: g, test: h.group.startsWith('test:'), topic: h.topic ?? g, id: h.id, item: h.item, published: h.item, passage: h.passage?.text ?? null, st: h.st, hidden: true, note: h.note ?? '', reports: [], history: [], stat: null }); }
-  for (const r of data.reports) map.get(keyOf(r.grp, r.item))?.reports.push(r);
+  for (const r of data.reports) map.get(keyOf(...placeOf(r.grp, r.item)))?.reports.push(r);
   for (const e of data.edits) map.get(keyOf(e.grp, e.item))?.history.push(e); // the newest first
-  const sums = new Map();
-  for (const s of stats) { const [g, i] = placeOf(s.grp, s.item), x = map.get(keyOf(g, i)); if (x && (!s.version || s.version === x.published.v) && (!sums.has(x) || sums.get(x).n < s.n)) sums.set(x, s); }
   for (const x of map.values()) {
     x.key = keyOf(x.group, x.id);
-    const now = x.history.find((e) => !e.undone_at && e.action !== 'recheck'), last = x.history.find((e) => !e.undone_at);
-    if (now?.action === 'edit') { const m = mergeEdit(x.published, { p: now.patch, b: now.base }); x.item = m.item; x.conflict = m.conflict; x.st = 4; }
-    if (now?.action === 'approve') { x.st = 4; if (now.version && now.version !== x.published.v) x.conflict = ['text']; }
-    if (now?.action === 'exclude') x.st = 5;
+    const now = inForce(x.history), last = x.history.find((e) => !e.undone_at);
+    if (now) {
+      const r = decide(x.published, now);
+      // An excluded task is shown as it would come back.
+      x.item = r.item ?? mergeEdit(x.published, now).item; x.conflict = r.conflict; x.st = now.a === 'exclude' ? 5 : 4;
+    }
     if (last?.action === 'recheck' || x.conflict?.length) x.st = 3;
-    x.stat = sums.get(x) ?? null;
-    x.odd = suspicion(x.item, x.stat);
   }
+  // Only the answers to the text that is shown now; rows without a version are about the published one.
+  for (const s of stats) { const [g, i] = placeOf(s.grp, s.item), x = map.get(keyOf(g, i)); if (x && (s.version || x.published.v) === x.item.v && !(x.stat?.n >= s.n)) x.stat = s; }
+  for (const x of map.values()) x.odd = suspicion(x.item, x.stat);
   return [...map.values()];
 }
 

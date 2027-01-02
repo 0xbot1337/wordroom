@@ -8,7 +8,7 @@ import { useAsync } from '../../lib/hooks.js';
 import { href } from '../../lib/router.js';
 import { settings, updateSettings } from '../../lib/store.js';
 import { itemLayout } from '../grammar/model.js';
-import { GAP_JOIN, address, answerText, fixedParts, gapNumber, hasAddress, isAnswered, isOpen, langOf, letter } from './model.js';
+import { GAP_JOIN, address, answerText, bankPlace, fixedParts, gapNumber, hasAddress, isAnswered, isOpen, langOf, letter } from './model.js';
 import { ExamChart } from './ExamChart.jsx';
 import { Listen } from './listen.jsx';
 import { Txt } from './text.jsx';
@@ -304,7 +304,7 @@ function ReviewItem({ q, value, right, source, label, more }) {
       <Question q={q} value={value} checked right={right} context={false} />
       <Feedback item={q.item} value={value} right={right} />
       {more?.(q, value, right)}
-      <Report exam={q.item.sk ? { exam: source.split('/')[0], group: q.topic && !source.includes(q.topic) && !/test/.test(source) ? q.topic : source.split('/')[1], item: q.id, version: q.item.v } : null} target={`Экзамен · ${source} · ${q.id} · ${q.item.q || q.item.parts?.join(' ') || q.title}`} />
+      <Report exam={q.item.sk ? { exam: source.split('/')[0], ...bankPlace(q.topic && !source.includes(q.topic) && !/test/.test(source) ? q.topic : source.split('/')[1], q.id), version: q.item.v } : null} target={`Экзамен · ${source} · ${q.id} · ${q.item.q || q.item.parts?.join(' ') || q.title}`} />
     </li>
   );
 }

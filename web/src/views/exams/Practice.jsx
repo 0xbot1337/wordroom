@@ -10,7 +10,7 @@ import { href, navigate, useSessionMode } from '../../lib/router.js';
 import { theory, updateTheory, user } from '../../lib/store.js';
 import { recordActivity } from '../../lib/study.js';
 import { registerCloseRequest } from '../../lib/ui.js';
-import { LEVELS, examSets, isAnswered, isOpen, isRight, MIX_SIZE, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
+import { LEVELS, bankPlace, examSets, isAnswered, isOpen, isRight, MIX_SIZE, mistakeQuestions, mixQuestions, mixSize, needsSubmit, ownSets, questionsOf } from './model.js';
 import { mistakes, percent, rechecks, saveAnswer, saveSet, setResult } from './progress.js';
 import { AddressToggle, Beside, Feedback, Question, ReviewList, Txt } from './parts.jsx';
 import { Confidence, ConfidenceToggle, asksConfidence } from './prep/Confidence.jsx';
@@ -303,7 +303,7 @@ export function PracticeRun({ exam, topic, run, onRestart, drill = null }) {
         {checked && (
           <div class="exm-links">
             <a href={href(`/exams/${exam.id}/${home_.id}`)}>Теория к заданию</a>
-            <Report exam={{ exam: exam.id, group: home_.id, item: q.id, version: q.item.v }} target={`Экзамен · ${exam.id}/${home_.id} · ${q.id} · ${q.item.q || q.item.parts?.join(' ')}`} />
+            <Report exam={{ exam: exam.id, ...bankPlace(home_.id, q.id), version: q.item.v }} target={`Экзамен · ${exam.id}/${home_.id} · ${q.id} · ${q.item.q || q.item.parts?.join(' ')}`} />
           </div>
         )}
       </Beside>

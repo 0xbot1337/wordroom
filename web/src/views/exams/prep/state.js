@@ -7,7 +7,7 @@ import { defaultPlan, isPlan, planState, tidyPlan } from './plan.js';
 
 const DEVICE = 'wordroom:device:v1';
 let memory = null;
-/** A random name of this browser: only it writes into its own pieces of the log. */
+/** A random name of this browser: only its tabs write into its own pieces of the log. */
 function device() {
   const make = () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 36).toString(36)).join('');
   try {

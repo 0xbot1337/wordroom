@@ -51,9 +51,11 @@ export function pickSkills(pool, skills, { n = 20, answers = [], level = null, r
   return out;
 }
 
+/** The most tasks one rule gets in a round. */
+export const PER_RULE = 4;
 /** Tasks for the rules whose time has come: each in the form its step asks for (errors.js STEPS). */
 export function pickDue(pool, rules, { n = 15, answers = [], rng = Math.random } = {}) {
-  const seen = seenIn(pool, answers), per = Math.max(1, Math.min(4, Math.ceil(n / Math.max(1, rules.length)))), out = [];
+  const seen = seenIn(pool, answers), per = Math.max(1, Math.min(PER_RULE, Math.ceil(n / Math.max(1, rules.length)))), out = [];
   for (const rule of rules) {
     if (out.length >= n) break;
     const all = pool.filter((q) => q.item.sk?.[0] === rule.skill);
@@ -61,7 +63,7 @@ export function pickDue(pool, rules, { n = 15, answers = [], rng = Math.random }
     // A twin of the failed task is the same sentence in another frame: it proves nothing new.
     const fresh = all.filter((q) => !rule.tasks.has(q.key) && !known.has(q.twin)), same = fresh.filter((q) => rule.topics.has(q.topic));
     const other = fresh.filter((q) => !rule.topics.has(q.topic)), text = fresh.filter((q) => TEXT.has(q.topic));
-    const want = { 1: [own, same], 2: [same, other], 3: [other, same], 4: [text, other, same], 5: [text, other, same] }[rule.step];
+    const want = { 1: [own, same, other], 2: [same, other], 3: [other, same], 4: [text, other, same], 5: [text, other, same] }[rule.step];
     const list = [...new Set(want.flatMap((l) => order(l, seen, rng)))];
     // The first step shows the old task once, the rest are new sentences.
     const first = rule.step === 1 && own.length ? [order(own, seen, rng)[0]] : [];
@@ -74,9 +76,12 @@ export const DIAGNOSTICS = {
   quick: { title: 'Быстрая', n: 22, minutes: 15, text: 'По два задания каждого вида. Покажет, с чего начать.' },
   full: { title: 'Расширенная', n: 44, minutes: 35, text: 'По четыре задания каждого вида разной трудности. Точнее по навыкам.' },
 };
+const perTopic = (exam, kind) => Math.round(DIAGNOSTICS[kind].n / exam.topics.length);
+/** Tasks a diagnostic really has: the same number of every kind. */
+export const diagnosticSize = (exam, kind) => perTopic(exam, kind) * exam.topics.length;
 /** Every kind of task gets an equal share, from easy to hard, with as many different skills as possible. */
 export function pickDiagnostic(pool, exam, kind, { answers = [], rng = Math.random } = {}) {
-  const seen = seenIn(pool, answers), per = Math.round(DIAGNOSTICS[kind].n / exam.topics.length), out = [];
+  const seen = seenIn(pool, answers), per = perTopic(exam, kind), out = [];
   for (const t of exam.topics) {
     const fresh = order(pool.filter((q) => q.topic === t.id && (q.item.st ?? 2) >= 1), seen, rng), used = new Set(), mine = [];
     const want = per > 2 ? [1, 2, 2, 3] : [2, 3];

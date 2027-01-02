@@ -5,7 +5,8 @@
 // A package: { id, by, at, groups: { "<topic | test:<id>>": { "<item>": entry } } }, entry:
 //   v     fingerprint of the item the decision was made about; another text means the decision is out of date
 //   st    'model' (checked by a language model) | 'queue' (an editor must look, hidden from learners) | 'editor' (approved by a person) | 'out' (excluded)
-//   set   { field: [from, to] } corrections; applied only while the field still holds `from`
+//   set   { field: [from, to] } corrections; applied only while the field still holds `from`, those of the question (FIELDS)
+//         all together and only to the text the decision was made about
 //   whyNot, sk    explanations of the wrong options (null for the right one), skills
 //   flags, note   what was found and why it was decided so
 //   was   earlier decisions, the oldest first
@@ -47,15 +48,16 @@ export function loadReview(examDir) {
   return out;
 }
 
-/** One item with its decision: { item | null, st, stale: [fields that changed since] }. */
+/** One item with its decision: { item | null, st, stale: [corrected fields that no longer fit] }. */
 export function applyEntry(item, entry, passage = null) {
   if (!entry) return { item, st: STATUS.auto, stale: [] };
   const current = entry.v === fingerprint(item, passage);
   if (current && (entry.st === 'out' || entry.st === 'queue')) return { item: null, st: STATUS[entry.st], stale: [] };
-  const next = { ...item }, stale = [];
-  for (const [f, [from, to]] of Object.entries(entry.set ?? {})) {
-    if (same(item[f], from)) { if (to == null) delete next[f]; else next[f] = to; } else if (!same(item[f], to)) stale.push(f);
-  }
+  const next = { ...item }, set = Object.entries(entry.set ?? {}), fits = ([f, [from, to]]) => same(item[f], from) || same(item[f], to);
+  // A corrected key must not land on options the author has changed since.
+  const question = set.filter(([f]) => FIELDS.includes(f)), whole = question.every(([f, [, to]]) => same(item[f], to)) || (current && question.every(fits));
+  const stale = set.filter((c) => (FIELDS.includes(c[0]) ? !whole : !fits(c))).map(([f]) => f);
+  for (const [f, [, to]] of set) if (!stale.includes(f)) { if (to == null) delete next[f]; else next[f] = to; }
   if (current && entry.whyNot?.length === next.options?.length) next.whyNot = entry.whyNot;
   return { item: next, st: current && !stale.length ? STATUS[entry.st] ?? STATUS.auto : STATUS.auto, stale };
 }

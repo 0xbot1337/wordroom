@@ -108,6 +108,13 @@ describe('exam progress', () => {
     expect(mistakes(t, 'demo', 'a')).toContain('q1');
   });
 
+  it('takes every answer of one minute', () => {
+    const after = (...answers) => mistakes(answers.reduce((t, right) => ({ ...t, ...saveAnswer(t, 'demo', 'a', 'q', right) }), {}), 'demo', 'a');
+    expect(after(false, false, true)).toEqual([]);
+    expect(after(false, true, false)).toEqual(['q']);
+    expect(after(false, true, false, false, true)).toEqual([]);
+  });
+
   it('keeps the best test and a short history', () => {
     let t = {};
     for (let i = 0; i < 12; i++) t = saveTest(t, 'demo', 'test-1', { points: i === 3 ? 30 : 10, max: 40, scaled: i === 3 ? 80 : 20, minutes: 50 }, NOW + i * MIN);

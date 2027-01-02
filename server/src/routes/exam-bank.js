@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { requireAuth } from '../auth/session.js';
 import { withTransaction } from '../db.js';
 import { ApiError, errors } from '../errors.js';
-import { checkPatch } from '../exam-edits.js';
+import { checkPatch, undoPlan } from '../exam-edits.js';
 import { ownerGate } from './admin.js';
 
 const QUEUE = new URL('../data/exam-queue.json', import.meta.url);
@@ -15,7 +15,21 @@ export const MIN_RESULTS = 10;
 const MIN_ANSWERS = 8;
 let queue = null;
 const hidden = () => (queue ??= existsSync(QUEUE) ? JSON.parse(readFileSync(QUEUE, 'utf8')) : []);
-const LATEST = `SELECT DISTINCT ON (grp,item) id,grp,item,action,patch,base,version,reason,created_at FROM exam_edits WHERE exam=$1 AND undone_at IS NULL AND action<>'recheck' ORDER BY grp,item,id DESC`;
+// Two rows a task: the last decision, and the last edit, which stays in force under a later approval or return.
+const LATEST = `SELECT s.grp,s.item,s.action,s.version,e.id::text AS edit_id,e.patch,e.base,e.version AS edit_version
+  FROM (SELECT DISTINCT ON (grp,item) grp,item,action,version FROM exam_edits WHERE exam=$1 AND undone_at IS NULL AND action<>'recheck' ORDER BY grp,item,id DESC) s
+  LEFT JOIN (SELECT DISTINCT ON (grp,item) id,grp,item,patch,base,version FROM exam_edits WHERE exam=$1 AND undone_at IS NULL AND action='edit' ORDER BY grp,item,id DESC) e USING (grp,item)
+  ORDER BY s.grp,s.item`;
+/** Remarks `m` about the task $1, $2, $3. Old ones about a variant keep the topic and «test:test-3:A1». */
+const ABOUT = "m.exam=$1 AND ((m.grp=$2 AND m.item=$3) OR m.item='test:'||$2||':'||$3)";
+/** The same rule as inForce() of the panel (web/src/views/admin/exam-bank.js). `v` belongs to the decision, `pv` and `id` to the edit. */
+function published(r) {
+  const at = { g: r.grp, i: r.item };
+  if (r.action === 'exclude') return [{ ...at, a: 'exclude', v: r.version }];
+  const text = r.edit_id ? { p: r.patch, b: r.base, pv: r.edit_version, id: r.edit_id } : null;
+  if (r.action === 'restore') return text ? [{ ...at, a: 'edit', v: r.edit_version, ...text }] : [];
+  return [{ ...at, a: r.action, v: r.version, ...text }];
+}
 
 export default async function examBank(app) {
   const db = app.pg, auth = requireAuth(app), { gate } = ownerGate(app);
@@ -24,7 +38,7 @@ export default async function examBank(app) {
   // Public: what the site lays over the files. No author, no reason.
   app.get('/api/exams/:exam/edits', { schema: examParams }, async (req, reply) => {
     const { rows } = await db.query(LATEST, [req.params.exam]);
-    const items = rows.filter((r) => r.action !== 'restore').map((r) => ({ g: r.grp, i: r.item, a: r.action, v: r.version, ...(r.patch ? { p: r.patch, b: r.base } : {}) }));
+    const items = rows.flatMap(published);
     const tag = `"${createHash('sha256').update(JSON.stringify(items)).digest('hex').slice(0, 20)}"`;
     reply.header('cache-control', 'no-cache').header('etag', tag);
     if (req.headers['if-none-match'] === tag) return reply.code(304).send();
@@ -34,7 +48,7 @@ export default async function examBank(app) {
   const key = { exam: { type: 'string', pattern: EXAM }, group: { type: 'string', pattern: GROUP }, item: { type: 'string', pattern: ITEM } };
   app.post('/api/admin/exam-bank/edits', { ...gate, bodyLimit: 32_768, schema: { body: { type: 'object', required: ['exam', 'group', 'item', 'action', 'expect'], additionalProperties: false, properties: {
     ...key, action: { enum: ['edit', 'exclude', 'restore', 'approve', 'recheck'] }, patch: { type: ['object', 'null'] }, source: { type: ['object', 'null'] },
-    version: { type: 'string', maxLength: 40 }, reason: { type: 'string', maxLength: 600 }, expect: { type: ['string', 'null'], maxLength: 20 },
+    version: { type: 'string', maxLength: 40 }, reason: { type: 'string', maxLength: 600 }, expect: { type: ['string', 'null'], maxLength: 40 },
   } } } }, async (req) => {
     const b = req.body, reason = (b.reason ?? '').trim();
     let patch = null, base = null;
@@ -46,24 +60,36 @@ export default async function examBank(app) {
     if (['edit', 'exclude'].includes(b.action) && reason.length < 3) throw errors.invalid('Напиши причину: она останется в истории.');
     return withTransaction(db, async (c) => {
       await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`exam-edit:${b.exam}:${b.group}:${b.item}`]);
-      // `expect`: the last decision the editor saw. Two open panels must not overwrite each other silently.
-      const { rows: [last] } = await c.query('SELECT id FROM exam_edits WHERE exam=$1 AND grp=$2 AND item=$3 ORDER BY id DESC LIMIT 1', [b.exam, b.group, b.item]);
-      if (String(last?.id ?? '') !== String(b.expect ?? '')) throw new ApiError(409, 'conflict', 'Задание уже изменили в другом окне. Обнови страницу.');
+      // `expect`: the history the editor saw, as seenOf() of the panel names it: the last decision and, after a colon, how many are undone.
+      // Two open panels must not overwrite each other silently, and an undo adds no row.
+      const { rows: [seen] } = await c.query(`SELECT concat(max(id),':'||nullif(count(undone_at),0)) AS mark FROM exam_edits WHERE exam=$1 AND grp=$2 AND item=$3`, [b.exam, b.group, b.item]);
+      if (seen.mark !== (b.expect ?? '')) throw new ApiError(409, 'conflict', 'Задание уже изменили в другом окне. Обнови страницу.');
       const { rows: [row] } = await c.query(`INSERT INTO exam_edits(exam,grp,item,action,patch,base,version,reason,author_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id`, [b.exam, b.group, b.item, b.action, patch && JSON.stringify(patch), base && JSON.stringify(base), b.version ?? '', reason, req.user.id]);
-      if (b.action !== 'recheck') await c.query(`UPDATE material_reports SET decision='fixed',reviewed_at=now() WHERE exam=$1 AND grp=$2 AND item=$3 AND decision IS NULL`, [b.exam, b.group, b.item]);
+      if (b.action !== 'recheck') await c.query(`UPDATE material_reports m SET decision='fixed',reviewed_at=now() WHERE ${ABOUT} AND m.decision IS NULL`, [b.exam, b.group, b.item]);
       return { ok: true, id: String(row.id) };
     });
   });
-  // Rollback: the decision before this one comes back into force.
+  // Rollback. What goes with the decision and what stays: undoPlan() in ../exam-edits.js.
   app.post('/api/admin/exam-bank/undo', { ...gate, schema: { body: { type: 'object', required: ['id'], additionalProperties: false, properties: { id: { type: 'string', pattern: '^[0-9]{1,18}$' } } } } }, async (req) => {
-    const r = await db.query('UPDATE exam_edits SET undone_at=now() WHERE id=$1 AND undone_at IS NULL', [req.body.id]);
-    if (!r.rowCount) throw new ApiError(409, 'conflict', 'Это решение уже отменено.');
-    return { ok: true };
+    return withTransaction(db, async (c) => {
+      const { rows: [e] } = await c.query('SELECT exam,grp,item FROM exam_edits WHERE id=$1', [req.body.id]);
+      if (e) await c.query('SELECT pg_advisory_xact_lock(hashtext($1))', [`exam-edit:${e.exam}:${e.grp}:${e.item}`]);
+      const { rows } = await c.query('SELECT id::text,action,version,created_at,undone_at FROM exam_edits WHERE exam=$1 AND grp=$2 AND item=$3 ORDER BY id', [e?.exam, e?.grp, e?.item]);
+      const row = rows.find((r) => BigInt(r.id) === BigInt(req.body.id));
+      if (!row || row.undone_at) throw new ApiError(409, 'conflict', 'Это решение уже отменено.');
+      const plan = undoPlan(rows, row.id);
+      await c.query('UPDATE exam_edits SET undone_at=now() WHERE id=ANY($1::bigint[])', [plan.undo]);
+      await c.query(`UPDATE exam_edits SET action='restore',reason=concat_ws(' ',nullif(reason,''),$2::text) WHERE id=ANY($1::bigint[])`, [plan.toReturn, 'Одобрение снято вместе с правкой, задание осталось на сайте.']);
+      // A decision closes remarks in its own transaction, so the two times are equal.
+      await c.query(`UPDATE material_reports m SET decision=NULL,reviewed_at=NULL FROM exam_edits e WHERE e.id=ANY($4::bigint[]) AND ${ABOUT} AND m.decision='fixed' AND m.reviewed_at=e.created_at`, [e.exam, e.grp, e.item, plan.reopen]);
+      return { ok: true };
+    });
   });
+  // All decisions, without a limit: a task whose history is missing could be neither changed nor undone.
   app.get('/api/admin/exam-bank/:exam', { ...gate, schema: examParams }, async (req) => {
     const { exam } = req.params;
     const [edits, reports] = await Promise.all([
-      db.query(`SELECT id,grp,item,action,patch,base,version,reason,created_at,undone_at FROM exam_edits WHERE exam=$1 ORDER BY id DESC LIMIT 2000`, [exam]),
+      db.query(`SELECT id,grp,item,action,patch,base,version,reason,created_at,undone_at FROM exam_edits WHERE exam=$1 ORDER BY id DESC`, [exam]),
       db.query(`SELECT id,grp,item,category,message,version,created_at FROM material_reports WHERE exam=$1 AND decision IS NULL ORDER BY id DESC LIMIT 1000`, [exam]),
     ]);
     return { queue: hidden().filter((x) => x.exam === exam), edits: edits.rows, reports: reports.rows };

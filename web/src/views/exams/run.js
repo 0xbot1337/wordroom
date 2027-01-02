@@ -1,6 +1,7 @@
 // A running full test. Kept in localStorage of this device and never synced: it is written synchronously, so
 // a reload in the middle of a question loses nothing. The key carries the account, like the progress keys.
-// Shape: { v: 1, startedAt, endsAt, answers: { id: index | string }, flags: [id], at: index, doneAt?, auto? }.
+// Shape: { v: 1, startedAt, endsAt, answers: { id: index | string }, flags: [id], at: index, doneAt?, auto? };
+// a random variant also has { seed, sections }: its tasks as they were at the start.
 // The clock is wall time: it keeps going while the page is closed, as in a real exam.
 import { user } from '../../lib/store.js';
 
@@ -20,6 +21,7 @@ function parse(text) {
     at: Number.isInteger(r.at) && r.at >= 0 ? r.at : 0,
     sure: isObj(r.sure) ? r.sure : {},
     time: isObj(r.time) ? r.time : {},
+    sections: Array.isArray(r.sections) && r.sections.length && r.sections.every((s) => Array.isArray(s?.items)) ? r.sections : undefined,
   };
 }
 

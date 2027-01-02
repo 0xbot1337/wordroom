@@ -27,3 +27,34 @@ export function checkPatch(patch, item) {
   } else return 'Такой вид задания здесь не правится.';
   return null;
 }
+
+/**
+ * What undoing one decision changes. `rows`: all decisions about the task, the oldest first: { id, action, version, created_at, undone_at }.
+ * The last decision that is not undone is in force, and under it the last edit (LATEST in routes/exam-bank.js). So:
+ * 1. Undoing exclude, approve, restore or recheck: the decision before it is in force again.
+ * 2. Undoing an edit takes back what was decided about its text: approvals and returns of the same version, before the next edit.
+ *    The task goes back to where it was before the edit. If it was excluded then, it is excluded again. If it was on the
+ *    site, it stays there: an approval that had cancelled a later exclusion remains as a plain return.
+ * 3. Remarks closed by an undone decision open again, unless a later decision in force answers them: an edit, an approval,
+ *    the exclusion in force, or a return of the text that is still there.
+ * `undo`: ids to undo, `toReturn`: approvals that become returns, `reopen`: ids of the decisions whose remarks open again.
+ */
+export function undoPlan(rows, id) {
+  const live = rows.filter((r) => !r.undone_at && r.action !== 'recheck'), at = live.findIndex((r) => r.id === id), e = live[at];
+  const undo = [id], toReturn = [];
+  if (e?.action === 'edit') {
+    const wasOut = live[at - 1]?.action === 'exclude', next = live.findIndex((r, i) => i > at && r.action === 'edit');
+    for (let i = at + 1; i < (next < 0 ? live.length : next); i++) {
+      const r = live[i];
+      if (r.version !== e.version || !(r.action === 'approve' || (r.action === 'restore' && wasOut))) continue;
+      if (!wasOut && live[i - 1].action === 'exclude') toReturn.push(r.id); else undo.push(r.id);
+    }
+  }
+  const after = rows.map((r) => ({ ...r, gone: undo.includes(r.id) ? Infinity : r.undone_at ? +r.undone_at : 0, action: toReturn.includes(r.id) ? 'restore' : r.action }));
+  const force = after.filter((r) => !r.gone && r.action !== 'recheck'), status = force.at(-1);
+  // A return speaks about the text of its day: it answers nothing once an edit that stood then is undone.
+  const sameText = (r) => !after.slice(0, after.indexOf(r)).some((x) => x.action === 'edit' && x.gone > +r.created_at);
+  const answers = (r) => (r.action === 'exclude' ? r === status : r.action !== 'restore' || sameText(r));
+  const closed = after.filter((r) => r.gone || toReturn.includes(r.id));
+  return { undo, toReturn, reopen: closed.filter((c) => !force.some((r) => after.indexOf(r) > after.indexOf(c) && answers(r))).map((c) => c.id) };
+}

@@ -15,6 +15,7 @@ import { mergeDays } from './journal.js';
 import { upgradeSettings } from './limits.js';
 import { mergeBooks } from './book-marks.js';
 import { mergeReading } from '../views/reading/results.js';
+import { joinRows } from '../views/exams/prep/log.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 export const SYNCED_KEYS = ['settings', 'daily', 'focus', 'theory'];
@@ -153,7 +154,44 @@ export function savePrep(entries, drop = []) {
   }
   for (const [key] of entries) emit({ key: `prep:${key}`, value: next.get(key), deleted: false, source: 'local' });
   for (const key of gone) emit({ key: `prep:${key}`, value: null, deleted: true, source: 'local' });
+  tellTabs([...entries.map(([key]) => ({ key, value: next.get(key) })), ...gone.map((key) => ({ key, value: null, updatedAt: syncMeta.value.tombstones[`prep:${key}`] }))]);
   void flush();
+}
+
+// Tabs of one browser share the device name, so they write the same piece of the log, each from its own copy in memory.
+// Every change of `prep` is told to the other tabs at once: otherwise the last one to write would erase their answers.
+let tabs = null;
+let held = null; // messages that came while the storage was being read
+function openTabs() {
+  if (tabs || typeof window === 'undefined' || !window.BroadcastChannel) return;
+  tabs = new window.BroadcastChannel('wr-prep');
+  tabs.unref?.(); // Node (tests): an open channel must not keep the process alive
+  tabs.onmessage = (e) => (held ? held.push(e.data) : fromTab(e.data));
+}
+function tellTabs(changes) {
+  if (changes.length) tabs?.postMessage({ profile: prefix, changes });
+}
+/** What another tab has saved. It is in the storage already, so only the memory and the queue of the sync change here. */
+function fromTab(data) {
+  if (data?.profile !== prefix || !Array.isArray(data.changes)) return;
+  const next = new Map(prep.peek()), done = [], more = [];
+  for (const { key, value, updatedAt } of data.changes) {
+    const mine = next.get(key);
+    // Both tabs wrote before they heard of each other: the rows of both stay, and the other tab gets them back.
+    const rows = value && mine && key.includes(':log:') ? joinRows(value.rows, mine.rows) : null;
+    if (rows && rows.length > value.rows.length) more.push([key, { ...value, rows }]);
+    else if ((mine?.updatedAt ?? 0) > (value?.updatedAt ?? updatedAt ?? 0)) continue;
+    if (value) next.set(key, value); else next.delete(key);
+    done.push({ key: `prep:${key}`, value, updatedAt });
+  }
+  if (!done.length) return;
+  prep.value = next;
+  const meta = syncMeta.value, tombstones = { ...(meta.tombstones || {}) };
+  for (const x of done) if (x.value) delete tombstones[x.key]; else tombstones[x.key] = x.updatedAt;
+  // Only in memory: the other tab has stored the queue already, and this copy does not know its other unsent changes.
+  syncMeta.value = { ...meta, tombstones, pending: [...new Set([...meta.pending, ...done.map((x) => x.key)])] };
+  for (const x of done) emit({ key: x.key, value: x.value, deleted: !x.value, source: 'tab' });
+  if (more.length) savePrep(more);
 }
 export const settings = signal({ ...DEFAULT_SETTINGS });
 export const daily = signal(defaultDaily());
@@ -293,6 +331,8 @@ function attachLifecycle() {
  * Safe to call again (re-reads).
  */
 export async function load(account = undefined) {
+  openTabs();
+  held ??= [];
   const all = await storage.entries();
   const raw=new Map(all);
   const target=account===undefined ? raw.get('auth') : account;
@@ -341,6 +381,9 @@ export async function load(account = undefined) {
     offlineMeta.value = { levels: {}, ...(found.offline || {}) };
     loaded.value = true;
   });
+  const late = held ?? [];
+  held = null;
+  late.forEach(fromTab);
   attachLifecycle();
   return { items: map.size, storage: await storage.ready() };
 }
@@ -729,7 +772,7 @@ export function clearPending(sent) {
 
 // ---------------------------------------------------------------- change listeners
 /**
- * Subscribes to changes: fn({key, value, deleted, source: 'local'|'remote'}).
+ * Subscribes to changes: fn({key, value, deleted, source: 'local'|'remote'|'tab'}).
  * Returns an unsubscribe function.
  */
 export function onChange(fn) {
@@ -796,8 +839,11 @@ export function __resetStore({ storage: s } = {}) {
   if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
   dirty.clear();
   listeners.clear();
+  tabs?.close();
+  tabs = held = null;
   batch(() => {
     progress.value = new Map();
+    prep.value = new Map();
     lessonDraft.value = null;
     german.value = new Map();
     settings.value = { ...DEFAULT_SETTINGS };

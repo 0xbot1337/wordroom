@@ -1,12 +1,15 @@
 // Simulated learners against the models of the exam preparation: the models must be careful, not clever.
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { answerRow, answersOf, appendRows, eventsOf, isWhole, markRow, unfinishedRow, MAX_CHUNKS } from '../src/views/exams/prep/log.js';
 import { habits, skillStates, weakSkillsOf } from '../src/views/exams/prep/mastery.js';
 import { errorList, ruleCards, dueRules } from '../src/views/exams/prep/errors.js';
 import { distance, forecastOf, pointsFor } from '../src/views/exams/prep/forecast.js';
-import { buildPlan, defaultPlan, moveDay, planState, todayPlan } from '../src/views/exams/prep/plan.js';
-import { seeded } from '../src/views/exams/model.js';
-import { dayKey, addDays } from '../src/lib/date.js';
+import { buildPlan, defaultPlan, moveDay, planState, progressOf, todayPlan } from '../src/views/exams/prep/plan.js';
+import { pickCheck, pickDiagnostic, pickDue, pickSkills, poolOf } from '../src/views/exams/prep/pick.js';
+import { allQuestions, pointsOf, seeded } from '../src/views/exams/model.js';
+import { dayKey, dayStart, addDays } from '../src/lib/date.js';
 
 const DAY = 86_400_000, NOW = Date.UTC(2027, 2, 1, 12);
 const ROWS = [['a1-a4', 4, 1, 4, 'g.tense'], ['a5', 1, 1, 4, 'g.article'], ['a6', 1, 1, 4, 'g.comp'], ['a7-a8', 2, 1, 5, 'g.nonfin'], ['a9-a12', 4, 1, 4, 'v.syn'], ['a13-a14', 2, 1, 4, 's.react'],
@@ -148,6 +151,39 @@ describe('forecast', () => {
     expect(f2.hi - f2.lo).toBeLessThanOrEqual(f1.hi - f1.lo);
     const g = learner('random', () => 0); expect(run(g, [g.variant(9), g.variant(4)]).points).toBeLessThan(12);
   });
+  it('tasks left blank in a free variant are lost points, as in a strict one', () => {
+    const of = (mode) => {
+      const rows = [], tries = [12, 8, 4].map((d) => ({ at: NOW - d * DAY, points: 36, max: 62, fresh: true })); let i = 0;
+      for (const t of tries) ROWS.forEach((r) => { for (let k = 0; k < r[1]; k++) { const blank = i++ % 5 > 2; rows.push(answerRow({ at: t.at, topic: r[0], id: `test:${t.at}:${r[0]}-${k}`, right: !blank, blank, skills: [r[4]], mode, options: r[3], seconds: 40 })); } });
+      return forecastOf(exam, answersOf(read(rows)), tries, NOW);
+    };
+    expect(of('f').hi).toBeLessThan(50); expect(Math.abs(of('f').points - of('t').points)).toBeLessThan(1);
+  });
+  it('a guess marked honestly does not lower the estimate', () => {
+    const mean = (confidence) => {
+      let sum = 0;
+      for (let k = 0; k < 30; k++) {
+        const rng = seeded(`honest${k}`), rows = [];
+        for (const d of [20, 14, 7, 3]) ROWS.forEach((r) => { for (let i = 0; i < r[1]; i++) { const known = rng() < 0.3, right = known || (r[3] > 0 && rng() < 1 / r[3]); rows.push(answerRow({ at: NOW - d * DAY, topic: r[0], id: `test:${d}:${r[0]}-${i}`, right, skills: [r[4]], mode: 't', options: r[3], seconds: 40, confidence: known ? 0 : confidence })); } });
+        sum += forecastOf(exam, answersOf(read(rows)), [], NOW).points / 30;
+      }
+      return sum;
+    };
+    expect(Math.abs(mean(2) - mean(0))).toBeLessThan(1);
+  });
+  it('«Я угадал» under a right answer does not lower the estimate', () => {
+    const l = learner('button', () => 0.4), tries = [20, 14, 7].map((d) => l.variant(d)), before = run(l, tries);
+    const marks = answersOf(read(l.rows)).filter((e, i) => e.right && e.options > 0 && i % 3 === 0).map((e) => markRow({ at: e.at + 1000, topic: e.topic, id: e.id, reason: 'guess' }));
+    l.rows.push(...marks);
+    expect(answersOf(read(l.rows)).filter((e) => e.guess)).toHaveLength(marks.length); expect(marks.length).toBeGreaterThan(5);
+    expect(run(l, tries).points).toBeCloseTo(before.points, 5);
+  });
+  it('rounds of weak skills and of mistakes do not pull the estimate down', () => {
+    const l = learner('rounds', () => 0.7), tries = [l.variant(9), l.variant(6)], before = run(l, tries), bad = learner('bad', () => 0);
+    for (let i = 0; i < 80; i++) bad.say(ROWS[9], NOW - 2 * DAY + i * 1000, i % 2 ? 'w' : 'e', `w${i}`);
+    l.rows.push(...bad.rows);
+    expect(run(l, tries)).toMatchObject({ points: before.points, lo: before.lo, hi: before.hi });
+  });
   it('counts the way to the goal', () => {
     expect(pointsFor(exam.variant.scale, 70)).toBe(50);
     const l = learner('goal', () => 0.5), f = run(l, [l.variant(9), l.variant(4)]);
@@ -210,4 +246,52 @@ describe('plan', () => {
     expect(b.blocks.map((x) => x.id)).toEqual(a.blocks.map((x) => x.id));
     expect(b.blocks.find((x) => x.kind === 'weak')?.state).not.toBe('todo');
   });
+});
+
+// The published bank and the real rounds: what the plan gives decides which answers the forecast is made of.
+describe('learners with uneven skills who follow the plan for 30 days', () => {
+  const DATA = resolve(import.meta.dirname, '../public/data'), open = (file) => JSON.parse(readFileSync(resolve(DATA, file), 'utf8'));
+  const ct = open(open('manifest.json').files.exams).exams.find((e) => e.id === 'ct');
+  const pool = poolOf(ct.topics.map((t) => open(t.file))), variants = ct.tests.slice(0, 20).map((t) => ({ id: t.id, questions: allQuestions(open(t.file).sections) }));
+  const START = '2027-01-04', DAYS = 30, sizeOf = (q) => (q.item.options ?? q.item.parts)?.length ?? 0;
+  const half = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 97, 0) % 2;
+  const KINDS = { grammar: (s) => (s.startsWith('g.') ? 0.95 : 0.2), words: (s) => (s.startsWith('g.') ? 0.2 : 0.95), mixed: (s) => (half(s) ? 0.9 : 0.3) };
+
+  function follow(name, knows) {
+    const rng = seeded(name), rows = [], tries = [], topics = [], unfinished = [], plan = { ...defaultPlan(), mix: 100 }, date = addDays(START, 90);
+    const right = (q) => rng() < knows(q.item.sk?.[0] ?? '') || (sizeOf(q) > 0 && rng() < 1 / sizeOf(q));
+    for (let d = 0; d < DAYS; d++) {
+      const today = addDays(START, d), before = planState(ct, read(rows), dayStart(today).getTime()), from = rows.length; let at = dayStart(today).getTime() + 18 * 3_600_000;
+      const day = buildPlan(ct, plan, before, { date, today, length: 1 })[0];
+      const say = (q, mode, id = q.id) => { const ok = right(q); rows.push(answerRow({ at, topic: q.topic, id, right: ok, skills: q.item.sk, level: q.item.level, seconds: 30, mode, options: sizeOf(q) })); at += 40_000; return ok; };
+      for (const b of day.blocks) {
+        const o = { n: b.n, answers: before.answers, rng };
+        if (b.kind === 'topic') topics.push(b.topic);
+        if (b.kind === 'diag') pickDiagnostic(pool, ct, 'quick', o).forEach((q) => say(q, 'd'));
+        if (b.kind === 'due') pickDue(pool, dueRules(before.cards, at), o).forEach((q) => say(q, 'e'));
+        if (b.kind === 'weak') pickSkills(pool, b.skills, o).forEach((q) => say(q, 'w'));
+        if (b.kind === 'topic') pickCheck(pool, { topic: b.topic }, o).forEach((q) => say(q, 'x'));
+        if (b.kind === 'test') { const v = variants[tries.length]; let points = 0; for (const q of v.questions) if (say(q, 't', `test:${v.id}:${q.id}`)) points += pointsOf(q.item); tries.push({ test: v.id, at, minutes: 100, points, max: 62, fresh: true }); }
+      }
+      if (progressOf(day.blocks, answersOf(read(rows.slice(from)))).some((b) => b.kind !== 'words' && b.state !== 'done')) unfinished.push(today);
+    }
+    const f = forecastOf(ct, answersOf(read(rows)), tries, dayStart(addDays(START, DAYS)).getTime());
+    const real = variants.slice(tries.length).map((v) => v.questions.reduce((n, q) => n + (right(q) ? pointsOf(q.item) : 0), 0));
+    return { f, real, topics, unfinished };
+  }
+  for (const [kind, knows] of Object.entries(KINDS)) {
+    it(`${kind}: the range holds, the kinds of tasks take turns, the blocks can be finished`, () => {
+      let inside = 0, n = 0, bias = 0; const topics = {};
+      for (let k = 0; k < 5; k++) {
+        const r = follow(`${kind}${k}`, knows);
+        for (const p of r.real) { n++; bias += r.f.points - p; if (p >= r.f.lo && p <= r.f.hi) inside++; }
+        for (const t of r.topics) topics[t] = (topics[t] ?? 0) + 1;
+        expect(r.unfinished.length).toBeLessThanOrEqual(2);
+      }
+      expect(inside / n).toBeGreaterThan(0.72);
+      expect(Math.abs(bias / n)).toBeLessThan(5);
+      expect(Object.keys(topics).length).toBeGreaterThanOrEqual(4);
+      expect(Math.max(...Object.values(topics)) / Object.values(topics).reduce((a, b) => a + b, 0)).toBeLessThan(0.7);
+    }, 30_000);
+  }
 });

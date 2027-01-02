@@ -24,7 +24,7 @@ function Forecast({ exam, st }) {
   const tries = attemptList(exam.id), f = useMemo(() => forecastOf(exam, st.answers, tries), [st, tries]), target = savedPlan(exam.id)?.target ?? null, d = distance(exam, f, target);
   const history = useMemo(() => (f.ready ? forecastHistory(exam, st.answers, tries) : []), [f]);
   if (!f.ready) {
-    return <Card class="prep-card" padding="l"><h2>Прогноз результата</h2><p>Пока рано. {f.need ? `Нужно ещё ${countLabel(f.need, ANSWERS)} на новые задания.` : 'Нужны ответы в большем числе видов заданий.'} Быстрее всего это даст диагностика или полный вариант.</p><div class="exm-buttons"><Button href={trainHref(exam, { mode: 'diag', kind: 'full' })}>Расширенная диагностика</Button><Button variant="secondary" href={href(`/exams/${exam.id}/test/${exam.tests[0]?.id}`)}>Полный вариант</Button></div></Card>;
+    return <Card class="prep-card" padding="l"><h2>Прогноз результата</h2><p>Пока рано. {f.need ? `Нужно ещё ${countLabel(f.need, ANSWERS)} на новые задания в вариантах, диагностике или по видам заданий.` : 'Нужны ответы в большем числе видов заданий.'} Быстрее всего это даст диагностика или полный вариант.</p><div class="exm-buttons"><Button href={trainHref(exam, { mode: 'diag', kind: 'full' })}>Расширенная диагностика</Button><Button variant="secondary" href={href(`/exams/${exam.id}/test/${exam.tests[0]?.id}`)}>Полный вариант</Button></div></Card>;
   }
   const s = f.scaled, top = s ? 100 : f.max, [lo, mid, hi] = s ? [s.lo, s.mid, s.hi] : [f.lo, f.points, f.hi], r = RELIABILITY[f.reliability];
   const gain = [...f.rows].sort((a, b) => b.lost - a.lost).slice(0, 3);
@@ -35,9 +35,9 @@ function Forecast({ exam, st }) {
       <div class="prep-range" aria-hidden="true"><span class="prep-range__bar" style={{ left: `${(lo / top) * 100}%`, width: `${((hi - lo) / top) * 100}%` }} />{target != null && <span class="prep-range__goal" style={{ left: `${(target / top) * 100}%` }} />}</div>
       <p class="prep-range__ends" aria-hidden="true"><span>0</span><span>{top}</span></p>
       <p>Вероятнее всего около {Math.round(mid)}. Первичных баллов: {f.lo}–{f.hi} из {f.max}.</p>
-      {d && <p>{d.done ? `Цель ${target} ниже всего диапазона: держи форму или подними планку.` : d.inside ? `Цель ${target} внутри диапазона. До неё не хватает примерно ${countLabel(d.gap, POINTS)} из первичных.` : `До цели ${target} пока далеко: нужно ещё примерно ${countLabel(d.gap, POINTS)} из первичных.`}</p>}
+      {d && <p>{d.done ? `Цель ${target} ниже всего диапазона: держи форму или подними планку.` : d.inside && !d.gap ? (target <= Math.round(mid) ? `Цель ${target} внутри диапазона: вероятный результат уже не ниже неё, но запаса пока нет.` : `Цель ${target} внутри диапазона, до неё не хватает меньше одного первичного балла.`) : d.inside ? `Цель ${target} внутри диапазона. До неё не хватает примерно ${countLabel(d.gap, POINTS)} из первичных.` : `До цели ${target} пока далеко: нужно ещё примерно ${countLabel(d.gap, POINTS)} из первичных.`}</p>}
       <p><strong>{r.title}.</strong> {r.text} Новых вариантов: {f.variants}, заданий: {f.answers}.</p>
-      <p class="muted">Это оценка по ответам на сайте, а не обещание. Модель пока не сверена с результатами настоящих экзаменов, шкала пересчёта приблизительная. Повторно решённые задания не учитываются.</p>
+      <p class="muted">Это оценка по ответам на сайте, а не обещание. Модель пока не сверена с результатами настоящих экзаменов, шкала пересчёта приблизительная. Повторно решённые задания и раунды по слабым темам и ошибкам не учитываются.</p>
       <h3>Где больше всего баллов</h3>
       <ul class="lx-list">{gain.map((g) => <li key={g.topic}><a href={trainHref(exam, { mode: 'topic', topic: g.topic, n: 15 })}>{g.tasks}</a>: можно вернуть до {decimal(Math.round(g.lost * 10) / 10)} из {g.max}</li>)}</ul>
       {history.length > 2 && <><h3>Как менялся прогноз</h3><LineChart label="Первичные баллы" unit="" max={f.max} points={history.map((h) => ({ label: shortDay(h.at), value: h.points, lo: h.lo, hi: h.hi, note: `от ${h.lo} до ${h.hi}` }))} /></>}

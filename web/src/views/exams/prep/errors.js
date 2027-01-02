@@ -80,7 +80,7 @@ export function ruleCards(events, { now = Date.now(), retention = 0.9 } = {}) {
       if (context === 1 && c.step > 1) continue; // the same old task again: fine, but not a new proof
       c.card = rate(c.card, e.confidence === 5 && context > c.step ? 4 : 3, new Date(e.at), { retention, fuzz: false }).card;
       c.good++; c.day = day; c.last = e.at;
-      // Some rules live in one kind of task only: two new sentences on different days stand for the next step.
+      // Two new sentences on different days stand for any step of any rule: some rules live in one kind of task only.
       c.here++;
       if (context >= c.step || c.here >= 2) { c.here = 0; if (c.step >= 5) c.done = true; else c.step++; }
     }
@@ -88,8 +88,8 @@ export function ruleCards(events, { now = Date.now(), retention = 0.9 } = {}) {
   return map;
 }
 export const dueAt = (c) => (c.card?.due ? Date.parse(c.card.due) : 0);
-/** Rules whose time has come, the longest waiting first. */
-export const dueRules = (cards, now = Date.now()) => [...cards.values()].filter((c) => !c.done && dueAt(c) <= now).sort((a, b) => dueAt(a) - dueAt(b) || (a.skill < b.skill ? -1 : 1));
+/** Rules whose time has come, the longest waiting first. Counted in local days, like the words (isDue in lib/srs.js). */
+export const dueRules = (cards, now = Date.now()) => [...cards.values()].filter((c) => !c.done && dayKey(new Date(dueAt(c))) <= dayKey(new Date(now))).sort((a, b) => dueAt(a) - dueAt(b) || (a.skill < b.skill ? -1 : 1));
 
 /** Advice from the learner's own marks: { reason, n, text } for the most frequent one, or null. */
 export function reasonAdvice(errors) {

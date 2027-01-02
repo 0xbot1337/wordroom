@@ -2,7 +2,8 @@
 // forecast) are counted from this log and never stored, so they cannot disagree with each other. Pure.
 //
 // Synced keys «prep:<exam>:log:<device>:<n>»: { v: 1, rows: […], updatedAt }. Only the device that made a chunk writes
-// into it, so two devices never overwrite each other. Rows:
+// into it, so two devices never overwrite each other; the tabs of one browser tell each other every change (lib/store.js).
+// Rows:
 //   [s, topic, item, right 1|0|-1 (left blank), skills «a,b», level 0–4, confidence 0–5, seconds, chosen, mode, flags, options, version]
 //   ['m', s, topic, item, reason]     what the learner says about an own mistake
 // s: seconds since 2026. Items of full variants are «test:<test>:<item>» as in progress.js.
@@ -63,7 +64,7 @@ export function eventsOf(store, exam) {
     }
   }
   out.sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1));
-  // «Я угадал» pressed after the answer: the answer before the mark is a guess for every count.
+  // «Я угадал» pressed after the answer: the answer before the mark is a guess for skills and repetition, not for the forecast.
   const last = new Map();
   for (const e of out) {
     const k = `${e.topic}|${e.id}`;
@@ -88,6 +89,12 @@ export function appendRows(store, exam, device, rows) {
   }
   const all = [...new Set([...mine, ...set.keys()])];
   return { set: [...set], drop: all.slice(0, Math.max(0, all.length - MAX_CHUNKS)) };
+}
+
+/** Rows of two copies of one chunk, each once: all of `a`, then what only `b` has. */
+export function joinRows(a, b) {
+  const has = new Set((a ?? []).map((r) => JSON.stringify(r)));
+  return [...(a ?? []), ...(b ?? []).filter((r) => !has.has(JSON.stringify(r)))];
 }
 
 // ---------------------------------------------------------------- attempts at full variants

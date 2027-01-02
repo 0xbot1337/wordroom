@@ -1,9 +1,10 @@
 // A careful estimate of the result of a full exam. Pure.
 //
 // For every row of the exam (A5, B1–B3…) the share of right answers is estimated from tasks met for the first time:
-// repeats never count, so solving the same variant again changes nothing. Full variants count fully, a random variant
-// 0.8, tasks with the key shown at once 0.4; old answers fade with a half-life of 45 days. Rows with few answers lean on
-// the learner's average. The range adds up three doubts: chance within one exam, unknown true shares, and the day itself.
+// repeats never count, so solving the same variant again changes nothing. Full variants count fully, a random or a free
+// one and the check of a topic 0.8, tasks with the key shown at once 0.4; old answers fade with a half-life of 45 days.
+// Rounds of weak skills and of mistakes do not count: they are made of the learner's worst skills, not of an exam row.
+// Rows with few answers lean on the learner's average. The range adds up three doubts: chance within one exam, unknown true shares, and the day itself.
 // Weights, half-life and the day effect are assumptions (docs/CT-MODEL.md), not results of a study. The conversion to
 // the 100-point scale is approximate, the official table is not public in a form the site could check.
 import { scaleScore } from '../model.js';
@@ -12,26 +13,32 @@ const DAY = 86_400_000;
 const HALF_LIFE = 45;
 const WEIGHT = { t: 1, r: 0.8, d: 1, c: 0.8, f: 0.8 };
 const OTHER = 0.4;
+const CHOSEN = new Set(['w', 'e']); // tasks picked by what the learner does not know
+const WHOLE = new Set(['t', 'r', 'f']); // full variants: no answer is a lost point there
 const DAY_SPREAD = 0.04; // standard deviation of a whole exam from day to day, share of the maximum
 const Z80 = 1.2816;
 export const MIN_ANSWERS = 30;
 
 const firstOnly = (answers) => { const seen = new Set(); return answers.filter((e) => { const k = `${e.topic}|${e.id}`; if (seen.has(k)) return false; seen.add(k); return true; }); };
 
+// Said before the key was shown. «Я угадал» stands only under right answers: counted here, it would take the lucky ones
+// away and leave the unlucky ones, so such an answer counts as any other.
+const guessed = (e) => e.confidence === 1 || e.confidence === 2;
+
 /** { ready: false, answers, need, rows } or { ready, points, lo, hi, max, scaled: {lo, mid, hi}, reliability, variants, rows, why }. */
 export function forecastOf(exam, answers, attempts = [], now = Date.now()) {
-  const first = firstOnly(answers).filter((e) => e.at <= now && !e.hint);
+  const first = firstOnly(answers).filter((e) => e.at <= now && !e.hint && !CHOSEN.has(e.mode));
   const rowsIn = (exam.structure ?? []).filter((r) => r.points > 0 && r.count > 0);
   const max = rowsIn.reduce((n, r) => n + r.points * r.count, 0);
   const data = rowsIn.map((r) => {
     let ok = 0, n = 0, count = 0;
     for (const e of first) {
       if (e.topic !== r.topic) continue;
-      if (e.blank && e.mode !== 't' && e.mode !== 'r') continue; // no answer in an exam is a lost point
+      if (e.blank && !WHOLE.has(e.mode)) continue;
       const w = (WEIGHT[e.mode] ?? OTHER) * 2 ** (-(now - e.at) / DAY / HALF_LIFE);
       n += w; count++;
-      // A guess may succeed in the exam too, but only as often as chance allows.
-      if (e.right) ok += w * (e.guess || e.confidence === 2 || e.confidence === 1 ? (e.options > 1 ? 1 / e.options : 0) : 1);
+      // A guess succeeds in the exam as often as chance allows, whether it did here or not.
+      if (!e.blank && guessed(e)) ok += w * (e.options > 1 ? 1 / e.options : 0); else if (e.right) ok += w;
     }
     return { row: r, ok, n, count };
   });
@@ -40,7 +47,9 @@ export function forecastOf(exam, answers, attempts = [], now = Date.now()) {
   const variants = attempts.filter((a) => a.fresh && a.at <= now);
   if (used < MIN_ANSWERS || covered < 0.6) return { ready: false, answers: used, need: Math.max(0, MIN_ANSWERS - used), covered, rows: data, max };
 
-  const pool = (data.reduce((s, d) => s + d.ok, 0) + 1) / (data.reduce((s, d) => s + d.n, 0) + 2);
+  // The average over the points of the exam, not over the answers: the plan gives some rows many more tasks than others.
+  const met = data.filter((d) => d.n > 0), worth = (d) => d.row.points * d.row.count;
+  const pool = met.reduce((s, d) => s + (worth(d) * (d.ok + 0.5)) / (d.n + 1), 0) / met.reduce((s, d) => s + worth(d), 0);
   const STRENGTH = 4;
   let mean = 0, variance = (DAY_SPREAD * max) ** 2;
   const rows = data.map((d) => {

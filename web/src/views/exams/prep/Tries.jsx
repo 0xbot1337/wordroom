@@ -7,7 +7,7 @@ import { countLabel } from '../../../lib/labels.js';
 import { href } from '../../../lib/router.js';
 import { decimal, outOf } from '../model.js';
 import { LineChart, shortDay } from './Chart.jsx';
-import { LEVEL } from './log.js';
+import { LEVEL, QUICK } from './log.js';
 import { PrepPage } from './shared.jsx';
 import { skillTitle } from './skills.js';
 import { attemptList, removeAttempt } from './state.js';
@@ -62,13 +62,13 @@ function Body({ exam }) {
   if (!list.length) return <EmptyState title="Вариантов пока нет" text="Реши полный вариант, и здесь появятся результат, время и слабые темы." action={<Button href={href(`/exams/${exam.id}`)}>Выбрать вариант</Button>} />;
   return (
     <div class="prep-stack">
-      {list.length > 1 && <Card class="prep-card" padding="l"><h2>Динамика</h2><LineChart label="Баллы от максимума" points={[...list].reverse().slice(-20).map((a) => ({ label: shortDay(a.at), value: a.percent, note: `${a.title}${a.fresh ? '' : a.whole ? ', задания знакомы' : ', решён не до конца'}` }))} /></Card>}
+      {list.length > 1 && <Card class="prep-card" padding="l"><h2>Динамика</h2><LineChart label="Баллы от максимума" points={[...list].reverse().slice(-20).map((a) => ({ label: shortDay(a.at), value: a.percent, note: `${a.title}${a.fresh ? '' : a.whole ? ', задания знакомы' : ', не полный'}` }))} /></Card>}
       {list.length > 1 && <Compare list={list} />}
       <section aria-labelledby="tries-all"><h2 id="tries-all" class="section__title">Все попытки</h2>
         <ul class="prep-errors">{list.map((a) => { const s = statsOf(a); return <li key={a.id}><Card class="prep-card" padding="m">
           <div class="prep-words__head"><h3>{a.title}</h3><IconButton icon={Trash2} label={`Удалить попытку ${dayOf(a.at)}`} onClick={() => setDrop(a)} /></div>
           <p><strong>{outOf(a.points, a.max)}</strong>{a.scaled != null ? `, примерно ${decimal(a.scaled)} из 100` : ''}. {dayOf(a.at)}, {a.minutes} мин, {a.strict ? 'строгий режим' : 'свободный режим'}.</p>
-          <p class="muted">{countLabel(s.errors, ['ошибка', 'ошибки', 'ошибок'])}, без ответа {s.blank}.{s.weak.length ? ` Чаще всего: ${s.weak.map(skillTitle).join(', ')}.` : ''}{a.fresh ? '' : ` Знакомых заданий: ${a.seen}, поэтому прогноз почти не изменился.`}</p>
+          <p class="muted">{countLabel(s.errors, ['ошибка', 'ошибки', 'ошибок'])}, без ответа {s.blank}.{s.weak.length ? ` Чаще всего: ${s.weak.map(skillTitle).join(', ')}.` : ''}{a.fresh ? '' : a.whole ? ` Знакомых заданий: ${a.seen}, они прогноз не меняют.` : ` Решён не до конца или слишком быстро: в прогнозе как тренировка считаются только ответы, на которые ушло хотя бы ${QUICK} секунд.`}</p>
           <div><Button size="s" variant="secondary" href={href(`/exams/${exam.id}/test/${a.test}?try=${a.id}`)}>Разбор</Button></div>
         </Card></li>; })}</ul>
       </section>
