@@ -513,7 +513,7 @@ describe('the progress of the guest: a new account, and no second one', () => {
   const guestTab = async () => {
     disk = kinds.memory();
     const real = disk(), state = { broken: false, unread: 0 };
-    const storage = { ...real, transact: (keys, fn) => (state.broken ? Promise.reject(new Error('quota')) : real.transact(keys, fn)), entries: async () => (state.unread-- > 0 ? null : real.entries()) };
+    const storage = { ...real, transact: (keys, fn) => ((state.broken === 'all' || (state.broken && keys.length > 1)) ? Promise.reject(new Error('quota')) : real.transact(keys, fn)), entries: async () => (state.unread-- > 0 ? null : real.entries()) };
     const t = await tab({ storage });
     words(t, 0, 2);
     t.store.updateItem('words', 'A1:w0', { status: 'known', card: { s: 50 }, notes: { association: 'mine', memory: '', personalExample: '', source: '' } });
@@ -582,13 +582,73 @@ describe('the progress of the guest: a new account, and no second one', () => {
     await secondGetsNothing(t);
   });
 
-  /** The server has everything, the storage nothing: no write has succeeded since the sign-in. */
+  /** Only the ownership reservation fits. The server has the data but the account write failed. */
   const sentOnly = async (guest) => {
     await guest.t.store.switchProfile(ACCOUNT);
     guest.state.broken = true;
     await guest.t.go(); await guest.t.store.flush();
     expect(net.server.kv.has('p:words:A1:w1')).toBe(true);
   };
+  it('a crash before the account write cannot give a second account a copy', async () => {
+    const guest = await guestTab();
+    words(guest.t, 2, 501);
+    await guest.t.store.flush();
+    await sentOnly(guest);
+    await guest.t.close({ crash: true });
+    guest.state.broken = false;
+    await guest.real.del('auth');
+    const t = await tab({ storage: guest.storage });
+    await secondGetsNothing(t);
+  });
+  it('resumes an interrupted first page only for the reserved owner', async () => {
+    const guest = await guestTab(), { t, storage, state } = guest;
+    words(t, 2, 501);
+    await t.store.flush();
+    net.pause = async when => {
+      if (when === 'answered' && net.server.posts === 1) net.up = false;
+    };
+    await sentOnly(guest);
+    expect(net.server.posts).toBe(1);
+    expect(net.server.kv.size).toBe(500);
+    await t.close({ crash: true });
+    net.up = true; net.pause = null; state.broken = false;
+    const back = await tab({ storage });
+    await back.go(); await back.store.flush();
+    expect(left(back)).toHaveLength(503);
+    expect([...net.server.kv.keys()].filter(k => k.startsWith('p:'))).toHaveLength(503);
+    await signOut(back);
+    await secondGetsNothing(back);
+  });
+  it('does not send unclaimed guest data on complete storage failure', async () => {
+    const { t, state } = await guestTab();
+    await t.store.switchProfile(ACCOUNT);
+    state.broken = 'all';
+    await t.go();
+    expect(left(t)).toEqual([]);
+    expect(net.server.kv.size).toBe(0);
+    state.broken = false;
+    await t.go();
+    expect(left(t)).toHaveLength(2);
+  });
+  it('an answer from another tab does not erase the pending guest note', async () => {
+    const { t } = await guestTab(), s = t.store;
+    await s.switchProfile(ACCOUNT);
+    s.updateSyncMeta({ newAccount: true });
+    await s.adoptGuest();
+    const key = 'p:words:A1:w0', updatedAt = s.getItem('words', 'A1:w0').updatedAt + 5;
+    s.applyRemote({ key, value: { status: 'learning' }, updatedAt });
+    await s.flush();
+    expect(s.getItem('words', 'A1:w0')).toMatchObject({ status: 'learning', notes: { association: 'mine' } });
+    const sent = s.pendingEntries().find(x => x.key === key);
+    expect(sent?.updatedAt).toBeGreaterThan(updatedAt);
+    s.clearPending([sent]);
+    await s.flush();
+    // A deliberate later removal with no pending edits must stay removed.
+    s.applyRemote({ key, value: { status: 'known' }, updatedAt: sent.updatedAt + 1 });
+    await s.flush();
+    expect(s.getItem('words', 'A1:w0').notes?.association).toBeFalsy();
+    expect(s.pendingEntries().some(x => x.key === key)).toBe(false);
+  });
   it('a copy left by a write that failed goes when the account is opened again', async () => {
     const guest = await guestTab(), { state, real, storage } = guest;
     await sentOnly(guest);

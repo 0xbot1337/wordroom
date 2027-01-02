@@ -463,7 +463,10 @@ async function write() {
           del.push(k);
           if (gone[k]) tombstones[k] = Math.max(gone[k], tombstones[k] ?? 0);
         } else if (there) {
-          const saved = readItem(k, there), { value: joined, fresh } = joinItem(k, saved, value, accepted, from.get(k));
+          // A server answer does not acknowledge a different tab's pending note.
+          const saved = readItem(k, there);
+          const confirmed = pending.has(k) && !k.startsWith('prep:') ? undefined : accepted;
+          const { value: joined, fresh } = joinItem(k, saved, value, confirmed, from.get(k));
           if (joined !== saved) final.set(k, joined);
           other ||= joined !== value;
           if (fresh) pending.add(k);
@@ -902,7 +905,15 @@ const dropGuest = (guest, prove, keys = []) => storage.transact([...new Set([...
   if (!all.every(([, x]) => same(stored.get(x.at) ?? null, x.value))) return {};
   const isCopy = prove(stored), left = all.filter(([key, x]) => x.value !== null && key !== 'sync' && key !== 'marks' && !isCopy(key, x.value)).map(([key]) => key);
   if (left.some(isWork)) return {};
-  return { del: all.filter(([key]) => !left.includes(key) && !(left.length && key === 'marks')).map(([, x]) => x.at) };
+  const set = [];
+  if (left.length && guest.get('marks')?.value?.movingTo) {
+    const { at, value } = guest.get('marks');
+    const next = { ...value };
+    delete next.movingTo;
+    delete next.reservedAt;
+    set.push([at, next]);
+  }
+  return { set, del: all.filter(([key]) => !left.includes(key) && !(left.length && key === 'marks')).map(([, x]) => x.at) };
 }).then(() => true, () => false);
 
 /**
@@ -960,6 +971,8 @@ const guestScope = (raw) => (raw.get('profileOwner') == null ? null : raw.get('p
  */
 export async function knownHere() {
   const raw = new Map((await storage.entries()) ?? []), from = guestScope(raw), guest = from === null ? new Map() : ofProfile(raw, from);
+  const reserved = guest.get('marks')?.movingTo;
+  if (reserved && reserved !== ownerOf(auth.peek())) guest.clear();
   const ids = new Set((guest.get('reviews') ?? []).map(reviewId));
   return (x) => (x.key ? [localStamp(x.key), versionOf(guest.get(x.key))].includes(Number(x.updatedAt)) : ids.has(reviewId(x)) || reviews.peek().some((r) => r.k === x.k && r.t === x.t));
 }
@@ -1015,6 +1028,9 @@ export async function adoptGuest() {
   // The learner may have signed out while the storage was read. Without an owner the read has failed: the next sync tries again.
   const from = guestScope(raw);
   if (prefix !== scope || !auth.value?.user || from === null || from === scope) return 0;
+  const owner = ownerOf(auth.peek()), markKey = from + 'marks';
+  const previous = raw.get(markKey);
+  const foreign = previous?.movingTo && previous.movingTo !== owner;
   const guest = {};
   const moved = new Map();
   for (const [k, v] of raw) {
@@ -1024,7 +1040,19 @@ export async function adoptGuest() {
     if (v != null) guest[k.slice(from.length)] = v;
   }
   if (!syncMeta.value.newAccount) {
-    const done = await dropCopy(moved, scope);
+    // A previous tab may have sent just one page before crashing. Replay only
+    // missing records from an unchanged reservation, never a later guest edit,
+    // a deleted word, or counters that the account already received.
+    if (previous?.movingTo === owner && previous.reservedAt === (previous.n ?? 0)) {
+      const missing = itemsIn(guest).filter(k => !valueOf(k) && !syncMeta.peek().tombstones?.[k]);
+      if (missing.length) {
+        const rest = Object.fromEntries(missing.map(k => [k, guest[k]]));
+        if (guest.reviews) rest.reviews = guest.reviews;
+        for (const k of SYNCED_KEYS) if (guest[k] && !versionOf(valueOf(k))) rest[k] = guest[k];
+        takeOver(rest);
+      }
+    }
+    const done = foreign || await dropCopy(moved, scope);
     if (prefix === scope) compared = done;
     return 0;
   }
@@ -1033,11 +1061,23 @@ export async function adoptGuest() {
   const started = words.length || items.some((k) => k.startsWith('prep:')) || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
   const wasSent = (key, value) => Boolean(copied?.has(key)) && same(copied.get(key).value, value);
   const isCopy = copied && [...moved].every(([k, x]) => !isWork(k) || x.value === null || wasSent(k, x.value));
-  if (!started || isCopy) {
+  if (foreign || !started || isCopy) {
     updateSyncMeta({ newAccount: false });
-    if (started && await dropGuest(moved, () => wasSent)) copied = null;
+    if (started && isCopy && await dropGuest(moved, () => wasSent)) copied = null;
     return 0;
   }
+  // Reserve before exposing even the first page to sync. If the large write fails and
+  // the tab dies, a different account must never adopt the remaining snapshot.
+  const claim = { ...previous, movingTo: owner, reservedAt: previous?.n ?? 0 };
+  let granted = false;
+  await storage.transact([markKey], (stored) => {
+    if (!same(stored.get(markKey) ?? null, previous ?? null)) return {};
+    granted = true;
+    return { set: [[markKey, claim]] };
+  });
+  if (prefix !== scope || ownerOf(auth.peek()) !== owner) return 0;
+  if (!granted) throw new Error('Прогресс изменился в другой вкладке. Повторим перенос при синхронизации.');
+  moved.set('marks', { at: markKey, value: claim });
   batch(() => {
     takeOver(guest, moved);
     change.moved = moved;
@@ -1171,12 +1211,12 @@ function localStamp(key) {
 
 /**
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.
- * Does not mark the key as pending, so nothing is echoed back. Returns true if applied.
+ * Only a merge with unsent work needs another push. Returns true if applied.
  */
 export function applyRemote(entry, { force = false } = {}) {
   const { key, deleted } = entry || {};
   let value = entry?.value;
-  const updatedAt = Number(entry?.updatedAt) || 0;
+  let updatedAt = Number(entry?.updatedAt) || 0;
   if (typeof key !== 'string' || !isSyncedKey(key)) return false;
   // Exam and reading results are joined, never replaced: a device that comes back after a week must not erase them.
   const joined = key === 'theory' && !deleted && value ? joinResults(theory.value, value) : null;
@@ -1192,7 +1232,19 @@ export function applyRemote(entry, { force = false } = {}) {
   const notes = force && key === 'focus' && !deleted && value && syncMeta.value.syncedUser == null ? joinList([], value.notes, focus.value.notes, true) : [];
   const moreNotes = notes.length > (value?.notes?.length ?? 0);
   if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
+  // A concurrent answer can be newer than an unsent note. Keep the answer,
+  // merge personal fields only for pending words and publish a distinct version.
+  let resend = false;
+  if (!deleted && value && /^(p|de):/.test(key) && syncMeta.peek().pending.includes(key)) {
+    const local = valueOf(key);
+    if (local) {
+      const remote = readItem(key, { ...value, updatedAt });
+      const merged = joinOwn(blankOf(key), null, local, remote);
+      if (merged !== remote) { value = merged; resend = true; }
+    }
+  }
   accept([{ key, at: updatedAt }]);
+  if (resend) updatedAt += 1;
   if (key.startsWith('de:')) {
     const next=new Map(german.value);
     if(deleted || !value) next.delete(key.slice(3));
@@ -1221,7 +1273,7 @@ export function applyRemote(entry, { force = false } = {}) {
     sig.value = { ...base, ...(key === 'settings' ? upgradeSettings(value) : value), updatedAt };
     if (key === 'daily') daily.value = rollDaily(daily.value, dayKey());
   }
-  touch(key);
+  touch(key, { pending: resend });
   emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
   // This device has exam results the server does not: send the joined value. Compared with the trimmed
   // remote value, so that two app versions with different limits never answer each other for ever.
