@@ -17,13 +17,13 @@ describe('resetProgress', () => {
     await store.load();
   });
 
-  it('resets learning state but keeps notes, lists and favourites', () => {
+  it('resets learning state but keeps notes, lists and favourites', async () => {
     const card = { due: new Date().toISOString(), stability: 5, difficulty: 5, reps: 3, lapses: 0, state: 2 };
     store.updateItem('words', 'A1:you', { status: 'review', card, fav: true, notes: { association: 'ю', memory: '', personalExample: '', source: '' } });
     store.updateItem('words', 'A1:go', { status: 'known' });
     store.updateItem('words', 'A1:cat', { status: 'learning', card, lists: { collocations: [], synonyms: ['kitty'], antonyms: [], family: [] } });
     store.updateItem('custom', 'c1', { status: 'review', card, en: 'gizmo', ru: 'штука' });
-    const res = resetProgress();
+    const res = await resetProgress();
     expect(res).toMatchObject({ removed: 1, kept: 3 });
     expect(store.getItem('words', 'A1:go')).toBeNull();
     expect(store.getItem('words', 'A1:you')).toMatchObject({ status: 'new', card: null, fav: true, notes: { association: 'ю' } });

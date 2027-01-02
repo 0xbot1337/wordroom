@@ -21,10 +21,13 @@ let running = null;
 let again = false;
 let started = false;
 let generation=0;
-function ensureProfile(g){if(g!==generation) throw new Error('Профиль изменён')}
+let account = null; // whose data the running sync carries: it may begin while the profile is being switched
+const isStale = (g) => g !== generation || store.user.value?.id !== account;
+function ensureProfile(g){if(isStale(g)) throw new Error('Профиль изменён')}
 let intervalTimer = null;
 let retryTimer = null;
 let changeTimer = null;
+let againTimer = null;
 let failures = 0;
 let unsubscribe = null;
 
@@ -59,6 +62,7 @@ const keyName = (key) => KEY_NAMES[key] ?? (key.startsWith('prep:') ? 'отве�
 function pushableEntries() {
   const out = [];
   for (const e of store.pendingEntries()) {
+    if (store.isUnsaved(e.key)) continue;
     const max = e.key === 'theory' ? MAX_THEORY_BYTES : MAX_VALUE_BYTES;
     if (!e.deleted && valueBytes(e.value) > max - 256) {
       if (!tooLargeWarned.has(e.key)) {
@@ -73,11 +77,18 @@ function pushableEntries() {
   return out;
 }
 
+/** Memory and storage are equal, with what other tabs have stored and not sent, closed ones too (lib/store.js, defaultSync). */
+async function upToDate(g) {
+  await store.refresh();
+  ensureProfile(g);
+}
+
 async function pullAll({ first = false } = {}) {
   const g=generation;
   for (let page = 0; page < MAX_PAGES; page++) {
     const res = await api.get(`/api/sync?since=${encodeURIComponent(store.syncMeta.value.cursor || 0)}`);
-    ensureProfile(g);applyResponse(res, { first });
+    ensureProfile(g);await upToDate(g);
+    applyResponse(res, { first: first && store.syncMeta.value.syncedUser !== store.user.value?.id });
     if (!res.more) break;
   }
 }
@@ -85,26 +96,31 @@ async function pullAll({ first = false } = {}) {
 async function pushPull() {
   const g=generation;
   const uid = store.user.value?.id ?? null;
+  await upToDate(g);
   const meta0 = store.syncMeta.value;
   // First sync of this account on this device: pull before pushing, and let the server's
   // settings/daily/focus win over values this device stamped before signing in (defaults from
   // onboarding, a v1 migration). Otherwise a fresh device would overwrite the learner's settings.
-  const first = !meta0.cursor || (meta0.syncedUser != null && meta0.syncedUser !== uid);
+  // Done by another tab, it is not repeated here: that would undo changes made since.
+  const first = meta0.syncedUser !== uid && (!meta0.cursor || meta0.syncedUser != null);
   if (first) {
     await pullAll({ first: true });
     ensureProfile(g);
     const moved = await store.adoptGuest();
     if (moved) toast('Прогресс из этого браузера теперь в твоём аккаунте.', { tone: 'success', id: 'guest-moved', duration: 8000 });
+    ensureProfile(g);
+    store.updateSyncMeta({ syncedUser: uid });
   }
   ensureProfile(g);
   let pushedAny = false;
   for (let guard = 0; guard < MAX_PAGES; guard++) {
+    await upToDate(g);
     const meta = store.syncMeta.value;
     const items = pushableEntries();
     const reviews = store.pendingReviews(REVIEW_BATCH);
     if (!items.length && !reviews.length) break;
     const res = await api.post('/api/sync', { since: meta.cursor || 0, items, reviews });
-    ensureProfile(g);applyResponse(res);
+    ensureProfile(g);await upToDate(g);applyResponse(res);
     if (items.length) store.clearPending(items);
     store.markReviewsPushed(reviews);
     pushedAny = true;
@@ -135,7 +151,9 @@ export function syncNow(opts) {
   if (!store.isSignedIn.value) { setStatus({ state: 'disabled', error: null }); return Promise.resolve(false); }
   if (!store.online.value) { setStatus({ state: 'offline' }); return Promise.resolve(false); }
   if (paused) return Promise.resolve(false);
-  if (running) { again = true; return running; }
+  if (running && !isStale(generation)) { again = true; return running; }
+  if (running) generation++; // it belongs to the account before
+  account = store.user.value.id;
   const g=generation;
   running = (async () => {
     lastMore = false;
@@ -153,6 +171,7 @@ export function syncNow(opts) {
       return true;
     } catch (err) {
       if(g!==generation)return false;
+      if (isStale(g)) { setStatus({ state: 'disabled', error: null }); return false; }
       failures++;
       if (err?.code === 'unauthorized') {
         await store.switchProfile(null);
@@ -175,13 +194,13 @@ export function syncNow(opts) {
     } finally {
       if(g!==generation)return false;
       running = null;
-      if (again) { again = false; setTimeout(() => syncNow(), 0); }
+      if (again) { again = false; againTimer = setTimeout(() => syncNow(), 0); }
     }
   })();
   return running;
 }
 
-function onOnline() { detectServer({ force: true }).then(() => syncNow()); }
+function onOnline() { detectServer({ force: true }).then(() => { if (started) syncNow(); }); }
 function onVisibility() { if (document.visibilityState === 'visible') syncNow(); }
 
 /** Starts periodic sync (idempotent). Called at startup when signed in and after login. */
@@ -211,6 +230,7 @@ export function stopSync() {
   clearInterval(intervalTimer);
   clearTimeout(retryTimer);
   clearTimeout(changeTimer);
+  clearTimeout(againTimer);
   unsubscribe?.();
   unsubscribe = null;
   if (typeof window !== 'undefined') {

@@ -3,24 +3,22 @@
 // - settings, daily, focus, theory: synced objects with updatedAt (last-writer-wins)
 // - reviews: append-only log (last 20 000 kept locally)
 // - auth, sync, offline: device-local
-// Writes are debounced (300 ms) and flushed on visibilitychange(hidden) / pagehide.
+// Writes are debounced (300 ms) and flushed on visibilitychange(hidden) / pagehide, and joined with what other tabs
+// have stored (the comment above defaultSync).
 // Never mutate a signal's value in place: always assign a new object.
 import { signal, computed, batch } from '@preact/signals';
 import { storage as defaultStorage } from './storage.js';
 import { dayKey, addDays } from './date.js';
-import { mergeExams, sameExams } from '../views/exams/progress.js';
-import { mergeSlips } from './slips.js';
-import { mergeThemes } from '../views/themes/state.js';
-import { mergeDays } from './journal.js';
 import { upgradeSettings } from './limits.js';
-import { mergeBooks } from './book-marks.js';
-import { mergeReading } from '../views/reading/results.js';
+import { joinResults, joinReviews, mergeObject, reviewId, same } from './merge.js';
 import { joinRows } from '../views/exams/prep/log.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
 export const SYNCED_KEYS = ['settings', 'daily', 'focus', 'theory'];
 export const REVIEWS_LIMIT = 20_000;
 export const FLUSH_DELAY = 300;
+/** A deletion the server knows is remembered a while longer: another tab may still be about to store the value from before. */
+const KEEP_TOMBSTONES = 7 * 86_400_000;
 
 export const DEFAULT_SETTINGS = Object.freeze({
   name: '',
@@ -82,12 +80,34 @@ export const defaultFocus = () => ({
 /** Grammar and speaking progress (spec/v3-plan.md F7); exams: views/exams/progress.js. */
 export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, reading: {}, days: {}, slips: {}, themes: {}, updatedAt: 0 });
 
-// reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the
-// server. Reviews pulled from the server never enter it. syncedUser: the account the cursor
-// and the queue belong to (null until the first successful sync).
+// Storage key 'sync': the sync cursor and the queue of unsent changes.
+// - pending: keys whose value the server does not have yet; tombstones: when a deleted key was deleted, also some time
+//   after the server knows it;
+// - reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the server. Reviews pulled
+//   from the server never enter it. syncedUser: the account the cursor and the queue belong to (null until the first
+//   successful sync).
+//
+// Several tabs share these records, each with its own copy in memory, so no tab ever stores its copy as it is:
+// - write() is the only way into the storage. One transaction reads the stored records, joins them with this tab's own
+//   changes and puts data and queue back together: a word, a log of answers — the newer one (rows of both for the log),
+//   reviews — all of both, settings, daily, focus, theory — field by field against `base`, the object as this tab last
+//   saw it in the storage (lib/merge.js);
+// - a tab adds to the queue only what it stands for itself (`own`) and takes out only what the server has accepted
+//   (`change.accepted`: key → version), and only while the stored value is not newer than that version. A join that
+//   nobody has sent gets a version of its own, so an answer of the server to an older version never covers it;
+// - before every push, and before an answer of the server is applied, refresh() stores what is new here and takes the
+//   stored records into the memory. So any tab sends the unsent changes of all, also of a tab closed offline; whatever is
+//   sent contains everything stored until then, and a later change of any tab has a later version than the sent one.
+//   The cursor stays the tab's own: it says what this memory has seen;
+// - 'marks' { n, clears, at, got }: number of writes (did another tab write?), how often the review log was cleared, the
+//   versions of the four objects and the last versions of the server they contain. Only this version writes it: an
+//   object with another version was stored by a tab with an older build, which knows nothing of joining, and then
+//   everything of both copies stays.
+// Nothing is announced to other tabs except changes of `prep`, and hearing one never causes a write, so there are no
+// endless answers. Two tabs may send the same entry twice: the server keeps the first.
 export const defaultSync = () => ({ cursor: 0, lastSync: 0, pending: [], tombstones: {}, reviewQueue: [], syncedUser: null });
 
-export const reviewId = (r) => `${r.k}|${r.t}`;
+export { reviewId };
 
 export function defaultItem(c, id) {
   return {
@@ -113,14 +133,12 @@ export const german = signal(new Map());
 export function restoreGerman(entries) {
   if (!entries.length) return;
   const next = new Map(german.peek());
-  const pending = new Set(syncMeta.peek().pending);
   for (const [id, item] of entries) {
     next.set(id, {...item,updatedAt:stamp(next.get(id)?.updatedAt)});
-    pending.add('de:'+id);
     touch('de:'+id);
   }
   german.value = next;
-  updateSyncMeta({pending:[...pending]});
+  enqueue(entries.map(([id]) => 'de:'+id));
   for (const [id] of entries) emit({key:'de:'+id,value:next.get(id),deleted:false,source:'local'});
 }
 export function updateGerman(id, patch) {
@@ -141,16 +159,14 @@ export const prep = signal(new Map());
 /** Writes values and removes keys in one step: savePrep([[key, value]…], [keys to drop]). */
 export function savePrep(entries, drop = []) {
   const next = new Map(prep.peek()), gone = drop.filter((k) => next.has(k));
-  for (const [key, value] of entries) next.set(key, { ...value, updatedAt: stamp(next.get(key)?.updatedAt) });
+  for (const [key, value] of entries) next.set(key, { ...value, updatedAt: stamp(next.get(key)?.updatedAt ?? localStamp(`prep:${key}`)) });
+  const goneAt = new Map(gone.map((k) => [`prep:${k}`, stamp(next.get(k).updatedAt)]));
   for (const key of gone) next.delete(key);
   prep.value = next;
   for (const [key] of entries) touch(`prep:${key}`, { pending: true });
   if (gone.length) {
-    const meta = syncMeta.value, tombstones = { ...(meta.tombstones || {}) }, now = stamp();
-    for (const key of gone) tombstones[`prep:${key}`] = now;
-    syncMeta.value = { ...meta, tombstones, pending: [...new Set([...meta.pending, ...gone.map((k) => `prep:${k}`)])] };
+    enqueue(gone.map((k) => `prep:${k}`), goneAt);
     for (const key of gone) touch(`prep:${key}`);
-    touch('sync');
   }
   for (const [key] of entries) emit({ key: `prep:${key}`, value: next.get(key), deleted: false, source: 'local' });
   for (const key of gone) emit({ key: `prep:${key}`, value: null, deleted: true, source: 'local' });
@@ -188,7 +204,7 @@ function fromTab(data) {
   prep.value = next;
   const meta = syncMeta.value, tombstones = { ...(meta.tombstones || {}) };
   for (const x of done) if (x.value) delete tombstones[x.key]; else tombstones[x.key] = x.updatedAt;
-  // Only in memory: the other tab has stored the queue already, and this copy does not know its other unsent changes.
+  // Only in memory: the other tab stores the value and its place in the queue itself.
   syncMeta.value = { ...meta, tombstones, pending: [...new Set([...meta.pending, ...done.map((x) => x.key)])] };
   for (const x of done) emit({ key: x.key, value: x.value, deleted: !x.value, source: 'tab' });
   if (more.length) savePrep(more);
@@ -235,12 +251,30 @@ const ownerOf = account => String(account?.user?.id ?? 'guest');
 const scoped = k => k!=='auth' && k!=='offline';
 const profileKey = k => scoped(k) ? prefix+k : k;
 const dirty = new Set();
+/** Unsent changes this tab stands for: loaded with the profile or made here. They go into the stored queue with every write. */
+let own = { keys: new Set(), reviews: new Set() };
+/** Reviews recorded here and never stored: only these are news after another tab has cleared the log. */
+let unstored = new Set();
+/**
+ * What has happened since the last write and is not in the signals. accepted: key → version the server has;
+ * reviews: ids it has; meta: cursor and the other fields of 'sync'; restart: the cursor goes back; cleared: the review log
+ * was cleared; pulled: objects as they were after an answer of the server was applied or the guest's progress moved in,
+ * without later changes made here; moved: records of the guest taken over, own name → { at: stored key, value,
+ * as: the object in the account }.
+ */
+const newChange = () => ({ accepted: new Map(), reviews: new Set(), meta: {}, restart: false, cleared: false, pulled: new Map(), moved: new Map() });
+let change = newChange();
+/** settings, daily, focus, theory as this tab last saw them in the storage. */
+const base = new Map();
+/** The counters of 'marks' this memory has seen. */
+let seen = { n: 0, clears: 0 };
+let writeFailed = false;
 let flushTimer = null;
 let flushing = Promise.resolve();
 const listeners = new Set();
 let lifecycleAttached = false;
 
-const stamp = (prev = 0) => Math.max(Date.now(), (prev || 0) + 1);
+const stamp = (prev = 0, now = Date.now()) => Math.max(now, (prev || 0) + 1);
 
 function emit(change) {
   for (const fn of listeners) {
@@ -261,14 +295,33 @@ function touch(key, { pending = false } = {}) {
 
 function addPending(key) {
   const meta = syncMeta.value;
-  const exists = !key.startsWith('p:') || progress.value.has(key.slice(2));
-  const hasTombstone = Boolean(meta.tombstones && key in meta.tombstones);
-  const inPending = meta.pending.includes(key);
-  if (inPending && !(exists && hasTombstone)) return;
-  const tombstones = { ...(meta.tombstones || {}) };
-  if (exists) delete tombstones[key];
-  syncMeta.value = { ...meta, pending: inPending ? meta.pending : [...meta.pending, key], tombstones };
+  own.keys.add(key);
+  if (!meta.pending.includes(key) || (meta.tombstones && key in meta.tombstones)) enqueue([key]);
+}
+
+/** Puts changed keys into the queue; `goneAt`: key → when it was deleted, later than the value it removes even if the clock is behind. */
+function enqueue(keys, goneAt = null) {
+  const meta = syncMeta.value, pending = new Set(meta.pending), tombstones = { ...(meta.tombstones || {}) };
+  for (const key of keys) {
+    own.keys.add(key);
+    pending.add(key);
+    if (goneAt) tombstones[key] = goneAt.get(key); else delete tombstones[key];
+  }
+  syncMeta.value = { ...meta, pending: [...pending], tombstones };
   dirty.add('sync');
+}
+
+/** The server has `key` at this version: the entry leaves the queue, unless the value is newer (write() checks the stored one too). */
+function accept(entries, sent = false) {
+  const meta = syncMeta.value, done = new Set();
+  for (const { key, at } of entries) {
+    change.accepted.set(key, Math.max(at, change.accepted.get(key) ?? 0));
+    if (sent && localStamp(key) > at) continue;
+    done.add(key);
+    own.keys.delete(key);
+  }
+  if (meta.pending.some((k) => done.has(k))) syncMeta.value = { ...meta, pending: meta.pending.filter((k) => !done.has(k)) };
+  touch('sync');
 }
 
 function valueOf(key) {
@@ -293,27 +346,236 @@ function valueOf(key) {
 /** Writes every dirty key now. Safe to call often. */
 export function flush() {
   if (flushTimer) { clearTimeout(flushTimer); flushTimer = null; }
-  if (!dirty.size) return flushing;
-  const keys = [...dirty];
-  dirty.clear();
-  const scope=prefix;
-  const sets = [];
-  const dels = [];
-  for (const k of keys) {
-    const v = valueOf(k);
-    if (v === undefined || v === null) dels.push(profileKey(k));
-    else sets.push([profileKey(k), v]);
-  }
-  flushing = flushing
-    .then(async () => {
-      if (sets.length) await storage.setMany(sets);
-      if (dels.length) await storage.delMany(dels);
-    })
-    .catch((err) => {
-      console.warn('[wordroom] could not save progress', err);
-      if(scope===prefix)for (const k of keys) dirty.add(k);
-    });
+  if (dirty.size) flushing = flushing.then(write);
   return flushing;
+}
+
+/** How the four objects look in memory, whatever version stored them. */
+const OBJECTS = {
+  settings: { signal: settings, read: (v) => ({ ...DEFAULT_SETTINGS, ...upgradeSettings(v || {}) }) },
+  daily: { signal: daily, read: (v) => rollDaily(v ? { ...defaultDaily(), ...v } : defaultDaily(), dayKey()) },
+  focus: { signal: focus, read: (v) => ({ ...defaultFocus(), ...(v || {}) }) },
+  theory: { signal: theory, read: (v) => ({ ...defaultTheory(), ...(v || {}) }) },
+};
+const isItem = (key) => key.startsWith('p:') || key.startsWith('de:') || key.startsWith('prep:');
+const versionOf = (v) => Number(v?.updatedAt) || 0;
+
+/** Joins an object of this tab with the stored one: { value, fresh } of mergeObject. `contained`: `pulled` is in the stored one already. */
+function joinObject(key, raw, mine, from, marks, pulled = null, accepted = undefined, contained = false) {
+  // Written by a tab of an older build: what it began with is unknown.
+  const known = from && versionOf(raw) !== versionOf(from) && marks.at?.[key] !== versionOf(raw) ? null : from, stored = OBJECTS[key].read(raw);
+  if (!pulled) return joinParts(key, stored, mine, known, { accepted: accepted === versionOf(mine) });
+  // Another tab has stored it before, and its later changes count: only what was done here since is news.
+  contained ||= (key === 'settings' || key === 'focus') && marks.got?.[key] >= versionOf(pulled);
+  if (known && contained) return joinParts(key, stored, mine, pulled);
+  // What the server sent may hold the same work as the stored value; what was done here after it is added to both.
+  const first = joinParts(key, stored, pulled, known, { sum: false, accepted: accepted === versionOf(pulled) });
+  if (mine === pulled) return first;
+  const second = joinParts(key, first.value, mine, pulled);
+  return { value: second.value, fresh: first.fresh || second.fresh };
+}
+function joinParts(key, stored, mine, known, options) {
+  if (key === 'daily') {
+    const day = [stored.date, mine.date].sort().at(-1);
+    [stored, mine, known] = [stored, mine, known].map((d) => d && rollDaily(d, day));
+  }
+  return mergeObject(key, { base: known, stored, mine, ...options });
+}
+
+/** Joins a word, a German card or a record of the exam preparation with the stored one; `accepted`: the version the server has. */
+function joinItem(key, stored, mine, accepted) {
+  const at = versionOf(mine), there = versionOf(stored);
+  if (key.includes(':log:') && key.startsWith('prep:') && Array.isArray(stored.rows) && Array.isArray(mine.rows)) {
+    const rows = joinRows(stored.rows, mine.rows);
+    if (rows.length > stored.rows.length && rows.length > mine.rows.length) return { value: { ...mine, rows, updatedAt: Math.max(at, there) + 1 }, fresh: true };
+    if (rows.length > mine.rows.length) return there > at ? { value: stored } : { value: { ...stored, updatedAt: at + 1 }, fresh: true };
+    if (rows.length > stored.rows.length) return at > there ? { value: mine } : { value: { ...mine, updatedAt: there + 1 }, fresh: true };
+  }
+  if (there > at) return { value: stored };
+  // Two different values of one millisecond must not share a version; what came from the server keeps its own.
+  return there === at && at !== accepted && !same(stored, mine) ? { value: { ...mine, updatedAt: at + 1 }, fresh: true } : { value: mine };
+}
+
+/** One write, the only one there is: the changes of this tab and the stored records joined in a single transaction. */
+async function write() {
+  if (!dirty.size) return;
+  const scope = prefix, disk = storage, keys = [...dirty], now = change, { clears } = seen;
+  const from = new Map(base); // load() may change the profile before this write ends
+  const mine = new Map(keys.map((k) => [k, valueOf(k) ?? null]));
+  const unsent = { keys: [...own.keys], reviews: new Set(own.reviews) }, news = new Set(unstored), gone = syncMeta.peek().tombstones ?? {};
+  dirty.clear();
+  change = newChange();
+  const name = (k) => (scoped(k) ? scope + k : k);
+  let n = 0, cleared = 0, other = false; // other: something stored is not what this memory holds
+  try {
+    await disk.transact([...new Set([...keys, ...now.accepted.keys(), 'sync', 'marks'].map(name).concat([...now.moved.values()].map((x) => x.at)))], (stored) => {
+      const got = (k) => stored.get(name(k)) ?? null, final = new Map(), del = [];
+      const old = { ...defaultSync(), ...got('sync') }, marks = { n: 0, clears: 0, at: {}, ...got('marks') };
+      // After a clearing in another tab this memory still holds the old log: only what was never stored is news.
+      const wiped = !now.cleared && marks.clears > clears, mineOnly = wiped ? news : unsent.reviews;
+      const pending = new Set([...old.pending, ...unsent.keys]), tombstones = { ...old.tombstones };
+      let queue = new Set([...(now.cleared ? [] : old.reviewQueue), ...mineOnly]);
+      for (const id of now.reviews) queue.delete(id);
+
+      for (const [k, value] of mine) {
+        const there = got(k), accepted = now.accepted.get(k);
+        if (k === 'sync') continue;
+        if (k === 'reviews') {
+          const list = wiped ? value.filter((r) => news.has(reviewId(r))) : value;
+          const log = now.cleared ? list : joinReviews(there ?? [], list, REVIEWS_LIMIT), ids = new Set(log.map(reviewId));
+          final.set(k, log);
+          other ||= log !== value;
+          queue = new Set([...queue].filter((id) => ids.has(id)));
+          if (now.cleared) marks.clears += 1;
+        } else if (OBJECTS[k]) {
+          const guest = now.moved.get(k), taken = Boolean(guest) && guest.as === now.pulled.get(k) && stored.get(guest.at) === undefined; // by another tab
+          const { value: joined, fresh } = there ? joinObject(k, there, value, from.get(k), marks, now.pulled.get(k), accepted, taken) : { value };
+          final.set(k, joined);
+          other ||= versionOf(joined) !== versionOf(value) || !same(joined, value);
+          marks.at = { ...marks.at, [k]: versionOf(joined) };
+          if (fresh) pending.add(k);
+        } else if (!isItem(k)) {
+          if (value === null) del.push(k); else final.set(k, value);
+        } else if (value === null) {
+          const at = gone[k] ?? accepted ?? 0;
+          if (there && at && versionOf(there) > at) { other = true; continue; } // changed in another tab after it was deleted here
+          del.push(k);
+          if (gone[k]) tombstones[k] = Math.max(gone[k], tombstones[k] ?? 0);
+        } else if (there) {
+          const saved = readItem(k, there), { value: joined, fresh } = joinItem(k, saved, value, accepted);
+          if (joined !== saved) final.set(k, joined);
+          other ||= joined !== value;
+          if (fresh) pending.add(k);
+        } else if (!(tombstones[k] > versionOf(value))) { // else: deleted in another tab later
+          final.set(k, value);
+          delete tombstones[k];
+        } else other = true;
+      }
+      for (const [k, at] of now.accepted) {
+        const value = del.includes(k) ? null : final.get(k) ?? got(k);
+        if ((value ? versionOf(value) : tombstones[k] ?? 0) <= at) pending.delete(k);
+        if (OBJECTS[k]) marks.got = { ...marks.got, [k]: Math.max(at, marks.got?.[k] ?? 0) };
+      }
+      for (const k of Object.keys(tombstones)) if (!pending.has(k) && tombstones[k] < Date.now() - KEEP_TOMBSTONES) delete tombstones[k];
+      const { cursor = 0, lastSync = 0, ...rest } = now.meta;
+      const sync = {
+        ...old, ...rest, pending: [...pending], tombstones, reviewQueue: [...queue].slice(-REVIEWS_LIMIT),
+        cursor: now.restart ? cursor : Math.max(old.cursor || 0, cursor), lastSync: now.restart ? lastSync : Math.max(old.lastSync || 0, lastSync),
+      };
+      delete sync.reviewsPushed; // of older builds: upgradeSyncMeta has made a queue of it
+      marks.n += 1;
+      ({ n, clears: cleared } = marks);
+      // The guest's records go in the step that stores them in the account; one changed since it was read stays.
+      const left = [...now.moved].filter(([k, x]) => (!isItem(k) || final.has(k) || got(k)) && same(stored.get(x.at) ?? null, x.value)).map(([, x]) => x.at);
+      return { set: [...final, ['sync', sync], ['marks', marks]].map(([k, v]) => [name(k), v]), del: [...del.map(name), ...left] };
+    });
+    if (disk !== storage) return; // the tests have started anew
+    writeFailed = false;
+    if (scope !== prefix) return;
+    for (const k of keys) if (OBJECTS[k]) base.set(k, mine.get(k));
+    for (const id of news) unstored.delete(id);
+    // Another write in between, or a join: refresh() has something to read.
+    seen = { n: n === seen.n + 1 && !other ? n : Math.min(seen.n, n - 1), clears: now.cleared ? cleared : clears };
+  } catch (err) {
+    console.warn('[wordroom] could not save progress', err);
+    writeFailed = true;
+    if (scope !== prefix) return;
+    for (const k of keys) dirty.add(k);
+    const late = change;
+    change = {
+      accepted: new Map([...now.accepted, ...late.accepted]), reviews: new Set([...now.reviews, ...late.reviews]), meta: { ...now.meta, ...late.meta },
+      restart: now.restart || late.restart, cleared: now.cleared || late.cleared, pulled: new Map([...now.pulled, ...late.pulled]),
+      moved: new Map([...now.moved, ...late.moved]),
+    };
+  }
+}
+
+/** Takes what other tabs have stored into the memory of this one, with the whole queue (lib/sync.js). Cheap when there is nothing new. */
+export async function refresh() {
+  for (let i = 0; i < 5; i++) {
+    flush();
+    flushing = flushing.then(adopt).catch((err) => { console.warn('[wordroom] could not read the changes of other tabs', err); });
+    await flushing;
+    if (!dirty.size || writeFailed) return;
+  }
+}
+/**
+ * Changed a moment ago and not stored yet: it is not sent before it is joined with the stored value, otherwise the server
+ * would hold a newer version without the work of another tab. A device that cannot store anything still sends.
+ */
+export const isUnsaved = (key) => dirty.has(key) && !writeFailed;
+
+async function adopt() {
+  const scope = prefix;
+  const [marks0, sync0] = await storage.getMany([profileKey('marks'), profileKey('sync')]);
+  const view = { keys: new Set(syncMeta.peek().pending), reviews: new Set(syncMeta.peek().reviewQueue) };
+  const there = { keys: new Set(sync0?.pending), reviews: new Set(sync0?.reviewQueue) };
+  const within = (a, b) => [...a].every((x) => b.has(x));
+  if (scope !== prefix || !sync0) return;
+  if ((marks0?.n ?? 0) === seen.n && ['keys', 'reviews'].every((k) => within(there[k], view[k]) && within(own[k], there[k]))) return;
+  const got = ofProfile(await storage.entries(), scope);
+  if (scope !== prefix || !got.has('sync')) return;
+  const marks = { n: 0, clears: 0, at: {}, ...got.get('marks') }, sync = { ...defaultSync(), ...got.get('sync') };
+  const maps = { 'p:': new Map(progress.peek()), 'de:': new Map(german.peek()), 'prep:': new Map(prep.peek()) };
+  const place = (key) => { const head = Object.keys(maps).find((h) => key.startsWith(h)); return [maps[head], key.slice(head.length)]; };
+  const meta = syncMeta.peek(), news = [], again = [];
+  const take = (key, value) => { const [map, id] = place(key); if (value) map.set(id, value); else map.delete(id); news.push([key, value]); };
+
+  for (const [key, raw] of got) {
+    if (!isItem(key) || (key.startsWith('p:') && !parseItemKey(key))) continue;
+    const mine = valueOf(key) ?? null, at = versionOf(raw);
+    if (!mine) { if (!(meta.tombstones?.[key] >= at) && !dirty.has(key)) take(key, readItem(key, raw)); continue; }
+    if (!dirty.has(key)) { if (at > versionOf(mine)) take(key, readItem(key, raw)); continue; }
+    const { value } = joinItem(key, readItem(key, raw), mine); // changed here while the storage was being read
+    if (value !== mine) take(key, value);
+  }
+  for (const [key, at] of Object.entries(sync.tombstones)) if (isItem(key) && !got.has(key) && !dirty.has(key) && valueOf(key) && versionOf(valueOf(key)) <= at) take(key, null);
+
+  const objects = [];
+  for (const [key, { signal: sig, read }] of Object.entries(OBJECTS)) {
+    const raw = got.get(key), mine = sig.peek(), from = base.get(key);
+    if (!raw) continue;
+    const stored = read(raw), { value, fresh } = joinObject(key, raw, mine, from, marks, change.pulled.get(key), change.accepted.get(key));
+    const plain = !dirty.has(key) && from && same({ ...mine, updatedAt: 0 }, { ...from, updatedAt: 0 }) && (marks.at[key] === versionOf(raw) || versionOf(raw) === versionOf(from));
+    const next = plain ? stored : value;
+    base.set(key, stored);
+    if (!plain && fresh) again.push(key);
+    else if (!plain && !same(next, stored)) dirty.add(key);
+    if (!same(next, mine)) objects.push([key, sig, next]);
+  }
+  let log = null;
+  if (!change.cleared) {
+    const stored = Array.isArray(got.get('reviews')) ? got.get('reviews') : [], mine = reviews.peek(), wiped = marks.clears > seen.clears;
+    if (wiped) { const queue = new Set(sync.reviewQueue); own.reviews = new Set([...own.reviews].filter((id) => unstored.has(id) || queue.has(id))); }
+    log = joinReviews(stored, wiped ? mine.filter((r) => unstored.has(reviewId(r))) : mine, REVIEWS_LIMIT);
+    if (log.length > stored.length) dirty.add('reviews'); // an older build has written its own copy over
+    if (log === mine) log = null;
+  }
+  batch(() => {
+    if (news.length) { progress.value = maps['p:']; german.value = maps['de:']; prep.value = maps['prep:']; }
+    for (const [, sig, value] of objects) sig.value = value;
+    if (log) reviews.value = log;
+    const tombstones = { ...sync.tombstones };
+    // The latest time of a deletion counts, also of one the server knows: what is added again must be later.
+    for (const [key, at] of Object.entries(meta.tombstones ?? {})) if (!valueOf(key)) tombstones[key] = Math.max(at, tombstones[key] ?? 0);
+    for (const key of own.keys) if (valueOf(key)) delete tombstones[key];
+    // An entry with neither a value nor the time of its deletion says nothing to the server. One the server has accepted is
+    // still in the stored queue when the storage cannot be written: it is not sent again.
+    const pending = [...new Set([...sync.pending, ...own.keys])].filter((key) => {
+      const value = valueOf(key);
+      if (value && isItem(key) && !got.has(key)) dirty.add(key);
+      if (change.accepted.get(key) >= (value ? versionOf(value) : tombstones[key] ?? 0)) return false;
+      return value || tombstones[key];
+    });
+    syncMeta.value = { ...syncMeta.peek(), syncedUser: sync.syncedUser ?? meta.syncedUser, pending, tombstones, reviewQueue: change.cleared ? [...own.reviews] : [...new Set([...sync.reviewQueue.filter((id) => !change.reviews.has(id)), ...own.reviews])] };
+    for (const key of again) touch(key, { pending: true });
+  });
+  seen = { n: marks.n, clears: change.cleared ? seen.clears : marks.clears };
+  if (!within(own.keys, there.keys) || !within(own.reviews, there.reviews)) dirty.add('sync');
+  if (dirty.size) scheduleFlush();
+  for (const [key, value] of news) emit({ key, value, deleted: !value, source: 'tab' });
+  for (const [key, , value] of objects) emit({ key, value, deleted: false, source: 'tab' });
+  if (log) emit({ key: 'reviews', value: null, deleted: false, source: 'tab' });
 }
 
 function attachLifecycle() {
@@ -326,6 +588,24 @@ function attachLifecycle() {
 }
 
 // ---------------------------------------------------------------- load
+/** Stored entries of one profile by their own names, without what belongs to the whole browser. */
+function ofProfile(all, scope) {
+  const out = new Map();
+  for (const [key, v] of all) {
+    if (typeof key !== 'string' || v == null || key === 'profileOwner' || !scoped(key)) continue;
+    if (scope ? key.startsWith(scope) : !key.startsWith('profile:')) out.set(key.slice(scope.length), v);
+  }
+  return out;
+}
+/** Whose data the keys without a prefix are. */
+const ownerIn = (raw) => raw.get('profileOwner') ?? String(raw.get('sync')?.syncedUser ?? raw.get('auth')?.user?.id ?? 'guest');
+const nameOwner = async (raw) => { if (raw.get('profileOwner') == null) await storage.set('profileOwner', ownerIn(raw)); };
+/** A stored value of an item as the memory holds it. */
+function readItem(key, v) {
+  const parsed = key.startsWith('p:') ? parseItemKey(key) : null;
+  return parsed ? { ...defaultItem(parsed.c, parsed.id), ...v, c: parsed.c, id: parsed.id } : v;
+}
+
 /**
  * Reads everything from storage into the signals. Call once at startup (main.jsx).
  * Safe to call again (re-reads).
@@ -333,54 +613,54 @@ function attachLifecycle() {
 export async function load(account = undefined) {
   openTabs();
   held ??= [];
-  const all = await storage.entries();
+  // Changes go to the profile they were made in, and what is read contains them.
+  let all;
+  for (let i = 0; i < 5; i++) {
+    const stored = flush();
+    await stored;
+    all = await storage.entries();
+    await nameOwner(new Map(all));
+    if (!dirty.size && flushing === stored) break; // else: written while it was being read
+  }
   const raw=new Map(all);
   const target=account===undefined ? raw.get('auth') : account;
-  let original=raw.get('profileOwner');
-  if (original==null) {
-    original=String(raw.get('sync')?.syncedUser ?? raw.get('auth')?.user?.id ?? 'guest');
-    await storage.set('profileOwner',original);
-  }
+  const original=ownerIn(raw);
   const owner=ownerOf(target);
   const scope=owner===original ? '' : 'profile:'+owner+':';
-  // Never run an old pending write under a different profile.
-  if(dirty.size) await flush();
   prefix=scope;
+  dirty.clear();
+  change = newChange();
   const map = new Map();
   const de = new Map();
   const pr = new Map();
-  const found = {};
-  for (const [rawKey, v] of all) {
-    if(typeof rawKey!=='string'||rawKey==='profileOwner'||rawKey==='auth')continue;
-    if(rawKey!=='offline' && (scope ? !rawKey.startsWith(scope) : rawKey.startsWith('profile:'))) continue;
-    const k=rawKey==='offline' ? rawKey : rawKey.slice(scope.length);
-    if (typeof k !== 'string' || v == null) continue;
+  const found = { offline: raw.get('offline') };
+  for (const [k, v] of ofProfile(all, scope)) {
     if (k.startsWith('de:')) de.set(k.slice(3),v);
     else if (k.startsWith('prep:')) pr.set(k.slice(5), v);
-    else if (k.startsWith('p:')) {
-      const parsed = parseItemKey(k);
-      if (!parsed) continue;
-      const item = { ...defaultItem(parsed.c, parsed.id), ...v, c: parsed.c, id: parsed.id };
-      map.set(`${parsed.c}:${parsed.id}`, item);
-    } else {
-      found[k] = v;
-    }
+    else if (k.startsWith('p:')) { if (parseItemKey(k)) map.set(k.slice(2), readItem(k, v)); }
+    else found[k] = v;
   }
   batch(() => {
     lessonDraft.value = found.lessonDraft ?? null;
     progress.value = map;
     german.value = de;
     prep.value = pr;
-    settings.value = { ...DEFAULT_SETTINGS, ...upgradeSettings(found.settings || {}) };
-    daily.value = rollDaily(found.daily ? { ...defaultDaily(), ...found.daily } : defaultDaily(), dayKey());
-    focus.value = { ...defaultFocus(), ...(found.focus || {}) };
-    theory.value = { ...defaultTheory(), ...(found.theory || {}) };
+    for (const [k, { signal: sig, read }] of Object.entries(OBJECTS)) {
+      sig.value = read(found[k]);
+      base.set(k, sig.peek());
+    }
     reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
     auth.value = target?.user ? target : null;
     syncMeta.value = upgradeSyncMeta(found.sync, Array.isArray(found.reviews) ? found.reviews : []);
     offlineMeta.value = { levels: {}, ...(found.offline || {}) };
     loaded.value = true;
   });
+  own = { keys: new Set(syncMeta.peek().pending), reviews: new Set(syncMeta.peek().reviewQueue) };
+  unstored = new Set();
+  // A tab that did not know of a deletion may have left an entry without a value: it says nothing to the server.
+  const empty = [...own.keys].filter((key) => !valueOf(key) && !syncMeta.peek().tombstones[key]);
+  if (empty.length) accept(empty.map((key) => ({ key, at: 0 })));
+  seen = { n: found.marks?.n ?? 0, clears: found.marks?.clears ?? 0 };
   const late = held ?? [];
   held = null;
   late.forEach(fromTab);
@@ -419,9 +699,10 @@ function commitItems(nextItems, source) {
   const map = new Map(progress.value);
   for (const item of nextItems) map.set(`${item.c}:${item.id}`, item);
   progress.value = map;
+  if (source === 'local') enqueue(nextItems.map((item) => itemKey(item.c, item.id)));
   for (const item of nextItems) {
     const key = itemKey(item.c, item.id);
-    touch(key, { pending: source === 'local' });
+    touch(key);
     emit({ key, value: item, deleted: false, source });
   }
 }
@@ -444,7 +725,7 @@ export function updateItems(list) {
     const prev = existing ?? defaultItem(c, id);
     const p = typeof patch === 'function' ? patch(prev) : patch;
     if (!p) { out.push(prev); continue; }
-    const next = { ...prev, ...p, c, id, updatedAt: stamp(prev.updatedAt) };
+    const next = { ...prev, ...p, c, id, updatedAt: stamp(existing ? prev.updatedAt : localStamp(itemKey(c, id))) }; // added again: later than its deletion
     changed.set(k, next);
     out.push(next);
   }
@@ -460,31 +741,26 @@ export function removeItem(c, id) {
 /** Batch version: removeItems([[c, id], ...]). One map copy and one tombstone update. */
 export function removeItems(list) {
   const map = new Map(progress.value);
-  const keys = [];
+  const goneAt = new Map();
   for (const [c, id] of list) {
-    if (map.delete(`${c}:${id}`)) keys.push(itemKey(c, id));
+    const item = map.get(`${c}:${id}`);
+    if (map.delete(`${c}:${id}`)) goneAt.set(itemKey(c, id), stamp(item.updatedAt));
   }
+  const keys = [...goneAt.keys()];
   if (!keys.length) return 0;
   progress.value = map;
-  const meta = syncMeta.value;
-  const now = stamp();
-  const tombstones = { ...(meta.tombstones || {}) };
-  for (const key of keys) tombstones[key] = now;
-  const inPending = new Set(meta.pending);
-  syncMeta.value = { ...meta, tombstones, pending: [...meta.pending, ...keys.filter((k) => !inPending.has(k))] };
-  dirty.add('sync');
+  enqueue(keys, goneAt);
   for (const key of keys) touch(key);
-  scheduleFlush();
   for (const key of keys) emit({ key, value: null, deleted: true, source: 'local' });
   return keys.length;
 }
 
 // ---------------------------------------------------------------- objects
-function setSynced(key, sig, patch) {
+function setSynced(key, sig, patch, now = undefined) {
   const prev = sig.value;
   const p = typeof patch === 'function' ? patch(prev) : patch;
   if (!p) return prev;
-  const next = { ...prev, ...p, updatedAt: stamp(prev.updatedAt) };
+  const next = { ...prev, ...p, updatedAt: stamp(prev.updatedAt, now) };
   sig.value = next;
   touch(key, { pending: true });
   if(key==='settings' && ['course','trilingual','deLevel','deCount'].some(k=>k in p)) void flush();
@@ -500,7 +776,8 @@ export const updateTheory = (patch) => setSynced('theory', theory, patch);
 /**
  * A learner studied without an account and then created one: the progress of this browser moves into the
  * account. Only into an account that is empty after its first sync, so nothing is ever mixed with other
- * people's or older progress; the guest profile is emptied, so a second account cannot get it too.
+ * people's or older progress; the guest profile is emptied in the write that stores it there, so a second account
+ * cannot get it too and a write that fails loses nothing.
  * Returns the number of words moved.
  */
 export async function adoptGuest() {
@@ -511,11 +788,11 @@ export async function adoptGuest() {
   const from = (raw.get('profileOwner') ?? 'guest') === 'guest' ? '' : 'profile:guest:';
   if (from === scope) return 0;
   const guest = {};
-  const keys = [];
+  const moved = new Map();
   for (const [k, v] of raw) {
     if (typeof k !== 'string' || k === 'profileOwner' || !scoped(k)) continue;
     if (from ? !k.startsWith(from) : k.startsWith('profile:')) continue;
-    keys.push(k);
+    moved.set(k.slice(from.length), { at: k, value: v ?? null });
     if (v != null) guest[k.slice(from.length)] = v;
   }
   const words = Object.keys(guest).filter((k) => k.startsWith('p:') && parseItemKey(k));
@@ -536,19 +813,25 @@ export async function adoptGuest() {
     german.value = de;
     if (prepKeys.length) prep.value = new Map([...prep.value, ...prepKeys.map((k) => [k.slice(5), guest[k]])]);
     for (const k of [...words, ...deKeys, ...prepKeys]) touch(k, { pending: true });
+    for (const k of moved.keys()) if (/^(de|prep):/.test(k) && !deKeys.includes(k) && !prepKeys.includes(k)) moved.delete(k); // the account has its own
     if (Array.isArray(guest.reviews)) {
       reviews.value = guest.reviews;
-      syncMeta.value = { ...syncMeta.value, reviewQueue: guest.reviews.map(reviewId) };
+      own.reviews = new Set(guest.reviews.map(reviewId));
+      unstored = new Set(own.reviews);
+      syncMeta.value = { ...syncMeta.value, reviewQueue: [...own.reviews] };
       touch('reviews');
-      touch('sync');
     }
-    if (guest.settings) updateSettings({ ...upgradeSettings(guest.settings), name: settings.value.name || guest.settings.name || '' });
-    if (guest.theory) updateTheory({ ...guest.theory });
-    if (guest.focus) updateFocus({ ...guest.focus });
-    if (guest.daily) updateDaily(rollDaily({ ...defaultDaily(), ...guest.daily }, dayKey()));
+    // They keep their time: what the learner has changed in the account since, in another tab, is later.
+    const move = (k, sig, value) => guest[k] && setSynced(k, sig, value, versionOf(guest[k]));
+    move('settings', settings, { ...upgradeSettings(guest.settings || {}), name: settings.value.name || guest.settings?.name || '' });
+    move('theory', theory, { ...guest.theory });
+    move('focus', focus, { ...guest.focus });
+    move('daily', daily, rollDaily({ ...defaultDaily(), ...guest.daily }, dayKey()));
+    // Another tab may be moving the same progress in: like an answer of the server, it is never added to the stored numbers.
+    for (const k of SYNCED_KEYS) if (guest[k]) { change.pulled.set(k, valueOf(k)); moved.get(k).as = valueOf(k); }
+    change.moved = moved;
   });
   await flush();
-  if (prefix === scope) await storage.delMany(keys);
   return words.length;
 }
 
@@ -578,8 +861,11 @@ export function setAuth(value) {
   touch('auth');
 }
 
+/** The fields cursor, lastSync, syncedUser; the queue changes only with the data. */
 export function updateSyncMeta(patch) {
-  syncMeta.value = { ...syncMeta.value, ...(typeof patch === 'function' ? patch(syncMeta.value) : patch) };
+  if (patch.cursor === 0) change.restart = true;
+  Object.assign(change.meta, patch);
+  syncMeta.value = { ...syncMeta.value, ...patch };
   touch('sync');
 }
 
@@ -596,7 +882,8 @@ export function addReview(review) {
   reviews.value = list.length >= REVIEWS_LIMIT ? [...list.slice(list.length - REVIEWS_LIMIT + 1), r] : [...list, r];
   const queue = syncMeta.value.reviewQueue || [];
   syncMeta.value = { ...syncMeta.value, reviewQueue: [...(queue.length >= REVIEWS_LIMIT ? queue.slice(1) : queue), reviewId(r)] };
-  dirty.add('sync');
+  own.reviews.add(reviewId(r));
+  unstored.add(reviewId(r));
   touch('reviews');
   emit({ key: 'reviews', value: r, deleted: false, source: 'local' });
   return r;
@@ -605,6 +892,10 @@ export function addReview(review) {
 /** Clears the local review log (Settings → «Сбросить прогресс»). The server copy is append-only. */
 export function clearReviews() {
   reviews.value = [];
+  syncMeta.value = { ...syncMeta.value, reviewQueue: [] };
+  own.reviews.clear();
+  unstored.clear();
+  change.cleared = true;
   touch('reviews');
 }
 
@@ -623,18 +914,21 @@ export function pendingReviews(limit = Infinity) {
   // Ids whose review left the local log (trimmed, reset) can never be sent: drop them.
   if (out.length < limit && out.length < queue.length) {
     const found = new Set(out.map(reviewId));
-    syncMeta.value = { ...syncMeta.value, reviewQueue: queue.filter((id) => found.has(id)) };
-    touch('sync');
+    dequeue(queue.filter((id) => !found.has(id)));
   }
   return out;
 }
 
-/** After the server accepted these reviews. */
-export function markReviewsPushed(sent) {
-  if (!sent?.length) return;
-  const done = new Set(sent.map(reviewId));
+function dequeue(ids) {
+  const done = new Set(ids);
+  for (const id of done) { change.reviews.add(id); own.reviews.delete(id); }
   syncMeta.value = { ...syncMeta.value, reviewQueue: (syncMeta.value.reviewQueue || []).filter((id) => !done.has(id)) };
   touch('sync');
+}
+
+/** After the server accepted these reviews. */
+export function markReviewsPushed(sent) {
+  if (sent?.length) dequeue(sent.map(reviewId));
 }
 
 /** Merges reviews from the server (dedupe by k+t). Not echoed back. */
@@ -661,9 +955,6 @@ function localStamp(key) {
   return valueOf(key)?.updatedAt ?? 0;
 }
 
-/** What two devices did apart: exam results, texts read and the journal of days. */
-const joinResults = (a, b) => ({ exams: mergeExams(a.exams, b.exams), reading: mergeReading(a.reading, b.reading), days: mergeDays(a.days, b.days), slips: mergeSlips(a.slips, b.slips), themes: mergeThemes(a.themes, b.themes), books: mergeBooks(a.books, b.books) });
-
 /**
  * Applies one server entry {key, value, updatedAt, deleted} with last-writer-wins.
  * Does not mark the key as pending, so nothing is echoed back. Returns true if applied.
@@ -680,15 +971,11 @@ export function applyRemote(entry, { force = false } = {}) {
   // Ties go to the server (it keeps the first value it accepted), so every device converges.
   // force: the first sync of an account keeps the server's settings/daily/focus (see sync.js).
   if (!force && updatedAt < localStamp(key)) {
-    if (joined && !sameExams(joined, joinResults(theory.value, {}))) updateTheory(joined);
+    if (joined && !same(joined, joinResults(theory.value, {}))) { updateTheory(joined); change.pulled.set(key, theory.value); }
     return false;
   }
   if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
-  const meta = syncMeta.value;
-  if (meta.pending.includes(key)) {
-    syncMeta.value = { ...meta, pending: meta.pending.filter((k) => k !== key) };
-    dirty.add('sync');
-  }
+  accept([{ key, at: updatedAt }]);
   if (key.startsWith('de:')) {
     const next=new Map(german.value);
     if(deleted || !value) next.delete(key.slice(3));
@@ -698,6 +985,7 @@ export function applyRemote(entry, { force = false } = {}) {
     const next = new Map(prep.value);
     if (deleted || !value) next.delete(key.slice(5)); else next.set(key.slice(5), { ...value, updatedAt });
     prep.value = next;
+    if (deleted || !value) syncMeta.value = { ...syncMeta.value, tombstones: { ...syncMeta.value.tombstones, [key]: updatedAt } };
   } else if (key.startsWith('p:')) {
     const parsed = parseItemKey(key);
     const map = new Map(progress.value);
@@ -720,8 +1008,9 @@ export function applyRemote(entry, { force = false } = {}) {
   emit({ key, value: deleted ? null : valueOf(key), deleted: Boolean(deleted), source: 'remote' });
   // This device has exam results the server does not: send the joined value. Compared with the trimmed
   // remote value, so that two app versions with different limits never answer each other for ever.
-  if (joined && !sameExams(joined, joinResults({}, value))) updateTheory(joined);
+  if (joined && !same(joined, joinResults({}, value))) updateTheory(joined);
   if (route) updateTheory({ route });
+  if (OBJECTS[key]) change.pulled.set(key, valueOf(key));
   return true;
 }
 
@@ -751,24 +1040,16 @@ function mergeFirstSync(key, remote) {
 /** Entries to push: [{key, value, updatedAt, deleted}] for every pending key. */
 export function pendingEntries() {
   const meta = syncMeta.value;
-  return meta.pending.map((key) => {
+  return meta.pending.flatMap((key) => {
     const value = valueOf(key);
-    if (value === undefined || value === null) {
-      return { key, value: null, updatedAt: meta.tombstones?.[key] ?? Date.now(), deleted: true };
-    }
-    return { key, value, updatedAt: value.updatedAt || 0, deleted: false };
+    if (value) return [{ key, value, updatedAt: value.updatedAt || 0, deleted: false }];
+    // No value and no deletion on record: nothing to say. Guessing a deletion here could erase the server's copy.
+    return meta.tombstones?.[key] ? [{ key, value: null, updatedAt: meta.tombstones[key], deleted: true }] : [];
   });
 }
 
 /** After a successful push: drop keys that did not change since they were sent. */
-export function clearPending(sent) {
-  const meta = syncMeta.value;
-  const done = new Set(sent.filter((e) => localStamp(e.key) <= e.updatedAt).map((e) => e.key));
-  const tombstones = { ...(meta.tombstones || {}) };
-  for (const k of done) delete tombstones[k];
-  syncMeta.value = { ...meta, pending: meta.pending.filter((k) => !done.has(k)), tombstones };
-  touch('sync');
-}
+export const clearPending = (sent) => accept(sent.map((e) => ({ key: e.key, at: e.updatedAt })), true);
 
 // ---------------------------------------------------------------- change listeners
 /**
@@ -841,6 +1122,13 @@ export function __resetStore({ storage: s } = {}) {
   listeners.clear();
   tabs?.close();
   tabs = held = null;
+  flushing = Promise.resolve();
+  own = { keys: new Set(), reviews: new Set() };
+  unstored = new Set();
+  change = newChange();
+  seen = { n: 0, clears: 0 };
+  base.clear();
+  writeFailed = false;
   batch(() => {
     progress.value = new Map();
     prep.value = new Map();

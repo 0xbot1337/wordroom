@@ -25,6 +25,11 @@ function memoryBackend(map = new Map()) {
     entries: async () => [...map.entries()].map(([k, v]) => [k, clone(v)]),
     keys: async () => [...map.keys()],
     clear: async () => { map.clear(); },
+    transact: async (ks, fn) => {
+      const { set: sets = [], del: dels = [] } = fn(new Map(ks.map((k) => [k, clone(map.get(k))])));
+      for (const [k, v] of sets) map.set(k, clone(v));
+      for (const k of dels) map.delete(k);
+    },
   };
 }
 
@@ -48,6 +53,25 @@ function idbBackend(idbStore) {
     entries: () => entries(idbStore),
     keys: () => keys(idbStore),
     clear: () => clear(idbStore),
+    transact: (ks, fn) => idbStore('readwrite', (s) => new Promise((resolve, reject) => {
+      const tx = s.transaction, got = new Map();
+      tx.oncomplete = () => resolve();
+      tx.onabort = tx.onerror = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
+      const write = () => {
+        try {
+          const { set: sets = [], del: dels = [] } = fn(got);
+          for (const [k, v] of sets) s.put(v, k);
+          for (const k of dels) s.delete(k);
+          tx.commit?.(); // a page that is being closed does not wait for the answers
+        } catch (err) { reject(err); tx.abort(); }
+      };
+      let left = ks.length;
+      if (!left) write();
+      for (const k of ks) {
+        const r = s.get(k);
+        r.onsuccess = () => { got.set(k, r.result); if (!--left) write(); };
+      }
+    })),
   };
 }
 
@@ -112,6 +136,11 @@ export function createStorage({ dbName = DB_NAME, storeName = STORE_NAME, timeou
     del: write('del'),
     delMany: write('delMany'),
     clear: write('clear'),
+    /**
+     * Reads `keys` and writes what `fn(Map key → value)` returns, { set: [[key, value]…], del: [keys] }, as one step: no
+     * other tab writes in between, and either all of it is stored or nothing. `fn` must not wait for anything.
+     */
+    transact: write('transact'),
   };
 }
 
