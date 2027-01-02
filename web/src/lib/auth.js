@@ -2,12 +2,18 @@
 // cloud sync. The token is kept for Bearer auth (Telegram, cross-origin API); same-origin
 // deployments also get the httpOnly cookie.
 import { api, apiUrl, requireServer } from './api.js';
-import { auth, setAuth, switchProfile, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
+import { auth, reconnect, setAuth, switchProfile, user, isSignedIn, updateSettings, settings, syncMeta } from './store.js';
 import { startSync, stopSync, resetSyncCursor, syncNow } from './sync.js';
 
 export { user, isSignedIn };
 
 let firstSync = Promise.resolve(false);
+
+/** Before the server is asked for an account: a code or a new account must not be spent when this tab cannot sign in. */
+async function ready() {
+  await requireServer();
+  await reconnect();
+}
 
 /** Resolves when the sync started by the last sign-in has finished (true on success). */
 export const signInSync = () => firstSync;
@@ -27,24 +33,24 @@ async function accept(res) {
 
 /** Step 1 of sign-up: mails a 6-digit code to the address (409 email_taken when it has an account). */
 export async function startRegistration(email) {
-  await requireServer();
+  await ready();
   return api.post('/api/auth/register/start', { email });
 }
 
 /** Step 2: the code from the mail creates the account (its email is verified by the code). */
 export async function register({ email, code, password, name = '' }) {
-  await requireServer();
+  await ready();
   return accept(await api.post('/api/auth/register', { email, code, password, name }));
 }
 
 export async function login({ email, password }) {
-  await requireServer();
+  await ready();
   return accept(await api.post('/api/auth/login', { email, password }));
 }
 
 /** Telegram Mini App sign-in with WebApp.initData. */
 export async function loginTelegram(initData) {
-  await requireServer();
+  await ready();
   return accept(await api.post('/api/auth/telegram', { initData }));
 }
 
@@ -118,7 +124,7 @@ export function providers() {
 
 /** Telegram sign-in on the site: returns { id, url } — open url (the bot), then confirm with the bot's code. */
 export async function startTelegramLogin() {
-  await requireServer();
+  await ready();
   return api.post('/api/auth/telegram/code/start', {});
 }
 

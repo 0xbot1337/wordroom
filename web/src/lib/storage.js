@@ -78,6 +78,9 @@ function idbBackend(idbStore) {
 const withTimeout = (promise, ms) =>
   Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error('IndexedDB timeout')), ms))]);
 
+/** A browser without IndexedDB has nothing to open again. */
+const hasIdb = () => { try { return Boolean(indexedDB); } catch { return false; } };
+
 async function detect({ dbName, storeName, timeout }) {
   try {
     if (typeof indexedDB === 'undefined' || !indexedDB) throw new Error('IndexedDB is not available');
@@ -86,13 +89,14 @@ async function detect({ dbName, storeName, timeout }) {
     return backend;
   } catch (err) {
     if (typeof console !== 'undefined') console.warn('[wordroom] IndexedDB unavailable, progress is kept in memory only:', err?.message ?? err);
-    return memoryBackend();
+    return { ...memoryBackend(), lost: hasIdb() };
   }
 }
 
 /**
  * Creates a storage facade. All methods are async and never throw on read;
  * write errors are reported through `storageError` and rethrown.
+ * `entries` answers null when the read has failed: an empty list would look like an empty browser.
  */
 export function createStorage({ dbName = DB_NAME, storeName = STORE_NAME, timeout = 3000, memory = false } = {}) {
   let backendPromise = null;
@@ -127,9 +131,15 @@ export function createStorage({ dbName = DB_NAME, storeName = STORE_NAME, timeou
   };
   return {
     ready: () => backend().then((b) => b.kind),
+    /** This facade works in memory because the database did not open: another one for it if it opens now, otherwise null. */
+    async again() {
+      if (!(await backend()).lost) return null;
+      const next = createStorage({ dbName, storeName, timeout });
+      return (await next.ready()) === 'idb' ? next : null;
+    },
     get: read('get', undefined),
     getMany: read('getMany', []),
-    entries: read('entries', []),
+    entries: read('entries', null),
     keys: read('keys', []),
     set: write('set'),
     setMany: write('setMany'),

@@ -307,7 +307,7 @@ Keys synced: `p:*`, `settings`, `daily`, `focus`. Reviews are append-only (dedup
 
 ## 11. Implementation notes (deltas found while building)
 
-- Sync (§3.2/§5): local `sync` key is `{ cursor, lastSync, pending, tombstones, reviewQueue: ['<k>|<t>'], syncedUser }`.
+- Sync (§3.2/§5): local `sync` key is `{ cursor, lastSync, pending, tombstones, reviewQueue: ['<k>|<t>'], syncedUser, newAccount }`.
   The first sync of an account pulls before it pushes and keeps the server's `settings`/`daily`/`focus`
   (`onboardingDone` is OR-ed, daily counters take the max). Equal `updatedAt` → the server wins.
   Responses carry `more` (keep pulling) and `accepted`; stats take a `tz` offset; register returns 201.

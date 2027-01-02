@@ -302,6 +302,8 @@ export function Profile({ active = true, onAvatar }) {
     try {
       await logout();
       toast('Выход выполнен. Прогресс остался на этом устройстве.');
+    } catch (err) { // the storage could not be read: the account stays open
+      toast(err.message, { tone: 'error' });
     } finally {
       setLeaving(false);
     }

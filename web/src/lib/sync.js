@@ -83,12 +83,21 @@ async function upToDate(g) {
   ensureProfile(g);
 }
 
+/** What this browser has itself (store.knownHere). Needed only while the guest's progress waits to move in. */
+let known = () => false;
+/** Does an answer of the server hold progress? Only an account without any takes the guest's (store.adoptGuest). */
+const holdsProgress = (res, isKnown = () => false) => (res?.reviews || []).some((r) => !isKnown(r)) || (res?.items || []).some((x) => { const { key, value, deleted } = x; return !deleted && value && (/^(p|de|prep):/.test(key)
+  || (key === 'settings' && value.onboardingDone) || (key === 'theory' && Object.values(value).some((v) => v && typeof v === 'object' && Object.keys(v).length))) && !isKnown(x); });
+
 async function pullAll({ first = false } = {}) {
   const g=generation;
+  let found = Boolean(store.syncMeta.value.cursor); // something was read before, nobody knows what
   for (let page = 0; page < MAX_PAGES; page++) {
     const res = await api.get(`/api/sync?since=${encodeURIComponent(store.syncMeta.value.cursor || 0)}`);
     ensureProfile(g);await upToDate(g);
-    applyResponse(res, { first: first && store.syncMeta.value.syncedUser !== store.user.value?.id });
+    const isFirst = first && store.syncMeta.value.syncedUser !== store.user.value?.id;
+    found ||= holdsProgress(res);
+    applyResponse(res, { first: isFirst, newAccount: isFirst && !res?.more ? !found : null });
     if (!res.more) break;
   }
 }
@@ -103,15 +112,19 @@ async function pushPull() {
   // onboarding, a v1 migration). Otherwise a fresh device would overwrite the learner's settings.
   // Done by another tab, it is not repeated here: that would undo changes made since.
   const first = meta0.syncedUser !== uid && (!meta0.cursor || meta0.syncedUser != null);
-  if (first) {
-    await pullAll({ first: true });
-    ensureProfile(g);
-    const moved = await store.adoptGuest();
-    if (moved) toast('Прогресс из этого браузера теперь в твоём аккаунте.', { tone: 'success', id: 'guest-moved', duration: 8000 });
-    ensureProfile(g);
-    store.updateSyncMeta({ syncedUser: uid });
-  }
+  if (first) await pullAll({ first: true });
   ensureProfile(g);
+  if (store.syncMeta.value.newAccount) {
+    known = await store.knownHere();
+    ensureProfile(g);
+    // The move has waited for this sync: meanwhile another device may have filled the account.
+    if (!first) await pullAll();
+    ensureProfile(g);
+  }
+  const moved = await store.adoptGuest();
+  if (moved) toast('Прогресс из этого браузера теперь в твоём аккаунте.', { tone: 'success', id: 'guest-moved', duration: 8000 });
+  ensureProfile(g);
+  if (first) store.updateSyncMeta({ syncedUser: uid });
   let pushedAny = false;
   for (let guard = 0; guard < MAX_PAGES; guard++) {
     await upToDate(g);
@@ -131,12 +144,15 @@ async function pushPull() {
   if (uid != null && store.syncMeta.value.syncedUser !== uid) store.updateSyncMeta({ syncedUser: uid });
 }
 
-function applyResponse(res, { first = false } = {}) {
+function applyResponse(res, { first = false, newAccount = null } = {}) {
   if (!res || typeof res !== 'object') throw new ApiError('bad_response');
+  if (newAccount == null && store.syncMeta.value.newAccount && holdsProgress(res, known)) newAccount = false;
   for (const entry of res.items || []) {
     store.applyRemote(entry, { force: first && store.SYNCED_KEYS.includes(entry?.key) && !entry?.deleted });
   }
   store.mergeReviews(res.reviews || []);
+  // In one step with the cursor: the first answer comes only once.
+  if (newAccount != null) store.updateSyncMeta({ newAccount });
   if (res.rev != null) store.updateSyncMeta({ cursor: Math.max(Number(res.rev) || 0, store.syncMeta.value.cursor || 0) });
   lastMore = Boolean(res.more);
 }
@@ -174,7 +190,7 @@ export function syncNow(opts) {
       if (isStale(g)) { setStatus({ state: 'disabled', error: null }); return false; }
       failures++;
       if (err?.code === 'unauthorized') {
-        await store.switchProfile(null);
+        await store.switchProfile(null).catch(() => null); // the storage cannot be read: the next sync tries again
         setStatus({ state: 'disabled', error: err });
         toast(err.message, { tone: 'error', id: 'sync-auth', duration: 8000 });
         return false;

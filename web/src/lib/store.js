@@ -7,10 +7,11 @@
 // have stored (the comment above defaultSync).
 // Never mutate a signal's value in place: always assign a new object.
 import { signal, computed, batch } from '@preact/signals';
-import { storage as defaultStorage } from './storage.js';
+import { storage as defaultStorage, createStorage, storageKind } from './storage.js';
 import { dayKey, addDays } from './date.js';
 import { upgradeSettings } from './limits.js';
-import { joinResults, joinReviews, mergeObject, reviewId, same } from './merge.js';
+import { joinResults, holdsWord, joinList, joinOwn, joinReviews, joinWord, mergeObject, reviewId, same } from './merge.js';
+import { fitNotes } from '../views/focus/focus-logic.js';
 import { joinRows } from '../views/exams/prep/log.js';
 
 export const COLLECTION_IDS = ['words', 'phrasal', 'images', 'custom', 'colloc'];
@@ -85,11 +86,14 @@ export const defaultTheory = () => ({ grammar: {}, speaking: {}, exams: {}, read
 //   after the server knows it;
 // - reviewQueue: ids ('<k>|<t>') of reviews recorded on this device and not yet accepted by the server. Reviews pulled
 //   from the server never enter it. syncedUser: the account the cursor and the queue belong to (null until the first
-//   successful sync).
+//   successful sync);
+// - newAccount: true when the first complete answer of the server held no progress, until the guest's has moved in
+//   (adoptGuest) or another device has brought progress (lib/sync.js). Once false, it stays so.
 //
 // Several tabs share these records, each with its own copy in memory, so no tab ever stores its copy as it is:
 // - write() is the only way into the storage. One transaction reads the stored records, joins them with this tab's own
-//   changes and puts data and queue back together: a word, a log of answers — the newer one (rows of both for the log),
+//   changes and puts data and queue back together: a word, a log of answers — the newer one (rows of both for the log;
+//   a note, a list or a tag added to the older word stays),
 //   reviews — all of both, settings, daily, focus, theory — field by field against `base`, the object as this tab last
 //   saw it in the storage (lib/merge.js);
 // - a tab adds to the queue only what it stands for itself (`own`) and takes out only what the server has accepted
@@ -260,11 +264,17 @@ let unstored = new Set();
  * reviews: ids it has; meta: cursor and the other fields of 'sync'; restart: the cursor goes back; cleared: the review log
  * was cleared; pulled: objects as they were after an answer of the server was applied or the guest's progress moved in,
  * without later changes made here; moved: records of the guest taken over, own name → { at: stored key, value,
- * as: the object in the account }.
+ * as: the object in the account }; goal: the day on which a goal was finished here.
  */
-const newChange = () => ({ accepted: new Map(), reviews: new Set(), meta: {}, restart: false, cleared: false, pulled: new Map(), moved: new Map() });
+const newChange = () => ({ accepted: new Map(), reviews: new Set(), meta: {}, restart: false, cleared: false, pulled: new Map(), moved: new Map(), goal: null });
 let change = newChange();
-/** settings, daily, focus, theory as this tab last saw them in the storage. */
+/** Records of the guest (as in `moved`) which an account has on the server, left behind because the storage could not be written. */
+let copied = null;
+/** The guest's records have been compared with this account since it was opened (adoptGuest). */
+let compared = false;
+/** The storage that could not be read at startup: this tab works in memory (reconnect). `warned`: a sign-in was refused because of it. */
+let unread = null, warned = false;
+/** settings, daily, focus, theory and every item as this tab last saw them in the storage. */
 const base = new Map();
 /** The counters of 'marks' this memory has seen. */
 let seen = { n: 0, clears: 0 };
@@ -361,17 +371,17 @@ const isItem = (key) => key.startsWith('p:') || key.startsWith('de:') || key.sta
 const versionOf = (v) => Number(v?.updatedAt) || 0;
 
 /** Joins an object of this tab with the stored one: { value, fresh } of mergeObject. `contained`: `pulled` is in the stored one already. */
-function joinObject(key, raw, mine, from, marks, pulled = null, accepted = undefined, contained = false) {
+function joinObject(key, raw, mine, from, marks, pulled = null, accepted = undefined, goal = null, contained = false) {
   // Written by a tab of an older build: what it began with is unknown.
   const known = from && versionOf(raw) !== versionOf(from) && marks.at?.[key] !== versionOf(raw) ? null : from, stored = OBJECTS[key].read(raw);
-  if (!pulled) return joinParts(key, stored, mine, known, { accepted: accepted === versionOf(mine) });
+  if (!pulled) return joinParts(key, stored, mine, known, { goal, accepted: accepted === versionOf(mine) });
   // Another tab has stored it before, and its later changes count: only what was done here since is news.
   contained ||= (key === 'settings' || key === 'focus') && marks.got?.[key] >= versionOf(pulled);
-  if (known && contained) return joinParts(key, stored, mine, pulled);
+  if (known && contained) return joinParts(key, stored, mine, pulled, { goal });
   // What the server sent may hold the same work as the stored value; what was done here after it is added to both.
-  const first = joinParts(key, stored, pulled, known, { sum: false, accepted: accepted === versionOf(pulled) });
+  const first = joinParts(key, stored, pulled, known, { goal, sum: false, accepted: accepted === versionOf(pulled) });
   if (mine === pulled) return first;
-  const second = joinParts(key, first.value, mine, pulled);
+  const second = joinParts(key, first.value, mine, pulled, { goal });
   return { value: second.value, fresh: first.fresh || second.fresh };
 }
 function joinParts(key, stored, mine, known, options) {
@@ -382,9 +392,17 @@ function joinParts(key, stored, mine, known, options) {
   return mergeObject(key, { base: known, stored, mine, ...options });
 }
 
-/** Joins a word, a German card or a record of the exam preparation with the stored one; `accepted`: the version the server has. */
-function joinItem(key, stored, mine, accepted) {
+/**
+ * Joins a word, a German card or a record of the exam preparation with the stored one; `accepted`: the version the server
+ * has, `from`: the record as this tab last saw it in the storage.
+ */
+function joinItem(key, stored, mine, accepted, from = null) {
   const at = versionOf(mine), there = versionOf(stored);
+  // Another tab has changed the word since. What the server sent (`accepted`) is later than both and stays as it is.
+  if (!key.startsWith('prep:') && at !== accepted && there !== versionOf(from)) {
+    const [earlier, later] = there > at ? [mine, stored] : [stored, mine], value = joinOwn(blankOf(key), from, earlier, later);
+    if (value !== later) return { value: { ...value, updatedAt: Math.max(at, there) + 1 }, fresh: true };
+  }
   if (key.includes(':log:') && key.startsWith('prep:') && Array.isArray(stored.rows) && Array.isArray(mine.rows)) {
     const rows = joinRows(stored.rows, mine.rows);
     if (rows.length > stored.rows.length && rows.length > mine.rows.length) return { value: { ...mine, rows, updatedAt: Math.max(at, there) + 1 }, fresh: true };
@@ -396,11 +414,14 @@ function joinItem(key, stored, mine, accepted) {
   return there === at && at !== accepted && !same(stored, mine) ? { value: { ...mine, updatedAt: at + 1 }, fresh: true } : { value: mine };
 }
 
+/** `newAccount` of the storage and of this tab: once false, it stays so. */
+const isNew = (stored, mine) => (stored === false ? false : mine ?? stored);
+
 /** One write, the only one there is: the changes of this tab and the stored records joined in a single transaction. */
 async function write() {
   if (!dirty.size) return;
   const scope = prefix, disk = storage, keys = [...dirty], now = change, { clears } = seen;
-  const from = new Map(base); // load() may change the profile before this write ends
+  const from = new Map(keys.map((k) => [k, base.get(k)])); // load() may change the profile before this write ends
   const mine = new Map(keys.map((k) => [k, valueOf(k) ?? null]));
   const unsent = { keys: [...own.keys], reviews: new Set(own.reviews) }, news = new Set(unstored), gone = syncMeta.peek().tombstones ?? {};
   dirty.clear();
@@ -429,7 +450,7 @@ async function write() {
           if (now.cleared) marks.clears += 1;
         } else if (OBJECTS[k]) {
           const guest = now.moved.get(k), taken = Boolean(guest) && guest.as === now.pulled.get(k) && stored.get(guest.at) === undefined; // by another tab
-          const { value: joined, fresh } = there ? joinObject(k, there, value, from.get(k), marks, now.pulled.get(k), accepted, taken) : { value };
+          const { value: joined, fresh } = there ? joinObject(k, there, value, from.get(k), marks, now.pulled.get(k), accepted, k === 'daily' ? now.goal : null, taken) : { value };
           final.set(k, joined);
           other ||= versionOf(joined) !== versionOf(value) || !same(joined, value);
           marks.at = { ...marks.at, [k]: versionOf(joined) };
@@ -442,7 +463,7 @@ async function write() {
           del.push(k);
           if (gone[k]) tombstones[k] = Math.max(gone[k], tombstones[k] ?? 0);
         } else if (there) {
-          const saved = readItem(k, there), { value: joined, fresh } = joinItem(k, saved, value, accepted);
+          const saved = readItem(k, there), { value: joined, fresh } = joinItem(k, saved, value, accepted, from.get(k));
           if (joined !== saved) final.set(k, joined);
           other ||= joined !== value;
           if (fresh) pending.add(k);
@@ -459,20 +480,20 @@ async function write() {
       for (const k of Object.keys(tombstones)) if (!pending.has(k) && tombstones[k] < Date.now() - KEEP_TOMBSTONES) delete tombstones[k];
       const { cursor = 0, lastSync = 0, ...rest } = now.meta;
       const sync = {
-        ...old, ...rest, pending: [...pending], tombstones, reviewQueue: [...queue].slice(-REVIEWS_LIMIT),
+        ...old, ...rest, newAccount: isNew(old.newAccount, rest.newAccount), pending: [...pending], tombstones, reviewQueue: [...queue].slice(-REVIEWS_LIMIT),
         cursor: now.restart ? cursor : Math.max(old.cursor || 0, cursor), lastSync: now.restart ? lastSync : Math.max(old.lastSync || 0, lastSync),
       };
       delete sync.reviewsPushed; // of older builds: upgradeSyncMeta has made a queue of it
       marks.n += 1;
       ({ n, clears: cleared } = marks);
       // The guest's records go in the step that stores them in the account; one changed since it was read stays.
-      const left = [...now.moved].filter(([k, x]) => (!isItem(k) || final.has(k) || got(k)) && same(stored.get(x.at) ?? null, x.value)).map(([, x]) => x.at);
+      const left = [...now.moved].filter(([k, x]) => (!isItem(k) || final.has(k) || got(k) || tombstones[k] >= versionOf(x.value)) && same(stored.get(x.at) ?? null, x.value)).map(([, x]) => x.at);
       return { set: [...final, ['sync', sync], ['marks', marks]].map(([k, v]) => [name(k), v]), del: [...del.map(name), ...left] };
     });
     if (disk !== storage) return; // the tests have started anew
     writeFailed = false;
     if (scope !== prefix) return;
-    for (const k of keys) if (OBJECTS[k]) base.set(k, mine.get(k));
+    for (const k of keys) if (OBJECTS[k] || isItem(k)) { if (mine.get(k)) base.set(k, mine.get(k)); else base.delete(k); }
     for (const id of news) unstored.delete(id);
     // Another write in between, or a join: refresh() has something to read.
     seen = { n: n === seen.n + 1 && !other ? n : Math.min(seen.n, n - 1), clears: now.cleared ? cleared : clears };
@@ -485,7 +506,7 @@ async function write() {
     change = {
       accepted: new Map([...now.accepted, ...late.accepted]), reviews: new Set([...now.reviews, ...late.reviews]), meta: { ...now.meta, ...late.meta },
       restart: now.restart || late.restart, cleared: now.cleared || late.cleared, pulled: new Map([...now.pulled, ...late.pulled]),
-      moved: new Map([...now.moved, ...late.moved]),
+      moved: new Map([...now.moved, ...late.moved]), goal: late.goal ?? now.goal,
     };
   }
 }
@@ -506,28 +527,33 @@ export async function refresh() {
 export const isUnsaved = (key) => dirty.has(key) && !writeFailed;
 
 async function adopt() {
-  const scope = prefix;
+  const scope = prefix, disk = storage;
   const [marks0, sync0] = await storage.getMany([profileKey('marks'), profileKey('sync')]);
   const view = { keys: new Set(syncMeta.peek().pending), reviews: new Set(syncMeta.peek().reviewQueue) };
   const there = { keys: new Set(sync0?.pending), reviews: new Set(sync0?.reviewQueue) };
   const within = (a, b) => [...a].every((x) => b.has(x));
-  if (scope !== prefix || !sync0) return;
+  if (scope !== prefix || disk !== storage || !sync0) return;
   if ((marks0?.n ?? 0) === seen.n && ['keys', 'reviews'].every((k) => within(there[k], view[k]) && within(own[k], there[k]))) return;
-  const got = ofProfile(await storage.entries(), scope);
-  if (scope !== prefix || !got.has('sync')) return;
+  const got = ofProfile((await storage.entries()) ?? [], scope);
+  if (scope !== prefix || disk !== storage || !got.has('sync')) return; // also when the read has failed
   const marks = { n: 0, clears: 0, at: {}, ...got.get('marks') }, sync = { ...defaultSync(), ...got.get('sync') };
   const maps = { 'p:': new Map(progress.peek()), 'de:': new Map(german.peek()), 'prep:': new Map(prep.peek()) };
   const place = (key) => { const head = Object.keys(maps).find((h) => key.startsWith(h)); return [maps[head], key.slice(head.length)]; };
   const meta = syncMeta.peek(), news = [], again = [];
-  const take = (key, value) => { const [map, id] = place(key); if (value) map.set(id, value); else map.delete(id); news.push([key, value]); };
+  const take = (key, value) => {
+    const [map, id] = place(key);
+    if (value) { map.set(id, value); base.set(key, value); } else { map.delete(id); base.delete(key); }
+    news.push([key, value]);
+  };
 
   for (const [key, raw] of got) {
     if (!isItem(key) || (key.startsWith('p:') && !parseItemKey(key))) continue;
     const mine = valueOf(key) ?? null, at = versionOf(raw);
     if (!mine) { if (!(meta.tombstones?.[key] >= at) && !dirty.has(key)) take(key, readItem(key, raw)); continue; }
     if (!dirty.has(key)) { if (at > versionOf(mine)) take(key, readItem(key, raw)); continue; }
-    const { value } = joinItem(key, readItem(key, raw), mine); // changed here while the storage was being read
+    const { value } = joinItem(key, readItem(key, raw), mine, change.accepted.get(key), base.get(key)); // changed here and not stored yet
     if (value !== mine) take(key, value);
+    base.set(key, readItem(key, raw));
   }
   for (const [key, at] of Object.entries(sync.tombstones)) if (isItem(key) && !got.has(key) && !dirty.has(key) && valueOf(key) && versionOf(valueOf(key)) <= at) take(key, null);
 
@@ -535,7 +561,7 @@ async function adopt() {
   for (const [key, { signal: sig, read }] of Object.entries(OBJECTS)) {
     const raw = got.get(key), mine = sig.peek(), from = base.get(key);
     if (!raw) continue;
-    const stored = read(raw), { value, fresh } = joinObject(key, raw, mine, from, marks, change.pulled.get(key), change.accepted.get(key));
+    const stored = read(raw), { value, fresh } = joinObject(key, raw, mine, from, marks, change.pulled.get(key), change.accepted.get(key), key === 'daily' ? change.goal : null);
     const plain = !dirty.has(key) && from && same({ ...mine, updatedAt: 0 }, { ...from, updatedAt: 0 }) && (marks.at[key] === versionOf(raw) || versionOf(raw) === versionOf(from));
     const next = plain ? stored : value;
     base.set(key, stored);
@@ -567,7 +593,7 @@ async function adopt() {
       if (change.accepted.get(key) >= (value ? versionOf(value) : tombstones[key] ?? 0)) return false;
       return value || tombstones[key];
     });
-    syncMeta.value = { ...syncMeta.peek(), syncedUser: sync.syncedUser ?? meta.syncedUser, pending, tombstones, reviewQueue: change.cleared ? [...own.reviews] : [...new Set([...sync.reviewQueue.filter((id) => !change.reviews.has(id)), ...own.reviews])] };
+    syncMeta.value = { ...syncMeta.peek(), syncedUser: sync.syncedUser ?? meta.syncedUser, newAccount: isNew(sync.newAccount, meta.newAccount), pending, tombstones, reviewQueue: change.cleared ? [...own.reviews] : [...new Set([...sync.reviewQueue.filter((id) => !change.reviews.has(id)), ...own.reviews])] };
     for (const key of again) touch(key, { pending: true });
   });
   seen = { n: marks.n, clears: change.cleared ? seen.clears : marks.clears };
@@ -599,7 +625,27 @@ function ofProfile(all, scope) {
 }
 /** Whose data the keys without a prefix are. */
 const ownerIn = (raw) => raw.get('profileOwner') ?? String(raw.get('sync')?.syncedUser ?? raw.get('auth')?.user?.id ?? 'guest');
-const nameOwner = async (raw) => { if (raw.get('profileOwner') == null) await storage.set('profileOwner', ownerIn(raw)); };
+/**
+ * Everything in the storage, or null when it could not be read. Names the owner of the keys without a prefix when nobody
+ * has: only the transaction proves that, a list read a moment ago may be old or wrong. Another name would give all
+ * records of an account to the guest.
+ */
+async function readAll(disk) {
+  const all = await disk.entries();
+  if (!all) return null;
+  const raw = new Map(all);
+  if (raw.get('profileOwner') != null) return raw;
+  let named = false;
+  try {
+    await disk.transact(['profileOwner', 'sync', 'auth'], (stored) => {
+      named = stored.get('profileOwner') != null;
+      if (named) return {};
+      raw.set('profileOwner', ownerIn(stored));
+      return { set: [['profileOwner', raw.get('profileOwner')]] };
+    });
+  } catch { /* it cannot be written now: the next load names it */ }
+  return named ? null : raw;
+}
 /** A stored value of an item as the memory holds it. */
 function readItem(key, v) {
   const parsed = key.startsWith('p:') ? parseItemKey(key) : null;
@@ -609,32 +655,56 @@ function readItem(key, v) {
 /**
  * Reads everything from storage into the signals. Call once at startup (main.jsx).
  * Safe to call again (re-reads).
+ * Throws when the storage cannot be read, also after some attempts: the profile on the screen stays, and nothing is
+ * written. At startup there is none yet, so the app goes on in memory and leaves the storage alone.
+ * `disk`: see reconnect().
  */
-export async function load(account = undefined) {
+export async function load(account = undefined, disk = storage) {
   openTabs();
   held ??= [];
   // Changes go to the profile they were made in, and what is read contains them.
-  let all;
+  let raw = null;
   for (let i = 0; i < 5; i++) {
+    if (i && !raw) await new Promise((r) => setTimeout(r, 50 * 2 ** i));
     const stored = flush();
     await stored;
-    all = await storage.entries();
-    await nameOwner(new Map(all));
-    if (!dirty.size && flushing === stored) break; // else: written while it was being read
+    raw = await readAll(disk);
+    if (raw && !dirty.size && flushing === stored) break; // else: written while it was being read
   }
-  const raw=new Map(all);
+  if (!raw) {
+    if (!loaded.peek()) {
+      unread = storage;
+      storage = createStorage({ memory: true });
+      tabs?.close();
+      tabs = { postMessage() {}, close() {} }; // other tabs have the real storage
+      await load(account);
+    }
+    held?.splice(0).forEach(fromTab);
+    held = null;
+    throw new Error('Не получилось прочитать сохранённый прогресс. Обнови страницу и попробуй ещё раз.');
+  }
+  const session = disk === storage ? null : inMemory();
+  if (session) {
+    storage = disk;
+    tabs?.close();
+    unread = tabs = null;
+    openTabs();
+  }
   const target=account===undefined ? raw.get('auth') : account;
   const original=ownerIn(raw);
   const owner=ownerOf(target);
   const scope=owner===original ? '' : 'profile:'+owner+':';
   prefix=scope;
   dirty.clear();
+  if (change.moved.size) copied = sentCopy() ?? copied;
   change = newChange();
+  compared = false;
+  base.clear();
   const map = new Map();
   const de = new Map();
   const pr = new Map();
   const found = { offline: raw.get('offline') };
-  for (const [k, v] of ofProfile(all, scope)) {
+  for (const [k, v] of ofProfile(raw, scope)) {
     if (k.startsWith('de:')) de.set(k.slice(3),v);
     else if (k.startsWith('prep:')) pr.set(k.slice(5), v);
     else if (k.startsWith('p:')) { if (parseItemKey(k)) map.set(k.slice(2), readItem(k, v)); }
@@ -649,6 +719,7 @@ export async function load(account = undefined) {
       sig.value = read(found[k]);
       base.set(k, sig.peek());
     }
+    for (const [head, items] of [['p:', map], ['de:', de], ['prep:', pr]]) for (const [id, v] of items) base.set(head + id, v);
     reviews.value = Array.isArray(found.reviews) ? found.reviews : [];
     auth.value = target?.user ? target : null;
     syncMeta.value = upgradeSyncMeta(found.sync, Array.isArray(found.reviews) ? found.reviews : []);
@@ -661,11 +732,46 @@ export async function load(account = undefined) {
   const empty = [...own.keys].filter((key) => !valueOf(key) && !syncMeta.peek().tombstones[key]);
   if (empty.length) accept(empty.map((key) => ({ key, at: 0 })));
   seen = { n: found.marks?.n ?? 0, clears: found.marks?.clears ?? 0 };
+  if (session) takeOver(session);
   const late = held ?? [];
   held = null;
   late.forEach(fromTab);
   attachLifecycle();
-  return { items: map.size, storage: await storage.ready() };
+  const kind = await storage.ready();
+  if (session) storageKind.value = kind;
+  return { items: map.size, storage: kind };
+}
+
+/** What was learnt in this tab, in the form of stored records. */
+function inMemory() {
+  const out = { reviews: reviews.peek(), lessonDraft: lessonDraft.peek() };
+  for (const [head, map] of [['p:', progress], ['de:', german], ['prep:', prep]]) for (const [id, v] of map.peek()) out[head + id] = v;
+  for (const [key, { signal: sig }] of Object.entries(OBJECTS)) if (versionOf(sig.peek())) out[key] = sig.peek();
+  return out;
+}
+
+/** This tab works apart from the storage of the browser. */
+export const isDetached = () => Boolean(unread);
+
+/**
+ * Before a sign-in: a tab that could not read the storage at startup tries again and puts what was learnt in it to the
+ * progress of the guest there. Signed in without that, it would fill a new account, and the guest's progress could not
+ * move in any more. The first failure asks for a reload; a storage that can never be read must not lock the account.
+ */
+export async function reconnect() {
+  if (auth.peek()) return; // signed in after all: what is in the memory is the account's
+  // The database did not open at startup. Words the old site's import has put into the memory since have a new date and
+  // would win over the real ones: then everything stays as it is.
+  if (!unread && !settings.peek().migratedFromV1) unread = (await storage.again?.()) ?? null;
+  if (!unread) return;
+  try { await load(null, unread); } catch (err) {
+    storageKind.value = 'memory';
+    if (warned) return;
+    warned = true;
+    throw err;
+  }
+  await flush();
+  if (writeFailed) throw new Error('Не получилось сохранить прогресс в браузере. Попробуй войти ещё раз.');
 }
 
 /** Older builds tracked pushed reviews by a timestamp cursor (reviewsPushed); turn it into a queue. */
@@ -773,20 +879,142 @@ export const updateFocus = (patch) => setSynced('focus', focus, patch);
 export const updateDaily = (patch) => setSynced('daily', daily, patch);
 export const updateTheory = (patch) => setSynced('theory', theory, patch);
 
+/** What a learner would miss. Settings, the numbers of the day and the queue are no progress of their own. */
+const isWork = (key) => isItem(key) || key === 'reviews' || key === 'theory' || key === 'focus';
+
+/**
+ * The guest's records taken over in a write that never succeeded, if the server has accepted all of the work: what is
+ * stored is a copy. Settings and the like count as one only when they were sent too.
+ */
+function sentCopy() {
+  const sent = ([key, { value, as }]) => value === null || (key === 'reviews' ? Array.isArray(value) && value.every((r) => change.reviews.has(reviewId(r))) : change.accepted.get(key) >= versionOf(as ?? value));
+  const copies = [...change.moved].filter(sent);
+  return copies.filter(([key]) => isWork(key)).length === [...change.moved.keys()].filter(isWork).length ? new Map(copies) : null;
+}
+
+/**
+ * Deletes the guest's records in one step, if nobody has changed them since they were read. `prove(stored)` gives
+ * isCopy(key, value): work that is no copy keeps everything, anything else that is none (settings, the day, an open
+ * lesson) stays alone. `keys`: what else `prove` has to read.
+ */
+const dropGuest = (guest, prove, keys = []) => storage.transact([...new Set([...guest.values()].map((x) => x.at).concat(keys))], (stored) => {
+  const all = [...guest];
+  if (!all.every(([, x]) => same(stored.get(x.at) ?? null, x.value))) return {};
+  const isCopy = prove(stored), left = all.filter(([key, x]) => x.value !== null && key !== 'sync' && key !== 'marks' && !isCopy(key, x.value)).map(([key]) => key);
+  if (left.some(isWork)) return {};
+  return { del: all.filter(([key]) => !left.includes(key) && !(left.length && key === 'marks')).map(([, x]) => x.at) };
+}).then(() => true, () => false);
+
+/**
+ * The guest's progress came into this account before, but the write that empties the guest failed: the copy left would go
+ * to the next new account. It is deleted only when the stored records of the account prove that it is one: joining them
+ * with the guest's would add nothing. A later answer replaces an earlier one, but never a note, a list or an own word.
+ * And at least one record has the very same version.
+ */
+async function dropCopy(guest, scope) {
+  const work = [...guest].filter(([key, x]) => isWork(key) && x.value !== null);
+  if (!work.some(([key]) => isItem(key) || key === 'reviews')) return true;
+  await flush();
+  return dropGuest(guest, (stored) => {
+    const at = (key) => stored.get(scope + key), ids = new Set((at('reviews') ?? []).map(reviewId)), gone = at('sync')?.tombstones ?? {};
+    const origin = work.some(([key, { value }]) => (key === 'reviews' ? value.length : isItem(key) && versionOf(value) && versionOf(at(key)) === versionOf(value)));
+    return (key, value) => {
+      const there = at(key) ?? null;
+      if (!origin) return false;
+      if (key === 'reviews') return value.every((r) => ids.has(reviewId(r)));
+      if (OBJECTS[key]) return holdsObject(key, there, value);
+      if (!isItem(key)) return same(there, value);
+      if (!(there ? versionOf(there) >= versionOf(value) : gone[key] >= versionOf(value))) return false;
+      if (!key.startsWith('prep:')) return holdsWord(blankOf(key), there && readItem(key, there), readItem(key, value));
+      if (there && Array.isArray(value.rows)) return joinRows(there.rows ?? [], value.rows).length === there.rows?.length;
+      return same({ ...there, updatedAt: 0 }, { ...value, updatedAt: 0 });
+    };
+  }, [...guest.keys()].map((key) => scope + key).concat(scope + 'sync'));
+}
+
+/** Does the object of the account hold everything in `value`? Where both have something different, `value` counts: then it does not. */
+function holdsObject(key, there, value) {
+  const { read } = OBJECTS[key], mine = read(there);
+  const { value: joined } = joinParts(key, mine, { ...read(value), updatedAt: Number.MAX_SAFE_INTEGER }, read(null), { sum: false });
+  return same({ ...joined, updatedAt: 0 }, { ...mine, updatedAt: 0 });
+}
+
+/** A word or a German card nobody has touched. */
+const blankOf = (key) => { const at = key.startsWith('p:') ? parseItemKey(key) : null; return at ? defaultItem(at.c, at.id) : {}; };
+
+/** A record of the guest and the one made in the new account meanwhile. */
+function joinGuest(key, theirs, mine) {
+  if (!mine || same(theirs, mine)) return theirs;
+  if (key.startsWith('prep:')) return joinItem(key, theirs, mine).value;
+  const [earlier, later] = versionOf(theirs) > versionOf(mine) ? [mine, theirs] : [theirs, mine];
+  return { ...joinWord(blankOf(key), earlier, later), updatedAt: versionOf(later) + 1 };
+}
+
+const itemsIn = (records) => Object.keys(records).filter((k) => isItem(k) && (!k.startsWith('p:') || parseItemKey(k)));
+/** Where the guest's records are, when the raw entries of the storage are known; null: nobody is named as the owner. */
+const guestScope = (raw) => (raw.get('profileOwner') == null ? null : raw.get('profileOwner') === 'guest' ? '' : 'profile:guest:');
+
+/**
+ * While the guest's progress waits to move: is an entry or a review of the server known in this browser, as it is here or
+ * with the guest? Anything else was made on another device. `(entry) => boolean`, to ask before the entry is applied.
+ */
+export async function knownHere() {
+  const raw = new Map((await storage.entries()) ?? []), from = guestScope(raw), guest = from === null ? new Map() : ofProfile(raw, from);
+  const ids = new Set((guest.get('reviews') ?? []).map(reviewId));
+  return (x) => (x.key ? [localStamp(x.key), versionOf(guest.get(x.key))].includes(Number(x.updatedAt)) : ids.has(reviewId(x)) || reviews.peek().some((r) => r.k === x.k && r.t === x.t));
+}
+
+/** Joins records of the guest with what is in the memory; `moved`: see `change`, when they come out of another profile. */
+function takeOver(guest, moved = null) {
+  batch(() => {
+    const maps = { p: new Map(progress.value), de: new Map(german.value), prep: new Map(prep.value) }, items = itemsIn(guest);
+    for (const k of items) {
+      const i = k.indexOf(':');
+      maps[k.slice(0, i)].set(k.slice(i + 1), joinGuest(k, readItem(k, guest[k]), valueOf(k)));
+    }
+    progress.value = maps.p;
+    german.value = maps.de;
+    prep.value = maps.prep;
+    for (const k of items) touch(k, { pending: true });
+    if (Array.isArray(guest.reviews)) {
+      const mine = new Set(reviews.value.map(reviewId)), news = guest.reviews.map(reviewId).filter((id) => !mine.has(id));
+      reviews.value = joinReviews(guest.reviews, reviews.value, REVIEWS_LIMIT);
+      for (const id of news) { own.reviews.add(id); unstored.add(id); }
+      syncMeta.value = { ...syncMeta.value, reviewQueue: [...new Set([...syncMeta.value.reviewQueue, ...news])] };
+      touch('reviews');
+    }
+    for (const k of SYNCED_KEYS) {
+      // A tab that could not read the storage has asked the first questions again: what was chosen before counts.
+      if (!guest[k] || (!moved && k === 'settings' && settings.value.onboardingDone)) continue;
+      // What was changed in the account counts, everything else is the guest's. The same version is the same work.
+      const { signal: sig, read } = OBJECTS[k], { value } = joinParts(k, read(guest[k]), sig.peek(), read(null), { sum: versionOf(guest[k]) !== versionOf(sig.peek()) });
+      if (k === 'settings') value.name = settings.value.name || value.name;
+      // They keep their time: what the learner has changed in the account since, in another tab, is later.
+      setSynced(k, sig, value, versionOf(value));
+      if (!moved) continue;
+      // Another tab may be moving the same progress in: like an answer of the server, it is never added to the stored numbers.
+      change.pulled.set(k, valueOf(k));
+      moved.get(k).as = valueOf(k);
+    }
+    if (!moved && guest.lessonDraft && !lessonDraft.value) { lessonDraft.value = guest.lessonDraft; touch('lessonDraft'); }
+  });
+}
+
 /**
  * A learner studied without an account and then created one: the progress of this browser moves into the
- * account. Only into an account that is empty after its first sync, so nothing is ever mixed with other
- * people's or older progress; the guest profile is emptied in the write that stores it there, so a second account
- * cannot get it too and a write that fails loses nothing.
+ * account. Only into an account that was empty when the server first answered (`newAccount`), so nothing is ever mixed
+ * with other people's or older progress; what was learnt in the account before that answer is joined with it. The guest
+ * profile is emptied in the write that stores it there, so a second account cannot get it too and a write that fails
+ * loses nothing. In any other account only a copy left by such a failure is removed.
  * Returns the number of words moved.
  */
 export async function adoptGuest() {
   const scope = prefix;
-  const blank = () => !progress.value.size && !reviews.value.length && !settings.value.onboardingDone;
-  if (!auth.value?.user || !blank()) return 0;
-  const raw = new Map(await storage.entries());
-  const from = (raw.get('profileOwner') ?? 'guest') === 'guest' ? '' : 'profile:guest:';
-  if (from === scope) return 0;
+  if (!auth.value?.user || (compared && !syncMeta.value.newAccount)) return 0;
+  const raw = new Map((await storage.entries()) ?? []);
+  // The learner may have signed out while the storage was read. Without an owner the read has failed: the next sync tries again.
+  const from = guestScope(raw);
+  if (prefix !== scope || !auth.value?.user || from === null || from === scope) return 0;
   const guest = {};
   const moved = new Map();
   for (const [k, v] of raw) {
@@ -795,41 +1023,25 @@ export async function adoptGuest() {
     moved.set(k.slice(from.length), { at: k, value: v ?? null });
     if (v != null) guest[k.slice(from.length)] = v;
   }
-  const words = Object.keys(guest).filter((k) => k.startsWith('p:') && parseItemKey(k));
-  const prepKeys = Object.keys(guest).filter((k) => k.startsWith('prep:') && !prep.value.has(k.slice(5)));
-  const started = words.length || prepKeys.length || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
-  // The learner may have signed out or answered something while the storage was read.
-  if (!started || prefix !== scope || !auth.value?.user || !blank()) return 0;
+  if (!syncMeta.value.newAccount) {
+    const done = await dropCopy(moved, scope);
+    if (prefix === scope) compared = done;
+    return 0;
+  }
+  const items = itemsIn(guest);
+  const words = items.filter((k) => k.startsWith('p:'));
+  const started = words.length || items.some((k) => k.startsWith('prep:')) || guest.reviews?.length || Object.keys(guest.theory?.exams ?? {}).length || Object.keys(guest.theory?.reading ?? {}).length || Object.keys(guest.theory?.route?.steps ?? {}).length;
+  const wasSent = (key, value) => Boolean(copied?.has(key)) && same(copied.get(key).value, value);
+  const isCopy = copied && [...moved].every(([k, x]) => !isWork(k) || x.value === null || wasSent(k, x.value));
+  if (!started || isCopy) {
+    updateSyncMeta({ newAccount: false });
+    if (started && await dropGuest(moved, () => wasSent)) copied = null;
+    return 0;
+  }
   batch(() => {
-    const map = new Map(progress.value);
-    for (const k of words) {
-      const { c, id } = parseItemKey(k);
-      map.set(`${c}:${id}`, { ...defaultItem(c, id), ...guest[k], c, id });
-    }
-    progress.value = map;
-    const de = new Map(german.value);
-    const deKeys = Object.keys(guest).filter((k) => k.startsWith('de:') && !de.has(k.slice(3)));
-    for (const k of deKeys) de.set(k.slice(3), guest[k]);
-    german.value = de;
-    if (prepKeys.length) prep.value = new Map([...prep.value, ...prepKeys.map((k) => [k.slice(5), guest[k]])]);
-    for (const k of [...words, ...deKeys, ...prepKeys]) touch(k, { pending: true });
-    for (const k of moved.keys()) if (/^(de|prep):/.test(k) && !deKeys.includes(k) && !prepKeys.includes(k)) moved.delete(k); // the account has its own
-    if (Array.isArray(guest.reviews)) {
-      reviews.value = guest.reviews;
-      own.reviews = new Set(guest.reviews.map(reviewId));
-      unstored = new Set(own.reviews);
-      syncMeta.value = { ...syncMeta.value, reviewQueue: [...own.reviews] };
-      touch('reviews');
-    }
-    // They keep their time: what the learner has changed in the account since, in another tab, is later.
-    const move = (k, sig, value) => guest[k] && setSynced(k, sig, value, versionOf(guest[k]));
-    move('settings', settings, { ...upgradeSettings(guest.settings || {}), name: settings.value.name || guest.settings?.name || '' });
-    move('theory', theory, { ...guest.theory });
-    move('focus', focus, { ...guest.focus });
-    move('daily', daily, rollDaily({ ...defaultDaily(), ...guest.daily }, dayKey()));
-    // Another tab may be moving the same progress in: like an answer of the server, it is never added to the stored numbers.
-    for (const k of SYNCED_KEYS) if (guest[k]) { change.pulled.set(k, valueOf(k)); moved.get(k).as = valueOf(k); }
+    takeOver(guest, moved);
     change.moved = moved;
+    updateSyncMeta({ newAccount: false });
   });
   await flush();
   return words.length;
@@ -840,6 +1052,7 @@ let switching=Promise.resolve();
 export function switchProfile(next) {
   const run=async()=>{
     await flush();
+    if(next?.user && !auth.peek()) await reconnect();
     if(ownerOf(next) !== ownerOf(auth.peek())) await load(next);
     setAuth(next);
     await flush();
@@ -896,6 +1109,7 @@ export function clearReviews() {
   own.reviews.clear();
   unstored.clear();
   change.cleared = true;
+  change.goal = null; // finished before the reset
   touch('reviews');
 }
 
@@ -974,6 +1188,9 @@ export function applyRemote(entry, { force = false } = {}) {
     if (joined && !same(joined, joinResults(theory.value, {}))) { updateTheory(joined); change.pulled.set(key, theory.value); }
     return false;
   }
+  // Notes written in the account before its first answer came.
+  const notes = force && key === 'focus' && !deleted && value && syncMeta.value.syncedUser == null ? joinList([], value.notes, focus.value.notes, true) : [];
+  const moreNotes = notes.length > (value?.notes?.length ?? 0);
   if (force && !deleted && value && typeof value === 'object') value = mergeFirstSync(key, value);
   accept([{ key, at: updatedAt }]);
   if (key.startsWith('de:')) {
@@ -1010,6 +1227,7 @@ export function applyRemote(entry, { force = false } = {}) {
   // remote value, so that two app versions with different limits never answer each other for ever.
   if (joined && !same(joined, joinResults({}, value))) updateTheory(joined);
   if (route) updateTheory({ route });
+  if (moreNotes) updateFocus({ notes: fitNotes(notes) });
   if (OBJECTS[key]) change.pulled.set(key, valueOf(key));
   return true;
 }
@@ -1108,8 +1326,9 @@ export function bumpDaily(d, { newDone = 0, reviewsDone = 0, minutes = 0, goalMe
 
 /** Records activity in today's daily object. */
 export function recordDaily(delta) {
-  const next = bumpDaily(daily.value, delta, dayKey());
-  return updateDaily(next);
+  const today = dayKey();
+  if (delta?.goalMet) change.goal = today;
+  return updateDaily(bumpDaily(daily.value, delta, today));
 }
 
 // ---------------------------------------------------------------- testing
@@ -1128,6 +1347,8 @@ export function __resetStore({ storage: s } = {}) {
   change = newChange();
   seen = { n: 0, clears: 0 };
   base.clear();
+  copied = unread = null;
+  compared = warned = false;
   writeFailed = false;
   batch(() => {
     progress.value = new Map();

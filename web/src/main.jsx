@@ -80,25 +80,29 @@ async function boot() {
 
   captureInvite();
   startContent();
+  let readable = true;
   try {
     await store.load();
-    if(window.BroadcastChannel){
+  } catch (err) {
+    readable = false;
+    console.error('[wordroom] storage failed', err);
+    toastError('Не получилось открыть сохранённый прогресс. Новые ответы сохранятся только до закрытия вкладки.');
+  }
+  // Also after a failed read: a sign-in may bring the storage back (store.reconnect).
+  if(window.BroadcastChannel){
       const profiles=new BroadcastChannel('wr-profile');
       profiles.onmessage=async e=>{
-        if(e.data!==String(store.user.peek()?.id??'guest')){
+        if(!store.isDetached() && e.data!==String(store.user.peek()?.id??'guest')){
           await store.flush();location.reload();
         }
       };
-    }
-  } catch (err) {
-    console.error('[wordroom] storage failed', err);
-    toastError('Не получилось открыть сохранённый прогресс. Новые ответы сохранятся только до закрытия вкладки.');
   }
   // «Wordroom 2.0» comes with its own styles: the first render waits for them, but not for a bad network.
   const look = needsV2() ? Promise.race([loadV2().catch(() => null), new Promise((r) => setTimeout(r, 5000))]) : null;
 
   try {
-    const res = await runMigrationV1();
+    // Without the saved progress nobody knows whether the old one was moved already: the next start does it.
+    const res = readable ? await runMigrationV1() : {};
     if (res.status === 'done' && res.migrated > 0) {
       toast(`Прогресс со старой версии перенесён: ${countLabel(res.migrated, ['слово или фраза', 'слова или фразы', 'слов и фраз'])}.`, { tone: 'success', duration: 6000 });
     }

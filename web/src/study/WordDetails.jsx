@@ -652,6 +652,9 @@ export function SenseCards({senses,item,details,level,curated,onOpenWord}){
   </Section>;
 }
 
+/** Two notes joined at the first sign-in (lib/merge.js, joinWord) may be longer: saving another field must not cut them. */
+const noteMax = (text) => Math.max(1000, String(text ?? '').length);
+
 /** The four note fields with one «Сохранить». */
 export function NotesEditor({ c, id, notes }) {
   const tips=useTips(c==='custom'?null:keyOf(c,id));
@@ -663,7 +666,7 @@ export function NotesEditor({ c, id, notes }) {
   useEffect(() => { if (!dirty) setDraft(base); }, [JSON.stringify(notes ?? {})]);
   const save = (e) => {
     e.preventDefault();
-    const clean = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, String(v ?? '').slice(0, 1000)]));
+    const clean = Object.fromEntries(Object.entries(draft).map(([k, v]) => [k, String(v ?? '').slice(0, noteMax(base[k]))]));
     if(c==='de')updateGerman(id,{notes:clean});
     else updateItem(c, id, (prev) => ({ notes: { ...(prev.notes ?? {}), ...clean } }));
     setDirty(false);
@@ -678,7 +681,7 @@ export function NotesEditor({ c, id, notes }) {
         <Field label={label}>
           <Textarea
             rows={2}
-            maxLength={1000}
+            maxLength={noteMax(base[k])}
             lang={lang==='en'&&c==='de'?'de':lang}
             value={draft[k]}
             onInput={(e) => { setDraft({ ...draft, [k]: e.currentTarget.value }); setDirty(true); setSaved(false); }}
