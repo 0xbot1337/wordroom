@@ -837,6 +837,11 @@ describe('one word changed in two tabs', () => {
     edit(a, (p) => ({ notes: { ...p.notes, association: '' } })); await a.store.flush(); await wait(3); edit(b, { status: 'known', tags: ['old', 'gone', 'b'] });
     expect(await end()).toMatchObject({ status: 'known', notes: { association: '' }, tags: ['old', 'gone', 'b'] });
   });
+  it('a first note written in both: both stay', async () => {
+    const { a, b, edit, end } = await two();
+    edit(a, (p) => ({ notes: { ...p.notes, memory: 'A' } })); await a.store.flush(); await wait(3); edit(b, (p) => ({ notes: { ...p.notes, memory: 'B' } }));
+    expect((await end()).notes).toMatchObject({ association: 'old', memory: 'A\nB' });
+  });
   it('the same note changed in both: the later one counts', async () => {
     const { a, b, edit, end } = await two();
     edit(a, (p) => ({ notes: { ...p.notes, association: 'A' } })); await a.store.flush(); await wait(3); edit(b, (p) => ({ notes: { ...p.notes, association: 'B' } }));

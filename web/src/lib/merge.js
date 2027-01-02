@@ -78,6 +78,11 @@ export function joinOwn(blank, base, earlier, later) {
     const list = (of, k, f) => joinList(f ? of?.[k]?.[f] : of?.[k], f ? earlier[k]?.[f] : earlier[k], f ? later[k]?.[f] : later[k]);
     if (earlier.lists && later.lists) joined.lists = Object.fromEntries(Object.keys({ ...earlier.lists, ...later.lists }).map((f) => [f, list(base, 'lists', f)]));
     for (const k of ['registers', 'tags']) if (earlier[k] && later[k]) joined[k] = list(base, k);
+    // Two first notes in one field: nobody has replaced anything, so both stay.
+    if (earlier.notes && later.notes) {
+      const both = (k) => !base.notes?.[k] && earlier.notes[k] && later.notes[k];
+      joined.notes = Object.fromEntries(Object.entries(joined.notes).map(([k, v]) => [k, both(k) ? joinText(earlier.notes[k], later.notes[k]) : v]));
+    }
   }
   for (const k of Object.keys({ ...earlier, ...later })) {
     if (ANSWERS.includes(k) || (k === 'hard' && (earlier.hardAuto || later.hardAuto))) continue;
